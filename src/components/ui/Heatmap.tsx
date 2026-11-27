@@ -173,7 +173,7 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
                       <span
                         aria-hidden
                         className={cx(
-                          'grid h-6 place-items-center rounded-[4px] font-semibold tabular-nums transition-shadow duration-150 sm:h-7',
+                          'grid h-6 place-items-center rounded-[4px] font-semibold tabular-nums transition-shadow duration-(--duration-fast) sm:h-7',
                           level === 0 && 'bg-surface-strong',
                           level >= 4 ? 'text-surface' : 'text-text',
                           lit && 'shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--text-muted)]',

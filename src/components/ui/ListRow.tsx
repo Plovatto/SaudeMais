@@ -11,7 +11,7 @@ export function Chevron({ className }: { className?: string }) {
     <LuChevronRight
       aria-hidden
       className={cx(
-        'text-text-muted size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5',
+        'text-text-muted size-4 shrink-0 transition-transform duration-(--duration-fast) group-hover:translate-x-0.5',
         className,
       )}
     />
@@ -73,7 +73,7 @@ const CHEVRON_SPACE = 30;
 
 const rowClass = (selected: boolean) =>
   cx(
-    'group @container/row relative flex w-full min-w-0 items-center gap-3.5 px-4 py-3.5 text-start transition-colors duration-150 lg:px-5',
+    'group @container/row relative flex w-full min-w-0 items-center gap-3.5 px-4 py-3.5 text-start transition-colors duration-(--duration-fast) lg:px-5',
     selected
       ? 'bg-role-soft/60 before:bg-role-strong before:absolute before:inset-y-2.5 before:start-0 before:w-[3px] before:rounded-e-[3px]'
       : 'can-hover:bg-surface-muted',

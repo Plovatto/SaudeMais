@@ -104,7 +104,7 @@ export function AccountMenu({ area, placement }: { area: Area; placement: Placem
             className={
               sidebar
                 ? cx(
-                    'rounded-tile flex w-full items-center gap-2.5 p-2 text-start transition-colors duration-150',
+                    'rounded-tile flex w-full items-center gap-2.5 p-2 text-start transition-colors duration-(--duration-fast)',
                     open ? 'bg-white/10' : 'can-hover:bg-white/7',
                   )
                 : 'rounded-field -m-1 flex min-w-0 flex-1 items-center gap-3 p-1 text-start'
@@ -134,7 +134,7 @@ export function AccountMenu({ area, placement }: { area: Area; placement: Placem
                     <LuChevronDown
                       aria-hidden
                       className={cx(
-                        'text-text-muted size-4 shrink-0 transition-transform duration-200',
+                        'text-text-muted ease-in-out-cubic size-4 shrink-0 transition-transform duration-(--duration-base)',
                         open && 'rotate-180',
                       )}
                     />

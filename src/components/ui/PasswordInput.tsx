@@ -5,7 +5,7 @@ import { IconButton } from './IconButton';
 import { Input, type InputProps } from './Input';
 
 const layer =
-  'absolute inset-0 size-full transition-[opacity,transform,filter] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]';
+  'absolute inset-0 size-full transition-[opacity,transform,filter] duration-(--duration-base) ease-out-quint';
 
 const layerState = (active: boolean) =>
   active ? 'scale-100 rotate-0 opacity-100 blur-0' : 'scale-50 -rotate-90 opacity-0 blur-[2px]';
@@ -32,7 +32,7 @@ export function PasswordInput(props: Omit<InputProps, 'type' | 'end'>) {
           aria-pressed={shown}
           disabled={props.disabled}
           onClick={() => setVisible((current) => !current)}
-          className="aria-pressed:text-role-strong dark:aria-pressed:text-role-text pressable:scale-90 unavailable:opacity-100 transition-[color,background-color,transform] duration-200"
+          className="aria-pressed:text-role-strong dark:aria-pressed:text-role-text pressable:scale-90 unavailable:opacity-100 transition-[color,background-color,transform] duration-(--duration-fast)"
         />
       }
     />

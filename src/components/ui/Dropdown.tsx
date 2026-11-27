@@ -64,7 +64,7 @@ function OptionList({
             aria-selected={selected}
             onClick={() => onPick(option.value)}
             className={cx(
-              'rounded-field flex min-h-11 w-full items-center gap-3 px-3 py-2.5 text-start transition-colors duration-150 max-lg:py-3.5',
+              'rounded-field flex min-h-11 w-full items-center gap-3 px-3 py-2.5 text-start transition-colors duration-(--duration-fast) max-lg:py-3.5',
               selected ? 'bg-role-soft' : 'can-hover:bg-surface-muted',
             )}
           >
@@ -77,7 +77,7 @@ function OptionList({
             <span
               aria-hidden
               className={cx(
-                'grid size-[22px] shrink-0 place-items-center rounded-full transition-[opacity,scale] duration-150',
+                'grid size-[22px] shrink-0 place-items-center rounded-full transition-[opacity,scale] duration-(--duration-fast)',
                 selected ? 'bg-role-strong text-on-role scale-100 opacity-100' : 'scale-75 opacity-0',
               )}
             >
@@ -160,7 +160,7 @@ export function Dropdown({
             <LuChevronDown
               aria-hidden
               className={cx(
-                'text-text-muted size-4 shrink-0 transition-transform duration-200',
+                'text-text-muted ease-in-out-cubic size-4 shrink-0 transition-transform duration-(--duration-base)',
                 open && 'rotate-180',
               )}
             />

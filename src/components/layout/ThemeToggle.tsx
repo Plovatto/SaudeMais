@@ -5,7 +5,7 @@ import { withViewTransition } from '@lib/view-transition';
 import { useTheme } from '@hooks/useTheme';
 
 const base =
-  'relative inline-flex size-11 shrink-0 items-center justify-center rounded-field text-xl transition-[background-color,color,transform] duration-200 pressable:scale-90 lg:size-10';
+  'relative inline-flex size-11 shrink-0 items-center justify-center rounded-field text-xl transition-[background-color,color,transform] duration-(--duration-fast) pressable:scale-90 lg:size-10';
 
 const tones = {
   default: 'text-text-secondary can-hover:bg-surface-strong can-hover:text-text',
@@ -15,7 +15,7 @@ const tones = {
 };
 
 const layer =
-  'absolute inset-0 size-full transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]';
+  'absolute inset-0 size-full transition-[transform,opacity,filter] duration-(--duration-spring) ease-spring-calm';
 
 const shown = 'rotate-0 scale-100 opacity-100 blur-0';
 

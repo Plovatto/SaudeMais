@@ -47,13 +47,13 @@ export function Switch({
       <span
         aria-hidden
         className={cx(
-          'relative h-6 w-10 shrink-0 rounded-full transition-colors duration-150',
+          'relative h-6 w-10 shrink-0 rounded-full transition-colors duration-(--duration-fast)',
           checked ? 'bg-role-strong' : 'bg-border-field',
         )}
       >
         <span
           className={cx(
-            'ease-out-quint absolute start-[3px] top-[3px] size-[18px] rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-(--duration-base)',
+            'ease-in-out-cubic absolute start-[3px] top-[3px] size-[18px] rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-(--duration-base)',
             checked && 'translate-x-4 rtl:-translate-x-4',
           )}
         />

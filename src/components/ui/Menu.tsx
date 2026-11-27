@@ -171,7 +171,7 @@ export function Menu({
                       item.onSelect();
                     }}
                     className={cx(
-                      'flex min-h-11 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-start text-sm font-medium transition-colors duration-150 focus-visible:-outline-offset-2',
+                      'flex min-h-11 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-start text-sm font-medium transition-colors duration-(--duration-fast) focus-visible:-outline-offset-2',
                       item.media !== undefined && 'py-1.5',
                       item.disabled
                         ? cx(look.muted, 'cursor-not-allowed')
