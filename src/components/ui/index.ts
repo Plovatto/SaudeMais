@@ -8,6 +8,7 @@ export { CloseButton } from './CloseButton';
 export { Collapse, detailsReveal, revealDown, type CollapseProps } from './Collapse';
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
 export { CountBadge } from './CountBadge';
+export { CountUp, type CountUpProps } from './CountUp';
 export { CtaBar, ctaButton, type CtaBarProps } from './CtaBar';
 export { Dialog, type DialogProps } from './Dialog';
 export { useDialogTitleId } from './dialog-title';

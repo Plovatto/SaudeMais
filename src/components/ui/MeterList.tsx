@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { formatCount } from '@lib/number';
+import { cx } from '@lib/cx';
+import { CountUp } from './CountUp';
+import { staggerDelay } from './stagger';
 
 export interface MeterItem {
   key: string;
@@ -16,15 +18,21 @@ export interface MeterListProps {
 export function MeterList({ label, items, max }: MeterListProps) {
   return (
     <ul aria-label={label} className="flex flex-col gap-3">
-      {items.map(({ key, label: itemLabel, value }) => (
+      {items.map(({ key, label: itemLabel, value }, index) => (
         <li key={key} className="flex flex-col gap-1.5">
           <div className="text-text flex items-center justify-between gap-3 text-sm">
             <span className="min-w-0">{itemLabel}</span>
-            <span className="font-semibold tabular-nums">{formatCount(value)}</span>
+            <span className="font-semibold tabular-nums">
+              <CountUp value={value} />
+            </span>
           </div>
           <div aria-hidden className="bg-chart-1/15 h-2 overflow-hidden rounded-full">
             <div
-              className="bg-chart-1 motion-safe:animate-grow-x h-full origin-left rounded-full"
+              key={`${value}/${max}`}
+              className={cx(
+                'bg-chart-1 motion-safe:animate-grow-x h-full origin-left rounded-full',
+                staggerDelay(index),
+              )}
               style={{ width: `${max > 0 ? (value / max) * 100 : 0}%` }}
             />
           </div>
