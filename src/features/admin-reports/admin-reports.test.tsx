@@ -1,11 +1,21 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { adminReport as report, emptyReport, reportCounts as counts } from '@/test/admin-report';
+import {
+  adminInsights,
+  adminReport as report,
+  emptyReport,
+  reportCounts as counts,
+} from '@/test/admin-report';
 import { renderApp, serveApi, type MockResponse } from '@/test/render-app';
 
-const serve = (respond: (url: URL) => MockResponse, exportFile?: (url: URL) => MockResponse) =>
+const serve = (
+  respond: (url: URL) => MockResponse,
+  exportFile?: (url: URL) => MockResponse,
+  insights: (url: URL) => MockResponse = () => ({ status: 200, body: adminInsights() }),
+) =>
   serveApi(['admin'], {
     '/api/admin/reports': (_method, _body, url) => respond(url),
+    '/api/admin/reports/insights': (_method, _body, url) => insights(url),
     '/api/admin/reports/export': (_method, _body, url) => exportFile?.(url),
   });
 
@@ -390,5 +400,77 @@ describe('admin reports', () => {
     await user.click(retry);
 
     expect(await section('Agendamentos por dia')).toBeTruthy();
+  });
+  it('ranks the doctors and breaks the bookings down by unit', async () => {
+    const { calls } = serve(() => ({ status: 200, body: report() }));
+    renderApp('/admin/relatorios?periodo=7');
+
+    const rows = (name: string) =>
+      within(screen.getByRole('table', { name }))
+        .getAllByRole('row')
+        .map((row) => row.textContent);
+    await section('Médicos com mais agendamentos');
+    expect(rows('Médicos com mais agendamentos')).toEqual([
+      'MédicoAgendamentosRealizadosFaltasCancelados',
+      'Dra. Ana Ferreira201423',
+      'Dr. Bruno Lima11801',
+    ]);
+    expect(rows('Agendamentos por unidade')).toEqual([
+      'UnidadeTotalConsultasExamesRealizadosFaltasCancelados',
+      'Unidade Centro342592025',
+    ]);
+    expect(
+      calls
+        .filter((call) => call.url.pathname === '/api/admin/reports/insights')
+        .map(({ url }) => `${url.searchParams.get('from')}|${url.searchParams.get('to')}`),
+    ).toContain('2026-11-08|2026-11-14');
+  });
+
+  it('shows the new accounts with their trend and the reschedules', async () => {
+    serve(() => ({ status: 200, body: report() }));
+    renderApp('/admin/relatorios');
+
+    const signups = await section('Novas contas');
+    expect(await signups.findByText('18')).toBeInTheDocument();
+    expect(signups.getByText('cadastradas no período')).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'Novas contas' }).querySelector('path[fill="none"]'),
+    ).not.toBeNull();
+    const reschedules = await section('Reagendamentos');
+    expect(await reschedules.findByText('9')).toBeInTheDocument();
+    expect(reschedules.getByText('em 6 agendamentos')).toBeInTheDocument();
+  });
+
+  it('explains when no doctor or unit had bookings', async () => {
+    serve(
+      () => ({ status: 200, body: report() }),
+      undefined,
+      () => ({ status: 200, body: adminInsights({ doctors: [], units: [] }) }),
+    );
+    renderApp('/admin/relatorios');
+
+    expect(
+      await (await section('Médicos com mais agendamentos')).findByText('Nenhuma consulta no período.'),
+    ).toBeInTheDocument();
+    expect(
+      (await section('Agendamentos por unidade')).getByText('Nenhum agendamento no período.'),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the report when the insights fail and loads them again on retry', async () => {
+    let available = false;
+    serve(
+      () => ({ status: 200, body: report() }),
+      undefined,
+      () => (available ? { status: 200, body: adminInsights() } : { status: 500 }),
+    );
+    const { user } = renderApp('/admin/relatorios');
+    await section('Agendamentos por dia');
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' });
+    available = true;
+
+    await user.click(retry);
+
+    expect(await section('Médicos com mais agendamentos')).toBeTruthy();
   });
 });

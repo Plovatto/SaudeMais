@@ -6,6 +6,7 @@ import { NoBookings } from '@components/reports/NoBookings';
 import { attendanceRate, reportOutcomes } from '@components/reports/report-outcomes';
 import {
   downloadAdminReport,
+  fetchAdminInsights,
   fetchAdminReport,
   type AdminReport,
   type ReportFormat,
@@ -19,6 +20,7 @@ import { formatPercent } from '@lib/number';
 import { queryKeys } from '@lib/query-keys';
 import { saveFile } from '@lib/save-file';
 import { PeriodControls } from './PeriodControls';
+import { InsightTables, InsightTiles } from './ReportInsights';
 import { ReportTables } from './ReportTables';
 import { usePeriod } from './usePeriod';
 
@@ -88,6 +90,12 @@ export function AdminReportsPage() {
     queryFn: ({ signal }) => fetchAdminReport(period, signal),
     placeholderData: keepPreviousData,
   });
+  const insights = useQuery({
+    queryKey: queryKeys.adminInsights(period),
+    queryFn: ({ signal }) => fetchAdminInsights(period, signal),
+    placeholderData: keepPreviousData,
+    enabled: query.isSuccess,
+  });
   const { data, error } = query;
   const fieldErrors =
     error instanceof ApiError && (error.fields['from'] || error.fields['to']) ? error.fields : undefined;
@@ -146,7 +154,15 @@ export function AdminReportsPage() {
             ) : (
               <>
                 <SummaryTiles report={data} />
+                {insights.isError ? (
+                  <Card>
+                    <QueryError error={insights.error} onRetry={() => void insights.refetch()} />
+                  </Card>
+                ) : (
+                  <InsightTiles insights={insights.data} />
+                )}
                 <ReportTables report={data} />
+                {!insights.isError && <InsightTables insights={insights.data} />}
               </>
             )}
           </div>
