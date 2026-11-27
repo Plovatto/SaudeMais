@@ -1,4 +1,5 @@
 import { Outlet, useLocation } from 'react-router';
+import { AnnouncementBanner } from '@components/announcements/AnnouncementBanner';
 import { areas, currentPage } from '@constants/areas';
 import { cx } from '@lib/cx';
 import { BottomNav } from './BottomNav';
@@ -30,6 +31,7 @@ export function RoleLayout() {
               : 'pb-[calc(6.5rem+env(safe-area-inset-bottom))]',
           )}
         >
+          <AnnouncementBanner role={area.role} />
           <div key={page?.path ?? pathname} data-shell className="motion-safe:animate-rise">
             <Outlet />
           </div>

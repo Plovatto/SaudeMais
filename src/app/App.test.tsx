@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Role } from '@constants/areas';
 import { mockApi, renderApp, renderRouter } from '@/test/render-app';
 
@@ -18,6 +18,17 @@ async function navigation(name: string) {
 
 const itemName = (link: HTMLElement) =>
   (link.getAttribute('aria-label') ?? link.querySelector('span')?.textContent ?? '').trim();
+
+beforeEach(() => {
+  const networkFetch = globalThis.fetch;
+  vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>
+    new URL(input instanceof Request ? input.url : input).pathname === '/api/announcements'
+      ? Promise.resolve(
+          new Response(JSON.stringify({ items: [] }), { headers: { 'Content-Type': 'application/json' } }),
+        )
+      : networkFetch(input, init),
+  );
+});
 
 afterEach(() => {
   localStorage.clear();
