@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { LuCalendarX, LuFilterX, LuPlus } from 'react-icons/lu';
+import { useBookedConfirmation } from '@components/booking-form/useBookedRedirect';
 import { BookingRow } from '@components/bookings/BookingRow';
 import { DetailPane } from '@components/bookings/DetailPane';
 import { PagedResults } from '@components/bookings/PagedResults';
@@ -107,6 +108,7 @@ export function PatientBookingsPage() {
     BOOKING_PARAM,
     resolving ? undefined : candidates,
   );
+  const confirmation = useBookedConfirmation(selected?.id);
 
   useEffect(() => {
     if (selectedId && !listed && loaded.isError) setSelectedId('', { replace: true });
@@ -223,6 +225,7 @@ export function PatientBookingsPage() {
                 booking={selected}
                 titleId={detailId}
                 onCancel={setCancelling}
+                confirmation={confirmation}
                 {...(sheet && { onClose, tips: true })}
               />
             )

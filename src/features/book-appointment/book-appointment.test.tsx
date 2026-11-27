@@ -378,6 +378,9 @@ describe('book appointment', { timeout: 20_000 }, () => {
     expect(await screen.findByText('Pedido enviado. Avisaremos quando o médico confirmar.')).toBeVisible();
     await waitFor(() => expect(router.state.location.pathname).toBe('/paciente/agendamentos'));
     expect(router.state.location.search).toBe('?id=a1');
+    expect(router.state.location.state).toEqual({
+      booked: { id: 'a1', message: 'Pedido enviado. Avisaremos quando o médico confirmar.' },
+    });
     expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
       doctorId: 'd1',
       specialtyId: 's1',

@@ -11,7 +11,9 @@ import {
   FormAlert,
   InfoList,
   SheetMore,
+  stagger,
   StatusChip,
+  SuccessCheck,
   type InfoItem,
 } from '@components/ui';
 import { footerBar, headerBar, overline } from '@components/ui/styles';
@@ -111,11 +113,19 @@ export interface BookingDetailProps {
   onCancel: (booking: PatientBooking) => void;
   onClose?: () => void;
   tips?: boolean;
+  confirmation?: string | undefined;
 }
 
 const footerButton = 'h-[46px] flex-1 basis-32 rounded-[12px] text-[0.9375rem]';
 
-export function BookingDetail({ booking, titleId, onCancel, onClose, tips = false }: BookingDetailProps) {
+export function BookingDetail({
+  booking,
+  titleId,
+  onCancel,
+  onClose,
+  tips = false,
+  confirmation,
+}: BookingDetailProps) {
   const leftId = useId();
   const tipsId = useId();
   const status = bookingStatus(booking, 'patient');
@@ -137,6 +147,7 @@ export function BookingDetail({ booking, titleId, onCancel, onClose, tips = fals
         {onClose && <CloseButton onClick={onClose} />}
       </header>
       <div className="flex flex-col gap-[18px] px-4 pb-5 lg:px-5">
+        {confirmation && <BookedNote message={confirmation} />}
         <div className="border-border flex items-center gap-4 border-b pb-[18px]">
           <DateTile startsAt={booking.startsAt} size="lg" muted={muted} />
           <div className="flex min-w-0 flex-col">
@@ -190,6 +201,23 @@ export function BookingDetail({ booking, titleId, onCancel, onClose, tips = fals
         </footer>
       )}
     </article>
+  );
+}
+
+function BookedNote({ message }: { message: string }) {
+  const [title = message, ...rest] = message.split(/(?<=\.)\s+/);
+  return (
+    <div className="flex items-center gap-3.5">
+      <SuccessCheck label="Concluído" className="size-11" />
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className={cx('text-text text-[0.9375rem] font-semibold', stagger(1))}>
+          {title.replace(/\.$/, '')}
+        </p>
+        {rest.length > 0 && (
+          <p className={cx('text-text-secondary text-[0.8125rem]', stagger(2))}>{rest.join(' ')}</p>
+        )}
+      </div>
+    </div>
   );
 }
 
