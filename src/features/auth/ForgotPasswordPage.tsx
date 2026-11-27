@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { LuSend } from 'react-icons/lu';
-import { Button, FormAlert, staggerChildren, useToast } from '@components/ui';
+import { Button, FormAlert, staggerChildren, SuccessCheck, useToast } from '@components/ui';
 import { cx } from '@lib/cx';
 import { useCooldown } from '@hooks/useCooldown';
 import { useFormSubmit } from '@hooks/useFormSubmit';
@@ -63,7 +63,8 @@ export function ForgotPasswordPage() {
       title="Esqueceu a senha?"
       subtitle="Informe seu e-mail e enviaremos um link para criar uma nova senha."
     >
-      <div role="status" className="empty:absolute">
+      <div role="status" className="flex flex-col items-start gap-4 empty:absolute">
+        {sentTo && <SuccessCheck label="E-mail enviado" className="size-14" />}
         {sentTo && (
           <p ref={confirmation} tabIndex={-1} className="text-text text-sm focus-visible:outline-none">
             Enviamos para <strong className="break-all">{sentTo}</strong> um link para criar uma nova senha. O

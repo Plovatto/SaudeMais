@@ -3,7 +3,7 @@ import { Logo } from '@components/layout/Logo';
 import { PageTitle } from '@components/layout/PageTitle';
 import { APP_NAME } from '@components/layout/route-handle';
 import { ThemeToggle } from '@components/layout/ThemeToggle';
-import { staggerChildren, staggerDelay } from '@components/ui';
+import { stagger, staggerChildren, staggerDelay } from '@components/ui';
 import { cx } from '@lib/cx';
 import { PulseLine } from '@components/layout/PulseLine';
 import { FloatingCards } from './AuthShowcase';
@@ -62,10 +62,10 @@ export function AuthScreen({ art, title, subtitle, children, wide = false }: Aut
       </div>
       <div className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col justify-center gap-8 px-4 pt-14 pb-8 sm:px-6 lg:contents">
         <section className="flex flex-col items-center gap-3 text-center lg:flex-1 lg:items-start lg:justify-center lg:gap-10 lg:px-16 lg:py-16 lg:text-start xl:px-24">
-          <div className="motion-safe:animate-enter flex flex-col items-center gap-6 lg:flex-row lg:gap-3.5">
-            <span className="motion-safe:animate-logo-in relative grid size-20 place-items-center rounded-full border border-white/30 bg-white/12 shadow-[0_16px_32px_-16px_rgb(2_40_42/0.6)] backdrop-blur-md lg:size-12">
+          <div className={cx('flex flex-col items-center gap-6 lg:flex-row lg:gap-3.5', stagger(0, 'enter'))}>
+            <span className="motion-safe:animate-logo-pop relative grid size-20 place-items-center rounded-full border border-white/30 bg-white/12 shadow-[0_16px_32px_-16px_rgb(2_40_42/0.6)] backdrop-blur-md lg:size-12">
               <span aria-hidden className={ripple} />
-              <span aria-hidden style={{ animationDelay: '1.6s' }} className={ripple} />
+              <span aria-hidden className={cx(ripple, '[animation-delay:1.6s]')} />
               <Logo className="w-11 lg:w-7" />
             </span>
             <p className="text-[1.75rem] leading-none font-semibold tracking-[-0.03em] lg:text-2xl">
@@ -83,19 +83,17 @@ export function AuthScreen({ art, title, subtitle, children, wide = false }: Aut
             </p>
             <p
               className={cx(
-                'motion-safe:animate-enter hidden text-[1.0625rem] leading-relaxed text-white/80 lg:block',
-                staggerDelay(2),
+                'hidden text-[1.0625rem] leading-relaxed text-white/80 lg:block',
+                stagger(2, 'enter'),
               )}
             >
               {art.text}
             </p>
           </div>
-          <div
-            className={cx('motion-safe:animate-enter hidden w-full max-w-[420px] lg:block', staggerDelay(3))}
-          >
+          <div className={cx('hidden w-full max-w-[420px] lg:block', stagger(3, 'enter'))}>
             <PulseLine className="w-full" />
           </div>
-          <div className={cx('motion-safe:animate-enter w-full', staggerDelay(4))}>
+          <div className={cx('w-full', stagger(3, 'enter'))}>
             <FloatingCards />
           </div>
         </section>

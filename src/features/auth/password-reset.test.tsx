@@ -17,6 +17,7 @@ describe('forgot password', () => {
     expect(confirmation.closest('[role="status"]')).not.toBeNull();
     expect(confirmation).toHaveFocus();
     expect(screen.getByText('ana@email.com')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'E-mail enviado' })).toBeInTheDocument();
     expect(requestBody(fetchMock)).toEqual({ email: 'ana@email.com' });
   });
 

@@ -281,7 +281,7 @@
   --animate-grow-x: grow-x var(--duration-chart) var(--ease-out-quint) both;
   --animate-wipe-x: wipe-x var(--duration-chart) var(--ease-out-quint) both;
   --animate-nudge: nudge var(--duration-base) var(--ease-out-quint) both;
-  --animate-enter: enter 800ms var(--ease-out-quint) backwards;
+  --animate-enter: enter 500ms var(--ease-out-quint) backwards;
   --animate-drift-a: drift-a 24s ease-in-out infinite alternate;
   --animate-drift-b: drift-b 30s ease-in-out infinite alternate;
   --animate-ripple: ripple 3.2s ease-out infinite;
@@ -297,29 +297,22 @@
   --animate-toast-in: toast-in var(--duration-spring) var(--ease-spring-calm) backwards;
   --animate-toast-in-up: toast-in-up var(--duration-spring) var(--ease-spring-calm) backwards;
   --animate-toast-timer: toast-timer 5000ms linear forwards;
-  --animate-card-in: card-in 1000ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
-  --animate-sheet-up: sheet-up 900ms var(--ease-out-quint) backwards;
-  --animate-panel: panel 1100ms var(--ease-out-quint) backwards;
-  --animate-wipe: wipe 1200ms cubic-bezier(0.65, 0, 0.35, 1) 150ms backwards;
-
-  @keyframes card-in {
-    from {
-      opacity: 0;
-      transform: translateY(48px) scale(0.85) rotate(-4deg);
-    }
-  }
+  --animate-sheet-up: sheet-up 500ms var(--ease-out-quint) backwards;
+  --animate-panel: panel 500ms var(--ease-out-quint) backwards;
+  --animate-wipe: wipe 600ms var(--ease-out-quint) backwards;
+  --animate-logo-pop: pop 500ms var(--ease-spring-calm) backwards;
 
   @keyframes sheet-up {
     from {
       opacity: 0;
-      transform: translateY(72px);
+      transform: translateY(24px);
     }
   }
 
   @keyframes panel {
     from {
       opacity: 0;
-      transform: translateX(96px);
+      transform: translateX(24px);
     }
   }
 
@@ -327,7 +320,7 @@
     from {
       clip-path: inset(0 100% 0 0);
       opacity: 0;
-      transform: translateX(-16px);
+      transform: translateX(-12px);
     }
     to {
       clip-path: inset(0 0 0 0);
