@@ -1,6 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { MOTION_MS, MOTION_QUERY } from '@lib/motion';
+import { stubMatchMedia } from '@/test/match-media';
 import { Menu } from './Menu';
 
 function setup() {
@@ -95,5 +97,26 @@ describe('Menu', () => {
     await user.tab();
 
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+});
+
+describe('Menu motion', () => {
+  it('fades the panel out without letting it be used, then removes it', async () => {
+    stubMatchMedia((query) => query === MOTION_QUERY);
+    const { user, trigger } = setup();
+    await user.click(trigger);
+    vi.useFakeTimers();
+    act(() => {
+      trigger.click();
+    });
+    const panel = screen.getByRole('menu', { hidden: true }).parentElement;
+    expect(panel).toHaveAttribute('inert');
+    expect(panel?.className).toContain('animate-drop-out');
+
+    act(() => {
+      vi.advanceTimersByTime(MOTION_MS.popoverExit);
+    });
+    expect(screen.queryByRole('menu', { hidden: true })).not.toBeInTheDocument();
+    vi.useRealTimers();
   });
 });

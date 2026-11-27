@@ -99,7 +99,7 @@ export function Menu({
 }: MenuProps) {
   const look = surfaces[surface];
   const withMedia = items.some((item) => item.media !== undefined);
-  const { open, setOpen, dismiss, rootRef, contentId, triggerProps, placement } = useFloating();
+  const { open, setOpen, dismiss, rootRef, contentId, triggerProps, placement, presence } = useFloating();
   const [focusOnOpen, setFocusOnOpen] = useState(0);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -140,11 +140,17 @@ export function Menu({
           onKeyDown={onTriggerKeyDown}
         />
       )}
-      {open && (
+      {presence.mounted && (
         <div
           id={contentId}
+          inert={presence.leaving}
           style={placement.style}
-          className={cx(floatingPanel(align, placement.side), 'min-w-56', look.panel, panelClassName)}
+          className={cx(
+            floatingPanel(align, placement.side, presence.leaving),
+            'min-w-56',
+            look.panel,
+            panelClassName,
+          )}
         >
           {header && <div className={cx('border-b', look.rule)}>{header}</div>}
           <ul

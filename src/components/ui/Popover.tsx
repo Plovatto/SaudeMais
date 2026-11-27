@@ -25,7 +25,7 @@ export function Popover({
   className,
   panelClassName,
 }: PopoverProps) {
-  const { open, setOpen, dismiss, rootRef, contentId, triggerProps, placement } = useFloating();
+  const { open, setOpen, dismiss, rootRef, contentId, triggerProps, placement, presence } = useFloating();
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -44,10 +44,11 @@ export function Popover({
         />
         {badge && <span className="pointer-events-none">{badge}</span>}
       </span>
-      {open && (
+      {presence.mounted && (
         <div
           ref={panelRef}
           id={contentId}
+          inert={presence.leaving}
           role="dialog"
           aria-label={title}
           style={placement.style}
@@ -56,7 +57,7 @@ export function Popover({
             if (event.target instanceof Element && event.target.closest('a')) dismiss('outside');
           }}
           className={cx(
-            floatingPanel(align, placement.side),
+            floatingPanel(align, placement.side, presence.leaving),
             'w-[min(22rem,calc(100vw-2rem))] p-4 focus-visible:-outline-offset-2',
             panelClassName,
           )}

@@ -80,12 +80,22 @@ export function controlBox(invalid: boolean): string {
   );
 }
 
-export function floatingPanel(align: 'start' | 'end', side: 'top' | 'bottom' = 'bottom'): string {
+export function floatingPanel(
+  align: 'start' | 'end',
+  side: 'top' | 'bottom' = 'bottom',
+  leaving = false,
+): string {
   return cx(
     'absolute z-40 max-h-(--floating-room,100dvh) overflow-y-auto overscroll-contain rounded-card border border-border bg-surface text-text shadow-overlay',
-    side === 'top'
-      ? 'bottom-full mb-1.5 motion-safe:animate-lift'
-      : 'top-full mt-1.5 motion-safe:animate-drop',
+    side === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
+    leaving
+      ? cx(
+          'pointer-events-none',
+          side === 'top' ? 'motion-safe:animate-lift-out' : 'motion-safe:animate-drop-out',
+        )
+      : side === 'top'
+        ? 'motion-safe:animate-lift'
+        : 'motion-safe:animate-drop',
     align === 'end' ? 'end-0' : 'start-0',
     side === 'top'
       ? align === 'end'

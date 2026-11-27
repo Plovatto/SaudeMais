@@ -101,7 +101,7 @@ export function Dropdown({
   ...field
 }: DropdownProps) {
   const desktop = useMediaQuery(DESKTOP_QUERY);
-  const { open, setOpen, dismiss, rootRef, contentId, triggerProps, placement } = useFloating();
+  const { open, setOpen, dismiss, rootRef, contentId, triggerProps, placement, presence } = useFloating();
   const listId = useId();
   const initialRef = useRef<HTMLButtonElement>(null);
   const chosen = options.find((option) => option.value === value);
@@ -167,12 +167,13 @@ export function Dropdown({
           </button>
         )}
       </FieldControl>
-      {open && desktop && (
+      {presence.mounted && desktop && (
         <div
           id={contentId}
+          inert={presence.leaving}
           style={placement.style}
           className={cx(
-            floatingPanel('start', placement.side),
+            floatingPanel('start', placement.side, presence.leaving),
             'max-h-[min(20rem,var(--floating-room,20rem))] w-full p-1.5',
           )}
         >
