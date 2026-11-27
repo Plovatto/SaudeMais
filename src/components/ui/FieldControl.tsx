@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { LuCircleAlert } from 'react-icons/lu';
 import { cx } from '@lib/cx';
+import { revealDown } from './Collapse';
 import type { FieldProps } from './field-props';
 import { IconSlot } from './IconSlot';
 import { controlBox } from './styles';
@@ -17,7 +18,10 @@ interface FieldControlProps extends FieldProps {
 
 export function FieldError({ id, children }: { id?: string | undefined; children: ReactNode }) {
   return (
-    <p id={id} className="text-danger-text flex items-center gap-1.5 text-[0.8125rem] font-medium">
+    <p
+      id={id}
+      className={cx(revealDown, 'text-danger-text flex items-center gap-1.5 text-[0.8125rem] font-medium')}
+    >
       <LuCircleAlert aria-hidden className="shrink-0" />
       {children}
     </p>

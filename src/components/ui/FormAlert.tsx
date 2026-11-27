@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { LuCircleAlert, LuInfo, LuTriangleAlert } from 'react-icons/lu';
 import { cx } from '@lib/cx';
+import { revealDown } from './Collapse';
 import { IconSlot } from './IconSlot';
 import { softTones } from './styles';
 
@@ -27,6 +28,7 @@ export function FormAlert({ tone = 'danger', role = 'alert', icon, children }: F
       role={role}
       className={cx(
         'rounded-tile flex items-start gap-3 px-3.5 py-3 text-[0.8125rem] font-medium',
+        revealDown,
         tones[tone].className,
       )}
     >
