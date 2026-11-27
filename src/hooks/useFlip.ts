@@ -8,7 +8,11 @@ function translateY(transform: string): number {
   return (values[1] ? parts[13] : parts[5]) ?? 0;
 }
 
-export function useFlip(containerRef: RefObject<HTMLElement | null>, trigger: unknown): void {
+export function useFlip(
+  containerRef: RefObject<HTMLElement | null>,
+  trigger: unknown,
+  relativeTo: 'container' | 'viewport' = 'container',
+): void {
   const positions = useRef(new WeakMap<Element, number>());
   const running = useRef(new WeakMap<Element, Animation>());
 
@@ -21,7 +25,7 @@ export function useFlip(containerRef: RefObject<HTMLElement | null>, trigger: un
       running.current.has(item) ? translateY(getComputedStyle(item).transform) : 0,
     );
     for (const item of items) running.current.get(item)?.cancel();
-    const origin = container.getBoundingClientRect().top;
+    const origin = relativeTo === 'container' ? container.getBoundingClientRect().top : 0;
     const boxes = items.map((item) => item.getBoundingClientRect());
     const viewport = window.innerHeight;
 
@@ -45,5 +49,5 @@ export function useFlip(containerRef: RefObject<HTMLElement | null>, trigger: un
         }),
       );
     });
-  }, [containerRef, trigger]);
+  }, [containerRef, trigger, relativeTo]);
 }

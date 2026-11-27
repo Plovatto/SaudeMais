@@ -5,17 +5,16 @@ import { MOTION_QUERY } from '@lib/motion';
 import { stubMatchMedia } from '@/test/match-media';
 import { useFlip } from './useFlip';
 
-function List({
-  order,
-  tops,
-  origin = 0,
-}: {
+interface ListProps {
   order: string[];
   tops: Record<string, number>;
   origin?: number;
-}) {
+  relativeTo?: 'container' | 'viewport';
+}
+
+function List({ order, tops, origin = 0, relativeTo }: ListProps) {
   const ref = useRef<HTMLUListElement>(null);
-  useFlip(ref, order.join());
+  useFlip(ref, order.join(), relativeTo);
   return (
     <ul ref={ref} data-top={origin}>
       {order.map((id) => (
@@ -68,6 +67,12 @@ describe('useFlip', () => {
     const { rerender } = render(<List order={['a', 'b']} tops={{ a: 0, b: 40 }} />);
     rerender(<List order={['a', 'b']} tops={{ a: 0.5, b: 40 }} origin={120} />);
     expect(animate).not.toHaveBeenCalled();
+  });
+
+  it('can follow items that move on screen with their container, like a stack pinned to the bottom', () => {
+    const { rerender } = render(<List order={['a']} tops={{ a: 0 }} origin={500} relativeTo="viewport" />);
+    rerender(<List order={['a', 'b']} tops={{ a: 0, b: 40 }} origin={460} relativeTo="viewport" />);
+    expect(animatedIds()).toEqual(['a']);
   });
 
   it('cancels a running slide before starting the next one', () => {
