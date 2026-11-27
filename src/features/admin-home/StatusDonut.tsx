@@ -1,3 +1,5 @@
+import { useId } from 'react';
+import { CountUp } from '@components/ui';
 import { cx } from '@lib/cx';
 import { formatCount, formatPercent } from '@lib/number';
 
@@ -24,6 +26,7 @@ export function StatusDonut({
   total: number;
   center: string;
 }) {
+  const sweep = useId();
   const lengths = parts.map(({ value }) => share(value, total) * CIRCUMFERENCE);
   const arcs = parts.map((part, index) => ({
     ...part,
@@ -38,27 +41,43 @@ export function StatusDonut({
   return (
     <div className="flex flex-col gap-[18px]">
       <div role="img" aria-label={summary} className="relative size-[148px] shrink-0 self-center">
-        <svg viewBox="0 0 100 100" className="motion-safe:animate-donut size-full -rotate-90">
+        <svg viewBox="0 0 100 100" className="size-full -rotate-90">
+          <mask id={sweep}>
+            <circle
+              key={arcs.map(({ length }) => length.toFixed(2)).join()}
+              r={RADIUS}
+              cx="50"
+              cy="50"
+              fill="none"
+              strokeWidth="14"
+              stroke="white"
+              pathLength={1}
+              strokeDasharray="1"
+              className="motion-safe:animate-draw"
+            />
+          </mask>
           <circle r={RADIUS} cx="50" cy="50" fill="none" strokeWidth="12" stroke="var(--surface-strong)" />
-          {arcs.map(({ key, stroke, value, length, offset: start }) =>
-            stroke && value > 0 ? (
-              <circle
-                key={key}
-                r={RADIUS}
-                cx="50"
-                cy="50"
-                fill="none"
-                strokeWidth="12"
-                stroke={stroke}
-                strokeDasharray={`${length.toFixed(2)} ${(CIRCUMFERENCE - length).toFixed(2)}`}
-                strokeDashoffset={(-start).toFixed(2)}
-              />
-            ) : null,
-          )}
+          <g mask={`url(#${sweep})`}>
+            {arcs.map(({ key, stroke, value, length, offset: start }) =>
+              stroke && value > 0 ? (
+                <circle
+                  key={key}
+                  r={RADIUS}
+                  cx="50"
+                  cy="50"
+                  fill="none"
+                  strokeWidth="12"
+                  stroke={stroke}
+                  strokeDasharray={`${length.toFixed(2)} ${(CIRCUMFERENCE - length).toFixed(2)}`}
+                  strokeDashoffset={(-start).toFixed(2)}
+                />
+              ) : null,
+            )}
+          </g>
         </svg>
         <div aria-hidden className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-text text-2xl/[1.1] font-[650] tabular-nums">
-            {formatPercent(share(first?.value ?? 0, total))}
+            <CountUp value={share(first?.value ?? 0, total)} format={formatPercent} />
           </span>
           <span className="text-text-muted text-[0.71875rem]">{center}</span>
         </div>
