@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/health": {
+    "/api/admin/audit-logs": {
         parameters: {
             query?: never;
             header?: never;
@@ -12,10 +12,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Verificar se o servidor está no ar
-         * @description Responde sem consultar o banco, para que verificações periódicas não acordem o banco de dados quando ele está desligado por inatividade.
+         * Consultar o registro de auditoria
+         * @description Lista, do mais recente para o mais antigo, o que administradores, integrações e rotinas fizeram: alterações de contas, perfis médicos, catálogo, política, chaves de integração e leitura de resultados. Cada registro traz a conta que agiu (`actor`, nulo para rotinas, integrações e contas que não existem mais), a `action`, o item afetado e os `metadata` com os campos alterados, nunca senhas nem chaves. Filtros: `from` e `to` (dias no fuso de São Paulo, o último incluído), `action` (do catálogo de ações), `actorId`, `entityType` e `entityId`. A paginação é por cursor, estável mesmo com novos registros: envie em `cursor` o `nextCursor` da resposta anterior até ele vir nulo. Devolve 30 registros por padrão e até 100 com `limit`. Os registros são apagados após o prazo de retenção definido na política (`auditRetentionDays`). Limite: 60 requisições por minuto por IP.
          */
-        get: operations["getHealth"];
+        get: operations["adminListAuditLogs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -73,7 +73,7 @@ export interface paths {
         };
         /**
          * Ver os indicadores de uso
-         * @description Complementa `GET /api/admin/reports` com os mesmos períodos e regras: mapa de calor de horários de maior procura (dia da semana ISO e hora de início no fuso de São Paulo, sem cancelados nem expirados), antecedência dos agendamentos em faixas com a mediana, os 10 médicos com mais consultas, todas as unidades com agendamentos, contas novas por intervalo e remarcações. Tudo lido no mesmo instante do banco. Só números: nada de dados pessoais. Limite: 30 requisições por minuto por IP.
+         * @description Complementa `GET /api/admin/reports` com os mesmos períodos e regras: mapa de calor de horários de maior procura (dia da semana ISO e hora de início no fuso de São Paulo, sem cancelados nem expirados), antecedência dos agendamentos em faixas com a mediana, os 10 médicos com mais consultas, todas as unidades com agendamentos, contas novas por intervalo e remarcações. Tudo lido no mesmo instante do banco. Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 30 requisições por minuto por IP.
          */
         get: operations["getAdminReportInsights"];
         put?: never;
@@ -93,7 +93,7 @@ export interface paths {
         };
         /**
          * Exportar os relatórios
-         * @description Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados, médicos e unidades) ou `xlsx` para abrir em planilha (abas Resumo, Série, Especialidades, Exames, Médicos e Unidades, com números, datas e percentuais de verdade). Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`). Só números, sem dados pessoais. Limite: 20 arquivos por minuto por IP.
+         * @description Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados, médicos e unidades) ou `xlsx` para abrir em planilha (abas Resumo, Série, Especialidades, Exames, Médicos e Unidades, com números, datas e percentuais de verdade). Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`). Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 20 arquivos por minuto por IP.
          */
         get: operations["exportAdminReport"];
         put?: never;
@@ -282,6 +282,74 @@ export interface paths {
          * @description Altera só os campos enviados. Trocar especialidade ou unidade é recusado enquanto o médico tiver consultas futuras.
          */
         patch: operations["adminUpdateDoctorProfile"];
+        trace?: never;
+    };
+    "/api/admin/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar comunicados
+         * @description Lista paginada dos comunicados, do mais novo para o mais antigo, com a situação de cada um calculada na hora (`scheduled`, `active` ou `ended`). `status` filtra por situação. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["adminListAnnouncements"];
+        put?: never;
+        /**
+         * Criar comunicado
+         * @description Cria um comunicado para os perfis escolhidos. Sem `startsAt`, ele entra no ar agora; sem `endsAt`, fica até ser apagado. O texto é simples e aparece como foi escrito. Registra `announcement.created` na auditoria. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["adminCreateAnnouncement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/announcements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Apagar comunicado
+         * @description Apaga o comunicado de vez; ele some na hora para quem o via. Registra `announcement.deleted` na auditoria, guardando o título. Limite: 60 requisições por minuto por IP.
+         */
+        delete: operations["adminDeleteAnnouncement"];
+        options?: never;
+        head?: never;
+        /**
+         * Alterar comunicado
+         * @description Altera só os campos enviados; `endsAt: null` remove o fim. O fim precisa continuar depois do início. Registra `announcement.updated` na auditoria, com os nomes dos campos alterados. Limite: 60 requisições por minuto por IP.
+         */
+        patch: operations["adminUpdateAnnouncement"];
+        trace?: never;
+    };
+    "/api/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver os comunicados no ar
+         * @description Comunicados no ar agora para o perfil da área aberta (`role`, um perfil da conta), no máximo 5: os críticos primeiro e, dentro de cada grupo, os de início mais recente. Uma conta só vê os comunicados dos perfis dela. O cliente pode consultar ao abrir a área e ao voltar o foco. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["listAnnouncements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/appointments": {
@@ -665,12 +733,12 @@ export interface paths {
         };
         /**
          * Ver a política de agendamento
-         * @description Janelas de cancelamento tardio, limite de reagendamentos, horizonte, antecedência mínima e limites de agendamentos ativos futuros por paciente (total, consultas e exames). Os limites de segurança, como tentativas de login e de redefinição de senha, ficam fixos no código e não aparecem aqui.
+         * @description Janelas de cancelamento tardio, limite de reagendamentos, horizonte, antecedência mínima e limites de agendamentos ativos futuros por paciente (total, consultas e exames), além das rotinas automáticas: antecedência do lembrete por e-mail, prazo para concluir consultas sem desfecho e retenção de notificações e de registros de auditoria. Os limites de segurança, como tentativas de login e de redefinição de senha, ficam fixos no código e não aparecem aqui.
          */
         get: operations["adminGetPolicy"];
         /**
          * Alterar a política de agendamento
-         * @description Substitui todos os valores da política e registra `policy.updated` na auditoria. Vale para as próximas ações de pacientes e médicos: baixar um limite de agendamentos ativos não cancela nada, só impede novos agendamentos enquanto o paciente estiver no limite. Cada limite de agendamentos ativos fica entre 1 e 50. O limite por tipo e o limite total valem juntos, então o menor dos dois é o que bloqueia primeiro.
+         * @description Substitui todos os valores da política e registra `policy.updated` na auditoria. Vale para as próximas ações de pacientes e médicos: baixar um limite de agendamentos ativos não cancela nada, só impede novos agendamentos enquanto o paciente estiver no limite. Cada limite de agendamentos ativos fica entre 1 e 50. O limite por tipo e o limite total valem juntos, então o menor dos dois é o que bloqueia primeiro. As rotinas valem a partir da próxima execução: reduzir a retenção apaga na limpeza seguinte o que ficar mais antigo que o novo prazo, e os registros de auditoria só são apagados depois de `auditRetentionDays` dias.
          */
         put: operations["adminUpdatePolicy"];
         post?: never;
@@ -837,7 +905,7 @@ export interface paths {
         };
         /**
          * Ver os avisos por e-mail
-         * @description Lista os avisos por e-mail dos perfis da conta, cada um com o perfil a que pertence e se está ligado. Sem escolha gravada, o aviso vem ligado. Os e-mails saem junto com os avisos do app e o lembrete sai até 24 horas antes de consultas e exames confirmados. Contas desativadas não recebem e-mail. Limite: 120 requisições de perfil por minuto por IP.
+         * @description Lista os avisos por e-mail dos perfis da conta, cada um com o perfil a que pertence e se está ligado. Sem escolha gravada, o aviso vem ligado. Os e-mails saem junto com os avisos do app e o lembrete sai com a antecedência definida na política em `reminderLeadHours`, 24 horas por padrão (até 10 minutos a mais, para cobrir o intervalo entre as rodadas da manutenção) de consultas e exames confirmados. Contas desativadas não recebem e-mail. Limite: 120 requisições de perfil por minuto por IP.
          */
         get: operations["listEmailPreferences"];
         put?: never;
@@ -1207,7 +1275,7 @@ export interface paths {
         put?: never;
         /**
          * Pedir link para redefinir a senha
-         * @description Envia ao e-mail um link válido por 30 minutos. A resposta é sempre 204, exista ou não a conta. Cada conta recebe no máximo um link a cada 15 minutos e 3 por dia; contas desativadas não recebem. Pedir de novo invalida o link anterior. Limite: 10 pedidos por IP a cada 15 minutos.
+         * @description Envia ao e-mail um link válido por 30 minutos. Se não houver conta ativa com o e-mail, responde 404 (`ACCOUNT_NOT_FOUND`) no campo `email`; se o envio for recusado pelos limites a seguir, responde 429 (`RESET_TOO_SOON`). Cada conta recebe no máximo um link a cada 30 segundos e 5 por hora; contas desativadas não recebem. Pedir de novo invalida o link anterior. Limite: 10 pedidos por IP a cada 15 minutos.
          */
         post: operations["requestPasswordReset"];
         delete?: never;
@@ -1307,7 +1375,7 @@ export interface paths {
         put?: never;
         /**
          * Entrar
-         * @description Confere e-mail e senha e devolve um token de sessão. Sem "Lembrar de mim", a sessão expira após 12 horas sem uso; com ele, dura 7 dias. Nenhuma sessão passa de 7 dias. Senha errada e e-mail inexistente recebem a mesma resposta. Limites: 30 tentativas por IP e 5 senhas erradas por e-mail e IP a cada 15 minutos, e 50 senhas erradas por e-mail por hora.
+         * @description Confere e-mail e senha e devolve um token de sessão. Sem "Lembrar de mim", a sessão expira após 12 horas sem uso; com ele, dura 7 dias. Nenhuma sessão passa de 7 dias. Senha errada e e-mail inexistente recebem a mesma resposta. Limites: 30 tentativas por IP e 5 senhas erradas por e-mail e IP a cada 15 minutos, e 50 senhas erradas por e-mail por hora. Esse último limite não vale para um IP que já tem sessão da conta, para que errar a senha de alguém não tranque essa pessoa no aparelho que ela usa.
          */
         post: operations["login"];
         delete?: never;
@@ -1444,6 +1512,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Verificar se o servidor está no ar
+         * @description Responde sem consultar o banco, para que verificações periódicas não acordem o banco de dados quando ele está desligado por inatividade.
+         */
+        get: operations["getHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1469,32 +1557,6 @@ export interface components {
             fields?: {
                 [key: string]: string;
             };
-        };
-        /**
-         * @example {
-         *       "status": "ok"
-         *     }
-         */
-        HealthResponse: {
-            /** @enum {string} */
-            status: "ok";
-        };
-        AdminHome: {
-            /**
-             * @description Contas ativas com o perfil de paciente. Toda conta nasce paciente, então médicos e administradores também entram.
-             * @example 127
-             */
-            patients: number;
-            /**
-             * @description Contas ativas com o perfil de médico.
-             * @example 61
-             */
-            doctors: number;
-            /**
-             * @description Consultas que começam hoje no fuso de São Paulo pendentes, confirmadas, concluídas ou com falta registrada, sem as canceladas e as não confirmadas a tempo.
-             * @example 24
-             */
-            appointmentsToday: number;
         };
         Doctor: {
             /** Format: uuid */
@@ -1555,6 +1617,66 @@ export interface components {
                     endsAt: string;
                 }[];
             }[];
+        };
+        AuditLog: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * @description `user` para contas, `integration` para sistemas externos e `system` para rotinas automáticas.
+             * @enum {string}
+             */
+            actorType: "user" | "integration" | "system";
+            /** @description Conta que agiu. Nulo para rotinas automáticas, integrações e contas que não existem mais. */
+            actor: {
+                /** Format: uuid */
+                id: string;
+                /** @example Marina Costa */
+                fullName: string;
+                /** @example marina.costa@email.com */
+                email: string;
+            } | null;
+            /**
+             * @description Ação registrada, como `user.deactivated`.
+             * @example user.deactivated
+             */
+            action: string;
+            /** @example user */
+            entityType: string | null;
+            /** @example 0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30 */
+            entityId: string | null;
+            /** @description Detalhes da ação, como os campos alterados. Nunca guarda senhas nem chaves. */
+            metadata: {
+                [key: string]: unknown;
+            };
+            /** @example 203.0.113.7 */
+            ip: string | null;
+        };
+        AuditLogPage: {
+            items: components["schemas"]["AuditLog"][];
+            /**
+             * Format: uuid
+             * @description Envie em `cursor` para buscar os registros seguintes. Nulo quando não há mais.
+             */
+            nextCursor: string | null;
+        };
+        AdminHome: {
+            /**
+             * @description Contas ativas com o perfil de paciente. Toda conta nasce paciente, então médicos e administradores também entram.
+             * @example 127
+             */
+            patients: number;
+            /**
+             * @description Contas ativas com o perfil de médico.
+             * @example 61
+             */
+            doctors: number;
+            /**
+             * @description Consultas que começam hoje no fuso de São Paulo pendentes, confirmadas, concluídas ou com falta registrada, sem as canceladas e as não confirmadas a tempo.
+             * @example 24
+             */
+            appointmentsToday: number;
         };
         AdminReport: {
             period: {
@@ -2010,7 +2132,7 @@ export interface components {
              */
             phone?: null | "" | string;
             /**
-             * @description Data de nascimento (AAAA-MM-DD), de 1900-01-01 até hoje no fuso de São Paulo. Envie `null` para remover.
+             * @description Data de nascimento (AAAA-MM-DD), de no máximo 120 anos atrás até hoje no fuso de São Paulo. Uma data já salva continua aceita. Envie `null` para remover.
              * @example 1986-03-12
              */
             birthDate?: null | "" | string;
@@ -2191,6 +2313,181 @@ export interface components {
             futureAppointmentsAsPatient: number;
             /** @description Consultas futuras que ela atende. */
             futureAppointmentsAsDoctor: number;
+        };
+        Notification: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Tipo do aviso; o cliente monta o texto a partir dele.
+             * @enum {string}
+             */
+            type: "appointment_requested" | "appointment_rescheduled" | "appointment_cancelled_by_patient" | "appointment_confirmed" | "appointment_cancelled" | "appointment_expired" | "exam_result_available" | "user_registered";
+            /**
+             * @description Dados para montar o texto. Em `user_registered`, `fullName` é o nome atual da conta, lido na hora. Nunca traz observações, motivos nem resultados de exame.
+             * @example {
+             *       "userId": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+             *       "fullName": "Ana Maria Silva"
+             *     }
+             */
+            params: {
+                [key: string]: string | number | boolean | null;
+            };
+            /**
+             * Format: uuid
+             * @description Agendamento do aviso; nulo só em `user_registered`.
+             */
+            bookingId: string | null;
+            /** Format: date-time */
+            readAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        NotificationPage: {
+            items: components["schemas"]["Notification"][];
+            page: number;
+            pageSize: number;
+            total: number;
+        };
+        UnreadNotificationCount: {
+            /** @example 3 */
+            count: number;
+        };
+        /**
+         * @example {
+         *       "title": "Manutenção programada",
+         *       "body": "O sistema ficará fora do ar no sábado, das 2h às 4h.",
+         *       "severity": "warning",
+         *       "audienceRoles": [
+         *         "patient",
+         *         "doctor"
+         *       ],
+         *       "startsAt": "2026-11-28T12:00:00.000Z",
+         *       "endsAt": "2026-11-29T12:00:00.000Z"
+         *     }
+         */
+        CreateAnnouncementRequest: {
+            /** @example Manutenção programada */
+            title: string;
+            /**
+             * @description Texto simples, exibido como está, sem formatação.
+             * @example O sistema ficará fora do ar no sábado, das 2h às 4h.
+             */
+            body: string;
+            /**
+             * @description Gravidade: `info`, `warning` ou `critical`. Comunicados críticos aparecem primeiro.
+             * @default info
+             * @example info
+             * @enum {string}
+             */
+            severity: "info" | "warning" | "critical";
+            /**
+             * @description Perfis que veem o comunicado, sem repetição.
+             * @example [
+             *       "patient",
+             *       "doctor"
+             *     ]
+             */
+            audienceRoles: ("patient" | "doctor" | "admin")[];
+            /**
+             * Format: date-time
+             * @description Quando o comunicado passa a aparecer. Sem ele, agora.
+             * @example 2026-11-28T12:00:00.000Z
+             */
+            startsAt?: string;
+            /**
+             * Format: date-time
+             * @description Quando deixa de aparecer; precisa ser depois do início.
+             * @example 2026-11-29T12:00:00.000Z
+             */
+            endsAt?: string | null;
+        };
+        /**
+         * @example {
+         *       "severity": "critical",
+         *       "endsAt": null
+         *     }
+         */
+        UpdateAnnouncementRequest: {
+            /** @example Manutenção programada */
+            title?: string;
+            /**
+             * @description Texto simples, exibido como está, sem formatação.
+             * @example O sistema ficará fora do ar no sábado, das 2h às 4h.
+             */
+            body?: string;
+            /**
+             * @description Gravidade: `info`, `warning` ou `critical`. Comunicados críticos aparecem primeiro.
+             * @example info
+             * @enum {string}
+             */
+            severity?: "info" | "warning" | "critical";
+            /**
+             * @description Perfis que veem o comunicado, sem repetição.
+             * @example [
+             *       "patient",
+             *       "doctor"
+             *     ]
+             */
+            audienceRoles?: ("patient" | "doctor" | "admin")[];
+            /**
+             * Format: date-time
+             * @description Quando o comunicado passa a aparecer. Sem ele, agora.
+             * @example 2026-11-28T12:00:00.000Z
+             */
+            startsAt?: string;
+            /**
+             * Format: date-time
+             * @description Quando deixa de aparecer; `null` remove o fim. Precisa ser depois do início.
+             * @example 2026-11-29T12:00:00.000Z
+             */
+            endsAt?: string | null;
+        };
+        Announcement: {
+            /** Format: uuid */
+            id: string;
+            /** @example Manutenção programada */
+            title: string;
+            /** @example O sistema ficará fora do ar no sábado, das 2h às 4h. */
+            body: string;
+            /** @enum {string} */
+            severity: "info" | "warning" | "critical";
+            audienceRoles: ("patient" | "doctor" | "admin")[];
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string | null;
+            /**
+             * @description `scheduled` antes do início, `active` no ar, `ended` depois do fim. Calculado na hora da consulta.
+             * @enum {string}
+             */
+            status: "scheduled" | "active" | "ended";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AnnouncementPage: {
+            items: components["schemas"]["Announcement"][];
+            page: number;
+            pageSize: number;
+            total: number;
+        };
+        VisibleAnnouncement: {
+            /** Format: uuid */
+            id: string;
+            /** @example Manutenção programada */
+            title: string;
+            /** @example O sistema ficará fora do ar no sábado, das 2h às 4h. */
+            body: string;
+            /** @enum {string} */
+            severity: "info" | "warning" | "critical";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string | null;
+        };
+        VisibleAnnouncements: {
+            items: components["schemas"]["VisibleAnnouncement"][];
         };
         BookAppointmentRequest: {
             /**
@@ -2729,6 +3026,26 @@ export interface components {
              * @example 5
              */
             maxActiveExams: number;
+            /**
+             * @description Antecedência, em horas, do e-mail de lembrete enviado para agendamentos confirmados.
+             * @example 24
+             */
+            reminderLeadHours: number;
+            /**
+             * @description Horas após o início de uma consulta confirmada sem registro de desfecho para a rotina concluí-la automaticamente.
+             * @example 72
+             */
+            autoCompleteAfterHours: number;
+            /**
+             * @description Dias em que as notificações são mantidas antes de serem apagadas pela rotina de limpeza.
+             * @example 90
+             */
+            notificationRetentionDays: number;
+            /**
+             * @description Dias em que os registros de auditoria são mantidos antes de serem apagados pela rotina de limpeza.
+             * @example 180
+             */
+            auditRetentionDays: number;
         };
         Policy: {
             /**
@@ -2771,46 +3088,28 @@ export interface components {
              * @example 5
              */
             maxActiveExams: number;
+            /**
+             * @description Antecedência, em horas, do e-mail de lembrete enviado para agendamentos confirmados.
+             * @example 24
+             */
+            reminderLeadHours: number;
+            /**
+             * @description Horas após o início de uma consulta confirmada sem registro de desfecho para a rotina concluí-la automaticamente.
+             * @example 72
+             */
+            autoCompleteAfterHours: number;
+            /**
+             * @description Dias em que as notificações são mantidas antes de serem apagadas pela rotina de limpeza.
+             * @example 90
+             */
+            notificationRetentionDays: number;
+            /**
+             * @description Dias em que os registros de auditoria são mantidos antes de serem apagados pela rotina de limpeza.
+             * @example 180
+             */
+            auditRetentionDays: number;
             /** Format: date-time */
             updatedAt: string;
-        };
-        Notification: {
-            /** Format: uuid */
-            id: string;
-            /**
-             * @description Tipo do aviso; o cliente monta o texto a partir dele.
-             * @enum {string}
-             */
-            type: "appointment_requested" | "appointment_rescheduled" | "appointment_cancelled_by_patient" | "appointment_confirmed" | "appointment_cancelled" | "appointment_expired" | "exam_result_available" | "user_registered";
-            /**
-             * @description Dados para montar o texto. Em `user_registered`, `fullName` é o nome atual da conta, lido na hora. Nunca traz observações, motivos nem resultados de exame.
-             * @example {
-             *       "userId": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
-             *       "fullName": "Ana Maria Silva"
-             *     }
-             */
-            params: {
-                [key: string]: string | number | boolean | null;
-            };
-            /**
-             * Format: uuid
-             * @description Agendamento do aviso; nulo só em `user_registered`.
-             */
-            bookingId: string | null;
-            /** Format: date-time */
-            readAt: string | null;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        NotificationPage: {
-            items: components["schemas"]["Notification"][];
-            page: number;
-            pageSize: number;
-            total: number;
-        };
-        UnreadNotificationCount: {
-            /** @example 3 */
-            count: number;
         };
         DoctorAppointment: {
             /** Format: uuid */
@@ -3123,7 +3422,7 @@ export interface components {
         };
         EmailPreference: {
             /**
-             * @description Assunto do aviso: `booking_reminder` (lembrete 24 horas antes), `booking_decision` (confirmação, cancelamento ou pedido não confirmado), `exam_result` (resultado disponível), `appointment_request` (pedido novo ou reagendado), `appointment_cancellation` (consulta cancelada pelo paciente ou pela administração) e `user_registration` (conta nova).
+             * @description Assunto do aviso: `booking_reminder` (lembrete com a antecedência definida na política em `reminderLeadHours`), `booking_decision` (confirmação, cancelamento ou pedido não confirmado), `exam_result` (resultado disponível), `appointment_request` (pedido novo ou reagendado), `appointment_cancellation` (consulta cancelada pelo paciente ou pela administração) e `user_registration` (conta nova).
              * @example booking_reminder
              * @enum {string}
              */
@@ -3148,7 +3447,7 @@ export interface components {
              */
             preferences: {
                 /**
-                 * @description Assunto do aviso: `booking_reminder` (lembrete 24 horas antes), `booking_decision` (confirmação, cancelamento ou pedido não confirmado), `exam_result` (resultado disponível), `appointment_request` (pedido novo ou reagendado), `appointment_cancellation` (consulta cancelada pelo paciente ou pela administração) e `user_registration` (conta nova).
+                 * @description Assunto do aviso: `booking_reminder` (lembrete com a antecedência definida na política em `reminderLeadHours`), `booking_decision` (confirmação, cancelamento ou pedido não confirmado), `exam_result` (resultado disponível), `appointment_request` (pedido novo ou reagendado), `appointment_cancellation` (consulta cancelada pelo paciente ou pela administração) e `user_registration` (conta nova).
                  * @example booking_reminder
                  * @enum {string}
                  */
@@ -3835,6 +4134,15 @@ export interface components {
                 weight: components["schemas"]["WeightReading"] | null;
             };
         };
+        /**
+         * @example {
+         *       "status": "ok"
+         *     }
+         */
+        HealthResponse: {
+            /** @enum {string} */
+            status: "ok";
+        };
     };
     responses: never;
     parameters: never;
@@ -3844,22 +4152,102 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    getHealth: {
+    adminListAuditLogs: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Primeiro dia, no fuso de São Paulo. */
+                from?: string;
+                /** @description Último dia, incluído, no fuso de São Paulo. */
+                to?: string;
+                /** @description Só registros desta ação, entre as do catálogo. */
+                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted";
+                /** @description Só ações feitas por esta conta. */
+                actorId?: string;
+                /** @description Só registros deste tipo de item, como `user`, `unit` ou `settings`. */
+                entityType?: string;
+                /** @description Só registros deste item. Combine com `entityType`. */
+                entityId?: string;
+                /** @description O `nextCursor` da resposta anterior, para buscar os registros mais antigos. */
+                cursor?: string;
+                /** @description Quantos registros por resposta, de 1 a 100. */
+                limit?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Servidor no ar. */
+            /** @description Página de registros de auditoria. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HealthResponse"];
+                    "application/json": components["schemas"]["AuditLogPage"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
@@ -4435,7 +4823,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4443,8 +4831,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Você não tem acesso a esta área.",
-                     *       "code": "FORBIDDEN"
+                     *       "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -4935,7 +5323,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4943,8 +5331,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Você não tem acesso a esta área.",
-                     *       "code": "FORBIDDEN"
+                     *       "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -5219,10 +5607,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Um link foi enviado há pouco ou o limite do dia foi atingido. Tente mais tarde.",
+                     *       "message": "Um link foi enviado há pouco ou o limite de links foi atingido. Tente mais tarde.",
                      *       "code": "RESET_NOT_SENT",
                      *       "fields": {
-                     *         "_root": "Um link foi enviado há pouco ou o limite do dia foi atingido. Tente mais tarde."
+                     *         "_root": "Um link foi enviado há pouco ou o limite de links foi atingido. Tente mais tarde."
                      *       }
                      *     }
                      */
@@ -5315,7 +5703,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5323,8 +5711,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Você não tem acesso a esta área.",
-                     *       "code": "FORBIDDEN"
+                     *       "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -5449,7 +5837,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5457,8 +5845,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Você não tem acesso a esta área.",
-                     *       "code": "FORBIDDEN"
+                     *       "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -5586,7 +5974,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5594,8 +5982,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Você não tem acesso a esta área.",
-                     *       "code": "FORBIDDEN"
+                     *       "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -5737,7 +6125,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5745,8 +6133,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Você não tem acesso a esta área.",
-                     *       "code": "FORBIDDEN"
+                     *       "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -5917,6 +6305,544 @@ export interface operations {
                      *       "fields": {
                      *         "specialtyId": "Escolha uma especialidade ativa."
                      *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminListAnnouncements: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Só os agendados (`scheduled`), no ar agora (`active`) ou encerrados (`ended`). */
+                status?: "scheduled" | "active" | "ended";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de comunicados. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnouncementPage"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminCreateAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateAnnouncementRequest"];
+            };
+        };
+        responses: {
+            /** @description Comunicado criado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminDeleteAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Comunicado apagado. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Comunicado não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminUpdateAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateAnnouncementRequest"];
+            };
+        };
+        responses: {
+            /** @description Comunicado atualizado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Comunicado não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listAnnouncements: {
+        parameters: {
+            query: {
+                /** @description Perfil da área aberta no cliente; precisa ser um perfil da conta. */
+                role: "patient" | "doctor" | "admin";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Comunicados no ar. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisibleAnnouncements"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -11157,7 +12083,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -11165,8 +12091,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Você não tem acesso a esta área.",
-                     *       "code": "FORBIDDEN"
+                     *       "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -12009,6 +12935,24 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Não existe conta ativa com o e-mail (`ACCOUNT_NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Não encontramos uma conta com este e-mail.",
+                     *       "code": "ACCOUNT_NOT_FOUND",
+                     *       "fields": {
+                     *         "email": "Não encontramos uma conta com este e-mail."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
             429: {
                 headers: {
@@ -12466,8 +13410,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "E-mail ou senha incorretos.",
-                     *       "code": "INVALID_CREDENTIALS"
+                     *       "code": "INVALID_CREDENTIALS",
+                     *       "message": "E-mail ou senha incorretos."
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -12481,8 +13425,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Esta conta está desativada.",
-                     *       "code": "USER_INACTIVE"
+                     *       "code": "USER_INACTIVE",
+                     *       "message": "Esta conta está desativada."
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -13153,6 +14097,41 @@ export interface operations {
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Servidor no ar. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
                 };
             };
             /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
