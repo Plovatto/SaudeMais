@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { MOTION_MS } from '@lib/motion';
 import css from './index.css?raw';
 
 function block(selector: string): Record<string, string> {
@@ -144,5 +145,24 @@ describe('interaction variants', () => {
     expect(button({ disabled: '', 'aria-busy': 'true' }).matches(unavailable)).toBe(true);
     expect(button({ 'aria-disabled': 'true', 'aria-busy': 'true' }).matches(unavailable)).toBe(false);
     expect(button({}).matches(unavailable)).toBe(false);
+  });
+});
+
+describe('motion tokens', () => {
+  const token = (name: string) => new RegExp(`--${name}:\\s*([^;]+);`).exec(css)?.[1]?.trim();
+
+  it.each([
+    ['duration-exit', MOTION_MS.exit],
+    ['duration-popover-exit', MOTION_MS.popoverExit],
+    ['duration-sheet-exit', MOTION_MS.sheetExit],
+    ['duration-base', MOTION_MS.base],
+    ['duration-count', MOTION_MS.count],
+  ])('keeps --%s in sync with the timers that wait for it', (name, ms) => {
+    expect(token(name)).toBe(`${ms}ms`);
+  });
+
+  it('turns view transitions off when motion is reduced', () => {
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduced).toMatch(/::view-transition-new\(\*\)\s*\{\s*animation: none !important;/);
   });
 });
