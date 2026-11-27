@@ -5,7 +5,7 @@ import { BookingRow } from '@components/bookings/BookingRow';
 import { DetailPane } from '@components/bookings/DetailPane';
 import { PagedResults } from '@components/bookings/PagedResults';
 import { PageHeader } from '@components/layout/PageHeader';
-import { Button, ButtonLink, Card, EmptyState, TabPanel, Tabs } from '@components/ui';
+import { AnimatedList, Button, ButtonLink, Card, EmptyState, TabPanel, Tabs } from '@components/ui';
 import { groupHeader, overline } from '@components/ui/styles';
 import { areas, BOOK_APPOINTMENT_PATH, BOOKING_PARAM } from '@constants/areas';
 import { useListSelection } from '@hooks/useListSelection';
@@ -53,6 +53,14 @@ const TABS = [
 ] as const;
 
 type TabValue = (typeof TABS)[number]['value'];
+
+type MonthRow = { key: string; month: string; booking?: PatientBooking };
+
+const monthRows = (items: PatientBooking[]): MonthRow[] =>
+  groupConsecutive(items, (booking) => formatMonth(booking.startsAt)).flatMap(({ key, items: bookings }) => [
+    { key: `month-${key}`, month: key },
+    ...bookings.map((booking) => ({ key: booking.id, month: key, booking })),
+  ]);
 
 const count = (total: number) => plural(total, 'agendamento', 'agendamentos');
 
@@ -179,23 +187,24 @@ export function PatientBookingsPage() {
                 aria-label="Lista de agendamentos"
                 className="overflow-hidden"
               >
-                {groupConsecutive(items, (booking) => formatMonth(booking.startsAt)).map((group) => (
-                  <div key={group.key}>
-                    <p className={cx(groupHeader, overline, 'not-first:border-t')}>{group.key}</p>
-                    <ul className="divide-border divide-y">
-                      {group.items.map((booking) => (
-                        <li key={booking.id}>
-                          <BookingRow
-                            booking={booking}
-                            selected={desktop && booking.id === selected?.id}
-                            onSelect={() => select(booking)}
-                            opensDialog={!desktop}
-                          />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+                <AnimatedList
+                  key={`${list.tab.value}|${valid.tipo}|${valid.status}`}
+                  items={monthRows(items)}
+                  getKey={(row) => row.key}
+                  className="divide-border divide-y"
+                  renderItem={({ booking, month }) =>
+                    booking ? (
+                      <BookingRow
+                        booking={booking}
+                        selected={desktop && booking.id === selected?.id}
+                        onSelect={() => select(booking)}
+                        opensDialog={!desktop}
+                      />
+                    ) : (
+                      <p className={cx(groupHeader, overline, 'border-b-0')}>{month}</p>
+                    )
+                  }
+                />
               </Card>
             )}
           </PagedResults>
