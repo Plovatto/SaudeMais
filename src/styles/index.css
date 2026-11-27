@@ -253,9 +253,11 @@
   --duration-spring: 360ms;
   --duration-chart: 600ms;
   --duration-count: 500ms;
+  --duration-panel: 150ms;
+  --duration-fade: 180ms;
   --stagger-step: 40ms;
   --animate-rise: rise var(--duration-base) var(--ease-out-quint) backwards;
-  --animate-fade: fade 180ms ease-out both;
+  --animate-fade: fade var(--duration-fade) ease-out both;
   --animate-fade-out: fade-out var(--duration-exit) var(--ease-out-cubic) both;
   --animate-drop: drop var(--duration-popover) var(--ease-out-quint) both;
   --animate-lift: lift var(--duration-popover) var(--ease-out-quint) both;

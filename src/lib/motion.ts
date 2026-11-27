@@ -2,6 +2,7 @@ export const MOTION_QUERY = '(prefers-reduced-motion: no-preference)';
 
 export const MOTION_MS = {
   panel: 150,
+  fade: 180,
   base: 200,
   exit: 160,
   popoverExit: 100,
