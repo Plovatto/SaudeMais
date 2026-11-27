@@ -167,6 +167,14 @@ describe('motion tokens', () => {
     expect(token('animate-fade')).toBe('fade var(--duration-fade) ease-out both');
   });
 
+  it('shakes an error only after it has revealed, without holding the shake start during the reveal', () => {
+    const [reveal, shake] = (token('animate-reveal-shake') ?? '')
+      .split(',')
+      .map((part) => part.trim().replace(/\s+/g, ' '));
+    expect(reveal).toBe(token('animate-reveal-down'));
+    expect(shake).toBe('shake 320ms var(--ease-in-out-cubic) var(--duration-base)');
+  });
+
   it('keeps the scripted easing in sync with its token', () => {
     expect(token('ease-in-out-cubic')).toBe(MOTION_EASE.inOutCubic);
   });

@@ -28,9 +28,8 @@ export function FormAlert({ tone = 'danger', role = 'alert', icon, children }: F
       role={role}
       className={cx(
         'rounded-tile flex items-start gap-3 px-3.5 py-3 text-[0.8125rem] font-medium',
-        revealDown,
+        tone === 'danger' ? 'motion-safe:animate-reveal-shake' : revealDown,
         tones[tone].className,
-        tone === 'danger' && 'motion-safe:animate-shake',
       )}
     >
       <IconSlot className="mt-px text-base">{icon ?? tones[tone].icon}</IconSlot>

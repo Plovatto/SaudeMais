@@ -274,6 +274,9 @@
   --animate-draw: progress var(--duration-chart) var(--ease-out-quint) both;
   --animate-check: progress 420ms var(--ease-out-quint) 120ms both;
   --animate-shake: shake 320ms var(--ease-in-out-cubic) both;
+  --animate-reveal-shake:
+    reveal-down var(--duration-base) var(--ease-out-quint) both,
+    shake 320ms var(--ease-in-out-cubic) var(--duration-base);
   --animate-cell: fade var(--duration-base) ease-out backwards;
   --animate-progress-bar: progress-bar 1.2s var(--ease-in-out-cubic) infinite;
   --animate-pop: pop var(--duration-base) var(--ease-out-quint) both;

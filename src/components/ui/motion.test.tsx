@@ -4,6 +4,7 @@ import { MOTION_MS, MOTION_QUERY } from '@lib/motion';
 import { stubMatchMedia } from '@/test/match-media';
 import { AnimatedList } from './AnimatedList';
 import { Collapse } from './Collapse';
+import { FormAlert } from './FormAlert';
 import { Loaded } from './Loaded';
 import { StatusChip } from './StatusChip';
 import { SuccessCheck } from './SuccessCheck';
@@ -98,6 +99,21 @@ describe('SuccessCheck', () => {
     render(<SuccessCheck label="Consulta agendada" />);
     const check = screen.getByRole('img', { name: 'Consulta agendada' });
     expect(check.querySelector('path')?.getAttribute('class')).toContain('animate-check');
+  });
+});
+
+describe('FormAlert', () => {
+  const animations = (element: HTMLElement) =>
+    [...element.classList].filter((name) => name.includes('animate-'));
+
+  it('reveals an error and then shakes it through a single composed animation', () => {
+    render(<FormAlert>Senha incorreta</FormAlert>);
+    expect(animations(screen.getByRole('alert'))).toEqual(['motion-safe:animate-reveal-shake']);
+  });
+
+  it('only reveals the calmer tones', () => {
+    render(<FormAlert tone="info">Dica</FormAlert>);
+    expect(animations(screen.getByRole('alert'))).toEqual(['motion-safe:animate-reveal-down']);
   });
 });
 
