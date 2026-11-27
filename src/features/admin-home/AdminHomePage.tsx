@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { LuCalendarDays, LuCheck, LuUsers, LuX } from 'react-icons/lu';
 import { PageHeader } from '@components/layout/PageHeader';
 import { countDelta, rateDelta } from '@components/reports/report-deltas';
@@ -30,6 +30,7 @@ import {
   StackedColumns,
   StatTile,
   stagger,
+  CountUp,
   DeltaBadge,
   type ChartRow,
   type ChartSeries,
@@ -180,7 +181,7 @@ function PanelCharts({
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2.5">
             <span className="text-text text-[1.875rem]/[1.1] font-[650] tracking-[-0.02em] tabular-nums">
-              {formatCount(outcomes.total)}
+              <CountUp value={outcomes.total} />
             </span>
             {delta && <DeltaBadge delta={delta} />}
           </div>
@@ -263,10 +264,12 @@ export function AdminHomePage() {
   const current = useQuery({
     queryKey: queryKeys.adminReport(period),
     queryFn: ({ signal }) => fetchAdminReport(period, signal),
+    placeholderData: keepPreviousData,
   });
   const past = useQuery({
     queryKey: queryKeys.adminReport(before),
     queryFn: ({ signal }) => fetchAdminReport(before, signal),
+    placeholderData: keepPreviousData,
   });
   const report = current.data;
   const outcomes = report && reportOutcomes(report);
@@ -294,7 +297,13 @@ export function AdminHomePage() {
           <QueryError error={current.error} onRetry={() => void current.refetch()} />
         </Card>
       ) : (
-        <div className="flex flex-col gap-4 lg:gap-5">
+        <div
+          aria-busy={current.isPlaceholderData}
+          className={cx(
+            'flex flex-col gap-4 transition-opacity duration-(--duration-base) lg:gap-5',
+            current.isPlaceholderData && 'opacity-60',
+          )}
+        >
           <PanelStats outcomes={outcomes} previous={previous} report={report} versus={versus} />
           {!report || !outcomes ? (
             <PanelSkeleton />

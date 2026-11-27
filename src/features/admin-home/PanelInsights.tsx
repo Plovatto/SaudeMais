@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { fetchAdminInsights, type AdminInsights, type Period } from '@components/reports/reports-api';
 import {
   Card,
@@ -117,6 +117,7 @@ export function PanelInsights({ period, grid }: { period: Period; grid: string }
   const query = useQuery({
     queryKey: queryKeys.adminInsights(period),
     queryFn: ({ signal }) => fetchAdminInsights(period, signal),
+    placeholderData: keepPreviousData,
   });
   if (query.isError) {
     return (
