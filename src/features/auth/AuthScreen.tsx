@@ -5,6 +5,7 @@ import { APP_NAME } from '@components/layout/route-handle';
 import { ThemeToggle } from '@components/layout/ThemeToggle';
 import { stagger, staggerChildren, staggerDelay } from '@components/ui';
 import { cx } from '@lib/cx';
+import { useSkipEntranceOnReload } from '@hooks/useSkipEntranceOnReload';
 import { PulseLine } from '@components/layout/PulseLine';
 import { FloatingCards } from './AuthShowcase';
 
@@ -29,8 +30,10 @@ const blob = 'pointer-events-none absolute -z-10 rounded-full';
 const ripple = 'absolute inset-0 rounded-full border border-white/50 motion-safe:animate-ripple';
 
 export function AuthScreen({ art, title, subtitle, children, wide = false }: AuthScreenProps) {
+  const instant = useSkipEntranceOnReload();
   return (
     <div
+      data-instant={instant || undefined}
       className={cx(
         authGradient,
         'relative isolate flex min-h-dvh flex-col overflow-hidden text-white [--focus:#fff] lg:flex-row',
