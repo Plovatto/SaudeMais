@@ -8,6 +8,10 @@ import {
   LuStethoscope,
   LuUserRound,
 } from 'react-icons/lu';
+import {
+  ANNOUNCEMENT_SEVERITIES,
+  type AnnouncementSeverity,
+} from '@components/announcements/announcement-display';
 import type { SoftTone } from '@components/ui/styles';
 import { areas, type Role } from '@constants/areas';
 import { WEEKDAYS } from '@constants/weekdays';
@@ -167,8 +171,6 @@ const LABELS: Record<string, string> = {
   auditRetentionDays: 'Auditoria guardada',
 };
 
-const SEVERITIES: Record<string, string> = { info: 'Informativo', warning: 'Atenção', critical: 'Crítico' };
-
 const STATUSES: Record<string, string> = { final: 'Final', amended: 'Corrigido' };
 
 const KINDS: Record<string, string> = { lab: 'Laboratório', imaging: 'Imagem' };
@@ -187,7 +189,10 @@ function scalarText(key: string, value: unknown): string {
   if (typeof value !== 'string') return JSON.stringify(value);
   if (key === 'role' || key === 'roles' || key === 'audienceRoles')
     return value.split(',').map(roleLabel).join(', ');
-  if (key === 'severity') return SEVERITIES[value] ?? value;
+  if (key === 'severity')
+    return Object.hasOwn(ANNOUNCEMENT_SEVERITIES, value)
+      ? ANNOUNCEMENT_SEVERITIES[value as AnnouncementSeverity].label
+      : value;
   if (key === 'status') return STATUSES[value] ?? value;
   if (key === 'kind') return KINDS[value] ?? value;
   if (ISO_INSTANT.test(value)) return formatDateTime(value);
