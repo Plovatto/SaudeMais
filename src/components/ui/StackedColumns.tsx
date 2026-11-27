@@ -25,6 +25,11 @@ export interface StackedColumnsProps<K extends string> {
 
 const TICKS = 4;
 const DENSE_ROWS = 31;
+const STAGGER_MS = 20;
+const STAGGER_SPAN_MS = 240;
+
+const growDelay = (index: number, count: number) =>
+  `${Math.round(index * Math.min(STAGGER_MS, STAGGER_SPAN_MS / Math.max(count - 1, 1)))}ms`;
 
 function axisTop(max: number) {
   const raw = Math.max(1, max / TICKS);
@@ -79,6 +84,7 @@ export function StackedColumns<K extends string>({ label, rowHeader, series, row
             </div>
           ))}
           <div
+            key={rows.map((row) => row.key).join()}
             className={cx('absolute inset-0 flex items-end', rows.length > DENSE_ROWS ? 'gap-px' : 'gap-0.5')}
             onPointerLeave={(event) => {
               if (event.pointerType === 'mouse') setActive(null);
@@ -90,13 +96,16 @@ export function StackedColumns<K extends string>({ label, rowHeader, series, row
                 onPointerEnter={() => setActive(index)}
                 onPointerDown={() => setActive(index)}
                 className={cx(
-                  'flex h-full min-w-0 flex-1 items-end justify-center transition-opacity',
+                  'flex h-full min-w-0 flex-1 items-end justify-center transition-opacity duration-(--duration-fast)',
                   active !== null && active !== index && 'opacity-50',
                 )}
               >
                 <div
                   className="motion-safe:animate-grow flex w-full max-w-6 origin-bottom flex-col-reverse gap-0.5 overflow-hidden rounded-t-[4px]"
-                  style={{ height: `${((totals[index] ?? 0) / top) * 100}%` }}
+                  style={{
+                    height: `${((totals[index] ?? 0) / top) * 100}%`,
+                    animationDelay: growDelay(index, rows.length),
+                  }}
                 >
                   {series.map(({ key, swatch }) =>
                     row.values[key] > 0 ? (
@@ -160,7 +169,7 @@ export function StackedColumns<K extends string>({ label, rowHeader, series, row
       >
         {showTable ? 'Ocultar tabela' : 'Ver tabela'}
       </Button>
-      <div id={tableId} hidden={!showTable} className="overflow-x-auto">
+      <div id={tableId} hidden={!showTable} className="motion-safe:animate-fade overflow-x-auto">
         <table className="w-full text-sm">
           <caption className="sr-only">{label}</caption>
           <thead>
