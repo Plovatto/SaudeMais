@@ -20,6 +20,12 @@ const serve = (items: unknown[]) =>
 const announcementCalls = (calls: ReturnType<typeof serve>['calls']) =>
   calls.filter((call) => call.url.pathname === PATH).map((call) => call.url.searchParams.get('role'));
 
+const liveRegion = () => {
+  const region = document.querySelector<HTMLElement>('[aria-live][aria-atomic="true"][data-announcements]');
+  if (!region) throw new Error('Live region not found');
+  return region;
+};
+
 afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
@@ -37,12 +43,20 @@ describe('announcement banner', { timeout: 15_000 }, () => {
     const region = within(await screen.findByRole('region', { name: 'Comunicados' }));
     expect(region.getAllByRole('article')).toHaveLength(1);
     expect(region.getByRole('article', { name: 'Crítico: Instabilidade' })).toBeInTheDocument();
-    expect(region.getByRole('alert')).toHaveTextContent('Instabilidade');
+    const live = liveRegion();
+    expect(live).toHaveAttribute('aria-live', 'assertive');
+    expect(live).toHaveTextContent('Crítico: Instabilidade. O sistema ficará fora do ar no sábado.');
+    expect(within(live).queryByRole('button')).not.toBeInTheDocument();
+    expect(
+      region.getByRole('article', { name: 'Crítico: Instabilidade' }).closest('[aria-live], [role]'),
+    ).toBeNull();
     expect(region.getByText('1 de 3')).toBeInTheDocument();
 
     await user.click(region.getByRole('button', { name: 'Próximo comunicado' }));
     expect(region.getByRole('article', { name: 'Atenção: Manutenção' })).toBeInTheDocument();
-    expect(region.getByRole('status')).toHaveTextContent('Manutenção');
+    expect(liveRegion()).toBe(live);
+    expect(live).toHaveAttribute('aria-live', 'polite');
+    expect(live).toHaveTextContent('Atenção: Manutenção.');
     await user.click(region.getByRole('button', { name: 'Próximo comunicado' }));
 
     expect(region.getByRole('article', { name: 'Informativo: Aviso B' })).toHaveTextContent(

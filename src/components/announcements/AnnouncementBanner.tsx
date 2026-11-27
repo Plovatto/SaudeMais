@@ -62,7 +62,18 @@ export function AnnouncementBanner({ role }: { role: Role }) {
     .sort((a, b) => RANK[a.severity] - RANK[b.severity]);
   const current = Math.min(index, visible.length - 1);
   const announcement: VisibleAnnouncement | undefined = visible[current];
-  if (!announcement) return null;
+  const live = (
+    <div
+      data-announcements
+      aria-live={announcement?.severity === 'critical' ? 'assertive' : 'polite'}
+      aria-atomic="true"
+      className="sr-only"
+    >
+      {announcement &&
+        `${ANNOUNCEMENT_SEVERITIES[announcement.severity].label}: ${announcement.title}. ${announcement.body}`}
+    </div>
+  );
+  if (!announcement) return live;
 
   const severity = ANNOUNCEMENT_SEVERITIES[announcement.severity];
   const dismiss = () => {
@@ -72,8 +83,9 @@ export function AnnouncementBanner({ role }: { role: Role }) {
   };
 
   return (
-    <section aria-label="Comunicados" className="mb-4 lg:mb-5 print:hidden">
-      <div role={announcement.severity === 'critical' ? 'alert' : 'status'}>
+    <>
+      {live}
+      <section aria-label="Comunicados" className="mb-4 lg:mb-5 print:hidden">
         <article
           aria-label={`${severity.label}: ${announcement.title}`}
           className={cx(
@@ -99,7 +111,7 @@ export function AnnouncementBanner({ role }: { role: Role }) {
           </div>
           <CloseButton label={`Dispensar o comunicado ${announcement.title}`} onClick={dismiss} />
         </article>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
