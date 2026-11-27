@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { applyPageSeo } from '@lib/seo';
 import { ConsentBanner } from './ConsentBanner';
@@ -41,6 +41,13 @@ export function RootRoute() {
   );
 }
 
+const FALLBACK_DELAY_MS = 800;
+
 export function RootFallback() {
-  return <SplashScreen />;
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), FALLBACK_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return visible ? <SplashScreen /> : null;
 }
