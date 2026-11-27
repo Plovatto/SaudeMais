@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useWaited } from '@hooks/useWaited';
 import { cx } from '@lib/cx';
 
 export interface LoadedProps {
@@ -8,9 +9,10 @@ export interface LoadedProps {
   className?: string;
 }
 
+export const loadedFade = 'motion-safe:animate-fade';
+
 export function Loaded({ when, fallback, children, className }: LoadedProps) {
-  const [waited, setWaited] = useState(!when);
-  if (!when && !waited) setWaited(true);
+  const waited = useWaited(when);
   if (!when) return fallback;
-  return <div className={cx(waited && 'motion-safe:animate-fade', className)}>{children}</div>;
+  return <div className={cx(waited && loadedFade, className)}>{children}</div>;
 }

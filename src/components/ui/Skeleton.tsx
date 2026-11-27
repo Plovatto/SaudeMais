@@ -7,7 +7,11 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       aria-hidden
-      className={cx('rounded-field bg-surface-strong relative overflow-hidden', shimmer, className)}
+      className={cx(
+        'rounded-field bg-surface-strong motion-safe:animate-fade relative overflow-hidden motion-safe:[animation-delay:120ms]',
+        shimmer,
+        className,
+      )}
     />
   );
 }
