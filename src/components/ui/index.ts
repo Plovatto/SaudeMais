@@ -39,6 +39,7 @@ export { Select, type SelectProps } from './Select';
 export { Segmented, type SegmentedProps } from './Segmented';
 export { SheetMore } from './SheetMore';
 export { Skeleton } from './Skeleton';
+export { SlidingIndicator, type SlidingIndicatorProps } from './SlidingIndicator';
 export { Spinner } from './Spinner';
 export { StackedColumns, type ChartRow, type ChartSeries, type StackedColumnsProps } from './StackedColumns';
 export { stagger, staggerChildren, staggerDelay, type StaggerVariant } from './stagger';

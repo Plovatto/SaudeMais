@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { cx } from '@lib/cx';
+import { SlidingIndicator } from './SlidingIndicator';
 
 export interface SegmentedProps<T extends string> {
   label: string;
@@ -27,16 +28,13 @@ export function Segmented<T extends string>({
         className,
       )}
     >
-      {selected >= 0 && (
-        <span
-          aria-hidden
-          className="bg-surface ease-in-out-cubic absolute inset-y-[3px] start-[3px] rounded-lg shadow-[0_1px_2px_rgb(16_42_41/0.08),0_0_0_1px_var(--border)] transition-transform duration-(--duration-base) forced-color-adjust-none forced-colors:bg-[Highlight]"
-          style={{
-            width: `calc((100% - 6px - ${(options.length - 1) * 2}px) / ${options.length})`,
-            transform: `translateX(calc(${selected} * (100% + 2px)))`,
-          }}
-        />
-      )}
+      <SlidingIndicator
+        index={selected}
+        count={options.length}
+        gap={2}
+        inset={3}
+        className="bg-surface rounded-lg shadow-[0_1px_2px_rgb(16_42_41/0.08),0_0_0_1px_var(--border)] forced-color-adjust-none forced-colors:bg-[Highlight]"
+      />
       {options.map((option) => {
         const checked = option.value === value;
         return (
