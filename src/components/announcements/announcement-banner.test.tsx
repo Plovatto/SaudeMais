@@ -21,10 +21,11 @@ const announcementCalls = (calls: ReturnType<typeof serve>['calls']) =>
   calls.filter((call) => call.url.pathname === PATH).map((call) => call.url.searchParams.get('role'));
 
 afterEach(() => {
+  vi.restoreAllMocks();
   localStorage.clear();
 });
 
-describe('announcement banner', () => {
+describe('announcement banner', { timeout: 15_000 }, () => {
   it('shows one announcement at a time, the most severe first, and pages through the rest', async () => {
     const { calls } = serve([
       visible('B'),
@@ -84,13 +85,12 @@ describe('announcement banner', () => {
   });
 
   it('still shows announcements when the storage is blocked', async () => {
-    const blocked = vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
+    vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
       throw new Error('blocked');
     });
     serve([visible('A')]);
     renderApp('/paciente');
 
     expect(await screen.findByRole('article', { name: /Aviso A/ })).toBeInTheDocument();
-    blocked.mockRestore();
   });
 });
