@@ -153,6 +153,7 @@ export const areas: Record<Role, Area> = {
         parent: '',
         nav: { label: 'Configurações', short: 'Ajustes', icon: LuSlidersHorizontal },
       },
+      { path: 'auditoria', title: 'Auditoria', parent: '' },
       profilePage,
     ],
     tabs: ['', 'usuarios', 'relatorios', 'configuracoes/*'],
