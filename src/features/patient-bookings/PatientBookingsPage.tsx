@@ -6,7 +6,7 @@ import { BookingRow } from '@components/bookings/BookingRow';
 import { DetailPane } from '@components/bookings/DetailPane';
 import { PagedResults } from '@components/bookings/PagedResults';
 import { PageHeader } from '@components/layout/PageHeader';
-import { AnimatedList, Button, ButtonLink, Card, EmptyState, TabPanel, Tabs } from '@components/ui';
+import { AnimatedList, Button, ButtonLink, Card, EmptyState, TabPanel, Tabs, useToast } from '@components/ui';
 import { groupHeader, overline } from '@components/ui/styles';
 import { areas, BOOK_APPOINTMENT_PATH, BOOKING_PARAM } from '@constants/areas';
 import { useListSelection } from '@hooks/useListSelection';
@@ -108,7 +108,14 @@ export function PatientBookingsPage() {
     BOOKING_PARAM,
     resolving ? undefined : candidates,
   );
-  const confirmation = useBookedConfirmation(selected?.id);
+  const booked = useBookedConfirmation(selectedId || undefined);
+  const confirmation = selected ? booked : undefined;
+  const { show } = useToast();
+  const bookedHidden = booked !== undefined && (loaded.isError || list.query.isError);
+
+  useEffect(() => {
+    if (bookedHidden && booked) show({ message: booked, tone: 'success' });
+  }, [bookedHidden, booked, show]);
 
   useEffect(() => {
     if (selectedId && !listed && loaded.isError) setSelectedId('', { replace: true });

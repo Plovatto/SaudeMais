@@ -236,11 +236,27 @@ describe('patient bookings', { timeout: 15_000 }, () => {
     expect(detail.getByRole('img', { name: 'Concluído' })).toBeVisible();
     expect(detail.getByText('Exame agendado')).toBeVisible();
     expect(detail.getByText('Apresente o código EX-123 na unidade.')).toBeVisible();
+    expect(
+      screen.queryByText('Exame agendado. Apresente o código EX-123 na unidade.'),
+    ).not.toBeInTheDocument();
 
     await act(() => router.navigate('/paciente/agendamentos?id=b1'));
     expect(
       within(await screen.findByRole('dialog', { name: SHEET })).queryByRole('img', { name: 'Concluído' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('confirms a booking that was just made with a toast when its details cannot be shown', async () => {
+    serve({ upcoming: [booking('b1')] });
+    const { router } = renderApp('/paciente/agendamentos');
+    await act(() =>
+      router.navigate('/paciente/agendamentos?id=b9', {
+        state: { booked: { id: 'b9', message: 'Exame agendado. Apresente o código EX-123 na unidade.' } },
+      }),
+    );
+
+    expect(await screen.findByText('Exame agendado. Apresente o código EX-123 na unidade.')).toBeVisible();
+    expect(screen.queryByRole('img', { name: 'Concluído' })).not.toBeInTheDocument();
   });
 
   it('loads the booking of the address when it is not on the current page', async () => {
