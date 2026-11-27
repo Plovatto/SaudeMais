@@ -1,11 +1,20 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { MOTION_EASE, MOTION_MS, motionAllowed } from '@lib/motion';
 
-function translateY(transform: string): number {
-  const values = /matrix(3d)?\(([^)]+)\)/.exec(transform);
-  if (!values?.[2]) return 0;
-  const parts = values[2].split(',').map(Number);
-  return (values[1] ? parts[13] : parts[5]) ?? 0;
+interface Slide {
+  animation: Animation;
+  delta: number;
+}
+
+function layoutTop(element: HTMLElement): number {
+  const parent = element.offsetParent;
+  if (!(parent instanceof HTMLElement)) return element.getBoundingClientRect().top;
+  return parent.getBoundingClientRect().top + parent.clientTop - parent.scrollTop + element.offsetTop;
+}
+
+function remaining({ animation, delta }: Slide): number {
+  const progress = animation.effect?.getComputedTiming().progress;
+  return typeof progress === 'number' ? delta * (1 - progress) : 0;
 }
 
 export function useFlip(
@@ -14,40 +23,39 @@ export function useFlip(
   relativeTo: 'container' | 'viewport' = 'container',
 ): void {
   const positions = useRef(new WeakMap<Element, number>());
-  const running = useRef(new WeakMap<Element, Animation>());
+  const slides = useRef(new WeakMap<Element, Slide>());
 
   useLayoutEffect(() => {
     const container = containerRef.current;
     if (!container) return;
     const items = [...container.querySelectorAll<HTMLElement>('[data-flip]')];
     const animate = motionAllowed() && typeof container.animate === 'function';
-    const offsets = items.map((item) =>
-      running.current.has(item) ? translateY(getComputedStyle(item).transform) : 0,
-    );
-    for (const item of items) running.current.get(item)?.cancel();
-    const origin = relativeTo === 'container' ? container.getBoundingClientRect().top : 0;
-    const boxes = items.map((item) => item.getBoundingClientRect());
+    const origin = relativeTo === 'container' ? layoutTop(container) : 0;
+    const tops = items.map((item) => layoutTop(item) - origin);
+    const heights = items.map((item) => item.offsetHeight);
     const viewport = window.innerHeight;
 
     items.forEach((item, index) => {
-      const box = boxes[index];
-      if (!box) return;
-      const top = box.top - origin;
+      const top = tops[index] ?? 0;
       const before = positions.current.get(item);
+      const slide = slides.current.get(item);
+      const offset = slide ? remaining(slide) : 0;
       positions.current.set(item, top);
-      running.current.delete(item);
+      if (slide) {
+        slide.animation.cancel();
+        slides.current.delete(item);
+      }
       if (!animate || before === undefined) return;
-      const delta = before + (offsets[index] ?? 0) - top;
-      const visible = box.bottom + delta > 0 && box.top + delta < viewport;
+      const delta = before + offset - top;
+      const screenTop = top + origin + delta;
+      const visible = screenTop + (heights[index] ?? 0) > 0 && screenTop < viewport;
       if (Math.abs(delta) < 1 || !visible) return;
-      running.current.set(
-        item,
-        item.animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], {
-          duration: MOTION_MS.base,
-          easing: MOTION_EASE.inOutCubic,
-          composite: 'add',
-        }),
-      );
+      const animation = item.animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], {
+        duration: MOTION_MS.base,
+        easing: MOTION_EASE.inOutCubic,
+        composite: 'add',
+      });
+      slides.current.set(item, { animation, delta });
     });
   }, [containerRef, trigger, relativeTo]);
 }
