@@ -67,6 +67,39 @@ export function civilDateInSaoPaulo(instant: Date): string {
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
+export const toSaoPauloLocal = (iso: string) => `${civilDateInSaoPaulo(new Date(iso))}T${formatTime(iso)}`;
+
+const wallClock = new Intl.DateTimeFormat('en-US', {
+  timeZone: TIME_ZONE,
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+});
+
+function offsetAt(instant: number): number {
+  const part = partsOf(wallClock, new Date(instant));
+  const wall = Date.UTC(
+    Number(part('year')),
+    Number(part('month')) - 1,
+    Number(part('day')),
+    Number(part('hour')),
+    Number(part('minute')),
+    Number(part('second')),
+  );
+  return wall - instant;
+}
+
+export function fromSaoPauloLocal(local: string): string {
+  const [year = 0, month = 1, day = 1, hour = 0, minute = 0] = local.split(/[-T:]/).map(Number);
+  const wall = Date.UTC(year, month - 1, day, hour, minute);
+  const guess = wall - offsetAt(wall);
+  return new Date(wall - offsetAt(guess)).toISOString();
+}
+
 export function todayInSaoPaulo(now = new Date()): string {
   return civilDateInSaoPaulo(now);
 }

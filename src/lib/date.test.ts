@@ -15,9 +15,11 @@ import {
   formatSince,
   formatShortDay,
   formatTime,
+  fromSaoPauloLocal,
   hourInSaoPaulo,
   isCivilDate,
   todayInSaoPaulo,
+  toSaoPauloLocal,
   weekdayOf,
   weekOf,
 } from './date';
@@ -191,5 +193,20 @@ describe('civil weeks', () => {
   it('reads the hour in São Paulo', () => {
     expect(hourInSaoPaulo('2026-11-23T02:30:00.000Z')).toBe(23);
     expect(hourInSaoPaulo('2026-11-23T15:00:00.000Z')).toBe(12);
+  });
+});
+
+describe('São Paulo local date and time', () => {
+  it('turns an instant into a datetime-local value and back', () => {
+    expect(toSaoPauloLocal('2026-11-28T11:05:00.000Z')).toBe('2026-11-28T08:05');
+    expect(toSaoPauloLocal('2026-11-28T02:30:00.000Z')).toBe('2026-11-27T23:30');
+    expect(fromSaoPauloLocal('2026-11-28T08:05')).toBe('2026-11-28T11:05:00.000Z');
+    expect(fromSaoPauloLocal('2026-11-27T23:30')).toBe('2026-11-28T02:30:00.000Z');
+  });
+
+  it('follows the clinic time zone rules, including past daylight saving time', () => {
+    expect(fromSaoPauloLocal('2018-12-15T08:00')).toBe('2018-12-15T10:00:00.000Z');
+    expect(toSaoPauloLocal('2018-12-15T10:00:00.000Z')).toBe('2018-12-15T08:00');
+    expect(fromSaoPauloLocal('2018-07-15T08:00')).toBe('2018-07-15T11:00:00.000Z');
   });
 });
