@@ -5,6 +5,7 @@ import { ConsentBanner } from './ConsentBanner';
 import { PAGE_TITLE_ID } from './PageTitle';
 import { pageTitle, useRouteHandle } from './route-handle';
 import { SplashScreen } from './SplashScreen';
+import { authBackdrop } from './auth-backdrop';
 
 function useRouteAnnouncement(): void {
   const { title, seo } = useRouteHandle();
@@ -49,5 +50,6 @@ export function RootFallback() {
     const timer = setTimeout(() => setVisible(true), FALLBACK_DELAY_MS);
     return () => clearTimeout(timer);
   }, []);
-  return visible ? <SplashScreen /> : null;
+  if (visible) return <SplashScreen />;
+  return <div role="status" aria-label="Carregando" className={`${authBackdrop} min-h-dvh`} />;
 }

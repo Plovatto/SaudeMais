@@ -5,6 +5,7 @@ import { APP_NAME } from '@components/layout/route-handle';
 import { ThemeToggle } from '@components/layout/ThemeToggle';
 import { stagger, staggerChildren, staggerDelay } from '@components/ui';
 import { cx } from '@lib/cx';
+import { authBackdrop } from '@components/layout/auth-backdrop';
 import { PulseLine } from '@components/layout/PulseLine';
 import { FloatingCards } from './AuthShowcase';
 
@@ -21,9 +22,6 @@ export interface AuthScreenProps {
   wide?: boolean;
 }
 
-const authGradient =
-  'bg-[linear-gradient(160deg,#0a5f61_0%,#0d7f82_40%,#17a5a8_75%,#25c3c6_100%)] lg:bg-[linear-gradient(160deg,#06403f_0%,#084f51_45%,#0b6c6f_100%)] dark:bg-(image:--brand-backdrop) dark:lg:bg-(image:--brand-backdrop)';
-
 const blob = 'pointer-events-none absolute -z-10 rounded-full';
 
 const ripple = 'absolute inset-0 rounded-full border border-white/50 motion-safe:animate-ripple';
@@ -32,7 +30,7 @@ export function AuthScreen({ art, title, subtitle, children, wide = false }: Aut
   return (
     <div
       className={cx(
-        authGradient,
+        authBackdrop,
         'relative isolate flex min-h-dvh flex-col overflow-hidden text-white [--focus:#fff] lg:flex-row',
       )}
     >
