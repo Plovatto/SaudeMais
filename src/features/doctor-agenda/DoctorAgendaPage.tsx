@@ -4,7 +4,16 @@ import { LuCalendarX, LuSearchX } from 'react-icons/lu';
 import { DetailPane } from '@components/bookings/DetailPane';
 import { PagedResults } from '@components/bookings/PagedResults';
 import { PageHeader } from '@components/layout/PageHeader';
-import { Card, EmptyState, ListSkeleton, QueryError, SearchInput, TabPanel, Tabs } from '@components/ui';
+import {
+  Card,
+  EmptyState,
+  ListSkeleton,
+  Loaded,
+  QueryError,
+  SearchInput,
+  TabPanel,
+  Tabs,
+} from '@components/ui';
 import { TAB_PARAM } from '@constants/areas';
 import { AGENDA_STATUS_PARAM, AGENDA_TABS, AGENDA_VIEWS } from '@constants/doctor-agenda';
 import { useListSelection } from '@hooks/useListSelection';
@@ -215,26 +224,29 @@ export function DoctorAgendaPage() {
               aria-busy={week.isPending}
               className="overflow-hidden"
             >
-              {week.isPending && <ListSkeleton />}
-              {week.isError && !week.data && (
-                <QueryError padded error={week.error} onRetry={() => void week.refetch()} />
-              )}
-              {dayItems?.length === 0 && (
-                <EmptyState
-                  icon={<LuCalendarX />}
-                  title="Nenhuma consulta neste dia"
-                  description="Escolha outro dia na semana acima."
-                />
-              )}
-              {dayItems && dayItems.length > 0 && (
-                <AgendaRows
-                  items={dayItems}
-                  now={now}
-                  showNow={day === today}
-                  groupOf={periodLabel}
-                  row={row}
-                />
-              )}
+              <Loaded when={!week.isPending} fallback={<ListSkeleton />}>
+                <div key={day} className="motion-safe:animate-fade">
+                  {week.isError && !week.data && (
+                    <QueryError padded error={week.error} onRetry={() => void week.refetch()} />
+                  )}
+                  {dayItems?.length === 0 && (
+                    <EmptyState
+                      icon={<LuCalendarX />}
+                      title="Nenhuma consulta neste dia"
+                      description="Escolha outro dia na semana acima."
+                    />
+                  )}
+                  {dayItems && dayItems.length > 0 && (
+                    <AgendaRows
+                      items={dayItems}
+                      now={now}
+                      showNow={day === today}
+                      groupOf={periodLabel}
+                      row={row}
+                    />
+                  )}
+                </div>
+              </Loaded>
             </Card>
           ) : (
             <div className="flex min-w-0 flex-col gap-3">
