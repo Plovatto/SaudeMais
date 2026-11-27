@@ -3,8 +3,8 @@ import { cx } from '@lib/cx';
 import { useSession } from '@lib/auth/useSession';
 import { SplashScreen } from './SplashScreen';
 
-const SHOW_MS = 3000;
-const SHOW_REDUCED_MS = 1000;
+const SHOW_MS = 4500;
+const SHOW_REDUCED_MS = 1500;
 const LEAVE_MS = 600;
 
 type Phase = 'show' | 'leave' | 'done';
