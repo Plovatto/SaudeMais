@@ -2,12 +2,13 @@ import { useRef } from 'react';
 import { LuPlus, LuSearchX, LuUsers } from 'react-icons/lu';
 import { PagedResults } from '@components/bookings/PagedResults';
 import { PageHeader } from '@components/layout/PageHeader';
-import { Button, Card, EmptyState, SearchInput, Select, TabPanel, Tabs } from '@components/ui';
+import { AnimatedList, Button, Card, EmptyState, SearchInput, Select, TabPanel, Tabs } from '@components/ui';
 import { NEW_USER, USER_PARAM } from '@constants/admin-users';
 import { RESET_PAGE } from '@hooks/usePageParam';
 import { useSearchDraft } from '@hooks/useSearchDraft';
 import { scrollFadeClass, useScrollFade } from '@hooks/useScrollFade';
 import { useSearchParam } from '@hooks/useSearchParam';
+import { useSettledKey } from '@hooks/useSettledKey';
 import { useTabbedList } from '@hooks/useTabbedList';
 import { useCurrentUser } from '@lib/auth/useSession';
 import { plural } from '@lib/plural';
@@ -61,6 +62,10 @@ export function UsersPage() {
     },
     [],
     'perfil',
+  );
+  const listKey = useSettledKey(
+    [list.tab.value, list.page, searchParam, statusOption.value].join('|'),
+    !list.query.isPlaceholderData,
   );
   const openUser = (user: AdminUser) => setUserParam(user.id);
   const filtered = searchParam !== '' || list.tab.role !== '' || statusOption.status !== '';
@@ -130,13 +135,15 @@ export function UsersPage() {
         >
           {(items) => (
             <Card as="section" variant="plain" aria-label="Lista de usuários" className="overflow-hidden">
-              <ul className="divide-border divide-y">
-                {items.map((user) => (
-                  <li key={user.id}>
-                    <UserRow user={user} isSelf={user.id === currentUser.id} onOpen={openUser} />
-                  </li>
-                ))}
-              </ul>
+              <AnimatedList
+                key={listKey}
+                items={items}
+                getKey={(user) => user.id}
+                renderItem={(user) => (
+                  <UserRow user={user} isSelf={user.id === currentUser.id} onOpen={openUser} />
+                )}
+                className="divide-border divide-y"
+              />
             </Card>
           )}
         </PagedResults>
