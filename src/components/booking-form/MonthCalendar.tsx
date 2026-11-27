@@ -7,6 +7,8 @@ import { addDays, formatLongDay, formatMonth, middayOf, todayInSaoPaulo, weekday
 
 const monthOf = (date: string) => date.slice(0, 7);
 
+const slides = { next: 'motion-safe:animate-month-next', prev: 'motion-safe:animate-month-prev' } as const;
+
 function shiftMonth(month: string, step: number): string {
   const [year = 0, index = 1] = month.split('-').map(Number);
   const value = new Date(Date.UTC(year, index - 1 + step, 1));
@@ -49,11 +51,16 @@ export function MonthCalendar({
   const last = reachMonth > lastAvailable ? reachMonth : lastAvailable;
   const [shown, setShown] = useState(monthOf(selected || available[0] || today));
   const [followed, setFollowed] = useState(selected);
+  const [direction, setDirection] = useState<keyof typeof slides | null>(null);
   if (selected !== followed) {
     setFollowed(selected);
     if (selected) setShown(monthOf(selected));
   }
   const month = shown < first ? first : shown > last ? last : shown;
+  const go = (step: number) => {
+    setDirection(step > 0 ? 'next' : 'prev');
+    setShown(shiftMonth(month, step));
+  };
   const lastDay = addDays(`${shiftMonth(month, 1)}-01`, -1);
   const showMonth = useEffectEvent((day: string) => onShowMonth?.(day));
   useEffect(() => showMonth(lastDay), [lastDay]);
@@ -83,18 +90,18 @@ export function MonthCalendar({
           label="Mês anterior"
           icon={<LuChevronLeft />}
           disabled={month <= first}
-          onClick={() => setShown(shiftMonth(month, -1))}
+          onClick={() => go(-1)}
           className="border-border-strong bg-surface shadow-button size-9 border lg:size-8"
         />
         <IconButton
           label="Próximo mês"
           icon={<LuChevronRight />}
           disabled={month >= last}
-          onClick={() => setShown(shiftMonth(month, 1))}
+          onClick={() => go(1)}
           className="border-border-strong bg-surface shadow-button size-9 border lg:size-8"
         />
       </div>
-      <div aria-busy={loading || undefined} className="grid grid-cols-7 gap-0.5 text-center">
+      <div className="-mb-2.5 grid grid-cols-7 gap-0.5 text-center">
         {WEEKDAYS.map((weekday, index) => (
           <abbr
             key={WEEKDAY_SHORT_NAMES[index]}
@@ -104,6 +111,12 @@ export function MonthCalendar({
             {weekday[0]}
           </abbr>
         ))}
+      </div>
+      <div
+        key={month}
+        aria-busy={loading || undefined}
+        className={cx('grid grid-cols-7 gap-0.5 text-center', direction && slides[direction])}
+      >
         {cellsOf(month).map((date) => {
           const outside = monthOf(date) !== month;
           const bookable = !outside && open.has(date);
@@ -118,7 +131,7 @@ export function MonthCalendar({
               aria-label={`${formatLongDay(middayOf(date))}${bookable ? '' : ', sem horários'}`}
               onClick={() => onSelect(date)}
               className={cx(
-                'rounded-field relative h-10 text-[0.8125rem] font-medium tabular-nums transition-[background-color,color,scale] duration-150 lg:h-9',
+                'rounded-field relative h-10 text-[0.8125rem] font-medium tabular-nums transition-[background-color,color,scale] duration-(--duration-fast) lg:h-9',
                 outside && 'opacity-60',
                 bookable &&
                   !isSelected &&

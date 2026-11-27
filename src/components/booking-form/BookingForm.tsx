@@ -7,6 +7,7 @@ import {
   ctaButton,
   FieldError,
   FormAlert,
+  loadedFade,
   QueryError,
   SectionCard,
   Skeleton,
@@ -15,6 +16,7 @@ import {
 import { footerBar, sectionPad } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
+import { useWaited } from '@hooks/useWaited';
 import { FREE_TEXT_MAX } from '@lib/validation/text';
 import { MonthCalendar } from './MonthCalendar';
 import { SlotPicker } from './SlotPicker';
@@ -37,6 +39,7 @@ export function WhenCard({ booking, emptyNote, title = 'Data e horário', hint, 
     booking.slots;
   const error = booking.errors.date ?? booking.errors.startsAt;
   const errorId = useId();
+  const waited = useWaited(!loading);
   return (
     <SectionCard
       title={title}
@@ -58,7 +61,7 @@ export function WhenCard({ booking, emptyNote, title = 'Data e horário', hint, 
           </FormAlert>
         </div>
       ) : (
-        <div className={whenGrid}>
+        <div className={cx(whenGrid, waited && loadedFade)}>
           <div className={cx('min-w-0', sectionPad)}>
             <MonthCalendar
               key={sourceKey}
