@@ -1,6 +1,7 @@
 import { LuMoon, LuSun } from 'react-icons/lu';
 import { cx } from '@lib/cx';
 import { setThemePreference, type Theme } from '@lib/theme';
+import { withViewTransition } from '@lib/view-transition';
 import { useTheme } from '@hooks/useTheme';
 
 const base =
@@ -23,17 +24,12 @@ const hidden = (turn: string) => `${turn} scale-0 opacity-0 blur-[3px]`;
 const REVEAL_MS = 800;
 
 function applyWithReveal(next: Theme, origin: { x: number; y: number }): void {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || typeof document.startViewTransition !== 'function') {
-    setThemePreference(next);
-    return;
-  }
   const radius = Math.hypot(
     Math.max(origin.x, window.innerWidth - origin.x),
     Math.max(origin.y, window.innerHeight - origin.y),
   );
-  const transition = document.startViewTransition(() => setThemePreference(next));
-  void transition.ready.then(() => {
+  const transition = withViewTransition(() => setThemePreference(next));
+  void transition?.ready.then(() => {
     document.documentElement.animate(
       {
         clipPath: [
