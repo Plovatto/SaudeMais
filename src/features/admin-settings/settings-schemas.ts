@@ -89,6 +89,21 @@ export const policySchema = z.object({
 
 export const integrationSchema = z.object({ name: catalogName });
 
+export const announcementSchema = z
+  .object({
+    title: boundedText(1, 80, 'Informe o título (até 80 caracteres).'),
+    body: boundedText(1, 500, 'Escreva a mensagem (até 500 caracteres).', { multiline: true }),
+    severity: z.enum(['info', 'warning', 'critical']),
+    audienceRoles: z.array(z.enum(['patient', 'doctor', 'admin'])).min(1, 'Escolha ao menos um perfil.'),
+    startsAt: z.string(),
+    endsAt: z.string(),
+  })
+  .refine((values) => values.endsAt === '' || values.startsAt === '' || values.endsAt > values.startsAt, {
+    path: ['endsAt'],
+    message: 'O fim precisa ser depois do início.',
+  });
+
 export type UnitValues = z.infer<typeof unitSchema>;
 export type ExamTypeValues = z.infer<typeof examTypeSchema>;
 export type PolicyValues = z.infer<typeof policySchema>;
+export type AnnouncementValues = z.infer<typeof announcementSchema>;

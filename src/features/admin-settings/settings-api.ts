@@ -9,6 +9,8 @@ export type Unit = ResponseOf<'/api/admin/units/{id}', 'patch'>;
 export type ExamType = ResponseOf<'/api/admin/exam-types/{id}', 'patch'>;
 export type ExamOffer = ResponseOf<'/api/admin/units/{id}/exam-offers', 'get'>[number];
 export type Policy = ResponseOf<'/api/admin/policy', 'get'>;
+export type Announcement = ResponseOf<'/api/admin/announcements', 'get'>['items'][number];
+export type AnnouncementStatus = Announcement['status'];
 export type IntegrationClient = ResponseOf<'/api/admin/integration-clients', 'get'>['items'][number];
 
 type WithActive<Body> = Body & { isActive: boolean };
@@ -71,4 +73,14 @@ export const integrationsApi = {
   create: (body: BodyOf<'/api/admin/integration-clients', 'post'>) =>
     apiFetch('post', '/api/admin/integration-clients', { body }),
   revoke: (id: string) => apiFetch('post', '/api/admin/integration-clients/{id}/revoke', { params: { id } }),
+};
+
+export const announcementsApi = {
+  list: (page: number, status: AnnouncementStatus | undefined, signal: AbortSignal) =>
+    apiFetch('get', '/api/admin/announcements', { query: { page, pageSize: PAGE_SIZE, status }, signal }),
+  create: (body: BodyOf<'/api/admin/announcements', 'post'>) =>
+    apiFetch('post', '/api/admin/announcements', { body }),
+  update: (id: string, body: BodyOf<'/api/admin/announcements/{id}', 'patch'>) =>
+    apiFetch('patch', '/api/admin/announcements/{id}', { params: { id }, body }),
+  remove: (id: string) => apiFetch('delete', '/api/admin/announcements/{id}', { params: { id } }),
 };

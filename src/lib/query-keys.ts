@@ -7,6 +7,10 @@ export const queryKeys = {
   adminReport: (period: object) => ['admin-report', period] as const,
   adminInsights: (period: object) => ['admin-insights', period] as const,
   adminAudit: (filters: object) => ['admin-audit', filters] as const,
+  announcements: {
+    all: ['announcements'] as const,
+    visible: (role: string) => ['announcements', role] as const,
+  },
   doctorSchedule: ['doctor-schedule'] as const,
   doctorTimeOff: ['doctor-time-off'] as const,
   adminUsers: {
@@ -55,6 +59,7 @@ export const queryKeys = {
     offers: ['catalog', 'offers'] as const,
     policy: ['catalog', 'policy'] as const,
     integrations: ['catalog', 'integrations'] as const,
+    announcements: ['catalog', 'announcements'] as const,
     activeSpecialties: ['catalog', 'active-specialties'] as const,
     activeUnits: ['catalog', 'active-units'] as const,
     activeUnitsFor: (examTypeId: string) => ['catalog', 'active-units', examTypeId] as const,

@@ -1,0 +1,143 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderApp } from '@/test/render-app';
+import { page, serveSettings as serve } from '@/test/settings-fixtures';
+
+const PATH = '/admin/configuracoes/comunicados';
+const API = '/api/admin/announcements';
+
+const announcement = (id: string, overrides: Record<string, unknown> = {}) => ({
+  id,
+  title: `Comunicado ${id}`,
+  body: 'O sistema ficará fora do ar no sábado.',
+  severity: 'info',
+  audienceRoles: ['patient', 'doctor'],
+  startsAt: '2026-11-15T12:00:00.000Z',
+  endsAt: '2026-11-20T12:00:00.000Z',
+  status: 'active',
+  createdAt: '2026-11-14T12:00:00.000Z',
+  updatedAt: '2026-11-14T12:00:00.000Z',
+  ...overrides,
+});
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-15T15:00:00.000Z'));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('admin announcements', () => {
+  it('lists announcements with audience, schedule and status and filters by status', async () => {
+    const { calls } = serve({
+      [API]: (_method, _body, url) => ({
+        status: 200,
+        body: page(
+          url.searchParams.get('status') === 'scheduled'
+            ? [announcement('B', { status: 'scheduled', severity: 'critical' })]
+            : [announcement('A'), announcement('B', { status: 'scheduled', severity: 'critical' })],
+        ),
+      }),
+    });
+    const { user } = renderApp(PATH);
+
+    const row = (await screen.findByText('Comunicado A')).closest('li') as HTMLElement;
+    expect(within(row).getByText('No ar')).toBeInTheDocument();
+    expect(within(row).getByText(/Pacientes e médicos/)).toBeInTheDocument();
+    expect(within(row).getByText(/até 20\/11\/2026, 09:00/)).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Comunicados' })).toHaveAttribute('aria-selected', 'true');
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Situação dos comunicados' }), 'Agendados');
+
+    await waitFor(() => expect(screen.queryByText('Comunicado A')).not.toBeInTheDocument());
+    expect(
+      calls.some((call) => call.url.pathname === API && call.url.searchParams.get('status') === 'scheduled'),
+    ).toBe(true);
+  });
+
+  it('creates an announcement for the chosen roles with a schedule', async () => {
+    const { calls } = serve({
+      [API]: (method, body) =>
+        method === 'POST'
+          ? { status: 201, body: announcement('N', body as Record<string, unknown>) }
+          : { status: 200, body: page([]) },
+    });
+    const { user } = renderApp(PATH);
+    await user.click(await screen.findByRole('button', { name: 'Novo comunicado' }));
+    const panel = within(await screen.findByRole('dialog', { name: 'Novo comunicado' }));
+
+    await user.click(panel.getByRole('button', { name: 'Publicar' }));
+    expect(await panel.findByText('Informe o título (até 80 caracteres).')).toBeInTheDocument();
+    expect(panel.getByText('Escolha ao menos um perfil.')).toBeInTheDocument();
+
+    await user.type(panel.getByLabelText('Título'), 'Manutenção programada');
+    await user.type(panel.getByLabelText('Mensagem'), 'Fora do ar no sábado, das 2h às 4h.');
+    await user.click(panel.getByRole('radio', { name: 'Atenção' }));
+    await user.click(panel.getByRole('checkbox', { name: 'Pacientes' }));
+    await user.click(panel.getByRole('checkbox', { name: 'Médicos' }));
+    await user.type(panel.getByLabelText('Início'), '2026-11-28T08:00');
+    await user.type(panel.getByLabelText(/^Fim/), '2026-11-28T06:00');
+    await user.click(panel.getByRole('button', { name: 'Publicar' }));
+    expect(await panel.findByText('O fim precisa ser depois do início.')).toBeInTheDocument();
+
+    await user.clear(panel.getByLabelText(/^Fim/));
+    await user.type(panel.getByLabelText(/^Fim/), '2026-11-28T18:00');
+    await user.click(panel.getByRole('button', { name: 'Publicar' }));
+
+    expect(await screen.findByText('Comunicado publicado.')).toBeInTheDocument();
+    expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
+      title: 'Manutenção programada',
+      body: 'Fora do ar no sábado, das 2h às 4h.',
+      severity: 'warning',
+      audienceRoles: ['patient', 'doctor'],
+      startsAt: '2026-11-28T11:00:00.000Z',
+      endsAt: '2026-11-28T21:00:00.000Z',
+    });
+  });
+
+  it('edits only what changed and can clear the end', async () => {
+    const { calls } = serve({
+      [API]: () => ({ status: 200, body: page([announcement('A')]) }),
+      [`${API}/A`]: (_method, body) => ({
+        status: 200,
+        body: announcement('A', body as Record<string, unknown>),
+      }),
+    });
+    const { user } = renderApp(PATH);
+    await user.click(await screen.findByRole('button', { name: 'Editar Comunicado A' }));
+    const panel = within(await screen.findByRole('dialog', { name: 'Editar comunicado' }));
+
+    expect(panel.getByLabelText('Título')).toHaveValue('Comunicado A');
+    expect(panel.getByLabelText('Início')).toHaveValue('2026-11-15T09:00');
+    await user.click(panel.getByRole('radio', { name: 'Crítico' }));
+    await user.clear(panel.getByLabelText(/^Fim/));
+    await user.click(panel.getByRole('button', { name: 'Salvar' }));
+
+    expect(await screen.findByText('Comunicado atualizado.')).toBeInTheDocument();
+    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({
+      severity: 'critical',
+      endsAt: null,
+    });
+  });
+
+  it('asks before deleting and removes it', async () => {
+    let deleted = false;
+    const { calls } = serve({
+      [API]: () => ({ status: 200, body: page(deleted ? [] : [announcement('A')]) }),
+      [`${API}/A`]: (method) => {
+        if (method === 'DELETE') deleted = true;
+        return { status: 204 };
+      },
+    });
+    const { user } = renderApp(PATH);
+    await user.click(await screen.findByRole('button', { name: 'Apagar Comunicado A' }));
+    const confirm = within(await screen.findByRole('dialog', { name: 'Apagar “Comunicado A”?' }));
+    await user.click(confirm.getByRole('button', { name: 'Apagar comunicado' }));
+
+    expect(await screen.findByText('Comunicado apagado.')).toBeInTheDocument();
+    expect(await screen.findByText('Nenhum comunicado por aqui.')).toBeInTheDocument();
+    expect(calls.some((call) => call.method === 'DELETE')).toBe(true);
+  });
+});

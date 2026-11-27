@@ -8,6 +8,7 @@ import { Button, CtaBar, ctaButton, stagger, TabPanel, Tabs } from '@components/
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
 import { cx } from '@lib/cx';
 import { queryKeys } from '@lib/query-keys';
+import { AnnouncementsSection } from './AnnouncementsSection';
 import { ExamTypesSection } from './ExamTypesSection';
 import { IntegrationsSection } from './IntegrationsSection';
 import { OffersSection } from './OffersSection';
@@ -24,6 +25,7 @@ const TABS = [
   { value: 'unidades', label: 'Unidades' },
   { value: 'catalogo', label: 'Catálogo' },
   { value: 'integracoes', label: 'Integrações' },
+  { value: 'comunicados', label: 'Comunicados' },
 ] as const;
 
 type TabValue = (typeof TABS)[number]['value'];
@@ -40,6 +42,7 @@ const TAB_OF: Record<string, TabValue> = {
   especialidades: 'catalogo',
   exames: 'catalogo',
   integracoes: 'integracoes',
+  comunicados: 'comunicados',
 };
 
 export function AdminSettingsPage() {
@@ -137,6 +140,7 @@ export function AdminSettingsPage() {
             </>,
           )}
           {panel('integracoes', <IntegrationsSection />)}
+          {panel('comunicados', <AnnouncementsSection />)}
         </div>
       </PageColumn>
       {!desktop && policy.dirty && (
