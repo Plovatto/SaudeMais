@@ -4,10 +4,12 @@ import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { CloseButton, IconButton } from '@components/ui';
 import { softTones } from '@components/ui/styles';
 import type { Role } from '@constants/areas';
+import { usePresence } from '@hooks/usePresence';
 import { fetchVisibleAnnouncements, type VisibleAnnouncement } from '@lib/api/announcements-api';
 import { useCurrentUser } from '@lib/auth/useSession';
 import { cx } from '@lib/cx';
 import { readDismissed, rememberDismissed } from '@lib/dismissed-announcements';
+import { MOTION_MS } from '@lib/motion';
 import { queryKeys } from '@lib/query-keys';
 import { ANNOUNCEMENT_SEVERITIES, type AnnouncementSeverity } from './announcement-display';
 
@@ -21,10 +23,18 @@ const RANK: Record<AnnouncementSeverity, number> = { critical: 0, warning: 1, in
 
 const pagerButton = 'size-8 lg:size-8 [&_svg]:size-4';
 
+type Direction = -1 | 0 | 1;
+
+const slides: Record<Direction, string | undefined> = {
+  [-1]: 'motion-safe:animate-nudge [--nudge:-8px]',
+  0: undefined,
+  1: 'motion-safe:animate-nudge [--nudge:8px]',
+};
+
 interface PagerProps {
   index: number;
   total: number;
-  onChange: (index: number) => void;
+  onChange: (index: number, direction: Direction) => void;
 }
 
 function Pager({ index, total, onChange }: PagerProps) {
@@ -33,7 +43,7 @@ function Pager({ index, total, onChange }: PagerProps) {
       <IconButton
         label="Comunicado anterior"
         icon={<LuChevronLeft />}
-        onClick={() => onChange((index - 1 + total) % total)}
+        onClick={() => onChange((index - 1 + total) % total, -1)}
         className={pagerButton}
       />
       <span className="text-text-muted min-w-12 text-center text-xs font-semibold tabular-nums">
@@ -42,7 +52,7 @@ function Pager({ index, total, onChange }: PagerProps) {
       <IconButton
         label="Próximo comunicado"
         icon={<LuChevronRight />}
-        onClick={() => onChange((index + 1) % total)}
+        onClick={() => onChange((index + 1) % total, 1)}
         className={pagerButton}
       />
     </div>
@@ -53,6 +63,7 @@ export function AnnouncementBanner({ role }: { role: Role }) {
   const user = useCurrentUser();
   const [dismissed, setDismissed] = useState(() => readDismissed(user.id));
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState<Direction>(0);
   const query = useQuery({
     queryKey: queryKeys.announcements.visible(role),
     queryFn: ({ signal }) => fetchVisibleAnnouncements(role, signal),
@@ -61,16 +72,19 @@ export function AnnouncementBanner({ role }: { role: Role }) {
     .filter((item) => !dismissed.includes(item.id))
     .sort((a, b) => RANK[a.severity] - RANK[b.severity]);
   const current = Math.min(index, visible.length - 1);
-  const announcement: VisibleAnnouncement | undefined = visible[current];
+  const latest: VisibleAnnouncement | undefined = visible[current];
+  const [held, setHeld] = useState(latest);
+  if (latest && latest !== held) setHeld(latest);
+  const presence = usePresence(latest !== undefined, MOTION_MS.exit);
+  const announcement = latest ?? (presence.mounted ? held : undefined);
   const live = (
     <div
       data-announcements
-      aria-live={announcement?.severity === 'critical' ? 'assertive' : 'polite'}
+      aria-live={latest?.severity === 'critical' ? 'assertive' : 'polite'}
       aria-atomic="true"
       className="sr-only"
     >
-      {announcement &&
-        `${ANNOUNCEMENT_SEVERITIES[announcement.severity].label}: ${announcement.title}. ${announcement.body}`}
+      {latest && `${ANNOUNCEMENT_SEVERITIES[latest.severity].label}: ${latest.title}. ${latest.body}`}
     </div>
   );
   if (!announcement) return live;
@@ -78,36 +92,48 @@ export function AnnouncementBanner({ role }: { role: Role }) {
   const severity = ANNOUNCEMENT_SEVERITIES[announcement.severity];
   const dismiss = () => {
     const next = [...dismissed, announcement.id];
+    setDirection(1);
     setDismissed(next);
     rememberDismissed(user.id, next);
   };
+  const page = (next: number, towards: Direction) => {
+    setDirection(towards);
+    setIndex(next);
+  };
+  const slide = slides[direction];
 
   return (
     <>
       {live}
-      <section aria-label="Comunicados" className="mb-4 lg:mb-5 print:hidden">
+      <section aria-label="Comunicados" className="motion-safe:animate-reveal-down mb-4 lg:mb-5 print:hidden">
         <article
           aria-label={`${severity.label}: ${announcement.title}`}
+          inert={presence.leaving}
           className={cx(
-            'rounded-card bg-surface shadow-card flex items-start gap-3 border py-3 ps-3.5 pe-2 lg:ps-4',
+            'rounded-card bg-surface shadow-card flex items-start gap-3 border py-3 ps-3.5 pe-2 transition-colors duration-(--duration-base) lg:ps-4',
             borders[announcement.severity],
+            presence.leaving && 'motion-safe:animate-fade-out',
           )}
         >
           <span
+            key={announcement.id}
             aria-hidden
             className={cx(
               'mt-0.5 grid size-8 shrink-0 place-items-center rounded-[10px] [&_svg]:size-4',
               softTones[severity.tone],
+              slide,
             )}
           >
             <severity.icon />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-1">
-            <p className="text-text text-sm font-semibold break-words">{announcement.title}</p>
-            <p className="text-text-secondary text-[0.8125rem] break-words whitespace-pre-line">
-              {announcement.body}
-            </p>
-            {visible.length > 1 && <Pager index={current} total={visible.length} onChange={setIndex} />}
+            <div key={announcement.id} className={cx('flex flex-col gap-0.5', slide)}>
+              <p className="text-text text-sm font-semibold break-words">{announcement.title}</p>
+              <p className="text-text-secondary text-[0.8125rem] break-words whitespace-pre-line">
+                {announcement.body}
+              </p>
+            </div>
+            {visible.length > 1 && <Pager index={current} total={visible.length} onChange={page} />}
           </div>
           <CloseButton label={`Dispensar o comunicado ${announcement.title}`} onClick={dismiss} />
         </article>
