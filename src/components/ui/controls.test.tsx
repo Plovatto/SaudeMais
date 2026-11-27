@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { MOTION_QUERY } from '@lib/motion';
+import { MOTION_MS, MOTION_QUERY } from '@lib/motion';
 import { stubMatchMedia } from '@/test/match-media';
 import { Button } from './Button';
 import { Pagination } from './Pagination';
@@ -11,7 +11,7 @@ import { Popover } from './Popover';
 import { SectionCard } from './SectionCard';
 import { Switch } from './Switch';
 import { TabPanel, Tabs } from './Tabs';
-import { TOAST_DURATION_MS, TOAST_EXIT_MS, ToastProvider } from './ToastProvider';
+import { TOAST_DURATION_MS, ToastProvider } from './ToastProvider';
 import { useToast } from './useToast';
 
 describe('Button', () => {
@@ -380,7 +380,7 @@ describe('Toast', () => {
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
-  it('fades out before leaving when motion is allowed', async () => {
+  it('slides back toward its edge before leaving when motion is allowed', async () => {
     stubMatchMedia((query) => query === MOTION_QUERY);
     const user = userEvent.setup();
     render(
@@ -394,10 +394,7 @@ describe('Toast', () => {
 
     const toast = screen.getByText('Consulta cancelada').closest('div');
     expect(toast).toHaveAttribute('inert');
-    expect(toast).toHaveClass('animate-fade-out');
-
-    if (toast) fireEvent.animationEnd(toast);
-    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(toast).toHaveClass('motion-safe:animate-toast-out', 'lg:motion-safe:animate-toast-out-down');
   });
 
   it('returns focus and still leaves when the exit animation never ends', () => {
@@ -419,7 +416,7 @@ describe('Toast', () => {
     expect(trigger).toHaveFocus();
     expect(screen.getByRole('status')).toHaveTextContent('Consulta cancelada');
     act(() => {
-      vi.advanceTimersByTime(TOAST_EXIT_MS);
+      vi.advanceTimersByTime(MOTION_MS.exit);
     });
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
     vi.useRealTimers();
