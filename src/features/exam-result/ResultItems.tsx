@@ -3,7 +3,7 @@ import { LuFileText } from 'react-icons/lu';
 import { FlagChip } from '@components/exam-results/FlagChip';
 import { flags, formatResultValue } from '@components/exam-results/result-flags';
 import type { ResultItem } from '@components/exam-results/ResultVersion';
-import { Card } from '@components/ui';
+import { Card, revealDown } from '@components/ui';
 import { cx } from '@lib/cx';
 import { formatMeasurement } from '@lib/number';
 
@@ -56,7 +56,9 @@ function ItemRow({ item }: { item: ResultItem }) {
   const [open, setOpen] = useState(false);
   const aboutId = useId();
   return (
-    <li className={cx(row, COLUMNS, 'transition-colors duration-200', open && 'bg-role-soft/25')}>
+    <li
+      className={cx(row, COLUMNS, 'transition-colors duration-(--duration-base)', open && 'bg-role-soft/25')}
+    >
       <p className="text-text flex items-center gap-2 text-sm font-semibold [grid-area:name]">
         {item.name}
         {item.about && (
@@ -67,7 +69,7 @@ function ItemRow({ item }: { item: ResultItem }) {
             aria-label={`O que é ${item.name}?`}
             onClick={() => setOpen((current) => !current)}
             className={cx(
-              'relative grid size-5 shrink-0 place-items-center rounded-full border text-[0.71875rem] leading-none font-bold transition-colors duration-150 after:absolute after:-inset-3',
+              'relative grid size-5 shrink-0 place-items-center rounded-full border text-[0.71875rem] leading-none font-bold transition-colors duration-(--duration-fast) after:absolute after:-inset-3',
               open
                 ? 'border-role-strong bg-role-strong text-on-role'
                 : 'border-border-strong bg-surface text-text-muted can-hover:border-role-strong can-hover:bg-role-strong can-hover:text-on-role',
@@ -90,7 +92,10 @@ function ItemRow({ item }: { item: ResultItem }) {
       {item.about && open && (
         <p
           id={aboutId}
-          className="bg-role-soft text-text motion-safe:animate-rise col-span-full -mt-1 flex items-start gap-2 rounded-[10px] px-3 py-2.5 text-[0.8125rem] leading-normal"
+          className={cx(
+            revealDown,
+            'bg-role-soft text-text col-span-full -mt-1 flex items-start gap-2 rounded-[10px] px-3 py-2.5 text-[0.8125rem] leading-normal',
+          )}
         >
           <LuFileText aria-hidden className="text-role-text mt-[3px] size-3.5 shrink-0" />
           {item.about}

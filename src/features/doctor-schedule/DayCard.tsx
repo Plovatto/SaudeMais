@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef } from 'react';
 import { Controller, useFieldArray, useWatch, type UseFormReturn } from 'react-hook-form';
 import { LuCalendar, LuChevronDown } from 'react-icons/lu';
-import { Card, IconButton, Switch } from '@components/ui';
+import { Card, IconButton, revealDown, Switch } from '@components/ui';
 import { softTones, tile } from '@components/ui/styles';
 import { WEEKDAYS } from '@constants/weekdays';
 import { cx } from '@lib/cx';
@@ -148,7 +148,7 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
               icon={
                 <LuChevronDown
                   className={cx(
-                    'motion-safe:transition-transform motion-safe:duration-200',
+                    'motion-safe:ease-in-out-cubic motion-safe:transition-transform motion-safe:duration-(--duration-base)',
                     isOpen && 'rotate-180',
                   )}
                 />
@@ -163,10 +163,7 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
           )}
         </div>
         {isOpen && (
-          <div
-            id={bodyId}
-            className="motion-safe:animate-rise flex flex-col gap-2.5 px-4 pb-4 lg:px-5 lg:pb-5"
-          >
+          <div id={bodyId} className={cx(revealDown, 'flex flex-col gap-2.5 px-4 pb-4 lg:px-5 lg:pb-5')}>
             <p className="text-text-muted text-xs">
               {unit
                 ? `Unidade aberta ${formatTimeRange(unit.openMin, unit.closeMin)}`
