@@ -40,14 +40,14 @@ export function AuthScreen({ art, title, subtitle, children, wide = false }: Aut
         aria-hidden
         className={cx(
           blob,
-          'motion-safe:animate-drift-a -start-[15vmax] -top-[20vmax] size-[60vmax] bg-[radial-gradient(circle,rgb(127_240_227/0.4),transparent_65%)] dark:opacity-25',
+          'motion-safe:animate-drift-a -start-[15vmax] -top-[20vmax] size-[60vmax] bg-[radial-gradient(circle,rgb(127_240_227/0.4),transparent_65%)] dark:opacity-60',
         )}
       />
       <div
         aria-hidden
         className={cx(
           blob,
-          'motion-safe:animate-drift-b -end-[20vmax] -bottom-[25vmax] size-[70vmax] bg-[radial-gradient(circle,rgb(255_255_255/0.3),transparent_62%)] dark:opacity-15',
+          'motion-safe:animate-drift-b -end-[20vmax] -bottom-[25vmax] size-[70vmax] bg-[radial-gradient(circle,rgb(255_255_255/0.3),transparent_62%)] dark:opacity-30',
         )}
       />
       <div
