@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { LuDownload, LuFileText } from 'react-icons/lu';
 import { PageHeader } from '@components/layout/PageHeader';
 import { NoBookings } from '@components/reports/NoBookings';
+import { PeriodControls } from '@components/reports/PeriodControls';
+import { REPORT_PERIODS } from '@components/reports/report-periods';
 import { attendanceRate, reportOutcomes } from '@components/reports/report-outcomes';
 import {
   downloadAdminReport,
@@ -11,6 +13,7 @@ import {
   type AdminReport,
   type ReportFormat,
 } from '@components/reports/reports-api';
+import { usePeriod } from '@components/reports/usePeriod';
 import { Button, Card, QueryError, Skeleton, StatTile, stagger, useToast } from '@components/ui';
 import { useLeaveSignal } from '@hooks/useLeaveSignal';
 import { ApiError } from '@lib/api/api-error';
@@ -19,10 +22,8 @@ import { errorMessage } from '@lib/messages/errors.pt-BR';
 import { formatPercent } from '@lib/number';
 import { queryKeys } from '@lib/query-keys';
 import { saveFile } from '@lib/save-file';
-import { PeriodControls } from './PeriodControls';
 import { InsightTables, InsightTiles } from './ReportInsights';
 import { ReportTables } from './ReportTables';
-import { usePeriod } from './usePeriod';
 
 const NO_ERRORS = {};
 
@@ -82,7 +83,7 @@ function ReportSkeleton() {
 }
 
 export function AdminReportsPage() {
-  const { period } = usePeriod();
+  const { period } = usePeriod(REPORT_PERIODS);
   const { show } = useToast();
   const leaving = useLeaveSignal();
   const query = useQuery({
@@ -134,7 +135,7 @@ export function AdminReportsPage() {
         })}
       />
       <div className="flex flex-col gap-4 lg:gap-5">
-        <PeriodControls errors={fieldErrors ?? NO_ERRORS} />
+        <PeriodControls config={REPORT_PERIODS} errors={fieldErrors ?? NO_ERRORS} />
         {query.isPending && <ReportSkeleton />}
         {query.isError && !fieldErrors && (
           <Card>

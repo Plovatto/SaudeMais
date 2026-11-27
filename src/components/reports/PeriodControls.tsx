@@ -1,14 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  MAX_REPORT_DAYS,
-  PERIOD_PRESETS,
-  REPORT_YEARS_BACK,
-  reportLimits,
-} from '@components/reports/report-periods';
-import type { Period } from '@components/reports/reports-api';
 import { Button, Card, Input, RadioChips } from '@components/ui';
 import type { FieldErrors } from '@lib/api/api-error';
 import { daysBetween, isDateWithin, type DateLimits } from '@lib/date';
+import { MAX_REPORT_DAYS, REPORT_YEARS_BACK, reportLimits, type PeriodConfig } from './report-periods';
+import type { Period } from './reports-api';
 import { usePeriod } from './usePeriod';
 
 const REVERSED_MESSAGE = 'A data final deve ser igual ou posterior à inicial.';
@@ -96,11 +91,16 @@ function CustomPeriodForm({ period, errors, onApply }: CustomPeriodProps) {
   );
 }
 
-export function PeriodControls({ errors }: { errors: FieldErrors }) {
-  const { period, preset, setPreset, setPeriod } = usePeriod();
+interface PeriodControlsProps<T extends string> {
+  errors: FieldErrors;
+  config: PeriodConfig<T>;
+}
+
+export function PeriodControls<T extends string>({ errors, config }: PeriodControlsProps<T>) {
+  const { period, preset, setPreset, setPeriod } = usePeriod(config);
   return (
     <Card className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
-      <RadioChips legend="Período" options={PERIOD_PRESETS} value={preset} onValueChange={setPreset} />
+      <RadioChips legend="Período" options={config.presets} value={preset} onValueChange={setPreset} />
       <CustomPeriodForm
         key={`${period.from}|${period.to}`}
         period={period}
