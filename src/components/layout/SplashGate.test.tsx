@@ -6,10 +6,13 @@ import { SESSION_STORAGE_KEY } from '@lib/auth/token-store';
 import { createQueryClient } from '@lib/query-client';
 import { queryKeys } from '@lib/query-keys';
 
-async function mountGate(sessionReady: boolean) {
+const SPLASH_FLAG = 'saudemais:v1:splash-seen';
+
+async function mountGate(sessionReady: boolean, beforeRender?: () => void) {
   vi.resetModules();
   const { SplashGate } = await import('./SplashGate');
   sessionStorage.setItem(SESSION_STORAGE_KEY, TEST_TOKEN);
+  beforeRender?.();
   const queryClient = createQueryClient();
   if (sessionReady) queryClient.setQueryData(queryKeys.session, testUser());
   return render(
@@ -36,6 +39,7 @@ describe('SplashGate', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     sessionStorage.clear();
   });
 
@@ -79,6 +83,47 @@ describe('SplashGate', () => {
 
     await act(() => vi.advanceTimersByTimeAsync(3000));
     await act(() => vi.advanceTimersByTimeAsync(600));
+
+    expect(document.querySelector('[data-splash-layer]')).not.toBeInTheDocument();
+  });
+
+  it('goes straight in on a reload within the same browser session', async () => {
+    await mountGate(true, () => sessionStorage.setItem(SPLASH_FLAG, '1'));
+
+    expect(document.querySelector('[data-splash-layer]')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeVisible();
+  });
+
+  it('remembers in the browser session that the splash was already shown', async () => {
+    await mountGate(true);
+    expect(sessionStorage.getItem(SPLASH_FLAG)).toBeNull();
+
+    await act(() => vi.advanceTimersByTimeAsync(3000));
+
+    expect(sessionStorage.getItem(SPLASH_FLAG)).toBe('1');
+  });
+
+  it('falls back to once per page load when session storage throws', async () => {
+    const { unmount } = await mountGate(true, () => {
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new Error('blocked');
+      });
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('blocked');
+      });
+    });
+    expect(document.querySelector('[data-splash-layer]')).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(3600));
+    unmount();
+
+    const { SplashGate } = await import('./SplashGate');
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <SplashGate>
+          <button type="button">Entrar</button>
+        </SplashGate>
+      </QueryClientProvider>,
+    );
 
     expect(document.querySelector('[data-splash-layer]')).not.toBeInTheDocument();
   });
