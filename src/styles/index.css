@@ -999,13 +999,6 @@
   }
 }
 
-@layer base {
-  [data-instant],
-  [data-instant] * {
-    animation-delay: -60s !important;
-  }
-}
-
 html[data-splashing] body :not([data-splash-layer], [data-splash-layer] *) {
   animation-play-state: paused !important;
 }
