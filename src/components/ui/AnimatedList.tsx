@@ -13,6 +13,7 @@ export interface AnimatedListProps<T> {
   className?: string;
   itemClassName?: string;
   'aria-label'?: string;
+  'aria-labelledby'?: string;
 }
 
 const entrances: Record<PresenceState, string> = {
@@ -29,6 +30,7 @@ export function AnimatedList<T>({
   className,
   itemClassName,
   'aria-label': label,
+  'aria-labelledby': labelledBy,
 }: AnimatedListProps<T>) {
   const ref = useRef<HTMLUListElement & HTMLOListElement & HTMLTableSectionElement>(null);
   const entries = usePresenceList(items, getKey, MOTION_MS.exit);
@@ -36,7 +38,7 @@ export function AnimatedList<T>({
   const Item = Tag === 'tbody' ? 'tr' : 'li';
 
   return (
-    <Tag ref={ref} aria-label={label} className={className}>
+    <Tag ref={ref} aria-label={label} aria-labelledby={labelledBy} className={className}>
       {entries.map((entry, index) => (
         <Item
           key={entry.key}
