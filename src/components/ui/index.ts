@@ -37,7 +37,7 @@ export { SheetMore } from './SheetMore';
 export { Skeleton } from './Skeleton';
 export { Spinner } from './Spinner';
 export { StackedColumns, type ChartRow, type ChartSeries, type StackedColumnsProps } from './StackedColumns';
-export { stagger } from './stagger';
+export { stagger, staggerChildren, staggerDelay, type StaggerVariant } from './stagger';
 export { DeltaBadge, StatTile, type StatDelta, type StatTileProps } from './StatTile';
 export { StatusChip, type StatusChipProps } from './StatusChip';
 export { Switch, type SwitchProps } from './Switch';

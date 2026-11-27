@@ -4,7 +4,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { PAGE_TITLE_ID } from '@components/layout/PageTitle';
-import { Button, Checkbox, FormAlert, PasswordInput, TextLink } from '@components/ui';
+import { Button, Checkbox, FormAlert, PasswordInput, staggerChildren, TextLink } from '@components/ui';
 import { hitArea } from '@components/ui/styles';
 import { homeFor } from '@lib/auth/return-to';
 import { acknowledgeSessionEnd, startSession } from '@lib/auth/session';
@@ -77,7 +77,7 @@ export function LoginPage() {
         noValidate
         aria-labelledby={PAGE_TITLE_ID}
         onSubmit={(event) => void onSubmit(event)}
-        className="flex flex-col gap-5"
+        className={cx('flex flex-col gap-5', staggerChildren('rise', 4))}
       >
         <EmailInput autoComplete="username" error={errors.email?.message} {...register('email')} />
         <div className="flex flex-col gap-1">

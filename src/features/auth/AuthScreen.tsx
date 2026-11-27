@@ -3,10 +3,10 @@ import { Logo } from '@components/layout/Logo';
 import { PageTitle } from '@components/layout/PageTitle';
 import { APP_NAME } from '@components/layout/route-handle';
 import { ThemeToggle } from '@components/layout/ThemeToggle';
+import { staggerChildren, staggerDelay } from '@components/ui';
 import { cx } from '@lib/cx';
 import { PulseLine } from '@components/layout/PulseLine';
 import { FloatingCards } from './AuthShowcase';
-import { stagger } from './stagger';
 
 export interface AuthArt {
   title: string;
@@ -62,14 +62,8 @@ export function AuthScreen({ art, title, subtitle, children, wide = false }: Aut
       </div>
       <div className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col justify-center gap-8 px-4 pt-14 pb-8 sm:px-6 lg:contents">
         <section className="flex flex-col items-center gap-3 text-center lg:flex-1 lg:items-start lg:justify-center lg:gap-10 lg:px-16 lg:py-16 lg:text-start xl:px-24">
-          <div
-            style={stagger(0)}
-            className="motion-safe:animate-enter flex flex-col items-center gap-6 lg:flex-row lg:gap-3.5"
-          >
-            <span
-              style={stagger(150)}
-              className="motion-safe:animate-logo-in relative grid size-20 place-items-center rounded-full border border-white/30 bg-white/12 shadow-[0_16px_32px_-16px_rgb(2_40_42/0.6)] backdrop-blur-md lg:size-12"
-            >
+          <div className="motion-safe:animate-enter flex flex-col items-center gap-6 lg:flex-row lg:gap-3.5">
+            <span className="motion-safe:animate-logo-in relative grid size-20 place-items-center rounded-full border border-white/30 bg-white/12 shadow-[0_16px_32px_-16px_rgb(2_40_42/0.6)] backdrop-blur-md lg:size-12">
               <span aria-hidden className={ripple} />
               <span aria-hidden style={{ animationDelay: '1.6s' }} className={ripple} />
               <Logo className="w-11 lg:w-7" />
@@ -80,31 +74,34 @@ export function AuthScreen({ art, title, subtitle, children, wide = false }: Aut
           </div>
           <div className="flex max-w-[460px] flex-col gap-4">
             <p
-              style={stagger(120)}
-              className="motion-safe:animate-wipe max-w-[34ch] text-[0.9375rem] text-balance text-white/85 lg:max-w-none lg:text-[2.625rem] lg:leading-[1.1] lg:font-semibold lg:tracking-[-0.02em] lg:text-white"
+              className={cx(
+                'motion-safe:animate-wipe max-w-[34ch] text-[0.9375rem] text-balance text-white/85 lg:max-w-none lg:text-[2.625rem] lg:leading-[1.1] lg:font-semibold lg:tracking-[-0.02em] lg:text-white',
+                staggerDelay(1),
+              )}
             >
               {art.title}
             </p>
             <p
-              style={stagger(220)}
-              className="motion-safe:animate-enter hidden text-[1.0625rem] leading-relaxed text-white/80 lg:block"
+              className={cx(
+                'motion-safe:animate-enter hidden text-[1.0625rem] leading-relaxed text-white/80 lg:block',
+                staggerDelay(2),
+              )}
             >
               {art.text}
             </p>
           </div>
           <div
-            style={stagger(320)}
-            className="motion-safe:animate-enter hidden w-full max-w-[420px] lg:block"
+            className={cx('motion-safe:animate-enter hidden w-full max-w-[420px] lg:block', staggerDelay(3))}
           >
             <PulseLine className="w-full" />
           </div>
-          <div style={stagger(420)} className="motion-safe:animate-enter w-full">
+          <div className={cx('motion-safe:animate-enter w-full', staggerDelay(4))}>
             <FloatingCards />
           </div>
         </section>
         <div
-          style={stagger(180)}
           className={cx(
+            staggerDelay(1),
             'motion-safe:animate-sheet-up lg:motion-safe:animate-panel bg-surface text-text relative mx-auto flex w-full max-w-[480px] min-w-0 flex-col justify-center rounded-[28px] px-6 py-11 shadow-[inset_0_1px_0_rgb(255_255_255/0.7),0_44px_80px_-36px_rgb(2_40_42/0.7),0_14px_28px_-14px_rgb(2_40_42/0.35)] ring-1 ring-white/50 [--focus:var(--role-strong)] sm:px-10 sm:py-12',
             'lg:mx-0 lg:min-h-dvh lg:w-[46%] lg:max-w-none lg:shrink-0 lg:rounded-none lg:py-16 lg:shadow-[-40px_0_90px_-40px_rgb(1_30_31/0.7)] lg:ring-0',
             wide ? 'lg:px-10 xl:px-12' : 'lg:px-14 xl:px-20',
@@ -112,7 +109,8 @@ export function AuthScreen({ art, title, subtitle, children, wide = false }: Aut
         >
           <div
             className={cx(
-              'auth-stagger mx-auto flex w-full min-w-0 flex-col gap-9 lg:max-w-[400px]',
+              'mx-auto flex w-full min-w-0 flex-col gap-9 lg:max-w-[400px]',
+              staggerChildren('rise', 3),
               wide ? 'xl:max-w-[560px] xl:gap-7' : '',
             )}
           >
