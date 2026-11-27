@@ -4,7 +4,7 @@ import { bookingStatus, bookingTitle } from '@components/bookings/booking-displa
 import { NextCard } from '@components/bookings/NextCard';
 import { PageTitle } from '@components/layout/PageTitle';
 import { LastNotification } from '@components/notifications/LastNotification';
-import { QuickActions, stagger, StatusChip, type QuickAction } from '@components/ui';
+import { QuickActions, revealDown, stagger, StatusChip, type QuickAction } from '@components/ui';
 import { areas, bookingUrl } from '@constants/areas';
 import type { PatientBooking } from '@lib/api/models';
 import { cx } from '@lib/cx';
@@ -68,7 +68,11 @@ export function PatientHomePage() {
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
       <PageTitle className="sr-only">Início</PageTitle>
-      {notification && <LastNotification notification={notification} role="patient" />}
+      {notification && (
+        <div className={revealDown}>
+          <LastNotification notification={notification} role="patient" />
+        </div>
+      )}
       <div className="@container">
         <div className="grid grid-cols-1 items-start gap-4 lg:gap-5 @min-[880px]:grid-cols-[minmax(0,1fr)_360px] @min-[880px]:items-stretch">
           <div className="flex min-w-0 flex-col gap-4 lg:gap-5">

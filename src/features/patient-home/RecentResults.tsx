@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { LuFileText } from 'react-icons/lu';
-import { ListPlaceholder, ListRow, QueryError, SectionCard } from '@components/ui';
+import { ListPlaceholder, ListRow, QueryError, SectionCard, staggerChildren } from '@components/ui';
 import { tile } from '@components/ui/styles';
 import { examResultUrl } from '@constants/areas';
+import { useWaited } from '@hooks/useWaited';
+import { cx } from '@lib/cx';
 import { formatCivilDate } from '@lib/date';
 import { recentResultsQuery, type ResultSummary } from './patient-home-api';
 
@@ -17,12 +19,13 @@ function summaryText({ summary }: ResultSummary): string {
 export function RecentResults() {
   const query = useQuery(recentResultsQuery);
   const items = query.data?.items;
+  const waited = useWaited(!query.isPending);
   return (
     <SectionCard title="Resultados recentes" flush aria-busy={query.isPending}>
       {query.isError && !items ? (
         <QueryError padded error={query.error} onRetry={() => void query.refetch()} />
       ) : items?.length ? (
-        <ul className="divide-border divide-y">
+        <ul className={cx('divide-border divide-y', waited && staggerChildren('row'))}>
           {items.map((result) => (
             <li key={result.bookingId}>
               <ListRow
