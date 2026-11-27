@@ -41,6 +41,7 @@ import { formatCount, formatPercent } from '@lib/number';
 import { pluralWord } from '@lib/plural';
 import { queryKeys } from '@lib/query-keys';
 import { fetchAdminHome } from './admin-home-api';
+import { PanelInsights } from './PanelInsights';
 import { StatusDonut } from './StatusDonut';
 
 const isPanelPreset = (value: string): value is PanelPreset =>
@@ -300,7 +301,10 @@ export function AdminHomePage() {
           ) : outcomes.total === 0 ? (
             <NoBookings />
           ) : (
-            <PanelCharts report={report} outcomes={outcomes} previous={previous} />
+            <>
+              <PanelCharts report={report} outcomes={outcomes} previous={previous} />
+              <PanelInsights period={period} grid={CHART_GRID} />
+            </>
           )}
         </div>
       )}

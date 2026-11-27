@@ -1,4 +1,4 @@
-import type { AdminReport } from '@components/reports/reports-api';
+import type { AdminInsights, AdminReport } from '@components/reports/reports-api';
 
 export const reportCounts = {
   total: 40,
@@ -58,3 +58,49 @@ export const emptyReport = () => {
     topExamTypes: [],
   });
 };
+
+export function adminInsights(overrides: Partial<AdminInsights> = {}): AdminInsights {
+  return {
+    period: { from: '2026-10-17', to: '2026-11-15', granularity: 'day' },
+    heatmap: [
+      { weekday: 1, hour: 9, total: 12 },
+      { weekday: 1, hour: 10, total: 4 },
+      { weekday: 3, hour: 14, total: 6 },
+      { weekday: 6, hour: 8, total: 1 },
+    ],
+    leadTime: {
+      sameDay: 5,
+      upTo3Days: 9,
+      upTo7Days: 14,
+      upTo14Days: 7,
+      upTo30Days: 3,
+      over30Days: 2,
+      medianHours: 100.8,
+    },
+    doctors: [
+      { id: 'd1', name: 'Dra. Ana Ferreira', total: 20, completed: 14, noShow: 2, cancelled: 3 },
+      { id: 'd2', name: 'Dr. Bruno Lima', total: 11, completed: 8, noShow: 0, cancelled: 1 },
+    ],
+    units: [
+      {
+        id: 'u1',
+        name: 'Unidade Centro',
+        total: 34,
+        appointments: 25,
+        exams: 9,
+        completed: 20,
+        noShow: 2,
+        cancelled: 5,
+      },
+    ],
+    signups: {
+      total: 18,
+      series: [
+        { start: '2026-11-14', total: 7 },
+        { start: '2026-11-15', total: 11 },
+      ],
+    },
+    reschedules: { bookings: 6, total: 9 },
+    ...overrides,
+  };
+}
