@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router';
 import { DEFAULT_ROLE } from '@constants/areas';
 import { MainContent, SkipLink } from './MainContent';
+import { NavProgress } from './NavProgress';
 import { RoleSurface } from './RoleSurface';
 import { useRouteHandle } from './route-handle';
 import { ThemeToggle } from './ThemeToggle';
@@ -10,6 +11,7 @@ export function PublicLayout() {
   return (
     <RoleSurface role={DEFAULT_ROLE}>
       <SkipLink />
+      <NavProgress />
       {brand ? (
         <MainContent className="min-h-dvh">
           <Outlet />

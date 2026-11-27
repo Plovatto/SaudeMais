@@ -301,6 +301,7 @@
   --animate-panel: panel 500ms var(--ease-out-quint) backwards;
   --animate-wipe: wipe 600ms var(--ease-out-quint) backwards;
   --animate-logo-pop: pop 500ms var(--ease-spring-calm) backwards;
+  --animate-fade-away: fade-away var(--duration-exit) var(--ease-out-cubic) both;
 
   @keyframes sheet-up {
     from {
@@ -651,6 +652,12 @@
     from {
       opacity: 0;
       transform: translateX(var(--nudge, 8px));
+    }
+  }
+
+  @keyframes fade-away {
+    to {
+      opacity: 0;
     }
   }
 }
