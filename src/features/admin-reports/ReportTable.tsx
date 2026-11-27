@@ -78,7 +78,10 @@ export function ReportTable({ label, rowHeader, columns, rows, total }: ReportTa
           ))}
         </tbody>
         {total && (
-          <tfoot key={signature} className="motion-safe:animate-fade motion-safe:[animation-duration:150ms]">
+          <tfoot
+            key={`total-${signature}`}
+            className="motion-safe:animate-fade motion-safe:[animation-duration:150ms]"
+          >
             <tr className="bg-surface-muted text-text border-border border-t font-[650]">
               <th scope="row" className={cx(cell, sticky, 'bg-surface-muted py-3 text-start')}>
                 Total

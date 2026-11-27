@@ -58,7 +58,7 @@ function Sparkline({ values }: { values: readonly number[] }) {
   return (
     <div aria-hidden className="relative mt-2.5 h-10 max-[560px]:mt-2 max-[560px]:h-[34px]">
       <svg
-        key={values.join()}
+        key={`line-${values.join()}`}
         viewBox="0 0 100 36"
         preserveAspectRatio="none"
         className="motion-safe:animate-wipe-x block size-full"
@@ -81,7 +81,7 @@ function Sparkline({ values }: { values: readonly number[] }) {
         />
       </svg>
       <span
-        key={values.join()}
+        key={`dot-${values.join()}`}
         className="bg-chart-1 motion-safe:animate-badge absolute end-0 -mt-[5px] size-2.5 translate-x-1/2 rounded-full shadow-[0_0_0_2px_var(--surface)] motion-safe:[animation-delay:500ms]"
         style={{ top: `${((y(last) / 36) * 100).toFixed(1)}%` }}
       />
