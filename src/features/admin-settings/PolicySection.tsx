@@ -24,12 +24,21 @@ const leadTime = (minutes: number) => {
   return plural(minutes / 60, 'hora', 'horas');
 };
 
+const hoursAfter = (hours: number) => {
+  if (hours % 168 === 0) return `${plural(hours / 168, 'semana', 'semanas')} depois`;
+  if (hours % 24 === 0) return `${plural(hours / 24, 'dia', 'dias')} depois`;
+  return `${plural(hours, 'hora', 'horas')} depois`;
+};
+
+const keptFor = (days: number) =>
+  days % 365 === 0 ? plural(days / 365, 'ano', 'anos') : plural(days, 'dia', 'dias');
+
 const activeLimit = (one: string, many: string) => ({
   label: (count: number) => plural(count, one, many),
   presets: [[1], [2], [3], [5, 'Recomendado'], [10], [20], [50, 'Máximo']] as const,
 });
 
-const ROWS: readonly PolicyRow[] = [
+const BOOKING_ROWS: readonly PolicyRow[] = [
   {
     name: 'minLeadMinutes',
     title: 'Antecedência mínima',
@@ -106,6 +115,47 @@ const ROWS: readonly PolicyRow[] = [
   },
 ];
 
+const ROUTINE_ROWS: readonly PolicyRow[] = [
+  {
+    name: 'reminderLeadHours',
+    title: 'Lembrete por e-mail',
+    description: 'Quanto tempo antes do horário o paciente recebe o lembrete de um agendamento confirmado.',
+    label: hoursBefore,
+    presets: [[1], [2], [6], [12], [24, 'Recomendado'], [48], [72], [168, 'Uma semana antes']],
+  },
+  {
+    name: 'autoCompleteAfterHours',
+    title: 'Conclusão automática',
+    description:
+      'Quanto tempo depois do início uma consulta confirmada sem registro do médico passa a concluída.',
+    label: hoursAfter,
+    presets: [[24], [48], [72, 'Recomendado'], [168], [336], [720, 'Máximo']],
+  },
+];
+
+const RETENTION_ROWS: readonly PolicyRow[] = [
+  {
+    name: 'notificationRetentionDays',
+    title: 'Notificações',
+    description: 'Por quanto tempo as notificações ficam guardadas antes da limpeza automática.',
+    label: keptFor,
+    presets: [[7, 'Mínimo'], [30], [90, 'Recomendado'], [180], [365], [730, 'Máximo']],
+  },
+  {
+    name: 'auditRetentionDays',
+    title: 'Registros de auditoria',
+    description: 'Por quanto tempo o histórico de ações administrativas fica guardado.',
+    label: keptFor,
+    presets: [[30, 'Mínimo'], [90], [180, 'Recomendado'], [365], [730], [1825, 'Máximo']],
+  },
+];
+
+const GROUPS = [
+  { id: POLICY_CARD_ID, title: 'Agendamento', rows: BOOKING_ROWS },
+  { id: 'rotinas', title: 'Lembretes e rotinas', rows: ROUTINE_ROWS },
+  { id: 'retencao', title: 'Retenção de dados', rows: RETENTION_ROWS },
+] as const;
+
 function optionsOf({ label, presets }: PolicyRow, current: number): DropdownOption[] {
   const values = presets.some(([value]) => value === current) ? presets : [...presets, [current] as const];
   return [...values]
@@ -119,49 +169,57 @@ export function PolicySection({ policy: { query, form } }: { policy: PolicySetti
     if (form.alert) alertRef.current?.scrollIntoView({ block: 'center' });
   }, [form.alert, form.formState.submitCount]);
   const saved = query.data;
+  if (!saved) {
+    return (
+      <SettingsCard id={POLICY_CARD_ID} title="Agendamento" flush={false}>
+        {query.isPending && <Skeleton className="h-80" />}
+        {query.isError && (
+          <QueryError error={query.error} messages={catalogMessages} onRetry={() => void query.refetch()} />
+        )}
+      </SettingsCard>
+    );
+  }
   return (
-    <SettingsCard id={POLICY_CARD_ID} title="Agendamento" flush={false}>
-      {query.isPending && <Skeleton className="h-80" />}
-      {query.isError && (
-        <QueryError error={query.error} messages={catalogMessages} onRetry={() => void query.refetch()} />
-      )}
-      {saved && (
-        <form
-          id={POLICY_FORM_ID}
-          aria-label="Agendamento"
-          noValidate
-          onSubmit={(event) => void form.onSubmit(event)}
-          className="-mt-1 -mb-1.5 flex flex-col"
-        >
-          {ROWS.map((row) => (
-            <SettingRow
-              key={row.name}
-              className="border-border flex-wrap gap-x-4 gap-y-2.5 py-3.5 not-first:border-t lg:flex-nowrap"
-              title={row.title}
-              meta={row.description}
-              trailing={
-                <div className="w-full shrink-0 lg:w-[210px]">
-                  <FormDropdown
-                    control={form.control}
-                    name={row.name}
-                    numeric
-                    label={row.title}
-                    labelHidden
-                    placeholder={row.title}
-                    disabled={form.formState.isSubmitting}
-                    options={optionsOf(row, saved[row.name])}
-                  />
-                </div>
-              }
-            />
-          ))}
-          {form.alert && (
-            <div ref={alertRef} className="pt-1 pb-4">
-              <FormAlert>{form.alert}</FormAlert>
-            </div>
-          )}
-        </form>
-      )}
-    </SettingsCard>
+    <form
+      id={POLICY_FORM_ID}
+      aria-label="Regras da clínica"
+      noValidate
+      onSubmit={(event) => void form.onSubmit(event)}
+      className="flex flex-col gap-4 lg:gap-5"
+    >
+      {GROUPS.map((group, index) => (
+        <SettingsCard key={group.id} id={group.id} title={group.title} flush={false}>
+          <div className="-mt-1 -mb-1.5 flex flex-col">
+            {group.rows.map((row) => (
+              <SettingRow
+                key={row.name}
+                className="border-border flex-wrap gap-x-4 gap-y-2.5 py-3.5 not-first:border-t lg:flex-nowrap"
+                title={row.title}
+                meta={row.description}
+                trailing={
+                  <div className="w-full shrink-0 lg:w-[210px]">
+                    <FormDropdown
+                      control={form.control}
+                      name={row.name}
+                      numeric
+                      label={row.title}
+                      labelHidden
+                      placeholder={row.title}
+                      disabled={form.formState.isSubmitting}
+                      options={optionsOf(row, saved[row.name])}
+                    />
+                  </div>
+                }
+              />
+            ))}
+            {form.alert && index === GROUPS.length - 1 && (
+              <div ref={alertRef} className="pt-1 pb-4">
+                <FormAlert>{form.alert}</FormAlert>
+              </div>
+            )}
+          </div>
+        </SettingsCard>
+      ))}
+    </form>
   );
 }

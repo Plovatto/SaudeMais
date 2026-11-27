@@ -81,6 +81,10 @@ export const policySchema = z.object({
   maxActiveBookings: wholeNumber(1, 50, 'Use de 1 a 50.'),
   maxActiveAppointments: wholeNumber(1, 50, 'Use de 1 a 50.'),
   maxActiveExams: wholeNumber(1, 50, 'Use de 1 a 50.'),
+  reminderLeadHours: wholeNumber(1, 168, 'Use de 1 a 168 horas.'),
+  autoCompleteAfterHours: wholeNumber(1, 720, 'Use de 1 a 720 horas.'),
+  notificationRetentionDays: wholeNumber(7, 730, 'Use de 7 a 730 dias.'),
+  auditRetentionDays: wholeNumber(30, 1825, 'Use de 30 a 1825 dias.'),
 });
 
 export const integrationSchema = z.object({ name: catalogName });

@@ -16,6 +16,10 @@ export const policy = {
   maxActiveBookings: 5,
   maxActiveAppointments: 5,
   maxActiveExams: 5,
+  reminderLeadHours: 24,
+  autoCompleteAfterHours: 72,
+  notificationRetentionDays: 90,
+  auditRetentionDays: 180,
   updatedAt: '2026-11-20T12:00:00.000Z',
 };
 

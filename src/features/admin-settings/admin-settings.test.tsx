@@ -349,6 +349,10 @@ describe('admin settings', () => {
       maxActiveBookings: 5,
       maxActiveAppointments: 5,
       maxActiveExams: 5,
+      reminderLeadHours: 24,
+      autoCompleteAfterHours: 72,
+      notificationRetentionDays: 90,
+      auditRetentionDays: 180,
     });
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Salvar' })).not.toBeInTheDocument());
   });
@@ -402,6 +406,42 @@ describe('admin settings', () => {
       maxActiveBookings: 10,
       maxActiveAppointments: 1,
       maxActiveExams: 50,
+      reminderLeadHours: 24,
+      autoCompleteAfterHours: 72,
+      notificationRetentionDays: 90,
+      auditRetentionDays: 180,
+    });
+  });
+
+  it('groups the reminders, routines and data retention and saves them with the policy', async () => {
+    stubMatchMedia((query) => query === DESKTOP_QUERY);
+    const { calls } = serve({
+      '/api/admin/policy': (method, body) =>
+        method === 'PUT'
+          ? { status: 200, body: { ...policy, ...(body as object) } }
+          : { status: 200, body: { ...policy, auditRetentionDays: 400 } },
+    });
+    const { user } = renderApp('/admin/configuracoes');
+
+    const routines = await screen.findByRole('region', { name: 'Lembretes e rotinas' });
+    const retention = screen.getByRole('region', { name: 'Retenção de dados' });
+    await user.click(within(routines).getByRole('button', { name: /^Lembrete por e-mail 24 horas antes/ }));
+    await user.click(screen.getByRole('option', { name: /^48 horas antes/ }));
+    await user.click(within(routines).getByRole('button', { name: /^Conclusão automática 3 dias depois/ }));
+    await user.click(screen.getByRole('option', { name: /^1 semana depois/ }));
+    await user.click(within(retention).getByRole('button', { name: /^Notificações 90 dias/ }));
+    await user.click(screen.getByRole('option', { name: /^1 ano/ }));
+    await user.click(within(retention).getByRole('button', { name: /^Registros de auditoria 400 dias/ }));
+    expect(screen.getByRole('option', { name: /^400 dias/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('option', { name: /^5 anos/ }));
+    await user.click(screen.getByRole('button', { name: 'Salvar configurações' }));
+
+    expect(await screen.findByText('Configurações salvas.')).toBeInTheDocument();
+    expect(calls.find((call) => call.method === 'PUT')?.body).toMatchObject({
+      reminderLeadHours: 48,
+      autoCompleteAfterHours: 168,
+      notificationRetentionDays: 365,
+      auditRetentionDays: 1825,
     });
   });
 
@@ -418,7 +458,7 @@ describe('admin settings', () => {
     await user.click(screen.getByRole('button', { name: 'Salvar' }));
 
     expect(
-      await within(screen.getByRole('form', { name: 'Agendamento' })).findByRole('alert'),
+      await within(screen.getByRole('form', { name: 'Regras da clínica' })).findByRole('alert'),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Salvar' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Reagendamentos 3 vezes/ })).toBeInTheDocument();
