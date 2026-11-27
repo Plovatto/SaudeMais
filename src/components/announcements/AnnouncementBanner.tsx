@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { CloseButton } from '@components/ui';
+import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
+import { CloseButton, IconButton } from '@components/ui';
 import { softTones } from '@components/ui/styles';
 import type { Role } from '@constants/areas';
 import { fetchVisibleAnnouncements, type VisibleAnnouncement } from '@lib/api/announcements-api';
@@ -8,7 +9,7 @@ import { useCurrentUser } from '@lib/auth/useSession';
 import { cx } from '@lib/cx';
 import { readDismissed, rememberDismissed } from '@lib/dismissed-announcements';
 import { queryKeys } from '@lib/query-keys';
-import { ANNOUNCEMENT_SEVERITIES } from './announcement-display';
+import { ANNOUNCEMENT_SEVERITIES, type AnnouncementSeverity } from './announcement-display';
 
 const borders = {
   info: 'border-[color-mix(in_oklab,var(--role-strong)_28%,var(--border))]',
@@ -16,67 +17,89 @@ const borders = {
   critical: 'border-[color-mix(in_oklab,var(--danger)_40%,var(--border))]',
 } as const;
 
-function AnnouncementItem({
-  announcement,
-  onDismiss,
-}: {
-  announcement: VisibleAnnouncement;
-  onDismiss: () => void;
-}) {
-  const severity = ANNOUNCEMENT_SEVERITIES[announcement.severity];
+const RANK: Record<AnnouncementSeverity, number> = { critical: 0, warning: 1, info: 2 };
+
+const pagerButton = 'size-8 lg:size-8 [&_svg]:size-4';
+
+interface PagerProps {
+  index: number;
+  total: number;
+  onChange: (index: number) => void;
+}
+
+function Pager({ index, total, onChange }: PagerProps) {
   return (
-    <article
-      aria-label={`${severity.label}: ${announcement.title}`}
-      className={cx(
-        'rounded-card bg-surface shadow-card flex items-start gap-3 border py-3 ps-3.5 pe-2 lg:ps-4',
-        borders[announcement.severity],
-      )}
-    >
-      <span
-        aria-hidden
-        className={cx(
-          'mt-0.5 grid size-8 shrink-0 place-items-center rounded-[10px] [&_svg]:size-4',
-          softTones[severity.tone],
-        )}
-      >
-        <severity.icon />
+    <div className="-ms-2 mt-1 flex items-center gap-1">
+      <IconButton
+        label="Comunicado anterior"
+        icon={<LuChevronLeft />}
+        onClick={() => onChange((index - 1 + total) % total)}
+        className={pagerButton}
+      />
+      <span className="text-text-muted min-w-12 text-center text-xs font-semibold tabular-nums">
+        {index + 1} de {total}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-1">
-        <p className="text-text text-sm font-semibold break-words">{announcement.title}</p>
-        <p className="text-text-secondary text-[0.8125rem] break-words whitespace-pre-line">
-          {announcement.body}
-        </p>
-      </div>
-      <CloseButton label={`Dispensar o comunicado ${announcement.title}`} onClick={onDismiss} />
-    </article>
+      <IconButton
+        label="Próximo comunicado"
+        icon={<LuChevronRight />}
+        onClick={() => onChange((index + 1) % total)}
+        className={pagerButton}
+      />
+    </div>
   );
 }
 
 export function AnnouncementBanner({ role }: { role: Role }) {
   const user = useCurrentUser();
   const [dismissed, setDismissed] = useState(() => readDismissed(user.id));
+  const [index, setIndex] = useState(0);
   const query = useQuery({
     queryKey: queryKeys.announcements.visible(role),
     queryFn: ({ signal }) => fetchVisibleAnnouncements(role, signal),
   });
-  const visible = (query.data?.items ?? []).filter((item) => !dismissed.includes(item.id));
-  if (visible.length === 0) return null;
+  const visible = (query.data?.items ?? [])
+    .filter((item) => !dismissed.includes(item.id))
+    .sort((a, b) => RANK[a.severity] - RANK[b.severity]);
+  const current = Math.min(index, visible.length - 1);
+  const announcement: VisibleAnnouncement | undefined = visible[current];
+  if (!announcement) return null;
 
-  const dismiss = (id: string) => {
-    const next = [...dismissed, id];
+  const severity = ANNOUNCEMENT_SEVERITIES[announcement.severity];
+  const dismiss = () => {
+    const next = [...dismissed, announcement.id];
     setDismissed(next);
     rememberDismissed(user.id, next);
   };
 
   return (
-    <section aria-label="Comunicados" className="mb-4 flex flex-col gap-2 lg:mb-5 print:hidden">
-      {visible.map((announcement) => (
-        <AnnouncementItem
-          key={announcement.id}
-          announcement={announcement}
-          onDismiss={() => dismiss(announcement.id)}
-        />
-      ))}
+    <section aria-label="Comunicados" className="mb-4 lg:mb-5 print:hidden">
+      <div role={announcement.severity === 'critical' ? 'alert' : 'status'}>
+        <article
+          aria-label={`${severity.label}: ${announcement.title}`}
+          className={cx(
+            'rounded-card bg-surface shadow-card flex items-start gap-3 border py-3 ps-3.5 pe-2 lg:ps-4',
+            borders[announcement.severity],
+          )}
+        >
+          <span
+            aria-hidden
+            className={cx(
+              'mt-0.5 grid size-8 shrink-0 place-items-center rounded-[10px] [&_svg]:size-4',
+              softTones[severity.tone],
+            )}
+          >
+            <severity.icon />
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-1">
+            <p className="text-text text-sm font-semibold break-words">{announcement.title}</p>
+            <p className="text-text-secondary text-[0.8125rem] break-words whitespace-pre-line">
+              {announcement.body}
+            </p>
+            {visible.length > 1 && <Pager index={current} total={visible.length} onChange={setIndex} />}
+          </div>
+          <CloseButton label={`Dispensar o comunicado ${announcement.title}`} onClick={dismiss} />
+        </article>
+      </div>
     </section>
   );
 }
