@@ -1,13 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { Button, TextLink } from '@components/ui';
 import { useConsent } from '@hooks/useConsent';
+import { usePresence } from '@hooks/usePresence';
 import { analyticsEnabled } from '@lib/analytics';
 import { decideConsent, type ConsentChoice } from '@lib/consent';
+import { cx } from '@lib/cx';
+import { MOTION_MS } from '@lib/motion';
 
 export function ConsentBanner() {
   const { asking, requests } = useConsent();
   const ref = useRef<HTMLElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
+  const { mounted, leaving } = usePresence(analyticsEnabled && asking, MOTION_MS.exit);
 
   useEffect(() => {
     const banner = ref.current;
@@ -19,7 +23,7 @@ export function ConsentBanner() {
     banner.focus();
   }, [requests]);
 
-  if (!analyticsEnabled || !asking) return null;
+  if (!mounted) return null;
 
   const decide = (choice: ConsentChoice) => {
     const target = returnTo.current?.isConnected ? returnTo.current : null;
@@ -32,8 +36,12 @@ export function ConsentBanner() {
     <section
       ref={ref}
       tabIndex={-1}
+      inert={leaving}
       aria-labelledby="consent-title"
-      className="bg-surface text-text border-border rounded-card shadow-overlay motion-safe:animate-rise fixed inset-x-4 bottom-4 z-[90] mx-auto flex max-w-[460px] flex-col gap-4 border p-5 focus-visible:outline-none lg:start-6 lg:end-auto lg:bottom-6 lg:mx-0"
+      className={cx(
+        'bg-surface text-text border-border rounded-card shadow-overlay fixed inset-x-4 bottom-4 z-[90] mx-auto flex max-w-[460px] flex-col gap-4 border p-5 focus-visible:outline-none lg:start-6 lg:end-auto lg:bottom-6 lg:mx-0',
+        leaving ? 'motion-safe:animate-fade-out' : 'motion-safe:animate-rise',
+      )}
     >
       <div className="flex flex-col gap-1.5">
         <p id="consent-title" className="text-[0.9375rem] font-semibold">
