@@ -22,7 +22,7 @@ export function ProfileHero({ user, role, onEdit }: ProfileHeroProps) {
         <Avatar
           name={user.fullName}
           seed={user.id}
-          className="size-[72px] text-2xl shadow-[0_0_0_4px_var(--surface),0_8px_20px_-10px_rgb(16_42_41/0.4)] sm:size-[84px] sm:text-[28px]"
+          className="motion-safe:animate-pop size-[72px] text-2xl shadow-[0_0_0_4px_var(--surface),0_8px_20px_-10px_rgb(16_42_41/0.4)] sm:size-[84px] sm:text-[28px]"
         />
         <div className="mt-9 flex min-w-0 flex-1 basis-[calc(100%-90px)] flex-col gap-1 pb-1 sm:mt-[42px] sm:basis-0">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
