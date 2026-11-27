@@ -5,7 +5,16 @@ import { PageHeader } from '@components/layout/PageHeader';
 import { PeriodControls } from '@components/reports/PeriodControls';
 import type { PeriodConfig } from '@components/reports/report-periods';
 import { usePeriod } from '@components/reports/usePeriod';
-import { Button, Card, EmptyState, FormAlert, ListRow, QueryError, Select, Skeleton } from '@components/ui';
+import {
+  Button,
+  Card,
+  EmptyState,
+  FormAlert,
+  ListRow,
+  ListSkeleton,
+  QueryError,
+  Select,
+} from '@components/ui';
 import { groupHeader } from '@components/ui/styles';
 import { useSearchParam } from '@hooks/useSearchParam';
 import { ApiError } from '@lib/api/api-error';
@@ -33,6 +42,8 @@ type AuditPreset = 'tudo' | 'hoje' | '7' | '30';
 
 const lastDays = (days: number) => (today: string) => ({ from: addDays(today, 1 - days), to: today });
 
+const AUDIT_DAYS_BACK = 1825;
+
 const AUDIT_PERIODS: PeriodConfig<AuditPreset> = {
   presets: [
     { value: 'tudo', label: 'Tudo', period: () => ({ from: '', to: '' }) },
@@ -42,6 +53,9 @@ const AUDIT_PERIODS: PeriodConfig<AuditPreset> = {
   ],
   fallback: 'tudo',
   tieOrder: ['hoje', '7', '30', 'tudo'],
+  limits: (today = todayInSaoPaulo()) => ({ min: addDays(today, -AUDIT_DAYS_BACK), max: today }),
+  outOfRange: `Escolha uma data dos últimos ${AUDIT_DAYS_BACK} dias até hoje.`,
+  maxDays: AUDIT_DAYS_BACK + 1,
 };
 
 const NO_ERRORS = {};
@@ -149,16 +163,6 @@ function useAuditFilters(): AuditFilters {
   };
 }
 
-function ListSkeletonCard() {
-  return (
-    <Card variant="plain" aria-busy="true" className="flex flex-col gap-3 p-4 lg:p-5">
-      {Array.from({ length: 4 }, (_, index) => (
-        <Skeleton key={index} className="h-12" />
-      ))}
-    </Card>
-  );
-}
-
 export function AuditLogPage() {
   const filters = useAuditFilters();
   const listRef = useRef<HTMLElement>(null);
@@ -182,7 +186,11 @@ export function AuditLogPage() {
       <div className="flex flex-col gap-4 lg:gap-5">
         <PeriodControls config={AUDIT_PERIODS} errors={fieldErrors ?? NO_ERRORS} />
         <AuditFiltersCard />
-        {query.isPending && <ListSkeletonCard />}
+        {query.isPending && (
+          <Card variant="plain" aria-busy="true">
+            <ListSkeleton />
+          </Card>
+        )}
         {query.isError && !query.data && !fieldErrors && (
           <Card>
             <QueryError error={error} onRetry={() => void query.refetch()} />

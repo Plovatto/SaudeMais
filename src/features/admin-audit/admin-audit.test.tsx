@@ -163,6 +163,26 @@ describe('admin audit log', () => {
     expect(granted.getByText('Conta removida')).toBeInTheDocument();
   });
 
+  it('accepts a custom period back to the audit retention and never in the future', async () => {
+    const { calls } = serve(() => ({ status: 200, body: { items: [entry()], nextCursor: null } }));
+    const { user } = renderApp('/admin/auditoria');
+    const form = within(await screen.findByRole('form', { name: 'Período personalizado' }));
+
+    await user.type(form.getByLabelText('De'), '2026-11-10');
+    await user.type(form.getByLabelText('Até'), '2026-11-16');
+    await user.click(form.getByRole('button', { name: 'Aplicar' }));
+    expect(await form.findByText('Escolha uma data dos últimos 1825 dias até hoje.')).toBeInTheDocument();
+
+    await user.clear(form.getByLabelText('De'));
+    await user.type(form.getByLabelText('De'), '2022-01-10');
+    await user.clear(form.getByLabelText('Até'));
+    await user.type(form.getByLabelText('Até'), '2026-11-15');
+    await user.click(form.getByRole('button', { name: 'Aplicar' }));
+
+    await waitFor(() => expect(auditCalls(calls).at(-1)?.get('from')).toBe('2022-01-10'));
+    expect(auditCalls(calls).at(-1)?.get('to')).toBe('2026-11-15');
+  });
+
   it('explains an empty result and recovers from an error', async () => {
     let fail = true;
     serve(() => (fail ? { status: 500 } : { status: 200, body: { items: [], nextCursor: null } }));

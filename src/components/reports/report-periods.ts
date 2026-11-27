@@ -28,6 +28,9 @@ export interface PeriodConfig<T extends string = string> {
   presets: readonly PeriodPresetOption<T>[];
   fallback: T;
   tieOrder: readonly T[];
+  limits: (today?: string) => DateLimits;
+  outOfRange: string;
+  maxDays: number;
 }
 
 export const PERIOD_PRESETS = [
@@ -75,6 +78,9 @@ export const REPORT_PERIODS: PeriodConfig<PeriodPreset> = {
   presets: PERIOD_PRESETS,
   fallback: DEFAULT_PRESET,
   tieOrder: ['mes', 'mes-passado', 'hoje', '7', '30', '365'],
+  limits: reportLimits,
+  outOfRange: `Escolha uma data dos últimos ${REPORT_YEARS_BACK} anos até 1 ano à frente.`,
+  maxDays: MAX_REPORT_DAYS,
 };
 
 export const isPresetOf = <T extends string>(config: PeriodConfig<T>, value: string | null): value is T =>
