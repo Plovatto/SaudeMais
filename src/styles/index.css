@@ -1011,3 +1011,49 @@ html[data-splashing] body :not([data-splash-layer], [data-splash-layer] *) {
 ::view-transition-new(root) {
   z-index: 2;
 }
+
+html:not([data-theme-reveal]) {
+  [data-shell] {
+    view-transition-name: page;
+  }
+
+  [data-vt='top'] {
+    view-transition-name: shell-top;
+  }
+
+  [data-vt='nav'] {
+    view-transition-name: shell-nav;
+  }
+
+  [data-vt='pill'] {
+    view-transition-name: nav-pill;
+  }
+}
+
+::view-transition-group(page),
+::view-transition-group(shell-top),
+::view-transition-group(shell-nav) {
+  animation: none;
+}
+
+::view-transition-old(page) {
+  animation: fade-away var(--duration-fast) var(--ease-out-cubic) both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(page),
+::view-transition-new(shell-top),
+::view-transition-new(shell-nav) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(shell-top),
+::view-transition-old(shell-nav) {
+  display: none;
+}
+
+::view-transition-group(nav-pill) {
+  animation-duration: var(--duration-base);
+  animation-timing-function: var(--ease-in-out-cubic);
+}

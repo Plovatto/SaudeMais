@@ -28,7 +28,11 @@ function applyWithReveal(next: Theme, origin: { x: number; y: number }): void {
     Math.max(origin.x, window.innerWidth - origin.x),
     Math.max(origin.y, window.innerHeight - origin.y),
   );
+  const root = document.documentElement;
+  root.dataset.themeReveal = '';
   const transition = withViewTransition(() => setThemePreference(next));
+  if (!transition) delete root.dataset.themeReveal;
+  void transition?.finished.finally(() => delete root.dataset.themeReveal);
   void transition?.ready.then(() => {
     document.documentElement.animate(
       {
