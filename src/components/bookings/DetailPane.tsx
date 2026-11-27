@@ -35,7 +35,7 @@ export function DetailPane({
           key={paneKey}
           aria-label={label}
           className={cx(
-            'rounded-card border-border bg-surface motion-safe:animate-pop sticky top-4 border',
+            'rounded-card border-border bg-surface motion-safe:animate-fade sticky top-4 border',
             className,
             paneKey === undefined ? 'shadow-card' : 'shadow-raised',
           )}

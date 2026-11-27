@@ -1,6 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query';
-import type { ReactNode, RefObject } from 'react';
-import { Card, Pagination, QueryError, Skeleton } from '@components/ui';
+import { Fragment, type ReactNode, type RefObject } from 'react';
+import { Card, Loaded, Pagination, QueryError, Skeleton } from '@components/ui';
 import type { PageMeta } from '@hooks/usePageParam';
 import { cx } from '@lib/cx';
 
@@ -43,22 +43,29 @@ export function PagedResults<Item>({
       >
         {total > 0 ? found(total) : null}
       </p>
-      {query.isPending && (
-        <div aria-busy="true" className="grid gap-3 lg:grid-cols-2">
-          {[0, 1, 2].map((index) => (
-            <Skeleton key={index} className="h-24" />
-          ))}
-        </div>
-      )}
-      {query.isError && <QueryError error={query.error} onRetry={() => void query.refetch()} />}
-      {items?.length === 0 && (bare ? empty : <Card>{empty}</Card>)}
-      {items && items.length > 0 && (
-        <>
-          {bare ? children(items) : <Card className="p-4 sm:p-6">{children(items)}</Card>}
-          <Pagination page={page} totalPages={lastPage} onPageChange={(next) => setPage(next)} />
-          {footer}
-        </>
-      )}
+      <Loaded
+        when={!query.isPending}
+        fallback={
+          <div aria-busy="true" className="grid gap-3 lg:grid-cols-2">
+            {[0, 1, 2].map((index) => (
+              <Skeleton key={index} className="h-24" />
+            ))}
+          </div>
+        }
+        className="flex flex-col gap-[inherit]"
+      >
+        {query.isError && <QueryError error={query.error} onRetry={() => void query.refetch()} />}
+        {items?.length === 0 && (bare ? empty : <Card>{empty}</Card>)}
+        {items && items.length > 0 && (
+          <>
+            <Fragment key={page}>
+              {bare ? children(items) : <Card className="p-4 sm:p-6">{children(items)}</Card>}
+            </Fragment>
+            <Pagination page={page} totalPages={lastPage} onPageChange={(next) => setPage(next)} />
+            {footer}
+          </>
+        )}
+      </Loaded>
     </>
   );
 }
