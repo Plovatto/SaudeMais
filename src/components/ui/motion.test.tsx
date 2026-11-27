@@ -126,4 +126,15 @@ describe('StatusChip', () => {
 
     expect(screen.getByText('Confirmada')).toHaveClass('motion-safe:animate-pop');
   });
+
+  it('pops again when the status changes back', () => {
+    const { rerender } = render(<StatusChip tone="neutral">Inativo</StatusChip>);
+    rerender(<StatusChip tone="success">Ativo</StatusChip>);
+    const active = screen.getByText('Ativo');
+
+    rerender(<StatusChip tone="neutral">Inativo</StatusChip>);
+
+    expect(screen.getByText('Inativo')).not.toBe(active);
+    expect(screen.getByText('Inativo')).toHaveClass('motion-safe:animate-pop');
+  });
 });

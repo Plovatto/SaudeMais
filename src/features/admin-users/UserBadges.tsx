@@ -3,7 +3,6 @@ import { LuShieldCheck } from 'react-icons/lu';
 import { StatusChip } from '@components/ui';
 import type { SoftTone } from '@components/ui/styles';
 import type { Role } from '@constants/areas';
-import { useHasChanged } from '@hooks/useHasChanged';
 import { cx } from '@lib/cx';
 import type { UserLocks } from './user-cache';
 
@@ -15,19 +14,8 @@ const ROLE_CHIPS: Record<Role, { label: string; tone: SoftTone }> = {
 
 const ROLE_ORDER: readonly Role[] = ['doctor', 'admin', 'patient'];
 
-const changedPop = 'motion-safe:animate-pop';
-
 export function StatusBadge({ inactive }: { inactive: boolean }) {
-  const changed = useHasChanged(inactive);
-  return (
-    <StatusChip
-      key={String(inactive)}
-      tone={inactive ? 'neutral' : 'success'}
-      className={changed ? changedPop : undefined}
-    >
-      {inactive ? 'Inativo' : 'Ativo'}
-    </StatusChip>
-  );
+  return <StatusChip tone={inactive ? 'neutral' : 'success'}>{inactive ? 'Inativo' : 'Ativo'}</StatusChip>;
 }
 
 function RoleChip({ role, specialty }: { role: Role; specialty?: string | undefined }) {
@@ -64,7 +52,11 @@ export function UserBadges({ roles, locks, specialty }: UserBadgesProps) {
         <StatusBadge inactive={locks.isInactive} />
       </li>
       {ROLE_ORDER.filter((role) => roles.includes(role)).map((role) => (
-        <li key={role} data-role={role} className={initialRoles.includes(role) ? undefined : changedPop}>
+        <li
+          key={role}
+          data-role={role}
+          className={initialRoles.includes(role) ? undefined : 'motion-safe:animate-pop'}
+        >
           <RoleChip role={role} specialty={specialty} />
         </li>
       ))}
