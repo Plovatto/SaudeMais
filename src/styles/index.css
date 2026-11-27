@@ -274,7 +274,6 @@
   --animate-progress-bar: progress-bar 1.2s var(--ease-in-out-cubic) infinite;
   --animate-pop: pop var(--duration-base) var(--ease-out-quint) both;
   --animate-sheet: sheet var(--duration-slow) var(--ease-out-quint) both;
-  --animate-slide: slide 240ms var(--ease-out-quint) both;
   --animate-shimmer: shimmer 1.4s linear infinite;
   --animate-grow: grow 400ms var(--ease-out-quint) both;
   --animate-grow-x: grow-x 400ms var(--ease-out-quint) both;
@@ -531,12 +530,6 @@
   @keyframes sheet {
     from {
       transform: translateY(100%);
-    }
-  }
-
-  @keyframes slide {
-    from {
-      transform: translateX(100%);
     }
   }
 
@@ -875,6 +868,104 @@
 
 @page {
   margin: 15mm;
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[data-motion] {
+      --dialog-hidden: scale(0.96);
+      --dialog-fade: 0;
+      opacity: var(--dialog-fade);
+      transform: var(--dialog-hidden);
+      transition-property: opacity, transform, overlay, display;
+      transition-duration: var(--duration-exit);
+      transition-timing-function: var(--ease-out-cubic);
+      transition-behavior: allow-discrete;
+    }
+
+    dialog[data-motion]:not([open]) {
+      pointer-events: none;
+    }
+
+    dialog[data-motion][open] {
+      opacity: 1;
+      transform: none;
+      transition-duration: var(--duration-base);
+      transition-timing-function: var(--ease-out-quint);
+    }
+
+    @starting-style {
+      dialog[data-motion][open] {
+        opacity: var(--dialog-fade);
+        transform: var(--dialog-hidden);
+      }
+    }
+
+    dialog[data-motion]::backdrop {
+      opacity: 0;
+      transition-property: opacity, overlay, display;
+      transition-duration: var(--duration-exit);
+      transition-timing-function: var(--ease-out-cubic);
+      transition-behavior: allow-discrete;
+    }
+
+    dialog[data-motion][open]::backdrop {
+      opacity: 1;
+      transition-duration: var(--duration-base);
+      transition-timing-function: var(--ease-out-quint);
+    }
+
+    @starting-style {
+      dialog[data-motion][open]::backdrop {
+        opacity: 0;
+      }
+    }
+
+    @media (width < 40rem) {
+      dialog:is([data-motion='sheet'], [data-motion='drawer']) {
+        --dialog-hidden: translateY(100%);
+        --dialog-fade: 1;
+        transition-property: opacity, transform, height, overlay, display;
+        transition-duration: var(--duration-sheet-exit);
+      }
+
+      dialog:is([data-motion='sheet'], [data-motion='drawer'])[open] {
+        transition-duration: var(--duration-slow);
+      }
+
+      dialog:is([data-motion='sheet'], [data-motion='drawer'])::backdrop {
+        transition-duration: var(--duration-sheet-exit);
+      }
+
+      dialog:is([data-motion='sheet'], [data-motion='drawer'])[open]::backdrop {
+        transition-duration: var(--duration-slow);
+      }
+
+      dialog[data-motion][data-dragging] {
+        transition-property: overlay, display;
+      }
+    }
+
+    @media (width >= 64rem) {
+      dialog:is([data-motion='side'], [data-motion='drawer']) {
+        --dialog-hidden: translateX(100%);
+        --dialog-fade: 1;
+        transition-duration: var(--duration-sheet-exit);
+      }
+
+      dialog:is([data-motion='side'], [data-motion='drawer'])[open] {
+        transition-duration: var(--duration-slow);
+      }
+
+      dialog:is([data-motion='side'], [data-motion='drawer'])::backdrop {
+        transition-duration: var(--duration-sheet-exit);
+      }
+
+      dialog:is([data-motion='side'], [data-motion='drawer'])[open]::backdrop {
+        transition-duration: var(--duration-slow);
+      }
+    }
+  }
 }
 
 html[data-splashing] body :not([data-splash-layer], [data-splash-layer] *) {

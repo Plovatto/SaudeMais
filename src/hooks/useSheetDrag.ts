@@ -171,6 +171,7 @@ export function useSheetDrag({ dialogRef, active, dismissible }: SheetDragOption
     const { min, max } = limits.current;
     const tapped = current.travel < TAP_DISTANCE;
     if (dismissible && !tapped && current.over > Math.min(min * 0.3, 160)) {
+      dialog.style.transform = '';
       dialog.close();
       return;
     }

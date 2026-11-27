@@ -2,6 +2,8 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { MOTION_MS, MOTION_QUERY } from '@lib/motion';
+import { stubMatchMedia } from '@/test/match-media';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Dialog } from './Dialog';
 import { Menu } from './Menu';
@@ -219,5 +221,50 @@ describe('Dialog', () => {
     expect(dialog).toHaveAttribute('open');
     expect(screen.getByRole('button', { name: 'Já copiei' })).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe('Dialog motion', () => {
+  function Detail({ open }: { open: boolean }) {
+    const [item, setItem] = useState<string | null>('Hemograma');
+    return (
+      <>
+        <button type="button" onClick={() => setItem(null)}>
+          Limpar
+        </button>
+        <Dialog open={open && item !== null} onClose={() => setItem(null)} title="Detalhe" placement="drawer">
+          {item && <p>{item}</p>}
+        </Dialog>
+      </>
+    );
+  }
+
+  it('tells the stylesheet how it enters and leaves', () => {
+    render(<Detail open />);
+    expect(screen.getByRole('dialog', { name: 'Detalhe' })).toHaveAttribute('data-motion', 'drawer');
+  });
+
+  it('keeps showing its content while it leaves, then lets it go', () => {
+    vi.useFakeTimers();
+    stubMatchMedia((query) => query === MOTION_QUERY);
+    render(<Detail open />);
+    act(() => {
+      screen.getByRole('button', { name: 'Limpar', hidden: true }).click();
+    });
+    expect(screen.getByText('Hemograma')).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(MOTION_MS.sheetExit);
+    });
+    expect(screen.queryByText('Hemograma')).not.toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it('lets the content go at once when motion is reduced', () => {
+    stubMatchMedia((query) => query === '(prefers-reduced-motion: reduce)');
+    render(<Detail open />);
+    act(() => {
+      screen.getByRole('button', { name: 'Limpar', hidden: true }).click();
+    });
+    expect(screen.queryByText('Hemograma')).not.toBeInTheDocument();
   });
 });
