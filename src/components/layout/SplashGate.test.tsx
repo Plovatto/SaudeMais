@@ -81,7 +81,7 @@ describe('SplashGate', () => {
   it('removes the splash after playing it', async () => {
     await mountGate(true);
 
-    await act(() => vi.advanceTimersByTimeAsync(4500));
+    await act(() => vi.advanceTimersByTimeAsync(3000));
     await act(() => vi.advanceTimersByTimeAsync(600));
 
     expect(document.querySelector('[data-splash-layer]')).not.toBeInTheDocument();
@@ -98,7 +98,7 @@ describe('SplashGate', () => {
     await mountGate(true);
     expect(sessionStorage.getItem(SPLASH_FLAG)).toBeNull();
 
-    await act(() => vi.advanceTimersByTimeAsync(4500));
+    await act(() => vi.advanceTimersByTimeAsync(3000));
 
     expect(sessionStorage.getItem(SPLASH_FLAG)).toBe('1');
   });
@@ -113,7 +113,7 @@ describe('SplashGate', () => {
       });
     });
     expect(document.querySelector('[data-splash-layer]')).toBeInTheDocument();
-    await act(() => vi.advanceTimersByTimeAsync(5100));
+    await act(() => vi.advanceTimersByTimeAsync(3600));
     unmount();
 
     const { SplashGate } = await import('./SplashGate');

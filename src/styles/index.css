@@ -296,7 +296,7 @@
   --animate-sweep: sweep 1.6s linear 300ms infinite backwards;
   --animate-heartbeat: heartbeat 1.6s ease-out 300ms infinite;
   --animate-pulse-ring: pulse-ring 1.6s ease-out 300ms infinite backwards;
-  --animate-progress: progress 4.5s cubic-bezier(0.45, 0, 0.2, 1) both;
+  --animate-progress: progress 3s cubic-bezier(0.45, 0, 0.2, 1) both;
   --animate-reveal: reveal 900ms var(--ease-out-quint) backwards;
   --animate-unfold: unfold 400ms var(--ease-out-quint) backwards;
   --animate-toast-in: toast-in var(--duration-spring) var(--ease-spring-calm) backwards;
