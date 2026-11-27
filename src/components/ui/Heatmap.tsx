@@ -38,6 +38,16 @@ const MOVES: Record<string, (cell: Cell, rows: number, columns: number) => Cell>
   End: ([row], _rows, columns) => [row, columns - 1],
 };
 
+const JUMPS: Record<string, (rows: number, columns: number) => Cell> = {
+  Home: () => [0, 0],
+  End: (rows, columns) => [rows - 1, columns - 1],
+};
+
+const clampCell = ([row, column]: Cell, rows: number, columns: number): Cell => [
+  Math.max(0, Math.min(row, rows - 1)),
+  Math.max(0, Math.min(column, columns - 1)),
+];
+
 function peakOf(values: readonly (readonly number[])[]): { cell: Cell; value: number } {
   let peak: { cell: Cell; value: number } = { cell: [0, 0], value: 0 };
   values.forEach((line, row) =>
@@ -51,8 +61,11 @@ function peakOf(values: readonly (readonly number[])[]): { cell: Cell; value: nu
 export function Heatmap({ label, rowHeader, rows, columns, values, describe, peakLabel }: HeatmapProps) {
   const tableRef = useRef<HTMLTableElement>(null);
   const peak = peakOf(values);
-  const [focus, setFocus] = useState<Cell>(peak.cell);
-  const [active, setActive] = useState<Cell | null>(null);
+  const [focusState, setFocus] = useState<Cell>(peak.cell);
+  const [activeState, setActive] = useState<Cell | null>(null);
+  const focus = clampCell(focusState, rows.length, columns.length);
+  const active =
+    activeState && activeState[0] < rows.length && activeState[1] < columns.length ? activeState : null;
   const [showValues, setShowValues] = useState(false);
   const valueAt = ([row, column]: Cell) => values[row]?.[column] ?? 0;
   const place = ([row, column]: Cell) => `${rows[row]?.label}, ${columns[column]?.label}`;
@@ -61,10 +74,11 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
     : `${peakLabel}: ${place(peak.cell)}, com ${describe(peak.value)}.`;
 
   const onKeyDown = (event: KeyboardEvent<HTMLTableElement>) => {
+    const jump = event.ctrlKey || event.metaKey ? JUMPS[event.key] : undefined;
     const move = MOVES[event.key];
-    if (!move) return;
+    if (!jump && !move) return;
     event.preventDefault();
-    const next = move(focus, rows.length, columns.length);
+    const next = jump ? jump(rows.length, columns.length) : move!(focus, rows.length, columns.length);
     setFocus(next);
     setActive(next);
     tableRef.current?.querySelector<HTMLElement>(`[data-cell="${next[0]}-${next[1]}"]`)?.focus();
