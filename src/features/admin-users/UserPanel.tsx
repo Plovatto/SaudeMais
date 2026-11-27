@@ -1,5 +1,5 @@
 import { useRef, useState, type RefObject } from 'react';
-import { Drawer, DrawerBody, QueryError, Skeleton } from '@components/ui';
+import { Drawer, DrawerBody, Loaded, QueryError, Skeleton } from '@components/ui';
 import { DOCTOR_SECTION, NEW_USER, USER_PARAM, USER_SECTION_PARAM } from '@constants/admin-users';
 import { useSearchParam, useSetSearchParams } from '@hooks/useSearchParam';
 import { CreateUserForm } from './CreateUserForm';
@@ -56,44 +56,54 @@ export function UserPanel({ fallbackFocus }: UserPanelProps) {
         fallbackFocus={fallbackFocus}
       >
         {creating && <CreateUserForm onClose={close} onSubmittingChange={setSubmitting} />}
-        {userId !== '' && query.isPending && (
-          <DrawerBody>
-            <div aria-busy="true" className="flex flex-col gap-4">
-              <Skeleton className="h-16" />
-              <Skeleton className="h-56" />
-            </div>
-          </DrawerBody>
+        {userId !== '' && (
+          <Loaded
+            when={!query.isPending}
+            className="flex flex-1 flex-col"
+            fallback={
+              <DrawerBody>
+                <div aria-busy="true" className="flex flex-col gap-4">
+                  <Skeleton className="h-16" />
+                  <Skeleton className="h-56" />
+                </div>
+              </DrawerBody>
+            }
+          >
+            {query.isError && (
+              <DrawerBody>
+                <QueryError
+                  error={query.error}
+                  messages={userMessages}
+                  onRetry={() => void query.refetch()}
+                />
+              </DrawerBody>
+            )}
+            {user &&
+              locks &&
+              (doctor ? (
+                <DoctorProfileForm
+                  key={user.id}
+                  user={user}
+                  locked={locks.isInactive}
+                  onBack={backToUser}
+                  onRemove={() => removal.request(user)}
+                  onSubmittingChange={setSubmitting}
+                />
+              ) : (
+                <UserEditor
+                  key={user.id}
+                  user={user}
+                  locks={locks}
+                  actions={actions}
+                  doctorButton={doctorButton}
+                  focusDoctor={backFromDoctor}
+                  onDoctor={() => setSection(DOCTOR_SECTION)}
+                  onClose={close}
+                  onSubmittingChange={setSubmitting}
+                />
+              ))}
+          </Loaded>
         )}
-        {userId !== '' && query.isError && (
-          <DrawerBody>
-            <QueryError error={query.error} messages={userMessages} onRetry={() => void query.refetch()} />
-          </DrawerBody>
-        )}
-        {userId !== '' &&
-          user &&
-          locks &&
-          (doctor ? (
-            <DoctorProfileForm
-              key={user.id}
-              user={user}
-              locked={locks.isInactive}
-              onBack={backToUser}
-              onRemove={() => removal.request(user)}
-              onSubmittingChange={setSubmitting}
-            />
-          ) : (
-            <UserEditor
-              key={user.id}
-              user={user}
-              locks={locks}
-              actions={actions}
-              doctorButton={doctorButton}
-              focusDoctor={backFromDoctor}
-              onDoctor={() => setSection(DOCTOR_SECTION)}
-              onClose={close}
-              onSubmittingChange={setSubmitting}
-            />
-          ))}
       </Drawer>
       {actions.dialogs}
       {removal.dialog}
