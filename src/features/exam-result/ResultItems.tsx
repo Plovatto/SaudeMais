@@ -3,7 +3,7 @@ import { LuFileText } from 'react-icons/lu';
 import { FlagChip } from '@components/exam-results/FlagChip';
 import { flags, formatResultValue } from '@components/exam-results/result-flags';
 import type { ResultItem } from '@components/exam-results/ResultVersion';
-import { Card, revealDown } from '@components/ui';
+import { Card, revealDown, stagger, staggerChildren } from '@components/ui';
 import { cx } from '@lib/cx';
 import { formatMeasurement } from '@lib/number';
 
@@ -112,7 +112,7 @@ export function ResultItems({ items, meta }: { items: ResultItem[]; meta: ReactN
       as="section"
       variant="plain"
       aria-labelledby={titleId}
-      className="motion-safe:animate-rise overflow-hidden"
+      className={cx(stagger(1), 'overflow-hidden')}
     >
       <header className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3.5 sm:px-5">
         <h2 id={titleId} className="text-text flex-1 text-[0.9375rem] font-semibold tracking-[-0.01em]">
@@ -132,7 +132,7 @@ export function ResultItems({ items, meta }: { items: ResultItem[]; meta: ReactN
         <span>Faixa de referência</span>
         <span className="text-end">Situação</span>
       </div>
-      <ul role="list" className="divide-border divide-y">
+      <ul role="list" className={cx('divide-border divide-y', staggerChildren('row', 2))}>
         {items.map((item, index) => (
           <ItemRow key={`${index}-${item.name}`} item={item} />
         ))}
