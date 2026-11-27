@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { WEEKDAYS } from '@constants/weekdays';
+import { toSaoPauloLocal } from '@lib/date';
 import { isTimeOfDay, toMinutes } from '@lib/time-of-day';
 import { phoneField } from '@lib/validation/account-fields';
 import { boundedText } from '@lib/validation/text';
@@ -98,9 +99,12 @@ export const announcementSchema = z
     startsAt: z.string(),
     endsAt: z.string(),
   })
-  .refine((values) => values.endsAt === '' || values.startsAt === '' || values.endsAt > values.startsAt, {
-    path: ['endsAt'],
-    message: 'O fim precisa ser depois do início.',
+  .superRefine(({ startsAt, endsAt }, context) => {
+    if (endsAt === '') return;
+    if (startsAt === '' && endsAt <= toSaoPauloLocal(new Date().toISOString()))
+      context.addIssue({ code: 'custom', path: ['endsAt'], message: 'O fim precisa ser depois de agora.' });
+    else if (startsAt !== '' && endsAt <= startsAt)
+      context.addIssue({ code: 'custom', path: ['endsAt'], message: 'O fim precisa ser depois do início.' });
   });
 
 export type UnitValues = z.infer<typeof unitSchema>;

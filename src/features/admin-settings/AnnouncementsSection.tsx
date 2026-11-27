@@ -79,18 +79,17 @@ function changesOf(announcement: Announcement, values: AnnouncementValues): Upda
   if (values.severity !== before.severity) changes.severity = values.severity;
   if (values.audienceRoles.join() !== before.audienceRoles.join())
     changes.audienceRoles = values.audienceRoles;
-  if (values.startsAt !== '' && values.startsAt !== before.startsAt)
-    changes.startsAt = fromSaoPauloLocal(values.startsAt);
+  if (values.startsAt !== before.startsAt)
+    changes.startsAt = values.startsAt ? fromSaoPauloLocal(values.startsAt) : new Date().toISOString();
   if (values.endsAt !== before.endsAt)
     changes.endsAt = values.endsAt ? fromSaoPauloLocal(values.endsAt) : null;
   return changes;
 }
 
-async function save(announcement: Announcement | null, values: AnnouncementValues) {
-  if (!announcement) return announcementsApi.create(createBody(values));
-  const changes = changesOf(announcement, values);
-  return Object.keys(changes).length > 0 ? announcementsApi.update(announcement.id, changes) : announcement;
-}
+const save = (announcement: Announcement | null, values: AnnouncementValues) =>
+  announcement
+    ? announcementsApi.update(announcement.id, changesOf(announcement, values))
+    : announcementsApi.create(createBody(values));
 
 function AnnouncementForm({
   announcement,
@@ -117,6 +116,7 @@ function AnnouncementForm({
       submitting={isSubmitting}
       onCancel={onDone}
       submitLabel={announcement ? 'Salvar' : 'Publicar'}
+      submitDisabled={announcement !== null && !form.formState.isDirty}
     >
       <Input
         label="Título"

@@ -138,6 +138,38 @@ describe('admin announcements', () => {
     });
   });
 
+  it('puts a scheduled announcement on the air when the start is cleared and only saves real changes', async () => {
+    const { calls } = serve({
+      [API]: () => ({
+        status: 200,
+        body: page([announcement('A', { status: 'scheduled', startsAt: '2026-11-20T12:00:00.000Z' })]),
+      }),
+      [`${API}/A`]: (_method, body) => ({
+        status: 200,
+        body: announcement('A', body as Record<string, unknown>),
+      }),
+    });
+    const { user } = renderApp(PATH);
+    await user.click(await screen.findByRole('button', { name: 'Editar Comunicado A' }));
+    const panel = within(await screen.findByRole('dialog', { name: 'Editar comunicado' }));
+
+    expect(panel.getByRole('button', { name: 'Salvar' })).toBeDisabled();
+    await user.clear(panel.getByLabelText('Início'));
+    await user.clear(panel.getByLabelText(/^Fim/));
+    await user.type(panel.getByLabelText(/^Fim/), '2026-11-15T10:00');
+    await user.click(panel.getByRole('button', { name: 'Salvar' }));
+    expect(await panel.findByText('O fim precisa ser depois de agora.')).toBeInTheDocument();
+
+    await user.clear(panel.getByLabelText(/^Fim/));
+    await user.type(panel.getByLabelText(/^Fim/), '2026-11-20T09:00');
+    await user.click(panel.getByRole('button', { name: 'Salvar' }));
+
+    expect(await screen.findByText('Comunicado atualizado.')).toBeInTheDocument();
+    expect(calls.filter((call) => call.method === 'PATCH').map((call) => call.body)).toEqual([
+      { startsAt: '2026-11-15T15:00:00.000Z' },
+    ]);
+  });
+
   it('asks before deleting and removes it', async () => {
     let deleted = false;
     const { calls } = serve({
