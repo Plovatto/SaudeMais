@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { LuClock } from 'react-icons/lu';
 import { CloseButton, FieldError, IconSlot, Select } from '@components/ui';
+import { cx } from '@lib/cx';
 import { fromMinutes } from '@lib/time-of-day';
 import { rangePath, type ScheduleValues } from './schedule-schema';
 import { timeOption, type TimeOptions } from './time-options';
@@ -14,9 +15,19 @@ interface RangeRowProps {
   options: { start: TimeOptions; end: TimeOptions };
   error: string | undefined;
   onRemove: () => void;
+  entering?: boolean;
 }
 
-export function RangeRow({ form, weekday, index, dayName, options, error, onRemove }: RangeRowProps) {
+export function RangeRow({
+  form,
+  weekday,
+  index,
+  dayName,
+  options,
+  error,
+  onRemove,
+  entering = false,
+}: RangeRowProps) {
   const errorId = useId();
   const path = rangePath(weekday, index);
   const { startMin, endMin } = useWatch({ control: form.control, name: path });
@@ -40,7 +51,7 @@ export function RangeRow({ form, weekday, index, dayName, options, error, onRemo
     </Select>
   );
   return (
-    <li className="flex flex-col gap-1.5">
+    <li className={cx('flex flex-col gap-1.5', entering && 'motion-safe:animate-row-in')}>
       <div className="rounded-tile border-border bg-surface-muted flex items-center gap-2 border py-2 ps-2.5 pe-1.5 lg:gap-2.5 lg:py-2.5 lg:ps-3 lg:pe-2.5">
         <IconSlot className="text-text-muted text-lg max-[23.75rem]:hidden">
           <LuClock />

@@ -3,6 +3,7 @@ import { useState, type RefObject } from 'react';
 import { LuCalendarOff, LuPlus } from 'react-icons/lu';
 import { DateTile } from '@components/bookings/DateTile';
 import {
+  AnimatedList,
   Button,
   CloseButton,
   ConfirmDialog,
@@ -84,13 +85,15 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
       {list.isError ? (
         <QueryError error={list.error} onRetry={() => void list.refetch()} padded />
       ) : list.data && list.data.length > 0 ? (
-        <ul aria-label="Datas bloqueadas" className="divide-border divide-y">
-          {list.data.map((item) => {
+        <AnimatedList
+          aria-label="Datas bloqueadas"
+          className="divide-border divide-y"
+          items={list.data}
+          getKey={(item) => item.date}
+          renderItem={(item) => {
             const day = dayOf(item.date);
             return (
               <SettingRow
-                key={item.date}
-                as="li"
                 className="gap-3.5 px-4 py-3 lg:px-5"
                 leading={<DateTile startsAt={middayOf(item.date)} />}
                 title={day}
@@ -103,8 +106,8 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
                 }
               />
             );
-          })}
-        </ul>
+          }}
+        />
       ) : list.isPending ? (
         <ListSkeleton />
       ) : (
