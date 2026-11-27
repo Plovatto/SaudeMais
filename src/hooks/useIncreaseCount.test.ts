@@ -17,4 +17,12 @@ describe('useIncreaseCount', () => {
     rerender({ value: 3 });
     expect(result.current).toBe(2);
   });
+
+  it('keeps a value that is not a number steady instead of re-rendering forever', () => {
+    const { result, rerender } = renderHook(({ value }) => useIncreaseCount(value), {
+      initialProps: { value: Number.NaN },
+    });
+    rerender({ value: Number.NaN });
+    expect(result.current).toBe(0);
+  });
 });

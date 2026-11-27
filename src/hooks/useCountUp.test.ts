@@ -92,4 +92,13 @@ describe('useCountUp', () => {
     rerender({ target: 0.75 });
     expect(result.current).toBe(0.75);
   });
+
+  it('settles on a target that is not a number instead of re-rendering forever', () => {
+    stubMatchMedia((query) => query === MOTION_QUERY);
+    const { result, rerender } = renderHook(({ target }) => useCountUp(target), {
+      initialProps: { target: Number.NaN },
+    });
+    rerender({ target: Number.NaN });
+    expect(result.current).toBeNaN();
+  });
 });
