@@ -21,7 +21,7 @@ export interface HeatmapProps {
 
 type Cell = readonly [number, number];
 
-const SHADES = [18, 34, 52, 74, 100];
+const SHADES = [24, 40, 58, 78, 100];
 
 const shade = (value: number, max: number) =>
   value <= 0 || max <= 0 ? 0 : Math.min(SHADES.length, Math.ceil((value / max) * SHADES.length));
