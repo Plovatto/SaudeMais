@@ -19,7 +19,16 @@ const cell = 'px-4 whitespace-nowrap lg:px-5';
 
 const sticky = 'max-lg:sticky max-lg:start-0 max-lg:z-[1]';
 
+const plain = (value: ReactNode) => (typeof value === 'string' || typeof value === 'number' ? value : '');
+
+const signatureOf = (rows: readonly ReportRow[], total: readonly ReactNode[] | undefined) =>
+  [
+    ...rows.map(({ key, cells }) => `${key}:${cells.map(plain).join()}`),
+    (total ?? []).map(plain).join(),
+  ].join('|');
+
 export function ReportTable({ label, rowHeader, columns, rows, total }: ReportTableProps) {
+  const signature = signatureOf(rows, total);
   return (
     <div
       tabIndex={0}
@@ -41,18 +50,18 @@ export function ReportTable({ label, rowHeader, columns, rows, total }: ReportTa
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody key={signature} className="motion-safe:animate-fade motion-safe:[animation-duration:150ms]">
           {rows.map(({ key, header, cells }) => (
             <tr
               key={key}
-              className="group border-border can-hover:bg-surface-muted/60 border-b transition-colors duration-150 last:border-0"
+              className="group border-border can-hover:bg-surface-muted/60 border-b transition-colors duration-(--duration-fast) last:border-0"
             >
               <th
                 scope="row"
                 className={cx(
                   cell,
                   sticky,
-                  'bg-surface text-text can-hover:group-hover:bg-[color-mix(in_oklab,var(--surface-muted)_60%,var(--surface))] py-3 text-start font-normal transition-colors duration-150',
+                  'bg-surface text-text can-hover:group-hover:bg-[color-mix(in_oklab,var(--surface-muted)_60%,var(--surface))] py-3 text-start font-normal transition-colors duration-(--duration-fast)',
                 )}
               >
                 {header}
@@ -69,7 +78,7 @@ export function ReportTable({ label, rowHeader, columns, rows, total }: ReportTa
           ))}
         </tbody>
         {total && (
-          <tfoot>
+          <tfoot key={signature} className="motion-safe:animate-fade motion-safe:[animation-duration:150ms]">
             <tr className="bg-surface-muted text-text border-border border-t font-[650]">
               <th scope="row" className={cx(cell, sticky, 'bg-surface-muted py-3 text-start')}>
                 Total
