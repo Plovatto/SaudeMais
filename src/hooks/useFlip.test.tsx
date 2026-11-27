@@ -1,0 +1,86 @@
+import { render } from '@testing-library/react';
+import { useRef } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MOTION_QUERY } from '@lib/motion';
+import { stubMatchMedia } from '@/test/match-media';
+import { useFlip } from './useFlip';
+
+function List({
+  order,
+  tops,
+  origin = 0,
+}: {
+  order: string[];
+  tops: Record<string, number>;
+  origin?: number;
+}) {
+  const ref = useRef<HTMLUListElement>(null);
+  useFlip(ref, order.join());
+  return (
+    <ul ref={ref} data-top={origin}>
+      {order.map((id) => (
+        <li key={id} data-flip data-id={id} data-top={(tops[id] ?? 0) + origin} />
+      ))}
+    </ul>
+  );
+}
+
+const animate = vi.fn();
+const cancel = vi.fn();
+
+function animatedIds() {
+  return animate.mock.contexts.map((element) => (element as HTMLElement).dataset.id);
+}
+
+describe('useFlip', () => {
+  beforeEach(() => {
+    stubMatchMedia((query) => query === MOTION_QUERY);
+    animate.mockReset().mockReturnValue({ cancel });
+    cancel.mockReset();
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const top = Number(this.dataset.top ?? 0);
+      return { top, bottom: top + 40, left: 0, right: 100, width: 100, height: 40, x: 0, y: top } as DOMRect;
+    });
+    Object.defineProperty(HTMLElement.prototype, 'animate', { value: animate, configurable: true });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+  });
+
+  it('does not animate the first render', () => {
+    render(<List order={['a', 'b']} tops={{ a: 0, b: 40 }} />);
+    expect(animate).not.toHaveBeenCalled();
+  });
+
+  it('slides the items that moved from where they were', () => {
+    const { rerender } = render(<List order={['a', 'b', 'c']} tops={{ a: 0, b: 40, c: 80 }} />);
+    rerender(<List order={['b', 'c']} tops={{ b: 0, c: 40 }} />);
+    expect(animatedIds()).toEqual(['b', 'c']);
+    expect(animate).toHaveBeenCalledWith(
+      [{ transform: 'translateY(40px)' }, { transform: 'none' }],
+      expect.objectContaining({ duration: 200, composite: 'add' }),
+    );
+  });
+
+  it('ignores moves under one pixel and shifts of the whole list', () => {
+    const { rerender } = render(<List order={['a', 'b']} tops={{ a: 0, b: 40 }} />);
+    rerender(<List order={['a', 'b']} tops={{ a: 0.5, b: 40 }} origin={120} />);
+    expect(animate).not.toHaveBeenCalled();
+  });
+
+  it('cancels a running slide before starting the next one', () => {
+    const { rerender } = render(<List order={['a', 'b', 'c']} tops={{ a: 0, b: 40, c: 80 }} />);
+    rerender(<List order={['b', 'c']} tops={{ b: 0, c: 40 }} />);
+    rerender(<List order={['c']} tops={{ c: 0 }} />);
+    expect(cancel).toHaveBeenCalled();
+  });
+
+  it('stays still when motion is reduced', () => {
+    stubMatchMedia((query) => query !== MOTION_QUERY);
+    const { rerender } = render(<List order={['a', 'b']} tops={{ a: 0, b: 40 }} />);
+    rerender(<List order={['b']} tops={{ b: 0 }} />);
+    expect(animate).not.toHaveBeenCalled();
+  });
+});

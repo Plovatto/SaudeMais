@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MOTION_MS } from '@lib/motion';
+import { MOTION_EASE, MOTION_MS } from '@lib/motion';
 import css from './index.css?raw';
 
 function block(selector: string): Record<string, string> {
@@ -159,6 +159,10 @@ describe('motion tokens', () => {
     ['duration-count', MOTION_MS.count],
   ])('keeps --%s in sync with the timers that wait for it', (name, ms) => {
     expect(token(name)).toBe(`${ms}ms`);
+  });
+
+  it('keeps the scripted easing in sync with its token', () => {
+    expect(token('ease-in-out-cubic')).toBe(MOTION_EASE.inOutCubic);
   });
 
   it('turns view transitions off when motion is reduced', () => {
