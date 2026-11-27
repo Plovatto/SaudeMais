@@ -3,6 +3,7 @@ import { useMediaQuery } from '@hooks/useMediaQuery';
 import { usePresence } from '@hooks/usePresence';
 import { SHEET_QUERY, useSheetDrag } from '@hooks/useSheetDrag';
 import { cx } from '@lib/cx';
+import { canTakeFocus } from '@lib/focus';
 import { MOTION_MS } from '@lib/motion';
 import { softTones } from './styles';
 import { CloseButton } from './CloseButton';
@@ -81,7 +82,7 @@ export function Dialog({
       return;
     }
     const target = returnFocus.current;
-    if (target?.isConnected && !target.matches(':disabled')) target.focus();
+    if (canTakeFocus(target)) target.focus();
     else fallbackFocus?.current?.focus();
     returnFocus.current = null;
     if (closingFromProp.current) closingFromProp.current = false;
@@ -100,6 +101,7 @@ export function Dialog({
     <dialog
       ref={ref}
       data-motion={placement}
+      inert={!open}
       aria-labelledby={titleId}
       {...sheet.dialogProps}
       aria-describedby={description ? descriptionId : undefined}
