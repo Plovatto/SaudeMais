@@ -1,8 +1,10 @@
 import { Link } from 'react-router';
+import { useIncreaseCount } from '@hooks/useIncreaseCount';
 import { cx } from '@lib/cx';
 import { ariaCurrent, badgeText, countLabel, type NavItem } from './useNavItems';
 
 function Tab({ item }: { item: NavItem }) {
+  const increases = useIncreaseCount(item.badge ?? 0);
   return (
     <li className="min-w-0">
       <Link
@@ -19,7 +21,10 @@ function Tab({ item }: { item: NavItem }) {
         <item.icon aria-hidden className="size-[22px]" />
         <span className="max-w-full truncate">{item.short}</span>
         {item.key === 'notificacoes' && item.badge ? (
-          <span className="bg-danger-strong text-on-danger ring-surface absolute end-[calc(50%-20px)] top-1 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[0.625rem] font-bold ring-2">
+          <span
+            key={increases}
+            className="bg-danger-strong text-on-danger ring-surface motion-safe:animate-badge absolute end-[calc(50%-20px)] top-1 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[0.625rem] font-bold ring-2"
+          >
             <span aria-hidden>{countLabel(item.badge)}</span>
             <span className="sr-only">, {badgeText(item)}</span>
           </span>

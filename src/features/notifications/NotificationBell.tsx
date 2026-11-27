@@ -6,6 +6,7 @@ import { CloseButton, CountBadge, IconLink, Popover } from '@components/ui';
 import { NOTIFICATIONS_PATH, notificationsUrl, type Role } from '@constants/areas';
 import { notificationsQuery, unreadText, useUnreadCount } from '@lib/api/notifications-api';
 import { footerBar } from '@components/ui/styles';
+import { useIncreaseCount } from '@hooks/useIncreaseCount';
 import { cx } from '@lib/cx';
 import { NotificationList } from './NotificationList';
 import { ReadAllButton } from './ReadAllButton';
@@ -54,7 +55,7 @@ function NotificationsPreview({ role, unread, close }: PreviewProps) {
         to={notificationsUrl(role)}
         className={cx(
           footerBar,
-          'text-role-text can-hover:bg-surface-strong flex items-center justify-center gap-1.5 p-2.5 text-[0.78125rem] font-semibold transition-colors duration-150',
+          'text-role-text can-hover:bg-surface-strong flex items-center justify-center gap-1.5 p-2.5 text-[0.78125rem] font-semibold transition-colors duration-(--duration-fast)',
         )}
       >
         Ver todas as notificações
@@ -87,9 +88,13 @@ function useIncreaseAnnouncement(count: number | undefined) {
 }
 
 function BellBadge({ unread }: { unread: number }) {
+  const increases = useIncreaseCount(unread);
   if (unread === 0) return null;
   return (
-    <CountBadge className="bg-danger-strong text-on-danger ring-canvas pointer-events-none end-0.5 top-[3px] h-4 min-w-4 px-1 text-[0.625rem] leading-4 ring-2">
+    <CountBadge
+      key={increases}
+      className="bg-danger-strong text-on-danger ring-canvas motion-safe:animate-badge pointer-events-none end-0.5 top-[3px] h-4 min-w-4 px-1 text-[0.625rem] leading-4 ring-2"
+    >
       {unread > BADGE_MAX ? `${BADGE_MAX}+` : unread}
     </CountBadge>
   );

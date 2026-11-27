@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { CountBadge } from '@components/ui';
 import type { Area } from '@constants/areas';
+import { useIncreaseCount } from '@hooks/useIncreaseCount';
 import { cx } from '@lib/cx';
 import { brandSurface } from '@components/ui/styles';
 import { AccountMenu } from './AccountMenu';
@@ -8,6 +9,7 @@ import { Brand } from './Brand';
 import { ariaCurrent, badgeText, countLabel, type NavItem } from './useNavItems';
 
 function SideLink({ item }: { item: NavItem }) {
+  const increases = useIncreaseCount(item.badge ?? 0);
   return (
     <Link
       to={item.to}
@@ -31,12 +33,14 @@ function SideLink({ item }: { item: NavItem }) {
       {item.badge ? (
         <>
           <CountBadge
+            key={increases}
             inline
-            className={
+            className={cx(
+              'motion-safe:animate-badge',
               item.quiet
                 ? 'bg-white/14 text-white'
-                : 'bg-role text-[color-mix(in_oklab,var(--role-deep)_75%,#000)]'
-            }
+                : 'bg-role text-[color-mix(in_oklab,var(--role-deep)_75%,#000)]',
+            )}
           >
             {countLabel(item.badge)}
           </CountBadge>
