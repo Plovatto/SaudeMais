@@ -1,7 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import openapi from '@lib/api/openapi.json';
+import { stubMatchMedia } from '@/test/match-media';
 import { renderApp, serveApi, type ApiRoute } from '@/test/render-app';
+import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
 import { ACTION_LABELS } from './audit-catalog';
 
 const PATH = '/api/admin/audit-logs';
@@ -42,7 +44,8 @@ describe('admin audit log', () => {
     expect(Object.keys(ACTION_LABELS).sort()).toEqual([...actions].sort());
   });
 
-  it('lists entries by day with who did what', async () => {
+  it('opens from the admin navigation and lists entries by day with who did what', async () => {
+    stubMatchMedia((query) => query === DESKTOP_QUERY);
     serve(() => ({
       status: 200,
       body: {
@@ -60,9 +63,12 @@ describe('admin audit log', () => {
         nextCursor: null,
       },
     }));
-    renderApp('/admin/auditoria');
+    const { user, router } = renderApp('/admin');
+
+    await user.click((await screen.findAllByRole('link', { name: 'Auditoria' }))[0]!);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Auditoria' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/admin/auditoria');
     const today = within(await screen.findByRole('list', { name: 'Hoje' }));
     expect(today.getByRole('button', { name: /Conta alterada/ })).toHaveTextContent('Marina Costa');
     const yesterday = within(screen.getByRole('list', { name: 'Ontem' }));
@@ -167,5 +173,16 @@ describe('admin audit log', () => {
     await user.click(retry);
 
     expect(await screen.findByText('Nenhum registro no período')).toBeInTheDocument();
+  });
+
+  it('reaches the audit log from the account menu on the phone', async () => {
+    serve(() => ({ status: 200, body: { items: [], nextCursor: null } }));
+    const { user, router } = renderApp('/admin');
+
+    const triggers = await screen.findAllByRole('button', { name: /abrir menu da conta/ });
+    await user.click(triggers.at(-1)!);
+    await user.click(await screen.findByRole('menuitem', { name: 'Auditoria' }));
+
+    expect(router.state.location.pathname).toBe('/admin/auditoria');
   });
 });

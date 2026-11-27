@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { LuChevronDown, LuChevronsUpDown, LuLogOut, LuUserRound } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 import { Avatar, Menu, type MenuItem } from '@components/ui';
-import { areas, profileUrl, type Area } from '@constants/areas';
+import { areas, pageUrl, profileUrl, type Area } from '@constants/areas';
 import { useCurrentUser } from '@lib/auth/useSession';
 import { cx } from '@lib/cx';
 import { RoleLogo } from './RoleLogo';
@@ -12,8 +12,12 @@ type Placement = 'sidebar' | 'topbar';
 
 const SWITCH_GROUP = 'Trocar de perfil';
 const ACCOUNT_GROUP = 'Conta';
+const PAGES_GROUP = 'Mais páginas';
 
-function useAccountItems(area: Area, onSignOut: () => void): MenuItem[] {
+const extraPages = (area: Area) =>
+  area.pages.filter((page) => page.nav && !area.tabs.includes(page.path) && page.path !== area.fab?.path);
+
+function useAccountItems(area: Area, placement: Placement, onSignOut: () => void): MenuItem[] {
   const user = useCurrentUser();
   const navigate = useNavigate();
   const owned = Object.values(areas).filter((item) => user.roles.includes(item.role));
@@ -33,8 +37,24 @@ function useAccountItems(area: Area, onSignOut: () => void): MenuItem[] {
           },
         }))
       : [];
+  const pages: MenuItem[] =
+    placement === 'topbar'
+      ? extraPages(area).flatMap(({ nav, path }) =>
+          nav
+            ? [
+                {
+                  label: nav.label,
+                  group: PAGES_GROUP,
+                  icon: <nav.icon />,
+                  onSelect: () => void navigate(pageUrl(area, { path })),
+                },
+              ]
+            : [],
+        )
+      : [];
   return [
     ...switches,
+    ...pages,
     {
       label: 'Meu perfil',
       group: ACCOUNT_GROUP,
@@ -49,7 +69,7 @@ export function AccountMenu({ area, placement }: { area: Area; placement: Placem
   const user = useCurrentUser();
   const returnFocus = useRef<HTMLButtonElement>(null);
   const logout = useSignOutConfirm(returnFocus);
-  const items = useAccountItems(area, logout.ask);
+  const items = useAccountItems(area, placement, logout.ask);
   const sidebar = placement === 'sidebar';
 
   return (
