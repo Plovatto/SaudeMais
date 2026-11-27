@@ -16,6 +16,7 @@ import type { SoftTone } from '@components/ui/styles';
 import { areas, type Role } from '@constants/areas';
 import { WEEKDAYS } from '@constants/weekdays';
 import { formatDate, formatDateTime, isCivilDate } from '@lib/date';
+import { plural } from '@lib/plural';
 import type { AuditAction, AuditLog } from './audit-api';
 
 type Subject = AuditAction extends `${infer S}.${string}` ? S : never;
@@ -179,13 +180,25 @@ const roleLabel = (role: string) => (Object.hasOwn(areas, role) ? areas[role as 
 
 const fieldLabel = (key: string) => LABELS[key] ?? key;
 
+const UNITS: readonly (readonly [suffix: string, one: string, many: string])[] = [
+  ['Hours', 'hora', 'horas'],
+  ['Days', 'dia', 'dias'],
+  ['Minutes', 'minuto', 'minutos'],
+  ['Min', 'minuto', 'minutos'],
+];
+
+function numberText(key: string, value: number): string {
+  if (key === 'activeDays') return WEEKDAYS[value % 7] ?? String(value);
+  const unit = UNITS.find(([suffix]) => key.endsWith(suffix));
+  return unit ? plural(value, unit[1], unit[2]) : String(value);
+}
+
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T/;
 
 function scalarText(key: string, value: unknown): string {
   if (value === null || value === undefined || value === '') return '—';
   if (typeof value === 'boolean') return value ? 'Sim' : 'Não';
-  if (typeof value === 'number')
-    return key === 'activeDays' ? (WEEKDAYS[value % 7] ?? String(value)) : String(value);
+  if (typeof value === 'number') return numberText(key, value);
   if (typeof value !== 'string') return JSON.stringify(value);
   if (key === 'role' || key === 'roles' || key === 'audienceRoles')
     return value.split(',').map(roleLabel).join(', ');
