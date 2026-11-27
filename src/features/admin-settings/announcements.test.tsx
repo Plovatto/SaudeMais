@@ -97,6 +97,22 @@ describe('admin announcements', () => {
     });
   });
 
+  it('takes the focus to the audience when no role is chosen', async () => {
+    serve({ [API]: () => ({ status: 200, body: page([]) }) });
+    const { user } = renderApp(PATH);
+    await user.click(await screen.findByRole('button', { name: 'Novo comunicado' }));
+    const panel = within(await screen.findByRole('dialog', { name: 'Novo comunicado' }));
+    await user.type(panel.getByLabelText('Título'), 'Manutenção');
+    await user.type(panel.getByLabelText('Mensagem'), 'Fora do ar no sábado.');
+
+    await user.click(panel.getByRole('button', { name: 'Publicar' }));
+
+    const patients = panel.getByRole('checkbox', { name: 'Pacientes' });
+    await waitFor(() => expect(patients).toHaveFocus());
+    expect(patients).toHaveAttribute('aria-invalid', 'true');
+    expect(patients).toHaveAccessibleDescription('Escolha ao menos um perfil.');
+  });
+
   it('edits only what changed and can clear the end', async () => {
     const { calls } = serve({
       [API]: () => ({ status: 200, body: page([announcement('A')]) }),

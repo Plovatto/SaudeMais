@@ -152,6 +152,7 @@ function AnnouncementForm({
         name="audienceRoles"
         render={({ field, fieldState }) => (
           <CheckChips
+            ref={field.ref}
             legend="Para quem"
             options={AUDIENCE_OPTIONS}
             values={field.value}
