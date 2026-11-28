@@ -2,6 +2,7 @@ import { request } from '@playwright/test';
 import type { components } from '../../src/lib/api/schema';
 import { addDays, todayInSaoPaulo } from '../../src/lib/date';
 import { API_URL } from './env';
+import { confirmationToken } from './mail-log';
 import type { Person } from './people';
 
 type Schemas = components['schemas'];
@@ -13,6 +14,7 @@ interface CallOptions {
 }
 
 const AVAILABILITY_DAYS = 30;
+const EMPTY_STATUSES = new Set([202, 204]);
 
 async function call<T>(
   method: 'GET' | 'POST' | 'PUT',
@@ -27,7 +29,7 @@ async function call<T>(
     const response = await context.fetch(path, { method, data, ...(params && { params }) });
     if (!response.ok())
       throw new Error(`${method} ${path} answered ${response.status()}: ${await response.text()}`);
-    return (await response.json()) as T;
+    return (EMPTY_STATUSES.has(response.status()) ? undefined : await response.json()) as T;
   } finally {
     await context.dispose();
   }
@@ -40,10 +42,14 @@ export const api = {
         data: { email, password, remember: true },
       })
     ).token,
-  register: ({ fullName, email, password }: Person) =>
-    call<Schemas['User']>('POST', '/api/users/register', {
+  register: async ({ fullName, email, password }: Person) => {
+    await call<undefined>('POST', '/api/users/register', {
       data: { fullName, email, password, passwordConfirmation: password, acceptTerms: true },
-    }),
+    });
+    return call<Schemas['LoginResponse']>('POST', '/api/users/verify-email', {
+      data: { token: await confirmationToken(email) },
+    });
+  },
   doctor: async (token: string, fullName: string) => {
     const page = await call<Schemas['DoctorPage']>('GET', '/api/doctors', {
       token,
@@ -78,4 +84,13 @@ export const api = {
     ).count,
   saveSchedule: (token: string, data: Schemas['SaveDoctorScheduleRequest']) =>
     call<Schemas['SavedDoctorSchedule']>('PUT', '/api/doctor/schedule', { token, data }),
+  raiseActiveLimits: async (token: string) => {
+    const { updatedAt: _updatedAt, ...policy } = await call<Schemas['Policy']>('GET', '/api/admin/policy', {
+      token,
+    });
+    return call<Schemas['Policy']>('PUT', '/api/admin/policy', {
+      token,
+      data: { ...policy, maxActiveBookings: 50, maxActiveAppointments: 50, maxActiveExams: 50 },
+    });
+  },
 };

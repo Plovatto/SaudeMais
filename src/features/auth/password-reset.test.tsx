@@ -2,42 +2,32 @@ import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { SESSION_STORAGE_KEY } from '@lib/auth/token-store';
 import { mockApi, mockFetch, renderApp, requestBody, TEST_TOKEN } from '@/test/render-app';
+import { RESEND_SECONDS } from './useEmailLink';
 
 const RESET_TOKEN = 'b'.repeat(43);
 
 describe('forgot password', () => {
-  it('confirms the e-mail the link was sent to', async () => {
-    const fetchMock = mockApi({ status: 204 });
-    const { user } = renderApp('/esqueci-senha');
+  it.each(['ana@email.com', 'ninguem@email.com'])(
+    'answers the same way for %s, moving the focus to the new heading',
+    async (email) => {
+      const fetchMock = mockApi({ status: 204 });
+      const { user } = renderApp('/esqueci-senha');
 
-    await user.type(await screen.findByLabelText('E-mail'), 'ana@email.com');
-    await user.click(screen.getByRole('button', { name: 'Enviar link' }));
+      await user.type(await screen.findByLabelText('E-mail'), email);
+      await user.click(screen.getByRole('button', { name: 'Enviar link' }));
 
-    const confirmation = await screen.findByText(/Enviamos para/);
-    expect(confirmation.closest('[role="status"]')).not.toBeNull();
-    expect(confirmation).toHaveFocus();
-    expect(screen.getByText('ana@email.com')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'E-mail enviado' })).toBeInTheDocument();
-    expect(requestBody(fetchMock)).toEqual({ email: 'ana@email.com' });
-  });
-
-  it('tells when there is no account with the e-mail', async () => {
-    mockApi({
-      status: 404,
-      body: {
-        message: 'Não encontramos uma conta com este e-mail.',
-        code: 'ACCOUNT_NOT_FOUND',
-        fields: { email: 'Não encontramos uma conta com este e-mail.' },
-      },
-    });
-    const { user } = renderApp('/esqueci-senha');
-
-    await user.type(await screen.findByLabelText('E-mail'), 'ninguem@email.com');
-    await user.click(screen.getByRole('button', { name: 'Enviar link' }));
-
-    expect(await screen.findByText('Não encontramos uma conta com este e-mail.')).toBeInTheDocument();
-    expect(screen.queryByText(/Enviamos para/)).not.toBeInTheDocument();
-  });
+      const heading = await screen.findByRole('heading', { level: 1, name: 'Confira seu e-mail' });
+      await waitFor(() => expect(heading).toHaveFocus());
+      const confirmation = screen.getByText(/Se houver uma conta com este e-mail, enviamos um link/);
+      expect(confirmation).toHaveTextContent(
+        'Não chegou em alguns minutos? Confira a caixa de spam ou tente outro e-mail que você possa ter usado.',
+      );
+      expect(confirmation.closest('[role="status"]')).not.toBeNull();
+      expect(screen.getByText(email)).toBeInTheDocument();
+      expect(screen.getByRole('img', { name: 'E-mail enviado' })).toBeInTheDocument();
+      expect(requestBody(fetchMock)).toEqual({ email });
+    },
+  );
 
   it('resends the link after the wait and confirms it', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -49,13 +39,39 @@ describe('forgot password', () => {
 
     await user.type(await screen.findByLabelText('E-mail'), 'ana@email.com');
     await user.click(screen.getByRole('button', { name: 'Enviar link' }));
-    expect(await screen.findByRole('button', { name: /Reenviar e-mail em/ })).toHaveAttribute('disabled');
+    expect(await screen.findByRole('button', { name: /Reenviar link em/ })).toHaveAttribute('disabled');
 
-    vi.setSystemTime(Date.now() + 31_000);
-    await user.click(await screen.findByRole('button', { name: 'Reenviar e-mail' }, { timeout: 3000 }));
+    vi.setSystemTime(Date.now() + (RESEND_SECONDS + 1) * 1000);
+    await user.click(await screen.findByRole('button', { name: 'Reenviar link' }, { timeout: 3000 }));
 
     expect(await screen.findByText('Link reenviado.')).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits again before another resend when the limit was reached', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    mockApi(
+      { status: 204 },
+      {
+        status: 429,
+        body: {
+          message: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
+          code: 'TOO_MANY_REQUESTS',
+        },
+      },
+    );
+    const { user } = renderApp('/esqueci-senha');
+
+    await user.type(await screen.findByLabelText('E-mail'), 'ana@email.com');
+    await user.click(screen.getByRole('button', { name: 'Enviar link' }));
+    await screen.findByRole('button', { name: /Reenviar link em/ });
+    vi.setSystemTime(Date.now() + (RESEND_SECONDS + 1) * 1000);
+    await user.click(await screen.findByRole('button', { name: 'Reenviar link' }, { timeout: 3000 }));
+
+    expect(await screen.findByRole('button', { name: /Reenviar link em/ })).toHaveAttribute('disabled');
   });
 
   it('validates the e-mail before calling the API', async () => {
@@ -85,7 +101,7 @@ describe('forgot password', () => {
     await waitFor(() =>
       expect(screen.getAllByRole('alert').some((element) => element.textContent?.trim())).toBe(true),
     );
-    expect(screen.queryByText(/Enviamos para/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Se houver uma conta/)).not.toBeInTheDocument();
   });
 
   it('is reached from the login screen', async () => {

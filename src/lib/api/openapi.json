@@ -3,7 +3,7 @@
   "info": {
     "title": "Saúde+ API",
     "version": "0.1.0",
-    "description": "API do **Saúde+**, sistema de agendamento de consultas e exames com três perfis: paciente, médico e administrador.\n\nAs rotas de negócio ficam sob `/api`. Nesta versão existem o cadastro, o login, o logout, a redefinição de senha, o perfil da própria conta, o catálogo com a administração dele, a administração de usuários, a agenda semanal do médico, a lista de médicos com as vagas livres de cada um, o pedido de consulta com o detalhe, a confirmação, o cancelamento, a conclusão e o registro de falta dela, o início e os agendamentos do paciente, o início e a agenda do médico, as notificações e a integração com o laboratório, além de `/health` e desta documentação. Cada rota lista o que realmente pode devolver.\n\n## Erros\n\nToda resposta de erro tem o mesmo formato:\n\n```json\n{\n  \"message\": \"Dados inválidos.\",\n  \"code\": \"VALIDATION_ERROR\",\n  \"fields\": { \"email\": \"E-mail inválido.\" }\n}\n```\n\n- `message` é um texto em português, pronto para exibir.\n- `code` é estável e serve para o cliente decidir o que fazer ou escolher o próprio texto.\n- `fields` aparece em erros de validação e nos de regra ligados a um campo, com uma mensagem por campo.\n\n| Status | Quando acontece |\n|---|---|\n| `400` | Corpo, parâmetros ou JSON inválidos |\n| `401` | Sem sessão, sessão expirada, credenciais incorretas ou chave de API inválida |\n| `403` | Conta desativada ou sem o perfil exigido |\n| `404` | Rota, método ou registro inexistente |\n| `409` | Conflito com o estado atual, como e-mail já cadastrado |\n| `422` | Regra de negócio não atendida, como senha atual incorreta |\n| `413` | Corpo maior que 100 KB |\n| `415` | Charset ou codificação do corpo não suportados |\n| `429` | Limite de tentativas atingido; o cabeçalho `RateLimit` diz quando tentar de novo |\n| `500` | Erro interno; os detalhes ficam só nos logs |\n| `503` | Servidor ocupado conferindo senhas; tente de novo em instantes |\n\nUm agendamento de outra pessoa responde `404`, como se não existisse, e um horário já ocupado responde `409`.\n\n## Códigos de erro\n\nCódigos comuns a todas as rotas. Cada rota lista também os códigos específicos dela.\n\n| Código | Status | Significado |\n|---|---|---|\n| `VALIDATION_ERROR` | 400 | Algum campo não passou na validação; veja `fields` |\n| `INVALID_JSON` | 400 | O corpo não é um JSON válido ou não é um objeto ou array |\n| `BAD_REQUEST` | 400 ou 415 | Requisição malformada, como parâmetro de URL inválido, charset ou codificação não suportados |\n| `UNAUTHENTICATED` | 401 | Rota exige login e o token falta, é inválido ou expirou |\n| `FORBIDDEN` | 403 | A conta não tem o perfil exigido pela rota |\n| `EXAMPLE_ACCOUNT_RESTRICTED` | 403 | A conta de exemplo não dá nem tira os perfis de médico e de administrador, não cadastra médicos nem administradores, não desativa administradores e não cria integrações de laboratório |\n| `INVALID_API_KEY` | 401 | Rota do laboratório sem a chave `X-Api-Key` ou com chave inválida ou revogada |\n| `INVALID_RESET_TOKEN` | 400 | Link de redefinição de senha inválido, usado ou vencido |\n| `INVALID_CURRENT_PASSWORD` | 422 | A senha atual informada na troca de senha está errada |\n| `NOT_FOUND` | 404 | O registro pedido não existe |\n| `EMAIL_TAKEN` | 409 | O e-mail já pertence a outra conta, sem distinguir maiúsculas |\n| `NAME_TAKEN` | 409 | Já existe um cadastro com esse nome, sem distinguir maiúsculas |\n| `CODE_TAKEN` | 409 | Já existe um tipo de exame com esse código |\n| `EXAM_TYPE_INACTIVE` | 409 | O tipo de exame está inativo e não pode ter oferta ativa |\n| `IN_USE` | 409 | Há agendamento futuro ativo ligado ao cadastro; ele não pode ser desativado, nem a oferta pode ter a capacidade reduzida abaixo de um lugar ocupado |\n| `COUNCIL_IN_USE` | 409 | A especialidade tem médicos; o conselho não pode mudar |\n| `SELF_OR_LAST_ADMIN` | 409 | O administrador não pode desativar nem rebaixar a si mesmo nem deixar o sistema sem administradores |\n| `USER_INACTIVE` | 403 ou 409 | Conta desativada: login recusado (403) ou ação que exige conta ativa (409) |\n| `REGISTRY_TAKEN` | 409 | O registro profissional já pertence a outro médico |\n| `DOCTOR_PROFILE_EXISTS` | 409 | A conta já tem perfil médico |\n| `HAS_FUTURE_APPOINTMENTS` | 409 | O médico tem consultas futuras que impedem a mudança |\n| `RESET_NOT_SENT` | 409 | Um link de redefinição foi enviado há pouco ou o limite de links foi atingido |\n| `ACCOUNT_NOT_FOUND` | 404 | Pedido de redefinição de senha para um e-mail sem conta ativa |\n| `RESET_TOO_SOON` | 429 | Pedido de redefinição recusado pelos limites: 30 segundos entre links e 5 por hora por conta, ou o teto diário do site |\n| `TIME_OFF_EXISTS` | 409 | O médico já bloqueou esse dia |\n| `SLOT_TAKEN` | 409 | O horário escolhido acabou de ser ocupado na agenda do médico |\n| `NO_CAPACITY` | 409 | Não há mais lugares na vaga de exame escolhida |\n| `PATIENT_CONFLICT` | 409 | O paciente já tem um agendamento ativo que coincide com o horário |\n| `RESCHEDULE_WINDOW_CLOSED` | 409 | O agendamento confirmado está dentro da janela da política e só pode ser cancelado, não reagendado |\n| `RESCHEDULE_LIMIT` | 409 | O agendamento já foi reagendado o máximo de vezes da política |\n| `INVALID_STATE` | 409 | O agendamento mudou, já foi confirmado, já começou ou já foi encerrado desde que foi exibido; atualize e tente de novo |\n| `NOT_STARTED` | 409 | A consulta confirmada ainda não começou; conclusão e falta só valem a partir do horário de início |\n| `RESULT_FINAL` | 409 | O exame já tem resultado com outro conteúdo; a correção precisa vir com `status` `amended` |\n| `RESULT_EXISTS` | 409 | O exame já tem resultado com outro `externalId` |\n| `EXTERNAL_ID_TAKEN` | 409 | O `externalId` já foi usado no resultado de outro exame |\n| `SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE` | 422 | A especialidade ou a unidade escolhida está inativa ou não existe |\n| `OVERLAP` | 422 | Faixas de horário do mesmo dia se sobrepõem; veja `fields` |\n| `OUTSIDE_UNIT_HOURS` | 422 | A faixa de horário fica fora do horário da unidade; veja `fields` |\n| `OUTSIDE_AVAILABILITY` | 422 | O horário não é uma vaga gerada pela agenda do médico, cai num dia bloqueado por ele ou, no exame, não é uma vaga do horário da unidade |\n| `PAST_DATE` | 422 | O dia escolhido para bloquear ou desbloquear já passou |\n| `DATE_TOO_FAR` | 422 | O dia escolhido para bloquear fica a mais de 365 dias |\n| `SAME_SLOT` | 422 | O novo horário pedido no reagendamento é o horário atual |\n| `ACTIVE_LIMIT` | 422 | O paciente chegou a um limite de agendamentos ativos futuros da política (`maxActiveBookings`, `maxActiveAppointments` ou `maxActiveExams`) |\n| `SPECIALTY_MISMATCH` | 422 | O médico escolhido não atende a especialidade escolhida |\n| `SELF_BOOKING` | 422 | O médico tentou marcar consulta consigo mesmo |\n| `REASON_REQUIRED` | 422 | O médico precisa informar o motivo ao cancelar uma consulta |\n| `NOT_ELIGIBLE` | 422 | O exame foi cancelado ou ainda não começou, então não recebe resultado |\n| `ISSUED_IN_FUTURE` | 422 | A data de emissão do resultado passa de 5 minutos à frente do relógio da API |\n| `WRONG_RESULT_FORMAT` | 422 | Exame laboratorial recebe `items`; exame de imagem, `report` |\n| `ROUTE_NOT_FOUND` | 404 | A rota ou o método não existe |\n| `PAYLOAD_TOO_LARGE` | 413 | O corpo passou de 100 KB |\n| `TOO_MANY_REQUESTS` | 429 | Muitas requisições do mesmo IP (300 por minuto) ou limite próprio da rota |\n| `INTERNAL_ERROR` | 500 | Erro inesperado no servidor |\n| `SERVER_BUSY` | 503 | Muitas senhas sendo conferidas ao mesmo tempo |\n\n## Autenticação\n\nCrie uma conta em `POST /api/users/register` e entre em `POST /api/users/login` para receber o token. As rotas que exigem login mostram um cadeado e recebem o token no cabeçalho:\n\n```http\nAuthorization: Bearer <token>\n```\n\nSem \"Lembrar de mim\", a sessão expira após 12 horas sem uso; com ele, dura 7 dias. Nenhuma sessão passa de 7 dias, e `POST /api/users/logout` encerra a sessão na hora. Quando a sessão não vale mais, a rota responde `401` com `UNAUTHENTICATED`.\n\nO botão **Authorize** desta página envia o token em todas as chamadas de teste. Fora de produção, o token fica salvo neste navegador até você clicar em **Logout**.\n\n## Integração com o laboratório\n\nO laboratório parceiro usa uma chave de API criada pelo administrador em `POST /api/admin/integration-clients`. A chave aparece uma única vez, a API guarda só o hash, e o administrador pode revogá-la a qualquer momento. As rotas do laboratório recebem a chave no cabeçalho, sem sessão:\n\n```http\nX-Api-Key: slab_<prefixo>_<segredo>\n```\n\n`GET /api/integrations/lab/worklist` lista, só pelo código público, os exames do dia que aguardam resultado, e `POST /api/integrations/lab/results` publica o resultado de um deles. Reenviar o mesmo conteúdo não muda nada, e uma correção (`amended`) cria uma nova versão. Cada chave tem um limite próprio de 60 requisições por minuto.\n\n## Contas de exemplo\n\nO seed (`npm run db:seed`) cria uma vez, quando ainda não existem, as contas de exemplo de paciente e de médico. A conta com os três perfis só é criada quando `EXAMPLE_ACCOUNT_RESET=true`:\n\n- Paciente: `paciente@saudemais.test`, senha `paciente-demo-123`.\n- Médico, que também é paciente e passa pela escolha de perfil: `medico@saudemais.test`, senha `medico-demo-123`.\n- Paciente, médico e administrador na mesma conta, para testar os três perfis: `admin@saudemais.com`, senha `completo-demo-123`.\n\nAs contas de paciente e de médico são comuns: seguem as mesmas regras e limites de qualquer conta, nunca são restauradas e o administrador pode editá-las, promovê-las ou desativá-las. A conta com os três perfis aceita qualquer alteração, exceto dar ou tirar os perfis de médico e de administrador, cadastrar médicos ou administradores, desativar administradores e criar integrações de laboratório (`EXAMPLE_ACCOUNT_RESTRICTED`), porque isso não seria desfeito pela restauração. Ela volta ao original uma vez por dia quando `EXAMPLE_ACCOUNT_RESET=true` e nunca recebe e-mails.\n\n## Rotinas automáticas\n\nUma rotina de manutenção grava o que o tempo já decidiu. Ela aproveita quando o banco já está ativo, no máximo de hora em hora, e roda no mínimo uma vez por dia; por isso, uma mudança abaixo pode levar até um dia para aparecer:\n\n- Pedido de consulta `pending` cujo horário chegou passa a `expired`, e o paciente recebe a notificação `appointment_expired`. Antes disso, as listas já o mostram como `expired`.\n- Exame `confirmed` cujo horário terminou passa a `completed`.\n- Consulta `confirmed` que começou há 72 horas sem registro do médico passa a `completed`, com o sistema como autor no histórico.\n- Sessões vencidas são apagadas, assim como links de redefinição de senha vencidos há mais de 48 horas, notificações com mais de 90 dias e registros de auditoria com mais de 180 dias.\n\n## Datas\n\n- Data e hora, como o início de uma vaga, em ISO 8601 e UTC: `2026-11-20T13:30:00.000Z`.\n- Datas sem horário, como `from` e `to` das vagas, em `YYYY-MM-DD`, no fuso de São Paulo (`America/Sao_Paulo`).\n- Para agendar, envie de volta o `startsAt` recebido na lista de vagas, sem montar o horário no cliente.\n\n## Paginação\n\nAs listas paginadas recebem `page` (a partir de 1) e `pageSize` (até 50) e respondem:\n\n```json\n{ \"items\": [], \"page\": 1, \"pageSize\": 20, \"total\": 0 }\n```",
+    "description": "API do **Saúde+**, sistema de agendamento de consultas e exames com três perfis: paciente, médico e administrador.\n\nAs rotas de negócio ficam sob `/api`. Nesta versão existem o cadastro, o login, o logout, a redefinição de senha, o perfil da própria conta, o catálogo com a administração dele, a administração de usuários, a agenda semanal do médico, a lista de médicos com as vagas livres de cada um, o pedido de consulta com o detalhe, a confirmação, o cancelamento, a conclusão e o registro de falta dela, o início e os agendamentos do paciente, o início e a agenda do médico, as notificações e a integração com o laboratório, além de `/health` e desta documentação. Cada rota lista o que realmente pode devolver.\n\n## Erros\n\nToda resposta de erro tem o mesmo formato:\n\n```json\n{\n  \"message\": \"Dados inválidos.\",\n  \"code\": \"VALIDATION_ERROR\",\n  \"fields\": { \"email\": \"E-mail inválido.\" }\n}\n```\n\n- `message` é um texto em português, pronto para exibir.\n- `code` é estável e serve para o cliente decidir o que fazer ou escolher o próprio texto.\n- `fields` aparece em erros de validação e nos de regra ligados a um campo, com uma mensagem por campo.\n\n| Status | Quando acontece |\n|---|---|\n| `400` | Corpo, parâmetros ou JSON inválidos |\n| `401` | Sem sessão, sessão expirada, credenciais incorretas ou chave de API inválida |\n| `403` | Conta desativada ou sem o perfil exigido |\n| `404` | Rota, método ou registro inexistente |\n| `409` | Conflito com o estado atual, como e-mail já cadastrado |\n| `422` | Regra de negócio não atendida, como senha atual incorreta |\n| `413` | Corpo maior que 100 KB |\n| `415` | Charset ou codificação do corpo não suportados |\n| `429` | Limite de tentativas atingido; o cabeçalho `RateLimit` diz quando tentar de novo |\n| `500` | Erro interno; os detalhes ficam só nos logs |\n| `503` | Servidor ocupado conferindo senhas; tente de novo em instantes |\n\nUm agendamento de outra pessoa responde `404`, como se não existisse, e um horário já ocupado responde `409`.\n\n## Códigos de erro\n\nCódigos comuns a todas as rotas. Cada rota lista também os códigos específicos dela.\n\n| Código | Status | Significado |\n|---|---|---|\n| `VALIDATION_ERROR` | 400 | Algum campo não passou na validação; veja `fields` |\n| `INVALID_JSON` | 400 | O corpo não é um JSON válido ou não é um objeto ou array |\n| `BAD_REQUEST` | 400 ou 415 | Requisição malformada, como parâmetro de URL inválido, charset ou codificação não suportados |\n| `UNAUTHENTICATED` | 401 | Rota exige login e o token falta, é inválido ou expirou |\n| `FORBIDDEN` | 403 | A conta não tem o perfil exigido pela rota |\n| `EXAMPLE_ACCOUNT_RESTRICTED` | 403 | A conta de exemplo tentou uma alteração que a restauração diária não desfaz; veja Contas de exemplo |\n| `INVALID_API_KEY` | 401 | Rota do laboratório sem a chave `X-Api-Key` ou com chave inválida ou revogada |\n| `INVALID_RESET_TOKEN` | 400 | Link de redefinição de senha inválido, usado ou vencido |\n| `INVALID_VERIFICATION_TOKEN` | 400 | Link de confirmação de e-mail inválido, usado ou vencido |\n| `INVALID_CURRENT_PASSWORD` | 422 | A senha atual informada na troca de senha está errada |\n| `NOT_FOUND` | 404 | O registro pedido não existe |\n| `EMAIL_TAKEN` | 409 | O e-mail já pertence a outra conta, sem distinguir maiúsculas |\n| `NAME_TAKEN` | 409 | Já existe um cadastro com esse nome, sem distinguir maiúsculas |\n| `CODE_TAKEN` | 409 | Já existe um tipo de exame com esse código |\n| `EXAM_TYPE_INACTIVE` | 409 | O tipo de exame está inativo e não pode ter oferta ativa |\n| `IN_USE` | 409 | Há agendamento futuro ativo ligado ao cadastro; ele não pode ser desativado, nem a oferta pode ter a capacidade reduzida abaixo de um lugar ocupado |\n| `COUNCIL_IN_USE` | 409 | A especialidade tem médicos; o conselho não pode mudar |\n| `SELF_OR_LAST_ADMIN` | 409 | O administrador não pode desativar nem rebaixar a si mesmo nem deixar o sistema sem administradores |\n| `USER_INACTIVE` | 403 ou 409 | Conta desativada: login recusado (403) ou ação que exige conta ativa (409) |\n| `REGISTRY_TAKEN` | 409 | O registro profissional já pertence a outro médico |\n| `DOCTOR_PROFILE_EXISTS` | 409 | A conta já tem perfil médico |\n| `HAS_FUTURE_APPOINTMENTS` | 409 | O médico tem consultas futuras que impedem a mudança |\n| `RESET_NOT_SENT` | 409 | Um link de redefinição foi enviado há pouco ou o limite de links foi atingido |\n| `TIME_OFF_EXISTS` | 409 | O médico já bloqueou esse dia |\n| `SLOT_TAKEN` | 409 | O horário escolhido acabou de ser ocupado na agenda do médico |\n| `NO_CAPACITY` | 409 | Não há mais lugares na vaga de exame escolhida |\n| `PATIENT_CONFLICT` | 409 | O paciente já tem um agendamento ativo que coincide com o horário |\n| `RESCHEDULE_WINDOW_CLOSED` | 409 | O agendamento confirmado está dentro da janela da política e só pode ser cancelado, não reagendado |\n| `RESCHEDULE_LIMIT` | 409 | O agendamento já foi reagendado o máximo de vezes da política |\n| `INVALID_STATE` | 409 | O agendamento mudou, já foi confirmado, já começou ou já foi encerrado desde que foi exibido; atualize e tente de novo |\n| `NOT_STARTED` | 409 | A consulta confirmada ainda não começou; conclusão e falta só valem a partir do horário de início |\n| `RESULT_FINAL` | 409 | O exame já tem resultado com outro conteúdo; a correção precisa vir com `status` `amended` |\n| `RESULT_EXISTS` | 409 | O exame já tem resultado com outro `externalId` |\n| `EXTERNAL_ID_TAKEN` | 409 | O `externalId` já foi usado no resultado de outro exame |\n| `SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE` | 422 | A especialidade ou a unidade escolhida está inativa ou não existe |\n| `OVERLAP` | 422 | Faixas de horário do mesmo dia se sobrepõem; veja `fields` |\n| `OUTSIDE_UNIT_HOURS` | 422 | A faixa de horário fica fora do horário da unidade; veja `fields` |\n| `OUTSIDE_AVAILABILITY` | 422 | O horário não é uma vaga gerada pela agenda do médico, cai num dia bloqueado por ele ou, no exame, não é uma vaga do horário da unidade |\n| `PAST_DATE` | 422 | O dia escolhido para bloquear ou desbloquear já passou |\n| `DATE_TOO_FAR` | 422 | O dia escolhido para bloquear fica a mais de 365 dias |\n| `SAME_SLOT` | 422 | O novo horário pedido no reagendamento é o horário atual |\n| `ACTIVE_LIMIT` | 422 | O paciente chegou a um limite de agendamentos ativos futuros da política (`maxActiveBookings`, `maxActiveAppointments` ou `maxActiveExams`) |\n| `CATALOG_LIMIT_REACHED` | 422 | Especialidades, unidades e tipos de exame aceitam 200 itens ativos cada; criar ou reativar além disso é recusado |\n| `SPECIALTY_MISMATCH` | 422 | O médico escolhido não atende a especialidade escolhida |\n| `SELF_BOOKING` | 422 | O médico tentou marcar consulta consigo mesmo |\n| `REASON_REQUIRED` | 422 | O médico precisa informar o motivo ao cancelar uma consulta |\n| `NOT_ELIGIBLE` | 422 | O exame foi cancelado ou ainda não começou, então não recebe resultado |\n| `ISSUED_IN_FUTURE` | 422 | A data de emissão do resultado passa de 5 minutos à frente do relógio da API |\n| `WRONG_RESULT_FORMAT` | 422 | Exame laboratorial recebe `items`; exame de imagem, `report` |\n| `ROUTE_NOT_FOUND` | 404 | A rota ou o método não existe |\n| `PAYLOAD_TOO_LARGE` | 413 | O corpo passou de 100 KB |\n| `TOO_MANY_REQUESTS` | 429 | Muitas requisições do mesmo IP (300 por minuto) ou limite próprio da rota |\n| `INTERNAL_ERROR` | 500 | Erro inesperado no servidor |\n| `SERVER_BUSY` | 503 | Muitas senhas sendo conferidas ao mesmo tempo |\n\n## Autenticação\n\nPeça a conta em `POST /api/users/register`; ela é criada quando a pessoa confirma o link recebido por e-mail em `POST /api/users/verify-email`, que já devolve o token da sessão, sem precisar de login à parte. Depois, entre em `POST /api/users/login` para receber um novo token. As rotas que exigem login mostram um cadeado e recebem o token no cabeçalho:\n\n```http\nAuthorization: Bearer <token>\n```\n\nSem \"Lembrar de mim\", a sessão expira após 12 horas sem uso; com ele, dura 7 dias. Nenhuma sessão passa de 7 dias, e `POST /api/users/logout` encerra a sessão na hora. Quando a sessão não vale mais, a rota responde `401` com `UNAUTHENTICATED`.\n\nO botão **Authorize** desta página envia o token em todas as chamadas de teste. Fora de produção, o token fica salvo neste navegador até você clicar em **Logout**.\n\n## Integração com o laboratório\n\nO laboratório parceiro usa uma chave de API criada pelo administrador em `POST /api/admin/integration-clients`. A chave aparece uma única vez, a API guarda só o hash, e o administrador pode revogá-la a qualquer momento. As rotas do laboratório recebem a chave no cabeçalho, sem sessão:\n\n```http\nX-Api-Key: slab_<prefixo>_<segredo>\n```\n\n`GET /api/integrations/lab/worklist` lista, só pelo código público, os exames do dia que aguardam resultado, e `POST /api/integrations/lab/results` publica o resultado de um deles. Reenviar o mesmo conteúdo não muda nada, e uma correção (`amended`) cria uma nova versão. Cada chave tem um limite próprio de 60 requisições por minuto.\n\n## Contas de exemplo\n\nO seed (`npm run db:seed`) cria uma vez, quando ainda não existem, as contas de exemplo de paciente e de médico. A conta com os três perfis só é criada quando `EXAMPLE_ACCOUNT_RESET=true`:\n\n- Paciente: `paciente@saudemais.test`, senha `paciente-demo-123`.\n- Médico, que também é paciente e passa pela escolha de perfil: `medico@saudemais.test`, senha `medico-demo-123`.\n- Paciente, médico e administrador na mesma conta, para testar os três perfis: `admin@saudemais.com`, senha `completo-demo-123`.\n\nAs contas de paciente e de médico são comuns: seguem as mesmas regras e limites de qualquer conta, nunca são restauradas e o administrador pode editá-las, promovê-las ou desativá-las. A conta com os três perfis aceita qualquer alteração, exceto dar ou tirar os perfis de médico e de administrador, cadastrar usuários, reativar médicos ou administradores, alterar perfis médicos, desativar médicos ou administradores, trocar a própria senha, renomear ou desativar a unidade e a especialidade do próprio perfil médico e criar ou revogar integrações de laboratório (`EXAMPLE_ACCOUNT_RESTRICTED`), porque isso não seria desfeito pela restauração. Ela volta ao original uma vez por dia quando `EXAMPLE_ACCOUNT_RESET=true` e nunca recebe e-mails.\n\n## Rotinas automáticas\n\nUma rotina de manutenção grava o que o tempo já decidiu. Ela aproveita quando o banco já está ativo, no máximo de hora em hora, e roda no mínimo uma vez por dia; por isso, uma mudança abaixo pode levar até um dia para aparecer:\n\n- Pedido de consulta `pending` cujo horário chegou passa a `expired`, e o paciente recebe a notificação `appointment_expired`. Antes disso, as listas já o mostram como `expired`.\n- Exame `confirmed` cujo horário terminou passa a `completed`.\n- Consulta `confirmed` que começou há 72 horas sem registro do médico passa a `completed`, com o sistema como autor no histórico.\n- Sessões vencidas são apagadas, assim como links de redefinição de senha vencidos há mais de 48 horas, notificações com mais de 90 dias e registros de auditoria com mais de 180 dias.\n\n## Datas\n\n- Data e hora, como o início de uma vaga, em ISO 8601 e UTC: `2026-11-20T13:30:00.000Z`.\n- Datas sem horário, como `from` e `to` das vagas, em `YYYY-MM-DD`, no fuso de São Paulo (`America/Sao_Paulo`).\n- Para agendar, envie de volta o `startsAt` recebido na lista de vagas, sem montar o horário no cliente.\n\n## Paginação\n\nAs listas paginadas recebem `page` (a partir de 1) e `pageSize` (até 50) e respondem:\n\n```json\n{ \"items\": [], \"page\": 1, \"pageSize\": 20, \"total\": 0 }\n```",
     "contact": {
       "name": "Plovatto",
       "url": "https://github.com/Plovatto"
@@ -109,6 +109,23 @@
           "code"
         ],
         "description": "Corpo de toda resposta de erro."
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "example": {
+          "status": "ok"
+        }
       },
       "Doctor": {
         "type": "object",
@@ -5763,27 +5780,62 @@
           "metrics"
         ]
       },
-      "HealthResponse": {
+      "EmailVerification": {
         "type": "object",
         "properties": {
-          "status": {
+          "token": {
             "type": "string",
-            "enum": [
-              "ok"
-            ]
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "description": "Token recebido no link do e-mail, depois de `#token=`.",
+            "example": "q8Zr3VtYw1mN0pLk7sXc2bHf9dGj4uEa6oIi5nRy_-T"
           }
         },
         "required": [
-          "status"
+          "token"
         ],
-        "example": {
-          "status": "ok"
-        }
+        "additionalProperties": false
       }
     },
     "parameters": {}
   },
   "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Verificar se o servidor está no ar",
+        "description": "Responde sem consultar o banco, para que verificações periódicas não acordem o banco de dados quando ele está desligado por inatividade.",
+        "tags": [
+          "Sistema"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Servidor no ar.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/audit-logs": {
       "get": {
         "operationId": "adminListAuditLogs",
@@ -6680,7 +6732,7 @@
       "post": {
         "operationId": "adminCreateUser",
         "summary": "Cadastrar usuário",
-        "description": "Cria uma conta de paciente, médico ou administrador. Toda conta também é paciente; para `doctor`, envie `doctorProfile` (o conselho vem da especialidade). A conta nasce sem senha utilizável: entrar antes de criar a senha responde `INVALID_CREDENTIALS`. Depois de salvar, a pessoa recebe por e-mail um link válido por 72 horas para criar a senha em `POST /api/password-reset/confirm`; esse link conta nos limites por conta de `POST /api/admin/users/{id}/password-reset`. Fica no registro de auditoria (`user.created`) e, ao contrário do autocadastro, não gera o aviso `user_registered` para os administradores.",
+        "description": "Cria uma conta de paciente, médico ou administrador. Toda conta também é paciente; para `doctor`, envie `doctorProfile` (o conselho vem da especialidade). A conta nasce sem senha utilizável: entrar antes de criar a senha responde `INVALID_CREDENTIALS`. Depois de salvar, a pessoa recebe por e-mail um link válido por 72 horas para criar a senha em `POST /api/password-reset/confirm`; esse link conta nos limites por conta de `POST /api/admin/users/{id}/password-reset`. Pedidos de cadastro ainda não confirmados com o mesmo e-mail deixam de valer. Fica no registro de auditoria (`user.created`) e, ao contrário do autocadastro, não gera o aviso `user_registered` para os administradores.",
         "tags": [
           "Administração"
         ],
@@ -6741,11 +6793,11 @@
             }
           },
           "403": {
-            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`).",
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
                   "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                 },
                 "schema": {
@@ -7286,11 +7338,11 @@
             }
           },
           "403": {
-            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`).",
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
                   "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                 },
                 "schema": {
@@ -7429,12 +7481,12 @@
             }
           },
           "403": {
-            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "Você não tem acesso a esta área.",
-                  "code": "FORBIDDEN"
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                  "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -7702,11 +7754,11 @@
             }
           },
           "403": {
-            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`).",
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
                   "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                 },
                 "schema": {
@@ -7854,11 +7906,11 @@
             }
           },
           "403": {
-            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`).",
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
                   "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                 },
                 "schema": {
@@ -8006,11 +8058,11 @@
             }
           },
           "403": {
-            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`).",
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
                   "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                 },
                 "schema": {
@@ -8173,12 +8225,12 @@
             }
           },
           "403": {
-            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "Você não tem acesso a esta área.",
-                  "code": "FORBIDDEN"
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                  "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -8331,11 +8383,11 @@
             }
           },
           "403": {
-            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`).",
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
                   "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                 },
                 "schema": {
@@ -10476,7 +10528,7 @@
       "post": {
         "operationId": "adminCreateSpecialty",
         "summary": "Criar especialidade",
-        "description": "Cria uma especialidade ativa com o conselho e a duração padrão da consulta (30 minutos se omitida).",
+        "description": "Cria uma especialidade ativa com o conselho e a duração padrão da consulta (30 minutos se omitida). Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
         "tags": [
           "Administração"
         ],
@@ -10567,6 +10619,20 @@
               }
             }
           },
+          "422": {
+            "description": "Limite de itens ativos do cadastro atingido (`CATALOG_LIMIT_REACHED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "O limite de 200 especialidades ativas foi atingido; desative uma antes de continuar.",
+                  "code": "CATALOG_LIMIT_REACHED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
             "content": {
@@ -10602,7 +10668,7 @@
       "patch": {
         "operationId": "adminUpdateSpecialty",
         "summary": "Alterar ou ativar e desativar especialidade",
-        "description": "Altera só os campos enviados. A nova duração vale para agendamentos futuros criados depois da mudança. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro.",
+        "description": "Altera só os campos enviados. A nova duração vale para agendamentos futuros criados depois da mudança. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
         "tags": [
           "Administração"
         ],
@@ -10675,12 +10741,12 @@
             }
           },
           "403": {
-            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "Você não tem acesso a esta área.",
-                  "code": "FORBIDDEN"
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                  "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -10712,6 +10778,20 @@
                   "fields": {
                     "name": "Já existe uma especialidade com esse nome."
                   }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Limite de itens ativos do cadastro atingido (`CATALOG_LIMIT_REACHED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "O limite de 200 especialidades ativas foi atingido; desative uma antes de continuar.",
+                  "code": "CATALOG_LIMIT_REACHED"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -10898,7 +10978,7 @@
       "post": {
         "operationId": "adminCreateUnit",
         "summary": "Criar unidade",
-        "description": "Cria uma unidade ativa com endereço, telefone e o horário de cada dia em que abre.",
+        "description": "Cria uma unidade ativa com endereço, telefone e o horário de cada dia em que abre. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
         "tags": [
           "Administração"
         ],
@@ -10989,6 +11069,20 @@
               }
             }
           },
+          "422": {
+            "description": "Limite de itens ativos do cadastro atingido (`CATALOG_LIMIT_REACHED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "O limite de 200 unidades ativas foi atingido; desative uma antes de continuar.",
+                  "code": "CATALOG_LIMIT_REACHED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
             "content": {
@@ -11024,7 +11118,7 @@
       "patch": {
         "operationId": "adminUpdateUnit",
         "summary": "Alterar ou ativar e desativar unidade",
-        "description": "Altera só os campos enviados. `hours`, quando enviado, substitui todos os horários da unidade. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro.",
+        "description": "Altera só os campos enviados. `hours`, quando enviado, substitui todos os horários da unidade. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
         "tags": [
           "Administração"
         ],
@@ -11097,12 +11191,12 @@
             }
           },
           "403": {
-            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "Você não tem acesso a esta área.",
-                  "code": "FORBIDDEN"
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                  "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -11134,6 +11228,20 @@
                   "fields": {
                     "name": "Já existe uma unidade com esse nome."
                   }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Limite de itens ativos do cadastro atingido (`CATALOG_LIMIT_REACHED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "O limite de 200 unidades ativas foi atingido; desative uma antes de continuar.",
+                  "code": "CATALOG_LIMIT_REACHED"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -11320,7 +11428,7 @@
       "post": {
         "operationId": "adminCreateExamType",
         "summary": "Criar tipo de exame",
-        "description": "Cria um tipo de exame ativo, laboratorial ou de imagem, com código estável, duração e preparo.",
+        "description": "Cria um tipo de exame ativo, laboratorial ou de imagem, com código estável, duração e preparo. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
         "tags": [
           "Administração"
         ],
@@ -11411,6 +11519,20 @@
               }
             }
           },
+          "422": {
+            "description": "Limite de itens ativos do cadastro atingido (`CATALOG_LIMIT_REACHED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "O limite de 200 tipos de exame ativos foi atingido; desative um antes de continuar.",
+                  "code": "CATALOG_LIMIT_REACHED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
             "content": {
@@ -11446,7 +11568,7 @@
       "patch": {
         "operationId": "adminUpdateExamType",
         "summary": "Alterar ou ativar e desativar tipo de exame",
-        "description": "Altera só os campos enviados. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro.",
+        "description": "Altera só os campos enviados. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
         "tags": [
           "Administração"
         ],
@@ -11556,6 +11678,20 @@
                   "fields": {
                     "code": "Já existe um tipo de exame com esse código."
                   }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Limite de itens ativos do cadastro atingido (`CATALOG_LIMIT_REACHED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "O limite de 200 tipos de exame ativos foi atingido; desative um antes de continuar.",
+                  "code": "CATALOG_LIMIT_REACHED"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -14964,11 +15100,11 @@
             }
           },
           "403": {
-            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`).",
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
                   "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                 },
                 "schema": {
@@ -15093,12 +15229,12 @@
             }
           },
           "403": {
-            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "Você não tem acesso a esta área.",
-                  "code": "FORBIDDEN"
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                  "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -15881,7 +16017,7 @@
       "post": {
         "operationId": "requestPasswordReset",
         "summary": "Pedir link para redefinir a senha",
-        "description": "Envia ao e-mail um link válido por 30 minutos. Se não houver conta ativa com o e-mail, responde 404 (`ACCOUNT_NOT_FOUND`) no campo `email`; se o envio for recusado pelos limites a seguir, responde 429 (`RESET_TOO_SOON`). Cada conta recebe no máximo um link a cada 30 segundos e 5 por hora; contas desativadas não recebem. Pedir de novo invalida o link anterior. Limite: 10 pedidos por IP a cada 15 minutos.",
+        "description": "Envia ao e-mail um link válido por 30 minutos. A resposta é sempre 204 e sai antes de qualquer busca, exista ou não uma conta ativa com o e-mail, para não revelar quem tem conta. Só contas ativas recebem o link, no máximo um a cada 30 segundos e 5 por hora; fora disso nada é enviado. Pedir de novo invalida o link anterior. Limite: 10 pedidos por IP a cada 15 minutos e 30 por dia.",
         "tags": [
           "Contas"
         ],
@@ -15897,7 +16033,7 @@
         },
         "responses": {
           "204": {
-            "description": "Pedido recebido."
+            "description": "Pedido recebido. Se houver conta ativa com o e-mail, o link segue por e-mail."
           },
           "400": {
             "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
@@ -15908,23 +16044,6 @@
                   "code": "VALIDATION_ERROR",
                   "fields": {
                     "email": "Informe um e-mail válido."
-                  }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Não existe conta ativa com o e-mail (`ACCOUNT_NOT_FOUND`).",
-            "content": {
-              "application/json": {
-                "example": {
-                  "message": "Não encontramos uma conta com este e-mail.",
-                  "code": "ACCOUNT_NOT_FOUND",
-                  "fields": {
-                    "email": "Não encontramos uma conta com este e-mail."
                   }
                 },
                 "schema": {
@@ -16304,8 +16423,8 @@
     "/api/users/register": {
       "post": {
         "operationId": "registerUser",
-        "summary": "Criar conta",
-        "description": "Cria uma conta de paciente e registra o aceite dos termos de uso e da política de privacidade em vigor. O e-mail é comparado sem distinguir maiúsculas. Para entrar, use depois o login. Limite: 10 cadastros por hora por IP.",
+        "summary": "Pedir a criação de uma conta",
+        "description": "Recebe o pedido de uma conta de paciente. A resposta é sempre 202, sem corpo, antes de qualquer consulta, exista ou não uma conta com o e-mail, para não revelar quem tem conta; o e-mail é comparado sem distinguir maiúsculas. Nenhuma conta é criada aqui: o pedido fica guardado com os próprios dados (nome, telefone, senha e aceite dos termos de uso e da política de privacidade em vigor) e o e-mail recebe um link válido por 24 horas para `POST /api/users/verify-email`. Cada pedido tem o seu link, e um novo pedido para o mesmo e-mail nunca altera os dados de outro. Se o e-mail já tem conta, nada muda nela e o dono recebe um aviso com o endereço de entrada e o da página \"Esqueci a senha\". Para pedir outro link, basta enviar o cadastro de novo. Os e-mails não repetem nada do que foi digitado e seguem limites por destinatário, contados à parte para confirmações e avisos (no máximo 2 por dia para cada endereço vindos da mesma rede (/24 no IPv4, /64 no IPv6), 10 por dia para cada endereço no total e um por minuto); fora deles nada é enviado nem guardado. Pedidos não confirmados são apagados depois que vencem. Limite: 10 pedidos por hora por IP.",
         "tags": [
           "Contas"
         ],
@@ -16320,15 +16439,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "Conta criada, só com o perfil de paciente.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/User"
-                }
-              }
-            }
+          "202": {
+            "description": "Pedido recebido. A confirmação ou o aviso segue por e-mail."
           },
           "400": {
             "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
@@ -16339,23 +16451,6 @@
                   "code": "VALIDATION_ERROR",
                   "fields": {
                     "email": "Informe um e-mail válido."
-                  }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "E-mail já cadastrado (`EMAIL_TAKEN`).",
-            "content": {
-              "application/json": {
-                "example": {
-                  "message": "Este e-mail já está cadastrado.",
-                  "code": "EMAIL_TAKEN",
-                  "fields": {
-                    "email": "Este e-mail já está cadastrado."
                   }
                 },
                 "schema": {
@@ -16391,14 +16486,77 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/users/verify-email": {
+      "post": {
+        "operationId": "verifyEmail",
+        "summary": "Confirmar o e-mail, criar a conta e entrar",
+        "description": "Cria a conta de paciente com os dados do pedido do link e já abre uma sessão, como o login sem \"Lembrar de mim\". Basta o link: a senha é a escolhida naquele pedido. Os outros pedidos pendentes do mesmo e-mail deixam de valer. Os administradores recebem o aviso `user_registered`. Se o e-mail já tem conta, o link não vale. Limite: 20 tentativas por IP a cada 15 minutos.",
+        "tags": [
+          "Contas"
+        ],
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailVerification"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Conta criada e login feito.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
           },
-          "503": {
-            "description": "Servidor ocupado conferindo outras senhas (`SERVER_BUSY`). Tente de novo em instantes.",
+          "400": {
+            "description": "Dados inválidos, ou link inválido, usado ou vencido, ou e-mail que já tem conta (`INVALID_VERIFICATION_TOKEN`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "O servidor está ocupado. Tente de novo em instantes.",
-                  "code": "SERVER_BUSY"
+                  "code": "INVALID_VERIFICATION_TOKEN",
+                  "message": "Este link de confirmação é inválido ou já venceu.",
+                  "fields": {
+                    "token": "Este link de confirmação é inválido ou já venceu."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -16413,7 +16571,7 @@
       "post": {
         "operationId": "login",
         "summary": "Entrar",
-        "description": "Confere e-mail e senha e devolve um token de sessão. Sem \"Lembrar de mim\", a sessão expira após 12 horas sem uso; com ele, dura 7 dias. Nenhuma sessão passa de 7 dias. Senha errada e e-mail inexistente recebem a mesma resposta. Limites: 30 tentativas por IP e 5 senhas erradas por e-mail e IP a cada 15 minutos, e 50 senhas erradas por e-mail por hora. Esse último limite não vale para um IP que já tem sessão da conta, para que errar a senha de alguém não tranque essa pessoa no aparelho que ela usa.",
+        "description": "Confere e-mail e senha e devolve um token de sessão. Um cadastro cujo e-mail ainda não foi confirmado não tem conta e recebe a mesma resposta de e-mail inexistente. Sem \"Lembrar de mim\", a sessão expira após 12 horas sem uso; com ele, dura 7 dias. Nenhuma sessão passa de 7 dias. Senha errada e e-mail inexistente recebem a mesma resposta. Limites: 30 tentativas por IP e 5 senhas erradas por e-mail e IP a cada 15 minutos, e 50 senhas erradas por e-mail por hora. Esse último limite não vale para um IP que já tem sessão da conta, para que errar a senha de alguém não tranque essa pessoa no aparelho que ela usa.",
         "tags": [
           "Contas"
         ],
@@ -16809,6 +16967,20 @@
               }
             }
           },
+          "403": {
+            "description": "É a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                  "code": "EXAMPLE_ACCOUNT_RESTRICTED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Senha atual incorreta (`INVALID_CURRENT_PASSWORD`).",
             "content": {
@@ -17163,43 +17335,6 @@
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
-            "content": {
-              "application/json": {
-                "example": {
-                  "message": "Erro interno do servidor.",
-                  "code": "INTERNAL_ERROR"
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/health": {
-      "get": {
-        "operationId": "getHealth",
-        "summary": "Verificar se o servidor está no ar",
-        "description": "Responde sem consultar o banco, para que verificações periódicas não acordem o banco de dados quando ele está desligado por inatividade.",
-        "tags": [
-          "Sistema"
-        ],
-        "security": [],
-        "responses": {
-          "200": {
-            "description": "Servidor no ar.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HealthResponse"
                 }
               }
             }

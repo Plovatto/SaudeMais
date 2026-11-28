@@ -7,5 +7,6 @@ Disallow: /notificacoes
 Disallow: /perfis
 Disallow: /esqueci-senha
 Disallow: /redefinir-senha
+Disallow: /confirmar-email
 
 Sitemap: https://saudemais.plovatto.dev/sitemap.xml

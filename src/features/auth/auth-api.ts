@@ -1,5 +1,5 @@
 import { apiFetch } from '@lib/api/api-fetch';
-import type { ForgotPasswordValues, LoginValues, RegisterValues, ResetPasswordValues } from './auth-schemas';
+import type { EmailLinkValues, LoginValues, RegisterValues, ResetPasswordValues } from './auth-schemas';
 
 export function login(values: LoginValues) {
   return apiFetch('post', '/api/users/login', { body: values });
@@ -11,10 +11,14 @@ export function register({ fullName, email, phone, password, passwordConfirmatio
   });
 }
 
-export function requestPasswordReset(body: ForgotPasswordValues) {
+export function requestPasswordReset(body: EmailLinkValues) {
   return apiFetch('post', '/api/password-reset/request', { body });
 }
 
 export function confirmPasswordReset(token: string, values: ResetPasswordValues) {
   return apiFetch('post', '/api/password-reset/confirm', { body: { token, ...values } });
+}
+
+export function verifyEmail(token: string) {
+  return apiFetch('post', '/api/users/verify-email', { body: { token } });
 }

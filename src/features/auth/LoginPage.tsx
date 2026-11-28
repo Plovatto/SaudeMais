@@ -1,14 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { useQueryClient } from '@tanstack/react-query';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { PAGE_TITLE_ID } from '@components/layout/PageTitle';
 import { Checkbox, FormAlert, PasswordInput, Reveal, staggerChildren } from '@components/ui';
-import { homeFor, ROLE_SELECT_PATH } from '@lib/auth/return-to';
-import { acknowledgeSessionEnd, startSession } from '@lib/auth/session';
-import { sessionQuery } from '@lib/auth/useSession';
-import { track } from '@lib/analytics';
+import { acknowledgeSessionEnd } from '@lib/auth/session';
 import { cx } from '@lib/cx';
 import { motionAllowed } from '@lib/motion';
 import { applyApiErrors } from '@lib/form-errors';
@@ -17,19 +13,15 @@ import { loginSchema, type LoginValues } from './auth-schemas';
 import { AuthFooterLink } from './AuthFooterLink';
 import { AuthSubmit } from './AuthSubmit';
 import { useShake } from './useShake';
-import { endAuthLeave, leaveAuth } from './auth-leave';
 import { AuthLink } from './AuthFooterLink';
 import { AuthScreen } from './AuthScreen';
 import { ExampleAccounts } from './ExampleAccounts';
 import { EmailInput } from './EmailInput';
+import { useSignIn } from './useSignIn';
 import { useTypeFill } from './useTypeFill';
-
-const DONE_MS = 360;
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const [params] = useSearchParams();
   const { state } = useLocation() as { state: { email?: string; expired?: boolean } | null };
   const [alert, setAlert] = useState<string | null>(
     state?.expired ? 'Sua sessão expirou. Entre novamente.' : null,
@@ -52,37 +44,16 @@ export function LoginPage() {
   });
 
   const email = useWatch({ control, name: 'email' });
-  const [done, setDone] = useState(false);
+  const { done, signIn } = useSignIn();
   const [submitRef, shake] = useShake();
   const { fill, filling } = useTypeFill();
 
   const onSubmit = handleSubmit(async (values) => {
     setAlert(null);
     try {
-      const session = await login(values);
-      const home = homeFor(session.user.roles, params.get('returnTo'));
-      if (motionAllowed()) {
-        setDone(true);
-        await new Promise((resolve) => setTimeout(resolve, DONE_MS));
-        await leaveAuth(home === ROLE_SELECT_PATH ? 'page' : 'app');
-      }
-      startSession(session.token, values.remember);
-      track('login');
-      queryClient.setQueryData(sessionQuery.queryKey, {
-        birthDate: null,
-        passwordChangedAt: null,
-        ...session.user,
-      });
-      void queryClient.invalidateQueries({ queryKey: sessionQuery.queryKey });
-      await navigate(home, {
-        replace: true,
-        viewTransition: true,
-      });
+      await signIn(await login(values), values.remember);
     } catch (error) {
-      setDone(false);
       setAlert(applyApiErrors(error, setError, ['email', 'password']));
-    } finally {
-      endAuthLeave();
     }
   }, shake);
 

@@ -40,7 +40,7 @@ jobs:
     env:
       VITE_API_URL: http://localhost:3001
       ADMIN_EMAIL: admin@e2e.test
-      API_REF: ${{ inputs.api_ref || 'df32dfdb0aadea6f64495586d6a4073803af3d9d' }}
+      API_REF: ${{ inputs.api_ref || '5207b7b5ddaf1f383ab0064ee794c3d3777300f8' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -68,7 +68,7 @@ jobs:
         env:
           NODE_ENV: development
           PORT: 3001
-          LOG_LEVEL: warn
+          LOG_LEVEL: info
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/saudemais_e2e
           CORS_ORIGIN: http://localhost:4173
           TRUST_PROXY_HOPS: 0
@@ -87,6 +87,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run e2e
+        env:
+          API_LOG: ${{ runner.temp }}/api.log
       - name: API logs
         if: failure()
         run: cat "$RUNNER_TEMP/api.log"

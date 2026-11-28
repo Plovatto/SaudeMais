@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Verificar se o servidor está no ar
+         * @description Responde sem consultar o banco, para que verificações periódicas não acordem o banco de dados quando ele está desligado por inatividade.
+         */
+        get: operations["getHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/audit-logs": {
         parameters: {
             query?: never;
@@ -119,7 +139,7 @@ export interface paths {
         put?: never;
         /**
          * Cadastrar usuário
-         * @description Cria uma conta de paciente, médico ou administrador. Toda conta também é paciente; para `doctor`, envie `doctorProfile` (o conselho vem da especialidade). A conta nasce sem senha utilizável: entrar antes de criar a senha responde `INVALID_CREDENTIALS`. Depois de salvar, a pessoa recebe por e-mail um link válido por 72 horas para criar a senha em `POST /api/password-reset/confirm`; esse link conta nos limites por conta de `POST /api/admin/users/{id}/password-reset`. Fica no registro de auditoria (`user.created`) e, ao contrário do autocadastro, não gera o aviso `user_registered` para os administradores.
+         * @description Cria uma conta de paciente, médico ou administrador. Toda conta também é paciente; para `doctor`, envie `doctorProfile` (o conselho vem da especialidade). A conta nasce sem senha utilizável: entrar antes de criar a senha responde `INVALID_CREDENTIALS`. Depois de salvar, a pessoa recebe por e-mail um link válido por 72 horas para criar a senha em `POST /api/password-reset/confirm`; esse link conta nos limites por conta de `POST /api/admin/users/{id}/password-reset`. Pedidos de cadastro ainda não confirmados com o mesmo e-mail deixam de valer. Fica no registro de auditoria (`user.created`) e, ao contrário do autocadastro, não gera o aviso `user_registered` para os administradores.
          */
         post: operations["adminCreateUser"];
         delete?: never;
@@ -567,7 +587,7 @@ export interface paths {
         put?: never;
         /**
          * Criar especialidade
-         * @description Cria uma especialidade ativa com o conselho e a duração padrão da consulta (30 minutos se omitida).
+         * @description Cria uma especialidade ativa com o conselho e a duração padrão da consulta (30 minutos se omitida). Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
          */
         post: operations["adminCreateSpecialty"];
         delete?: never;
@@ -591,7 +611,7 @@ export interface paths {
         head?: never;
         /**
          * Alterar ou ativar e desativar especialidade
-         * @description Altera só os campos enviados. A nova duração vale para agendamentos futuros criados depois da mudança. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro.
+         * @description Altera só os campos enviados. A nova duração vale para agendamentos futuros criados depois da mudança. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
          */
         patch: operations["adminUpdateSpecialty"];
         trace?: never;
@@ -611,7 +631,7 @@ export interface paths {
         put?: never;
         /**
          * Criar unidade
-         * @description Cria uma unidade ativa com endereço, telefone e o horário de cada dia em que abre.
+         * @description Cria uma unidade ativa com endereço, telefone e o horário de cada dia em que abre. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
          */
         post: operations["adminCreateUnit"];
         delete?: never;
@@ -635,7 +655,7 @@ export interface paths {
         head?: never;
         /**
          * Alterar ou ativar e desativar unidade
-         * @description Altera só os campos enviados. `hours`, quando enviado, substitui todos os horários da unidade. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro.
+         * @description Altera só os campos enviados. `hours`, quando enviado, substitui todos os horários da unidade. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
          */
         patch: operations["adminUpdateUnit"];
         trace?: never;
@@ -655,7 +675,7 @@ export interface paths {
         put?: never;
         /**
          * Criar tipo de exame
-         * @description Cria um tipo de exame ativo, laboratorial ou de imagem, com código estável, duração e preparo.
+         * @description Cria um tipo de exame ativo, laboratorial ou de imagem, com código estável, duração e preparo. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
          */
         post: operations["adminCreateExamType"];
         delete?: never;
@@ -679,7 +699,7 @@ export interface paths {
         head?: never;
         /**
          * Alterar ou ativar e desativar tipo de exame
-         * @description Altera só os campos enviados. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro.
+         * @description Altera só os campos enviados. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
          */
         patch: operations["adminUpdateExamType"];
         trace?: never;
@@ -1275,7 +1295,7 @@ export interface paths {
         put?: never;
         /**
          * Pedir link para redefinir a senha
-         * @description Envia ao e-mail um link válido por 30 minutos. Se não houver conta ativa com o e-mail, responde 404 (`ACCOUNT_NOT_FOUND`) no campo `email`; se o envio for recusado pelos limites a seguir, responde 429 (`RESET_TOO_SOON`). Cada conta recebe no máximo um link a cada 30 segundos e 5 por hora; contas desativadas não recebem. Pedir de novo invalida o link anterior. Limite: 10 pedidos por IP a cada 15 minutos.
+         * @description Envia ao e-mail um link válido por 30 minutos. A resposta é sempre 204 e sai antes de qualquer busca, exista ou não uma conta ativa com o e-mail, para não revelar quem tem conta. Só contas ativas recebem o link, no máximo um a cada 30 segundos e 5 por hora; fora disso nada é enviado. Pedir de novo invalida o link anterior. Limite: 10 pedidos por IP a cada 15 minutos e 30 por dia.
          */
         post: operations["requestPasswordReset"];
         delete?: never;
@@ -1354,10 +1374,30 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Criar conta
-         * @description Cria uma conta de paciente e registra o aceite dos termos de uso e da política de privacidade em vigor. O e-mail é comparado sem distinguir maiúsculas. Para entrar, use depois o login. Limite: 10 cadastros por hora por IP.
+         * Pedir a criação de uma conta
+         * @description Recebe o pedido de uma conta de paciente. A resposta é sempre 202, sem corpo, antes de qualquer consulta, exista ou não uma conta com o e-mail, para não revelar quem tem conta; o e-mail é comparado sem distinguir maiúsculas. Nenhuma conta é criada aqui: o pedido fica guardado com os próprios dados (nome, telefone, senha e aceite dos termos de uso e da política de privacidade em vigor) e o e-mail recebe um link válido por 24 horas para `POST /api/users/verify-email`. Cada pedido tem o seu link, e um novo pedido para o mesmo e-mail nunca altera os dados de outro. Se o e-mail já tem conta, nada muda nela e o dono recebe um aviso com o endereço de entrada e o da página "Esqueci a senha". Para pedir outro link, basta enviar o cadastro de novo. Os e-mails não repetem nada do que foi digitado e seguem limites por destinatário, contados à parte para confirmações e avisos (no máximo 2 por dia para cada endereço vindos da mesma rede (/24 no IPv4, /64 no IPv6), 10 por dia para cada endereço no total e um por minuto); fora deles nada é enviado nem guardado. Pedidos não confirmados são apagados depois que vencem. Limite: 10 pedidos por hora por IP.
          */
         post: operations["registerUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/verify-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirmar o e-mail, criar a conta e entrar
+         * @description Cria a conta de paciente com os dados do pedido do link e já abre uma sessão, como o login sem "Lembrar de mim". Basta o link: a senha é a escolhida naquele pedido. Os outros pedidos pendentes do mesmo e-mail deixam de valer. Os administradores recebem o aviso `user_registered`. Se o e-mail já tem conta, o link não vale. Limite: 20 tentativas por IP a cada 15 minutos.
+         */
+        post: operations["verifyEmail"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1375,7 +1415,7 @@ export interface paths {
         put?: never;
         /**
          * Entrar
-         * @description Confere e-mail e senha e devolve um token de sessão. Sem "Lembrar de mim", a sessão expira após 12 horas sem uso; com ele, dura 7 dias. Nenhuma sessão passa de 7 dias. Senha errada e e-mail inexistente recebem a mesma resposta. Limites: 30 tentativas por IP e 5 senhas erradas por e-mail e IP a cada 15 minutos, e 50 senhas erradas por e-mail por hora. Esse último limite não vale para um IP que já tem sessão da conta, para que errar a senha de alguém não tranque essa pessoa no aparelho que ela usa.
+         * @description Confere e-mail e senha e devolve um token de sessão. Um cadastro cujo e-mail ainda não foi confirmado não tem conta e recebe a mesma resposta de e-mail inexistente. Sem "Lembrar de mim", a sessão expira após 12 horas sem uso; com ele, dura 7 dias. Nenhuma sessão passa de 7 dias. Senha errada e e-mail inexistente recebem a mesma resposta. Limites: 30 tentativas por IP e 5 senhas erradas por e-mail e IP a cada 15 minutos, e 50 senhas erradas por e-mail por hora. Esse último limite não vale para um IP que já tem sessão da conta, para que errar a senha de alguém não tranque essa pessoa no aparelho que ela usa.
          */
         post: operations["login"];
         delete?: never;
@@ -1512,26 +1552,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Verificar se o servidor está no ar
-         * @description Responde sem consultar o banco, para que verificações periódicas não acordem o banco de dados quando ele está desligado por inatividade.
-         */
-        get: operations["getHealth"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1557,6 +1577,15 @@ export interface components {
             fields?: {
                 [key: string]: string;
             };
+        };
+        /**
+         * @example {
+         *       "status": "ok"
+         *     }
+         */
+        HealthResponse: {
+            /** @enum {string} */
+            status: "ok";
         };
         Doctor: {
             /** Format: uuid */
@@ -4134,14 +4163,12 @@ export interface components {
                 weight: components["schemas"]["WeightReading"] | null;
             };
         };
-        /**
-         * @example {
-         *       "status": "ok"
-         *     }
-         */
-        HealthResponse: {
-            /** @enum {string} */
-            status: "ok";
+        EmailVerification: {
+            /**
+             * @description Token recebido no link do e-mail, depois de `#token=`.
+             * @example q8Zr3VtYw1mN0pLk7sXc2bHf9dGj4uEa6oIi5nRy_-T
+             */
+            token: string;
         };
     };
     responses: never;
@@ -4152,6 +4179,41 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Servidor no ar. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     adminListAuditLogs: {
         parameters: {
             query?: {
@@ -4823,7 +4885,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4831,7 +4893,7 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
                      *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
@@ -5323,7 +5385,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5331,7 +5393,7 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
                      *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
@@ -5456,7 +5518,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5464,8 +5526,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Você não tem acesso a esta área.",
-                     *       "code": "FORBIDDEN"
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -5703,7 +5765,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5711,7 +5773,7 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
                      *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
@@ -5837,7 +5899,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5845,7 +5907,7 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
                      *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
@@ -5974,7 +6036,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5982,7 +6044,7 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
                      *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
@@ -6125,7 +6187,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -6133,7 +6195,7 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
                      *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
@@ -6244,7 +6306,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -6252,8 +6314,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Você não tem acesso a esta área.",
-                     *       "code": "FORBIDDEN"
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -8279,6 +8341,21 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Limite de itens ativos do cadastro atingido (`CATALOG_LIMIT_REACHED`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O limite de 200 especialidades ativas foi atingido; desative uma antes de continuar.",
+                     *       "code": "CATALOG_LIMIT_REACHED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
             429: {
                 headers: {
@@ -8368,7 +8445,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8376,8 +8453,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Você não tem acesso a esta área.",
-                     *       "code": "FORBIDDEN"
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -8411,6 +8488,21 @@ export interface operations {
                      *       "fields": {
                      *         "name": "Já existe uma especialidade com esse nome."
                      *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de itens ativos do cadastro atingido (`CATALOG_LIMIT_REACHED`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O limite de 200 especialidades ativas foi atingido; desative uma antes de continuar.",
+                     *       "code": "CATALOG_LIMIT_REACHED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -8642,6 +8734,21 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Limite de itens ativos do cadastro atingido (`CATALOG_LIMIT_REACHED`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O limite de 200 unidades ativas foi atingido; desative uma antes de continuar.",
+                     *       "code": "CATALOG_LIMIT_REACHED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
             429: {
                 headers: {
@@ -8731,7 +8838,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8739,8 +8846,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Você não tem acesso a esta área.",
-                     *       "code": "FORBIDDEN"
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -8774,6 +8881,21 @@ export interface operations {
                      *       "fields": {
                      *         "name": "Já existe uma unidade com esse nome."
                      *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de itens ativos do cadastro atingido (`CATALOG_LIMIT_REACHED`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O limite de 200 unidades ativas foi atingido; desative uma antes de continuar.",
+                     *       "code": "CATALOG_LIMIT_REACHED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -9005,6 +9127,21 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Limite de itens ativos do cadastro atingido (`CATALOG_LIMIT_REACHED`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O limite de 200 tipos de exame ativos foi atingido; desative um antes de continuar.",
+                     *       "code": "CATALOG_LIMIT_REACHED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
             429: {
                 headers: {
@@ -9137,6 +9274,21 @@ export interface operations {
                      *       "fields": {
                      *         "code": "Já existe um tipo de exame com esse código."
                      *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de itens ativos do cadastro atingido (`CATALOG_LIMIT_REACHED`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O limite de 200 tipos de exame ativos foi atingido; desative um antes de continuar.",
+                     *       "code": "CATALOG_LIMIT_REACHED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -12083,7 +12235,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não dá nem tira os perfis de médico e de administrador e não cria integrações (`EXAMPLE_ACCOUNT_RESTRICTED`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -12091,7 +12243,7 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "A conta de exemplo não pode dar ou tirar os perfis de médico e de administrador nem criar integrações.",
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
                      *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
@@ -12201,7 +12353,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -12209,8 +12361,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Você não tem acesso a esta área.",
-                     *       "code": "FORBIDDEN"
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -12910,7 +13062,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Pedido recebido. */
+            /** @description Pedido recebido. Se houver conta ativa com o e-mail, o link segue por e-mail. */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -12929,24 +13081,6 @@ export interface operations {
                      *       "code": "VALIDATION_ERROR",
                      *       "fields": {
                      *         "email": "Informe um e-mail válido."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Não existe conta ativa com o e-mail (`ACCOUNT_NOT_FOUND`). */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "message": "Não encontramos uma conta com este e-mail.",
-                     *       "code": "ACCOUNT_NOT_FOUND",
-                     *       "fields": {
-                     *         "email": "Não encontramos uma conta com este e-mail."
                      *       }
                      *     }
                      */
@@ -13270,14 +13404,12 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Conta criada, só com o perfil de paciente. */
-            201: {
+            /** @description Pedido recebido. A confirmação ou o aviso segue por e-mail. */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["User"];
-                };
+                content?: never;
             };
             /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
             400: {
@@ -13291,24 +13423,6 @@ export interface operations {
                      *       "code": "VALIDATION_ERROR",
                      *       "fields": {
                      *         "email": "Informe um e-mail válido."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description E-mail já cadastrado (`EMAIL_TAKEN`). */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "message": "Este e-mail já está cadastrado.",
-                     *       "code": "EMAIL_TAKEN",
-                     *       "fields": {
-                     *         "email": "Este e-mail já está cadastrado."
                      *       }
                      *     }
                      */
@@ -13345,16 +13459,73 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Servidor ocupado conferindo outras senhas (`SERVER_BUSY`). Tente de novo em instantes. */
-            503: {
+        };
+    };
+    verifyEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EmailVerification"];
+            };
+        };
+        responses: {
+            /** @description Conta criada e login feito. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+            /** @description Dados inválidos, ou link inválido, usado ou vencido, ou e-mail que já tem conta (`INVALID_VERIFICATION_TOKEN`). */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "message": "O servidor está ocupado. Tente de novo em instantes.",
-                     *       "code": "SERVER_BUSY"
+                     *       "code": "INVALID_VERIFICATION_TOKEN",
+                     *       "message": "Este link de confirmação é inválido ou já venceu.",
+                     *       "fields": {
+                     *         "token": "Este link de confirmação é inválido ou já venceu."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -13747,6 +13918,21 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description É a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Senha atual incorreta (`INVALID_CURRENT_PASSWORD`). */
             422: {
                 headers: {
@@ -14097,41 +14283,6 @@ export interface operations {
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "message": "Erro interno do servidor.",
-                     *       "code": "INTERNAL_ERROR"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    getHealth: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Servidor no ar. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthResponse"];
                 };
             };
             /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
