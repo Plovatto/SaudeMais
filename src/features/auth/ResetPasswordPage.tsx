@@ -3,13 +3,17 @@ import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router';
 import { NewPasswordFields } from '@components/forms/NewPasswordFields';
-import { Button, FormAlert, staggerChildren, TextLink, useToast } from '@components/ui';
+import { FormAlert, Reveal, staggerChildren, useToast } from '@components/ui';
 import { cx } from '@lib/cx';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { ApiError } from '@lib/api/api-error';
 import { endSession, sessionToken } from '@lib/auth/session';
 import { confirmPasswordReset } from './auth-api';
 import { resetPasswordSchema, type ResetPasswordValues } from './auth-schemas';
+import { useAuthNavigate } from './auth-leave';
+import { AuthLink } from './AuthFooterLink';
+import { AuthSubmit } from './AuthSubmit';
+import { useShake } from './useShake';
 import { AuthScreen } from './AuthScreen';
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
@@ -21,6 +25,8 @@ function tokenFrom(hash: string): string | null {
 
 export function ResetPasswordPage() {
   const navigate = useNavigate();
+  const go = useAuthNavigate();
+  const [submitRef, shake] = useShake();
   const { show } = useToast();
   const { pathname, search, hash } = useLocation();
   const [token] = useState(() => tokenFrom(hash));
@@ -51,14 +57,16 @@ export function ResetPasswordPage() {
     if (focusInvalid) invalidAlert.current?.focus();
   }, [focusInvalid]);
 
-  const onSubmit = handleSubmit((values) =>
-    run(async () => {
-      if (!token) return;
-      await confirmPasswordReset(token, values);
-      if (sessionToken()) endSession('signed-out');
-      show({ message: 'Senha redefinida. Entre com a nova senha.', tone: 'success' });
-      await navigate('/login', { replace: true });
-    }),
+  const onSubmit = handleSubmit(
+    (values) =>
+      run(async () => {
+        if (!token) return;
+        await confirmPasswordReset(token, values);
+        if (sessionToken()) endSession('signed-out');
+        show({ message: 'Senha redefinida. Entre com a nova senha.', tone: 'success' });
+        await go('/login', { replace: true });
+      }),
+    shake,
   );
 
   return (
@@ -74,7 +82,7 @@ export function ResetPasswordPage() {
         <div ref={invalidAlert} tabIndex={-1} className="focus-visible:outline-none">
           <FormAlert>
             <span>
-              Este link é inválido ou já venceu. <TextLink to="/esqueci-senha">Peça um novo link</TextLink>.
+              Este link é inválido ou já venceu. <AuthLink to="/esqueci-senha">Peça um novo link</AuthLink>.
             </span>
           </FormAlert>
         </div>
@@ -82,7 +90,7 @@ export function ResetPasswordPage() {
         <form
           noValidate
           onSubmit={(event) => void onSubmit(event)}
-          className={cx('flex flex-col gap-5', staggerChildren('rise', 4))}
+          className={cx('flex flex-col gap-5 [--reveal-gap:--spacing(5)]', staggerChildren('enter', 4))}
         >
           <NewPasswordFields
             password={register('password')}
@@ -92,10 +100,10 @@ export function ResetPasswordPage() {
               confirmation: errors.passwordConfirmation?.message,
             }}
           />
-          {alert && <FormAlert>{alert}</FormAlert>}
-          <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
+          <Reveal value={alert}>{(message) => <FormAlert>{message}</FormAlert>}</Reveal>
+          <AuthSubmit ref={submitRef} loading={isSubmitting}>
             Salvar nova senha
-          </Button>
+          </AuthSubmit>
         </form>
       )}
     </AuthScreen>

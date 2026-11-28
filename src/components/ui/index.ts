@@ -6,6 +6,7 @@ export { Card, type CardProps } from './Card';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { CloseButton } from './CloseButton';
 export { Collapse, detailsReveal, revealDown, type CollapseProps } from './Collapse';
+export { Reveal, type RevealProps } from './Reveal';
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
 export { CountBadge } from './CountBadge';
 export { CountUp, type CountUpProps } from './CountUp';
@@ -45,7 +46,7 @@ export { StackedColumns, type ChartRow, type ChartSeries, type StackedColumnsPro
 export { stagger, staggerChildren, staggerDelay, type StaggerVariant } from './stagger';
 export { DeltaBadge, StatTile, type StatDelta, type StatTileProps } from './StatTile';
 export { StatusChip, type StatusChipProps } from './StatusChip';
-export { SuccessCheck } from './SuccessCheck';
+export { CheckMark, SuccessCheck } from './SuccessCheck';
 export { Switch, type SwitchProps } from './Switch';
 export { TabPanel, Tabs, type TabItem, type TabPanelProps, type TabsProps } from './Tabs';
 export { Textarea, type TextareaProps } from './Textarea';

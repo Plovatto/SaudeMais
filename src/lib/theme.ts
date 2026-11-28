@@ -24,9 +24,9 @@ export function getThemePreference(): ThemePreference {
   if (!persisted && chosen) return chosen;
   try {
     const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    return isPreference(stored) ? stored : 'system';
+    return isPreference(stored) ? stored : 'light';
   } catch {
-    return chosen ?? 'system';
+    return chosen ?? 'light';
   }
 }
 
@@ -44,7 +44,7 @@ export function applyTheme(theme: Theme): void {
 export function setThemePreference(preference: ThemePreference): void {
   chosen = preference;
   try {
-    if (preference === 'system') localStorage.removeItem(THEME_STORAGE_KEY);
+    if (preference === 'light') localStorage.removeItem(THEME_STORAGE_KEY);
     else localStorage.setItem(THEME_STORAGE_KEY, preference);
     persisted = true;
   } catch {

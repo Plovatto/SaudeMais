@@ -20,7 +20,7 @@ function mockSystemDark(dark: boolean) {
 beforeEach(() => {
   localStorage.clear();
   mockSystemDark(false);
-  setThemePreference('system');
+  setThemePreference('light');
   delete document.documentElement.dataset.theme;
 });
 
@@ -29,8 +29,9 @@ afterEach(() => {
 });
 
 describe('getThemePreference', () => {
-  it('follows the system when nothing was chosen', () => {
-    expect(getThemePreference()).toBe('system');
+  it('starts in the light theme when nothing was chosen', () => {
+    mockSystemDark(true);
+    expect(getThemePreference()).toBe('light');
   });
 
   it('returns the stored choice', () => {
@@ -40,14 +41,14 @@ describe('getThemePreference', () => {
 
   it('ignores invalid values', () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'purple');
-    expect(getThemePreference()).toBe('system');
+    expect(getThemePreference()).toBe('light');
   });
 
-  it('falls back to the system when storage is blocked', () => {
+  it('falls back to the light theme when storage is blocked', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked');
     });
-    expect(getThemePreference()).toBe('system');
+    expect(getThemePreference()).toBe('light');
   });
 });
 
@@ -74,16 +75,25 @@ describe('applyTheme and setThemePreference', () => {
   });
 
   it('stores the choice and applies it', () => {
-    setThemePreference('light');
+    setThemePreference('dark');
 
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
-    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+    expect(document.documentElement.dataset.theme).toBe('dark');
   });
 
-  it('forgets the stored choice when going back to the system', () => {
-    localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+  it('remembers the system choice', () => {
+    mockSystemDark(true);
 
     setThemePreference('system');
+
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('system');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
+  it('forgets the stored choice when going back to the light default', () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+
+    setThemePreference('light');
 
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
     expect(document.documentElement.dataset.theme).toBe('light');
@@ -133,6 +143,7 @@ describe('followSystemTheme', () => {
   }
 
   it('updates the page when the system theme changes and the preference is "system"', () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'system');
     const setSystemDark = mockChangingSystem();
     followSystemTheme();
 
@@ -164,6 +175,8 @@ describe('theme-init script', () => {
     ['dark', false],
     ['light', true],
     ['purple', true],
+    ['system', true],
+    ['system', false],
     [null, true],
     [null, false],
   ])(

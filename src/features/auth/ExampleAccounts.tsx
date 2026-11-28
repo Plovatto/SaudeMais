@@ -54,7 +54,7 @@ export function ExampleAccounts({ selected, onFill }: ExampleAccountsProps) {
                   active ? 'bg-role-strong text-on-role' : 'bg-role-soft text-role-text',
                 )}
               >
-                {active ? <LuCheck /> : <LuUsers />}
+                {active ? <LuCheck className="motion-safe:animate-check-pop" /> : <LuUsers />}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="text-text text-[0.9375rem] leading-tight font-semibold">
@@ -72,7 +72,7 @@ export function ExampleAccounts({ selected, onFill }: ExampleAccountsProps) {
                 )}
               >
                 {active ? (
-                  'Preenchido'
+                  <span className="motion-safe:animate-pop">Preenchido</span>
                 ) : (
                   <>
                     <LuMousePointerClick className="text-base" />

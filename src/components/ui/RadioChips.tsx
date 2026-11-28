@@ -76,7 +76,7 @@ function ChipGroup({
     <fieldset className="flex flex-col gap-2" aria-describedby={error ? errorId : undefined}>
       <legend className="text-text mb-2 text-sm font-semibold">{legend}</legend>
       <div className="flex flex-wrap gap-2">{children(name, error ? errorId : undefined)}</div>
-      {error && <FieldError id={errorId}>{error}</FieldError>}
+      <FieldError id={errorId}>{error}</FieldError>
     </fieldset>
   );
 }

@@ -296,8 +296,13 @@ describe('appearance', () => {
     expect(screen.getByRole('radio', { name: 'Escuro' })).toBeChecked();
 
     await user.click(screen.getByRole('radio', { name: 'Sistema' }));
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('system');
     expect(screen.getByRole('radio', { name: 'Sistema' })).toBeChecked();
+
+    await user.click(screen.getByRole('radio', { name: 'Claro' }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Claro' })).toBeChecked();
   });
 });
 

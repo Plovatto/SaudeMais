@@ -2,6 +2,8 @@ import { areas, type Role } from '@constants/areas';
 
 const PUBLIC_ONLY = ['/login', '/cadastro'];
 
+export const ROLE_SELECT_PATH = '/perfis';
+
 export function safeReturnTo(value: string | null): string | null {
   if (!value?.startsWith('/') || value.startsWith('//') || /[\\\s]/.test(value)) return null;
   const path = value.split(/[?#]/)[0] ?? '';
@@ -12,5 +14,5 @@ export function homeFor(roles: readonly Role[], returnTo: string | null = null):
   const target = safeReturnTo(returnTo);
   if (target) return target;
   const [only] = roles;
-  return roles.length === 1 && only ? areas[only].base : '/perfis';
+  return roles.length === 1 && only ? areas[only].base : ROLE_SELECT_PATH;
 }

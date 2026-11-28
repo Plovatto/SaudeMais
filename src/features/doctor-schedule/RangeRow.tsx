@@ -70,7 +70,7 @@ export function RangeRow({
           className="text-danger-text can-hover:bg-danger-soft can-hover:text-danger-text ms-auto"
         />
       </div>
-      {error && <FieldError id={errorId}>{error}</FieldError>}
+      <FieldError id={errorId}>{error}</FieldError>
     </li>
   );
 }
