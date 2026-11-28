@@ -7,6 +7,7 @@ import {
   freeSlots,
   openFromNav,
   pickFirstDay,
+  pickOption,
   signIn,
   test,
 } from './support/fixtures';
@@ -35,12 +36,12 @@ test('the admin makes a user a doctor and patients can book the new free slots',
   await panel.getByRole('button', { name: 'Tornar médico' }).click();
 
   const doctorForm = page.getByRole('dialog', { name: 'Tornar médico' });
-  await doctorForm.getByRole('combobox', { name: 'Especialidade' }).selectOption({ label: 'Dermatologia' });
+  await pickOption(doctorForm, 'Especialidade', 'Dermatologia');
   await doctorForm
     .getByRole('textbox', { name: 'Número do CRM' })
     .fill(String(randomInt(100_000, 1_000_000)));
-  await doctorForm.getByRole('combobox', { name: 'UF' }).selectOption('SP');
-  await doctorForm.getByRole('combobox', { name: 'Unidade' }).selectOption({ label: 'Unidade Sul' });
+  await pickOption(doctorForm, 'UF', 'SP');
+  await pickOption(doctorForm, 'Unidade', 'Unidade Sul');
   await expectAccessible(page);
   await doctorForm.getByRole('button', { name: 'Tornar médico' }).click();
   await expect(page.getByText(`${person.fullName} agora tem perfil de médico.`)).toBeVisible();
