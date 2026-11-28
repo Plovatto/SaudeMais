@@ -51,5 +51,5 @@ export function RootFallback() {
     return () => clearTimeout(timer);
   }, []);
   if (visible) return <SplashScreen />;
-  return <div role="status" aria-label="Carregando" className={`${authBackdrop} min-h-dvh`} />;
+  return <div role="status" aria-label="Carregando" className={`${authBackdrop} min-h-dvh bg-fixed`} />;
 }

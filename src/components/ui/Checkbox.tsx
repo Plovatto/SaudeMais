@@ -34,7 +34,7 @@ export function Checkbox({
           {label}
         </label>
       </div>
-      {error && <FieldError id={errorId}>{error}</FieldError>}
+      <FieldError id={errorId}>{error}</FieldError>
     </div>
   );
 }

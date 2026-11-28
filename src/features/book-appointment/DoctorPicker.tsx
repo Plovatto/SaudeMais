@@ -123,7 +123,7 @@ export function DoctorPicker({
           {`Mostrando ${shown} de ${total}. ${searched ? 'Refine a busca para encontrar outros médicos.' : 'Busque pelo nome para encontrar os demais.'}`}
         </p>
       )}
-      {error && <FieldError id={errorId}>{error}</FieldError>}
+      <FieldError id={errorId}>{error}</FieldError>
     </SectionCard>
   );
 }

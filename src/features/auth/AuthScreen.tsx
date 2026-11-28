@@ -1,13 +1,15 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router';
+import { authBackdrop } from '@components/layout/auth-backdrop';
 import { Logo } from '@components/layout/Logo';
 import { PageTitle } from '@components/layout/PageTitle';
+import { PulseLine } from '@components/layout/PulseLine';
 import { APP_NAME } from '@components/layout/route-handle';
 import { ThemeToggle } from '@components/layout/ThemeToggle';
 import { stagger, staggerChildren, staggerDelay } from '@components/ui';
 import { cx } from '@lib/cx';
-import { authBackdrop } from '@components/layout/auth-backdrop';
-import { PulseLine } from '@components/layout/PulseLine';
-import { FloatingCards } from './AuthShowcase';
+import { useAuthLeaving } from './auth-leave';
+import { authFieldMotion } from './auth-motion';
 
 export interface AuthArt {
   title: string;
@@ -20,105 +22,96 @@ export interface AuthScreenProps {
   subtitle: ReactNode;
   children: ReactNode;
   wide?: boolean;
+  footer?: ReactNode;
 }
 
-const blob = 'pointer-events-none absolute -z-10 rounded-full';
+const fields = '[--elevation-field:none] [&_div:has(>input:not([type=checkbox]))]:min-h-12';
 
-const ripple = 'absolute inset-0 rounded-full border border-white/50 motion-safe:animate-ripple';
+let leftAt = -Infinity;
+let mountedScreens = 0;
 
-export function AuthScreen({ art, title, subtitle, children, wide = false }: AuthScreenProps) {
+export function AuthScreen({ art, title, subtitle, children, wide = false, footer }: AuthScreenProps) {
+  const [fresh] = useState(() => mountedScreens === 0 && performance.now() - leftAt > 1200);
+  useEffect(() => {
+    mountedScreens += 1;
+    return () => {
+      mountedScreens -= 1;
+      leftAt = performance.now();
+    };
+  }, []);
+  const leaving = useAuthLeaving(useLocation().pathname);
+
   return (
     <div
+      inert={leaving !== null}
       className={cx(
         authBackdrop,
-        'relative isolate flex min-h-dvh flex-col overflow-hidden text-white [--focus:#fff] lg:flex-row',
+        'text-text flex min-h-dvh flex-col bg-fixed [--focus:var(--role-strong)] lg:grid lg:grid-cols-2',
       )}
     >
-      <div
-        aria-hidden
+      <aside
         className={cx(
-          blob,
-          'motion-safe:animate-drift-a -start-[15vmax] -top-[20vmax] size-[60vmax] bg-[radial-gradient(circle,rgb(127_240_227/0.4),transparent_65%)] dark:bg-[radial-gradient(circle,rgb(45_212_200/0.38),transparent_65%)]',
+          fresh && stagger(0, 'enter'),
+          'relative isolate flex h-52 shrink-0 flex-col justify-between overflow-hidden px-5 pt-4 pb-12 text-white [--focus:#fff] sm:px-8',
+          'lg:sticky lg:top-0 lg:h-dvh lg:py-12 lg:ps-12 lg:pe-[calc(3rem+32px)]',
         )}
-      />
-      <div
-        aria-hidden
-        className={cx(
-          blob,
-          'motion-safe:animate-drift-b -end-[20vmax] -bottom-[25vmax] size-[70vmax] bg-[radial-gradient(circle,rgb(255_255_255/0.3),transparent_62%)] dark:bg-[radial-gradient(circle,rgb(23_165_168/0.35),transparent_62%)]',
-        )}
-      />
-      <div
-        aria-hidden
-        className={cx(
-          blob,
-          'motion-safe:animate-drift-b start-[10vmax] -bottom-[10vmax] size-[45vmax] bg-[radial-gradient(circle,rgb(3_50_52/0.5),transparent_65%)] dark:opacity-40',
-        )}
-      />
-      <div className="lg:[&_button]:!text-text-secondary lg:[&_button]:hover:!bg-surface-strong lg:[&_button]:hover:!text-text lg:[&_button[aria-expanded=true]]:!bg-surface-strong lg:[&_button[aria-expanded=true]]:!text-text absolute end-3 top-3 z-10 lg:end-6 lg:top-6">
-        <ThemeToggle tone="brand-until-desktop" />
-      </div>
-      <div className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col justify-end gap-7 pt-12 sm:justify-center sm:gap-8 sm:px-6 sm:pt-14 sm:pb-8 lg:contents">
-        <section className="flex flex-col items-center gap-3 text-center lg:flex-1 lg:items-start lg:justify-center lg:gap-10 lg:px-16 lg:py-16 lg:text-start xl:px-24">
-          <div className={cx('flex flex-col items-center gap-4 sm:gap-6 lg:flex-row lg:gap-3.5', stagger(0, 'enter'))}>
-            <span className="motion-safe:animate-logo-pop relative grid size-16 place-items-center sm:size-20 rounded-full border border-white/30 bg-white/12 shadow-[0_16px_32px_-16px_rgb(2_40_42/0.6)] backdrop-blur-md lg:size-12">
-              <span aria-hidden className={ripple} />
-              <span aria-hidden className={cx(ripple, '[animation-delay:1.6s]')} />
-              <Logo className="w-9 sm:w-11 lg:w-7" />
-            </span>
-            <p className="text-[1.75rem] leading-none font-semibold tracking-[-0.03em] lg:text-2xl">
-              {APP_NAME}
-            </p>
-          </div>
-          <div className="flex max-w-[460px] flex-col gap-4">
-            <p
-              className={cx(
-                'motion-safe:animate-wipe max-w-[34ch] text-[0.9375rem] text-balance text-white/85 lg:max-w-none lg:text-[2.625rem] lg:leading-[1.1] lg:font-semibold lg:tracking-[-0.02em] lg:text-white',
-                staggerDelay(1),
-              )}
-            >
-              {art.title}
-            </p>
-            <p
-              className={cx(
-                'hidden text-[1.0625rem] leading-relaxed text-white/80 lg:block',
-                stagger(2, 'enter'),
-              )}
-            >
-              {art.text}
-            </p>
-          </div>
-          <div className={cx('hidden w-full max-w-[420px] lg:block', stagger(3, 'enter'))}>
-            <PulseLine className="w-full" />
-          </div>
-          <div className={cx('w-full', stagger(3, 'enter'))}>
-            <FloatingCards />
-          </div>
-        </section>
-        <div
-          className={cx(
-            staggerDelay(1),
-            'motion-safe:animate-sheet-up lg:motion-safe:animate-panel bg-surface text-text relative flex w-full min-w-0 flex-1 flex-col rounded-t-[32px] px-6 pt-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] border-t border-white/10 dark:bg-[color-mix(in_oklab,var(--surface)_90%,#0d7f82)] shadow-[0_-24px_48px_-30px_rgb(1_30_31/0.75)] [--focus:var(--role-strong)]',
-            'sm:mx-auto sm:max-w-[480px] sm:flex-none sm:justify-center sm:rounded-[28px] sm:px-10 sm:py-12 sm:shadow-[inset_0_1px_0_rgb(255_255_255/0.7),0_44px_80px_-36px_rgb(2_40_42/0.7),0_14px_28px_-14px_rgb(2_40_42/0.35)] sm:border-t-0 sm:ring-1 sm:ring-white/50',
-            'lg:mx-0 lg:min-h-dvh lg:w-[46%] lg:max-w-none lg:shrink-0 lg:rounded-none lg:py-16 lg:shadow-[-40px_0_90px_-40px_rgb(1_30_31/0.7)] lg:ring-0',
-            wide ? 'lg:px-10 xl:px-12' : 'lg:px-14 xl:px-20',
-          )}
-        >
-          <div
+      >
+        <Logo className="motion-safe:animate-float pointer-events-none absolute -end-8 top-1/2 -z-10 w-48 -translate-y-1/2 text-white/10 lg:-start-36 lg:end-auto lg:w-[36rem]" />
+        <div className="flex items-center gap-2.5">
+          <Logo className="w-7 lg:w-8" />
+          <p className="text-xl leading-none font-semibold tracking-[-0.03em] lg:text-[1.375rem]">
+            {APP_NAME}
+          </p>
+        </div>
+        <div className="absolute end-2 top-2 sm:end-5 lg:end-[calc(2.25rem+32px)] lg:top-9">
+          <ThemeToggle tone="brand" />
+        </div>
+        <div data-vt="auth-art" className="flex max-w-[30rem] flex-col gap-4 lg:gap-6">
+          <PulseLine className="hidden w-full max-w-[24rem] lg:block" />
+          <p
             className={cx(
-              'mx-auto flex w-full min-w-0 flex-col gap-7 sm:gap-9 lg:max-w-[400px]',
-              staggerChildren('rise', 3),
-              wide ? 'xl:max-w-[560px] xl:gap-7' : '',
+              fresh && 'motion-safe:animate-wipe',
+              'max-w-[22ch] text-[1.0625rem] leading-snug font-medium text-balance lg:max-w-none lg:text-[clamp(2rem,2.9vw,2.75rem)] lg:leading-[1.1] lg:font-semibold lg:tracking-[-0.025em]',
+              fresh && staggerDelay(2),
             )}
           >
-            <header className="flex flex-col gap-1.5 text-start">
-              <PageTitle className="text-[1.875rem] leading-[1.1] font-bold tracking-[-0.03em] sm:text-[2.75rem] sm:font-extrabold sm:tracking-[-0.035em]">
-                {title}
-              </PageTitle>
-              <p className="text-text-secondary text-[0.9375rem]">{subtitle}</p>
-            </header>
-            {children}
-          </div>
+            {art.title}
+          </p>
+          <p
+            className={cx(
+              'hidden max-w-[42ch] text-[1.0625rem] leading-relaxed text-white/80 lg:block',
+              fresh && stagger(3, 'enter'),
+            )}
+          >
+            {art.text}
+          </p>
+        </div>
+      </aside>
+      <div
+        data-vt="auth-sheet"
+        className={cx(
+          fresh && cx('motion-safe:animate-auth-sheet', staggerDelay(1)),
+          'bg-surface relative z-10 -mt-8 flex flex-1 flex-col rounded-t-[32px] px-8 pt-11 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-[0_-16px_36px_-24px_rgb(1_30_31/0.45)] sm:px-10 sm:pt-10 lg:-ms-8 lg:mt-0 lg:min-h-dvh lg:justify-center lg:rounded-s-[36px] lg:rounded-t-none lg:px-12 lg:py-12 lg:shadow-[-20px_0_44px_-28px_rgb(1_30_31/0.5)]',
+        )}
+      >
+        <div
+          className={cx(
+            'mx-auto flex w-full max-w-[23rem] flex-col gap-6 sm:gap-8',
+            footer !== undefined && 'flex-1',
+            fields,
+            authFieldMotion,
+            leaving ? cx(staggerChildren('leave'), '[--stagger-step:24ms]') : staggerChildren('enter', 1),
+            wide && 'xl:max-w-[35rem]',
+          )}
+        >
+          <header className={cx('flex flex-col gap-2 text-start', footer !== undefined && 'lg:mt-auto')}>
+            <PageTitle className="text-[1.4375rem] leading-[1.15] font-semibold tracking-[-0.025em] sm:text-[2rem] sm:leading-[1.1] sm:tracking-[-0.03em]">
+              {title}
+            </PageTitle>
+            <p className="text-text-secondary text-[0.9375rem]">{subtitle}</p>
+          </header>
+          {children}
+          {footer !== undefined && <div className="mt-auto">{footer}</div>}
         </div>
       </div>
     </div>

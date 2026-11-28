@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
 import { RootFallback } from '@components/layout/RootRoute';
 import { StandaloneScreen } from '@components/layout/StandaloneScreen';
@@ -51,9 +52,16 @@ export function RequireRole() {
 export function PublicOnly() {
   const session = useSession();
   const [params] = useSearchParams();
+  const [shown, setShown] = useState(false);
+  if (session.status === 'anonymous' && !shown) setShown(true);
   if (session.status === 'loading') return <RootFallback />;
   if (session.status === 'authenticated') {
-    return <Navigate to={homeFor(session.user.roles, params.get('returnTo'))} replace />;
+    return (
+      <>
+        <Navigate to={homeFor(session.user.roles, params.get('returnTo'))} replace />
+        {shown && <Outlet />}
+      </>
+    );
   }
   return <Outlet />;
 }

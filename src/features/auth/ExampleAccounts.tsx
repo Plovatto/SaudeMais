@@ -41,7 +41,7 @@ export function ExampleAccounts({ selected, onFill }: ExampleAccountsProps) {
               aria-pressed={active}
               onClick={() => onFill(account)}
               className={cx(
-                'group rounded-tile shadow-card pressable:translate-y-px flex w-full items-center gap-3.5 border p-3.5 text-start transition-[background-color,border-color,box-shadow,translate] duration-(--duration-base) ease-out-quint',
+                'group rounded-tile shadow-card pressable:translate-y-px ease-out-quint flex w-full items-center gap-3.5 border p-3.5 text-start transition-[background-color,border-color,box-shadow,translate] duration-(--duration-base)',
                 active
                   ? 'border-role-strong bg-role-soft'
                   : 'border-border bg-surface-muted can-hover:border-role-strong can-hover:bg-surface can-hover:shadow-raised',
@@ -54,7 +54,7 @@ export function ExampleAccounts({ selected, onFill }: ExampleAccountsProps) {
                   active ? 'bg-role-strong text-on-role' : 'bg-role-soft text-role-text',
                 )}
               >
-                {active ? <LuCheck /> : <LuUsers />}
+                {active ? <LuCheck className="motion-safe:animate-check-pop" /> : <LuUsers />}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="text-text text-[0.9375rem] leading-tight font-semibold">
@@ -72,7 +72,7 @@ export function ExampleAccounts({ selected, onFill }: ExampleAccountsProps) {
                 )}
               >
                 {active ? (
-                  'Preenchido'
+                  <span className="motion-safe:animate-pop">Preenchido</span>
                 ) : (
                   <>
                     <LuMousePointerClick className="text-base" />

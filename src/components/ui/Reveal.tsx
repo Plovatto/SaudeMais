@@ -1,0 +1,39 @@
+import { useState, type ReactNode } from 'react';
+import { usePresence } from '@hooks/usePresence';
+import { cx } from '@lib/cx';
+import { MOTION_MS } from '@lib/motion';
+
+type Empty = null | undefined | false | '';
+
+export interface RevealProps<T> {
+  value: T | Empty;
+  children: (value: T) => ReactNode;
+  className?: string;
+}
+
+const isShown = <T,>(value: T | Empty): value is T =>
+  value !== null && value !== undefined && value !== false && value !== '';
+
+export function Reveal<T>({ value, children, className }: RevealProps<T>) {
+  const open = isShown(value);
+  const [last, setLast] = useState(value);
+  if (open && value !== last) setLast(value);
+  const { mounted, leaving } = usePresence(open, MOTION_MS.base);
+  const shown = open ? value : last;
+
+  if (!mounted || !isShown(shown)) return null;
+  return (
+    <div
+      inert={leaving}
+      data-leaving={leaving || undefined}
+      className={cx(
+        'ease-out-quint grid grid-rows-[1fr] animate-none! transition-[grid-template-rows,opacity,margin-top] duration-(--duration-base)',
+        'starting:-mt-(--reveal-gap) starting:grid-rows-[0fr] starting:opacity-0',
+        'data-leaving:-mt-(--reveal-gap) data-leaving:grid-rows-[0fr] data-leaving:opacity-0',
+        className,
+      )}
+    >
+      <div className="-mx-1.5 min-h-0 overflow-hidden px-1.5">{children(shown)}</div>
+    </div>
+  );
+}

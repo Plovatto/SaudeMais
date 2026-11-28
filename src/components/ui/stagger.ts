@@ -1,17 +1,19 @@
 import { cx } from '@lib/cx';
 
-export type StaggerVariant = 'rise' | 'row' | 'enter';
+export type StaggerVariant = 'rise' | 'row' | 'enter' | 'leave';
 
 const entrances: Record<StaggerVariant, string> = {
   rise: 'motion-safe:animate-rise',
   row: 'motion-safe:animate-row-in',
   enter: 'motion-safe:animate-enter',
+  leave: 'motion-safe:animate-leave',
 };
 
 const childEntrances: Record<StaggerVariant, string> = {
   rise: '*:motion-safe:animate-rise',
   row: '*:motion-safe:animate-row-in',
   enter: '*:motion-safe:animate-enter',
+  leave: '*:motion-safe:animate-leave',
 };
 
 const delays = [

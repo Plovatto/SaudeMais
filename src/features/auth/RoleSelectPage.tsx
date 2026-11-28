@@ -9,12 +9,14 @@ import { useSignOut } from '@lib/auth/useSignOut';
 import { cx } from '@lib/cx';
 import { firstName } from '@lib/initials';
 import { plural } from '@lib/plural';
+import { isPlainClick, useAuthNavigate } from './auth-leave';
 import { AuthFooter } from './AuthFooterLink';
 import { AuthScreen } from './AuthScreen';
 
 export function RoleSelectPage() {
   const user = useCurrentUser();
   const signOut = useSignOut();
+  const go = useAuthNavigate();
   const choices = Object.values(areas).filter((area) => user.roles.includes(area.role));
   const [only] = choices;
   if (choices.length === 1 && only) return <Navigate to={only.base} replace />;
@@ -42,6 +44,11 @@ export function RoleSelectPage() {
             <li key={area.role} data-role={area.role} className={stagger(index)}>
               <Link
                 to={area.base}
+                onClick={(event) => {
+                  if (!isPlainClick(event)) return;
+                  event.preventDefault();
+                  void go(area.base, undefined, 'app');
+                }}
                 className={cx(
                   lift,
                   'pressable:scale-[0.99] group rounded-card border-border bg-surface shadow-card can-hover:border-role-strong can-hover:shadow-[0_0_0_3px_color-mix(in_oklab,var(--role-strong)_18%,transparent),0_10px_22px_-12px_rgb(16_42_41/0.3)] flex items-center gap-3.5 border p-4',

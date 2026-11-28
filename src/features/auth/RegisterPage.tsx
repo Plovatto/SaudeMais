@@ -1,22 +1,24 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { LuPhone, LuUser } from 'react-icons/lu';
-import { useNavigate } from 'react-router';
 import { NewPasswordFields } from '@components/forms/NewPasswordFields';
-import { Button, Checkbox, FormAlert, Input, staggerChildren, TextLink, useToast } from '@components/ui';
+import { Checkbox, FormAlert, Input, Reveal, staggerChildren, TextLink, useToast } from '@components/ui';
 import { cx } from '@lib/cx';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { track } from '@lib/analytics';
 import { register as createAccount } from './auth-api';
 import { registerSchema, type RegisterValues } from './auth-schemas';
+import { useAuthNavigate } from './auth-leave';
 import { AuthFooterLink } from './AuthFooterLink';
+import { AuthSubmit, useShake } from './AuthSubmit';
 import { AuthScreen } from './AuthScreen';
 import { EmailInput } from './EmailInput';
 
 const apiFields = ['fullName', 'email', 'phone', 'password', 'passwordConfirmation', 'acceptTerms'] as const;
 
 export function RegisterPage() {
-  const navigate = useNavigate();
+  const go = useAuthNavigate();
+  const [submitRef, shake] = useShake();
   const { show } = useToast();
   const {
     register,
@@ -41,8 +43,9 @@ export function RegisterPage() {
       const user = await createAccount(values);
       track('sign_up');
       show({ message: 'Conta criada. Entre com seu e-mail e senha.', tone: 'success' });
-      await navigate('/login', { state: { email: user.email } });
+      await go('/login', { state: { email: user.email } });
     }),
+  shake,
   );
 
   return (
@@ -58,7 +61,7 @@ export function RegisterPage() {
       <form
         noValidate
         onSubmit={(event) => void onSubmit(event)}
-        className={cx('flex flex-col gap-5 xl:grid xl:grid-cols-2 xl:gap-x-4', staggerChildren('rise', 4))}
+        className={cx('flex flex-col gap-4 xl:grid xl:grid-cols-2 xl:gap-x-4', staggerChildren('enter', 4))}
       >
         <Input
           label="Nome completo"
@@ -87,7 +90,7 @@ export function RegisterPage() {
           confirmation={register('passwordConfirmation')}
           errors={{ password: errors.password?.message, confirmation: errors.passwordConfirmation?.message }}
         />
-        <div className="flex flex-col gap-5 xl:col-span-2">
+        <div className="flex flex-col gap-5 [--reveal-gap:--spacing(5)] xl:col-span-2">
           <Checkbox
             label={
               <>
@@ -104,10 +107,10 @@ export function RegisterPage() {
             error={errors.acceptTerms?.message}
             {...register('acceptTerms')}
           />
-          {alert && <FormAlert>{alert}</FormAlert>}
-          <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
+          <Reveal value={alert}>{(message) => <FormAlert>{message}</FormAlert>}</Reveal>
+          <AuthSubmit ref={submitRef} loading={isSubmitting} className="mt-3">
             Cadastrar-se
-          </Button>
+          </AuthSubmit>
           <AuthFooterLink question="Já tem conta?" label="Entrar" to="/login" />
         </div>
       </form>
