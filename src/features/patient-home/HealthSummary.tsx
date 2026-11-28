@@ -1,6 +1,8 @@
 import { LuHeart } from 'react-icons/lu';
-import { SectionCard } from '@components/ui';
+import { loadedFade, SectionCard } from '@components/ui';
 import { tile } from '@components/ui/styles';
+import { useWaited } from '@hooks/useWaited';
+import { cx } from '@lib/cx';
 import { formatAgo, formatDateTime } from '@lib/date';
 import { formatCount, formatMeasurement } from '@lib/number';
 import type { PatientHome } from './patient-home-api';
@@ -41,9 +43,10 @@ const measures = ({ bloodPressure, weight }: Partial<HomeMetrics>) => [
 
 export function HealthSummary({ metrics }: { metrics: HomeMetrics | undefined }) {
   const items = measures(metrics ?? {});
+  const waited = useWaited(metrics !== undefined);
   return (
     <SectionCard title="Minha saúde">
-      <ul className="divide-border flex flex-col divide-y">
+      <ul className={cx('divide-border flex flex-col divide-y', waited && loadedFade)}>
         {items.map(({ label, icon, reading }) => (
           <li key={label} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
             <span aria-hidden className={tile}>

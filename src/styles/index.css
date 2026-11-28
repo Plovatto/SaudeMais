@@ -264,6 +264,8 @@
   --animate-reveal-down: reveal-down var(--duration-base) var(--ease-out-quint) both;
   --animate-row-in: row-in var(--duration-base) var(--ease-out-quint) backwards;
   --animate-row-out: row-out var(--duration-exit) var(--ease-out-cubic) both;
+  --animate-month-next: month-next var(--duration-base) var(--ease-out-quint) both;
+  --animate-month-prev: month-prev var(--duration-base) var(--ease-out-quint) both;
   --animate-toast-out: toast-out var(--duration-exit) var(--ease-out-cubic) both;
   --animate-toast-out-down: toast-out-down var(--duration-exit) var(--ease-out-cubic) both;
   --animate-badge: badge var(--duration-spring) var(--ease-spring-calm) both;
@@ -290,7 +292,7 @@
   --animate-pulse-ring: pulse-ring 1.6s ease-out 300ms infinite backwards;
   --animate-progress: progress 3s cubic-bezier(0.45, 0, 0.2, 1) both;
   --animate-reveal: reveal 900ms var(--ease-out-quint) backwards;
-  --animate-unfold: unfold 650ms var(--ease-out-quint) backwards;
+  --animate-unfold: unfold 400ms var(--ease-out-quint) backwards;
   --animate-toast-in: toast-in var(--duration-spring) var(--ease-spring-calm) backwards;
   --animate-toast-in-up: toast-in-up var(--duration-spring) var(--ease-spring-calm) backwards;
   --animate-toast-timer: toast-timer 5000ms linear forwards;
@@ -565,6 +567,20 @@
     from {
       opacity: 0;
       transform: translateY(6px);
+    }
+  }
+
+  @keyframes month-next {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+  }
+
+  @keyframes month-prev {
+    from {
+      opacity: 0;
+      transform: translateX(-12px);
     }
   }
 

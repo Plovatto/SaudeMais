@@ -18,7 +18,7 @@ export function EmptyState({ icon, title, description, action, className }: Empt
         className,
       )}
     >
-      <IconSlot className="bg-surface-strong text-text-secondary size-14 justify-center rounded-full text-2xl">
+      <IconSlot className="bg-surface-strong text-text-secondary motion-safe:animate-pop size-14 justify-center rounded-full text-2xl motion-safe:[animation-delay:60ms]">
         {icon}
       </IconSlot>
       <div className="flex flex-col gap-1">

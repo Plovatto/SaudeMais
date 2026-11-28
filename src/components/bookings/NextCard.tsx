@@ -2,8 +2,9 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { LuCalendar } from 'react-icons/lu';
 import { Link } from 'react-router';
-import { Chevron, IconSlot, QueryError, Skeleton } from '@components/ui';
+import { Chevron, IconSlot, loadedFade, QueryError, Skeleton } from '@components/ui';
 import { lift, overline } from '@components/ui/styles';
+import { useWaited } from '@hooks/useWaited';
 import { cx } from '@lib/cx';
 import { DateTile } from './DateTile';
 
@@ -31,12 +32,13 @@ export interface NextCardProps {
 }
 
 export function NextCard({ label, query, next, empty }: NextCardProps) {
+  const waited = useWaited(!query.isPending);
   if (query.isPending) return <Skeleton className="rounded-card h-[146px]" />;
   if (query.isError && !query.data)
     return <QueryError error={query.error} onRetry={() => void query.refetch()} />;
   if (!next) {
     return (
-      <section aria-label={label} className={cx(cardClass, 'shadow-card')}>
+      <section aria-label={label} className={cx(cardClass, 'shadow-card', waited && loadedFade)}>
         <p className={nextLabel}>{label}</p>
         <div className="flex items-center gap-3.5 min-[561px]:gap-[18px]">
           <IconSlot className="bg-surface-strong text-text-secondary rounded-card size-[52px] justify-center text-[22px]">
@@ -54,6 +56,7 @@ export function NextCard({ label, query, next, empty }: NextCardProps) {
     cardClass,
     lift,
     'shadow-raised group can-hover:border-role-soft-strong can-hover:shadow-overlay w-full min-w-0 text-start',
+    waited && loadedFade,
   );
   const content = (
     <>
@@ -62,7 +65,7 @@ export function NextCard({ label, query, next, empty }: NextCardProps) {
         {next.tag}
       </span>
       <span className="flex items-center gap-3.5 min-[561px]:gap-[18px]">
-        <DateTile startsAt={next.startsAt} size="lg" className="motion-safe:animate-pop" />
+        <DateTile startsAt={next.startsAt} size="lg" />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className={cx(whenClass, 'tabular-nums')}>{next.when}</span>
           <span className="text-text-secondary truncate text-sm">{next.detail}</span>

@@ -92,7 +92,7 @@ export function DoctorPicker({
                 tabIndex={selected || (!hasChecked && index === 0) ? 0 : -1}
                 onClick={() => onPick(doctor)}
                 className={cx(
-                  'border-border relative flex w-full items-center gap-3.5 border-b px-4 py-3 text-start transition-colors duration-150 lg:px-5',
+                  'border-border relative flex w-full items-center gap-3.5 border-b px-4 py-3 text-start transition-colors duration-(--duration-fast) lg:px-5',
                   stagger(index),
                   selected
                     ? 'before:bg-role bg-[color-mix(in_oklab,var(--role-soft)_55%,var(--surface))] before:absolute before:inset-y-2.5 before:start-0 before:w-[3px] before:rounded-e-[3px]'
@@ -102,7 +102,7 @@ export function DoctorPicker({
                 <span
                   aria-hidden
                   className={cx(
-                    'bg-surface size-[18px] shrink-0 rounded-full transition-[border-width,border-color] duration-150',
+                    'bg-surface size-[18px] shrink-0 rounded-full transition-[border-width,border-color] duration-(--duration-fast)',
                     selected ? 'border-role-strong border-[5px]' : 'border-border-field border-[1.5px]',
                   )}
                 />

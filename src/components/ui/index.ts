@@ -23,7 +23,7 @@ export { IconSlot, type IconSlotProps } from './IconSlot';
 export { InfoList, type InfoItem } from './InfoList';
 export { Input, type InputProps } from './Input';
 export { Chevron, ListMessage, ListPlaceholder, ListRow, ListSkeleton, RowText, SettingRow } from './ListRow';
-export { Loaded, type LoadedProps } from './Loaded';
+export { Loaded, loadedFade, type LoadedProps } from './Loaded';
 export { MeterList, type MeterItem, type MeterListProps } from './MeterList';
 export { Menu, type MenuItem, type MenuProps } from './Menu';
 export { Pagination, type PaginationProps } from './Pagination';

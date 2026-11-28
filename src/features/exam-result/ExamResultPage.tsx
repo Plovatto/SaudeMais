@@ -14,12 +14,14 @@ import {
   QueryError,
   SectionCard,
   Skeleton,
+  stagger,
   useToast,
 } from '@components/ui';
 import { PATIENT_PAST_PATH } from '@constants/areas';
 import { useLeaveSignal } from '@hooks/useLeaveSignal';
 import { ApiError } from '@lib/api/api-error';
 import { apiDownload, apiFetch } from '@lib/api/api-fetch';
+import { cx } from '@lib/cx';
 import { formatCivilDate } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors.pt-BR';
 import { queryKeys } from '@lib/query-keys';
@@ -114,7 +116,7 @@ export function ExamResultPage() {
           <>
             <ResultSummary items={current.items} />
             <ResultItems items={current.items} meta={meta} />
-            <div className="-mt-3">
+            <div className={cx('-mt-3', stagger(3))}>
               <FormAlert tone="quiet" role="note" icon={<LuFileText />}>
                 Os indicadores comparam cada resultado com a faixa de referência do laboratório. Converse com
                 seu médico sobre o que eles significam para você.
@@ -122,11 +124,15 @@ export function ExamResultPage() {
             </div>
           </>
         ) : (
-          <SectionCard title="Laudo" action={meta} className="motion-safe:animate-rise">
+          <SectionCard title="Laudo" action={meta} className={stagger(0)}>
             <ReportText report={current.report ?? ''} />
           </SectionCard>
         )}
-        {previous.length > 0 && <PreviousVersions versions={previous} headingLevel={2} />}
+        {previous.length > 0 && (
+          <div className={stagger(4)}>
+            <PreviousVersions versions={previous} headingLevel={2} />
+          </div>
+        )}
       </div>
     </PageColumn>
   );

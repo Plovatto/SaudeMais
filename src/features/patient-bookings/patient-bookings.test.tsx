@@ -223,6 +223,26 @@ describe('patient bookings', { timeout: 15_000 }, () => {
     expect(detail.getByText('EX-123')).toBeVisible();
   });
 
+  it('confirms a booking that was just made with a check on its details', async () => {
+    serve({ upcoming: [booking('b1'), exam('b2')] });
+    const { router } = renderApp('/paciente/agendamentos');
+    await act(() =>
+      router.navigate('/paciente/agendamentos?id=b2', {
+        state: { booked: { id: 'b2', message: 'Exame agendado. Apresente o código EX-123 na unidade.' } },
+      }),
+    );
+
+    const detail = within(await screen.findByRole('dialog', { name: SHEET }));
+    expect(detail.getByRole('img', { name: 'Concluído' })).toBeVisible();
+    expect(detail.getByText('Exame agendado')).toBeVisible();
+    expect(detail.getByText('Apresente o código EX-123 na unidade.')).toBeVisible();
+
+    await act(() => router.navigate('/paciente/agendamentos?id=b1'));
+    expect(
+      within(await screen.findByRole('dialog', { name: SHEET })).queryByRole('img', { name: 'Concluído' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('loads the booking of the address when it is not on the current page', async () => {
     serveOffPage();
     const { router } = renderApp('/paciente/agendamentos?id=b7');

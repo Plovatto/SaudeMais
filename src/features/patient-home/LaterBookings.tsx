@@ -1,7 +1,9 @@
 import { BookingRow } from '@components/bookings/BookingRow';
-import { ListPlaceholder, SectionCard, SectionLink } from '@components/ui';
+import { ListPlaceholder, SectionCard, SectionLink, staggerChildren } from '@components/ui';
 import { bookingUrl, PATIENT_BOOKINGS_PATH } from '@constants/areas';
+import { useWaited } from '@hooks/useWaited';
 import type { PatientBooking } from '@lib/api/models';
+import { cx } from '@lib/cx';
 
 export interface LaterBookingsProps {
   items: PatientBooking[] | undefined;
@@ -9,6 +11,7 @@ export interface LaterBookingsProps {
 }
 
 export function LaterBookings({ items, pending }: LaterBookingsProps) {
+  const waited = useWaited(!pending);
   return (
     <SectionCard
       title="Depois disso"
@@ -17,7 +20,7 @@ export function LaterBookings({ items, pending }: LaterBookingsProps) {
       action={<SectionLink to={PATIENT_BOOKINGS_PATH}>Ver todos</SectionLink>}
     >
       {items?.length ? (
-        <ul className="divide-border divide-y">
+        <ul className={cx('divide-border divide-y', waited && staggerChildren('row'))}>
           {items.map((booking) => (
             <li key={booking.id}>
               <BookingRow booking={booking} to={bookingUrl(booking.id)} />

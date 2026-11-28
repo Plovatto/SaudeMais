@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { LuChevronDown } from 'react-icons/lu';
-import { Card, IconSlot } from '@components/ui';
+import { Card, Collapse, IconSlot } from '@components/ui';
 import { cx } from '@lib/cx';
 
 export interface ExpandableCardProps {
@@ -28,7 +28,7 @@ export function ExpandableCard({ headline, children, actions, headingLevel = 2 }
           {headline}
           <IconSlot
             className={cx(
-              'text-text-secondary mt-0.5 text-lg transition-transform',
+              'text-text-secondary ease-in-out-cubic mt-0.5 text-lg transition-transform duration-(--duration-base)',
               expanded && 'rotate-180',
             )}
           >
@@ -36,9 +36,9 @@ export function ExpandableCard({ headline, children, actions, headingLevel = 2 }
           </IconSlot>
         </button>
       </Heading>
-      <div id={detailsId} hidden={!expanded} className="flex flex-col gap-4">
+      <Collapse id={detailsId} open={expanded} className="flex flex-col gap-4">
         {children}
-      </div>
+      </Collapse>
       {actions}
     </Card>
   );

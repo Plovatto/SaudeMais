@@ -3,7 +3,7 @@ import { LuFileText } from 'react-icons/lu';
 import { FlagChip } from '@components/exam-results/FlagChip';
 import { flags, formatResultValue } from '@components/exam-results/result-flags';
 import type { ResultItem } from '@components/exam-results/ResultVersion';
-import { Card } from '@components/ui';
+import { Card, revealDown, stagger, staggerChildren } from '@components/ui';
 import { cx } from '@lib/cx';
 import { formatMeasurement } from '@lib/number';
 
@@ -56,7 +56,9 @@ function ItemRow({ item }: { item: ResultItem }) {
   const [open, setOpen] = useState(false);
   const aboutId = useId();
   return (
-    <li className={cx(row, COLUMNS, 'transition-colors duration-200', open && 'bg-role-soft/25')}>
+    <li
+      className={cx(row, COLUMNS, 'transition-colors duration-(--duration-base)', open && 'bg-role-soft/25')}
+    >
       <p className="text-text flex items-center gap-2 text-sm font-semibold [grid-area:name]">
         {item.name}
         {item.about && (
@@ -67,7 +69,7 @@ function ItemRow({ item }: { item: ResultItem }) {
             aria-label={`O que é ${item.name}?`}
             onClick={() => setOpen((current) => !current)}
             className={cx(
-              'relative grid size-5 shrink-0 place-items-center rounded-full border text-[0.71875rem] leading-none font-bold transition-colors duration-150 after:absolute after:-inset-3',
+              'relative grid size-5 shrink-0 place-items-center rounded-full border text-[0.71875rem] leading-none font-bold transition-colors duration-(--duration-fast) after:absolute after:-inset-3',
               open
                 ? 'border-role-strong bg-role-strong text-on-role'
                 : 'border-border-strong bg-surface text-text-muted can-hover:border-role-strong can-hover:bg-role-strong can-hover:text-on-role',
@@ -90,7 +92,10 @@ function ItemRow({ item }: { item: ResultItem }) {
       {item.about && open && (
         <p
           id={aboutId}
-          className="bg-role-soft text-text motion-safe:animate-rise col-span-full -mt-1 flex items-start gap-2 rounded-[10px] px-3 py-2.5 text-[0.8125rem] leading-normal"
+          className={cx(
+            revealDown,
+            'bg-role-soft text-text col-span-full -mt-1 flex items-start gap-2 rounded-[10px] px-3 py-2.5 text-[0.8125rem] leading-normal',
+          )}
         >
           <LuFileText aria-hidden className="text-role-text mt-[3px] size-3.5 shrink-0" />
           {item.about}
@@ -107,7 +112,7 @@ export function ResultItems({ items, meta }: { items: ResultItem[]; meta: ReactN
       as="section"
       variant="plain"
       aria-labelledby={titleId}
-      className="motion-safe:animate-rise overflow-hidden"
+      className={cx(stagger(1), 'overflow-hidden')}
     >
       <header className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3.5 sm:px-5">
         <h2 id={titleId} className="text-text flex-1 text-[0.9375rem] font-semibold tracking-[-0.01em]">
@@ -127,7 +132,7 @@ export function ResultItems({ items, meta }: { items: ResultItem[]; meta: ReactN
         <span>Faixa de referência</span>
         <span className="text-end">Situação</span>
       </div>
-      <ul role="list" className="divide-border divide-y">
+      <ul role="list" className={cx('divide-border divide-y', staggerChildren('row', 2))}>
         {items.map((item, index) => (
           <ItemRow key={`${index}-${item.name}`} item={item} />
         ))}

@@ -5,6 +5,7 @@ import { stubMatchMedia } from '@/test/match-media';
 import { AnimatedList } from './AnimatedList';
 import { Collapse } from './Collapse';
 import { Loaded } from './Loaded';
+import { StatusChip } from './StatusChip';
 import { SuccessCheck } from './SuccessCheck';
 
 beforeEach(() => {
@@ -97,5 +98,16 @@ describe('SuccessCheck', () => {
     render(<SuccessCheck label="Consulta agendada" />);
     const check = screen.getByRole('img', { name: 'Consulta agendada' });
     expect(check.querySelector('path')?.getAttribute('class')).toContain('animate-check');
+  });
+});
+
+describe('StatusChip', () => {
+  it('pops only when its status changes', () => {
+    const { rerender } = render(<StatusChip tone="warning">Pendente</StatusChip>);
+    expect(screen.getByText('Pendente')).not.toHaveClass('motion-safe:animate-pop');
+
+    rerender(<StatusChip tone="success">Confirmada</StatusChip>);
+
+    expect(screen.getByText('Confirmada')).toHaveClass('motion-safe:animate-pop');
   });
 });

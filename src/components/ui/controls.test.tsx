@@ -133,6 +133,25 @@ describe('Tabs', () => {
     expect(screen.getByRole('tabpanel', { name: 'Confirmadas' })).toHaveTextContent('Conteúdo confirmadas');
   });
 
+  it('fades the panel in when the tab changes but not on the first render', async () => {
+    stubMatchMedia((query) => query === MOTION_QUERY);
+    const animate = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, 'animate', { value: animate, configurable: true });
+    const user = userEvent.setup();
+    render(<Harness />);
+    expect(animate).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('tab', { name: 'Histórico' }));
+
+    expect(animate).toHaveBeenCalledTimes(1);
+    expect(animate.mock.contexts[0]).toBe(screen.getByRole('tabpanel'));
+    expect(animate).toHaveBeenCalledWith([{ opacity: 0 }, { opacity: 1 }], {
+      duration: MOTION_MS.panel,
+      easing: 'ease-out',
+    });
+    Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+  });
+
   it('keeps a single tab stop and moves with the arrow keys', async () => {
     const user = userEvent.setup();
     render(<Harness />);

@@ -61,7 +61,7 @@ export function SlotPicker({ date, slots, value, onPick, current, focusRef, desc
               aria-pressed={period.id === active?.id}
               onClick={() => setChosen(period.id)}
               className={cx(
-                'inline-flex h-8 min-w-0 items-center justify-center gap-1.5 rounded-[8px] px-3 text-[0.8125rem] font-semibold transition-[background-color,color,box-shadow] duration-150 @max-[13rem]:gap-1 @max-[13rem]:px-0.5',
+                'inline-flex h-8 min-w-0 items-center justify-center gap-1.5 rounded-[8px] px-3 text-[0.8125rem] font-semibold transition-[background-color,color,box-shadow] duration-(--duration-fast) @max-[13rem]:gap-1 @max-[13rem]:px-0.5',
                 period.id === active?.id
                   ? 'bg-surface text-text shadow-[0_1px_2px_rgb(16_42_41/0.08),0_0_0_1px_var(--border)]'
                   : 'text-text-secondary can-hover:text-text',
@@ -81,13 +81,14 @@ export function SlotPicker({ date, slots, value, onPick, current, focusRef, desc
         </div>
       )}
       <div
+        key={active?.id}
         ref={focusRef}
         tabIndex={-1}
         role="radiogroup"
         aria-label="Horários livres"
         aria-describedby={describedBy}
         onKeyDown={(event) => moveFocus(event, '[role="radio"]', 'horizontal', { check: true })}
-        className="grid grid-cols-3 gap-2 focus-visible:outline-none"
+        className="motion-safe:animate-fade grid grid-cols-3 gap-2 focus-visible:outline-none"
       >
         {active?.slots.map((slot) => {
           const selected = slot.startsAt === value;
@@ -103,7 +104,7 @@ export function SlotPicker({ date, slots, value, onPick, current, focusRef, desc
               disabled={isCurrent}
               onClick={() => onPick(slot.startsAt)}
               className={cx(
-                'rounded-field pressable:scale-95 h-11 border px-1 text-[0.9375rem] font-semibold tabular-nums transition-[background-color,border-color,color,scale] duration-150',
+                'rounded-field pressable:scale-95 h-11 border px-1 text-[0.9375rem] font-semibold tabular-nums transition-[background-color,border-color,color,scale] duration-(--duration-fast)',
                 selected
                   ? 'border-role-strong bg-role-strong text-on-role'
                   : 'border-border-strong bg-surface text-text can-hover:border-role-strong can-hover:text-role-text',
