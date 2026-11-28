@@ -11,7 +11,7 @@ export { Reveal, type RevealProps } from './Reveal';
 export { Swap, type SwapProps } from './Swap';
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
 export { CountBadge } from './CountBadge';
-export { CountUp, type CountUpProps } from './CountUp';
+export { AnimatedNumber, type AnimatedNumberProps } from './AnimatedNumber';
 export { CtaBar, ctaButton, type CtaBarProps } from './CtaBar';
 export { Dialog, type DialogProps } from './Dialog';
 export { useDialogTitleId } from './dialog-title';

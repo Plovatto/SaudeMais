@@ -168,7 +168,6 @@ describe('motion tokens', () => {
     ['duration-base-exit', MOTION_MS.baseExit],
     ['duration-slow-exit', MOTION_MS.slowExit],
     ['duration-spring', MOTION_MS.spring],
-    ['duration-count', MOTION_MS.count],
     ['duration-intro', MOTION_MS.intro],
   ])('keeps --%s in sync with the timers that wait for it', (name, value) => {
     expect(token(name)).toBe(`${value}ms`);

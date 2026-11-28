@@ -41,7 +41,6 @@
   --duration-spring: 360ms;
   --duration-shake: 300ms;
   --duration-chart: 600ms;
-  --duration-count: 500ms;
   --duration-intro: 600ms;
   --stagger-step: 40ms;
   --animate-rise: rise var(--duration-slow) var(--ease-out) backwards;
@@ -92,6 +91,7 @@
   --animate-auth-sheet: auth-sheet-in var(--duration-intro) var(--ease-out) backwards;
   --animate-sheen: sheen 7s var(--ease-in-out) 2.5s infinite;
   --animate-check-pop: check-pop var(--duration-spring) var(--ease-spring);
+  --animate-check-tap: check-pop var(--duration-fast) var(--ease-out);
   --animate-panel: panel var(--duration-slow) var(--ease-out) backwards;
   --animate-wipe: wipe var(--duration-intro) var(--ease-out) backwards;
   --animate-fade-away: fade-away var(--duration-base-exit) var(--ease-out) both;
@@ -454,17 +454,19 @@
   }
 
   @keyframes shake {
-    20% {
-      transform: translateX(-4px);
+    15%,
+    45% {
+      transform: translateX(calc(var(--shift-sm) * -1));
     }
-    40% {
-      transform: translateX(4px);
-    }
+    30%,
     60% {
-      transform: translateX(-2px);
+      transform: translateX(var(--shift-sm));
     }
-    80% {
-      transform: translateX(2px);
+    75% {
+      transform: translateX(calc(var(--shift-sm) * -0.5));
+    }
+    90% {
+      transform: translateX(calc(var(--shift-sm) * 0.5));
     }
   }
 

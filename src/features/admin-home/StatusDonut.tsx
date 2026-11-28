@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { CountUp } from '@components/ui';
+import { AnimatedNumber } from '@components/ui';
 import { cx } from '@lib/cx';
 import { formatCount, formatPercent } from '@lib/number';
 
@@ -77,7 +77,7 @@ export function StatusDonut({
         </svg>
         <div aria-hidden className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-text text-2xl/[1.1] font-[650] tabular-nums">
-            <CountUp value={share(first?.value ?? 0, total)} format={formatPercent} />
+            <AnimatedNumber value={share(first?.value ?? 0, total)} format={formatPercent} />
           </span>
           <span className="text-text-muted text-[0.71875rem]">{center}</span>
         </div>

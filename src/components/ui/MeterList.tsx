@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cx } from '@lib/cx';
-import { CountUp } from './CountUp';
+import { AnimatedNumber } from './AnimatedNumber';
 import { staggerDelay } from './stagger';
 
 export interface MeterItem {
@@ -23,7 +23,7 @@ export function MeterList({ label, items, max }: MeterListProps) {
           <div className="text-text flex items-center justify-between gap-3 text-sm">
             <span className="min-w-0">{itemLabel}</span>
             <span className="font-semibold tabular-nums">
-              <CountUp value={value} />
+              <AnimatedNumber value={value} />
             </span>
           </div>
           <div aria-hidden className="bg-chart-1/15 h-2 overflow-hidden rounded-full">

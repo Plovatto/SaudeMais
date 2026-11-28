@@ -9,7 +9,6 @@ export const MOTION_MS = {
   baseExit: 180,
   slowExit: 240,
   spring: 360,
-  count: 500,
   intro: 600,
 } as const;
 

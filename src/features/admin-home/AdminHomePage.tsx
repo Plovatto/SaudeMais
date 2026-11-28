@@ -31,7 +31,7 @@ import {
   StatTile,
   stagger,
   Swap,
-  CountUp,
+  AnimatedNumber,
   DeltaBadge,
   type ChartRow,
   type ChartSeries,
@@ -182,7 +182,7 @@ function PanelCharts({
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2.5">
             <span className="text-text text-[1.875rem]/[1.1] font-[650] tracking-[-0.02em] tabular-nums">
-              <CountUp value={outcomes.total} />
+              <AnimatedNumber value={outcomes.total} />
             </span>
             {delta && <DeltaBadge delta={delta} />}
           </div>

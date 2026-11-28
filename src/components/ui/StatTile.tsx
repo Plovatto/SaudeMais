@@ -3,7 +3,7 @@ import { LuTrendingDown, LuTrendingUp } from 'react-icons/lu';
 import { cx } from '@lib/cx';
 import { formatCount } from '@lib/number';
 import { Card } from './Card';
-import { CountUp } from './CountUp';
+import { AnimatedNumber } from './AnimatedNumber';
 import { Skeleton } from './Skeleton';
 
 export interface StatDelta {
@@ -132,7 +132,7 @@ export function StatTile({
             compact ? 'text-[1.375rem]' : 'text-[1.75rem] max-[560px]:text-[1.375rem]',
           )}
         >
-          {typeof value === 'number' ? <CountUp value={value} format={format} /> : value}
+          {typeof value === 'number' ? <AnimatedNumber value={value} format={format} /> : value}
         </p>
       )}
       {(delta || foot) && (

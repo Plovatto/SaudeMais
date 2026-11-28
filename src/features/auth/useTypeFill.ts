@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { motionAllowed } from '@lib/motion';
+import { MOTION_MS, motionAllowed } from '@lib/motion';
 
-const TYPE_MS = 520;
-const LAG_MS = 140;
-const GLOW_MS = 900;
+const TYPE_MS = MOTION_MS.intro;
+const LAG_MS = MOTION_MS.fast;
+const GLOW_MS = MOTION_MS.intro;
 
 const ease = (t: number) => 1 - (1 - t) ** 3;
 
