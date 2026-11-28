@@ -77,7 +77,7 @@ export function Dialog({
   }, [open, initialFocus]);
 
   const sheet = useSheetDrag({ dialogRef: ref, active: open && draggable, dismissible });
-  const presence = usePresence(open, MOTION_MS.sheetExit);
+  const presence = usePresence(open, MOTION_MS.slowExit);
 
   const onDialogClose = useEffectEvent(() => {
     if (!dismissible && !closingFromProp.current) {

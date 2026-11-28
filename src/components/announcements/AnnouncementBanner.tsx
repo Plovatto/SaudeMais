@@ -75,7 +75,7 @@ export function AnnouncementBanner({ role }: { role: Role }) {
   const latest: VisibleAnnouncement | undefined = visible[current];
   const [held, setHeld] = useState(latest);
   if (latest && latest !== held) setHeld(latest);
-  const presence = usePresence(latest !== undefined, MOTION_MS.exit);
+  const presence = usePresence(latest !== undefined, MOTION_MS.baseExit);
   const announcement = latest ?? (presence.mounted ? held : undefined);
   const live = (
     <div

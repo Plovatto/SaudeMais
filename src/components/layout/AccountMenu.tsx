@@ -137,7 +137,7 @@ export function AccountMenu({ area, placement }: { area: Area; placement: Placem
                     <LuChevronDown
                       aria-hidden
                       className={cx(
-                        'text-text-muted ease-in-out-cubic size-4 shrink-0 transition-transform duration-(--duration-base)',
+                        'text-text-muted ease-in-out size-4 shrink-0 transition-transform duration-(--duration-base)',
                         open && 'rotate-180',
                       )}
                     />

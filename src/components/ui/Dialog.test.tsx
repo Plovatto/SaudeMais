@@ -270,7 +270,7 @@ describe('Dialog motion', () => {
     });
     expect(screen.getByText('Hemograma')).toBeInTheDocument();
     act(() => {
-      vi.advanceTimersByTime(MOTION_MS.sheetExit);
+      vi.advanceTimersByTime(MOTION_MS.slowExit);
     });
     expect(screen.queryByText('Hemograma')).not.toBeInTheDocument();
     vi.useRealTimers();

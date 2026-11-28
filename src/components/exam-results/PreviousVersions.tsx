@@ -37,7 +37,7 @@ export function PreviousVersions({ versions, headingLevel }: LevelProps & { vers
     <details className={cx('group border-border rounded-tile border', detailsReveal)}>
       <summary className="rounded-tile text-text flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
         Versões anteriores ({versions.length})
-        <IconSlot className="text-text-secondary ease-in-out-cubic text-lg transition-transform duration-(--duration-base) group-open:rotate-180">
+        <IconSlot className="text-text-secondary ease-in-out text-lg transition-transform duration-(--duration-base) group-open:rotate-180">
           <LuChevronDown />
         </IconSlot>
       </summary>

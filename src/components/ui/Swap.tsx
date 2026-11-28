@@ -105,9 +105,9 @@ function float({ node, rect, top, left }: Ghost, box: HTMLElement, delay: number
   const release = anchor(parent);
   box.append(node);
   const fade = node.animate([{ opacity: 1 }, { opacity: 0 }], {
-    duration: MOTION_MS.exit,
+    duration: MOTION_MS.baseExit,
     delay,
-    easing: MOTION_EASE.outQuint,
+    easing: MOTION_EASE.out,
     fill: 'both',
   });
   const remove = () => {

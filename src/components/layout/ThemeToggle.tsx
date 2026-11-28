@@ -15,7 +15,7 @@ const tones = {
 };
 
 const layer =
-  'absolute inset-0 size-full transition-[transform,opacity,filter] duration-(--duration-spring) ease-spring-calm';
+  'absolute inset-0 size-full transition-[transform,opacity,filter] duration-(--duration-spring) ease-spring';
 
 const shown = 'rotate-0 scale-100 opacity-100 blur-0';
 

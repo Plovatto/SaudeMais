@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MOTION_EASE, MOTION_MS } from '@lib/motion';
 import css from './index.css?raw';
+import motionCss from './motion.css?raw';
 
 function block(selector: string): Record<string, string> {
   const escaped = selector.replace(/[[\]().*+?^$|\\]/g, '\\$&');
@@ -149,22 +150,60 @@ describe('interaction variants', () => {
 });
 
 describe('motion tokens', () => {
-  const token = (name: string) => new RegExp(`--${name}:\\s*([^;]+);`).exec(css)?.[1]?.trim();
+  const token = (name: string) => new RegExp(`--${name}:\\s*([^;]+);`).exec(motionCss)?.[1]?.trim();
+  const ms = (name: string) => Number.parseFloat(token(name) ?? '');
+
+  it('keeps the motion tokens out of the base stylesheet', () => {
+    expect(css).toContain("@import './motion.css';");
+    expect(css).not.toMatch(/--(ease|duration|animate)-[\w-]+:/);
+    expect(css).not.toMatch(/@keyframes|view-transition/);
+  });
 
   it.each([
-    ['duration-exit', MOTION_MS.exit],
-    ['duration-popover-exit', MOTION_MS.popoverExit],
-    ['duration-sheet-exit', MOTION_MS.sheetExit],
+    ['duration-instant', MOTION_MS.instant],
+    ['duration-fast', MOTION_MS.fast],
     ['duration-base', MOTION_MS.base],
+    ['duration-slow', MOTION_MS.slow],
+    ['duration-fast-exit', MOTION_MS.fastExit],
+    ['duration-base-exit', MOTION_MS.baseExit],
+    ['duration-slow-exit', MOTION_MS.slowExit],
+    ['duration-spring', MOTION_MS.spring],
     ['duration-count', MOTION_MS.count],
-    ['duration-panel', MOTION_MS.panel],
-    ['duration-fade', MOTION_MS.fade],
-  ])('keeps --%s in sync with the timers that wait for it', (name, ms) => {
-    expect(token(name)).toBe(`${ms}ms`);
+  ])('keeps --%s in sync with the timers that wait for it', (name, value) => {
+    expect(token(name)).toBe(`${value}ms`);
+  });
+
+  it.each(['fast', 'base', 'slow'])('exits about 20%% faster than the %s entrance', (step) => {
+    expect(ms(`duration-${step}-exit`) / ms(`duration-${step}`)).toBeCloseTo(0.8, 1);
+  });
+
+  it('keeps product interactions at 300ms or less', () => {
+    for (const step of ['instant', 'fast', 'base', 'slow']) {
+      expect(ms(`duration-${step}`)).toBeLessThanOrEqual(300);
+    }
+  });
+
+  it.each([
+    ['ease-out', MOTION_EASE.out],
+    ['ease-in-out', MOTION_EASE.inOut],
+  ])('keeps the scripted --%s in sync with its token', (name, value) => {
+    expect(token(name)).toBe(value);
+  });
+
+  it('keeps the scripted spring in sync with its token', () => {
+    const normalize = (value: string) => value.replace(/\s+/g, '');
+    expect(normalize(token('ease-spring') ?? '')).toBe(normalize(MOTION_EASE.spring));
+  });
+
+  it('never uses ease-in or a loose cubic-bezier in an animation', () => {
+    const animations = [...motionCss.matchAll(/--animate-[\w-]+:([^;]+);/g)].map((m) => m[1]!);
+    for (const value of animations) {
+      expect(value).not.toMatch(/ease-in|cubic-bezier/);
+    }
   });
 
   it('drives the fade animation from its duration token', () => {
-    expect(token('animate-fade')).toBe('fade var(--duration-fade) ease-out both');
+    expect(token('animate-fade')).toBe('fade var(--duration-base) var(--ease-out) both');
   });
 
   it('shakes an error only after it has revealed, without holding the shake start during the reveal', () => {
@@ -172,15 +211,12 @@ describe('motion tokens', () => {
       .split(',')
       .map((part) => part.trim().replace(/\s+/g, ' '));
     expect(reveal).toBe(token('animate-reveal-down'));
-    expect(shake).toBe('shake 320ms var(--ease-in-out-cubic) var(--duration-base)');
+    expect(shake).toBe('shake var(--duration-shake) var(--ease-in-out) var(--duration-base)');
   });
 
-  it('keeps the scripted easing in sync with its token', () => {
-    expect(token('ease-in-out-cubic')).toBe(MOTION_EASE.inOutCubic);
-  });
-
-  it('turns view transitions off when motion is reduced', () => {
-    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+  it('turns movement and view transitions off when motion is reduced', () => {
+    const reduced = motionCss.slice(motionCss.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduced).toMatch(/--shift-md: 0px;/);
     expect(reduced).toMatch(/::view-transition-new\(\*\)\s*\{\s*animation: none !important;/);
   });
 });

@@ -50,7 +50,7 @@ const TAB_OF: Record<string, TabValue> = {
 export function AdminSettingsPage() {
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const policy = usePolicySettings();
-  const saveBar = usePresence(policy.dirty, MOTION_MS.exit);
+  const saveBar = usePresence(policy.dirty, MOTION_MS.baseExit);
   const section = useParams()['*'] ?? '';
   const tab = Object.hasOwn(TAB_OF, section) ? TAB_OF[section] : undefined;
   const navigate = useNavigate();

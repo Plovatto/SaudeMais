@@ -33,7 +33,7 @@ export function AnimatedList<T>({
   'aria-labelledby': labelledBy,
 }: AnimatedListProps<T>) {
   const ref = useRef<HTMLUListElement & HTMLOListElement & HTMLTableSectionElement>(null);
-  const entries = usePresenceList(items, getKey, MOTION_MS.exit);
+  const entries = usePresenceList(items, getKey, MOTION_MS.baseExit);
   useFlip(ref, entries.map((entry) => `${entry.key}:${entry.state}`).join());
   const Item = Tag === 'tbody' ? 'tr' : 'li';
 

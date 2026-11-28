@@ -154,7 +154,7 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
               icon={
                 <LuChevronDown
                   className={cx(
-                    'motion-safe:ease-in-out-cubic motion-safe:transition-transform motion-safe:duration-(--duration-base)',
+                    'motion-safe:ease-in-out motion-safe:transition-transform motion-safe:duration-(--duration-base)',
                     isOpen && 'rotate-180',
                   )}
                 />

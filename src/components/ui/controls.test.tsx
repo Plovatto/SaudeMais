@@ -437,7 +437,7 @@ describe('Toast', () => {
     expect(trigger).toHaveFocus();
     expect(screen.getByRole('status')).toHaveTextContent('Consulta cancelada');
     act(() => {
-      vi.advanceTimersByTime(MOTION_MS.exit);
+      vi.advanceTimersByTime(MOTION_MS.baseExit);
     });
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
     vi.useRealTimers();

@@ -46,7 +46,7 @@ describe('AnimatedList', () => {
     expect(leaving).toHaveAttribute('inert');
 
     act(() => {
-      vi.advanceTimersByTime(MOTION_MS.exit);
+      vi.advanceTimersByTime(MOTION_MS.baseExit);
     });
     expect(screen.queryByText('a')).not.toBeInTheDocument();
   });

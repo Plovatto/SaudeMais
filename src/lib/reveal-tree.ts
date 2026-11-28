@@ -33,7 +33,7 @@ const FROM: Record<Kind, Keyframe> = {
 
 const EASING: Record<Kind, string> = {
   block: MOTION_EASE.spring,
-  control: MOTION_EASE.snappy,
+  control: MOTION_EASE.spring,
 };
 
 export const REVEAL_MS = 520;

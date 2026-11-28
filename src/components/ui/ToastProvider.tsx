@@ -8,7 +8,7 @@ import { CloseButton } from './CloseButton';
 import { ToastContext, type ToastInput, type ToastTone } from './toast-context';
 
 export const TOAST_DURATION_MS = 5000;
-const TOAST_EXIT_MS = MOTION_MS.exit;
+const TOAST_EXIT_MS = MOTION_MS.baseExit;
 const MAX_TRANSIENT_TOASTS = 3;
 
 interface ToastItem {

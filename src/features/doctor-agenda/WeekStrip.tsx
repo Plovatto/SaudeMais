@@ -84,7 +84,7 @@ export function WeekStrip({
                 disabled={!isSelectable(day)}
                 onClick={() => onSelect(day)}
                 className={cx(
-                  'rounded-tile ease-in-out-cubic flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 border px-1 py-2 transition-[color,border-color] duration-(--duration-base) disabled:cursor-not-allowed disabled:opacity-40',
+                  'rounded-tile ease-in-out flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 border px-1 py-2 transition-[color,border-color] duration-(--duration-base) disabled:cursor-not-allowed disabled:opacity-40',
                   on
                     ? 'text-on-role border-transparent forced-colors:text-[HighlightText]'
                     : cx(

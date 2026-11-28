@@ -82,7 +82,7 @@ const DOT_STAGGER_MAX = 5;
 
 function UnreadDot({ unread, index, className }: { unread: boolean; index: number; className: string }) {
   const delay = Math.max(0, Math.min(index, DOT_STAGGER_MAX)) * DOT_STAGGER_MS;
-  const { mounted, leaving } = usePresence(unread, MOTION_MS.exit + delay);
+  const { mounted, leaving } = usePresence(unread, MOTION_MS.baseExit + delay);
   if (!mounted) return null;
   return (
     <span

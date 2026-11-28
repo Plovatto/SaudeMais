@@ -13,7 +13,7 @@ export interface ButtonProps extends ComponentProps<'button'>, ButtonStyle {
   done?: boolean;
 }
 
-const swapLayer = 'ease-out-quint transition-[opacity,translate,scale,filter] duration-(--duration-base)';
+const swapLayer = 'ease-out transition-[opacity,translate,scale,filter] duration-(--duration-base)';
 
 export function Button({
   variant = 'primary',

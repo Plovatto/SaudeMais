@@ -65,7 +65,7 @@ export function BottomNav({
               viewTransition
               aria-label={fab.label}
               aria-current={ariaCurrent(fab)}
-              className="bg-role-strong text-on-role pressable:scale-95 rounded-card ease-out-cubic mx-auto -mt-[22px] mb-[9px] grid size-[52px] place-items-center shadow-[0_8px_20px_-6px_var(--role-glow),0_0_0_4px_var(--surface)] transition-transform duration-(--duration-fast)"
+              className="bg-role-strong text-on-role pressable:scale-95 rounded-card ease-out mx-auto -mt-[22px] mb-[9px] grid size-[52px] place-items-center shadow-[0_8px_20px_-6px_var(--role-glow),0_0_0_4px_var(--surface)] transition-transform duration-(--duration-fast)"
             >
               <fab.icon aria-hidden className="size-[22px]" />
             </Link>

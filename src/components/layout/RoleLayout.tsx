@@ -24,7 +24,7 @@ export function RoleLayout() {
   const { menu, account, tabs, fab } = useNavItems(area);
   const page = currentPage(area, pathname);
   const flow = page?.flow === true;
-  const dock = usePresence(!flow, MOTION_MS.sheetExit);
+  const dock = usePresence(!flow, MOTION_MS.slowExit);
   return (
     <RoleSurface role={area.role} className="flex">
       <div ref={revealChrome} className="contents">

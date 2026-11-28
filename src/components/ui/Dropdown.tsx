@@ -198,7 +198,7 @@ export function Dropdown({
             <LuChevronDown
               aria-hidden
               className={cx(
-                'text-text-muted ease-in-out-cubic shrink-0 transition-transform duration-(--duration-base)',
+                'text-text-muted ease-in-out shrink-0 transition-transform duration-(--duration-base)',
                 compact ? 'size-3.5' : 'size-4',
                 open && 'rotate-180',
               )}
