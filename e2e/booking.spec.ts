@@ -6,14 +6,14 @@ import {
   openFromNav,
   pickFirstDay,
   pickOption,
-  signIn,
   test,
 } from './support/fixtures';
+import { confirmationLink } from './support/mail-log';
 import { newPerson } from './support/people';
 
 const DOCTOR = 'Dr. Carlos Mendes';
 
-test('a new patient signs up, signs in and books an appointment', async ({ page }) => {
+test('a new patient signs up, confirms the e-mail and books an appointment', async ({ page }) => {
   const patient = newPerson('Paciente');
 
   await page.goto('cadastro');
@@ -26,10 +26,10 @@ test('a new patient signs up, signs in and books an appointment', async ({ page 
   await page.getByRole('checkbox', { name: /Aceito os termos de uso/ }).check();
   await page.getByRole('button', { name: 'Cadastrar-se' }).click();
 
-  await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole('textbox', { name: 'E-mail' })).toHaveValue(patient.email);
+  await expect(page.getByRole('heading', { name: 'Confira seu e-mail' })).toBeVisible();
+  await expect(page.getByText(patient.email)).toBeVisible();
   await expectAccessible(page);
-  await signIn(page, patient);
+  await page.goto(await confirmationLink(patient.email));
 
   await expect(page).toHaveURL(/\/paciente$/);
   await openFromNav(page, 'Agendar consulta');
