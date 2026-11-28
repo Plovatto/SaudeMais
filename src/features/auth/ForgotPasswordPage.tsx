@@ -10,7 +10,8 @@ import { usePresence } from '@hooks/usePresence';
 import { requestPasswordReset } from './auth-api';
 import { forgotPasswordSchema, type ForgotPasswordValues } from './auth-schemas';
 import { AuthFooterLink } from './AuthFooterLink';
-import { AuthSubmit, useShake } from './AuthSubmit';
+import { AuthSubmit } from './AuthSubmit';
+import { useShake } from './useShake';
 import { AuthScreen } from './AuthScreen';
 import { EmailInput } from './EmailInput';
 
