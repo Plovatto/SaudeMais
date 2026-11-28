@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { LuSend } from 'react-icons/lu';
 import { Button, FormAlert, Reveal, staggerChildren, SuccessCheck, useToast } from '@components/ui';
+import { ApiError } from '@lib/api/api-error';
 import { cx } from '@lib/cx';
 import { errorMessage } from '@lib/messages/errors.pt-BR';
 import type { EmailLink, SendEmailLink } from './useEmailLink';
@@ -27,6 +28,7 @@ export function EmailSent({ link, send, children, actions }: EmailSentProps) {
       link.startWait();
       show({ message: 'Link reenviado.', tone: 'success' });
     } catch (error) {
+      if (error instanceof ApiError && error.status === 429) link.startWait();
       setAlert(errorMessage(error));
     } finally {
       setResending(false);

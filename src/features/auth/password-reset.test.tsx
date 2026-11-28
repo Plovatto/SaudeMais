@@ -48,6 +48,32 @@ describe('forgot password', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it('waits again before another resend when the limit was reached', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    mockApi(
+      { status: 204 },
+      {
+        status: 429,
+        body: {
+          message: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
+          code: 'TOO_MANY_REQUESTS',
+        },
+      },
+    );
+    const { user } = renderApp('/esqueci-senha');
+
+    await user.type(await screen.findByLabelText('E-mail'), 'ana@email.com');
+    await user.click(screen.getByRole('button', { name: 'Enviar link' }));
+    await screen.findByRole('button', { name: /Reenviar link em/ });
+    vi.setSystemTime(Date.now() + (RESEND_SECONDS + 1) * 1000);
+    await user.click(await screen.findByRole('button', { name: 'Reenviar link' }, { timeout: 3000 }));
+
+    expect(await screen.findByRole('button', { name: /Reenviar link em/ })).toHaveAttribute('disabled');
+  });
+
   it('validates the e-mail before calling the API', async () => {
     const fetchMock = mockApi();
     const { user } = renderApp('/esqueci-senha');

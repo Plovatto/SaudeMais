@@ -31,12 +31,13 @@ async function readLog(path: string): Promise<string> {
 }
 
 function newestLink(log: string, email: string): string | undefined {
-  const mail = log
-    .split('\n')
-    .reverse()
-    .map(parse)
-    .find((line) => line?.mail?.to === email)?.mail;
-  return typeof mail?.text === 'string' ? mail.text.match(CONFIRMATION_LINK)?.[0] : undefined;
+  for (const line of log.split('\n').reverse()) {
+    const mail = parse(line)?.mail;
+    if (mail?.to !== email || typeof mail.text !== 'string') continue;
+    const link = mail.text.match(CONFIRMATION_LINK)?.[0];
+    if (link) return link;
+  }
+  return undefined;
 }
 
 export async function confirmationLink(email: string): Promise<string> {
