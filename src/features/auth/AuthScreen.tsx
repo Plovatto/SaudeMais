@@ -1,15 +1,15 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { authBackdrop } from '@components/layout/auth-backdrop';
 import { Logo } from '@components/layout/Logo';
-import { PageTitle } from '@components/layout/PageTitle';
+import { PAGE_TITLE_ID, PageTitle } from '@components/layout/PageTitle';
 import { PulseLine } from '@components/layout/PulseLine';
 import { APP_NAME } from '@components/layout/route-handle';
 import { ThemeToggle } from '@components/layout/ThemeToggle';
-import { stagger, staggerChildren, staggerDelay } from '@components/ui';
+import { stagger, staggerDelay } from '@components/ui';
 import { cx } from '@lib/cx';
 import { useAuthLeaving } from './auth-leave';
-import { authFieldMotion } from './auth-motion';
+import { authFieldMotion, authStagger } from './auth-motion';
 
 export interface AuthArt {
   title: string;
@@ -40,6 +40,12 @@ export function AuthScreen({ art, title, subtitle, children, wide = false, foote
     };
   }, []);
   const leaving = useAuthLeaving(useLocation().pathname);
+  const shownTitle = useRef(title);
+  useEffect(() => {
+    if (shownTitle.current === title) return;
+    shownTitle.current = title;
+    document.getElementById(PAGE_TITLE_ID)?.focus();
+  }, [title]);
 
   return (
     <div
@@ -100,7 +106,7 @@ export function AuthScreen({ art, title, subtitle, children, wide = false, foote
             footer !== undefined && 'flex-1',
             fields,
             authFieldMotion,
-            leaving ? cx(staggerChildren('leave'), '[--stagger-step:24ms]') : staggerChildren('enter', 1),
+            authStagger(leaving !== null, 1),
             wide && 'xl:max-w-[35rem]',
           )}
         >
