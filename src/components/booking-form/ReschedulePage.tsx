@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { DateTile } from '@components/bookings/DateTile';
 import { RESCHEDULE_CLOSED_NOTE, rescheduleBlockedNotes } from '@components/bookings/reschedule-text';
 import { PageHeader } from '@components/layout/PageHeader';
-import { FormAlert, InfoList, QueryError, SectionCard, Skeleton, TextLink } from '@components/ui';
+import { FormAlert, InfoList, QueryError, SectionCard, Skeleton, Swap, TextLink } from '@components/ui';
 import { PATIENT_BOOKINGS_PATH } from '@constants/areas';
 import { ApiError } from '@lib/api/api-error';
 import type { PatientBooking } from '@lib/api/models';
@@ -207,85 +207,85 @@ function RescheduleForm<B extends Reschedulable>({
     if (days.some((day) => day.date === currentDay)) form.setValue('date', currentDay);
   }, [days, currentDay, form]);
 
-  if (closed) {
-    return (
-      <>
-        <PageHeader {...HEADING} />
-        <ClosedNote message={closed} alert />
-      </>
-    );
-  }
-
   return (
-    <BookingForm
-      label={formLabel}
-      heading={HEADING}
-      booking={booking}
-      ready={moved}
-      submitLabel="Confirmar novo horário"
-      shortLabel="Confirmar"
-      summary={{
-        title: 'Mudança de horário',
-        line: moved ? whenText(booking.startsAt) : null,
-        sub: `Antes: ${whenText(current.startsAt)}`,
-        note: confirmNote,
-        details: (
-          <TimeSwap
-            current={current.startsAt}
-            next={moved ? booking.startsAt : booking.date ? middayOf(booking.date) : current.startsAt}
-            moved={moved}
-          />
-        ),
-      }}
-    >
-      <SectionCard
-        title="Seu agendamento"
-        action={
-          <span
-            className={cx(
-              softTones.neutral,
-              'inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-semibold',
-            )}
+    <Swap state={closed ? 'closed' : 'form'}>
+      {closed ? (
+        <>
+          <PageHeader {...HEADING} />
+          <ClosedNote message={closed} alert />
+        </>
+      ) : (
+        <BookingForm
+          label={formLabel}
+          heading={HEADING}
+          booking={booking}
+          ready={moved}
+          submitLabel="Confirmar novo horário"
+          shortLabel="Confirmar"
+          summary={{
+            title: 'Mudança de horário',
+            line: moved ? whenText(booking.startsAt) : null,
+            sub: `Antes: ${whenText(current.startsAt)}`,
+            note: confirmNote,
+            details: (
+              <TimeSwap
+                current={current.startsAt}
+                next={moved ? booking.startsAt : booking.date ? middayOf(booking.date) : current.startsAt}
+                moved={moved}
+              />
+            ),
+          }}
+        >
+          <SectionCard
+            title="Seu agendamento"
+            action={
+              <span
+                className={cx(
+                  softTones.neutral,
+                  'inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-semibold',
+                )}
+              >
+                <LuLock aria-hidden className="size-3 shrink-0 -translate-y-px" />
+                Não muda
+              </span>
+            }
           >
-            <LuLock aria-hidden className="size-3 shrink-0 -translate-y-px" />
-            Não muda
-          </span>
-        }
-      >
-        <InfoList
-          items={[
-            {
-              key: 'what',
-              icon: locked.icon,
-              label: locked.kindLabel,
-              value: locked.title,
-              hint: locked.subtitle,
-            },
-            {
-              key: 'unit',
-              icon: <LuMapPin />,
-              label: 'Local',
-              value: locked.unitName,
-              hint: locked.unitAddress,
-            },
-          ]}
-        />
-        <p className="text-text-muted text-xs">{locked.changeHint}</p>
-      </SectionCard>
-      <WhenCard
-        booking={booking}
-        title="Nova data e horário"
-        hint={locked.calendarHint}
-        current={current.startsAt}
-        emptyNote={emptyNote}
-      />
-      {notice && (
-        <p role="note" className="text-warning-text flex items-start gap-2 px-1 text-[0.8125rem]">
-          <LuTriangleAlert aria-hidden className="mt-[3px] size-3.5 shrink-0" />
-          {notice(current)}
-        </p>
+            <InfoList
+              items={[
+                {
+                  key: 'what',
+                  icon: locked.icon,
+                  label: locked.kindLabel,
+                  value: locked.title,
+                  hint: locked.subtitle,
+                },
+                {
+                  key: 'unit',
+                  icon: <LuMapPin />,
+                  label: 'Local',
+                  value: locked.unitName,
+                  hint: locked.unitAddress,
+                },
+              ]}
+            />
+            <p className="text-text-muted text-xs">{locked.changeHint}</p>
+          </SectionCard>
+          <WhenCard
+            booking={booking}
+            title="Nova data e horário"
+            hint={locked.calendarHint}
+            current={current.startsAt}
+            emptyNote={emptyNote}
+          />
+          {notice && (
+            <p role="note" className="text-warning-text flex items-start gap-2 px-1 text-[0.8125rem]">
+              <LuTriangleAlert aria-hidden className="mt-[3px] size-3.5 shrink-0" />
+              {notice(current)}
+            </p>
+          )}
+        </BookingForm>
       )}
-    </BookingForm>
+    </Swap>
   );
 }
 
@@ -304,22 +304,38 @@ export function ReschedulePage<B extends Reschedulable>({
   const blocked = actions?.rescheduleBlockedReason;
   const gone = detail.error instanceof ApiError && detail.error.code === 'NOT_FOUND';
 
-  if (detail.data && actions?.canReschedule) return <RescheduleForm {...form} current={detail.data} />;
+  const state = detail.data
+    ? actions?.canReschedule
+      ? 'form'
+      : 'blocked'
+    : detail.isPending
+      ? 'loading'
+      : gone
+        ? 'gone'
+        : 'error';
 
   return (
-    <>
-      <PageHeader {...HEADING} />
-      {detail.isPending && (
-        <div aria-busy="true" className="flex flex-col gap-4">
-          <Skeleton className="rounded-card h-40" />
-          <Skeleton className="rounded-card h-72" />
-        </div>
+    <Swap state={state}>
+      {detail.data && actions?.canReschedule ? (
+        <RescheduleForm {...form} current={detail.data} />
+      ) : (
+        <>
+          <PageHeader {...HEADING} />
+          {detail.isPending && (
+            <div aria-busy="true" className="flex flex-col gap-4">
+              <Skeleton className="rounded-card h-40" />
+              <Skeleton className="rounded-card h-72" />
+            </div>
+          )}
+          {gone && <ClosedNote message={GONE_MESSAGE} />}
+          {detail.isError && !gone && (
+            <QueryError error={detail.error} onRetry={() => void detail.refetch()} />
+          )}
+          {detail.data && (
+            <ClosedNote message={(blocked && rescheduleBlockedNotes[blocked]) ?? RESCHEDULE_CLOSED_NOTE} />
+          )}
+        </>
       )}
-      {gone && <ClosedNote message={GONE_MESSAGE} />}
-      {detail.isError && !gone && <QueryError error={detail.error} onRetry={() => void detail.refetch()} />}
-      {detail.data && (
-        <ClosedNote message={(blocked && rescheduleBlockedNotes[blocked]) ?? RESCHEDULE_CLOSED_NOTE} />
-      )}
-    </>
+    </Swap>
   );
 }

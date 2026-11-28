@@ -8,7 +8,7 @@ import { Reveal } from '@components/booking-form/Reveal';
 import { whenItem } from '@components/booking-form/when';
 import { toBody } from '@components/booking-form/slot-schema';
 import { useBookingForm } from '@components/booking-form/useBookingForm';
-import { Dropdown, FormAlert, InfoList, QueryError, SectionCard } from '@components/ui';
+import { Dropdown, FormAlert, InfoList, QueryError, Reveal as Presence, SectionCard } from '@components/ui';
 import { useActiveExamTypes, useActiveUnits } from '@hooks/useActiveCatalog';
 import { whenText } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
@@ -102,15 +102,17 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
         ),
       }}
     >
-      {catalogError && (
-        <QueryError
-          error={catalogError}
-          onRetry={() => {
-            void examTypes.refetch();
-            if (examTypeId) void units.refetch();
-          }}
-        />
-      )}
+      <Presence value={catalogError} className="[--reveal-gap:--spacing(4)] lg:[--reveal-gap:--spacing(5)]">
+        {(error) => (
+          <QueryError
+            error={error}
+            onRetry={() => {
+              void examTypes.refetch();
+              if (examTypeId) void units.refetch();
+            }}
+          />
+        )}
+      </Presence>
       <SectionCard title="Exame">
         <div className={fieldGrid}>
           <Controller
@@ -163,15 +165,17 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
             )}
           />
         </div>
-        {examType && (
-          <FormAlert tone="info" role="note" icon={<LuClock />}>
-            <span className="font-normal">
-              <strong className="font-semibold">Preparo:</strong>{' '}
-              {examType.preparationNotes ?? NO_PREPARATION.toLowerCase()}. Leve um documento com foto e o
-              pedido médico.
-            </span>
-          </FormAlert>
-        )}
+        <Presence value={examType} className="[--reveal-gap:--spacing(4)]">
+          {(type) => (
+            <FormAlert tone="info" role="note" icon={<LuClock />}>
+              <span className="font-normal">
+                <strong className="font-semibold">Preparo:</strong>{' '}
+                {type.preparationNotes ?? NO_PREPARATION.toLowerCase()}. Leve um documento com foto e o pedido
+                médico.
+              </span>
+            </FormAlert>
+          )}
+        </Presence>
       </SectionCard>
       <Reveal show={examTypeId !== '' && unitId !== ''} className="flex flex-col gap-4 lg:gap-5">
         <WhenCard

@@ -2,7 +2,16 @@ import { useRef } from 'react';
 import { LuPlus, LuSearchX, LuUsers } from 'react-icons/lu';
 import { PagedResults } from '@components/bookings/PagedResults';
 import { PageHeader } from '@components/layout/PageHeader';
-import { AnimatedList, Button, Card, EmptyState, SearchInput, Select, TabPanel, Tabs } from '@components/ui';
+import {
+  AnimatedList,
+  Button,
+  Card,
+  Dropdown,
+  EmptyState,
+  SearchInput,
+  TabPanel,
+  Tabs,
+} from '@components/ui';
 import { NEW_USER, USER_PARAM } from '@constants/admin-users';
 import { RESET_PAGE } from '@hooks/usePageParam';
 import { useSearchDraft } from '@hooks/useSearchDraft';
@@ -102,19 +111,15 @@ export function UsersPage() {
             onChange={(event) => setSearch(event.target.value)}
             className="sm:flex-1"
           />
-          <Select
+          <Dropdown
             label="Situação"
             labelHidden
+            placeholder="Todas as situações"
+            options={STATUS_OPTIONS}
             value={statusOption.value}
-            onChange={(event) => setStatusParam(event.target.value, RESET_PAGE)}
+            onChange={(value) => setStatusParam(value, RESET_PAGE)}
             className="sm:w-56"
-          >
-            {STATUS_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
+          />
         </Card>
         <PagedResults<AdminUser>
           bare

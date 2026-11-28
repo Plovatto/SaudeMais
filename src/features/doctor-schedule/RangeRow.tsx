@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { LuClock } from 'react-icons/lu';
-import { CloseButton, FieldError, IconSlot, Select } from '@components/ui';
-import { cx } from '@lib/cx';
+import { FormDropdown } from '@components/forms/FormFields';
+import { CloseButton, Dropdown, FieldError, IconSlot } from '@components/ui';
 import { fromMinutes } from '@lib/time-of-day';
 import { rangePath, type ScheduleValues } from './schedule-schema';
 import { timeOption, type TimeOptions } from './time-options';
@@ -15,8 +15,10 @@ interface RangeRowProps {
   options: { start: TimeOptions; end: TimeOptions };
   error: string | undefined;
   onRemove: () => void;
-  entering?: boolean;
+  snapshot?: { startMin: number; endMin: number } | undefined;
 }
+
+const noop = () => undefined;
 
 export function RangeRow({
   form,
@@ -26,32 +28,36 @@ export function RangeRow({
   options,
   error,
   onRemove,
-  entering = false,
+  snapshot,
 }: RangeRowProps) {
   const errorId = useId();
   const path = rangePath(weekday, index);
-  const { startMin, endMin } = useWatch({ control: form.control, name: path });
+  const live = useWatch({ control: form.control, name: path });
+  const { startMin, endMin } = snapshot ?? live;
   const time = (
     key: 'startMin' | 'endMin',
     label: string,
-    { values, elements }: TimeOptions,
+    { values, options }: TimeOptions,
     current: number,
-  ) => (
-    <Select
-      label={`${dayName}, ${label} do período ${index + 1}`}
-      labelHidden
-      compact
-      invalid={Boolean(error)}
-      aria-describedby={error ? errorId : undefined}
-      className="font-semibold tabular-nums"
-      {...form.register(`${path}.${key}`, { valueAsNumber: true })}
-    >
-      {!values.has(current) && timeOption(current)}
-      {elements}
-    </Select>
-  );
+  ) => {
+    const shared = {
+      label: `${dayName}, ${label} do período ${index + 1}`,
+      labelHidden: true,
+      compact: true,
+      placeholder: '',
+      invalid: Boolean(error),
+      'aria-describedby': error ? errorId : undefined,
+      className: 'tabular-nums',
+      options: values.has(current) ? options : [timeOption(current), ...options],
+    };
+    return snapshot ? (
+      <Dropdown {...shared} value={String(current)} onChange={noop} disabled />
+    ) : (
+      <FormDropdown {...shared} control={form.control} name={`${path}.${key}`} numeric />
+    );
+  };
   return (
-    <li className={cx('flex flex-col gap-1.5', entering && 'motion-safe:animate-row-in')}>
+    <div className="flex flex-col gap-1.5">
       <div className="rounded-tile border-border bg-surface-muted flex items-center gap-2 border py-2 ps-2.5 pe-1.5 lg:gap-2.5 lg:py-2.5 lg:ps-3 lg:pe-2.5">
         <IconSlot className="text-text-muted text-lg max-[23.75rem]:hidden">
           <LuClock />
@@ -71,6 +77,6 @@ export function RangeRow({
         />
       </div>
       <FieldError id={errorId}>{error}</FieldError>
-    </li>
+    </div>
   );
 }

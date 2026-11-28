@@ -12,6 +12,7 @@ import {
   QueryError,
   SectionCard,
   SettingRow,
+  Swap,
   useToast,
 } from '@components/ui';
 import { sectionPad } from '@components/ui/styles';
@@ -82,42 +83,54 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
         many="consultas já estavam marcadas nesta data"
         className={sectionPad}
       />
-      {list.isError ? (
-        <QueryError error={list.error} onRetry={() => void list.refetch()} padded />
-      ) : list.data && list.data.length > 0 ? (
-        <AnimatedList
-          aria-label="Datas bloqueadas"
-          className="divide-border divide-y"
-          items={list.data}
-          getKey={(item) => item.date}
-          renderItem={(item) => {
-            const day = dayOf(item.date);
-            return (
-              <SettingRow
-                className="gap-3.5 px-4 py-3 lg:px-5"
-                leading={<DateTile startsAt={middayOf(item.date)} />}
-                title={day}
-                meta={item.reason ?? 'Sem motivo informado'}
-                trailing={
-                  <CloseButton
-                    label={`Remover bloqueio de ${day}${item.reason ? ` (${item.reason})` : ''}`}
-                    onClick={() => setPending(item)}
-                  />
-                }
-              />
-            );
-          }}
-        />
-      ) : list.isPending ? (
-        <ListSkeleton />
-      ) : (
-        <EmptyState
-          icon={<LuCalendarOff />}
-          title="Nenhuma data bloqueada"
-          description="Bloqueie dias de férias, congressos ou feriados."
-          className="py-8"
-        />
-      )}
+      <Swap
+        state={
+          list.isError
+            ? 'error'
+            : list.data && list.data.length > 0
+              ? 'list'
+              : list.isPending
+                ? 'loading'
+                : 'empty'
+        }
+      >
+        {list.isError ? (
+          <QueryError error={list.error} onRetry={() => void list.refetch()} padded />
+        ) : list.data && list.data.length > 0 ? (
+          <AnimatedList
+            aria-label="Datas bloqueadas"
+            className="divide-border divide-y"
+            items={list.data}
+            getKey={(item) => item.date}
+            renderItem={(item) => {
+              const day = dayOf(item.date);
+              return (
+                <SettingRow
+                  className="gap-3.5 px-4 py-3 lg:px-5"
+                  leading={<DateTile startsAt={middayOf(item.date)} />}
+                  title={day}
+                  meta={item.reason ?? 'Sem motivo informado'}
+                  trailing={
+                    <CloseButton
+                      label={`Remover bloqueio de ${day}${item.reason ? ` (${item.reason})` : ''}`}
+                      onClick={() => setPending(item)}
+                    />
+                  }
+                />
+              );
+            }}
+          />
+        ) : list.isPending ? (
+          <ListSkeleton />
+        ) : (
+          <EmptyState
+            icon={<LuCalendarOff />}
+            title="Nenhuma data bloqueada"
+            description="Bloqueie dias de férias, congressos ou feriados."
+            className="py-8"
+          />
+        )}
+      </Swap>
       <ConfirmDialog
         open={pending !== null}
         onClose={() => setPending(null)}

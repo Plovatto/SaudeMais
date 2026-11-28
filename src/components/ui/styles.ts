@@ -47,7 +47,7 @@ export interface ButtonStyle {
 
 export function buttonClass({ variant = 'primary', size = 'md', fullWidth = false }: ButtonStyle): string {
   return cx(
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap transition-[background-color,border-color,box-shadow,scale] duration-(--duration-fast) ease-out-cubic select-none pressable:scale-97',
+    'inline-flex items-center justify-center gap-2 whitespace-nowrap transition-[background-color,border-color,box-shadow,scale] duration-(--duration-fast) ease-out-quint select-none pressable:scale-97',
     disabledState,
     buttonVariants[variant],
     buttonSizes[size],
@@ -56,7 +56,7 @@ export function buttonClass({ variant = 'primary', size = 'md', fullWidth = fals
 }
 
 export const lift =
-  'transition-[translate,box-shadow,border-color,background-color] duration-(--duration-fast) ease-out-quint can-hover:-translate-y-px';
+  'transition-[translate,scale,box-shadow,border-color,background-color] duration-200 ease-out-quint can-hover:-translate-y-0.5 pressable:scale-[0.98]';
 
 export const squareButton = cx(
   'relative inline-flex size-11 shrink-0 lg:size-10 items-center justify-center rounded-field transition-colors duration-(--duration-fast)',
@@ -73,7 +73,7 @@ export const controlInput =
 
 export function controlBox(invalid: boolean): string {
   return cx(
-    'flex min-h-[50px] items-center gap-2.5 rounded-tile border bg-surface px-3 text-text shadow-field transition-[border-color,box-shadow] duration-(--duration-fast) lg:min-h-[42px] has-[:is(input,select,textarea):focus-visible]:border-role-strong has-[:is(input,select,textarea):focus-visible]:outline-2 has-[:is(input,select,textarea):focus-visible]:outline-offset-2 has-[:is(input,select,textarea):focus-visible]:outline-focus has-[:is(input,select,textarea):focus-visible]:shadow-[0_0_0_3px_var(--role-soft-strong)] has-[:is(input,select,textarea):disabled]:cursor-not-allowed has-[:is(input,select,textarea):disabled]:bg-surface-muted has-[:is(input,select,textarea):disabled]:shadow-none has-[:is(input,select,textarea):disabled]:opacity-60',
+    'flex min-h-[50px] items-center gap-2.5 rounded-tile border bg-surface px-3 text-text shadow-field transition-[border-color,box-shadow] duration-(--duration-fast) lg:min-h-[42px] has-[:is(input,textarea):focus-visible]:border-role-strong has-[:is(input,textarea):focus-visible]:outline-2 has-[:is(input,textarea):focus-visible]:outline-offset-2 has-[:is(input,textarea):focus-visible]:outline-focus has-[:is(input,textarea):focus-visible]:shadow-[0_0_0_3px_var(--role-soft-strong)] has-[:is(input,textarea):disabled]:cursor-not-allowed has-[:is(input,textarea):disabled]:bg-surface-muted has-[:is(input,textarea):disabled]:shadow-none has-[:is(input,textarea):disabled]:opacity-60',
     invalid
       ? 'border-danger shadow-[0_0_0_3px_var(--danger-soft)]'
       : 'border-border-strong can-hover:border-border-field',

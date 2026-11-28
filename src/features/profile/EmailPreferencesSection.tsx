@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { QueryError, SectionCard, SettingRow, Skeleton, Switch, useToast } from '@components/ui';
+import { QueryError, SectionCard, SettingRow, Skeleton, Swap, Switch, useToast } from '@components/ui';
 import { errorMessage } from '@lib/messages/errors.pt-BR';
 import { queryKeys } from '@lib/query-keys';
 import { listEmailPreferences, updateEmailPreference, type EmailPreference } from './profile-api';
@@ -76,23 +76,27 @@ export function EmailPreferencesSection({ role }: { role: EmailPreference['role'
   });
   const items = query.data?.filter((item) => item.role === role);
 
+  const state = query.isError && !items ? 'error' : items ? 'ready' : 'loading';
+
   return (
     <SectionCard title="Avisos por e-mail" className="lg:flex-1" aria-busy={query.isPending}>
-      {query.isError && !items ? (
-        <QueryError error={query.error} onRetry={() => void query.refetch()} />
-      ) : items ? (
-        <ul className="-my-2 flex flex-col">
-          {items.map((item) => (
-            <PreferenceRow
-              key={item.topic}
-              preference={item}
-              onChange={(enabled) => mutation.mutate({ ...item, enabled })}
-            />
-          ))}
-        </ul>
-      ) : (
-        <Skeleton className="h-32" />
-      )}
+      <Swap state={state}>
+        {query.isError && !items ? (
+          <QueryError error={query.error} onRetry={() => void query.refetch()} />
+        ) : items ? (
+          <ul className="-my-2 flex flex-col">
+            {items.map((item) => (
+              <PreferenceRow
+                key={item.topic}
+                preference={item}
+                onChange={(enabled) => mutation.mutate({ ...item, enabled })}
+              />
+            ))}
+          </ul>
+        ) : (
+          <Skeleton className="h-32" />
+        )}
+      </Swap>
     </SectionCard>
   );
 }

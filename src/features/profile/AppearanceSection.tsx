@@ -70,7 +70,7 @@ export function AppearanceSection() {
                 {checked && (
                   <span
                     aria-hidden
-                    className="bg-role-strong text-on-role grid size-[18px] place-items-center rounded-full [&_svg]:size-[11px]"
+                    className="bg-role-strong text-on-role motion-safe:animate-pop grid size-[18px] place-items-center rounded-full [&_svg]:size-[11px]"
                   >
                     <LuCheck strokeWidth={3} />
                   </span>

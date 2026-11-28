@@ -2,9 +2,8 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { LuCalendar } from 'react-icons/lu';
 import { Link } from 'react-router';
-import { Chevron, IconSlot, loadedFade, QueryError, Skeleton } from '@components/ui';
+import { Chevron, IconSlot, QueryError, Skeleton, Swap } from '@components/ui';
 import { lift, overline } from '@components/ui/styles';
-import { useWaited } from '@hooks/useWaited';
 import { cx } from '@lib/cx';
 import { DateTile } from './DateTile';
 
@@ -31,14 +30,25 @@ export interface NextCardProps {
   empty: { title: string; text: string };
 }
 
-export function NextCard({ label, query, next, empty }: NextCardProps) {
-  const waited = useWaited(!query.isPending);
-  if (query.isPending) return <Skeleton className="rounded-card h-[146px]" />;
+function NextBody({ label, query, next, empty }: NextCardProps) {
+  if (query.isPending)
+    return (
+      <div aria-hidden className={cx(cardClass, 'shadow-card')}>
+        <Skeleton className="h-3.5 w-36" />
+        <div className="flex items-center gap-3.5 min-[561px]:gap-[18px]">
+          <Skeleton className="rounded-card size-[60px] shrink-0" />
+          <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+            <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="h-3.5 w-3/4" />
+          </div>
+        </div>
+      </div>
+    );
   if (query.isError && !query.data)
     return <QueryError error={query.error} onRetry={() => void query.refetch()} />;
   if (!next) {
     return (
-      <section aria-label={label} className={cx(cardClass, 'shadow-card', waited && loadedFade)}>
+      <section aria-label={label} className={cx(cardClass, 'shadow-card')}>
         <p className={nextLabel}>{label}</p>
         <div className="flex items-center gap-3.5 min-[561px]:gap-[18px]">
           <IconSlot className="bg-surface-strong text-text-secondary rounded-card size-[52px] justify-center text-[22px]">
@@ -56,7 +66,6 @@ export function NextCard({ label, query, next, empty }: NextCardProps) {
     cardClass,
     lift,
     'shadow-raised group can-hover:border-role-soft-strong can-hover:shadow-overlay w-full min-w-0 text-start',
-    waited && loadedFade,
   );
   const content = (
     <>
@@ -83,5 +92,21 @@ export function NextCard({ label, query, next, empty }: NextCardProps) {
     <button type="button" aria-haspopup="dialog" onClick={next.onOpen} className={className}>
       {content}
     </button>
+  );
+}
+
+export function NextCard(props: NextCardProps) {
+  const { query, next } = props;
+  const state = query.isPending
+    ? 'loading'
+    : query.isError && !query.data
+      ? 'error'
+      : next
+        ? 'next'
+        : 'empty';
+  return (
+    <Swap state={state}>
+      <NextBody {...props} />
+    </Swap>
   );
 }

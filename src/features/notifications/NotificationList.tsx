@@ -13,7 +13,7 @@ import {
   LuX,
 } from 'react-icons/lu';
 import { Link } from 'react-router';
-import { AnimatedList, EmptyState, QueryError, Skeleton } from '@components/ui';
+import { AnimatedList, EmptyState, QueryError, Skeleton, Swap } from '@components/ui';
 import type { Role } from '@constants/areas';
 import type { UserNotification } from '@lib/api/models';
 import { useMarkNotificationRead, type NotificationPage } from '@lib/api/notifications-api';
@@ -224,33 +224,37 @@ export function NotificationList({
   perGroup = Number.POSITIVE_INFINITY,
 }: NotificationListProps) {
   const padding = variant === 'page' ? sectionPad : 'px-4 py-3';
-  if (query.isPending) {
-    return (
-      <div aria-busy="true" className={cx('flex flex-col gap-2', padding)}>
-        {Array.from({ length: placeholders }, (_, index) => (
-          <Skeleton key={index} className={variant === 'page' ? 'h-16' : 'h-12'} />
-        ))}
-      </div>
-    );
-  }
-  if (query.isError) {
-    return (
-      <div className={padding}>
-        <QueryError error={query.error} onRetry={() => void query.refetch()} />
-      </div>
-    );
-  }
-  if (query.data.items.length === 0) {
-    return (
-      <EmptyState
-        icon={<LuBellOff />}
-        title="Nenhuma notificação"
-        description="Quando houver novidades, elas aparecem aqui."
-        className="px-4 py-8"
-      />
-    );
-  }
-  return groupByRecency(query.data.items, perGroup).map((group) => (
-    <NotificationGroup key={group.day} group={group} role={role} variant={variant} />
-  ));
+  const state = query.isPending
+    ? 'loading'
+    : query.isError
+      ? 'error'
+      : query.data.items.length === 0
+        ? 'empty'
+        : 'groups';
+  return (
+    <Swap state={state}>
+      {query.isPending ? (
+        <div aria-busy="true" className={cx('flex flex-col gap-2', padding)}>
+          {Array.from({ length: placeholders }, (_, index) => (
+            <Skeleton key={index} className={variant === 'page' ? 'h-16' : 'h-12'} />
+          ))}
+        </div>
+      ) : query.isError ? (
+        <div className={padding}>
+          <QueryError error={query.error} onRetry={() => void query.refetch()} />
+        </div>
+      ) : query.data.items.length === 0 ? (
+        <EmptyState
+          icon={<LuBellOff />}
+          title="Nenhuma notificação"
+          description="Quando houver novidades, elas aparecem aqui."
+          className="px-4 py-8"
+        />
+      ) : (
+        groupByRecency(query.data.items, perGroup).map((group) => (
+          <NotificationGroup key={group.day} group={group} role={role} variant={variant} />
+        ))
+      )}
+    </Swap>
+  );
 }

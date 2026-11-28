@@ -26,6 +26,7 @@ function Crumbs({ area }: { area: Area }) {
         <>
           <Link
             to={crumb.to}
+            viewTransition
             className="can-hover:text-text truncate transition-colors duration-(--duration-fast)"
           >
             {crumb.label}

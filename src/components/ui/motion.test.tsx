@@ -8,6 +8,7 @@ import { FormAlert } from './FormAlert';
 import { Loaded } from './Loaded';
 import { StatusChip } from './StatusChip';
 import { SuccessCheck } from './SuccessCheck';
+import { SWAP_ENTER } from './Swap';
 
 beforeEach(() => {
   stubMatchMedia((query) => query === MOTION_QUERY);
@@ -58,39 +59,62 @@ describe('AnimatedList', () => {
 });
 
 describe('Loaded', () => {
-  it('shows the fallback while loading and fades the content in when it arrives', () => {
-    const { rerender } = render(
-      <Loaded when={false} fallback={<p>Carregando</p>}>
-        <p>Pronto</p>
-      </Loaded>,
-    );
+  const animate = vi.fn(() => ({ finished: new Promise<void>(() => undefined) }));
+  const loaded = (when: boolean) => (
+    <Loaded when={when} fallback={<p>Carregando</p>}>
+      <p>Pronto</p>
+    </Loaded>
+  );
+
+  beforeEach(() => {
+    animate.mockClear();
+    Object.defineProperty(Element.prototype, 'animate', { configurable: true, value: animate });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 320, 40));
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, 'animate');
+    vi.restoreAllMocks();
+  });
+
+  it('cross-fades from the fallback to the content when it arrives', async () => {
+    const { rerender } = render(loaded(false));
     expect(screen.getByText('Carregando')).toBeInTheDocument();
-    rerender(
-      <Loaded when fallback={<p>Carregando</p>}>
-        <p>Pronto</p>
-      </Loaded>,
-    );
-    expect(screen.queryByText('Carregando')).not.toBeInTheDocument();
-    expect(screen.getByText('Pronto').parentElement?.className).toContain('animate-fade');
+    rerender(loaded(true));
+    await act(() => Promise.resolve());
+    expect(screen.getByText('Pronto')).toBeInTheDocument();
+    const ghost = document.querySelector('[data-ghost]');
+    expect(ghost).toHaveTextContent('Carregando');
+    expect(ghost).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Carregando').closest('[data-ghost]')).toBe(ghost);
+    expect(animate).toHaveBeenCalledWith(SWAP_ENTER, expect.anything());
+    expect(animate).toHaveBeenCalledWith([{ opacity: 1 }, { opacity: 0 }], expect.anything());
   });
 
   it('does not fade content that was ready from the start', () => {
-    render(
-      <Loaded when fallback={<p>Carregando</p>}>
-        <p>Pronto</p>
-      </Loaded>,
-    );
-    expect(screen.getByText('Pronto').parentElement?.className ?? '').not.toContain('animate-fade');
+    render(loaded(true));
+    expect(animate).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-ghost]')).toBeNull();
   });
 });
 
 describe('Collapse', () => {
-  it('hides closed content and reveals it when opened', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('reveals content when opened and lets it fold away before removing it', () => {
+    vi.useFakeTimers();
     const { rerender } = render(<Collapse open={false}>Detalhes</Collapse>);
-    expect(screen.getByText('Detalhes')).not.toBeVisible();
+    expect(screen.queryByText('Detalhes')).not.toBeInTheDocument();
     rerender(<Collapse open>Detalhes</Collapse>);
-    expect(screen.getByText('Detalhes')).toBeVisible();
     expect(screen.getByText('Detalhes').className).toContain('animate-reveal-down');
+    rerender(<Collapse open={false}>Detalhes</Collapse>);
+    expect(screen.getByText('Detalhes').closest('[data-leaving]')).toHaveAttribute('inert');
+    act(() => {
+      vi.advanceTimersByTime(MOTION_MS.base);
+    });
+    expect(screen.queryByText('Detalhes')).not.toBeInTheDocument();
   });
 });
 

@@ -7,16 +7,16 @@ import {
   ctaButton,
   FieldError,
   FormAlert,
-  loadedFade,
   QueryError,
+  Reveal,
   SectionCard,
   Skeleton,
+  Swap,
   Textarea,
 } from '@components/ui';
 import { footerBar, sectionPad } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
-import { useWaited } from '@hooks/useWaited';
 import { FREE_TEXT_MAX } from '@lib/validation/text';
 import { MonthCalendar } from './MonthCalendar';
 import { SlotPicker } from './SlotPicker';
@@ -39,7 +39,7 @@ export function WhenCard({ booking, emptyNote, title = 'Data e horário', hint, 
     booking.slots;
   const error = booking.errors.date ?? booking.errors.startsAt;
   const errorId = useId();
-  const waited = useWaited(!loading);
+  const state = loading ? 'loading' : failure ? 'error' : empty ? 'empty' : 'ready';
   return (
     <SectionCard
       title={title}
@@ -47,68 +47,74 @@ export function WhenCard({ booking, emptyNote, title = 'Data e horário', hint, 
       flush
       action={hint && <span className="text-text-muted text-[0.8125rem]">{hint}</span>}
     >
-      {loading ? (
-        <div className={cx(whenGrid, 'gap-4', sectionPad)}>
-          <Skeleton className="h-64" />
-          <Skeleton className="h-64" />
-        </div>
-      ) : failure ? (
-        <QueryError padded error={failure} messages={messages} onRetry={retry} />
-      ) : empty ? (
-        <div className={sectionPad}>
-          <FormAlert tone="warning" role="note">
-            {emptyNote}
-          </FormAlert>
-        </div>
-      ) : (
-        <div className={cx(whenGrid, waited && loadedFade)}>
-          <div className={cx('min-w-0', sectionPad)}>
-            <MonthCalendar
-              key={sourceKey}
-              available={days.map((day) => day.date)}
-              selected={booking.date}
-              onSelect={booking.pickDate}
-              reach={reach}
-              loading={loadingMore}
-              onShowMonth={showUntil}
-              focusRef={booking.focusRef('date')}
-              describedBy={booking.errors.date ? errorId : undefined}
-            />
+      <Swap state={state}>
+        {loading ? (
+          <div className={cx(whenGrid, 'gap-4', sectionPad)}>
+            <Skeleton className="h-64" />
+            <Skeleton className="h-64" />
           </div>
-          <div
-            className={cx(
-              sectionPad,
-              'border-border min-w-0 border-t @min-[520px]:border-s @min-[520px]:border-t-0',
-            )}
-          >
-            {booking.date ? (
-              <SlotPicker
-                key={booking.date}
-                date={booking.date}
-                slots={slots}
-                value={booking.startsAt}
-                onPick={booking.pickSlot}
-                current={current}
-                focusRef={booking.focusRef('startsAt')}
-                describedBy={booking.errors.startsAt ? errorId : undefined}
+        ) : failure ? (
+          <QueryError padded error={failure} messages={messages} onRetry={retry} />
+        ) : empty ? (
+          <div className={sectionPad}>
+            <FormAlert tone="warning" role="note">
+              {emptyNote}
+            </FormAlert>
+          </div>
+        ) : (
+          <div className={whenGrid}>
+            <div className={cx('min-w-0', sectionPad)}>
+              <MonthCalendar
+                key={sourceKey}
+                available={days.map((day) => day.date)}
+                selected={booking.date}
+                onSelect={booking.pickDate}
+                reach={reach}
+                loading={loadingMore}
+                onShowMonth={showUntil}
+                focusRef={booking.focusRef('date')}
+                describedBy={booking.errors.date ? errorId : undefined}
               />
-            ) : (
-              <p
-                ref={booking.focusRef('startsAt')}
-                tabIndex={-1}
-                className="text-text-muted text-[0.8125rem] focus-visible:outline-none"
-              >
-                Escolha um dia com horários livres no calendário.
-              </p>
-            )}
-          </div>
-          {error && (
-            <div className="px-4 pb-4 lg:px-5 @min-[520px]:col-span-2">
-              <FieldError id={errorId}>{error}</FieldError>
             </div>
-          )}
-        </div>
-      )}
+            <div
+              className={cx(
+                sectionPad,
+                'border-border min-w-0 border-t @min-[520px]:border-s @min-[520px]:border-t-0',
+              )}
+            >
+              <Swap state={booking.date ? 'slots' : 'hint'}>
+                {booking.date ? (
+                  <SlotPicker
+                    key={booking.date}
+                    date={booking.date}
+                    slots={slots}
+                    value={booking.startsAt}
+                    onPick={booking.pickSlot}
+                    current={current}
+                    focusRef={booking.focusRef('startsAt')}
+                    describedBy={booking.errors.startsAt ? errorId : undefined}
+                  />
+                ) : (
+                  <p
+                    ref={booking.focusRef('startsAt')}
+                    tabIndex={-1}
+                    className="text-text-muted text-[0.8125rem] focus-visible:outline-none"
+                  >
+                    Escolha um dia com horários livres no calendário.
+                  </p>
+                )}
+              </Swap>
+            </div>
+            <Reveal value={error || null} className="@min-[520px]:col-span-2">
+              {(message) => (
+                <div className="px-4 pb-4 lg:px-5">
+                  <FieldError id={errorId}>{message}</FieldError>
+                </div>
+              )}
+            </Reveal>
+          </div>
+        )}
+      </Swap>
     </SectionCard>
   );
 }
@@ -184,7 +190,12 @@ export function BookingForm({
         <div className="grid items-start gap-4 lg:gap-5 @min-[900px]:grid-cols-[minmax(0,1fr)_400px]">
           <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
             {children}
-            {booking.banner && <FormAlert>{booking.banner}</FormAlert>}
+            <Reveal
+              value={booking.banner || null}
+              className="[--reveal-gap:--spacing(4)] lg:[--reveal-gap:--spacing(5)]"
+            >
+              {(banner) => <FormAlert>{banner}</FormAlert>}
+            </Reveal>
           </div>
           {desktop ? (
             <SectionCard title={summary.title} raised className="motion-safe:animate-rise sticky top-4">

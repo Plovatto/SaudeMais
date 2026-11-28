@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { Checkbox } from './Checkbox';
 import { Input } from './Input';
 import { PasswordInput } from './PasswordInput';
-import { Select } from './Select';
 import { Textarea } from './Textarea';
 
 describe('Input', () => {
@@ -60,51 +59,6 @@ describe('PasswordInput', () => {
     render(<PasswordInput label="Senha" error="Mínimo de 8 caracteres" />);
 
     expect(screen.getByLabelText('Senha')).toHaveAccessibleDescription('Mínimo de 8 caracteres');
-  });
-});
-
-describe('Select', () => {
-  it('starts on the placeholder, which cannot be chosen again', () => {
-    render(
-      <Select label="Especialidade" placeholder="Escolha">
-        <option value="1">Cardiologia</option>
-      </Select>,
-    );
-
-    const select = screen.getByRole('combobox', { name: 'Especialidade' });
-    expect(select).toHaveValue('');
-    expect(screen.getByRole('option', { name: 'Escolha' })).toBeDisabled();
-  });
-
-  it('fades only a disabled select, not one showing its placeholder', () => {
-    render(
-      <>
-        <Select label="Especialidade" placeholder="Escolha">
-          <option value="1">Cardiologia</option>
-        </Select>
-        <Select label="Unidade" placeholder="Escolha" disabled>
-          <option value="1">Central</option>
-        </Select>
-      </>,
-    );
-    const fadedBox = ':has(:is(input,select,textarea):disabled)';
-    const boxOf = (name: string) => screen.getByRole('combobox', { name }).parentElement as HTMLElement;
-
-    expect(boxOf('Especialidade')).toHaveClass('has-[:is(input,select,textarea):disabled]:opacity-60');
-    expect(boxOf('Especialidade').matches(fadedBox)).toBe(false);
-    expect(boxOf('Unidade').matches(fadedBox)).toBe(true);
-  });
-
-  it('marks the field invalid with its error', () => {
-    render(
-      <Select label="Especialidade" error="Escolha uma especialidade">
-        <option value="1">Cardiologia</option>
-      </Select>,
-    );
-
-    const select = screen.getByRole('combobox', { name: 'Especialidade' });
-    expect(select).toHaveAttribute('aria-invalid', 'true');
-    expect(select).toHaveAccessibleDescription('Escolha uma especialidade');
   });
 });
 

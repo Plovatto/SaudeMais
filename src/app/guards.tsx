@@ -3,12 +3,13 @@ import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
 import { RootFallback } from '@components/layout/RootRoute';
 import { StandaloneScreen } from '@components/layout/StandaloneScreen';
 import { useAreaRole, useRouteHandle } from '@components/layout/route-handle';
+import { Swap } from '@components/ui';
 import { AREA_PARAM, areaSlug } from '@constants/areas';
 import { ConnectionErrorPage, ForbiddenPage } from '@features/errors';
 import { homeFor } from '@lib/auth/return-to';
 import { useCurrentUser, useSession } from '@lib/auth/useSession';
 
-export function RequireSession() {
+function SessionGate() {
   const session = useSession();
   const { pathname, search } = useLocation();
   if (session.status === 'loading') return <RootFallback />;
@@ -27,6 +28,14 @@ export function RequireSession() {
     );
   }
   return <Outlet />;
+}
+
+export function RequireSession() {
+  return (
+    <Swap state={useSession().status}>
+      <SessionGate />
+    </Swap>
+  );
 }
 
 export function RequireRole() {
@@ -49,7 +58,7 @@ export function RequireRole() {
   return <Outlet />;
 }
 
-export function PublicOnly() {
+function PublicGate() {
   const session = useSession();
   const [params] = useSearchParams();
   const [shown, setShown] = useState(false);
@@ -64,4 +73,12 @@ export function PublicOnly() {
     );
   }
   return <Outlet />;
+}
+
+export function PublicOnly() {
+  return (
+    <Swap state={useSession().status}>
+      <PublicGate />
+    </Swap>
+  );
 }

@@ -30,6 +30,7 @@ import {
   StackedColumns,
   StatTile,
   stagger,
+  Swap,
   CountUp,
   DeltaBadge,
   type ChartRow,
@@ -292,31 +293,35 @@ export function AdminHomePage() {
           </div>
         }
       />
-      {current.isError ? (
-        <Card>
-          <QueryError error={current.error} onRetry={() => void current.refetch()} />
-        </Card>
-      ) : (
-        <div
-          aria-busy={current.isPlaceholderData}
-          className={cx(
-            'flex flex-col gap-4 transition-opacity duration-(--duration-base) lg:gap-5',
-            current.isPlaceholderData && 'opacity-60',
-          )}
-        >
-          <PanelStats outcomes={outcomes} previous={previous} report={report} versus={versus} />
-          {!report || !outcomes ? (
-            <PanelSkeleton />
-          ) : outcomes.total === 0 ? (
-            <NoBookings />
-          ) : (
-            <>
-              <PanelCharts report={report} outcomes={outcomes} previous={previous} />
-              <PanelInsights period={period} grid={CHART_GRID} />
-            </>
-          )}
-        </div>
-      )}
+      <Swap state={current.isError ? 'error' : 'ready'}>
+        {current.isError ? (
+          <Card>
+            <QueryError error={current.error} onRetry={() => void current.refetch()} />
+          </Card>
+        ) : (
+          <div
+            aria-busy={current.isPlaceholderData}
+            className={cx(
+              'flex flex-col gap-4 transition-opacity duration-(--duration-base) lg:gap-5',
+              current.isPlaceholderData && 'opacity-60',
+            )}
+          >
+            <PanelStats outcomes={outcomes} previous={previous} report={report} versus={versus} />
+            <Swap state={!report || !outcomes ? 'loading' : outcomes.total === 0 ? 'empty' : 'ready'}>
+              {!report || !outcomes ? (
+                <PanelSkeleton />
+              ) : outcomes.total === 0 ? (
+                <NoBookings />
+              ) : (
+                <>
+                  <PanelCharts report={report} outcomes={outcomes} previous={previous} />
+                  <PanelInsights period={period} grid={CHART_GRID} />
+                </>
+              )}
+            </Swap>
+          </div>
+        )}
+      </Swap>
     </>
   );
 }

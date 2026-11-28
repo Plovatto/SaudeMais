@@ -9,10 +9,10 @@ import {
 } from 'react';
 import { scrollFadeClass, useScrollFade } from '@hooks/useScrollFade';
 import { cx } from '@lib/cx';
-import { MOTION_MS, motionAllowed } from '@lib/motion';
 import { rovingIndex } from '@lib/roving-index';
 import { CountBadge } from './CountBadge';
 import { pill } from './styles';
+import { Swap } from './Swap';
 import { TileButton } from './TileButton';
 
 export interface TabItem<T extends string> {
@@ -230,27 +230,17 @@ export interface TabPanelProps {
 }
 
 export function TabPanel({ tabsId, value, children, className }: TabPanelProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const shown = useRef(value);
-
-  useLayoutEffect(() => {
-    const panel = ref.current;
-    if (shown.current === value || !panel) return;
-    shown.current = value;
-    if (!motionAllowed() || typeof panel.animate !== 'function') return;
-    panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: MOTION_MS.panel, easing: 'ease-out' });
-  }, [value]);
-
   return (
-    <div
-      ref={ref}
-      id={panelId(tabsId, value)}
-      role="tabpanel"
-      aria-labelledby={tabId(tabsId, value)}
-      tabIndex={0}
-      className={className}
-    >
-      {children}
-    </div>
+    <Swap state={value}>
+      <div
+        id={panelId(tabsId, value)}
+        role="tabpanel"
+        aria-labelledby={tabId(tabsId, value)}
+        tabIndex={0}
+        className={className}
+      >
+        {children}
+      </div>
+    </Swap>
   );
 }

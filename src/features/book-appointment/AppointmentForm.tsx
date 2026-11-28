@@ -8,7 +8,7 @@ import { Reveal } from '@components/booking-form/Reveal';
 import { whenItem } from '@components/booking-form/when';
 import { toBody } from '@components/booking-form/slot-schema';
 import { useBookingForm } from '@components/booking-form/useBookingForm';
-import { Avatar, Dropdown, InfoList, QueryError, SectionCard } from '@components/ui';
+import { Avatar, Dropdown, InfoList, QueryError, Reveal as Presence, SectionCard } from '@components/ui';
 import { VISIT_TYPES, visitTypeHints, visitTypeLabels } from '@constants/visit-types';
 import { useActiveSpecialties } from '@hooks/useActiveCatalog';
 import { SEARCH_DELAY_MS, useDebouncedValue } from '@hooks/useDebouncedValue';
@@ -123,15 +123,17 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
         ),
       }}
     >
-      {catalogError && (
-        <QueryError
-          error={catalogError}
-          onRetry={() => {
-            void specialties.refetch();
-            void doctors.refetch();
-          }}
-        />
-      )}
+      <Presence value={catalogError} className="[--reveal-gap:--spacing(4)] lg:[--reveal-gap:--spacing(5)]">
+        {(error) => (
+          <QueryError
+            error={error}
+            onRetry={() => {
+              void specialties.refetch();
+              void doctors.refetch();
+            }}
+          />
+        )}
+      </Presence>
       <SectionCard title="Atendimento">
         <div className={fieldGrid}>
           <Controller

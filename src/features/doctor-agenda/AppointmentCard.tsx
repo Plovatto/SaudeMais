@@ -2,7 +2,7 @@ import { LuCircleX, LuClock, LuFileText, LuMapPin, LuPhone } from 'react-icons/l
 import { CancellationNote, Note, PhoneLink } from '@components/bookings/BookingDetails';
 import { bookingStatus, hasStarted } from '@components/bookings/booking-display';
 import { DateTile } from '@components/bookings/DateTile';
-import { Button, ButtonLink, InfoList, StatusChip } from '@components/ui';
+import { Button, ButtonLink, InfoList, Reveal, StatusChip } from '@components/ui';
 import { footerBar } from '@components/ui/styles';
 import { resultsLink } from '@constants/patient-results';
 import { visitTypeLabels } from '@constants/visit-types';
@@ -95,12 +95,14 @@ export function AppointmentInfo({ appointment }: { appointment: DoctorAppointmen
           },
         ]}
       />
-      {(notes || cancellation) && (
-        <dl className="flex flex-col gap-3 text-sm">
-          {notes && <Note label="Observações do paciente">{notes}</Note>}
-          {cancellation && <CancellationNote cancellation={cancellation} viewer="doctor" />}
-        </dl>
-      )}
+      <Reveal value={notes || cancellation ? appointment : null} className="[--reveal-gap:18px]">
+        {() => (
+          <dl className="flex flex-col gap-3 text-sm">
+            {notes && <Note label="Observações do paciente">{notes}</Note>}
+            {cancellation && <CancellationNote cancellation={cancellation} viewer="doctor" />}
+          </dl>
+        )}
+      </Reveal>
     </>
   );
 }
@@ -113,32 +115,35 @@ export function AppointmentActions({
 }: AppointmentActionsProps) {
   const { actions, patient } = appointment;
   const { decisions, reviewable, any } = availableActions(appointment);
-  if (!any) return null;
 
   const Wrapper = footer ? 'footer' : 'div';
   return (
-    <Wrapper
-      className={cx(
-        'flex flex-wrap gap-3 *:min-w-fit *:flex-1',
-        footer && cx(footerBar, 'px-4 py-4 lg:px-5'),
+    <Reveal value={any ? appointment : null} className="[--reveal-gap:18px]">
+      {() => (
+        <Wrapper
+          className={cx(
+            'flex flex-wrap gap-3 *:min-w-fit *:flex-1',
+            footer && cx(footerBar, 'px-4 py-4 lg:px-5'),
+          )}
+        >
+          {decisions.map((decision) => (
+            <DecisionButton key={decision.flag} decision={decision} appointment={appointment} {...state} />
+          ))}
+          {actions.canCancel && (
+            <Button variant="danger-outline" icon={<LuCircleX />} onClick={() => onCancel(appointment)}>
+              {appointment.status === 'pending' ? 'Recusar' : 'Cancelar consulta'}
+              <ActionTarget appointment={appointment} />
+            </Button>
+          )}
+          {reviewable && (
+            <ButtonLink {...resultsLink(patient)} variant="secondary">
+              <LuFileText aria-hidden />
+              Ver exames do paciente
+              <ActionTarget appointment={appointment} />
+            </ButtonLink>
+          )}
+        </Wrapper>
       )}
-    >
-      {decisions.map((decision) => (
-        <DecisionButton key={decision.flag} decision={decision} appointment={appointment} {...state} />
-      ))}
-      {actions.canCancel && (
-        <Button variant="danger-outline" icon={<LuCircleX />} onClick={() => onCancel(appointment)}>
-          {appointment.status === 'pending' ? 'Recusar' : 'Cancelar consulta'}
-          <ActionTarget appointment={appointment} />
-        </Button>
-      )}
-      {reviewable && (
-        <ButtonLink {...resultsLink(patient)} variant="secondary">
-          <LuFileText aria-hidden />
-          Ver exames do paciente
-          <ActionTarget appointment={appointment} />
-        </ButtonLink>
-      )}
-    </Wrapper>
+    </Reveal>
   );
 }

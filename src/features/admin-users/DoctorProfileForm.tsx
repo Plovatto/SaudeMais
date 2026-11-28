@@ -88,18 +88,14 @@ export function DoctorProfileForm({
       <Input label="Nome" value={user.fullName} readOnly icon={<LuUser />} />
       <DoctorProfileFields
         catalog={catalog}
-        fields={{
-          specialtyId: register('specialtyId'),
-          registryNumber: register('registryNumber'),
-          registryUf: register('registryUf'),
-          unitId: register('unitId'),
+        form={{ register, control }}
+        names={{
+          specialtyId: 'specialtyId',
+          registryNumber: 'registryNumber',
+          registryUf: 'registryUf',
+          unitId: 'unitId',
         }}
-        errors={{
-          specialtyId: errors.specialtyId?.message,
-          registryNumber: errors.registryNumber?.message,
-          registryUf: errors.registryUf?.message,
-          unitId: errors.unitId?.message,
-        }}
+        registryNumberError={errors.registryNumber?.message}
         disabled={locked}
         autoFocus
       />

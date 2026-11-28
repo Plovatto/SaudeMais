@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery, type QueryKey } from '@tanstack/react-query';
 import { Fragment, type ReactNode } from 'react';
-import { ListSkeleton, Pagination, QueryError } from '@components/ui';
+import { ListSkeleton, Pagination, QueryError, Swap } from '@components/ui';
 import { useClampedPage, usePageParam } from '@hooks/usePageParam';
 import { useSettledKey } from '@hooks/useSettledKey';
 import type { Page } from '@lib/api/page';
@@ -37,11 +37,13 @@ export function PagedList<T>({
 
   return (
     <>
-      {query.isPending && <ListSkeleton />}
-      {query.isError && (
-        <QueryError padded error={query.error} messages={messages} onRetry={() => void query.refetch()} />
-      )}
-      {query.data && !outOfRange && <Fragment key={shownPage}>{children(query.data.items)}</Fragment>}
+      <Swap state={query.isPending ? 'loading' : query.isError ? 'error' : 'ready'}>
+        {query.isPending && <ListSkeleton />}
+        {query.isError && (
+          <QueryError padded error={query.error} messages={messages} onRetry={() => void query.refetch()} />
+        )}
+        {query.data && !outOfRange && <Fragment key={shownPage}>{children(query.data.items)}</Fragment>}
+      </Swap>
       <SettingsFooter>
         {footer}
         <Pagination

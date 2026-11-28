@@ -12,8 +12,10 @@ import {
   EmptyState,
   FormAlert,
   QueryError,
+  Reveal,
   SectionCard,
   Skeleton,
+  Swap,
   stagger,
   useToast,
 } from '@components/ui';
@@ -59,31 +61,35 @@ export function ExamResultPage() {
   const missing = result.error instanceof ApiError && GONE_CODES.has(result.error.code);
   const data = result.data;
 
+  const state = data ? 'ready' : result.isPending ? 'loading' : missing ? 'gone' : 'error';
+
   if (!data) {
     return (
       <PageColumn>
-        <PageHeader title="Resultado do exame" back backFallback={PATIENT_PAST_PATH} />
-        {result.isPending && (
-          <div aria-busy="true" className="flex flex-col gap-4">
-            <Skeleton className="rounded-card h-24" />
-            <Skeleton className="rounded-card h-80" />
-          </div>
-        )}
-        {missing && (
-          <EmptyState
-            icon={<LuFileX />}
-            title="Resultado não encontrado"
-            description="Este exame ainda não tem resultado ou não está mais disponível."
-            action={
-              <ButtonLink to={PATIENT_PAST_PATH} variant="secondary">
-                Voltar para meus agendamentos
-              </ButtonLink>
-            }
-          />
-        )}
-        {result.isError && !missing && (
-          <QueryError error={result.error} onRetry={() => void result.refetch()} />
-        )}
+        <Swap state={state}>
+          <PageHeader title="Resultado do exame" back backFallback={PATIENT_PAST_PATH} />
+          {result.isPending && (
+            <div aria-busy="true" className="flex flex-col gap-4">
+              <Skeleton className="rounded-card h-24" />
+              <Skeleton className="rounded-card h-80" />
+            </div>
+          )}
+          {missing && (
+            <EmptyState
+              icon={<LuFileX />}
+              title="Resultado não encontrado"
+              description="Este exame ainda não tem resultado ou não está mais disponível."
+              action={
+                <ButtonLink to={PATIENT_PAST_PATH} variant="secondary">
+                  Voltar para meus agendamentos
+                </ButtonLink>
+              }
+            />
+          )}
+          {result.isError && !missing && (
+            <QueryError error={result.error} onRetry={() => void result.refetch()} />
+          )}
+        </Swap>
       </PageColumn>
     );
   }
@@ -112,27 +118,31 @@ export function ExamResultPage() {
         }
       />
       <div className="flex flex-col gap-6">
-        {current.items ? (
-          <>
-            <ResultSummary items={current.items} />
-            <ResultItems items={current.items} meta={meta} />
-            <div className={cx('-mt-3', stagger(3))}>
-              <FormAlert tone="quiet" role="note" icon={<LuFileText />}>
-                Os indicadores comparam cada resultado com a faixa de referência do laboratório. Converse com
-                seu médico sobre o que eles significam para você.
-              </FormAlert>
+        <Swap state={current.items ? 'items' : 'report'}>
+          {current.items ? (
+            <>
+              <ResultSummary items={current.items} />
+              <ResultItems items={current.items} meta={meta} />
+              <div className={cx('-mt-3', stagger(3))}>
+                <FormAlert tone="quiet" role="note" icon={<LuFileText />}>
+                  Os indicadores comparam cada resultado com a faixa de referência do laboratório. Converse
+                  com seu médico sobre o que eles significam para você.
+                </FormAlert>
+              </div>
+            </>
+          ) : (
+            <SectionCard title="Laudo" action={meta} className={stagger(0)}>
+              <ReportText report={current.report ?? ''} />
+            </SectionCard>
+          )}
+        </Swap>
+        <Reveal value={previous.length > 0 || null} className="[--reveal-gap:--spacing(6)]">
+          {() => (
+            <div className={stagger(4)}>
+              <PreviousVersions versions={previous} headingLevel={2} />
             </div>
-          </>
-        ) : (
-          <SectionCard title="Laudo" action={meta} className={stagger(0)}>
-            <ReportText report={current.report ?? ''} />
-          </SectionCard>
-        )}
-        {previous.length > 0 && (
-          <div className={stagger(4)}>
-            <PreviousVersions versions={previous} headingLevel={2} />
-          </div>
-        )}
+          )}
+        </Reveal>
       </div>
     </PageColumn>
   );

@@ -5,9 +5,11 @@ import {
   Heatmap,
   MeterList,
   QueryError,
+  Reveal,
   SectionCard,
   Skeleton,
   stagger,
+  Swap,
   type HeatmapAxis,
 } from '@components/ui';
 import { cx } from '@lib/cx';
@@ -96,14 +98,16 @@ function LeadTimeCard({ leadTime, className }: { leadTime: AdminInsights['leadTi
       description="Tempo entre o pedido e o horário marcado."
       className={className}
     >
-      {leadTime.medianHours !== null && (
-        <div className="flex flex-col gap-1">
-          <span className="text-text text-[1.875rem]/[1.1] font-[650] tracking-[-0.02em] tabular-nums">
-            {formatLead(leadTime.medianHours)}
-          </span>
-          <p className="text-text-secondary text-[0.8125rem]">de antecedência na mediana</p>
-        </div>
-      )}
+      <Reveal value={leadTime.medianHours} className="[--reveal-gap:--spacing(4)]">
+        {(median) => (
+          <div className="flex flex-col gap-1">
+            <span className="text-text text-[1.875rem]/[1.1] font-[650] tracking-[-0.02em] tabular-nums">
+              {formatLead(median)}
+            </span>
+            <p className="text-text-secondary text-[0.8125rem]">de antecedência na mediana</p>
+          </div>
+        )}
+      </Reveal>
       <MeterList
         label="Agendamentos por antecedência"
         max={Math.max(0, ...items.map(({ value }) => value))}
@@ -119,29 +123,34 @@ export function PanelInsights({ period, grid }: { period: Period; grid: string }
     queryFn: ({ signal }) => fetchAdminInsights(period, signal),
     placeholderData: keepPreviousData,
   });
-  if (query.isError) {
-    return (
-      <Card>
-        <QueryError error={query.error} onRetry={() => void query.refetch()} />
-      </Card>
-    );
-  }
+  const state = query.isError ? 'error' : query.data ? 'ready' : 'loading';
   return (
-    <div aria-busy={query.isPending} className={grid}>
-      {query.data ? (
-        <>
-          <DemandCard heatmap={query.data.heatmap} className={cx('min-[1281px]:col-span-8', stagger(5))} />
-          <LeadTimeCard
-            leadTime={query.data.leadTime}
-            className={cx('min-[1281px]:col-span-4', stagger(5))}
-          />
-        </>
+    <Swap state={state}>
+      {query.isError ? (
+        <Card>
+          <QueryError error={query.error} onRetry={() => void query.refetch()} />
+        </Card>
       ) : (
-        <>
-          <Skeleton className="h-80 min-[1281px]:col-span-8" />
-          <Skeleton className="h-80 min-[1281px]:col-span-4" />
-        </>
+        <div aria-busy={query.isPending} className={grid}>
+          {query.data ? (
+            <>
+              <DemandCard
+                heatmap={query.data.heatmap}
+                className={cx('min-[1281px]:col-span-8', stagger(5))}
+              />
+              <LeadTimeCard
+                leadTime={query.data.leadTime}
+                className={cx('min-[1281px]:col-span-4', stagger(5))}
+              />
+            </>
+          ) : (
+            <>
+              <Skeleton className="h-80 min-[1281px]:col-span-8" />
+              <Skeleton className="h-80 min-[1281px]:col-span-4" />
+            </>
+          )}
+        </div>
       )}
-    </div>
+    </Swap>
   );
 }

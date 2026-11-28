@@ -6,7 +6,7 @@ import { ExpandableCard } from '@components/bookings/ExpandableCard';
 import { ExamResultView } from '@components/exam-results/ExamResultView';
 import { PagedResults } from '@components/bookings/PagedResults';
 import { PageHeader } from '@components/layout/PageHeader';
-import { ButtonLink, Card, EmptyState } from '@components/ui';
+import { AnimatedList, ButtonLink, Card, EmptyState, Swap } from '@components/ui';
 import { doctorAgendaUrl } from '@constants/doctor-agenda';
 import type { ResultsLinkState } from '@constants/patient-results';
 import { useClampedPage, usePageParam } from '@hooks/usePageParam';
@@ -47,39 +47,42 @@ export function PatientResultsPage() {
         back
         backFallback={doctorAgendaUrl()}
       />
-      {isDenied(query.error) ? (
-        <Card>
-          <EmptyState
-            icon={<LuLock />}
-            title="Sem acesso aos exames deste paciente"
-            description={NO_LINK_MESSAGE}
-            action={
-              <ButtonLink to={doctorAgendaUrl()} variant="secondary">
-                Voltar para a agenda
-              </ButtonLink>
-            }
-          />
-        </Card>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <PagedResults
-            list={{ query, items: outOfRange ? undefined : query.data?.items, page, lastPage, setPage }}
-            found={found}
-            resultsRef={results}
-            empty={
-              <EmptyState
-                icon={<LuFileX />}
-                title="Nenhum resultado de exame"
-                description="Os resultados deste paciente aparecem aqui quando o laboratório os enviar."
-              />
-            }
-          >
-            {(items) => (
-              <ul className="flex flex-col gap-3">
-                {items.map((result) => {
-                  const { booking } = result;
-                  return (
-                    <li key={booking.id}>
+      <Swap state={isDenied(query.error) ? 'denied' : 'list'}>
+        {isDenied(query.error) ? (
+          <Card>
+            <EmptyState
+              icon={<LuLock />}
+              title="Sem acesso aos exames deste paciente"
+              description={NO_LINK_MESSAGE}
+              action={
+                <ButtonLink to={doctorAgendaUrl()} variant="secondary">
+                  Voltar para a agenda
+                </ButtonLink>
+              }
+            />
+          </Card>
+        ) : (
+          <div className="flex flex-col gap-4">
+            <PagedResults
+              list={{ query, items: outOfRange ? undefined : query.data?.items, page, lastPage, setPage }}
+              found={found}
+              resultsRef={results}
+              empty={
+                <EmptyState
+                  icon={<LuFileX />}
+                  title="Nenhum resultado de exame"
+                  description="Os resultados deste paciente aparecem aqui quando o laboratório os enviar."
+                />
+              }
+            >
+              {(items) => (
+                <AnimatedList
+                  className="flex flex-col gap-3"
+                  items={items}
+                  getKey={(result) => result.booking.id}
+                  renderItem={(result) => {
+                    const { booking } = result;
+                    return (
                       <ExpandableCard
                         headline={
                           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -92,14 +95,14 @@ export function PatientResultsPage() {
                       >
                         <ExamResultView result={result} headingLevel={3} />
                       </ExpandableCard>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </PagedResults>
-        </div>
-      )}
+                    );
+                  }}
+                />
+              )}
+            </PagedResults>
+          </div>
+        )}
+      </Swap>
     </>
   );
 }

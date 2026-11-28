@@ -14,7 +14,17 @@ import {
   type ReportFormat,
 } from '@components/reports/reports-api';
 import { usePeriod } from '@components/reports/usePeriod';
-import { Button, Card, QueryError, Skeleton, StatTile, stagger, useToast } from '@components/ui';
+import {
+  Button,
+  Card,
+  QueryError,
+  Reveal,
+  Skeleton,
+  StatTile,
+  stagger,
+  Swap,
+  useToast,
+} from '@components/ui';
 import { useLeaveSignal } from '@hooks/useLeaveSignal';
 import { ApiError } from '@lib/api/api-error';
 import { cx } from '@lib/cx';
@@ -101,6 +111,15 @@ export function AdminReportsPage() {
   const fieldErrors =
     error instanceof ApiError && (error.fields['from'] || error.fields['to']) ? error.fields : undefined;
   const empty = data && data.appointments.total + data.exams.total === 0;
+  const reportState = query.isPending
+    ? 'loading'
+    : query.isError && !fieldErrors
+      ? 'error'
+      : data
+        ? empty
+          ? 'empty'
+          : 'ready'
+        : 'none';
   const ready = data !== undefined && !query.isPlaceholderData && !query.isError;
   const exporting = useMutation({
     mutationFn: ({ format, report }: { format: ReportFormat; report: AdminReport }) =>
@@ -141,38 +160,44 @@ export function AdminReportsPage() {
       />
       <div className="flex flex-col gap-4 lg:gap-5">
         <PeriodControls config={REPORT_PERIODS} errors={fieldErrors ?? NO_ERRORS} />
-        {query.isPending && <ReportSkeleton />}
-        {query.isError && !fieldErrors && (
-          <Card>
-            <QueryError error={error} onRetry={() => void query.refetch()} />
-          </Card>
-        )}
-        {data && (
-          <div
-            aria-busy={query.isPlaceholderData}
-            className={cx(
-              'flex flex-col gap-4 transition-opacity duration-(--duration-base) lg:gap-5',
-              query.isPlaceholderData && 'opacity-60',
-            )}
-          >
-            {empty ? (
-              <NoBookings />
-            ) : (
-              <>
-                <SummaryTiles report={data} />
-                {insights.isError ? (
-                  <Card>
-                    <QueryError error={insights.error} onRetry={() => void insights.refetch()} />
-                  </Card>
-                ) : (
-                  <InsightTiles insights={insights.data} />
-                )}
-                <ReportTables report={data} />
-                {!insights.isError && <InsightTables insights={insights.data} />}
-              </>
-            )}
-          </div>
-        )}
+        <Swap state={reportState}>
+          {query.isPending && <ReportSkeleton />}
+          {query.isError && !fieldErrors && (
+            <Card>
+              <QueryError error={error} onRetry={() => void query.refetch()} />
+            </Card>
+          )}
+          {data && (
+            <div
+              aria-busy={query.isPlaceholderData}
+              className={cx(
+                'flex flex-col gap-4 transition-opacity duration-(--duration-base) lg:gap-5',
+                query.isPlaceholderData && 'opacity-60',
+              )}
+            >
+              {empty ? (
+                <NoBookings />
+              ) : (
+                <>
+                  <SummaryTiles report={data} />
+                  <Swap state={insights.isError ? 'error' : 'tiles'}>
+                    {insights.isError ? (
+                      <Card>
+                        <QueryError error={insights.error} onRetry={() => void insights.refetch()} />
+                      </Card>
+                    ) : (
+                      <InsightTiles insights={insights.data} />
+                    )}
+                  </Swap>
+                  <ReportTables report={data} />
+                  <Reveal value={!insights.isError || null} className="[--reveal-gap:--spacing(4)]">
+                    {() => <InsightTables insights={insights.data} />}
+                  </Reveal>
+                </>
+              )}
+            </div>
+          )}
+        </Swap>
       </div>
     </>
   );

@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 import { LuHistory, LuSearchX } from 'react-icons/lu';
 import { PageHeader } from '@components/layout/PageHeader';
@@ -14,8 +14,11 @@ import {
   ListSkeleton,
   Loaded,
   QueryError,
-  Select,
+  Reveal,
+  Dropdown,
+  type DropdownOption,
   stagger,
+  Swap,
 } from '@components/ui';
 import { groupHeader } from '@components/ui/styles';
 import { useSearchParam } from '@hooks/useSearchParam';
@@ -120,41 +123,39 @@ function AuditDay({
   );
 }
 
+const ACTION_OPTIONS: readonly DropdownOption[] = [
+  { value: '', label: 'Todas as ações' },
+  ...AUDIT_AREAS.flatMap((area) =>
+    actionsOf(area).map((value) => ({ value, label: ACTION_LABELS[value], group: area.label })),
+  ),
+];
+
+const ENTITY_OPTIONS: readonly DropdownOption[] = [
+  { value: '', label: 'Todos os itens' },
+  ...Object.entries(ENTITY_LABELS).map(([value, label]) => ({ value, label })),
+];
+
 function AuditFiltersCard() {
   const [action, setAction] = useSearchParam('acao');
   const [entity, setEntity] = useSearchParam('item');
   return (
     <Card className="flex flex-col gap-3 p-3 sm:flex-row lg:p-4">
-      <Select
+      <Dropdown
         label="Ação"
+        placeholder="Todas as ações"
+        options={ACTION_OPTIONS}
         value={isAuditAction(action) ? action : ''}
-        onChange={(event) => setAction(event.target.value, { replace: true })}
+        onChange={(value) => setAction(value, { replace: true })}
         className="sm:flex-1"
-      >
-        <option value="">Todas as ações</option>
-        {AUDIT_AREAS.map((area) => (
-          <optgroup key={area.label} label={area.label}>
-            {actionsOf(area).map((value) => (
-              <option key={value} value={value}>
-                {ACTION_LABELS[value]}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </Select>
-      <Select
+      />
+      <Dropdown
         label="Tipo de item"
+        placeholder="Todos os itens"
+        options={ENTITY_OPTIONS}
         value={Object.hasOwn(ENTITY_LABELS, entity) ? entity : ''}
-        onChange={(event) => setEntity(event.target.value, { replace: true })}
+        onChange={(value) => setEntity(value, { replace: true })}
         className="sm:w-64"
-      >
-        <option value="">Todos os itens</option>
-        {Object.entries(ENTITY_LABELS).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </Select>
+      />
     </Card>
   );
 }
@@ -179,6 +180,7 @@ export function AuditLogPage() {
     queryFn: ({ pageParam, signal }) => fetchAuditLogs(filters, pageParam, signal),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
+    placeholderData: keepPreviousData,
   });
   const pages = query.data?.pages ?? [];
   const entries = pages.flatMap((page) => page.items);
@@ -189,6 +191,9 @@ export function AuditLogPage() {
   const { error } = query;
   const fieldErrors =
     error instanceof ApiError && (error.fields['from'] || error.fields['to']) ? error.fields : undefined;
+  const showError = query.isError && !query.data && !fieldErrors;
+  const showEmpty = query.isSuccess && entries.length === 0;
+  const listState = showError ? 'error' : showEmpty ? 'empty' : entries.length > 0 ? 'list' : 'none';
   const filtered = filters.from !== '' || filters.action !== undefined || filters.entityType !== '';
 
   return (
@@ -206,61 +211,71 @@ export function AuditLogPage() {
             </Card>
           }
         >
-          {query.isError && !query.data && !fieldErrors && (
-            <Card>
-              <QueryError error={error} onRetry={() => void query.refetch()} />
-            </Card>
-          )}
-          {query.isSuccess && entries.length === 0 && (
-            <Card>
-              <EmptyState
-                icon={filtered ? <LuSearchX /> : <LuHistory />}
-                title={filtered ? 'Nenhum registro com esses filtros' : 'Nenhum registro no período'}
-                description={
-                  filtered
-                    ? 'Tente outro período, ação ou tipo de item.'
-                    : 'As ações de administradores, integrações e rotinas aparecem aqui.'
-                }
-              />
-            </Card>
-          )}
-          {entries.length > 0 && (
-            <>
-              <Card
-                as="section"
-                ref={listRef}
-                tabIndex={-1}
-                variant="plain"
-                aria-label="Registros de auditoria"
-                className="overflow-hidden focus:outline-none"
-              >
-                {groupConsecutive(entries, dayOf).map((group) => (
-                  <AuditDay
-                    key={group.key}
-                    day={group.key}
-                    entries={group.items}
-                    arrivals={arrivals}
-                    onOpen={(entry) => setOpenId(entry.id)}
-                  />
-                ))}
+          <Swap state={listState}>
+            {showError && (
+              <Card>
+                <QueryError error={error} onRetry={() => void query.refetch()} />
               </Card>
-              <p aria-live="polite" className="sr-only">
-                {plural(entries.length, 'registro carregado', 'registros carregados')}
-              </p>
-              {query.isFetchNextPageError && <FormAlert>{errorMessage(error)}</FormAlert>}
-              {query.hasNextPage && (
-                <Button
-                  variant="secondary"
-                  className="self-center"
-                  loading={query.isFetchingNextPage}
-                  loadingLabel="Carregando"
-                  onClick={() => void query.fetchNextPage()}
+            )}
+            {showEmpty && (
+              <Card>
+                <EmptyState
+                  icon={filtered ? <LuSearchX /> : <LuHistory />}
+                  title={filtered ? 'Nenhum registro com esses filtros' : 'Nenhum registro no período'}
+                  description={
+                    filtered
+                      ? 'Tente outro período, ação ou tipo de item.'
+                      : 'As ações de administradores, integrações e rotinas aparecem aqui.'
+                  }
+                />
+              </Card>
+            )}
+            {entries.length > 0 && (
+              <>
+                <Card
+                  as="section"
+                  ref={listRef}
+                  tabIndex={-1}
+                  variant="plain"
+                  aria-label="Registros de auditoria"
+                  className="overflow-hidden focus:outline-none"
                 >
-                  Carregar mais
-                </Button>
-              )}
-            </>
-          )}
+                  {groupConsecutive(entries, dayOf).map((group) => (
+                    <AuditDay
+                      key={group.key}
+                      day={group.key}
+                      entries={group.items}
+                      arrivals={arrivals}
+                      onOpen={(entry) => setOpenId(entry.id)}
+                    />
+                  ))}
+                </Card>
+                <p aria-live="polite" className="sr-only">
+                  {plural(entries.length, 'registro carregado', 'registros carregados')}
+                </p>
+                <Reveal
+                  value={query.isFetchNextPageError && errorMessage(error)}
+                  className="[--reveal-gap:--spacing(4)]"
+                >
+                  {(message) => <FormAlert>{message}</FormAlert>}
+                </Reveal>
+                <Reveal value={query.hasNextPage || null} className="[--reveal-gap:--spacing(4)]">
+                  {() => (
+                    <div className="flex justify-center">
+                      <Button
+                        variant="secondary"
+                        loading={query.isFetchingNextPage}
+                        loadingLabel="Carregando"
+                        onClick={() => void query.fetchNextPage()}
+                      >
+                        Carregar mais
+                      </Button>
+                    </div>
+                  )}
+                </Reveal>
+              </>
+            )}
+          </Swap>
         </Loaded>
       </div>
       <AuditEntryDrawer entry={open} onClose={() => setOpenId(undefined)} fallbackFocus={listRef} />

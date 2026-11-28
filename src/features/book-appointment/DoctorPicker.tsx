@@ -5,9 +5,11 @@ import {
   SearchInput,
   ListMessage,
   ListSkeleton,
+  Reveal,
   RowText,
   SectionCard,
   stagger,
+  Swap,
 } from '@components/ui';
 import type { ResponseOf } from '@lib/api/api-fetch';
 import { cx } from '@lib/cx';
@@ -74,55 +76,59 @@ export function DoctorPicker({
           !error && !more && '-mb-5',
         )}
       >
-        {!doctors ? (
-          <ListSkeleton />
-        ) : doctors.length === 0 ? (
-          <ListMessage>
-            {searched ? `Nenhum médico encontrado para "${searched}".` : 'Nenhum médico disponível.'}
-          </ListMessage>
-        ) : (
-          doctors.map((doctor, index) => {
-            const selected = doctor.id === value;
-            return (
-              <button
-                key={doctor.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                tabIndex={selected || (!hasChecked && index === 0) ? 0 : -1}
-                onClick={() => onPick(doctor)}
-                className={cx(
-                  'border-border relative flex w-full items-center gap-3.5 border-b px-4 py-3 text-start transition-colors duration-(--duration-fast) lg:px-5',
-                  stagger(index),
-                  selected
-                    ? 'before:bg-role bg-[color-mix(in_oklab,var(--role-soft)_55%,var(--surface))] before:absolute before:inset-y-2.5 before:start-0 before:w-[3px] before:rounded-e-[3px]'
-                    : 'can-hover:bg-surface-muted',
-                )}
-              >
-                <span
-                  aria-hidden
+        <Swap state={!doctors ? 'loading' : doctors.length === 0 ? 'empty' : 'list'}>
+          {!doctors ? (
+            <ListSkeleton />
+          ) : doctors.length === 0 ? (
+            <ListMessage>
+              {searched ? `Nenhum médico encontrado para "${searched}".` : 'Nenhum médico disponível.'}
+            </ListMessage>
+          ) : (
+            doctors.map((doctor, index) => {
+              const selected = doctor.id === value;
+              return (
+                <button
+                  key={doctor.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  tabIndex={selected || (!hasChecked && index === 0) ? 0 : -1}
+                  onClick={() => onPick(doctor)}
                   className={cx(
-                    'bg-surface size-[18px] shrink-0 rounded-full transition-[border-width,border-color] duration-(--duration-fast)',
-                    selected ? 'border-role-strong border-[5px]' : 'border-border-field border-[1.5px]',
+                    'border-border relative flex w-full items-center gap-3.5 border-b px-4 py-3 text-start transition-colors duration-(--duration-fast) lg:px-5',
+                    stagger(index),
+                    selected
+                      ? 'before:bg-role bg-[color-mix(in_oklab,var(--role-soft)_55%,var(--surface))] before:absolute before:inset-y-2.5 before:start-0 before:w-[3px] before:rounded-e-[3px]'
+                      : 'can-hover:bg-surface-muted',
                   )}
-                />
-                <Avatar name={doctor.fullName} seed={doctor.id} />
-                <RowText
-                  title={doctor.fullName}
-                  meta={doctor.unit.name}
-                  titleClassName="truncate"
-                  metaClassName="truncate"
-                />
-              </button>
-            );
-          })
-        )}
+                >
+                  <span
+                    aria-hidden
+                    className={cx(
+                      'bg-surface size-[18px] shrink-0 rounded-full transition-[border-width,border-color] duration-(--duration-fast)',
+                      selected ? 'border-role-strong border-[5px]' : 'border-border-field border-[1.5px]',
+                    )}
+                  />
+                  <Avatar name={doctor.fullName} seed={doctor.id} />
+                  <RowText
+                    title={doctor.fullName}
+                    meta={doctor.unit.name}
+                    titleClassName="truncate"
+                    metaClassName="truncate"
+                  />
+                </button>
+              );
+            })
+          )}
+        </Swap>
       </div>
-      {more && (
-        <p className="text-text-muted text-center text-[0.8125rem]">
-          {`Mostrando ${shown} de ${total}. ${searched ? 'Refine a busca para encontrar outros médicos.' : 'Busque pelo nome para encontrar os demais.'}`}
-        </p>
-      )}
+      <Reveal value={more || null} className="[--reveal-gap:--spacing(4)]">
+        {() => (
+          <p className="text-text-muted text-center text-[0.8125rem]">
+            {`Mostrando ${shown} de ${total}. ${searched ? 'Refine a busca para encontrar outros médicos.' : 'Busque pelo nome para encontrar os demais.'}`}
+          </p>
+        )}
+      </Reveal>
       <FieldError id={errorId}>{error}</FieldError>
     </SectionCard>
   );

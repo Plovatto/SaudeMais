@@ -4,11 +4,10 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { LuMail, LuUserCog } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
 import { PersonalDataFields } from '@components/forms/PersonalDataFields';
-import { Dropdown, Input, revealDown, useToast } from '@components/ui';
+import { Dropdown, Input, Reveal, useToast } from '@components/ui';
 import type { Role } from '@constants/areas';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
-import { cx } from '@lib/cx';
 import { DoctorProfileFields } from './DoctorProfileFields';
 import { useDoctorCatalog } from './useDoctorCatalog';
 import { syncUser } from './user-cache';
@@ -113,25 +112,23 @@ export function CreateUserForm({ onClose, onSubmittingChange }: CreateUserFormPr
           />
         )}
       />
-      {role === 'doctor' && (
-        <div className={cx('flex flex-col gap-4', revealDown)}>
-          <DoctorProfileFields
-            catalog={catalog}
-            fields={{
-              specialtyId: register('doctorProfile.specialtyId'),
-              registryNumber: register('doctorProfile.registryNumber'),
-              registryUf: register('doctorProfile.registryUf'),
-              unitId: register('doctorProfile.unitId'),
-            }}
-            errors={{
-              specialtyId: doctorErrors?.specialtyId?.message,
-              registryNumber: doctorErrors?.registryNumber?.message,
-              registryUf: doctorErrors?.registryUf?.message,
-              unitId: doctorErrors?.unitId?.message,
-            }}
-          />
-        </div>
-      )}
+      <Reveal value={role === 'doctor' || null} className="[--reveal-gap:--spacing(4)]">
+        {() => (
+          <div className="flex flex-col gap-4">
+            <DoctorProfileFields
+              catalog={catalog}
+              form={{ register, control }}
+              names={{
+                specialtyId: 'doctorProfile.specialtyId',
+                registryNumber: 'doctorProfile.registryNumber',
+                registryUf: 'doctorProfile.registryUf',
+                unitId: 'doctorProfile.unitId',
+              }}
+              registryNumberError={doctorErrors?.registryNumber?.message}
+            />
+          </div>
+        )}
+      </Reveal>
     </FormShell>
   );
 }

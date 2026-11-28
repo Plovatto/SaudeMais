@@ -7,9 +7,11 @@ import {
   ConfirmDialog,
   FormAlert,
   ListSkeleton,
+  Reveal,
   SettingRow,
   SectionCard,
   StatusChip,
+  Swap,
   useToast,
 } from '@components/ui';
 import { footerBar, sectionPad, tile } from '@components/ui/styles';
@@ -74,55 +76,59 @@ export function SessionsSection() {
       flush
       action={list && <span className="text-text-muted text-[0.8125rem]">{devicesText(list.length)}</span>}
     >
-      {sessions.isError && (
-        <div className={sectionPad}>
-          <FormAlert>{errorMessage(sessions.error)}</FormAlert>
-        </div>
-      )}
-      {list ? (
-        <AnimatedList
-          className="divide-border divide-y"
-          items={list}
-          getKey={(session) => String(session.id)}
-          renderItem={(session) => {
-            const device = describeUserAgent(session.userAgent);
-            return (
-              <SettingRow
-                className="gap-3.5 px-4 py-3.5 lg:px-5"
-                leading={
-                  <span aria-hidden className={tile}>
-                    {isMobileUserAgent(session.userAgent) ? <LuSmartphone /> : <LuMonitor />}
-                  </span>
-                }
-                title={device}
-                titleClassName="truncate"
-                meta={`Último acesso em ${formatDateTime(session.lastUsedAt)}`}
-                metaClassName="tabular-nums"
-                trailing={
-                  session.current ? (
-                    <StatusChip tone="info" dot={false}>
-                      Esta sessão
-                    </StatusChip>
-                  ) : (
-                    <Button
-                      variant="danger-outline"
-                      size="sm"
-                      aria-label={`Encerrar sessão: ${device}`}
-                      disabled={endOne.isPending && endOne.variables !== session.id}
-                      loading={endOne.isPending && endOne.variables === session.id}
-                      onClick={() => endOne.mutate(session.id)}
-                    >
-                      Encerrar
-                    </Button>
-                  )
-                }
-              />
-            );
-          }}
-        />
-      ) : (
-        !sessions.isError && <ListSkeleton />
-      )}
+      <Reveal value={sessions.isError ? errorMessage(sessions.error) : null}>
+        {(message) => (
+          <div className={sectionPad}>
+            <FormAlert>{message}</FormAlert>
+          </div>
+        )}
+      </Reveal>
+      <Swap state={list ? 'ready' : sessions.isError ? 'error' : 'loading'}>
+        {list ? (
+          <AnimatedList
+            className="divide-border divide-y"
+            items={list}
+            getKey={(session) => String(session.id)}
+            renderItem={(session) => {
+              const device = describeUserAgent(session.userAgent);
+              return (
+                <SettingRow
+                  className="gap-3.5 px-4 py-3.5 lg:px-5"
+                  leading={
+                    <span aria-hidden className={tile}>
+                      {isMobileUserAgent(session.userAgent) ? <LuSmartphone /> : <LuMonitor />}
+                    </span>
+                  }
+                  title={device}
+                  titleClassName="truncate"
+                  meta={`Último acesso em ${formatDateTime(session.lastUsedAt)}`}
+                  metaClassName="tabular-nums"
+                  trailing={
+                    session.current ? (
+                      <StatusChip tone="info" dot={false}>
+                        Esta sessão
+                      </StatusChip>
+                    ) : (
+                      <Button
+                        variant="danger-outline"
+                        size="sm"
+                        aria-label={`Encerrar sessão: ${device}`}
+                        disabled={endOne.isPending && endOne.variables !== session.id}
+                        loading={endOne.isPending && endOne.variables === session.id}
+                        onClick={() => endOne.mutate(session.id)}
+                      >
+                        Encerrar
+                      </Button>
+                    )
+                  }
+                />
+              );
+            }}
+          />
+        ) : (
+          !sessions.isError && <ListSkeleton />
+        )}
+      </Swap>
       <div className={cx(footerBar, 'flex flex-wrap items-center gap-3 px-4 py-3 lg:px-5')}>
         <p className="text-text-muted min-w-0 flex-1 basis-56 text-xs">
           Se não reconhecer um aparelho, encerre a sessão e troque a senha.
@@ -142,11 +148,13 @@ export function SessionsSection() {
           </Button>
         </div>
       </div>
-      {alert && (
-        <div className="px-4 pb-4 lg:px-5">
-          <FormAlert>{alert}</FormAlert>
-        </div>
-      )}
+      <Reveal value={alert}>
+        {(message) => (
+          <div className="px-4 pb-4 lg:px-5">
+            <FormAlert>{message}</FormAlert>
+          </div>
+        )}
+      </Reveal>
       <ConfirmDialog
         open={confirming}
         onClose={() => setConfirming(false)}

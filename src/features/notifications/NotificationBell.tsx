@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { LuArrowRight, LuBell } from 'react-icons/lu';
 import { Link, useLocation } from 'react-router';
-import { CloseButton, CountBadge, IconLink, Popover } from '@components/ui';
+import { CloseButton, CountBadge, IconLink, Popover, Reveal } from '@components/ui';
 import { NOTIFICATIONS_PATH, notificationsUrl, type Role } from '@constants/areas';
 import { notificationsQuery, unreadText, useUnreadCount } from '@lib/api/notifications-api';
 import { footerBar } from '@components/ui/styles';
@@ -31,17 +31,21 @@ function NotificationsPreview({ role, unread, close }: PreviewProps) {
     <>
       <div className="border-border flex items-center gap-2 border-b py-3 ps-4 pe-2.5">
         <h2 className="text-text text-[0.90625rem] font-semibold">Notificações</h2>
-        {!!unread && (
-          <span className="bg-role-strong text-on-role rounded-full px-[7px] py-px text-[0.65625rem] font-[650] whitespace-nowrap">
-            {newText(unread)}
-          </span>
-        )}
+        <Reveal value={unread || null} className="[--reveal-gap:--spacing(2)]">
+          {(count) => (
+            <span className="bg-role-strong text-on-role rounded-full px-[7px] py-px text-[0.65625rem] font-[650] whitespace-nowrap">
+              {newText(count)}
+            </span>
+          )}
+        </Reveal>
         <ReadAllButton role={role} unread={unread} focusAfter={doneRef} compact />
-        {unread === 0 && (
-          <span ref={doneRef} tabIndex={-1} className="text-text-muted ms-auto px-1.5 text-xs">
-            Tudo lido
-          </span>
-        )}
+        <Reveal value={unread === 0 || null} className="ms-auto [--reveal-gap:--spacing(2)]">
+          {() => (
+            <span ref={doneRef} tabIndex={-1} className="text-text-muted px-1.5 text-xs">
+              Tudo lido
+            </span>
+          )}
+        </Reveal>
         <CloseButton
           label="Fechar notificações"
           onClick={close}
@@ -53,6 +57,7 @@ function NotificationsPreview({ role, unread, close }: PreviewProps) {
       </div>
       <Link
         to={notificationsUrl(role)}
+        viewTransition
         className={cx(
           footerBar,
           'text-role-text can-hover:bg-surface-strong flex items-center justify-center gap-1.5 p-2.5 text-[0.78125rem] font-semibold transition-colors duration-(--duration-fast)',
@@ -114,7 +119,13 @@ export function NotificationBell({ role }: { role: Role }) {
   return (
     <>
       {pathname === NOTIFICATIONS_PATH ? (
-        <IconLink to={notificationsUrl(role)} label={label} icon={bellIcon} aria-current="page">
+        <IconLink
+          to={notificationsUrl(role)}
+          viewTransition
+          label={label}
+          icon={bellIcon}
+          aria-current="page"
+        >
           <BellBadge unread={unread} />
         </IconLink>
       ) : (

@@ -3,7 +3,7 @@ import { LuFileText } from 'react-icons/lu';
 import { FlagChip } from '@components/exam-results/FlagChip';
 import { flags, formatResultValue } from '@components/exam-results/result-flags';
 import type { ResultItem } from '@components/exam-results/ResultVersion';
-import { Card, revealDown, stagger, staggerChildren } from '@components/ui';
+import { Card, Reveal, stagger, staggerChildren } from '@components/ui';
 import { cx } from '@lib/cx';
 import { formatMeasurement } from '@lib/number';
 
@@ -89,18 +89,20 @@ function ItemRow({ item }: { item: ResultItem }) {
       <div className="justify-self-end [grid-area:flag]">
         <FlagChip flag={item.flag} />
       </div>
-      {item.about && open && (
-        <p
-          id={aboutId}
-          className={cx(
-            revealDown,
-            'bg-role-soft text-text col-span-full -mt-1 flex items-start gap-2 rounded-[10px] px-3 py-2.5 text-[0.8125rem] leading-normal',
-          )}
-        >
-          <LuFileText aria-hidden className="text-role-text mt-[3px] size-3.5 shrink-0" />
-          {item.about}
-        </p>
-      )}
+      <Reveal
+        value={(item.about && open && item.about) || null}
+        className="col-span-full [--reveal-gap:--spacing(2.5)]"
+      >
+        {(about) => (
+          <p
+            id={aboutId}
+            className="bg-role-soft text-text flex items-start gap-2 rounded-[10px] px-3 py-2.5 text-[0.8125rem] leading-normal"
+          >
+            <LuFileText aria-hidden className="text-role-text mt-[3px] size-3.5 shrink-0" />
+            {about}
+          </p>
+        )}
+      </Reveal>
     </li>
   );
 }
