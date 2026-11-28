@@ -8,7 +8,7 @@ import { FormAlert } from './FormAlert';
 import { Loaded } from './Loaded';
 import { StatusChip } from './StatusChip';
 import { SuccessCheck } from './SuccessCheck';
-import { SWAP_ENTER } from './Swap';
+import { SWAP_ENTER } from './swap-motion';
 
 beforeEach(() => {
   stubMatchMedia((query) => query === MOTION_QUERY);

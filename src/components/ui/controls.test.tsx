@@ -11,7 +11,7 @@ import { paginationRange } from './pagination-range';
 import { Popover } from './Popover';
 import { SectionCard } from './SectionCard';
 import { Switch } from './Switch';
-import { SWAP_ENTER, SWAP_ENTER_MS } from './Swap';
+import { SWAP_ENTER, SWAP_ENTER_MS } from './swap-motion';
 import { TabPanel, Tabs } from './Tabs';
 import { TOAST_DURATION_MS, ToastProvider } from './ToastProvider';
 import { useToast } from './useToast';

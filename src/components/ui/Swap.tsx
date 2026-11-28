@@ -1,6 +1,7 @@
-import { Component, createContext, createRef, type ReactNode } from 'react';
+import { Component, createRef, type ReactNode } from 'react';
 import { MOTION_EASE, MOTION_MS, motionAllowed } from '@lib/motion';
 import { revealTree } from '@lib/reveal-tree';
+import { SWAP_ENTER, SWAP_ENTER_MS, SWAP_WAVE_MS, SwapHoldContext } from './swap-motion';
 
 interface Ghost {
   node: HTMLElement;
@@ -29,18 +30,9 @@ export interface SwapProps {
   children: ReactNode;
 }
 
-export const SWAP_ENTER: Keyframe[] = [
-  { opacity: 0, transform: 'translateY(12px) scale(0.985)' },
-  { opacity: 1, transform: 'none' },
-];
-
-export const SWAP_ENTER_MS = 520;
-export const SWAP_WAVE_MS = 45;
 const WAVE_MAX = 6;
 const GHOST_HOLD_MS = 200;
 const REVEAL_LAG_MS = 40;
-
-export const SwapHoldContext = createContext(false);
 
 let wave: Arrival[] = [];
 

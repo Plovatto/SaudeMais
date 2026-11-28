@@ -2,7 +2,7 @@ import { useContext, useState, type ReactNode } from 'react';
 import { usePresence } from '@hooks/usePresence';
 import { cx } from '@lib/cx';
 import { MOTION_MS } from '@lib/motion';
-import { SwapHoldContext } from './Swap';
+import { SwapHoldContext } from './swap-motion';
 
 type Empty = null | undefined | false | '';
 
