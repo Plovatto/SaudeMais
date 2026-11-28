@@ -31,6 +31,7 @@
     1
   );
   --duration-instant: 100ms;
+  --duration-quick: 120ms;
   --duration-fast: 150ms;
   --duration-base: 220ms;
   --duration-slow: 300ms;
@@ -45,6 +46,7 @@
   --stagger-step: 40ms;
   --animate-rise: rise var(--duration-slow) var(--ease-out) backwards;
   --animate-fade: fade var(--duration-base) var(--ease-out) both;
+  --animate-fade-quick: fade var(--duration-quick) var(--ease-out) both;
   --animate-fade-out: fade-out var(--duration-base-exit) var(--ease-out) both;
   --animate-drop: drop var(--duration-fast) var(--ease-out) both;
   --animate-lift: lift var(--duration-fast) var(--ease-out) both;
@@ -419,7 +421,7 @@
   @keyframes row-in {
     from {
       opacity: 0;
-      transform: translateY(6px);
+      transform: translateY(var(--shift-sm));
     }
   }
 
@@ -440,7 +442,7 @@
   @keyframes row-out {
     to {
       opacity: 0;
-      transform: translateX(8px);
+      transform: scale(0.98);
     }
   }
 

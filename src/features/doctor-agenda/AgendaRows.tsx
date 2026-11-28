@@ -64,11 +64,12 @@ export interface AgendaRowsProps {
   items: readonly DoctorAppointment[];
   now: Date;
   showNow: boolean;
+  appear?: boolean;
   groupOf?: (appointment: DoctorAppointment) => string;
   row: (appointment: DoctorAppointment) => ReactNode;
 }
 
-export function AgendaRows({ items, now, showNow, groupOf, row }: AgendaRowsProps) {
+export function AgendaRows({ items, now, showNow, appear = true, groupOf, row }: AgendaRowsProps) {
   const upcoming = items.findIndex(({ startsAt }) => new Date(startsAt) > now);
   const nowAt = showNow ? (upcoming === -1 ? items.length : upcoming) : -1;
   const groups = groupConsecutive(
@@ -88,6 +89,7 @@ export function AgendaRows({ items, now, showNow, groupOf, row }: AgendaRowsProp
   return (
     <AnimatedList
       items={entries}
+      appear={appear}
       getKey={(entry) => entry.key}
       className="divide-border divide-y"
       renderItem={(entry) =>

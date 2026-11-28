@@ -9,6 +9,7 @@ export interface AnimatedListProps<T> {
   items: readonly T[];
   getKey: (item: T) => string;
   renderItem: (item: T, state: PresenceState) => ReactNode;
+  appear?: boolean;
   as?: 'ul' | 'ol' | 'tbody';
   className?: string;
   itemClassName?: string;
@@ -26,6 +27,7 @@ export function AnimatedList<T>({
   items,
   getKey,
   renderItem,
+  appear = true,
   as: Tag = 'ul',
   className,
   itemClassName,
@@ -45,7 +47,7 @@ export function AnimatedList<T>({
           data-flip
           inert={entry.state === 'leaving'}
           className={cx(
-            entry.state === 'idle' ? stagger(index, 'row') : entrances[entry.state],
+            entry.state === 'idle' ? appear && stagger(index, 'row') : entrances[entry.state],
             itemClassName,
           )}
         >

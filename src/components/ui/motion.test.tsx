@@ -29,6 +29,11 @@ describe('AnimatedList', () => {
     vi.useRealTimers();
   });
 
+  it('shows the first items at once when it should not play an entrance', () => {
+    render(<AnimatedList items={['a', 'b']} getKey={(id) => id} appear={false} renderItem={(id) => id} />);
+    for (const item of screen.getAllByRole('listitem')) expect(item.className).not.toContain('animate-');
+  });
+
   it('staggers the first items in and keeps them in a list', () => {
     render(list(['a', 'b']));
     const rows = screen.getAllByRole('listitem');

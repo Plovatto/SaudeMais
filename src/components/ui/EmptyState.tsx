@@ -8,17 +8,24 @@ export interface EmptyStateProps {
   description?: string;
   action?: ReactNode;
   className?: string;
+  still?: boolean;
 }
 
-export function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {
+export function EmptyState({ icon, title, description, action, className, still = false }: EmptyStateProps) {
   return (
     <div
       className={cx(
-        'motion-safe:animate-rise flex flex-col items-center gap-3 px-6 py-10 text-center',
+        'flex flex-col items-center gap-3 px-6 py-10 text-center',
+        !still && 'motion-safe:animate-rise',
         className,
       )}
     >
-      <IconSlot className="bg-surface-strong text-text-secondary motion-safe:animate-pop size-14 justify-center rounded-full text-2xl motion-safe:[animation-delay:60ms]">
+      <IconSlot
+        className={cx(
+          'bg-surface-strong text-text-secondary size-14 justify-center rounded-full text-2xl',
+          !still && 'motion-safe:animate-pop motion-safe:[animation-delay:var(--stagger-step)]',
+        )}
+      >
         {icon}
       </IconSlot>
       <div className="flex flex-col gap-1">

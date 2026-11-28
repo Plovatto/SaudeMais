@@ -18,6 +18,7 @@ import {
 } from '@components/ui';
 import { TAB_PARAM } from '@constants/areas';
 import { AGENDA_STATUS_PARAM, AGENDA_TABS, AGENDA_VIEWS } from '@constants/doctor-agenda';
+import { useHasChanged } from '@hooks/useHasChanged';
 import { useListSelection } from '@hooks/useListSelection';
 import { useNow } from '@hooks/useNow';
 import { useSearchDraft } from '@hooks/useSearchDraft';
@@ -101,6 +102,7 @@ export function DoctorAgendaPage() {
   const [dayParam, setDay] = useSearchParam(DAY_PARAM, today);
   const limits = agendaLimits(today);
   const day = isDateWithin(dayParam, limits) ? dayParam : today;
+  const dayChanged = useHasChanged(day);
   const { search, setSearch, searchParam } = useSearchDraft(SEARCH_PARAM, RESET_SELECTION);
   const current: View = view === AGENDA_VIEWS.list ? AGENDA_VIEWS.list : AGENDA_VIEWS.week;
   const actions = useAppointmentActions(current === AGENDA_VIEWS.week ? dayList : results);
@@ -232,7 +234,7 @@ export function DoctorAgendaPage() {
                 className="overflow-hidden"
               >
                 <Loaded when={!week.isPending} fallback={<ListSkeleton />}>
-                  <div key={day} className="motion-safe:animate-fade">
+                  <div key={day} className={dayChanged ? 'motion-safe:animate-fade-quick' : undefined}>
                     <Swap
                       state={week.isError && !week.data ? 'error' : dayItems?.length === 0 ? 'empty' : 'list'}
                     >
@@ -241,6 +243,7 @@ export function DoctorAgendaPage() {
                       )}
                       {dayItems?.length === 0 && (
                         <EmptyState
+                          still={dayChanged}
                           icon={<LuCalendarX />}
                           title="Nenhuma consulta neste dia"
                           description="Escolha outro dia na semana acima."
@@ -251,6 +254,7 @@ export function DoctorAgendaPage() {
                           items={dayItems}
                           now={now}
                           showNow={day === today}
+                          appear={!dayChanged}
                           groupOf={periodLabel}
                           row={row}
                         />
