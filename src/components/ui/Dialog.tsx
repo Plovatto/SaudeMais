@@ -2,6 +2,7 @@ import { memo, useEffect, useEffectEvent, useId, useRef, type ReactNode, type Re
 import { useMediaQuery } from '@hooks/useMediaQuery';
 import { usePresence } from '@hooks/usePresence';
 import { SHEET_QUERY, useSheetDrag } from '@hooks/useSheetDrag';
+import { closeAnimated, stopClosing } from '@lib/close-animated';
 import { cx } from '@lib/cx';
 import { canTakeFocus } from '@lib/focus';
 import { MOTION_MS } from '@lib/motion';
@@ -63,13 +64,16 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) {
+    if (open && dialog.open && closingFromProp.current) {
+      closingFromProp.current = false;
+      stopClosing(dialog);
+    } else if (open && !dialog.open) {
       returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       dialog.showModal();
       initialFocus?.current?.focus();
     } else if (!open && dialog.open) {
       closingFromProp.current = true;
-      dialog.close();
+      void closeAnimated(dialog);
     }
   }, [open, initialFocus]);
 
@@ -106,14 +110,15 @@ export function Dialog({
       {...sheet.dialogProps}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {
-        if (!dismissible) event.preventDefault();
+        event.preventDefault();
+        if (dismissible) void closeAnimated(ref.current);
       }}
       onPointerDown={(event) => {
         pressedBackdrop.current = event.target === event.currentTarget;
       }}
       onClick={(event) => {
         if (dismissible && pressedBackdrop.current && event.target === event.currentTarget)
-          ref.current?.close();
+          void closeAnimated(ref.current);
       }}
       className={cx(
         'border-border bg-surface text-text shadow-overlay m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto rounded-[20px] border p-0',
@@ -141,7 +146,7 @@ export function Dialog({
               {dismissible && (
                 <CloseButton
                   label={closeLabel}
-                  onClick={() => ref.current?.close()}
+                  onClick={() => void closeAnimated(ref.current)}
                   className="absolute end-2 top-2"
                 />
               )}

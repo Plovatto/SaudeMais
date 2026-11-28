@@ -398,14 +398,14 @@
   @keyframes drop-out {
     to {
       opacity: 0;
-      transform: translateY(-4px) scale(0.98);
+      transform: translateY(calc(var(--shift-sm) * -1)) scale(0.97);
     }
   }
 
   @keyframes lift-out {
     to {
       opacity: 0;
-      transform: translateY(4px) scale(0.98);
+      transform: translateY(var(--shift-sm)) scale(0.97);
     }
   }
 
@@ -569,10 +569,11 @@
     dialog[data-motion] {
       --dialog-hidden: translateY(var(--shift-md)) scale(var(--scale-enter));
       --dialog-fade: 0;
+      --dialog-exit: var(--duration-base-exit);
       opacity: var(--dialog-fade);
       transform: var(--dialog-hidden);
       transition-property: opacity, transform, overlay, display;
-      transition-duration: var(--duration-base-exit);
+      transition-duration: var(--dialog-exit);
       transition-timing-function: var(--ease-out);
       transition-behavior: allow-discrete;
     }
@@ -603,6 +604,11 @@
       transition-behavior: allow-discrete;
     }
 
+    dialog[data-motion][open].closing::backdrop {
+      opacity: 0;
+      transition-duration: var(--duration-base-exit);
+    }
+
     dialog[data-motion][open]::backdrop {
       opacity: 1;
       transition-duration: var(--duration-base);
@@ -619,8 +625,8 @@
       dialog:is([data-motion='sheet'], [data-motion='drawer']) {
         --dialog-hidden: translateY(100%);
         --dialog-fade: 1;
-        transition-property: opacity, transform, overlay, display;
-        transition-duration: var(--duration-slow-exit);
+        --dialog-exit: var(--duration-slow-exit);
+        transition-duration: var(--dialog-exit);
       }
 
       dialog:is([data-motion='sheet'], [data-motion='drawer'])[open] {
@@ -644,7 +650,8 @@
       dialog:is([data-motion='side'], [data-motion='drawer']) {
         --dialog-hidden: translateX(100%);
         --dialog-fade: 1;
-        transition-duration: var(--duration-slow-exit);
+        --dialog-exit: var(--duration-slow-exit);
+        transition-duration: var(--dialog-exit);
       }
 
       dialog:is([data-motion='side'], [data-motion='drawer'])[open] {

@@ -7,6 +7,7 @@ import {
   type PointerEvent,
   type RefObject,
 } from 'react';
+import { closeAnimated } from '@lib/close-animated';
 
 export const SHEET_QUERY = '(width < 40rem)';
 
@@ -171,8 +172,9 @@ export function useSheetDrag({ dialogRef, active, dismissible }: SheetDragOption
     const { min, max } = limits.current;
     const tapped = current.travel < TAP_DISTANCE;
     if (dismissible && !tapped && current.over > Math.min(min * 0.3, 160)) {
+      const pulled = dialog.style.transform;
       dialog.style.transform = '';
-      dialog.close();
+      void closeAnimated(dialog, pulled);
       return;
     }
     const target =
@@ -195,7 +197,7 @@ export function useSheetDrag({ dialogRef, active, dismissible }: SheetDragOption
     if (event.key === 'ArrowUp') {
       if (canGrow()) settle(dialog, true);
     } else if (full) settle(dialog, false);
-    else if (dismissible) dialog.close();
+    else if (dismissible) void closeAnimated(dialog);
   };
 
   return {
