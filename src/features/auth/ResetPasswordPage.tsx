@@ -1,7 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useLocation, useNavigate } from 'react-router';
 import { NewPasswordFields } from '@components/forms/NewPasswordFields';
 import { FormAlert, Reveal, staggerChildren, useToast } from '@components/ui';
 import { cx } from '@lib/cx';
@@ -15,21 +14,13 @@ import { AuthLink } from './AuthFooterLink';
 import { AuthSubmit } from './AuthSubmit';
 import { useShake } from './useShake';
 import { AuthScreen } from './AuthScreen';
-
-const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
-
-function tokenFrom(hash: string): string | null {
-  const token = new URLSearchParams(hash.replace(/^#/, '')).get('token');
-  return token && TOKEN_PATTERN.test(token) ? token : null;
-}
+import { useHashToken } from './useHashToken';
 
 export function ResetPasswordPage() {
-  const navigate = useNavigate();
   const go = useAuthNavigate();
   const [submitRef, shake] = useShake();
   const { show } = useToast();
-  const { pathname, search, hash } = useLocation();
-  const [token] = useState(() => tokenFrom(hash));
+  const token = useHashToken();
   const [invalid, setInvalid] = useState(token === null);
   const [focusInvalid, setFocusInvalid] = useState(false);
   const invalidAlert = useRef<HTMLDivElement>(null);
@@ -48,10 +39,6 @@ export function ResetPasswordPage() {
     setFocusInvalid(true);
     return true;
   });
-
-  useEffect(() => {
-    if (hash) void navigate({ pathname, search }, { replace: true });
-  }, [hash, pathname, search, navigate]);
 
   useEffect(() => {
     if (focusInvalid) invalidAlert.current?.focus();
