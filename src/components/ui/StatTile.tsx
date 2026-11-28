@@ -1,9 +1,9 @@
 import { useId, type ReactNode } from 'react';
 import { LuTrendingDown, LuTrendingUp } from 'react-icons/lu';
-import { useCountUp } from '@hooks/useCountUp';
 import { cx } from '@lib/cx';
 import { formatCount } from '@lib/number';
 import { Card } from './Card';
+import { CountUp } from './CountUp';
 import { Skeleton } from './Skeleton';
 
 export interface StatDelta {
@@ -28,25 +28,15 @@ export function DeltaBadge({ delta }: { delta: StatDelta }) {
   const Icon = delta.rising ? LuTrendingUp : LuTrendingDown;
   return (
     <span
+      key={delta.text}
       className={cx(
-        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-[650] whitespace-nowrap tabular-nums',
+        'motion-safe:animate-fade inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-[650] whitespace-nowrap tabular-nums motion-safe:[animation-delay:300ms]',
         delta.good ? 'bg-success-soft text-success-text' : 'bg-danger-soft text-danger-text',
       )}
     >
       <Icon aria-hidden className="size-3" />
       {delta.text}
     </span>
-  );
-}
-
-function CountUp({ value, format }: { value: number; format: (value: number) => string }) {
-  const current = useCountUp(value);
-  if (current === value) return format(value);
-  return (
-    <>
-      <span className="sr-only">{format(value)}</span>
-      <span aria-hidden>{format(current)}</span>
-    </>
   );
 }
 
@@ -67,7 +57,12 @@ function Sparkline({ values }: { values: readonly number[] }) {
   const last = values.at(-1) ?? 0;
   return (
     <div aria-hidden className="relative mt-2.5 h-10 max-[560px]:mt-2 max-[560px]:h-[34px]">
-      <svg viewBox="0 0 100 36" preserveAspectRatio="none" className="block size-full">
+      <svg
+        key={`line-${values.join()}`}
+        viewBox="0 0 100 36"
+        preserveAspectRatio="none"
+        className="motion-safe:animate-wipe-x block size-full"
+      >
         <defs>
           <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
             <stop offset="0" stopColor="var(--chart-1)" stopOpacity="0.22" />
@@ -86,7 +81,8 @@ function Sparkline({ values }: { values: readonly number[] }) {
         />
       </svg>
       <span
-        className="bg-chart-1 absolute end-0 -mt-[5px] size-2.5 translate-x-1/2 rounded-full shadow-[0_0_0_2px_var(--surface)]"
+        key={`dot-${values.join()}`}
+        className="bg-chart-1 motion-safe:animate-badge absolute end-0 -mt-[5px] size-2.5 translate-x-1/2 rounded-full shadow-[0_0_0_2px_var(--surface)] motion-safe:[animation-delay:500ms]"
         style={{ top: `${((y(last) / 36) * 100).toFixed(1)}%` }}
       />
     </div>

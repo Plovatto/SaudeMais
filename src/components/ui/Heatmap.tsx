@@ -26,6 +26,12 @@ const SHADES = [24, 40, 58, 78, 100];
 const shade = (value: number, max: number) =>
   value <= 0 || max <= 0 ? 0 : Math.min(SHADES.length, Math.ceil((value / max) * SHADES.length));
 
+const WAVE_STEP_MS = 12;
+const WAVE_MAX_MS = 300;
+
+const waveDelay = (row: number, column: number) =>
+  `${Math.min((row + column) * WAVE_STEP_MS, WAVE_MAX_MS)}ms`;
+
 const fill = (level: number) =>
   level === 0 ? undefined : `color-mix(in oklab, var(--chart-1) ${SHADES[level - 1]}%, var(--surface))`;
 
@@ -87,7 +93,10 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div aria-hidden className="text-text-muted flex items-center gap-1.5 text-xs">
+        <div
+          aria-hidden
+          className="text-text-muted motion-safe:animate-fade flex items-center gap-1.5 text-xs motion-safe:[animation-delay:200ms]"
+        >
           <span>Menos</span>
           {[0, ...SHADES.map((_, index) => index + 1)].map((level) => (
             <span
@@ -159,6 +168,7 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
                     <td
                       key={column.key}
                       role="gridcell"
+                      style={{ animationDelay: waveDelay(rowIndex, columnIndex) }}
                       data-cell={`${rowIndex}-${columnIndex}`}
                       tabIndex={focused ? 0 : -1}
                       onFocus={() => {
@@ -167,18 +177,18 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
                       }}
                       onPointerEnter={() => setActive(cell)}
                       onPointerDown={() => setActive(cell)}
-                      className="focus-visible:outline-focus rounded-[4px] p-0 focus-visible:outline-2 focus-visible:outline-offset-1"
+                      className="focus-visible:outline-focus motion-safe:animate-cell rounded-[4px] p-0 focus-visible:outline-2 focus-visible:outline-offset-1"
                     >
                       <span className="sr-only">{describe(value)}</span>
                       <span
                         aria-hidden
                         className={cx(
-                          'grid h-6 place-items-center rounded-[4px] font-semibold tabular-nums transition-shadow duration-(--duration-fast) sm:h-7',
+                          'grid h-6 place-items-center rounded-[4px] font-semibold tabular-nums transition-[background-color,color,box-shadow] [transition-duration:var(--duration-base),var(--duration-base),var(--duration-fast)] sm:h-7',
                           level === 0 && 'bg-surface-strong',
                           level >= 4 ? 'text-surface' : 'text-text',
                           lit && 'shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--text-muted)]',
                         )}
-                        style={{ background: fill(level) }}
+                        style={{ backgroundColor: fill(level) }}
                       >
                         {showValues && value > 0 ? formatCount(value) : null}
                       </span>

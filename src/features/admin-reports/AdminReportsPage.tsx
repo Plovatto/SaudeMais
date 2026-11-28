@@ -105,8 +105,13 @@ export function AdminReportsPage() {
   const exporting = useMutation({
     mutationFn: ({ format, report }: { format: ReportFormat; report: AdminReport }) =>
       downloadAdminReport(report.period, format, leaving.current.signal),
-    onSuccess: (file, { format, report }) =>
-      saveFile(file, `relatorio_${report.period.from}_a_${report.period.to}.${format}`),
+    onSuccess: (file, { format, report }) => {
+      saveFile(file, `relatorio_${report.period.from}_a_${report.period.to}.${format}`);
+      show({
+        tone: 'success',
+        message: `Relatório em ${EXPORTS.find((item) => item.format === format)?.label ?? format} baixado.`,
+      });
+    },
     onError: (exportError) => {
       if (!leaving.current.signal.aborted) show({ tone: 'danger', message: errorMessage(exportError) });
     },
@@ -146,7 +151,7 @@ export function AdminReportsPage() {
           <div
             aria-busy={query.isPlaceholderData}
             className={cx(
-              'flex flex-col gap-4 transition-opacity lg:gap-5',
+              'flex flex-col gap-4 transition-opacity duration-(--duration-base) lg:gap-5',
               query.isPlaceholderData && 'opacity-60',
             )}
           >

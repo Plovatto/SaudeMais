@@ -277,9 +277,10 @@
   --animate-pop: pop var(--duration-base) var(--ease-out-quint) both;
   --animate-sheet: sheet var(--duration-slow) var(--ease-out-quint) both;
   --animate-shimmer: shimmer 1.4s linear infinite;
-  --animate-grow: grow 400ms var(--ease-out-quint) both;
-  --animate-grow-x: grow-x 400ms var(--ease-out-quint) both;
-  --animate-donut: donut 400ms var(--ease-out-quint) both;
+  --animate-grow: grow var(--duration-chart) var(--ease-out-quint) both;
+  --animate-grow-x: grow-x var(--duration-chart) var(--ease-out-quint) both;
+  --animate-wipe-x: wipe-x var(--duration-chart) var(--ease-out-quint) both;
+  --animate-nudge: nudge var(--duration-base) var(--ease-out-quint) both;
   --animate-enter: enter 800ms var(--ease-out-quint) backwards;
   --animate-drift-a: drift-a 24s ease-in-out infinite alternate;
   --animate-drift-b: drift-b 30s ease-in-out infinite alternate;
@@ -644,10 +645,19 @@
     }
   }
 
-  @keyframes donut {
+  @keyframes wipe-x {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes nudge {
     from {
       opacity: 0;
-      transform: rotate(-40deg) scale(0.96);
+      transform: translateX(var(--nudge, 8px));
     }
   }
 }

@@ -6,7 +6,9 @@ import { PageColumn } from '@components/layout/PageColumn';
 import { PageHeader } from '@components/layout/PageHeader';
 import { Button, CtaBar, ctaButton, stagger, TabPanel, Tabs } from '@components/ui';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
+import { usePresence } from '@hooks/usePresence';
 import { cx } from '@lib/cx';
+import { MOTION_MS } from '@lib/motion';
 import { queryKeys } from '@lib/query-keys';
 import { AnnouncementsSection } from './AnnouncementsSection';
 import { ExamTypesSection } from './ExamTypesSection';
@@ -48,6 +50,7 @@ const TAB_OF: Record<string, TabValue> = {
 export function AdminSettingsPage() {
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const policy = usePolicySettings();
+  const saveBar = usePresence(policy.dirty, MOTION_MS.exit);
   const section = useParams()['*'] ?? '';
   const tab = Object.hasOwn(TAB_OF, section) ? TAB_OF[section] : undefined;
   const navigate = useNavigate();
@@ -108,7 +111,16 @@ export function AdminSettingsPage() {
         <PageHeader
           title="Configurações"
           subtitle="Regras que valem para toda a clínica."
-          action={desktop && policy.dirty && save('Salvar configurações')}
+          action={
+            desktop &&
+            saveBar.mounted &&
+            save(
+              'Salvar configurações',
+              saveBar.leaving
+                ? 'motion-safe:animate-fade-out pointer-events-none'
+                : 'motion-safe:animate-pop',
+            )
+          }
         />
         <div className={cx('flex flex-col gap-4 lg:gap-5', stagger(0))}>
           <Tabs<TabValue>

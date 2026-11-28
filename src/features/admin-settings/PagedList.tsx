@@ -1,7 +1,8 @@
 import { keepPreviousData, useQuery, type QueryKey } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { ListSkeleton, Pagination, QueryError } from '@components/ui';
 import { useClampedPage, usePageParam } from '@hooks/usePageParam';
+import { useSettledKey } from '@hooks/useSettledKey';
 import type { Page } from '@lib/api/page';
 import type { MessageOverrides } from '@lib/messages/errors.pt-BR';
 import { SettingsFooter } from './SettingsCard';
@@ -32,6 +33,7 @@ export function PagedList<T>({
     placeholderData: keepPreviousData,
   });
   const { lastPage, outOfRange } = useClampedPage(page, setPage, query.data);
+  const shownPage = useSettledKey(JSON.stringify([...queryKey, page]), !query.isPlaceholderData);
 
   return (
     <>
@@ -39,7 +41,7 @@ export function PagedList<T>({
       {query.isError && (
         <QueryError padded error={query.error} messages={messages} onRetry={() => void query.refetch()} />
       )}
-      {query.data && !outOfRange && children(query.data.items)}
+      {query.data && !outOfRange && <Fragment key={shownPage}>{children(query.data.items)}</Fragment>}
       <SettingsFooter>
         {footer}
         <Pagination

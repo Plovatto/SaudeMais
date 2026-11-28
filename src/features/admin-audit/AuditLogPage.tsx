@@ -12,8 +12,10 @@ import {
   FormAlert,
   ListRow,
   ListSkeleton,
+  Loaded,
   QueryError,
   Select,
+  stagger,
 } from '@components/ui';
 import { groupHeader } from '@components/ui/styles';
 import { useSearchParam } from '@hooks/useSearchParam';
@@ -90,10 +92,12 @@ function AuditRow({ entry, onOpen }: { entry: AuditLog; onOpen: (entry: AuditLog
 function AuditDay({
   day,
   entries,
+  arrivals,
   onOpen,
 }: {
   day: string;
   entries: AuditLog[];
+  arrivals: ReadonlyMap<string, number>;
   onOpen: (entry: AuditLog) => void;
 }) {
   const headingId = useId();
@@ -103,11 +107,14 @@ function AuditDay({
         {dayLabel(day)}
       </h2>
       <ul aria-labelledby={headingId} className="divide-border divide-y">
-        {entries.map((entry) => (
-          <li key={entry.id}>
-            <AuditRow entry={entry} onOpen={onOpen} />
-          </li>
-        ))}
+        {entries.map((entry) => {
+          const arrival = arrivals.get(entry.id);
+          return (
+            <li key={entry.id} className={arrival === undefined ? undefined : stagger(arrival, 'row')}>
+              <AuditRow entry={entry} onOpen={onOpen} />
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -173,7 +180,11 @@ export function AuditLogPage() {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
-  const entries = query.data?.pages.flatMap((page) => page.items) ?? [];
+  const pages = query.data?.pages ?? [];
+  const entries = pages.flatMap((page) => page.items);
+  const arrivals = new Map(
+    pages.slice(1).flatMap((page) => page.items.map((entry, index) => [entry.id, index] as const)),
+  );
   const open = entries.find((entry) => entry.id === openId);
   const { error } = query;
   const fieldErrors =
@@ -186,65 +197,71 @@ export function AuditLogPage() {
       <div className="flex flex-col gap-4 lg:gap-5">
         <PeriodControls config={AUDIT_PERIODS} errors={fieldErrors ?? NO_ERRORS} />
         <AuditFiltersCard />
-        {query.isPending && (
-          <Card variant="plain" aria-busy="true">
-            <ListSkeleton />
-          </Card>
-        )}
-        {query.isError && !query.data && !fieldErrors && (
-          <Card>
-            <QueryError error={error} onRetry={() => void query.refetch()} />
-          </Card>
-        )}
-        {query.isSuccess && entries.length === 0 && (
-          <Card>
-            <EmptyState
-              icon={filtered ? <LuSearchX /> : <LuHistory />}
-              title={filtered ? 'Nenhum registro com esses filtros' : 'Nenhum registro no período'}
-              description={
-                filtered
-                  ? 'Tente outro período, ação ou tipo de item.'
-                  : 'As ações de administradores, integrações e rotinas aparecem aqui.'
-              }
-            />
-          </Card>
-        )}
-        {entries.length > 0 && (
-          <>
-            <Card
-              as="section"
-              ref={listRef}
-              tabIndex={-1}
-              variant="plain"
-              aria-label="Registros de auditoria"
-              className="overflow-hidden focus:outline-none"
-            >
-              {groupConsecutive(entries, dayOf).map((group) => (
-                <AuditDay
-                  key={group.key}
-                  day={group.key}
-                  entries={group.items}
-                  onOpen={(entry) => setOpenId(entry.id)}
-                />
-              ))}
+        <Loaded
+          when={!query.isPending}
+          className="flex flex-col gap-4 lg:gap-5"
+          fallback={
+            <Card variant="plain" aria-busy="true">
+              <ListSkeleton />
             </Card>
-            <p aria-live="polite" className="sr-only">
-              {plural(entries.length, 'registro carregado', 'registros carregados')}
-            </p>
-            {query.isFetchNextPageError && <FormAlert>{errorMessage(error)}</FormAlert>}
-            {query.hasNextPage && (
-              <Button
-                variant="secondary"
-                className="self-center"
-                loading={query.isFetchingNextPage}
-                loadingLabel="Carregando"
-                onClick={() => void query.fetchNextPage()}
+          }
+        >
+          {query.isError && !query.data && !fieldErrors && (
+            <Card>
+              <QueryError error={error} onRetry={() => void query.refetch()} />
+            </Card>
+          )}
+          {query.isSuccess && entries.length === 0 && (
+            <Card>
+              <EmptyState
+                icon={filtered ? <LuSearchX /> : <LuHistory />}
+                title={filtered ? 'Nenhum registro com esses filtros' : 'Nenhum registro no período'}
+                description={
+                  filtered
+                    ? 'Tente outro período, ação ou tipo de item.'
+                    : 'As ações de administradores, integrações e rotinas aparecem aqui.'
+                }
+              />
+            </Card>
+          )}
+          {entries.length > 0 && (
+            <>
+              <Card
+                as="section"
+                ref={listRef}
+                tabIndex={-1}
+                variant="plain"
+                aria-label="Registros de auditoria"
+                className="overflow-hidden focus:outline-none"
               >
-                Carregar mais
-              </Button>
-            )}
-          </>
-        )}
+                {groupConsecutive(entries, dayOf).map((group) => (
+                  <AuditDay
+                    key={group.key}
+                    day={group.key}
+                    entries={group.items}
+                    arrivals={arrivals}
+                    onOpen={(entry) => setOpenId(entry.id)}
+                  />
+                ))}
+              </Card>
+              <p aria-live="polite" className="sr-only">
+                {plural(entries.length, 'registro carregado', 'registros carregados')}
+              </p>
+              {query.isFetchNextPageError && <FormAlert>{errorMessage(error)}</FormAlert>}
+              {query.hasNextPage && (
+                <Button
+                  variant="secondary"
+                  className="self-center"
+                  loading={query.isFetchingNextPage}
+                  loadingLabel="Carregando"
+                  onClick={() => void query.fetchNextPage()}
+                >
+                  Carregar mais
+                </Button>
+              )}
+            </>
+          )}
+        </Loaded>
       </div>
       <AuditEntryDrawer entry={open} onClose={() => setOpenId(undefined)} fallbackFocus={listRef} />
     </>
