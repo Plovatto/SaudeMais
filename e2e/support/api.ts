@@ -84,4 +84,13 @@ export const api = {
     ).count,
   saveSchedule: (token: string, data: Schemas['SaveDoctorScheduleRequest']) =>
     call<Schemas['SavedDoctorSchedule']>('PUT', '/api/doctor/schedule', { token, data }),
+  raiseActiveLimits: async (token: string) => {
+    const { updatedAt: _updatedAt, ...policy } = await call<Schemas['Policy']>('GET', '/api/admin/policy', {
+      token,
+    });
+    return call<Schemas['Policy']>('PUT', '/api/admin/policy', {
+      token,
+      data: { ...policy, maxActiveBookings: 50, maxActiveAppointments: 50, maxActiveExams: 50 },
+    });
+  },
 };
