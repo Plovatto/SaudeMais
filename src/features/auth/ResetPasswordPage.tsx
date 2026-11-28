@@ -12,7 +12,8 @@ import { confirmPasswordReset } from './auth-api';
 import { resetPasswordSchema, type ResetPasswordValues } from './auth-schemas';
 import { useAuthNavigate } from './auth-leave';
 import { AuthLink } from './AuthFooterLink';
-import { AuthSubmit, useShake } from './AuthSubmit';
+import { AuthSubmit } from './AuthSubmit';
+import { useShake } from './useShake';
 import { AuthScreen } from './AuthScreen';
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
