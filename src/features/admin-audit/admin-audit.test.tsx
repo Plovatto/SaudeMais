@@ -4,7 +4,7 @@ import openapi from '@lib/api/openapi.json';
 import { stubMatchMedia } from '@/test/match-media';
 import { renderApp, serveApi, type ApiRoute } from '@/test/render-app';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
-import { ACTION_LABELS } from './audit-catalog';
+import { ACTION_LABELS, metadataRows } from './audit-catalog';
 
 const PATH = '/api/admin/audit-logs';
 
@@ -42,6 +42,30 @@ describe('admin audit log', () => {
 
     expect(actions.length).toBeGreaterThan(30);
     expect(Object.keys(ACTION_LABELS).sort()).toEqual([...actions].sort());
+  });
+
+  it('writes the details with units, names and dates people can read', () => {
+    expect(
+      metadataRows({
+        reminderLeadHours: 1,
+        auditRetentionDays: 180,
+        appointmentDurationMin: 30,
+        activeDays: [1, 3],
+        audienceRoles: 'patient,admin',
+        severity: 'critical',
+        isActive: false,
+        endsAt: null,
+      }).map(({ label, value }) => `${label}: ${value}`),
+    ).toEqual([
+      'Lembrete por e-mail: 1 hora',
+      'Auditoria guardada: 180 dias',
+      'Duração da consulta: 30 minutos',
+      'Dias de atendimento: Segunda-feira, Quarta-feira',
+      'Para quem: Paciente, Administrador',
+      'Importância: Crítico',
+      'Ativo: Não',
+      'Fim: —',
+    ]);
   });
 
   it('opens from the admin navigation and lists entries by day with who did what', async () => {

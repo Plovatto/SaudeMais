@@ -31,6 +31,7 @@ export const serveSettings = (routes: Record<string, ApiRoute>) =>
     '/api/admin/exam-types': emptyList,
     '/api/admin/units': emptyList,
     '/api/admin/integration-clients': emptyList,
+    '/api/admin/announcements': emptyList,
     '/api/admin/policy': () => ({ status: 200, body: policy }),
     ...routes,
   });
