@@ -8,6 +8,7 @@ import { usePresence } from '@hooks/usePresence';
 import { fetchVisibleAnnouncements, type VisibleAnnouncement } from '@lib/api/announcements-api';
 import { useCurrentUser } from '@lib/auth/useSession';
 import { cx } from '@lib/cx';
+import { focusMain } from '@lib/focus';
 import { readDismissed, rememberDismissed } from '@lib/dismissed-announcements';
 import { MOTION_MS } from '@lib/motion';
 import { queryKeys } from '@lib/query-keys';
@@ -95,6 +96,7 @@ export function AnnouncementBanner({ role }: { role: Role }) {
     setDirection(1);
     setDismissed(next);
     rememberDismissed(user.id, next);
+    if (visible.length === 1) focusMain();
   };
   const page = (next: number, towards: Direction) => {
     setDirection(towards);

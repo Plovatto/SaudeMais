@@ -6,3 +6,7 @@ export function canTakeFocus(element: Element | null | undefined): element is HT
     !element.matches(':disabled')
   );
 }
+
+export function focusMain(): void {
+  document.querySelector<HTMLElement>('main')?.focus();
+}

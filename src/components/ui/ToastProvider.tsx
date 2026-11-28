@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { LuCircleAlert, LuCircleCheck, LuInfo } from 'react-icons/lu';
 import { cx } from '@lib/cx';
+import { focusMain } from '@lib/focus';
 import { useFlip } from '@hooks/useFlip';
 import { useSwipeDismiss } from '@hooks/useSwipeDismiss';
 import { usePresenceList } from '@hooks/usePresenceList';
@@ -73,10 +74,8 @@ function Toast({ toast, leaving, onDismiss }: ToastProps) {
   }, [paused, leaving, toast.id, onDismiss]);
 
   const close = () => {
-    const target = returnFocus.current?.isConnected
-      ? returnFocus.current
-      : document.querySelector<HTMLElement>('main');
-    target?.focus();
+    if (returnFocus.current?.isConnected) returnFocus.current.focus();
+    else focusMain();
     onDismiss(toast.id);
   };
   const swipe = useSwipeDismiss(() => onDismiss(toast.id));
