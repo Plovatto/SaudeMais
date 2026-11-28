@@ -60,8 +60,13 @@ export function AuthScreen({ art, title, subtitle, children, wide = false }: Aut
       </div>
       <div className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col justify-end gap-7 pt-12 sm:justify-center sm:gap-8 sm:px-6 sm:pt-14 sm:pb-8 lg:contents">
         <section className="flex flex-col items-center gap-3 text-center lg:flex-1 lg:items-start lg:justify-center lg:gap-10 lg:px-16 lg:py-16 lg:text-start xl:px-24">
-          <div className={cx('flex flex-col items-center gap-4 sm:gap-6 lg:flex-row lg:gap-3.5', stagger(0, 'enter'))}>
-            <span className="motion-safe:animate-logo-pop relative grid size-16 place-items-center sm:size-20 rounded-full border border-white/30 bg-white/12 shadow-[0_16px_32px_-16px_rgb(2_40_42/0.6)] backdrop-blur-md lg:size-12">
+          <div
+            className={cx(
+              'flex flex-col items-center gap-4 sm:gap-6 lg:flex-row lg:gap-3.5',
+              stagger(0, 'enter'),
+            )}
+          >
+            <span className="motion-safe:animate-logo-pop relative grid size-16 place-items-center rounded-full border border-white/30 bg-white/12 shadow-[0_16px_32px_-16px_rgb(2_40_42/0.6)] backdrop-blur-md sm:size-20 lg:size-12">
               <span aria-hidden className={ripple} />
               <span aria-hidden className={cx(ripple, '[animation-delay:1.6s]')} />
               <Logo className="w-9 sm:w-11 lg:w-7" />
@@ -98,8 +103,8 @@ export function AuthScreen({ art, title, subtitle, children, wide = false }: Aut
         <div
           className={cx(
             staggerDelay(1),
-            'motion-safe:animate-sheet-up lg:motion-safe:animate-panel bg-surface text-text relative flex w-full min-w-0 flex-1 flex-col rounded-t-[32px] px-6 pt-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] border-t border-white/10 dark:bg-[color-mix(in_oklab,var(--surface)_90%,#0d7f82)] shadow-[0_-24px_48px_-30px_rgb(1_30_31/0.75)] [--focus:var(--role-strong)]',
-            'sm:mx-auto sm:max-w-[480px] sm:flex-none sm:justify-center sm:rounded-[28px] sm:px-10 sm:py-12 sm:shadow-[inset_0_1px_0_rgb(255_255_255/0.7),0_44px_80px_-36px_rgb(2_40_42/0.7),0_14px_28px_-14px_rgb(2_40_42/0.35)] sm:border-t-0 sm:ring-1 sm:ring-white/50',
+            'motion-safe:animate-sheet-up lg:motion-safe:animate-panel bg-surface text-text relative flex w-full min-w-0 flex-1 flex-col rounded-t-[32px] border-t border-white/10 px-6 pt-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] shadow-[0_-24px_48px_-30px_rgb(1_30_31/0.75)] [--focus:var(--role-strong)] dark:bg-[color-mix(in_oklab,var(--surface)_90%,#0d7f82)]',
+            'sm:mx-auto sm:max-w-[480px] sm:flex-none sm:justify-center sm:rounded-[28px] sm:border-t-0 sm:px-10 sm:py-12 sm:shadow-[inset_0_1px_0_rgb(255_255_255/0.7),0_44px_80px_-36px_rgb(2_40_42/0.7),0_14px_28px_-14px_rgb(2_40_42/0.35)] sm:ring-1 sm:ring-white/50',
             'lg:mx-0 lg:min-h-dvh lg:w-[46%] lg:max-w-none lg:shrink-0 lg:rounded-none lg:py-16 lg:shadow-[-40px_0_90px_-40px_rgb(1_30_31/0.7)] lg:ring-0',
             wide ? 'lg:px-10 xl:px-12' : 'lg:px-14 xl:px-20',
           )}
