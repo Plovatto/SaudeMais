@@ -762,6 +762,7 @@ html[data-nav='back']::view-transition-new(.page) {
 }
 
 ::view-transition-group(.morph) {
+  z-index: 1;
   animation-duration: var(--duration-slow);
   animation-timing-function: var(--ease-in-out);
 }
