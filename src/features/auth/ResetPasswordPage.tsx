@@ -56,15 +56,16 @@ export function ResetPasswordPage() {
     if (focusInvalid) invalidAlert.current?.focus();
   }, [focusInvalid]);
 
-  const onSubmit = handleSubmit((values) =>
-    run(async () => {
-      if (!token) return;
-      await confirmPasswordReset(token, values);
-      if (sessionToken()) endSession('signed-out');
-      show({ message: 'Senha redefinida. Entre com a nova senha.', tone: 'success' });
-      await go('/login', { replace: true });
-    }),
-  shake,
+  const onSubmit = handleSubmit(
+    (values) =>
+      run(async () => {
+        if (!token) return;
+        await confirmPasswordReset(token, values);
+        if (sessionToken()) endSession('signed-out');
+        show({ message: 'Senha redefinida. Entre com a nova senha.', tone: 'success' });
+        await go('/login', { replace: true });
+      }),
+    shake,
   );
 
   return (

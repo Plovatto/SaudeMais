@@ -101,7 +101,10 @@ export function LoginPage() {
               .getElementById(PAGE_TITLE_ID)
               ?.scrollIntoView({ block: 'nearest', behavior: motionAllowed() ? 'smooth' : 'auto' });
             fill([
-              { text: account.email, write: (value, done) => setValue('email', value, { shouldValidate: done }) },
+              {
+                text: account.email,
+                write: (value, done) => setValue('email', value, { shouldValidate: done }),
+              },
               {
                 text: account.password,
                 write: (value, done) => setValue('password', value, { shouldValidate: done }),

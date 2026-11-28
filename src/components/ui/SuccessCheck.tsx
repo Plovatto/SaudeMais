@@ -29,7 +29,12 @@ export function CheckMark({ className }: { className?: string }) {
       strokeLinejoin="round"
       className={className}
     >
-      <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} strokeDasharray="1" className="motion-safe:animate-check" />
+      <path
+        d="M5 12.5l4.5 4.5L19 7.5"
+        pathLength={1}
+        strokeDasharray="1"
+        className="motion-safe:animate-check"
+      />
     </svg>
   );
 }

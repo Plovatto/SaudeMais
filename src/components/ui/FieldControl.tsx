@@ -23,7 +23,10 @@ export function FieldError({ id, children }: { id?: string | undefined; children
       {(message) => (
         <p
           id={id}
-          className={cx(revealDown, 'text-danger-text flex items-center gap-1.5 text-[0.8125rem] font-medium')}
+          className={cx(
+            revealDown,
+            'text-danger-text flex items-center gap-1.5 text-[0.8125rem] font-medium',
+          )}
         >
           <LuCircleAlert aria-hidden className="shrink-0" />
           {message}

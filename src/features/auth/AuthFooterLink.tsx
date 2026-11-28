@@ -4,7 +4,12 @@ import { hitArea } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import { isPlainClick, useAuthNavigate } from './auth-leave';
 
-export function AuthLink({ to, className, onClick, ...props }: ComponentProps<typeof TextLink> & { to: string }) {
+export function AuthLink({
+  to,
+  className,
+  onClick,
+  ...props
+}: ComponentProps<typeof TextLink> & { to: string }) {
   const go = useAuthNavigate();
   return (
     <TextLink
@@ -29,8 +34,7 @@ export function AuthFooter({ children }: { children: ReactNode }) {
 export function AuthFooterLink({ question, label, to }: { question: string; label: string; to: string }) {
   return (
     <AuthFooter>
-      {question}{' '}
-      <AuthLink to={to}>{label}</AuthLink>
+      {question} <AuthLink to={to}>{label}</AuthLink>
     </AuthFooter>
   );
 }
