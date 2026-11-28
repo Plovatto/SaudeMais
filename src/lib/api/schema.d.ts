@@ -3030,22 +3030,22 @@ export interface components {
              * @description Antecedência, em horas, do e-mail de lembrete enviado para agendamentos confirmados.
              * @example 24
              */
-            reminderLeadHours: number;
+            reminderLeadHours?: number;
             /**
              * @description Horas após o início de uma consulta confirmada sem registro de desfecho para a rotina concluí-la automaticamente.
              * @example 72
              */
-            autoCompleteAfterHours: number;
+            autoCompleteAfterHours?: number;
             /**
              * @description Dias em que as notificações são mantidas antes de serem apagadas pela rotina de limpeza.
              * @example 90
              */
-            notificationRetentionDays: number;
+            notificationRetentionDays?: number;
             /**
              * @description Dias em que os registros de auditoria são mantidos antes de serem apagados pela rotina de limpeza.
              * @example 180
              */
-            auditRetentionDays: number;
+            auditRetentionDays?: number;
         };
         Policy: {
             /**
@@ -4165,7 +4165,7 @@ export interface operations {
                 actorId?: string;
                 /** @description Só registros deste tipo de item, como `user`, `unit` ou `settings`. */
                 entityType?: string;
-                /** @description Só registros deste item. Combine com `entityType`. */
+                /** @description Só registros deste item. Exige `entityType`. */
                 entityId?: string;
                 /** @description O `nextCursor` da resposta anterior, para buscar os registros mais antigos. */
                 cursor?: string;

@@ -3288,11 +3288,7 @@
           "minLeadMinutes",
           "maxActiveBookings",
           "maxActiveAppointments",
-          "maxActiveExams",
-          "reminderLeadHours",
-          "autoCompleteAfterHours",
-          "notificationRetentionDays",
-          "auditRetentionDays"
+          "maxActiveExams"
         ],
         "additionalProperties": false
       },
@@ -5904,11 +5900,11 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
-              "description": "Só registros deste item. Combine com `entityType`.",
+              "description": "Só registros deste item. Exige `entityType`.",
               "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
             },
             "required": false,
-            "description": "Só registros deste item. Combine com `entityType`.",
+            "description": "Só registros deste item. Exige `entityType`.",
             "name": "entityId",
             "in": "query"
           },
