@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
-import { CloseButton, IconButton } from '@components/ui';
+import { CloseButton, IconButton, Reveal } from '@components/ui';
 import { softTones } from '@components/ui/styles';
 import type { Role } from '@constants/areas';
 import { usePresence } from '@hooks/usePresence';
@@ -133,7 +133,9 @@ export function AnnouncementBanner({ role }: { role: Role }) {
                 {announcement.body}
               </p>
             </div>
-            {visible.length > 1 && <Pager index={current} total={visible.length} onChange={page} />}
+            <Reveal value={visible.length > 1 || null} className="[--reveal-gap:--spacing(0.5)]">
+              {() => <Pager index={current} total={visible.length} onChange={page} />}
+            </Reveal>
           </div>
           <CloseButton label={`Dispensar o comunicado ${announcement.title}`} onClick={dismiss} />
         </article>

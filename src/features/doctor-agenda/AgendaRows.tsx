@@ -1,7 +1,7 @@
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { bookingStatus, hasStarted } from '@components/bookings/booking-display';
 import { DateTile } from '@components/bookings/DateTile';
-import { ListRow, stagger, StatusChip } from '@components/ui';
+import { AnimatedList, ListRow, StatusChip } from '@components/ui';
 import { groupHeader, overline } from '@components/ui/styles';
 import { visitTypeLabels } from '@constants/visit-types';
 import type { DoctorAppointment } from '@lib/api/models';
@@ -9,11 +9,16 @@ import { cx } from '@lib/cx';
 import { formatTime } from '@lib/date';
 import { groupConsecutive } from '@lib/group';
 
+type Entry =
+  | { key: string; kind: 'now' }
+  | { key: string; kind: 'header'; label: string }
+  | { key: string; kind: 'row'; appointment: DoctorAppointment };
+
 function NowLine({ now }: { now: Date }) {
   return (
-    <li className="text-danger-text after:bg-danger flex items-center gap-2.5 px-4 py-1 text-[0.6875rem] font-bold tracking-[0.05em] uppercase after:h-px after:flex-1 after:opacity-45 lg:px-5">
+    <div className="text-danger-text after:bg-danger flex items-center gap-2.5 px-4 py-1 text-[0.6875rem] font-bold tracking-[0.05em] uppercase after:h-px after:flex-1 after:opacity-45 lg:px-5">
       Agora · {formatTime(now.toISOString())}
-    </li>
+    </div>
   );
 }
 
@@ -70,18 +75,30 @@ export function AgendaRows({ items, now, showNow, groupOf, row }: AgendaRowsProp
     items.map((appointment, index) => ({ appointment, index })),
     ({ appointment }) => groupOf?.(appointment) ?? '',
   );
+  const entries: Entry[] = [];
+  groups.forEach(({ key, items: grouped }) =>
+    grouped.forEach(({ appointment, index }, position) => {
+      if (index === nowAt) entries.push({ key: 'now', kind: 'now' });
+      if (position === 0 && key)
+        entries.push({ key: `header:${appointment.id}`, kind: 'header', label: key });
+      entries.push({ key: `row:${appointment.id}`, kind: 'row', appointment });
+    }),
+  );
+  if (nowAt === items.length) entries.push({ key: 'now', kind: 'now' });
   return (
-    <ul className="divide-border divide-y">
-      {groups.map(({ key, items: entries }) =>
-        entries.map(({ appointment, index }, position) => (
-          <Fragment key={appointment.id}>
-            {index === nowAt && <NowLine now={now} />}
-            {position === 0 && key && <li className={cx(groupHeader, overline)}>{key}</li>}
-            <li className={cx('@container', stagger(index))}>{row(appointment)}</li>
-          </Fragment>
-        )),
-      )}
-      {nowAt === items.length && <NowLine now={now} />}
-    </ul>
+    <AnimatedList
+      items={entries}
+      getKey={(entry) => entry.key}
+      className="divide-border divide-y"
+      renderItem={(entry) =>
+        entry.kind === 'now' ? (
+          <NowLine now={now} />
+        ) : entry.kind === 'header' ? (
+          <div className={cx(groupHeader, overline)}>{entry.label}</div>
+        ) : (
+          <div className="@container">{row(entry.appointment)}</div>
+        )
+      }
+    />
   );
 }

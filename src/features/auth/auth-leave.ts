@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore, type MouseEvent } from 'react';
 import { useNavigate, type NavigateOptions, type To } from 'react-router';
 import { motionAllowed } from '@lib/motion';
+import { crossfadeNextTransition } from '@lib/view-transition';
 
 export type AuthLeave = 'page' | 'app';
 
@@ -10,9 +11,6 @@ interface Leaving {
 }
 
 const LEAVE_MS = 240;
-const CROSSFADE_MS = 900;
-
-let crossfade: ReturnType<typeof setTimeout> | undefined;
 
 let leaving: Leaving | null = null;
 const listeners = new Set<() => void>();
@@ -38,11 +36,12 @@ export function useAuthLeaving(path: string): AuthLeave | null {
 
 export function leaveAuth(kind: AuthLeave): Promise<void> {
   if (!motionAllowed()) return Promise.resolve();
+  if (kind === 'app') {
+    crossfadeNextTransition();
+    return Promise.resolve();
+  }
   publish({ kind, path: window.location.pathname });
-  const root = document.documentElement;
-  root.dataset.authLeave = kind;
-  clearTimeout(crossfade);
-  if (kind === 'page' && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
   return new Promise((resolve) => setTimeout(resolve, LEAVE_MS));
 }
 
@@ -59,8 +58,6 @@ export function isPlainClick(event: MouseEvent): boolean {
 
 export function endAuthLeave() {
   if (leaving) publish(null);
-  clearTimeout(crossfade);
-  crossfade = setTimeout(() => delete document.documentElement.dataset.authLeave, CROSSFADE_MS);
 }
 
 export function useAuthNavigate() {

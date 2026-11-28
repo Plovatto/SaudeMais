@@ -155,11 +155,15 @@ export function AdminSettingsPage() {
           {panel('comunicados', <AnnouncementsSection />)}
         </div>
       </PageColumn>
-      {!desktop && policy.dirty && (
-        <CtaBar aboveNav icon={<LuSlidersHorizontal />} title="Configurações" sub="Valem para toda a clínica">
-          {save('Salvar', ctaButton)}
-        </CtaBar>
-      )}
+      <CtaBar
+        aboveNav
+        open={!desktop && policy.dirty}
+        icon={<LuSlidersHorizontal />}
+        title="Configurações"
+        sub="Valem para toda a clínica"
+      >
+        {save('Salvar', ctaButton)}
+      </CtaBar>
     </>
   );
 }

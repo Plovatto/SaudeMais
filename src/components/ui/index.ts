@@ -7,6 +7,7 @@ export { Checkbox, type CheckboxProps } from './Checkbox';
 export { CloseButton } from './CloseButton';
 export { Collapse, detailsReveal, revealDown, type CollapseProps } from './Collapse';
 export { Reveal, type RevealProps } from './Reveal';
+export { Swap, type SwapProps } from './Swap';
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
 export { CountBadge } from './CountBadge';
 export { CountUp, type CountUpProps } from './CountUp';
@@ -36,7 +37,6 @@ export { QuickActions, type QuickAction, type QuickActionsProps } from './QuickA
 export { CheckChips, RadioChips, type CheckChipsProps, type RadioChipsProps } from './RadioChips';
 export { SearchInput, type SearchInputProps } from './SearchInput';
 export { SectionCard, type SectionCardProps } from './SectionCard';
-export { Select, type SelectProps } from './Select';
 export { Segmented, type SegmentedProps } from './Segmented';
 export { SheetMore } from './SheetMore';
 export { Skeleton } from './Skeleton';

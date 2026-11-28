@@ -315,11 +315,11 @@ describe('patient home', { timeout: 15_000 }, () => {
     renderApp('/paciente');
 
     const region = within(await screen.findByRole('region', { name: 'Minha saúde' }));
+    expect(await region.findByText(/depois que o médico registrar suas consultas/)).toBeVisible();
     expect(region.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       'Pressão arterial—Sem registro',
       'Peso—Sem registro',
     ]);
-    expect(await region.findByText(/depois que o médico registrar suas consultas/)).toBeVisible();
   });
 
   it('shows the latest pressure and weight with when they were recorded', async () => {

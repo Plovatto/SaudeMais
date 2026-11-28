@@ -21,6 +21,14 @@ export const test = base.extend<{ signedIn: (role: ExampleRole) => Promise<Page>
 export { expect };
 
 export async function expectAccessible(page: Page) {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          animation.playState !== 'running' || animation.effect?.getComputedTiming().iterations === Infinity,
+      ),
+  );
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   const blocking = violations
     .filter(({ impact }) => impact && BLOCKING_IMPACTS.has(impact))

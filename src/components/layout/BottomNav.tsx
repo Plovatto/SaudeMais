@@ -34,13 +34,25 @@ function Tab({ item }: { item: NavItem }) {
   );
 }
 
-export function BottomNav({ tabs, fab }: { tabs: NavItem[]; fab: NavItem | undefined }) {
+export function BottomNav({
+  tabs,
+  fab,
+  leaving = false,
+}: {
+  tabs: NavItem[];
+  fab: NavItem | undefined;
+  leaving?: boolean;
+}) {
   const middle = Math.ceil(tabs.length / 2);
   return (
     <nav
       aria-label="Principal"
       data-vt="nav"
-      className="border-border bg-surface shadow-dock fixed inset-x-0 bottom-0 z-30 border-t ps-[max(0.5rem,env(safe-area-inset-left))] pe-[max(0.5rem,env(safe-area-inset-right))] pt-2 pb-[calc(0.625rem+env(safe-area-inset-bottom))] lg:hidden print:hidden"
+      inert={leaving}
+      className={cx(
+        leaving ? 'motion-safe:animate-dock-out' : 'motion-safe:animate-dock-in',
+        'border-border bg-surface shadow-dock fixed inset-x-0 bottom-0 z-30 border-t ps-[max(0.5rem,env(safe-area-inset-left))] pe-[max(0.5rem,env(safe-area-inset-right))] pt-2 pb-[calc(0.625rem+env(safe-area-inset-bottom))] lg:hidden print:hidden',
+      )}
     >
       <ul className="grid auto-cols-fr grid-flow-col items-end">
         {tabs.slice(0, middle).map((item) => (

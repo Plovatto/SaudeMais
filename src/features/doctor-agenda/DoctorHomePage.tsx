@@ -10,7 +10,9 @@ import {
   ListSkeleton,
   QueryError,
   QuickActions,
+  Reveal,
   stagger,
+  Swap,
   type QuickAction,
 } from '@components/ui';
 import { areas } from '@constants/areas';
@@ -97,7 +99,9 @@ export function DoctorHomePage() {
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
       <PageTitle className="sr-only">Início</PageTitle>
-      {data?.lastNotification && <LastNotification notification={data.lastNotification} role="doctor" />}
+      <Reveal value={data?.lastNotification} className="[--reveal-gap:--spacing(4)]">
+        {(notification) => <LastNotification notification={notification} role="doctor" />}
+      </Reveal>
       <div className="@container">
         <div className="grid grid-cols-1 items-start gap-4 lg:gap-5 @min-[880px]:grid-cols-[minmax(0,1fr)_360px] @min-[880px]:items-stretch">
           <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
@@ -115,36 +119,41 @@ export function DoctorHomePage() {
             <div className={stagger(1)}>
               <QuickActions label="Atalhos" actions={ACTIONS} />
             </div>
-            {data && data.awaitingRecord.length > 0 && (
-              <div className={stagger(2)}>
-                <AppointmentQueue
-                  title="Aguardando registro"
-                  total={data.counts.awaiting}
-                  items={data.awaitingRecord}
-                  more={doctorAgendaUrl(AGENDA_TABS.awaiting)}
-                  meta={meta}
-                  onView={actions.view}
-                  badge="bg-surface-strong text-text-secondary"
-                  placeholder={null}
-                  actions={(appointment) => (
-                    <>
-                      <DecisionButton
-                        decision={NO_SHOW}
-                        variant="secondary"
-                        icon={null}
-                        {...decisionProps(appointment)}
-                      />
-                      <DecisionButton
-                        decision={COMPLETE}
-                        variant="primary"
-                        icon={null}
-                        {...decisionProps(appointment)}
-                      />
-                    </>
-                  )}
-                />
-              </div>
-            )}
+            <Reveal
+              value={data && data.awaitingRecord.length > 0 ? data.awaitingRecord : null}
+              className="[--reveal-gap:--spacing(4)]"
+            >
+              {(awaiting) => (
+                <div className={stagger(2)}>
+                  <AppointmentQueue
+                    title="Aguardando registro"
+                    total={data?.counts.awaiting}
+                    items={awaiting}
+                    more={doctorAgendaUrl(AGENDA_TABS.awaiting)}
+                    meta={meta}
+                    onView={actions.view}
+                    badge="bg-surface-strong text-text-secondary"
+                    placeholder={null}
+                    actions={(appointment) => (
+                      <>
+                        <DecisionButton
+                          decision={NO_SHOW}
+                          variant="secondary"
+                          icon={null}
+                          {...decisionProps(appointment)}
+                        />
+                        <DecisionButton
+                          decision={COMPLETE}
+                          variant="primary"
+                          icon={null}
+                          {...decisionProps(appointment)}
+                        />
+                      </>
+                    )}
+                  />
+                </div>
+              )}
+            </Reveal>
             <div className={cx(stagger(3), 'flex flex-1 flex-col *:flex-1')}>
               <AppointmentQueue
                 sectionRef={requests}
@@ -156,18 +165,20 @@ export function DoctorHomePage() {
                 onView={actions.view}
                 badge="bg-role-strong text-on-role"
                 placeholder={
-                  home.isError && !data ? (
-                    <QueryError padded error={home.error} onRetry={() => void home.refetch()} />
-                  ) : data ? (
-                    <EmptyState
-                      icon={<LuCheck />}
-                      title="Tudo confirmado"
-                      description="Novos pedidos de consulta aparecem aqui."
-                      className="gap-5 py-[60px]"
-                    />
-                  ) : (
-                    <ListSkeleton />
-                  )
+                  <Swap state={home.isError && !data ? 'error' : data ? 'empty' : 'loading'}>
+                    {home.isError && !data ? (
+                      <QueryError padded error={home.error} onRetry={() => void home.refetch()} />
+                    ) : data ? (
+                      <EmptyState
+                        icon={<LuCheck />}
+                        title="Tudo confirmado"
+                        description="Novos pedidos de consulta aparecem aqui."
+                        className="gap-5 py-[60px]"
+                      />
+                    ) : (
+                      <ListSkeleton />
+                    )}
+                  </Swap>
                 }
                 actions={(appointment) => (
                   <>

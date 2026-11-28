@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import { usePresence } from '@hooks/usePresence';
 import { cx } from '@lib/cx';
 import { MOTION_MS } from '@lib/motion';
+import { SwapHoldContext } from './swap-motion';
 
 type Empty = null | undefined | false | '';
 
@@ -15,7 +16,9 @@ const isShown = <T,>(value: T | Empty): value is T =>
   value !== null && value !== undefined && value !== false && value !== '';
 
 export function Reveal<T>({ value, children, className }: RevealProps<T>) {
-  const open = isShown(value);
+  const held = useContext(SwapHoldContext);
+  const [startedEmpty] = useState(() => !isShown(value));
+  const open = isShown(value) && !(held && startedEmpty);
   const [last, setLast] = useState(value);
   if (open && value !== last) setLast(value);
   const { mounted, leaving } = usePresence(open, MOTION_MS.base);

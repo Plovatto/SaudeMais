@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { Reveal as Presence } from '@components/ui/Reveal';
 import { cx } from '@lib/cx';
 import { motionAllowed } from '@lib/motion';
 
@@ -28,10 +29,13 @@ export function Reveal({
     }
   }, [show]);
 
-  if (!show) return null;
   return (
-    <div ref={ref} className={cx('motion-safe:animate-unfold scroll-mt-4', className)}>
-      {children}
-    </div>
+    <Presence value={show || null}>
+      {() => (
+        <div ref={ref} className={cx('motion-safe:animate-unfold scroll-mt-4', className)}>
+          {children}
+        </div>
+      )}
+    </Presence>
   );
 }

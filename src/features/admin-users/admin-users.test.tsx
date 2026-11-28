@@ -4,6 +4,7 @@ import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
 import { SHEET_QUERY } from '@hooks/useSheetDrag';
 import { SESSION_STORAGE_KEY } from '@lib/auth/token-store';
 import { stubMatchMedia } from '@/test/match-media';
+import { chooseOption } from '@/test/dropdown';
 import { mockFetch, renderApp, serveApi, TEST_TOKEN, testUser, type ApiRoute } from '@/test/render-app';
 import type { AdminUser } from './users-api';
 
@@ -150,7 +151,7 @@ describe('admin users list', () => {
     await user.click(screen.getByRole('tab', { name: 'Médicos' }));
     await waitFor(() => expect(lastQuery()?.get('role')).toBe('doctor'));
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Situação' }), 'inativos');
+    await chooseOption(user, screen.getByRole('button', { name: /^Situação/ }), 'Inativos');
     await waitFor(() => expect(lastQuery()?.get('status')).toBe('inactive'));
 
     await user.click(screen.getByRole('button', { name: 'Página 3' }));
@@ -194,7 +195,7 @@ describe('admin users list', () => {
     expect(lastQuery()?.has('role')).toBe(false);
     expect(lastQuery()?.has('status')).toBe(false);
     expect(screen.getByRole('tab', { name: 'Todos' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('combobox', { name: 'Situação' })).toHaveValue('todos');
+    expect(screen.getByRole('button', { name: /^Situação/ })).toHaveTextContent('Todas as situações');
     expect(new URLSearchParams(router.state.location.search).get('pagina')).toBe('3');
   });
 
@@ -558,17 +559,19 @@ describe('doctor profile', () => {
     const dialog = await panel('Tornar médico');
     expect(searchOf(router)).toEqual({ usuario: 'ana', secao: 'medico' });
     expect(await within(dialog).findByRole('textbox', { name: 'Nome' })).toHaveAttribute('readonly');
-    const specialty = within(dialog).getByRole('combobox', { name: 'Especialidade' });
-    expect(within(specialty).queryByRole('option', { name: 'Antiga' })).not.toBeInTheDocument();
-
-    await user.selectOptions(specialty, 'cardio');
+    const specialty = within(dialog).getByRole('button', { name: /^Especialidade/ });
+    await user.click(specialty);
+    expect(
+      within(await screen.findByRole('listbox')).queryByRole('option', { name: 'Antiga' }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('option', { name: 'Cardiologia' }));
     expect(within(dialog).getByRole('textbox', { name: 'Número do CRM' })).toBeInTheDocument();
-    await user.selectOptions(specialty, 'nutri');
+    await chooseOption(user, specialty, 'Nutrição');
     const registry = within(dialog).getByRole('textbox', { name: 'Número do CRN' });
 
     await user.type(registry, '4567');
-    await user.selectOptions(within(dialog).getByRole('combobox', { name: 'UF' }), 'RS');
-    await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Unidade' }), 'norte');
+    await chooseOption(user, within(dialog).getByRole('button', { name: /^UF/ }), 'RS');
+    await chooseOption(user, within(dialog).getByRole('button', { name: /^Unidade/ }), 'Unidade Norte');
     await user.click(within(dialog).getByRole('button', { name: 'Tornar médico' }));
 
     expect(
@@ -600,7 +603,7 @@ describe('doctor profile', () => {
     });
     const { user } = renderApp('/admin/usuarios?usuario=ana&secao=medico');
 
-    await user.selectOptions(await screen.findByRole('combobox', { name: 'Especialidade' }), 'cardio');
+    await chooseOption(user, await screen.findByRole('button', { name: /^Especialidade/ }), 'Cardiologia');
     await user.type(screen.getByRole('textbox', { name: 'Número do CRM' }), '0123');
     await user.click(screen.getByRole('button', { name: 'Tornar médico' }));
 
@@ -619,7 +622,7 @@ describe('doctor profile', () => {
     const { user } = renderApp('/admin/usuarios?usuario=ana&secao=medico');
 
     const dialog = await panel('Tornar médico');
-    await within(dialog).findByRole('combobox', { name: 'Especialidade' });
+    await within(dialog).findByRole('button', { name: /^Especialidade/ });
     await user.click(within(dialog).getByRole('button', { name: 'Fechar' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await user.click(await rowOf('João Silveira'));
@@ -661,11 +664,11 @@ describe('doctor profile', () => {
     });
     const { user, router } = renderApp('/admin/usuarios?usuario=joao&secao=medico');
 
-    const unitField = await screen.findByRole('combobox', { name: 'Unidade' });
+    const unitField = await screen.findByRole('button', { name: /^Unidade/ });
     expect(screen.getByRole('textbox', { name: 'Número do CRM' })).toHaveValue('123456');
     expect(screen.getByRole('button', { name: 'Salvar alterações' })).toBeDisabled();
 
-    await user.selectOptions(unitField, 'norte');
+    await chooseOption(user, unitField, 'Unidade Norte');
     await user.click(screen.getByRole('button', { name: 'Salvar alterações' }));
     expect(await screen.findByText('Perfil de médico atualizado.')).toBeInTheDocument();
     expect(changes).toHaveBeenCalledWith('PATCH', { unitId: 'norte' });
@@ -704,10 +707,9 @@ describe('doctor profile', () => {
     });
     const { user } = renderApp('/admin/usuarios?usuario=joao&secao=medico');
 
-    const specialty = await screen.findByRole('combobox', { name: 'Especialidade' });
-    expect(specialty).toHaveValue('old');
-    expect(within(specialty).getByRole('option', { name: 'Antiga (desativada)' })).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Unidade' })).toHaveValue('velha');
+    const specialty = await screen.findByRole('button', { name: /^Especialidade/ });
+    expect(specialty).toHaveTextContent('Antiga (desativada)');
+    expect(screen.getByRole('button', { name: /^Unidade/ })).toHaveTextContent('Unidade Velha');
 
     const registry = screen.getByRole('textbox', { name: 'Número do CRM' });
     await user.clear(registry);
@@ -732,11 +734,14 @@ describe('doctor profile', () => {
     });
     const { user } = renderApp('/admin/usuarios?usuario=joao&secao=medico');
 
-    await user.selectOptions(await screen.findByRole('combobox', { name: 'Unidade' }), 'norte');
+    await chooseOption(user, await screen.findByRole('button', { name: /^Unidade/ }), 'Unidade Norte');
     await user.click(screen.getByRole('button', { name: 'Salvar alterações' }));
 
     expect(await screen.findByText(`Problema em ${field}.`)).toBeInTheDocument();
-    expect(screen.getByLabelText(label)).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(label, { selector: 'input, button' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
   });
 
   it('explains when future appointments block the change', async () => {
@@ -748,7 +753,7 @@ describe('doctor profile', () => {
     });
     const { user } = renderApp('/admin/usuarios?usuario=joao&secao=medico');
 
-    await user.selectOptions(await screen.findByRole('combobox', { name: 'Unidade' }), 'norte');
+    await chooseOption(user, await screen.findByRole('button', { name: /^Unidade/ }), 'Unidade Norte');
     await user.click(screen.getByRole('button', { name: 'Salvar alterações' }));
 
     expect(await screen.findByText(/Este médico tem consultas futuras/)).toBeInTheDocument();
@@ -763,10 +768,10 @@ describe('doctor profile', () => {
     });
     const { user } = renderApp('/admin/usuarios?usuario=ana&secao=medico');
 
-    await user.selectOptions(await screen.findByRole('combobox', { name: 'Especialidade' }), 'cardio');
+    await chooseOption(user, await screen.findByRole('button', { name: /^Especialidade/ }), 'Cardiologia');
     await user.type(screen.getByRole('textbox', { name: 'Número do CRM' }), '4567');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'UF' }), 'SP');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Unidade' }), 'central');
+    await chooseOption(user, screen.getByRole('button', { name: /^UF/ }), 'SP');
+    await chooseOption(user, screen.getByRole('button', { name: /^Unidade/ }), 'Unidade Central');
     await user.click(screen.getByRole('button', { name: 'Tornar médico' }));
 
     expect(await screen.findByText('Esta conta já tem perfil de médico.')).toBeInTheDocument();
@@ -784,7 +789,7 @@ describe('doctor profile', () => {
 
     const dialog = await panel('Tornar médico');
     expect(await within(dialog).findByRole('button', { name: 'Tornar médico' })).toBeDisabled();
-    expect(within(dialog).queryByRole('combobox', { name: 'Especialidade' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: /^Especialidade/ })).not.toBeInTheDocument();
   });
 
   it('keeps the form disabled when the catalog cannot be loaded', async () => {
@@ -796,7 +801,7 @@ describe('doctor profile', () => {
     });
     renderApp('/admin/usuarios?usuario=ana&secao=medico');
 
-    expect(await screen.findByRole('combobox', { name: 'Especialidade' })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: /^Especialidade/ })).toBeDisabled();
     expect(screen.getByRole('textbox', { name: 'Número do registro profissional' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Tornar médico' })).toBeDisabled();
   });
@@ -830,10 +835,14 @@ describe('create user', () => {
   }
 
   async function fillDoctor(user: ReturnType<typeof renderApp>['user'], form: HTMLElement) {
-    await user.selectOptions(await within(form).findByRole('combobox', { name: 'Especialidade' }), 'cardio');
+    await chooseOption(
+      user,
+      await within(form).findByRole('button', { name: /^Especialidade/ }),
+      'Cardiologia',
+    );
     await user.type(within(form).getByRole('textbox', { name: 'Número do CRM' }), '123456');
-    await user.selectOptions(within(form).getByRole('combobox', { name: 'UF' }), 'SP');
-    await user.selectOptions(within(form).getByRole('combobox', { name: 'Unidade' }), 'norte');
+    await chooseOption(user, within(form).getByRole('button', { name: /^UF/ }), 'SP');
+    await chooseOption(user, within(form).getByRole('button', { name: /^Unidade/ }), 'Unidade Norte');
   }
 
   const posts = (calls: ReturnType<typeof serve>['calls']) =>
@@ -849,7 +858,7 @@ describe('create user', () => {
     expect(searchOf(router)).toEqual({ usuario: 'novo' });
     expect(within(form).getByRole('form', { name: 'Novo usuário' })).toBeInTheDocument();
     expect(within(form).getByRole('button', { name: /^Perfil/ })).toHaveTextContent('Paciente');
-    expect(within(form).queryByRole('combobox', { name: 'Especialidade' })).not.toBeInTheDocument();
+    expect(within(form).queryByRole('button', { name: /^Especialidade/ })).not.toBeInTheDocument();
 
     await fillPerson(user, form);
     await user.type(within(form).getByRole('textbox', { name: /Telefone/ }), '(11) 98765-4321');
@@ -928,14 +937,14 @@ describe('create user', () => {
     await chooseRole(user, form, 'Médico');
 
     expect(submit).toBeDisabled();
-    expect(within(form).queryByRole('combobox', { name: 'Especialidade' })).not.toBeInTheDocument();
+    expect(within(form).queryByRole('button', { name: /^Especialidade/ })).not.toBeInTheDocument();
   });
 
   it('checks the required fields before calling the API', async () => {
     const { calls, user, form } = await openForm({});
 
     await chooseRole(user, form, 'Médico');
-    await within(form).findByRole('combobox', { name: 'Especialidade' });
+    await within(form).findByRole('button', { name: /^Especialidade/ });
     await user.click(within(form).getByRole('button', { name: 'Criar usuário' }));
 
     expect(await within(form).findByText('Informe seu e-mail.')).toBeInTheDocument();
@@ -943,7 +952,7 @@ describe('create user', () => {
       'aria-invalid',
       'true',
     );
-    expect(within(form).getByRole('combobox', { name: 'Especialidade' })).toHaveAttribute(
+    expect(within(form).getByRole('button', { name: /^Especialidade/ })).toHaveAttribute(
       'aria-invalid',
       'true',
     );
@@ -986,7 +995,10 @@ describe('create user', () => {
     await user.click(within(form).getByRole('button', { name: 'Criar usuário' }));
 
     expect(await within(form).findByText(`Problema em ${field}.`)).toBeInTheDocument();
-    expect(within(form).getByLabelText(label)).toHaveAttribute('aria-invalid', 'true');
+    expect(within(form).getByLabelText(label, { selector: 'input, button' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
   });
 
   it('explains when the server is busy and keeps what was typed', async () => {

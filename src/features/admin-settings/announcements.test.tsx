@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { chooseOption } from '@/test/dropdown';
 import { renderApp } from '@/test/render-app';
 import { page, serveSettings as serve } from '@/test/settings-fixtures';
 
@@ -49,7 +50,7 @@ describe('admin announcements', () => {
     expect(within(row).getByText(/até 20\/11\/2026, 09:00/)).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Comunicados' })).toHaveAttribute('aria-selected', 'true');
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Situação dos comunicados' }), 'Agendados');
+    await chooseOption(user, screen.getByRole('button', { name: /^Situação dos comunicados/ }), 'Agendados');
 
     await waitFor(() => expect(screen.queryByText('Comunicado A')).not.toBeInTheDocument());
     expect(

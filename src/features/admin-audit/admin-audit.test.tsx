@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import openapi from '@lib/api/openapi.json';
 import { stubMatchMedia } from '@/test/match-media';
+import { chooseOption } from '@/test/dropdown';
 import { renderApp, serveApi, type ApiRoute } from '@/test/render-app';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
 import { ACTION_LABELS, metadataRows } from './audit-catalog';
@@ -137,8 +138,8 @@ describe('admin audit log', () => {
     expect(auditCalls(calls)[0]?.get('from')).toBeNull();
 
     await user.click(screen.getByRole('radio', { name: '7 dias' }));
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Ação' }), 'Conta desativada');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Tipo de item' }), 'Unidade');
+    await chooseOption(user, screen.getByRole('button', { name: /^Ação/ }), 'Conta desativada');
+    await chooseOption(user, screen.getByRole('button', { name: /^Tipo de item/ }), 'Unidade');
 
     await waitFor(() => {
       const last = auditCalls(calls).at(-1);
@@ -148,7 +149,8 @@ describe('admin audit log', () => {
       expect(last?.get('entityType')).toBe('unit');
     });
     expect(router.state.location.search).toContain('acao=user.deactivated');
-    const action = screen.getByRole('combobox', { name: 'Ação' });
+    await user.click(screen.getByRole('button', { name: /^Ação/ }));
+    const action = await screen.findByRole('listbox', { name: 'Ação' });
     expect(within(action).getByRole('group', { name: 'Contas' })).toBeInTheDocument();
   });
 

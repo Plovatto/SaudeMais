@@ -1,15 +1,17 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { MOTION_MS, MOTION_QUERY } from '@lib/motion';
+import { MOTION_EASE, MOTION_MS, MOTION_QUERY } from '@lib/motion';
 import { stubMatchMedia } from '@/test/match-media';
 import { Button } from './Button';
+import { Dropdown } from './Dropdown';
 import { Pagination } from './Pagination';
 import { paginationRange } from './pagination-range';
 import { Popover } from './Popover';
 import { SectionCard } from './SectionCard';
 import { Switch } from './Switch';
+import { SWAP_ENTER, SWAP_ENTER_MS } from './swap-motion';
 import { TabPanel, Tabs } from './Tabs';
 import { TOAST_DURATION_MS, ToastProvider } from './ToastProvider';
 import { useToast } from './useToast';
@@ -133,7 +135,7 @@ describe('Tabs', () => {
     expect(screen.getByRole('tabpanel', { name: 'Confirmadas' })).toHaveTextContent('Conteúdo confirmadas');
   });
 
-  it('fades the panel in when the tab changes but not on the first render', async () => {
+  it('cross-fades the panel when the tab changes but not on the first render', async () => {
     stubMatchMedia((query) => query === MOTION_QUERY);
     const animate = vi.fn();
     Object.defineProperty(HTMLElement.prototype, 'animate', { value: animate, configurable: true });
@@ -143,12 +145,12 @@ describe('Tabs', () => {
 
     await user.click(screen.getByRole('tab', { name: 'Histórico' }));
 
-    expect(animate).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(animate).toHaveBeenCalledTimes(1));
     expect(animate.mock.contexts[0]).toBe(screen.getByRole('tabpanel'));
-    expect(animate).toHaveBeenCalledWith([{ opacity: 0 }, { opacity: 1 }], {
-      duration: MOTION_MS.panel,
-      easing: 'ease-out',
-    });
+    expect(animate).toHaveBeenCalledWith(
+      SWAP_ENTER,
+      expect.objectContaining({ duration: SWAP_ENTER_MS, easing: MOTION_EASE.spring }),
+    );
     Reflect.deleteProperty(HTMLElement.prototype, 'animate');
   });
 
@@ -503,5 +505,35 @@ describe('SectionCard', () => {
     const count = screen.getByText('2 consultas');
     expect(count.parentElement).toContainElement(screen.getByRole('link', { name: 'Ver tudo' }));
     expect(count.parentElement).toHaveClass('shrink-0');
+  });
+});
+
+describe('Dropdown', () => {
+  it('lists grouped options under accessible headings and moves across groups with the arrows', async () => {
+    const user = userEvent.setup();
+    stubMatchMedia(() => true);
+    render(
+      <Dropdown
+        label="Ação"
+        placeholder="Todas"
+        value=""
+        onChange={vi.fn()}
+        options={[
+          { value: '', label: 'Todas' },
+          { value: 'a', label: 'Criar', group: 'Contas' },
+          { value: 'b', label: 'Apagar', group: 'Contas' },
+          { value: 'c', label: 'Abrir', group: 'Unidades' },
+        ]}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /^Ação/ }));
+
+    const list = await screen.findByRole('listbox', { name: 'Ação' });
+    expect(within(screen.getByRole('group', { name: 'Contas' })).getAllByRole('option')).toHaveLength(2);
+    expect(within(screen.getByRole('group', { name: 'Unidades' })).getAllByRole('option')).toHaveLength(1);
+    expect(within(list).getByRole('option', { name: 'Todas' })).toHaveFocus();
+    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+    expect(within(list).getByRole('option', { name: 'Abrir' })).toHaveFocus();
   });
 });

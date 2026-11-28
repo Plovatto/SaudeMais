@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { LuBuilding2, LuFlaskConical, LuPlus } from 'react-icons/lu';
 import { ActiveField, FormDropdown } from '@components/forms/FormFields';
 import { FormShell } from '@components/forms/FormShell';
-import { Button, Dropdown, Input, ListMessage, ListSkeleton, QueryError } from '@components/ui';
+import { Button, Dropdown, Input, ListMessage, ListSkeleton, QueryError, Reveal, Swap } from '@components/ui';
 import { sectionPad } from '@components/ui/styles';
 import { useSearchParam } from '@hooks/useSearchParam';
 import { fetchAllPages } from '@lib/api/page';
@@ -133,42 +133,48 @@ export function OffersSection() {
           }))}
         />
       </div>
-      {failed && (
-        <QueryError
-          padded
-          error={failed.error}
-          messages={catalogMessages}
-          onRetry={() => void failed.refetch()}
-        />
-      )}
-      {unitId === '' ? (
-        <ListMessage>Escolha uma unidade para ver os exames que ela faz.</ListMessage>
-      ) : offers.data ? (
-        <ItemList
-          items={offers.data}
-          keyOf={offerKey}
-          empty="Nenhum exame oferecido nesta unidade."
-          renderItem={(offer) => (
-            <CatalogRow
-              icon={<LuFlaskConical />}
-              name={offer.examTypeName}
-              details={`${offer.capacityPerSlot} ao mesmo tempo`}
-              isActive={offer.isActive}
-              status={offer.isActive ? 'Ativo' : 'Inativo'}
-              onEdit={() => editor.edit(offer)}
-            />
-          )}
-        />
-      ) : (
-        offers.isFetching && <ListSkeleton />
-      )}
-      {unitId !== '' && (
-        <SettingsFooter>
-          <Button variant="secondary" size="sm" icon={<LuPlus />} onClick={editor.create}>
-            {OFFER_LABEL}
-          </Button>
-        </SettingsFooter>
-      )}
+      <Reveal value={failed}>
+        {(query) => (
+          <QueryError
+            padded
+            error={query.error}
+            messages={catalogMessages}
+            onRetry={() => void query.refetch()}
+          />
+        )}
+      </Reveal>
+      <Swap state={unitId === '' ? 'choose' : offers.data ? 'list' : offers.isFetching ? 'loading' : 'none'}>
+        {unitId === '' ? (
+          <ListMessage>Escolha uma unidade para ver os exames que ela faz.</ListMessage>
+        ) : offers.data ? (
+          <ItemList
+            items={offers.data}
+            keyOf={offerKey}
+            empty="Nenhum exame oferecido nesta unidade."
+            renderItem={(offer) => (
+              <CatalogRow
+                icon={<LuFlaskConical />}
+                name={offer.examTypeName}
+                details={`${offer.capacityPerSlot} ao mesmo tempo`}
+                isActive={offer.isActive}
+                status={offer.isActive ? 'Ativo' : 'Inativo'}
+                onEdit={() => editor.edit(offer)}
+              />
+            )}
+          />
+        ) : (
+          offers.isFetching && <ListSkeleton />
+        )}
+      </Swap>
+      <Reveal value={unitId !== '' || null}>
+        {() => (
+          <SettingsFooter>
+            <Button variant="secondary" size="sm" icon={<LuPlus />} onClick={editor.create}>
+              {OFFER_LABEL}
+            </Button>
+          </SettingsFooter>
+        )}
+      </Reveal>
       {editor.panel(
         (offer) => (offer ? `Editar ${offer.examTypeName}` : OFFER_LABEL),
         (offer, close) => (

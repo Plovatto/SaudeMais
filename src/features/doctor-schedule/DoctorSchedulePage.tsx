@@ -10,8 +10,10 @@ import {
   ctaButton,
   FormAlert,
   QueryError,
+  Reveal,
   Skeleton,
   stagger,
+  Swap,
   useToast,
 } from '@components/ui';
 import { areas } from '@constants/areas';
@@ -160,7 +162,9 @@ function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
           one="consulta futura ficou fora dos novos períodos"
           many="consultas futuras ficaram fora dos novos períodos"
         />
-        {alert && <FormAlert>{alert}</FormAlert>}
+        <Reveal value={alert} className="[--reveal-gap:--spacing(4)]">
+          {(message) => <FormAlert>{message}</FormAlert>}
+        </Reveal>
         <fieldset disabled={isSubmitting} className={cx(layout, 'min-w-0 lg:items-stretch')}>
           <legend className="sr-only">Dias e consultas</legend>
           <div className={cx(column, stagger(0))}>
@@ -182,16 +186,15 @@ function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
         </fieldset>
       </form>
       {timeOff.drawer}
-      {!desktop && isDirty && (
-        <CtaBar
-          aboveNav
-          icon={<LuClock />}
-          title="Seus horários"
-          sub={`${plural(slots, 'horário', 'horários')} por semana`}
-        >
-          {save('Salvar', ctaButton)}
-        </CtaBar>
-      )}
+      <CtaBar
+        aboveNav
+        open={!desktop && isDirty}
+        icon={<LuClock />}
+        title="Seus horários"
+        sub={`${plural(slots, 'horário', 'horários')} por semana`}
+      >
+        {save('Salvar', ctaButton)}
+      </CtaBar>
     </>
   );
 }
@@ -204,28 +207,33 @@ export function DoctorSchedulePage() {
     staleTime: 0,
     refetchOnWindowFocus: false,
   });
-  if (schedule.data) return <ScheduleForm schedule={schedule.data} />;
   return (
-    <>
-      <ScheduleHeader />
-      {schedule.isPending && (
-        <div className={layout} aria-busy>
-          <span className="sr-only">Carregando horários</span>
-          <Skeleton className="rounded-card h-48 lg:order-last" />
-          <div className={column}>
-            {DAY_ORDER.map((weekday) => (
-              <Skeleton key={weekday} className="rounded-card h-[74px]" />
-            ))}
-          </div>
-        </div>
+    <Swap state={schedule.data ? 'ready' : schedule.isPending ? 'loading' : 'error'}>
+      {schedule.data ? (
+        <ScheduleForm schedule={schedule.data} />
+      ) : (
+        <>
+          <ScheduleHeader />
+          {schedule.isPending && (
+            <div className={layout} aria-busy>
+              <span className="sr-only">Carregando horários</span>
+              <Skeleton className="rounded-card h-48 lg:order-last" />
+              <div className={column}>
+                {DAY_ORDER.map((weekday) => (
+                  <Skeleton key={weekday} className="rounded-card h-[74px]" />
+                ))}
+              </div>
+            </div>
+          )}
+          {schedule.isError && (
+            <QueryError
+              error={schedule.error}
+              messages={scheduleMessages}
+              onRetry={() => void schedule.refetch()}
+            />
+          )}
+        </>
       )}
-      {schedule.isError && (
-        <QueryError
-          error={schedule.error}
-          messages={scheduleMessages}
-          onRetry={() => void schedule.refetch()}
-        />
-      )}
-    </>
+    </Swap>
   );
 }

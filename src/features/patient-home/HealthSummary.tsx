@@ -1,8 +1,6 @@
 import { LuHeart } from 'react-icons/lu';
-import { loadedFade, SectionCard } from '@components/ui';
+import { Reveal, SectionCard, Skeleton, Swap } from '@components/ui';
 import { tile } from '@components/ui/styles';
-import { useWaited } from '@hooks/useWaited';
-import { cx } from '@lib/cx';
 import { formatAgo, formatDateTime } from '@lib/date';
 import { formatCount, formatMeasurement } from '@lib/number';
 import type { PatientHome } from './patient-home-api';
@@ -43,48 +41,56 @@ const measures = ({ bloodPressure, weight }: Partial<HomeMetrics>) => [
 
 export function HealthSummary({ metrics }: { metrics: HomeMetrics | undefined }) {
   const items = measures(metrics ?? {});
-  const waited = useWaited(metrics !== undefined);
   return (
     <SectionCard title="Minha saúde">
-      <ul className={cx('divide-border flex flex-col divide-y', waited && loadedFade)}>
-        {items.map(({ label, icon, reading }) => (
-          <li key={label} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
-            <span aria-hidden className={tile}>
-              {icon}
-            </span>
-            <p className="flex min-w-0 flex-1 flex-col">
-              <span className="text-text-muted text-xs/normal">{label}</span>
-              <span className="text-text text-sm/[1.35] font-semibold tabular-nums">
-                {reading ? (
-                  <>
-                    {reading.value}{' '}
-                    <span className="text-text-muted text-xs font-medium">{reading.unit}</span>
-                  </>
-                ) : (
-                  <>
-                    <span aria-hidden>—</span>
-                    <span className="sr-only">Sem registro</span>
-                  </>
-                )}
+      <Swap state={metrics ? 'ready' : 'loading'}>
+        <ul className="divide-border flex flex-col divide-y">
+          {items.map(({ label, icon, reading }) => (
+            <li key={label} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+              <span aria-hidden className={tile}>
+                {icon}
               </span>
-            </p>
-            {reading && (
-              <time
-                dateTime={reading.recordedAt}
-                title={formatDateTime(reading.recordedAt)}
-                className="text-text-muted shrink-0 text-xs/normal"
-              >
-                {formatAgo(reading.recordedAt)}
-              </time>
-            )}
-          </li>
-        ))}
-      </ul>
-      {metrics && items.every(({ reading }) => !reading) && (
-        <p className="text-text-muted text-xs">
-          Os valores aparecem aqui depois que o médico registrar suas consultas.
-        </p>
-      )}
+              <p className="flex min-w-0 flex-1 flex-col">
+                <span className="text-text-muted text-xs/normal">{label}</span>
+                <span className="text-text text-sm/[1.35] font-semibold tabular-nums">
+                  {metrics === undefined ? (
+                    <Skeleton className="mt-1 h-4 w-24" />
+                  ) : reading ? (
+                    <>
+                      {reading.value}{' '}
+                      <span className="text-text-muted text-xs font-medium">{reading.unit}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span aria-hidden>—</span>
+                      <span className="sr-only">Sem registro</span>
+                    </>
+                  )}
+                </span>
+              </p>
+              {reading && (
+                <time
+                  dateTime={reading.recordedAt}
+                  title={formatDateTime(reading.recordedAt)}
+                  className="text-text-muted shrink-0 text-xs/normal"
+                >
+                  {formatAgo(reading.recordedAt)}
+                </time>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Swap>
+      <Reveal
+        value={(metrics && items.every(({ reading }) => !reading)) || null}
+        className="[--reveal-gap:--spacing(4)]"
+      >
+        {() => (
+          <p className="text-text-muted text-xs">
+            Os valores aparecem aqui depois que o médico registrar suas consultas.
+          </p>
+        )}
+      </Reveal>
     </SectionCard>
   );
 }

@@ -3,7 +3,7 @@ import { useRef, type RefObject } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { isStale } from '@components/bookings/stale-appointment';
-import { Button, Dialog, FormAlert, Input } from '@components/ui';
+import { Button, Dialog, FormAlert, Input, Reveal } from '@components/ui';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import type { DoctorAppointment, HealthMetricsInput } from '@lib/api/models';
 import { formatDateTime } from '@lib/date';
@@ -135,7 +135,9 @@ function CompleteForm({
           {...register('metrics.weightKg')}
         />
       </fieldset>
-      {alert && <FormAlert>{alert}</FormAlert>}
+      <Reveal value={alert} className="[--reveal-gap:--spacing(4)]">
+        {(message) => <FormAlert>{message}</FormAlert>}
+      </Reveal>
       <div className="flex flex-wrap justify-end gap-3">
         <Button variant="secondary" disabled={loading} onClick={onClose}>
           Voltar

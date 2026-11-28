@@ -50,6 +50,12 @@ export function RootFallback() {
     const timer = setTimeout(() => setVisible(true), FALLBACK_DELAY_MS);
     return () => clearTimeout(timer);
   }, []);
-  if (visible) return <SplashScreen />;
+  if (visible) {
+    return (
+      <div className="motion-safe:animate-fade">
+        <SplashScreen />
+      </div>
+    );
+  }
   return <div role="status" aria-label="Carregando" className={`${authBackdrop} min-h-dvh bg-fixed`} />;
 }

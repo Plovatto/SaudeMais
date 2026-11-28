@@ -8,8 +8,10 @@ import {
   markAllNotificationsRead,
   unreadCountQuery,
 } from '@lib/api/notifications-api';
+import { usePresence } from '@hooks/usePresence';
 import { cx } from '@lib/cx';
 import { errorMessage } from '@lib/messages/errors.pt-BR';
+import { MOTION_MS } from '@lib/motion';
 
 const LABEL = 'Marcar todas como lidas';
 
@@ -24,6 +26,7 @@ export function ReadAllButton({ role, unread, focusAfter, compact = false }: Rea
   const queryClient = useQueryClient();
   const { show } = useToast();
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const { mounted, leaving } = usePresence(!!unread, MOTION_MS.exit);
   const refocus = useRef(false);
   const mutation = useMutation({
     mutationFn: () => markAllNotificationsRead(role),
@@ -44,7 +47,7 @@ export function ReadAllButton({ role, unread, focusAfter, compact = false }: Rea
     focusAfter.current?.focus();
   }, [unread, focusAfter]);
 
-  if (!unread) return null;
+  if (!mounted) return null;
   return (
     <Button
       ref={buttonRef}
@@ -52,12 +55,17 @@ export function ReadAllButton({ role, unread, focusAfter, compact = false }: Rea
       size="sm"
       icon={<LuCheck />}
       loading={mutation.isPending}
+      inert={leaving}
       title={compact ? LABEL : undefined}
       onClick={() => {
         refocus.current = document.activeElement === buttonRef.current;
         mutation.mutate();
       }}
-      className={cx('shrink-0', compact ? 'ms-auto -me-2 min-h-7 px-2 lg:min-h-7' : '-me-2 px-2')}
+      className={cx(
+        'shrink-0',
+        leaving && 'motion-safe:animate-fade-out',
+        compact ? 'ms-auto -me-2 min-h-7 px-2 lg:min-h-7' : '-me-2 px-2',
+      )}
     >
       <span className={cx(compact && 'sr-only')}>{LABEL}</span>
     </Button>

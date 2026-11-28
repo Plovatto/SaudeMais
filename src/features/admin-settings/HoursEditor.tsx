@@ -1,6 +1,6 @@
 import type { ChangeEvent } from 'react';
 import { Controller, useWatch, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
-import { Input, Switch } from '@components/ui';
+import { Input, Reveal, Switch } from '@components/ui';
 import { WEEKDAYS } from '@constants/weekdays';
 import { formatTimeInput } from '@lib/time-of-day';
 import type { UnitValues } from './settings-schemas';
@@ -33,29 +33,31 @@ export function HoursEditor({ control, register, errors }: HoursEditorProps) {
                 <Switch checked={field.value} onCheckedChange={field.onChange} label={weekday} />
               )}
             />
-            {open && (
-              <div className="grid grid-cols-2 gap-3">
-                {TIME_FIELDS.map(({ key, label, placeholder }) => {
-                  const field = register(`hours.${index}.${key}`);
-                  return (
-                    <Input
-                      key={key}
-                      {...field}
-                      label={label}
-                      aria-label={`${label} (${weekday})`}
-                      placeholder={placeholder}
-                      inputMode="numeric"
-                      maxLength={5}
-                      error={dayErrors?.[key]?.message}
-                      onChange={(event: ChangeEvent<HTMLInputElement>) => {
-                        event.target.value = formatTimeInput(event.target.value);
-                        void field.onChange(event);
-                      }}
-                    />
-                  );
-                })}
-              </div>
-            )}
+            <Reveal value={open || null} className="[--reveal-gap:--spacing(2)]">
+              {() => (
+                <div className="grid grid-cols-2 gap-3">
+                  {TIME_FIELDS.map(({ key, label, placeholder }) => {
+                    const field = register(`hours.${index}.${key}`);
+                    return (
+                      <Input
+                        key={key}
+                        {...field}
+                        label={label}
+                        aria-label={`${label} (${weekday})`}
+                        placeholder={placeholder}
+                        inputMode="numeric"
+                        maxLength={5}
+                        error={dayErrors?.[key]?.message}
+                        onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                          event.target.value = formatTimeInput(event.target.value);
+                          void field.onChange(event);
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </Reveal>
           </div>
         );
       })}

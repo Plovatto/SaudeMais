@@ -1,6 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { FormDropdown } from '@components/forms/FormFields';
-import { FormAlert, QueryError, SettingRow, Skeleton, type DropdownOption } from '@components/ui';
+import {
+  FormAlert,
+  QueryError,
+  Reveal,
+  SettingRow,
+  Skeleton,
+  Swap,
+  type DropdownOption,
+} from '@components/ui';
 import { plural } from '@lib/plural';
 import { catalogMessages } from './catalog-messages';
 import type { PolicyValues } from './settings-schemas';
@@ -169,17 +177,14 @@ export function PolicySection({ policy: { query, form } }: { policy: PolicySetti
     if (form.alert) alertRef.current?.scrollIntoView({ block: 'center' });
   }, [form.alert, form.formState.submitCount]);
   const saved = query.data;
-  if (!saved) {
-    return (
-      <SettingsCard id={POLICY_CARD_ID} title="Agendamento" flush={false}>
-        {query.isPending && <Skeleton className="h-80" />}
-        {query.isError && (
-          <QueryError error={query.error} messages={catalogMessages} onRetry={() => void query.refetch()} />
-        )}
-      </SettingsCard>
-    );
-  }
-  return (
+  const content = !saved ? (
+    <SettingsCard id={POLICY_CARD_ID} title="Agendamento" flush={false}>
+      {query.isPending && <Skeleton className="h-80" />}
+      {query.isError && (
+        <QueryError error={query.error} messages={catalogMessages} onRetry={() => void query.refetch()} />
+      )}
+    </SettingsCard>
+  ) : (
     <form
       id={POLICY_FORM_ID}
       aria-label="Regras da clínica"
@@ -212,14 +217,18 @@ export function PolicySection({ policy: { query, form } }: { policy: PolicySetti
                 }
               />
             ))}
-            {form.alert && index === GROUPS.length - 1 && (
-              <div ref={alertRef} className="pt-1 pb-4">
-                <FormAlert>{form.alert}</FormAlert>
-              </div>
-            )}
+            <Reveal value={index === GROUPS.length - 1 && form.alert}>
+              {(message) => (
+                <div ref={alertRef} className="pt-1 pb-4">
+                  <FormAlert>{message}</FormAlert>
+                </div>
+              )}
+            </Reveal>
           </div>
         </SettingsCard>
       ))}
     </form>
   );
+
+  return <Swap state={saved ? 'ready' : query.isPending ? 'loading' : 'error'}>{content}</Swap>;
 }

@@ -4,6 +4,7 @@ import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
 import { addDays, todayInSaoPaulo } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
 import { stubMatchMedia } from '@/test/match-media';
+import { chooseOption } from '@/test/dropdown';
 import { holdRequests, renderApp, serveApi, type ApiRoute, type MockResponse } from '@/test/render-app';
 
 const PATH = '/api/doctor/schedule';
@@ -152,18 +153,22 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
     const toggle = monday.getByRole('button', { name: 'Horários de segunda-feira' });
 
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(monday.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(monday.queryByRole('button', { name: /do período/ })).not.toBeInTheDocument();
 
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(monday.getByRole('combobox', { name: 'Segunda-feira, início do período 1' })).toHaveValue('480');
-    expect(monday.getByRole('combobox', { name: 'Segunda-feira, fim do período 1' })).toHaveValue('720');
+    expect(monday.getByRole('button', { name: /^Segunda-feira, início do período 1/ })).toHaveTextContent(
+      '08:00',
+    );
+    expect(monday.getByRole('button', { name: /^Segunda-feira, fim do período 1/ })).toHaveTextContent(
+      '12:00',
+    );
     expect(monday.getByRole('button', { name: 'Remover período de 08:00 às 12:00' })).toBeInTheDocument();
     expect(monday.getByText('Unidade aberta 07:00–19:00')).toBeInTheDocument();
 
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(monday.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(monday.queryByRole('button', { name: /do período/ })).not.toBeInTheDocument();
 
     await user.click(monday.getByRole('heading', { level: 2, name: 'Segunda-feira' }));
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -182,7 +187,9 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
       'aria-expanded',
       'true',
     );
-    expect(wednesday.getByRole('combobox', { name: 'Quarta-feira, início do período 1' })).toHaveValue('420');
+    expect(wednesday.getByRole('button', { name: /^Quarta-feira, início do período 1/ })).toHaveTextContent(
+      '07:00',
+    );
     expect(wednesday.getByText(/07:00–11:00/).closest('p')).toHaveTextContent('07:00–11:00 · 4 h');
     expect(screen.getByText('Seus horários')).toBeInTheDocument();
     expect(screen.getByText('32 horários por semana')).toBeInTheDocument();
@@ -207,7 +214,7 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
     await user.click(monday.getByRole('switch', { name: 'Atender às segundas-feiras' }));
 
     expect(monday.getByText('Sem atendimento')).toBeInTheDocument();
-    expect(monday.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(monday.queryByRole('button', { name: /do período/ })).not.toBeInTheDocument();
     expect(monday.queryByRole('button', { name: /horários de segunda-feira/ })).not.toBeInTheDocument();
     await user.click(saveButton());
 
@@ -227,10 +234,11 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
     expect(screen.queryByRole('button', { name: 'Salvar horários' })).not.toBeInTheDocument();
 
     await user.click(monday.getByRole('button', { name: 'Adicionar período' }));
-    expect(monday.getByRole('combobox', { name: 'Segunda-feira, início do período 2' })).toHaveFocus();
-    await user.selectOptions(
-      monday.getByRole('combobox', { name: 'Segunda-feira, fim do período 2' }),
-      '1080',
+    expect(monday.getByRole('button', { name: /^Segunda-feira, início do período 2/ })).toHaveFocus();
+    await chooseOption(
+      user,
+      monday.getByRole('button', { name: /^Segunda-feira, fim do período 2/ }),
+      '18:00',
     );
 
     expect(monday.getByText(/08:00–12:00/).closest('p')).toHaveTextContent('08:00–12:00, 12:00–18:00 · 10 h');
@@ -283,16 +291,17 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
     const { calls } = serve();
     const { user } = renderApp(PAGE);
     const monday = await expand(user, 'Segunda-feira');
-    await user.selectOptions(
-      monday.getByRole('combobox', { name: 'Segunda-feira, início do período 1' }),
-      '780',
+    await chooseOption(
+      user,
+      monday.getByRole('button', { name: /^Segunda-feira, início do período 1/ }),
+      '13:00',
     );
     await user.click(monday.getByRole('button', { name: 'Horários de segunda-feira' }));
 
     await user.click(saveButton());
 
     const message = await monday.findByText('O fim precisa ser depois do início.');
-    const start = monday.getByRole('combobox', { name: 'Segunda-feira, início do período 1' });
+    const start = monday.getByRole('button', { name: /^Segunda-feira, início do período 1/ });
     expect(monday.getByRole('button', { name: 'Horários de segunda-feira' })).toHaveAttribute(
       'aria-expanded',
       'true',
@@ -300,7 +309,7 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
     await waitFor(() => expect(start).toHaveFocus());
     expect(start).toHaveAttribute('aria-invalid', 'true');
     expect(start.getAttribute('aria-describedby')).toBe(message.id);
-    expect(monday.getByRole('combobox', { name: 'Segunda-feira, fim do período 1' })).toHaveAttribute(
+    expect(monday.getByRole('button', { name: /^Segunda-feira, fim do período 1/ })).toHaveAttribute(
       'aria-describedby',
       message.id,
     );
@@ -327,10 +336,10 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
     await user.click(saveButton());
 
     const message = await thursday.findByText('Este período fica fora do horário da unidade.');
-    const start = thursday.getByRole('combobox', { name: 'Quinta-feira, início do período 2' });
+    const start = thursday.getByRole('button', { name: /^Quinta-feira, início do período 2/ });
     await waitFor(() => expect(start).toHaveFocus());
     expect(start).toHaveAttribute('aria-describedby', message.id);
-    expect(thursday.getByRole('combobox', { name: 'Quinta-feira, início do período 1' })).not.toHaveAttribute(
+    expect(thursday.getByRole('button', { name: /^Quinta-feira, início do período 1/ })).not.toHaveAttribute(
       'aria-invalid',
     );
   });
@@ -363,8 +372,8 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
     await user.click(saveButton());
 
     const message = await tuesday.findByText('Este período se sobrepõe a outro do mesmo dia.');
-    const second = tuesday.getByRole('combobox', { name: 'Terça-feira, início do período 2' });
-    expect(second).toHaveValue('480');
+    const second = tuesday.getByRole('button', { name: /^Terça-feira, início do período 2/ });
+    expect(second).toHaveTextContent('08:00');
     expect(second).toHaveAttribute('aria-describedby', message.id);
     await waitFor(() => expect(second).toHaveFocus());
   });
@@ -374,19 +383,24 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
     const { user } = renderApp(PAGE);
     const tuesday = await expand(user, 'Terça-feira');
 
-    await user.selectOptions(
-      tuesday.getByRole('combobox', { name: 'Terça-feira, início do período 2' }),
-      '660',
+    await chooseOption(
+      user,
+      tuesday.getByRole('button', { name: /^Terça-feira, início do período 2/ }),
+      '11:00',
     );
     await user.click(saveButton());
     expect(await tuesday.findByText('Este período se sobrepõe a outro do mesmo dia.')).toBeInTheDocument();
 
-    await user.selectOptions(tuesday.getByRole('combobox', { name: 'Terça-feira, fim do período 1' }), '660');
+    await chooseOption(
+      user,
+      tuesday.getByRole('button', { name: /^Terça-feira, fim do período 1/ }),
+      '11:00',
+    );
 
     await waitFor(() =>
       expect(tuesday.queryByText('Este período se sobrepõe a outro do mesmo dia.')).not.toBeInTheDocument(),
     );
-    expect(tuesday.getByRole('combobox', { name: 'Terça-feira, início do período 2' })).not.toHaveAttribute(
+    expect(tuesday.getByRole('button', { name: /^Terça-feira, início do período 2/ })).not.toHaveAttribute(
       'aria-invalid',
     );
   });

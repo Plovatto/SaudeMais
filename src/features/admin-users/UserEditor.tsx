@@ -6,7 +6,7 @@ import { LuMail, LuSend, LuShieldCheck, LuShieldOff, LuStethoscope } from 'react
 import { FormShell } from '@components/forms/FormShell';
 import { IdentityHeader } from '@components/forms/IdentityHeader';
 import { PersonalDataFields, ReadOnlyEmailField } from '@components/forms/PersonalDataFields';
-import { Button, FormAlert, SettingRow, Switch, useToast } from '@components/ui';
+import { Button, FormAlert, Reveal, SettingRow, Switch, useToast } from '@components/ui';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import { formatCivilDate } from '@lib/date';
@@ -73,18 +73,20 @@ function RolesSection({
   const ownAdminHint = useId();
   return (
     <PanelSection title="Perfis" description="O que esta conta pode fazer no Saúde+.">
-      {profile && (
-        <dl className="text-text grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-          <dt className="text-text-secondary">Especialidade</dt>
-          <dd>{profile.specialtyName}</dd>
-          <dt className="text-text-secondary">Registro</dt>
-          <dd>
-            {profile.council} {profile.registryNumber}/{profile.registryUf}
-          </dd>
-          <dt className="text-text-secondary">Unidade</dt>
-          <dd>{profile.unitName}</dd>
-        </dl>
-      )}
+      <Reveal value={profile} className="[--reveal-gap:--spacing(3)]">
+        {(doctor) => (
+          <dl className="text-text grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+            <dt className="text-text-secondary">Especialidade</dt>
+            <dd>{doctor.specialtyName}</dd>
+            <dt className="text-text-secondary">Registro</dt>
+            <dd>
+              {doctor.council} {doctor.registryNumber}/{doctor.registryUf}
+            </dd>
+            <dt className="text-text-secondary">Unidade</dt>
+            <dd>{doctor.unitName}</dd>
+          </dl>
+        )}
+      </Reveal>
       <div className="flex flex-wrap gap-3">
         <Button
           ref={doctorButton}
@@ -107,11 +109,13 @@ function RolesSection({
           {isAdmin ? 'Remover admin' : 'Tornar admin'}
         </Button>
       </div>
-      {ownAdmin && (
-        <p id={ownAdminHint} className="text-text-secondary text-sm">
-          Você não pode remover o perfil de administrador da própria conta.
-        </p>
-      )}
+      <Reveal value={ownAdmin || null} className="[--reveal-gap:--spacing(3)]">
+        {() => (
+          <p id={ownAdminHint} className="text-text-secondary text-sm">
+            Você não pode remover o perfil de administrador da própria conta.
+          </p>
+        )}
+      </Reveal>
     </PanelSection>
   );
 }
@@ -127,7 +131,12 @@ function PasswordResetSection({ user, locks }: SectionProps) {
       title="Senha"
       description="A senha não é definida por aqui. Envie um link para a pessoa criar uma nova senha pelo e-mail; ele vale por 30 minutos."
     >
-      {send.isError && <FormAlert>{errorMessage(send.error, userMessages)}</FormAlert>}
+      <Reveal
+        value={send.isError && errorMessage(send.error, userMessages)}
+        className="[--reveal-gap:--spacing(3)]"
+      >
+        {(message) => <FormAlert>{message}</FormAlert>}
+      </Reveal>
       <Button
         variant="secondary"
         icon={<LuSend />}
@@ -166,11 +175,13 @@ function AccessSection({ user, locks, actions }: SectionProps & { actions: UserA
           />
         }
       />
-      {locks.isSelf && (
-        <p id={selfHint} className="text-text-secondary text-sm">
-          Você não pode desativar a própria conta.
-        </p>
-      )}
+      <Reveal value={locks.isSelf || null} className="[--reveal-gap:--spacing(3)]">
+        {() => (
+          <p id={selfHint} className="text-text-secondary text-sm">
+            Você não pode desativar a própria conta.
+          </p>
+        )}
+      </Reveal>
     </PanelSection>
   );
 }
@@ -231,11 +242,13 @@ export function UserEditor({
         detail={`Cadastro em ${formatCivilDate(user.createdAt)}`}
       />
       <UserBadges roles={user.roles} locks={locks} specialty={user.doctorProfile?.specialtyName} />
-      {locks.isInactive && (
-        <FormAlert tone="warning" role="note">
-          Esta conta está desativada. Reative-a para alterar dados e perfis.
-        </FormAlert>
-      )}
+      <Reveal value={locks.isInactive || null} className="[--reveal-gap:--spacing(4)]">
+        {() => (
+          <FormAlert tone="warning" role="note">
+            Esta conta está desativada. Reative-a para alterar dados e perfis.
+          </FormAlert>
+        )}
+      </Reveal>
       <ReadOnlyEmailField
         email={user.email}
         icon={<LuMail />}
@@ -248,7 +261,9 @@ export function UserEditor({
         locked={locks.isInactive}
         ownAccount={false}
       />
-      {alert && <FormAlert>{alert}</FormAlert>}
+      <Reveal value={alert} className="[--reveal-gap:--spacing(4)]">
+        {(message) => <FormAlert>{message}</FormAlert>}
+      </Reveal>
       <RolesSection
         user={user}
         locks={locks}

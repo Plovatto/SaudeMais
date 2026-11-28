@@ -5,6 +5,7 @@ import { Avatar, Menu, type MenuItem } from '@components/ui';
 import { areas, pageUrl, profileUrl, type Area } from '@constants/areas';
 import { useCurrentUser } from '@lib/auth/useSession';
 import { cx } from '@lib/cx';
+import { crossfadeNextTransition } from '@lib/view-transition';
 import { RoleLogo } from './RoleLogo';
 import { useSignOutConfirm } from './useSignOutConfirm';
 
@@ -33,7 +34,9 @@ function useAccountItems(area: Area, placement: Placement, onSignOut: () => void
             </span>
           ),
           onSelect: () => {
-            if (item.role !== area.role) void navigate(item.base);
+            if (item.role === area.role) return;
+            crossfadeNextTransition();
+            void navigate(item.base, { viewTransition: true });
           },
         }))
       : [];
@@ -46,7 +49,7 @@ function useAccountItems(area: Area, placement: Placement, onSignOut: () => void
                   label: nav.label,
                   group: PAGES_GROUP,
                   icon: <nav.icon />,
-                  onSelect: () => void navigate(pageUrl(area, { path })),
+                  onSelect: () => void navigate(pageUrl(area, { path }), { viewTransition: true }),
                 },
               ]
             : [],
@@ -59,7 +62,7 @@ function useAccountItems(area: Area, placement: Placement, onSignOut: () => void
       label: 'Meu perfil',
       group: ACCOUNT_GROUP,
       icon: <LuUserRound />,
-      onSelect: () => void navigate(profileUrl(area.role)),
+      onSelect: () => void navigate(profileUrl(area.role), { viewTransition: true }),
     },
     { label: 'Sair da conta', group: ACCOUNT_GROUP, icon: <LuLogOut />, tone: 'danger', onSelect: onSignOut },
   ];

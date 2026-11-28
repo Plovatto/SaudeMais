@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { PageColumn } from '@components/layout/PageColumn';
 import { PageHeader } from '@components/layout/PageHeader';
 import { useAreaRole } from '@components/layout/route-handle';
-import { Card, Pagination, Skeleton } from '@components/ui';
+import { Card, Pagination, Skeleton, Swap } from '@components/ui';
 import { headerBar } from '@components/ui/styles';
 import { areas, type Role } from '@constants/areas';
 import { useClampedPage, usePageParam } from '@hooks/usePageParam';
@@ -25,17 +25,19 @@ function UnreadSummary({ role }: { role: Role }) {
   const summaryRef = useRef<HTMLDivElement>(null);
   return (
     <div className={cx(headerBar, 'border-border border-b py-2.5')}>
-      <div ref={summaryRef} tabIndex={-1} className="text-text-secondary min-w-0 flex-1 text-[0.8125rem]">
-        {unread === undefined ? (
-          <Skeleton className="h-4 w-20" />
-        ) : unread > 0 ? (
-          <>
-            <b className="text-role-text font-bold">{unread}</b> {unreadNoun(unread)}
-          </>
-        ) : (
-          'Tudo lido'
-        )}
-      </div>
+      <Swap state={unread === undefined ? 'loading' : unread > 0 ? 'unread' : 'done'}>
+        <div ref={summaryRef} tabIndex={-1} className="text-text-secondary min-w-0 flex-1 text-[0.8125rem]">
+          {unread === undefined ? (
+            <Skeleton className="h-4 w-20" />
+          ) : unread > 0 ? (
+            <>
+              <b className="text-role-text font-bold">{unread}</b> {unreadNoun(unread)}
+            </>
+          ) : (
+            'Tudo lido'
+          )}
+        </div>
+      </Swap>
       <ReadAllButton role={role} unread={unread} focusAfter={summaryRef} />
     </div>
   );

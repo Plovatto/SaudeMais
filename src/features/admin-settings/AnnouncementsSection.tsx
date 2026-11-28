@@ -11,9 +11,10 @@ import { FormShell } from '@components/forms/FormShell';
 import {
   Button,
   CheckChips,
+  Dropdown,
+  type DropdownOption,
   Input,
   RadioChips,
-  Select,
   SettingRow,
   StatusChip,
   Textarea,
@@ -42,6 +43,14 @@ const STATUSES: Record<AnnouncementStatus, { label: string; filter: string; tone
 
 const STATUS_PARAM = 'comunicados';
 const PAGE_PARAM = 'pagina-comunicados';
+
+const STATUS_FILTER_OPTIONS: readonly DropdownOption[] = [
+  { value: '', label: 'Todos' },
+  ...(Object.keys(STATUSES) as AnnouncementStatus[]).map((value) => ({
+    value,
+    label: STATUSES[value].filter,
+  })),
+];
 
 const isStatus = (value: string): value is AnnouncementStatus => Object.hasOwn(STATUSES, value);
 
@@ -271,20 +280,15 @@ export function AnnouncementsSection() {
       title="Comunicados"
       description="Avisos que aparecem no topo do app para os perfis escolhidos."
       action={
-        <Select
+        <Dropdown
           compact
           label="Situação dos comunicados"
           labelHidden
+          placeholder="Todos"
+          options={STATUS_FILTER_OPTIONS}
           value={status ?? ''}
-          onChange={(event) => setStatusParam(event.target.value, { replace: true, reset: [PAGE_PARAM] })}
-        >
-          <option value="">Todos</option>
-          {(Object.keys(STATUSES) as AnnouncementStatus[]).map((value) => (
-            <option key={value} value={value}>
-              {STATUSES[value].filter}
-            </option>
-          ))}
-        </Select>
+          onChange={(value) => setStatusParam(value, { replace: true, reset: [PAGE_PARAM] })}
+        />
       }
     >
       <PagedList

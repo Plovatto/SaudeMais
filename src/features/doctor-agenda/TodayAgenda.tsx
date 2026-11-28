@@ -1,5 +1,13 @@
 import type { UseQueryResult } from '@tanstack/react-query';
-import { ListMessage, ListSkeleton, Loaded, QueryError, SectionCard, SectionLink } from '@components/ui';
+import {
+  ListMessage,
+  ListSkeleton,
+  Loaded,
+  QueryError,
+  SectionCard,
+  SectionLink,
+  Swap,
+} from '@components/ui';
 import { doctorAgendaUrl } from '@constants/doctor-agenda';
 import type { DoctorAppointment } from '@lib/api/models';
 import { plural } from '@lib/plural';
@@ -31,18 +39,20 @@ export function TodayAgenda({ query, now, onView }: TodayAgendaProps) {
       }
     >
       <Loaded when={!query.isPending} fallback={<ListSkeleton />}>
-        {query.isError && !items && (
-          <QueryError padded error={query.error} onRetry={() => void query.refetch()} />
-        )}
-        {items?.length === 0 && <ListMessage>Sem consultas hoje.</ListMessage>}
-        {items && items.length > 0 && (
-          <AgendaRows
-            items={items}
-            now={now}
-            showNow
-            row={(appointment) => <AgendaRow appointment={appointment} now={now} onView={onView} />}
-          />
-        )}
+        <Swap state={query.isError && !items ? 'error' : items?.length === 0 ? 'empty' : 'list'}>
+          {query.isError && !items && (
+            <QueryError padded error={query.error} onRetry={() => void query.refetch()} />
+          )}
+          {items?.length === 0 && <ListMessage>Sem consultas hoje.</ListMessage>}
+          {items && items.length > 0 && (
+            <AgendaRows
+              items={items}
+              now={now}
+              showNow
+              row={(appointment) => <AgendaRow appointment={appointment} now={now} onView={onView} />}
+            />
+          )}
+        </Swap>
       </Loaded>
     </SectionCard>
   );

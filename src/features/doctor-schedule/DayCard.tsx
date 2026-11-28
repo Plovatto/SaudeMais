@@ -1,7 +1,7 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef } from 'react';
 import { Controller, useFieldArray, useWatch, type UseFormReturn } from 'react-hook-form';
 import { LuCalendar, LuChevronDown } from 'react-icons/lu';
-import { Card, IconButton, revealDown, Switch } from '@components/ui';
+import { AnimatedList, Card, Collapse, IconButton, Reveal, Switch } from '@components/ui';
 import { softTones, tile } from '@components/ui/styles';
 import { WEEKDAYS } from '@constants/weekdays';
 import { cx } from '@lib/cx';
@@ -61,7 +61,7 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
   const sectionRef = useRef<HTMLElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
   const removedIndex = useRef<number | null>(null);
-  const [addedIndex, setAddedIndex] = useState<number | null>(null);
+  const seen = useRef(new Map<string, { startMin: number; endMin: number }>());
   const { control, formState } = form;
   const { fields, append, remove } = useFieldArray({ control, name: `days.${weekday}.ranges` });
   const day = useWatch({ control, name: `days.${weekday}` });
@@ -76,6 +76,13 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
   const full = fields.length >= MAX_RANGES;
   const next = full ? null : nextRange(day.ranges, unit);
   const errors = fields.map((_field, index) => rangeError(formState.errors, weekday, index));
+  useLayoutEffect(() => {
+    fields.forEach((field, index) => {
+      const range = day.ranges[index];
+      if (range) seen.current.set(field.id, { startMin: range.startMin, endMin: range.endMin });
+    });
+  }, [fields, day.ranges]);
+  const rows = fields.map((field, index) => ({ id: field.id, index, error: errors[index] }));
   const canExpand = day.isActive || errors.some(Boolean);
   const isOpen = expanded && canExpand;
   const toggle = () => onExpandedChange(!isOpen);
@@ -86,7 +93,7 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
     if (index === null || !section) return;
     removedIndex.current = null;
     const add = addRef.current;
-    const removeButtons = section.querySelectorAll<HTMLButtonElement>('[data-remove-range]');
+    const removeButtons = section.querySelectorAll<HTMLButtonElement>('li:not([inert]) [data-remove-range]');
     const target =
       add && !add.disabled
         ? add
@@ -163,59 +170,64 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
             <span aria-hidden className="-ms-1.5 size-11 shrink-0 lg:size-10" />
           )}
         </div>
-        {isOpen && (
-          <div id={bodyId} className={cx(revealDown, 'flex flex-col gap-2.5 px-4 pb-4 lg:px-5 lg:pb-5')}>
-            <p className="text-text-muted text-xs">
-              {unit
-                ? `Unidade aberta ${formatTimeRange(unit.openMin, unit.closeMin)}`
-                : 'A unidade não abre neste dia.'}
-            </p>
-            {fields.length > 0 && (
-              <ul aria-label={`Períodos de ${lowerName}`} className="flex flex-col gap-2.5">
-                {fields.map((field, index) => (
+        <Collapse open={isOpen} id={bodyId} className="flex flex-col gap-2.5 px-4 pb-4 lg:px-5 lg:pb-5">
+          <p className="text-text-muted text-xs">
+            {unit
+              ? `Unidade aberta ${formatTimeRange(unit.openMin, unit.closeMin)}`
+              : 'A unidade não abre neste dia.'}
+          </p>
+          <Reveal value={fields.length > 0 || null} className="[--reveal-gap:--spacing(2.5)]">
+            {() => (
+              <AnimatedList
+                aria-label={`Períodos de ${lowerName}`}
+                className="flex flex-col gap-2.5"
+                items={rows}
+                getKey={(row) => row.id}
+                renderItem={(row, state) => (
                   <RangeRow
-                    key={field.id}
                     form={form}
                     weekday={weekday}
-                    index={index}
+                    index={row.index}
                     dayName={name}
                     options={options}
-                    error={errors[index]}
-                    entering={index === addedIndex}
+                    error={row.error}
+                    snapshot={state === 'leaving' ? seen.current.get(row.id) : undefined}
                     onRemove={() => {
-                      removedIndex.current = index;
-                      setAddedIndex(null);
-                      remove(index);
+                      removedIndex.current = row.index;
+                      remove(row.index);
                     }}
                   />
-                ))}
-              </ul>
+                )}
+              />
             )}
-            {day.isActive && unit && (
-              <>
+          </Reveal>
+          <Reveal value={(day.isActive && unit) || null} className="[--reveal-gap:--spacing(2.5)]">
+            {() => (
+              <div className="flex flex-col gap-2.5">
                 <AddButton
                   ref={addRef}
                   disabled={!next}
                   aria-describedby={next ? undefined : addHintId}
                   onClick={() => {
                     if (!next) return;
-                    setAddedIndex(fields.length);
                     append(next, { focusName: `${rangePath(weekday, fields.length)}.startMin` });
                   }}
                 >
                   Adicionar período
                 </AddButton>
-                {!next && (
-                  <p id={addHintId} className="text-text-muted text-center text-xs">
-                    {full
-                      ? `Máximo de ${MAX_RANGES} períodos.`
-                      : 'Não cabe outro período no horário da unidade.'}
-                  </p>
-                )}
-              </>
+                <Reveal value={!next || null} className="[--reveal-gap:--spacing(2.5)]">
+                  {() => (
+                    <p id={addHintId} className="text-text-muted text-center text-xs">
+                      {full
+                        ? `Máximo de ${MAX_RANGES} períodos.`
+                        : 'Não cabe outro período no horário da unidade.'}
+                    </p>
+                  )}
+                </Reveal>
+              </div>
             )}
-          </div>
-        )}
+          </Reveal>
+        </Collapse>
       </Card>
     </section>
   );

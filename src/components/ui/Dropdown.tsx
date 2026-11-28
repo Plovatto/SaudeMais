@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode, type Ref, type RefObject } from 'react';
+import { Fragment, useEffect, useId, useRef, type ReactNode, type Ref, type RefObject } from 'react';
 import { LuCheck, LuChevronDown } from 'react-icons/lu';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
 import { cx } from '@lib/cx';
@@ -14,6 +14,7 @@ export interface DropdownOption {
   value: string;
   label: string;
   hint?: string | undefined;
+  group?: string | undefined;
 }
 
 export interface DropdownProps extends FieldProps {
@@ -23,7 +24,24 @@ export interface DropdownProps extends FieldProps {
   placeholder: string;
   icon?: ReactNode;
   disabled?: boolean | undefined;
+  autoFocus?: boolean | undefined;
+  compact?: boolean | undefined;
+  className?: string | undefined;
   ref?: Ref<HTMLButtonElement>;
+}
+
+function groupOptions(options: readonly DropdownOption[]) {
+  const sections: {
+    key: string;
+    group: string | undefined;
+    options: { option: DropdownOption; index: number }[];
+  }[] = [];
+  options.forEach((option, index) => {
+    const last = sections.at(-1);
+    if (last && last.group === option.group) last.options.push({ option, index });
+    else sections.push({ key: option.value, group: option.group, options: [{ option, index }] });
+  });
+  return sections;
 }
 
 function OptionList({
@@ -42,6 +60,7 @@ function OptionList({
   initialRef: RefObject<HTMLButtonElement | null>;
 }) {
   const hasSelected = options.some((option) => option.value === value);
+  const sections = groupOptions(options);
   useEffect(() => {
     initialRef.current?.focus();
   }, [initialRef]);
@@ -53,37 +72,49 @@ function OptionList({
       onKeyDown={(event) => moveFocus(event, '[role="option"]', 'vertical')}
       className="flex flex-col gap-0.5"
     >
-      {options.map((option, index) => {
-        const selected = option.value === value;
-        return (
-          <button
-            key={option.value}
-            ref={selected || (!hasSelected && index === 0) ? initialRef : undefined}
-            type="button"
-            role="option"
-            aria-selected={selected}
-            onClick={() => onPick(option.value)}
-            className={cx(
-              'rounded-field flex min-h-11 w-full items-center gap-3 px-3 py-2.5 text-start transition-colors duration-(--duration-fast) max-lg:py-3.5',
-              selected ? 'bg-role-soft' : 'can-hover:bg-surface-muted',
-            )}
-          >
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className={cx('text-sm font-semibold', selected ? 'text-role-text' : 'text-text')}>
-                {option.label}
-              </span>
-              {option.hint && <span className="text-text-muted text-xs">{option.hint}</span>}
-            </span>
-            <span
-              aria-hidden
+      {sections.map((section, sectionIndex) => {
+        const items = section.options.map(({ option, index }) => {
+          const selected = option.value === value;
+          return (
+            <button
+              key={option.value}
+              ref={selected || (!hasSelected && index === 0) ? initialRef : undefined}
+              type="button"
+              role="option"
+              aria-selected={selected}
+              onClick={() => onPick(option.value)}
               className={cx(
-                'grid size-[22px] shrink-0 place-items-center rounded-full transition-[opacity,scale] duration-(--duration-fast)',
-                selected ? 'bg-role-strong text-on-role scale-100 opacity-100' : 'scale-75 opacity-0',
+                'rounded-field flex min-h-11 w-full items-center gap-3 px-3 py-2.5 text-start transition-colors duration-(--duration-fast) max-lg:py-3.5',
+                selected ? 'bg-role-soft' : 'can-hover:bg-surface-muted',
               )}
             >
-              <LuCheck className="size-3.5" />
-            </span>
-          </button>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className={cx('text-sm font-semibold', selected ? 'text-role-text' : 'text-text')}>
+                  {option.label}
+                </span>
+                {option.hint && <span className="text-text-muted text-xs">{option.hint}</span>}
+              </span>
+              <span
+                aria-hidden
+                className={cx(
+                  'grid size-[22px] shrink-0 place-items-center rounded-full transition-[opacity,scale] duration-(--duration-fast)',
+                  selected ? 'bg-role-strong text-on-role scale-100 opacity-100' : 'scale-75 opacity-0',
+                )}
+              >
+                <LuCheck className="size-3.5" />
+              </span>
+            </button>
+          );
+        });
+        if (section.group === undefined) return <Fragment key={section.key}>{items}</Fragment>;
+        const headingId = `${id}-group-${sectionIndex}`;
+        return (
+          <div key={section.key} role="group" aria-labelledby={headingId} className="flex flex-col gap-0.5">
+            <p id={headingId} className="text-text-muted px-3 pt-2 pb-1 text-xs font-semibold">
+              {section.group}
+            </p>
+            {items}
+          </div>
         );
       })}
     </div>
@@ -97,6 +128,9 @@ export function Dropdown({
   placeholder,
   icon,
   disabled,
+  autoFocus,
+  compact = false,
+  className,
   ref,
   ...field
 }: DropdownProps) {
@@ -121,7 +155,7 @@ export function Dropdown({
   );
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className={cx('relative', className)}>
       <FieldControl
         {...field}
         boxClassName="has-[button:focus-visible]:border-role-strong has-[button:focus-visible]:outline-focus has-[button:disabled]:bg-surface-muted p-0 has-[button:disabled]:cursor-not-allowed has-[button:disabled]:opacity-60 has-[button:disabled]:shadow-none has-[button:focus-visible]:shadow-[0_0_0_3px_var(--role-soft-strong)] has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-offset-2"
@@ -136,12 +170,16 @@ export function Dropdown({
             }}
             type="button"
             disabled={disabled}
+            autoFocus={autoFocus}
             aria-labelledby={`${control.id}-label ${control.id}-value`}
             aria-haspopup="listbox"
             aria-expanded={open}
             aria-controls={open ? (desktop ? contentId : listId) : undefined}
             onClick={() => setOpen((current) => !current)}
-            className="flex min-h-[inherit] w-full min-w-0 items-center gap-2.5 px-3 text-start focus-visible:outline-none disabled:cursor-not-allowed"
+            className={cx(
+              'flex min-h-[inherit] w-full min-w-0 items-center gap-2.5 text-start focus-visible:outline-none disabled:cursor-not-allowed',
+              compact ? 'px-2.5' : 'px-3',
+            )}
           >
             {icon && (
               <IconSlot className={cx(softTones.info, 'size-7 justify-center rounded-[8px] text-base')}>
@@ -160,7 +198,8 @@ export function Dropdown({
             <LuChevronDown
               aria-hidden
               className={cx(
-                'text-text-muted ease-in-out-cubic size-4 shrink-0 transition-transform duration-(--duration-base)',
+                'text-text-muted ease-in-out-cubic shrink-0 transition-transform duration-(--duration-base)',
+                compact ? 'size-3.5' : 'size-4',
                 open && 'rotate-180',
               )}
             />

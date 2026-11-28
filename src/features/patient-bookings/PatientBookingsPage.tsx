@@ -6,7 +6,17 @@ import { BookingRow } from '@components/bookings/BookingRow';
 import { DetailPane } from '@components/bookings/DetailPane';
 import { PagedResults } from '@components/bookings/PagedResults';
 import { PageHeader } from '@components/layout/PageHeader';
-import { AnimatedList, Button, ButtonLink, Card, EmptyState, TabPanel, Tabs, useToast } from '@components/ui';
+import {
+  AnimatedList,
+  Button,
+  ButtonLink,
+  Card,
+  EmptyState,
+  Swap,
+  TabPanel,
+  Tabs,
+  useToast,
+} from '@components/ui';
 import { groupHeader, overline } from '@components/ui/styles';
 import { areas, BOOK_APPOINTMENT_PATH, BOOKING_PARAM } from '@constants/areas';
 import { useListSelection } from '@hooks/useListSelection';
@@ -168,24 +178,26 @@ export function PatientBookingsPage() {
             resultsRef={results}
             empty={
               <Card as="section" variant="plain" aria-label="Lista de agendamentos">
-                {filtered ? (
-                  <EmptyState
-                    icon={<LuFilterX />}
-                    title="Nenhum agendamento com esses filtros"
-                    description="Altere ou limpe os filtros para ver outros agendamentos."
-                    action={
-                      <Button variant="secondary" onClick={clearFilters}>
-                        Limpar filtros
-                      </Button>
-                    }
-                  />
-                ) : (
-                  <EmptyState
-                    icon={<LuCalendarX />}
-                    {...list.tab.empty}
-                    action={<ButtonLink to={BOOK_URL}>Agendar consulta</ButtonLink>}
-                  />
-                )}
+                <Swap state={filtered ? 'filtered' : 'empty'}>
+                  {filtered ? (
+                    <EmptyState
+                      icon={<LuFilterX />}
+                      title="Nenhum agendamento com esses filtros"
+                      description="Altere ou limpe os filtros para ver outros agendamentos."
+                      action={
+                        <Button variant="secondary" onClick={clearFilters}>
+                          Limpar filtros
+                        </Button>
+                      }
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={<LuCalendarX />}
+                      {...list.tab.empty}
+                      action={<ButtonLink to={BOOK_URL}>Agendar consulta</ButtonLink>}
+                    />
+                  )}
+                </Swap>
               </Card>
             }
           >

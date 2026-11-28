@@ -10,6 +10,7 @@ import {
   CloseButton,
   FormAlert,
   InfoList,
+  Reveal,
   SheetMore,
   stagger,
   StatusChip,
@@ -147,7 +148,9 @@ export function BookingDetail({
         {onClose && <CloseButton onClick={onClose} />}
       </header>
       <div className="flex flex-col gap-[18px] px-4 pb-5 lg:px-5">
-        {confirmation && <BookedNote message={confirmation} />}
+        <Reveal value={confirmation} className="[--reveal-gap:--spacing(4.5)]">
+          {(message) => <BookedNote message={message} />}
+        </Reveal>
         <div className="border-border flex items-center gap-4 border-b pb-[18px]">
           <DateTile startsAt={booking.startsAt} size="lg" muted={muted} />
           <div className="flex min-w-0 flex-col">
@@ -162,44 +165,60 @@ export function BookingDetail({
           </div>
         </div>
         <InfoList items={detailItems(booking)} />
-        {cancellation && (
-          <dl>
-            <CancellationNote cancellation={cancellation} viewer="patient" />
-          </dl>
-        )}
-        {blocked.map((note) => (
-          <FormAlert key={note} tone="warning" role="note">
-            {note}
-          </FormAlert>
-        ))}
-        {tips && <Tips id={tipsId} {...tipsFor(booking)} />}
+        <Reveal value={cancellation} className="[--reveal-gap:--spacing(4.5)]">
+          {(reason) => (
+            <dl>
+              <CancellationNote cancellation={reason} viewer="patient" />
+            </dl>
+          )}
+        </Reveal>
+        <Reveal value={blocked.length > 0 ? blocked : null} className="[--reveal-gap:--spacing(4.5)]">
+          {(notes) => (
+            <div className="flex flex-col gap-[18px]">
+              {notes.map((note) => (
+                <FormAlert key={note} tone="warning" role="note">
+                  {note}
+                </FormAlert>
+              ))}
+            </div>
+          )}
+        </Reveal>
+        <Reveal value={tips || null} className="[--reveal-gap:--spacing(4.5)]">
+          {() => <Tips id={tipsId} {...tipsFor(booking)} />}
+        </Reveal>
       </div>
-      {(actions.canCancel || actions.canReschedule || booking.hasResult) && (
-        <footer className={cx(footerBar, 'flex flex-wrap gap-x-2.5 gap-y-2 px-4 pt-[22px] pb-4 lg:px-5')}>
-          {actions.canCancel && (
-            <Button variant="danger-soft-outline" onClick={() => onCancel(booking)} className={footerButton}>
-              Cancelar
-            </Button>
-          )}
-          {actions.canReschedule && (
-            <ButtonLink to={rescheduleUrl(booking)} aria-describedby={leftId} className={footerButton}>
-              <LuCalendar aria-hidden />
-              Reagendar
-            </ButtonLink>
-          )}
-          {booking.hasResult && (
-            <ButtonLink to={examResultUrl(booking.id)} className={footerButton}>
-              <LuFileText aria-hidden />
-              Ver resultado
-            </ButtonLink>
-          )}
-          {actions.canReschedule && (
-            <p id={leftId} className="text-text-muted basis-full text-center text-xs">
-              {reschedulesLeftText(actions.reschedulesLeft)}
-            </p>
-          )}
-        </footer>
-      )}
+      <Reveal value={actions.canCancel || actions.canReschedule || booking.hasResult || null}>
+        {() => (
+          <footer className={cx(footerBar, 'flex flex-wrap gap-x-2.5 gap-y-2 px-4 pt-[22px] pb-4 lg:px-5')}>
+            {actions.canCancel && (
+              <Button
+                variant="danger-soft-outline"
+                onClick={() => onCancel(booking)}
+                className={footerButton}
+              >
+                Cancelar
+              </Button>
+            )}
+            {actions.canReschedule && (
+              <ButtonLink to={rescheduleUrl(booking)} aria-describedby={leftId} className={footerButton}>
+                <LuCalendar aria-hidden />
+                Reagendar
+              </ButtonLink>
+            )}
+            {booking.hasResult && (
+              <ButtonLink to={examResultUrl(booking.id)} className={footerButton}>
+                <LuFileText aria-hidden />
+                Ver resultado
+              </ButtonLink>
+            )}
+            {actions.canReschedule && (
+              <p id={leftId} className="text-text-muted basis-full text-center text-xs">
+                {reschedulesLeftText(actions.reschedulesLeft)}
+              </p>
+            )}
+          </footer>
+        )}
+      </Reveal>
     </article>
   );
 }
