@@ -27,7 +27,7 @@ export function Reveal<T>({ value, children, className }: RevealProps<T>) {
       inert={leaving}
       data-leaving={leaving || undefined}
       className={cx(
-        'ease-out-quint grid grid-rows-[1fr] animate-none! transition-[grid-template-rows,opacity,margin-top] duration-(--duration-base)',
+        'ease-out-quint grid animate-none! grid-rows-[1fr] transition-[grid-template-rows,opacity,margin-top] duration-(--duration-base)',
         'starting:-mt-(--reveal-gap) starting:grid-rows-[0fr] starting:opacity-0',
         'data-leaving:-mt-(--reveal-gap) data-leaving:grid-rows-[0fr] data-leaving:opacity-0',
         className,
