@@ -5,7 +5,6 @@ import { SHEET_QUERY, useSheetDrag } from '@hooks/useSheetDrag';
 import { cx } from '@lib/cx';
 import { canTakeFocus } from '@lib/focus';
 import { MOTION_MS } from '@lib/motion';
-import { revealOnMount } from '@lib/reveal-tree';
 import { softTones } from './styles';
 import { CloseButton } from './CloseButton';
 import { DialogTitleContext } from './dialog-title';
@@ -35,8 +34,6 @@ const Hold = memo(
   },
   (_previous, next) => next.hold,
 );
-
-const revealDialog = revealOnMount();
 
 export function Dialog({
   open,
@@ -139,7 +136,6 @@ export function Dialog({
             </>
           ) : (
             <div
-              ref={revealDialog}
               className={cx('relative flex flex-col gap-4 p-6 pt-8', centered && 'items-center text-center')}
             >
               {dismissible && (

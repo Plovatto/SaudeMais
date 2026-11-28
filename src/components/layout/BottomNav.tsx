@@ -9,7 +9,6 @@ function Tab({ item }: { item: NavItem }) {
     <li className="min-w-0">
       <Link
         to={item.to}
-        viewTransition
         aria-current={ariaCurrent(item)}
         className={cx(
           'pressable:scale-95 relative flex min-h-12 flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold transition-[color,scale] duration-(--duration-fast)',
@@ -62,7 +61,6 @@ export function BottomNav({
           <li>
             <Link
               to={fab.to}
-              viewTransition
               aria-label={fab.label}
               aria-current={ariaCurrent(fab)}
               className="bg-role-strong text-on-role pressable:scale-95 rounded-card ease-out mx-auto -mt-[22px] mb-[9px] grid size-[52px] place-items-center shadow-[0_8px_20px_-6px_var(--role-glow),0_0_0_4px_var(--surface)] transition-transform duration-(--duration-fast)"

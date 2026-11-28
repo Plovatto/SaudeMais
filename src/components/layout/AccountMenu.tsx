@@ -49,7 +49,7 @@ function useAccountItems(area: Area, placement: Placement, onSignOut: () => void
                   label: nav.label,
                   group: PAGES_GROUP,
                   icon: <nav.icon />,
-                  onSelect: () => void navigate(pageUrl(area, { path }), { viewTransition: true }),
+                  onSelect: () => void navigate(pageUrl(area, { path })),
                 },
               ]
             : [],
@@ -62,7 +62,7 @@ function useAccountItems(area: Area, placement: Placement, onSignOut: () => void
       label: 'Meu perfil',
       group: ACCOUNT_GROUP,
       icon: <LuUserRound />,
-      onSelect: () => void navigate(profileUrl(area.role), { viewTransition: true }),
+      onSelect: () => void navigate(profileUrl(area.role)),
     },
     { label: 'Sair da conta', group: ACCOUNT_GROUP, icon: <LuLogOut />, tone: 'danger', onSelect: onSignOut },
   ];

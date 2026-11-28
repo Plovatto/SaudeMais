@@ -1,5 +1,6 @@
 import { LuMoon, LuSun } from 'react-icons/lu';
 import { cx } from '@lib/cx';
+import { MOTION_EASE, MOTION_MS } from '@lib/motion';
 import { setThemePreference, type Theme } from '@lib/theme';
 import { withViewTransition } from '@lib/view-transition';
 import { useTheme } from '@hooks/useTheme';
@@ -19,9 +20,7 @@ const layer =
 
 const shown = 'rotate-0 scale-100 opacity-100 blur-0';
 
-const hidden = (turn: string) => `${turn} scale-0 opacity-0 blur-[3px]`;
-
-const REVEAL_MS = 800;
+const hidden = (turn: string) => `${turn} scale-75 opacity-0 blur-[3px]`;
 
 function applyWithReveal(next: Theme, origin: { x: number; y: number }): void {
   const radius = Math.hypot(
@@ -42,8 +41,8 @@ function applyWithReveal(next: Theme, origin: { x: number; y: number }): void {
         ],
       },
       {
-        duration: REVEAL_MS,
-        easing: 'cubic-bezier(0.65, 0, 0.2, 1)',
+        duration: MOTION_MS.intro,
+        easing: MOTION_EASE.inOut,
         pseudoElement: '::view-transition-new(root)',
       },
     );

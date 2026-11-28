@@ -57,7 +57,6 @@ function NotificationsPreview({ role, unread, close }: PreviewProps) {
       </div>
       <Link
         to={notificationsUrl(role)}
-        viewTransition
         className={cx(
           footerBar,
           'text-role-text can-hover:bg-surface-strong flex items-center justify-center gap-1.5 p-2.5 text-[0.78125rem] font-semibold transition-colors duration-(--duration-fast)',
@@ -121,7 +120,6 @@ export function NotificationBell({ role }: { role: Role }) {
       {pathname === NOTIFICATIONS_PATH ? (
         <IconLink
           to={notificationsUrl(role)}
-          viewTransition
           label={label}
           icon={bellIcon}
           aria-current="page"

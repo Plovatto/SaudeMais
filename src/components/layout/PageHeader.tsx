@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { LuArrowLeft } from 'react-icons/lu';
 import { Link, useLocation } from 'react-router';
 import { parentUrl } from '@constants/areas';
+import { Morph } from '@components/ui';
 import { cx } from '@lib/cx';
 import { PageTitle } from './PageTitle';
 
@@ -12,6 +13,7 @@ export interface PageHeaderProps {
   back?: boolean;
   backFallback?: string;
   className?: string;
+  morph?: string | undefined;
 }
 
 export function PageHeader({
@@ -21,6 +23,7 @@ export function PageHeader({
   back = false,
   backFallback,
   className,
+  morph,
 }: PageHeaderProps) {
   const { pathname } = useLocation();
   const target = (back ? backFallback : undefined) ?? parentUrl(pathname);
@@ -42,7 +45,9 @@ export function PageHeader({
         </Link>
       )}
       <div className="min-w-0 flex-1 basis-0 lg:basis-60">
-        <PageTitle>{title}</PageTitle>
+        <Morph name={morph}>
+          <PageTitle>{title}</PageTitle>
+        </Morph>
         {subtitle && (
           <p className="text-text-muted mt-0.5 line-clamp-1 text-[0.8125rem] lg:mt-1 lg:line-clamp-none lg:text-sm lg:leading-normal">
             {subtitle}

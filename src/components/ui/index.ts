@@ -6,6 +6,7 @@ export { Card, type CardProps } from './Card';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { CloseButton } from './CloseButton';
 export { Collapse, detailsReveal, revealDown, type CollapseProps } from './Collapse';
+export { Morph } from './Morph';
 export { Reveal, type RevealProps } from './Reveal';
 export { Swap, type SwapProps } from './Swap';
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';

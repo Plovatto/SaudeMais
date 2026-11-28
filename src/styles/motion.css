@@ -102,7 +102,6 @@
   @keyframes page-away {
     to {
       opacity: 0;
-      transform: scale(0.985);
     }
   }
 
@@ -524,6 +523,7 @@
 :root {
   --shift-sm: 4px;
   --shift-md: 8px;
+  --shift-page: 12px;
   --scale-enter: 0.96;
 }
 
@@ -538,6 +538,7 @@
     :root {
       --shift-sm: 0px;
       --shift-md: 0px;
+      --shift-page: 0px;
       --scale-enter: 1;
     }
 
@@ -680,10 +681,6 @@ html[data-splashing] body :not([data-splash-layer], [data-splash-layer] *) {
 }
 
 html:not([data-theme-reveal]) {
-  [data-shell] {
-    view-transition-name: page;
-  }
-
   [data-vt='top'] {
     view-transition-name: shell-top;
   }
@@ -705,18 +702,77 @@ html:not([data-theme-reveal]) {
   }
 }
 
-::view-transition-group(page),
 ::view-transition-group(shell-top),
 ::view-transition-group(shell-nav) {
   animation: none;
 }
 
-::view-transition-old(page) {
-  animation: page-away var(--duration-base-exit) var(--ease-out) both;
-  mix-blend-mode: normal;
+@keyframes page-to-start {
+  to {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateX(calc(var(--shift-page) * -1));
+  }
 }
 
-::view-transition-new(page),
+@keyframes page-to-end {
+  to {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateX(var(--shift-page));
+  }
+}
+
+@keyframes page-from-end {
+  from {
+    opacity: 0;
+    transform: translateX(var(--shift-page));
+  }
+}
+
+@keyframes page-from-start {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--shift-page) * -1));
+  }
+}
+
+::view-transition-old(.page) {
+  animation: page-away var(--duration-base-exit) var(--ease-out) both;
+}
+
+::view-transition-new(.page) {
+  animation: page-in var(--duration-slow) var(--ease-out) both;
+}
+
+html[data-nav='forward']::view-transition-old(.page) {
+  animation-name: page-to-start;
+}
+
+html[data-nav='forward']::view-transition-new(.page) {
+  animation-name: page-from-end;
+}
+
+html[data-nav='back']::view-transition-old(.page) {
+  animation-name: page-to-end;
+}
+
+html[data-nav='back']::view-transition-new(.page) {
+  animation-name: page-from-start;
+}
+
+::view-transition-group(.morph) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-in-out);
+}
+
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  height: 100%;
+  object-fit: none;
+  object-position: left center;
+}
+
 ::view-transition-new(shell-top),
 ::view-transition-new(shell-nav) {
   animation: none;

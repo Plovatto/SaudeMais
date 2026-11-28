@@ -1,5 +1,4 @@
 import type { ReactNode, RefObject } from 'react';
-import { revealOnMount } from '@lib/reveal-tree';
 import { Dialog } from './Dialog';
 import { CloseButton } from './CloseButton';
 
@@ -12,8 +11,6 @@ export interface DrawerProps {
   fallbackFocus?: RefObject<HTMLElement | null> | undefined;
   children?: ReactNode;
 }
-
-const revealDrawer = revealOnMount();
 
 export function Drawer({
   open,
@@ -49,7 +46,7 @@ export function Drawer({
 
 export function DrawerBody({ children }: { children: ReactNode }) {
   return (
-    <div ref={revealDrawer} className="flex flex-1 flex-col gap-4 p-5">
+    <div className="flex flex-1 flex-col gap-4 p-5">
       {children}
     </div>
   );

@@ -10,6 +10,12 @@ export const MOTION_MS = {
   slowExit: 240,
   spring: 360,
   count: 500,
+  intro: 600,
+} as const;
+
+export const MOTION_SHIFT = {
+  sm: 4,
+  md: 8,
 } as const;
 
 export const MOTION_EASE = {

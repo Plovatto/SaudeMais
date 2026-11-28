@@ -11,7 +11,7 @@ import { paginationRange } from './pagination-range';
 import { Popover } from './Popover';
 import { SectionCard } from './SectionCard';
 import { Switch } from './Switch';
-import { SWAP_ENTER, SWAP_ENTER_MS } from './Swap';
+import { SWAP_ENTER } from './Swap';
 import { TabPanel, Tabs } from './Tabs';
 import { TOAST_DURATION_MS, ToastProvider } from './ToastProvider';
 import { useToast } from './useToast';
@@ -149,7 +149,7 @@ describe('Tabs', () => {
     expect(animate.mock.contexts[0]).toBe(screen.getByRole('tabpanel'));
     expect(animate).toHaveBeenCalledWith(
       SWAP_ENTER,
-      expect.objectContaining({ duration: SWAP_ENTER_MS, easing: MOTION_EASE.spring }),
+      expect.objectContaining({ duration: MOTION_MS.base, easing: MOTION_EASE.out }),
     );
     Reflect.deleteProperty(HTMLElement.prototype, 'animate');
   });
