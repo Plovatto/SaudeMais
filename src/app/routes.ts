@@ -48,6 +48,7 @@ type AuthScreenName =
   | 'RegisterPage'
   | 'ForgotPasswordPage'
   | 'ResetPasswordPage'
+  | 'ConfirmEmailPage'
   | 'TermsPage'
   | 'PrivacyPage'
   | 'RoleSelectPage';
@@ -170,6 +171,10 @@ export const routes: RouteObject[] = [
           }),
           page('redefinir-senha', 'Criar nova senha', {
             lazy: authScreen('ResetPasswordPage'),
+            surface: 'brand',
+          }),
+          page('confirmar-email', 'Confirmar e-mail', {
+            lazy: authScreen('ConfirmEmailPage'),
             surface: 'brand',
           }),
           { path: '403', handle: { title: 'Acesso negado' }, Component: ForbiddenPage },

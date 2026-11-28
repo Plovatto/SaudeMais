@@ -18,3 +18,11 @@ export function requestPasswordReset(body: EmailLinkValues) {
 export function confirmPasswordReset(token: string, values: ResetPasswordValues) {
   return apiFetch('post', '/api/password-reset/confirm', { body: { token, ...values } });
 }
+
+export function verifyEmail(token: string) {
+  return apiFetch('post', '/api/users/verify-email', { body: { token } });
+}
+
+export function resendVerification(body: EmailLinkValues) {
+  return apiFetch('post', '/api/users/verify-email/resend', { body });
+}

@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import type userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Role } from '@constants/areas';
 import { holdRequests, mockApi, renderApp, requestBody, TEST_TOKEN, testUser } from '@/test/render-app';
 import { EXAMPLE_ALL_PROFILES } from '@constants/example-accounts';
@@ -195,20 +195,60 @@ describe('register', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('creates the account and opens the login with the e-mail filled in', async () => {
-    const fetchMock = mockApi({
-      status: 201,
-      body: { ...session(['patient']).user, email: 'ana@email.com' },
-    });
+  it('sends the confirmation link and asks to check the e-mail', async () => {
+    const fetchMock = mockApi({ status: 202 });
     const { router, user } = renderAt('/cadastro');
 
     await fillForm(user);
     await user.click(screen.getByRole('button', { name: 'Cadastrar-se' }));
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-    expect(await screen.findByLabelText('E-mail')).toHaveValue('ana@email.com');
-    expect(screen.getByRole('status')).toHaveTextContent('Conta criada');
-    expect(requestBody(fetchMock)).toMatchObject({ fullName: 'Ana Maria Silva', acceptTerms: true });
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Confira seu e-mail' });
+    await waitFor(() => expect(heading).toHaveFocus());
+    expect(screen.getByText('ana@email.com')).toBeInTheDocument();
+    expect(screen.getByText(/Abra o link para ativar sua conta/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Nome completo')).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/cadastro');
+    expect(requestBody(fetchMock)).toMatchObject({
+      fullName: 'Ana Maria Silva',
+      email: 'ana@email.com',
+      acceptTerms: true,
+    });
+  });
+
+  it('resends the link after the wait and announces it', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const fetchMock = mockApi({ status: 202 }, { status: 204 });
+    const { user } = renderAt('/cadastro');
+
+    await fillForm(user);
+    await user.click(screen.getByRole('button', { name: 'Cadastrar-se' }));
+    expect(await screen.findByRole('button', { name: /Reenviar link em 30s/ })).toHaveAttribute('disabled');
+
+    vi.setSystemTime(Date.now() + 31_000);
+    await user.click(await screen.findByRole('button', { name: 'Reenviar link' }, { timeout: 3000 }));
+
+    const toast = await screen.findByText('Link reenviado.');
+    expect(toast.closest('[role="status"]')).not.toBeNull();
+    expect(fetchMock.mock.calls[1]?.[0] as string).toContain('/api/users/verify-email/resend');
+    expect(requestBody(fetchMock, 1)).toEqual({ email: 'ana@email.com' });
+    expect(await screen.findByRole('button', { name: /Reenviar link em/ })).toHaveAttribute('disabled');
+  });
+
+  it('goes back to the form to fix a typo in the e-mail', async () => {
+    mockApi({ status: 202 });
+    const { user } = renderAt('/cadastro');
+
+    await fillForm(user);
+    await user.click(screen.getByRole('button', { name: 'Cadastrar-se' }));
+    await user.click(await screen.findByRole('button', { name: 'Corrigir e-mail' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Criar conta' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText('E-mail')).toHaveFocus());
+    expect(screen.getByLabelText('E-mail')).toHaveValue('ana@email.com');
+    expect(screen.getByLabelText('Nome completo')).toHaveValue('Ana Maria Silva');
   });
 
   it.each([
@@ -247,28 +287,25 @@ describe('register', () => {
   });
 
   it('accepts international phones the API accepts and sends an empty phone as empty', async () => {
-    const fetchMock = mockApi({
-      status: 201,
-      body: { ...session(['patient']).user, email: 'ana@email.com' },
-    });
-    const { router, user } = renderAt('/cadastro');
+    const fetchMock = mockApi({ status: 202 });
+    const { user } = renderAt('/cadastro');
 
     await fillForm(user);
     await user.clear(screen.getByLabelText(/Telefone/));
     await user.type(screen.getByLabelText(/Telefone/), '+44 20 7946 0958');
     await user.click(screen.getByRole('button', { name: 'Cadastrar-se' }));
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Confira seu e-mail' })).toBeInTheDocument();
     expect(requestBody(fetchMock)).toMatchObject({ phone: '+44 20 7946 0958' });
   });
 
   it('puts an API field error on the right field', async () => {
     mockApi({
-      status: 409,
+      status: 400,
       body: {
-        message: 'Este e-mail já está cadastrado.',
-        code: 'EMAIL_TAKEN',
-        fields: { email: 'Este e-mail já está cadastrado.' },
+        message: 'Dados inválidos.',
+        code: 'VALIDATION_ERROR',
+        fields: { email: 'Este domínio de e-mail não recebe mensagens.' },
       },
     });
     const { user } = renderAt('/cadastro');
@@ -277,7 +314,9 @@ describe('register', () => {
     await user.click(screen.getByRole('button', { name: 'Cadastrar-se' }));
 
     await waitFor(() =>
-      expect(screen.getByLabelText('E-mail')).toHaveAccessibleDescription('Este e-mail já está cadastrado.'),
+      expect(screen.getByLabelText('E-mail')).toHaveAccessibleDescription(
+        'Este domínio de e-mail não recebe mensagens.',
+      ),
     );
     expect(screen.getByLabelText('E-mail')).toHaveFocus();
     expect(screen.queryAllByRole('alert').filter((alert) => alert.textContent)).toEqual([]);
