@@ -47,8 +47,8 @@ function anchor(parent: HTMLElement) {
 function capture(box: HTMLElement): Ghost[] {
   const parent = host(box);
   const origin = parent?.getBoundingClientRect();
-  const top = (origin?.top ?? 0) + (parent?.clientTop ?? 0);
-  const left = (origin?.left ?? 0) + (parent?.clientLeft ?? 0);
+  const top = (origin?.top ?? 0) + (parent?.clientTop ?? 0) - (parent?.scrollTop ?? 0);
+  const left = (origin?.left ?? 0) + (parent?.clientLeft ?? 0) - (parent?.scrollLeft ?? 0);
   return [...box.children]
     .filter(
       (child): child is HTMLElement => child instanceof HTMLElement && !child.hasAttribute('data-ghost'),

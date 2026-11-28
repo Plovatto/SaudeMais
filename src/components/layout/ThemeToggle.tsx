@@ -22,6 +22,8 @@ const shown = 'rotate-0 scale-100 opacity-100 blur-0';
 
 const hidden = (turn: string) => `${turn} scale-75 opacity-0 blur-[3px]`;
 
+let latestReveal: ViewTransition | undefined;
+
 function applyWithReveal(next: Theme, origin: { x: number; y: number }): void {
   const radius = Math.hypot(
     Math.max(origin.x, window.innerWidth - origin.x),
@@ -30,10 +32,17 @@ function applyWithReveal(next: Theme, origin: { x: number; y: number }): void {
   const root = document.documentElement;
   root.dataset.themeReveal = '';
   const transition = withViewTransition(() => setThemePreference(next));
-  if (!transition) delete root.dataset.themeReveal;
-  void transition?.finished.finally(() => delete root.dataset.themeReveal);
-  void transition?.ready.then(() => {
-    document.documentElement.animate(
+  latestReveal = transition;
+  if (!transition) {
+    delete root.dataset.themeReveal;
+    return;
+  }
+  const clear = () => {
+    if (latestReveal === transition) delete root.dataset.themeReveal;
+  };
+  void transition.finished.then(clear, clear);
+  const reveal = () => {
+    root.animate(
       {
         clipPath: [
           `circle(0px at ${origin.x}px ${origin.y}px)`,
@@ -46,7 +55,9 @@ function applyWithReveal(next: Theme, origin: { x: number; y: number }): void {
         pseudoElement: '::view-transition-new(root)',
       },
     );
-  });
+  };
+  const skipped = () => undefined;
+  void transition.ready.then(reveal, skipped);
 }
 
 export function ThemeToggle({ tone = 'default' }: { tone?: keyof typeof tones }) {
