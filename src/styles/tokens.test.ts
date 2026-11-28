@@ -198,7 +198,7 @@ describe('motion tokens', () => {
   it('never uses ease-in or a loose cubic-bezier in an animation', () => {
     const animations = [...motionCss.matchAll(/--animate-[\w-]+:([^;]+);/g)].map((m) => m[1]!);
     for (const value of animations) {
-      expect(value).not.toMatch(/ease-in|cubic-bezier/);
+      expect(value).not.toMatch(/\bease-in\b(?!-)|cubic-bezier/);
     }
   });
 

@@ -10,7 +10,8 @@ import { usePresence } from '@hooks/usePresence';
 import { requestPasswordReset } from './auth-api';
 import { forgotPasswordSchema, type ForgotPasswordValues } from './auth-schemas';
 import { AuthFooterLink } from './AuthFooterLink';
-import { AuthSubmit, useShake } from './AuthSubmit';
+import { AuthSubmit } from './AuthSubmit';
+import { useShake } from './useShake';
 import { AuthScreen } from './AuthScreen';
 import { EmailInput } from './EmailInput';
 
@@ -41,13 +42,14 @@ export function ForgotPasswordPage() {
     if (confirmed) confirmation.current?.focus();
   }, [confirmed]);
 
-  const onSubmit = handleSubmit((values) =>
-    run(async () => {
-      await requestPasswordReset(values);
-      setSentTo(values.email);
-      startWait();
-    }),
-  shake,
+  const onSubmit = handleSubmit(
+    (values) =>
+      run(async () => {
+        await requestPasswordReset(values);
+        setSentTo(values.email);
+        startWait();
+      }),
+    shake,
   );
 
   const resend = async () => {
@@ -70,7 +72,10 @@ export function ForgotPasswordPage() {
       title="Esqueceu a senha?"
       subtitle="Informe seu e-mail e enviaremos um link para criar uma nova senha."
     >
-      <div role="status" className={cx('flex flex-col items-start gap-4 empty:absolute', staggerChildren('enter'))}>
+      <div
+        role="status"
+        className={cx('flex flex-col items-start gap-4 empty:absolute', staggerChildren('enter'))}
+      >
         {confirmed && (
           <span className="relative isolate">
             <span
@@ -110,7 +115,9 @@ export function ForgotPasswordPage() {
           onSubmit={(event) => void onSubmit(event)}
           className={cx(
             'flex flex-col gap-5 [--reveal-gap:--spacing(5)]',
-            form.leaving ? cx(staggerChildren('leave'), '[--stagger-step:24ms]') : staggerChildren('enter', 4),
+            form.leaving
+              ? cx(staggerChildren('leave'), '[--stagger-step:24ms]')
+              : staggerChildren('enter', 4),
           )}
         >
           <EmailInput autoComplete="username" error={errors.email?.message} {...register('email')} />

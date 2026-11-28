@@ -1,6 +1,7 @@
-import { Component, createContext, createRef, type ReactNode } from 'react';
+import { Component, createRef, type ReactNode } from 'react';
 import { cx } from '@lib/cx';
-import { MOTION_EASE, MOTION_MS, MOTION_SHIFT, motionAllowed } from '@lib/motion';
+import { MOTION_EASE, MOTION_MS, motionAllowed } from '@lib/motion';
+import { SWAP_ENTER, SwapHoldContext } from './swap-motion';
 
 interface Ghost {
   node: HTMLElement;
@@ -23,13 +24,6 @@ export interface SwapProps {
   waiting?: boolean;
   children: ReactNode;
 }
-
-export const SWAP_ENTER: Keyframe[] = [
-  { opacity: 0, transform: `translateY(${MOTION_SHIFT.sm}px)` },
-  { opacity: 1, transform: 'none' },
-];
-
-export const SwapHoldContext = createContext(false);
 
 function host(box: HTMLElement): HTMLElement | null {
   let parent = box.parentElement;

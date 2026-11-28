@@ -155,7 +155,7 @@ export function Dialog({
                   className={cx(
                     'size-12 justify-center rounded-full text-[22px]',
                     softTones[tone === 'danger' ? 'danger' : 'info'],
-                    centered && 'motion-safe:animate-pop motion-safe:[animation-delay:60ms]',
+                    centered && 'motion-safe:animate-pop motion-safe:[animation-delay:var(--stagger-step)]',
                   )}
                 >
                   {icon}

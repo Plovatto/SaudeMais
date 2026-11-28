@@ -41,7 +41,7 @@ export function ExampleAccounts({ selected, onFill }: ExampleAccountsProps) {
               aria-pressed={active}
               onClick={() => onFill(account)}
               className={cx(
-                'group rounded-tile shadow-card pressable:translate-y-px ease-out flex w-full items-center gap-3.5 border p-3.5 text-start transition-[background-color,border-color,box-shadow,translate] duration-(--duration-base)',
+                'group rounded-tile shadow-card pressable:translate-y-px flex w-full items-center gap-3.5 border p-3.5 text-start transition-[background-color,border-color,box-shadow,translate] duration-(--duration-base) ease-out',
                 active
                   ? 'border-role-strong bg-role-soft'
                   : 'border-border bg-surface-muted can-hover:border-role-strong can-hover:bg-surface can-hover:shadow-raised',

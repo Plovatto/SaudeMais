@@ -2,7 +2,7 @@ import { useContext, useState, type ReactNode } from 'react';
 import { usePresence } from '@hooks/usePresence';
 import { cx } from '@lib/cx';
 import { MOTION_MS } from '@lib/motion';
-import { SwapHoldContext } from './Swap';
+import { SwapHoldContext } from './swap-motion';
 
 type Empty = null | undefined | false | '';
 
@@ -30,7 +30,7 @@ export function Reveal<T>({ value, children, className }: RevealProps<T>) {
       inert={leaving}
       data-leaving={leaving || undefined}
       className={cx(
-        'ease-out grid animate-none! grid-rows-[1fr] transition-[grid-template-rows,opacity,margin-top] duration-(--duration-base)',
+        'grid animate-none! grid-rows-[1fr] transition-[grid-template-rows,opacity,margin-top] duration-(--duration-base) ease-out',
         'starting:-mt-(--reveal-gap) starting:grid-rows-[0fr] starting:opacity-0',
         'data-leaving:-mt-(--reveal-gap) data-leaving:grid-rows-[0fr] data-leaving:opacity-0',
         className,

@@ -118,12 +118,7 @@ export function NotificationBell({ role }: { role: Role }) {
   return (
     <>
       {pathname === NOTIFICATIONS_PATH ? (
-        <IconLink
-          to={notificationsUrl(role)}
-          label={label}
-          icon={bellIcon}
-          aria-current="page"
-        >
+        <IconLink to={notificationsUrl(role)} label={label} icon={bellIcon} aria-current="page">
           <BellBadge unread={unread} />
         </IconLink>
       ) : (

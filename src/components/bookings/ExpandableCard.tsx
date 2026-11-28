@@ -28,7 +28,7 @@ export function ExpandableCard({ headline, children, actions, headingLevel = 2 }
           {headline}
           <IconSlot
             className={cx(
-              'text-text-secondary ease-in-out mt-0.5 text-lg transition-transform duration-(--duration-base)',
+              'text-text-secondary mt-0.5 text-lg transition-transform duration-(--duration-base) ease-in-out',
               expanded && 'rotate-180',
             )}
           >

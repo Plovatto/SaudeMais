@@ -1,6 +1,6 @@
 import { useIsFetching } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
-import { SwapHoldContext } from '@components/ui/Swap';
+import { SwapHoldContext } from '@components/ui/swap-motion';
 import { motionAllowed } from '@lib/motion';
 
 export const PAGE_HOLD_MAX_MS = 2400;

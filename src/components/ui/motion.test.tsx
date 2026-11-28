@@ -9,7 +9,7 @@ import { FormAlert } from './FormAlert';
 import { Loaded } from './Loaded';
 import { StatusChip } from './StatusChip';
 import { SuccessCheck } from './SuccessCheck';
-import { SWAP_ENTER } from './Swap';
+import { SWAP_ENTER } from './swap-motion';
 
 beforeEach(() => {
   stubMatchMedia((query) => query === MOTION_QUERY);
@@ -83,15 +83,19 @@ describe('Loaded', () => {
     vi.restoreAllMocks();
   });
 
-  it('cross-fades from the fallback to the content when it arrives', async () => {
+  it('cross-fades from the fallback to the content when it arrives', () => {
     vi.useFakeTimers();
     const { rerender } = render(loaded(false));
     expect(screen.getByText('Carregando').parentElement).toHaveClass('*:invisible');
-    act(() => vi.advanceTimersByTime(LOADER_DELAY_MS));
+    act(() => {
+      vi.advanceTimersByTime(LOADER_DELAY_MS);
+    });
     expect(screen.getByText('Carregando').parentElement).not.toHaveClass('*:invisible');
     rerender(loaded(true));
     expect(screen.queryByText('Pronto')).not.toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(LOADER_MIN_MS));
+    act(() => {
+      vi.advanceTimersByTime(LOADER_MIN_MS);
+    });
     vi.useRealTimers();
     expect(screen.getByText('Pronto')).toBeInTheDocument();
     const ghost = document.querySelector('[data-ghost]');
@@ -105,7 +109,9 @@ describe('Loaded', () => {
   it('shows quick content without ever showing the fallback', () => {
     vi.useFakeTimers();
     const { rerender } = render(loaded(false));
-    act(() => vi.advanceTimersByTime(LOADER_DELAY_MS - 50));
+    act(() => {
+      vi.advanceTimersByTime(LOADER_DELAY_MS - 50);
+    });
     rerender(loaded(true));
     vi.useRealTimers();
     expect(screen.getByText('Pronto')).toBeInTheDocument();

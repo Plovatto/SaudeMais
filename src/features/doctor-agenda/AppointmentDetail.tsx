@@ -26,7 +26,12 @@ export function AppointmentDetail({ appointment, titleId, onClose, ...state }: A
         {onClose && <CloseButton onClick={onClose} />}
       </header>
       <div className="flex flex-col gap-[18px] px-4 pb-5 lg:px-5">
-        <AppointmentHeading appointment={appointment} titleId={titleId} withStatus={false} morphFrom="detail" />
+        <AppointmentHeading
+          appointment={appointment}
+          titleId={titleId}
+          withStatus={false}
+          morphFrom="detail"
+        />
         <AppointmentInfo appointment={appointment} />
       </div>
       <AppointmentActions appointment={appointment} footer morphFrom="detail" {...state} />

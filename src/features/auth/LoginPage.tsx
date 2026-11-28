@@ -15,7 +15,8 @@ import { applyApiErrors } from '@lib/form-errors';
 import { login } from './auth-api';
 import { loginSchema, type LoginValues } from './auth-schemas';
 import { AuthFooterLink } from './AuthFooterLink';
-import { AuthSubmit, useShake } from './AuthSubmit';
+import { AuthSubmit } from './AuthSubmit';
+import { useShake } from './useShake';
 import { endAuthLeave, leaveAuth } from './auth-leave';
 import { AuthLink } from './AuthFooterLink';
 import { AuthScreen } from './AuthScreen';
@@ -101,7 +102,10 @@ export function LoginPage() {
               .getElementById(PAGE_TITLE_ID)
               ?.scrollIntoView({ block: 'nearest', behavior: motionAllowed() ? 'smooth' : 'auto' });
             fill([
-              { text: account.email, write: (value, done) => setValue('email', value, { shouldValidate: done }) },
+              {
+                text: account.email,
+                write: (value, done) => setValue('email', value, { shouldValidate: done }),
+              },
               {
                 text: account.password,
                 write: (value, done) => setValue('password', value, { shouldValidate: done }),

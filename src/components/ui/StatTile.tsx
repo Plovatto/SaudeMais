@@ -30,7 +30,7 @@ export function DeltaBadge({ delta }: { delta: StatDelta }) {
     <span
       key={delta.text}
       className={cx(
-        'motion-safe:animate-fade inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-[650] whitespace-nowrap tabular-nums motion-safe:[animation-delay:300ms]',
+        'motion-safe:animate-fade inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-[650] whitespace-nowrap tabular-nums motion-safe:[animation-delay:var(--duration-slow)]',
         delta.good ? 'bg-success-soft text-success-text' : 'bg-danger-soft text-danger-text',
       )}
     >

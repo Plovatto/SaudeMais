@@ -12,7 +12,8 @@ import { confirmPasswordReset } from './auth-api';
 import { resetPasswordSchema, type ResetPasswordValues } from './auth-schemas';
 import { useAuthNavigate } from './auth-leave';
 import { AuthLink } from './AuthFooterLink';
-import { AuthSubmit, useShake } from './AuthSubmit';
+import { AuthSubmit } from './AuthSubmit';
+import { useShake } from './useShake';
 import { AuthScreen } from './AuthScreen';
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
@@ -56,15 +57,16 @@ export function ResetPasswordPage() {
     if (focusInvalid) invalidAlert.current?.focus();
   }, [focusInvalid]);
 
-  const onSubmit = handleSubmit((values) =>
-    run(async () => {
-      if (!token) return;
-      await confirmPasswordReset(token, values);
-      if (sessionToken()) endSession('signed-out');
-      show({ message: 'Senha redefinida. Entre com a nova senha.', tone: 'success' });
-      await go('/login', { replace: true });
-    }),
-  shake,
+  const onSubmit = handleSubmit(
+    (values) =>
+      run(async () => {
+        if (!token) return;
+        await confirmPasswordReset(token, values);
+        if (sessionToken()) endSession('signed-out');
+        show({ message: 'Senha redefinida. Entre com a nova senha.', tone: 'success' });
+        await go('/login', { replace: true });
+      }),
+    shake,
   );
 
   return (

@@ -10,7 +10,10 @@ function toMs(value: string): number {
   return value.trim().endsWith('ms') ? amount : amount * 1000;
 }
 
+const reopened = new WeakSet<HTMLDialogElement>();
+
 export function stopClosing(dialog: HTMLDialogElement) {
+  reopened.add(dialog);
   dialog.getAnimations({ subtree: true }).forEach((animation) => {
     if (animation.id === 'close-animated') animation.cancel();
   });
@@ -18,6 +21,7 @@ export function stopClosing(dialog: HTMLDialogElement) {
 
 export async function closeAnimated(dialog: HTMLDialogElement | null, from?: string): Promise<void> {
   if (!dialog?.open) return;
+  reopened.delete(dialog);
   if (nativeExit() || !motionAllowed() || typeof dialog.animate !== 'function') {
     dialog.close();
     return;
@@ -28,13 +32,21 @@ export async function closeAnimated(dialog: HTMLDialogElement | null, from?: str
     dialog.close();
     return;
   }
-  const timing: KeyframeAnimationOptions = { id: 'close-animated', duration, easing: MOTION_EASE.out, fill: 'forwards' };
+  const timing: KeyframeAnimationOptions = {
+    id: 'close-animated',
+    duration,
+    easing: MOTION_EASE.out,
+    fill: 'forwards',
+  };
   const fade = Number.parseFloat(style.getPropertyValue('--dialog-fade'));
   const animations = [
     dialog.animate(
       [
         { opacity: style.opacity || '1', transform: from || style.transform || 'none' },
-        { opacity: Number.isFinite(fade) ? fade : 0, transform: style.getPropertyValue('--dialog-hidden').trim() || 'none' },
+        {
+          opacity: Number.isFinite(fade) ? fade : 0,
+          transform: style.getPropertyValue('--dialog-hidden').trim() || 'none',
+        },
       ],
       timing,
     ),
@@ -48,6 +60,11 @@ export async function closeAnimated(dialog: HTMLDialogElement | null, from?: str
     await Promise.all(animations.map((animation) => animation.finished));
   } catch {
     dialog.classList.remove('closing');
+    return;
+  }
+  if (reopened.has(dialog)) {
+    dialog.classList.remove('closing');
+    animations.forEach((animation) => animation.cancel());
     return;
   }
   dialog.close();

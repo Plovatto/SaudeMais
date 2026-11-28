@@ -14,8 +14,10 @@ interface Drag {
 
 export function useSwipeDismiss(onDismiss: () => void) {
   const drag = useRef<Drag | null>(null);
+  const gone = useRef(false);
 
   const settle = (element: HTMLElement, dx: number, leave: boolean) => {
+    if (leave) gone.current = true;
     element.style.transform = '';
     element.style.opacity = '';
     const width = element.offsetWidth || SWIPE_DISTANCE * 4;
@@ -29,13 +31,17 @@ export function useSwipeDismiss(onDismiss: () => void) {
         { transform: `translateX(${dx}px)`, opacity: 1 - Math.min(Math.abs(dx) / width, 1) },
         { transform: `translateX(${to}px)`, opacity: leave ? 0 : 1 },
       ],
-      { duration: leave ? MOTION_MS.baseExit : MOTION_MS.base, easing: MOTION_EASE.out, fill: leave ? 'forwards' : 'none' },
+      {
+        duration: leave ? MOTION_MS.baseExit : MOTION_MS.base,
+        easing: MOTION_EASE.out,
+        fill: leave ? 'forwards' : 'none',
+      },
     );
     if (leave) animation.finished.then(onDismiss, onDismiss);
   };
 
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
-    if (event.button !== 0 || (event.target as Element).closest('button, a')) return;
+    if (gone.current || event.button !== 0 || (event.target as Element).closest('button, a')) return;
     drag.current = { id: event.pointerId, x: event.clientX, at: event.timeStamp, dx: 0 };
     event.currentTarget.setPointerCapture?.(event.pointerId);
   };
@@ -55,7 +61,10 @@ export function useSwipeDismiss(onDismiss: () => void) {
     drag.current = null;
     if (current.dx === 0) return;
     const speed = Math.abs(current.dx) / Math.max(event.timeStamp - current.at, 1);
-    const leave = event.type === 'pointerup' && (Math.abs(current.dx) > SWIPE_DISTANCE || (Math.abs(current.dx) > FLICK_DISTANCE && speed > SWIPE_SPEED));
+    const leave =
+      event.type === 'pointerup' &&
+      (Math.abs(current.dx) > SWIPE_DISTANCE ||
+        (Math.abs(current.dx) > FLICK_DISTANCE && speed > SWIPE_SPEED));
     settle(event.currentTarget, current.dx, leave);
   };
 

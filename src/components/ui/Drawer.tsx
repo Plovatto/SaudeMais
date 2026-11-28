@@ -45,11 +45,7 @@ export function Drawer({
 }
 
 export function DrawerBody({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex flex-1 flex-col gap-4 p-5">
-      {children}
-    </div>
-  );
+  return <div className="flex flex-1 flex-col gap-4 p-5">{children}</div>;
 }
 
 export function DrawerFooter({ children }: { children: ReactNode }) {

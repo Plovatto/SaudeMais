@@ -41,7 +41,7 @@ export function Segmented<T extends string>({
           <label
             key={option.value}
             className={cx(
-              'has-[:focus-visible]:outline-focus ease-out pressable:scale-97 relative flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-lg px-2 text-[0.8125rem] font-semibold whitespace-nowrap transition-[color,scale] duration-(--duration-fast) has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 sm:px-3 lg:min-h-8',
+              'has-[:focus-visible]:outline-focus pressable:scale-97 relative flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-lg px-2 text-[0.8125rem] font-semibold whitespace-nowrap transition-[color,scale] duration-(--duration-fast) ease-out has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 sm:px-3 lg:min-h-8',
               checked
                 ? 'text-text forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none'
                 : 'text-text-secondary can-hover:text-text',

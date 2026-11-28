@@ -30,7 +30,7 @@ function linkText(state: unknown, key: keyof ResultsLinkState) {
 
 export function PatientResultsPage() {
   const { id = '' } = useParams();
-  const { state } = useLocation();
+  const state: unknown = useLocation().state;
   const name = linkText(state, 'patientName');
   const [page, setPage] = usePageParam();
   const query = useQuery({

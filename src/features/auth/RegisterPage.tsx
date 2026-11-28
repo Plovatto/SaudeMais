@@ -10,7 +10,8 @@ import { register as createAccount } from './auth-api';
 import { registerSchema, type RegisterValues } from './auth-schemas';
 import { useAuthNavigate } from './auth-leave';
 import { AuthFooterLink } from './AuthFooterLink';
-import { AuthSubmit, useShake } from './AuthSubmit';
+import { AuthSubmit } from './AuthSubmit';
+import { useShake } from './useShake';
 import { AuthScreen } from './AuthScreen';
 import { EmailInput } from './EmailInput';
 
@@ -38,14 +39,15 @@ export function RegisterPage() {
   });
   const { alert, run } = useFormSubmit(setError, apiFields);
 
-  const onSubmit = handleSubmit((values) =>
-    run(async () => {
-      const user = await createAccount(values);
-      track('sign_up');
-      show({ message: 'Conta criada. Entre com seu e-mail e senha.', tone: 'success' });
-      await go('/login', { state: { email: user.email } });
-    }),
-  shake,
+  const onSubmit = handleSubmit(
+    (values) =>
+      run(async () => {
+        const user = await createAccount(values);
+        track('sign_up');
+        show({ message: 'Conta criada. Entre com seu e-mail e senha.', tone: 'success' });
+        await go('/login', { state: { email: user.email } });
+      }),
+    shake,
   );
 
   return (

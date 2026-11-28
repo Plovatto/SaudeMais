@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MOTION_QUERY } from '@lib/motion';
 import { stubMatchMedia } from '@/test/match-media';
+import { MOTION_MS } from '@lib/motion';
 import { useFlip } from './useFlip';
 
 interface ListProps {
@@ -81,7 +82,7 @@ describe('useFlip', () => {
     expect(animatedIds()).toEqual(['b', 'c']);
     expect(animate).toHaveBeenCalledWith(
       [{ transform: 'translateY(40px)' }, { transform: 'none' }],
-      expect.objectContaining({ duration: 200, composite: 'add' }),
+      expect.objectContaining({ duration: MOTION_MS.base, composite: 'add' }),
     );
   });
 

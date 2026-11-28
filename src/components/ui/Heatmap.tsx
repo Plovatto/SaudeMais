@@ -95,7 +95,7 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div
           aria-hidden
-          className="text-text-muted motion-safe:animate-fade flex items-center gap-1.5 text-xs motion-safe:[animation-delay:200ms]"
+          className="text-text-muted motion-safe:animate-fade flex items-center gap-1.5 text-xs motion-safe:[animation-delay:var(--duration-base)]"
         >
           <span>Menos</span>
           {[0, ...SHADES.map((_, index) => index + 1)].map((level) => (

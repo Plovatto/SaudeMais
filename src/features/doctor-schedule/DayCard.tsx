@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef } from 'react';
 import { Controller, useFieldArray, useWatch, type UseFormReturn } from 'react-hook-form';
 import { LuCalendar, LuChevronDown } from 'react-icons/lu';
 import { AnimatedList, Card, Collapse, IconButton, Reveal, Switch } from '@components/ui';
@@ -76,10 +76,12 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
   const full = fields.length >= MAX_RANGES;
   const next = full ? null : nextRange(day.ranges, unit);
   const errors = fields.map((_field, index) => rangeError(formState.errors, weekday, index));
-  fields.forEach((field, index) => {
-    const range = day.ranges[index];
-    if (range) seen.current.set(field.id, { startMin: range.startMin, endMin: range.endMin });
-  });
+  useLayoutEffect(() => {
+    fields.forEach((field, index) => {
+      const range = day.ranges[index];
+      if (range) seen.current.set(field.id, { startMin: range.startMin, endMin: range.endMin });
+    });
+  }, [fields, day.ranges]);
   const rows = fields.map((field, index) => ({ id: field.id, index, error: errors[index] }));
   const canExpand = day.isActive || errors.some(Boolean);
   const isOpen = expanded && canExpand;
@@ -154,7 +156,7 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
               icon={
                 <LuChevronDown
                   className={cx(
-                    'motion-safe:ease-in-out motion-safe:transition-transform motion-safe:duration-(--duration-base)',
+                    'motion-safe:transition-transform motion-safe:duration-(--duration-base) motion-safe:ease-in-out',
                     isOpen && 'rotate-180',
                   )}
                 />
