@@ -60,6 +60,7 @@ const areaScreens: Record<string, typeof placeholder> = {
   agendamentos: lazyComponent(async () => (await import('@features/patient-bookings')).PatientBookingsPage),
   usuarios: lazyComponent(async () => (await import('@features/admin-users')).UsersPage),
   relatorios: lazyComponent(async () => (await import('@features/admin-reports')).AdminReportsPage),
+  auditoria: lazyComponent(async () => (await import('@features/admin-audit')).AuditLogPage),
   'configuracoes/*': lazyComponent(async () => (await import('@features/admin-settings')).AdminSettingsPage),
   agenda: lazyComponent(async () => (await import('@features/doctor-agenda')).DoctorAgendaPage),
   'pacientes/:id/exames': lazyComponent(

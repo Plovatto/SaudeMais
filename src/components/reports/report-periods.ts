@@ -18,6 +18,21 @@ const untilYesterday = (period: (yesterday: string) => Period) => (today: string
 const lastDays = (days: number) =>
   untilYesterday((yesterday) => ({ from: addDays(yesterday, 1 - days), to: yesterday }));
 
+export interface PeriodPresetOption<T extends string = string> {
+  value: T;
+  label: string;
+  period: (today: string) => Period;
+}
+
+export interface PeriodConfig<T extends string = string> {
+  presets: readonly PeriodPresetOption<T>[];
+  fallback: T;
+  tieOrder: readonly T[];
+  limits: (today?: string) => DateLimits;
+  outOfRange: string;
+  maxDays: number;
+}
+
 export const PERIOD_PRESETS = [
   { value: 'hoje', label: 'Hoje', period: (today: string) => ({ from: today, to: today }) },
   { value: '7', label: '7 dias', period: lastDays(7) },
@@ -46,7 +61,7 @@ export const PERIOD_PRESETS = [
       return { from: yearBefore(start), to: addDays(start, -1) };
     },
   },
-] as const satisfies readonly { value: string; label: string; period: (today: string) => Period }[];
+] as const satisfies readonly PeriodPresetOption[];
 
 export type PeriodPreset = (typeof PERIOD_PRESETS)[number]['value'];
 
@@ -59,22 +74,42 @@ export type PanelPreset = (typeof PANEL_PRESETS)[number];
 export const panelPeriod = (preset: PanelPreset, today = todayInSaoPaulo()): Period =>
   presetPeriod(preset, today);
 
-const TIE_ORDER: readonly PeriodPreset[] = ['mes', 'mes-passado', 'hoje', '7', '30', '365'];
+export const REPORT_PERIODS: PeriodConfig<PeriodPreset> = {
+  presets: PERIOD_PRESETS,
+  fallback: DEFAULT_PRESET,
+  tieOrder: ['mes', 'mes-passado', 'hoje', '7', '30', '365'],
+  limits: reportLimits,
+  outOfRange: `Escolha uma data dos últimos ${REPORT_YEARS_BACK} anos até 1 ano à frente.`,
+  maxDays: MAX_REPORT_DAYS,
+};
 
-export const isPeriodPreset = (value: string | null): value is PeriodPreset =>
-  PERIOD_PRESETS.some((preset) => preset.value === value);
+export const isPresetOf = <T extends string>(config: PeriodConfig<T>, value: string | null): value is T =>
+  config.presets.some((preset) => preset.value === value);
 
-export function presetPeriod(preset: PeriodPreset, today = todayInSaoPaulo()): Period {
-  const found = PERIOD_PRESETS.find(({ value }) => value === preset) ?? PERIOD_PRESETS[2];
-  return found.period(today);
+export function periodOf<T extends string>(
+  config: PeriodConfig<T>,
+  preset: T,
+  today = todayInSaoPaulo(),
+): Period {
+  const found =
+    config.presets.find(({ value }) => value === preset) ??
+    config.presets.find(({ value }) => value === config.fallback);
+  return found ? found.period(today) : { from: '', to: '' };
 }
 
-export function matchPreset(period: Period, today = todayInSaoPaulo()): PeriodPreset | undefined {
-  return TIE_ORDER.find((value) => {
-    const candidate = presetPeriod(value, today);
+export function matchPresetOf<T extends string>(
+  config: PeriodConfig<T>,
+  period: Period,
+  today = todayInSaoPaulo(),
+): T | undefined {
+  return config.tieOrder.find((value) => {
+    const candidate = periodOf(config, value, today);
     return candidate.from === period.from && candidate.to === period.to;
   });
 }
+
+export const presetPeriod = (preset: PeriodPreset, today = todayInSaoPaulo()): Period =>
+  periodOf(REPORT_PERIODS, preset, today);
 
 function previousPeriod({ from, to }: Period): Period {
   const days = daysBetween(from, to) + 1;

@@ -1,0 +1,208 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import openapi from '@lib/api/openapi.json';
+import { stubMatchMedia } from '@/test/match-media';
+import { renderApp, serveApi, type ApiRoute } from '@/test/render-app';
+import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
+import { ACTION_LABELS } from './audit-catalog';
+
+const PATH = '/api/admin/audit-logs';
+
+const entry = (overrides: Record<string, unknown> = {}) => ({
+  id: '0190c2a0-0000-7000-8000-000000000001',
+  createdAt: '2026-11-15T14:32:00.000Z',
+  actorType: 'user',
+  actor: { id: 'a1', fullName: 'Marina Costa', email: 'marina@email.com' },
+  action: 'user.updated',
+  entityType: 'user',
+  entityId: 'u1',
+  metadata: { fields: ['fullName', 'email'] },
+  ip: '203.0.113.7',
+  ...overrides,
+});
+
+const serve = (audit: ApiRoute) => serveApi(['admin'], { [PATH]: audit });
+
+const auditCalls = (calls: ReturnType<typeof serve>['calls']) =>
+  calls.filter((call) => call.url.pathname === PATH).map((call) => call.url.searchParams);
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-15T15:00:00.000Z'));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('admin audit log', () => {
+  it('names every action of the catalog in Portuguese', () => {
+    const parameter = openapi.paths[PATH].get.parameters.find((item) => item.name === 'action');
+    const actions = (parameter?.schema as { enum: string[] }).enum;
+
+    expect(actions.length).toBeGreaterThan(30);
+    expect(Object.keys(ACTION_LABELS).sort()).toEqual([...actions].sort());
+  });
+
+  it('opens from the admin navigation and lists entries by day with who did what', async () => {
+    stubMatchMedia((query) => query === DESKTOP_QUERY);
+    serve(() => ({
+      status: 200,
+      body: {
+        items: [
+          entry(),
+          entry({
+            id: '0190c2a0-0000-7000-8000-000000000002',
+            createdAt: '2026-11-14T12:05:00.000Z',
+            actorType: 'system',
+            actor: null,
+            action: 'policy.updated',
+            entityType: 'settings',
+          }),
+        ],
+        nextCursor: null,
+      },
+    }));
+    const { user, router } = renderApp('/admin');
+
+    await user.click((await screen.findAllByRole('link', { name: 'Auditoria' }))[0]!);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Auditoria' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/admin/auditoria');
+    const today = within(await screen.findByRole('list', { name: 'Hoje' }));
+    expect(today.getByRole('button', { name: /Conta alterada/ })).toHaveTextContent('Marina Costa');
+    const yesterday = within(screen.getByRole('list', { name: 'Ontem' }));
+    expect(yesterday.getByRole('button', { name: /Regras da clínica alteradas/ })).toHaveTextContent(
+      'Rotina automática',
+    );
+    expect(screen.queryByRole('button', { name: 'Carregar mais' })).not.toBeInTheDocument();
+  });
+
+  it('loads older entries with the cursor of the last page', async () => {
+    const { calls } = serve((_method, _body, url) =>
+      url.searchParams.get('cursor') === 'c1'
+        ? {
+            status: 200,
+            body: {
+              items: [
+                entry({ id: 'e2', action: 'unit.created', entityType: 'unit', metadata: { name: 'Centro' } }),
+              ],
+              nextCursor: null,
+            },
+          }
+        : { status: 200, body: { items: [entry()], nextCursor: 'c1' } },
+    );
+    const { user } = renderApp('/admin/auditoria');
+
+    await user.click(await screen.findByRole('button', { name: 'Carregar mais' }));
+
+    expect(await screen.findByRole('button', { name: /Unidade criada/ })).toHaveTextContent('Centro');
+    expect(screen.getByRole('button', { name: /Conta alterada/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Carregar mais' })).not.toBeInTheDocument();
+    const cursors = auditCalls(calls).map((params) => params.get('cursor'));
+    expect(cursors.at(-1)).toBe('c1');
+    expect(cursors.filter((cursor) => cursor !== null)).toEqual(['c1']);
+  });
+
+  it('filters by period, action and kind of item', async () => {
+    const { calls } = serve(() => ({ status: 200, body: { items: [entry()], nextCursor: null } }));
+    const { user, router } = renderApp('/admin/auditoria');
+    await screen.findByRole('button', { name: /Conta alterada/ });
+
+    expect(screen.getByRole('radio', { name: 'Tudo' })).toBeChecked();
+    expect(auditCalls(calls)[0]?.get('from')).toBeNull();
+
+    await user.click(screen.getByRole('radio', { name: '7 dias' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Ação' }), 'Conta desativada');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Tipo de item' }), 'Unidade');
+
+    await waitFor(() => {
+      const last = auditCalls(calls).at(-1);
+      expect(last?.get('from')).toBe('2026-11-09');
+      expect(last?.get('to')).toBe('2026-11-15');
+      expect(last?.get('action')).toBe('user.deactivated');
+      expect(last?.get('entityType')).toBe('unit');
+    });
+    expect(router.state.location.search).toContain('acao=user.deactivated');
+    const action = screen.getByRole('combobox', { name: 'Ação' });
+    expect(within(action).getByRole('group', { name: 'Contas' })).toBeInTheDocument();
+  });
+
+  it('shows the details of an entry in a drawer with readable values', async () => {
+    serve(() => ({
+      status: 200,
+      body: {
+        items: [
+          entry(),
+          entry({
+            id: 'e2',
+            action: 'user.role_granted',
+            metadata: { role: 'admin' },
+            actor: null,
+            ip: null,
+          }),
+        ],
+        nextCursor: null,
+      },
+    }));
+    const { user } = renderApp('/admin/auditoria');
+
+    await user.click(await screen.findByRole('button', { name: /Conta alterada/ }));
+
+    const drawer = within(await screen.findByRole('dialog', { name: 'Conta alterada' }));
+    expect(drawer.getByText('Marina Costa')).toBeInTheDocument();
+    expect(drawer.getByText('marina@email.com')).toBeInTheDocument();
+    expect(drawer.getByText('203.0.113.7')).toBeInTheDocument();
+    expect(drawer.getByText('Campos alterados')).toBeInTheDocument();
+    expect(drawer.getByText('Nome, E-mail')).toBeInTheDocument();
+    await user.click(drawer.getByRole('button', { name: 'Fechar' }));
+
+    await user.click(screen.getByRole('button', { name: /Perfil concedido/ }));
+    const granted = within(await screen.findByRole('dialog', { name: 'Perfil concedido' }));
+    expect(granted.getByText('Administrador')).toBeInTheDocument();
+    expect(granted.getByText('Conta removida')).toBeInTheDocument();
+  });
+
+  it('accepts a custom period back to the audit retention and never in the future', async () => {
+    const { calls } = serve(() => ({ status: 200, body: { items: [entry()], nextCursor: null } }));
+    const { user } = renderApp('/admin/auditoria');
+    const form = within(await screen.findByRole('form', { name: 'Período personalizado' }));
+
+    await user.type(form.getByLabelText('De'), '2026-11-10');
+    await user.type(form.getByLabelText('Até'), '2026-11-16');
+    await user.click(form.getByRole('button', { name: 'Aplicar' }));
+    expect(await form.findByText('Escolha uma data dos últimos 1825 dias até hoje.')).toBeInTheDocument();
+
+    await user.clear(form.getByLabelText('De'));
+    await user.type(form.getByLabelText('De'), '2022-01-10');
+    await user.clear(form.getByLabelText('Até'));
+    await user.type(form.getByLabelText('Até'), '2026-11-15');
+    await user.click(form.getByRole('button', { name: 'Aplicar' }));
+
+    await waitFor(() => expect(auditCalls(calls).at(-1)?.get('from')).toBe('2022-01-10'));
+    expect(auditCalls(calls).at(-1)?.get('to')).toBe('2026-11-15');
+  });
+
+  it('explains an empty result and recovers from an error', async () => {
+    let fail = true;
+    serve(() => (fail ? { status: 500 } : { status: 200, body: { items: [], nextCursor: null } }));
+    const { user } = renderApp('/admin/auditoria');
+
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' });
+    fail = false;
+    await user.click(retry);
+
+    expect(await screen.findByText('Nenhum registro no período')).toBeInTheDocument();
+  });
+
+  it('reaches the audit log from the account menu on the phone', async () => {
+    serve(() => ({ status: 200, body: { items: [], nextCursor: null } }));
+    const { user, router } = renderApp('/admin');
+
+    const triggers = await screen.findAllByRole('button', { name: /abrir menu da conta/ });
+    await user.click(triggers.at(-1)!);
+    await user.click(await screen.findByRole('menuitem', { name: 'Auditoria' }));
+
+    expect(router.state.location.pathname).toBe('/admin/auditoria');
+  });
+});
