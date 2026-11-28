@@ -112,7 +112,9 @@ describe('login', () => {
     await user.type(screen.getByLabelText('Senha'), 'errada');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
 
-    expect(await screen.findByText('E-mail ou senha incorretos.')).toHaveClass('motion-safe:animate-shake');
+    expect(await screen.findByText('E-mail ou senha incorretos.')).toHaveClass(
+      'motion-safe:animate-reveal-shake',
+    );
   });
 
   it('gives the form an accessible name', async () => {

@@ -16,7 +16,7 @@ export function useCountUp(target: number, duration = COUNT_UP_MS): number {
   const [progress, setProgress] = useState(animate ? 0 : 1);
   const current = progress >= 1 ? run.to : run.from + (run.to - run.from) * easeOut(progress);
 
-  if (run.to !== target) {
+  if (!Object.is(run.to, target)) {
     setRun({ from: animate ? current : target, to: target });
     setProgress(animate ? 0 : 1);
   }

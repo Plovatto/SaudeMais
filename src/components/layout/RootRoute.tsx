@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { applyPageSeo } from '@lib/seo';
 import { ConsentBanner } from './ConsentBanner';
 import { PAGE_TITLE_ID } from './PageTitle';
 import { pageTitle, useRouteHandle } from './route-handle';
 import { SplashScreen } from './SplashScreen';
+import { authBackdrop } from './auth-backdrop';
 
 function useRouteAnnouncement(): void {
   const { title, seo } = useRouteHandle();
@@ -41,6 +42,14 @@ export function RootRoute() {
   );
 }
 
+const FALLBACK_DELAY_MS = 800;
+
 export function RootFallback() {
-  return <SplashScreen />;
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), FALLBACK_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  if (visible) return <SplashScreen />;
+  return <div role="status" aria-label="Carregando" className={`${authBackdrop} min-h-dvh`} />;
 }

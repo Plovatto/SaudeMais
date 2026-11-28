@@ -1,7 +1,6 @@
 import type { ReactNode, Ref } from 'react';
-import { Avatar, CountBadge, RowText, SectionCard, SectionLink, stagger } from '@components/ui';
+import { AnimatedList, Avatar, CountBadge, RowText, SectionCard, SectionLink } from '@components/ui';
 import type { DoctorAppointment } from '@lib/api/models';
-import { cx } from '@lib/cx';
 
 export interface AppointmentQueueProps {
   title: string;
@@ -49,15 +48,13 @@ export function AppointmentQueue({
       }
     >
       {items?.length ? (
-        <ul className="divide-border divide-y">
-          {items.map((appointment, index) => (
-            <li
-              key={appointment.id}
-              className={cx(
-                'flex flex-wrap items-center gap-x-3.5 gap-y-2.5 px-4 py-3 max-[560px]:gap-y-[22px] max-[560px]:pt-[18px] max-[560px]:pb-5 lg:px-5 lg:py-3.5',
-                stagger(index),
-              )}
-            >
+        <AnimatedList
+          items={items}
+          getKey={(appointment) => String(appointment.id)}
+          className="divide-border divide-y"
+          itemClassName="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 px-4 py-3 max-[560px]:gap-y-[22px] max-[560px]:pt-[18px] max-[560px]:pb-5 lg:px-5 lg:py-3.5"
+          renderItem={(appointment) => (
+            <>
               <button
                 type="button"
                 aria-haspopup="dialog"
@@ -73,16 +70,16 @@ export function AppointmentQueue({
                     </>
                   }
                   meta={meta(appointment)}
-                  titleClassName="group-hover:text-role-text transition-colors duration-150"
+                  titleClassName="group-hover:text-role-text transition-colors duration-(--duration-fast)"
                   metaClassName="tabular-nums"
                 />
               </button>
               <div className="max-[560px]:*:rounded-tile flex shrink-0 gap-2 max-[560px]:grid max-[560px]:min-w-0 max-[560px]:basis-full max-[560px]:auto-cols-fr max-[560px]:grid-flow-col max-[560px]:gap-2.5 max-[560px]:*:min-h-[46px] max-[560px]:*:w-full max-[560px]:*:px-2 max-[560px]:*:text-[0.9375rem] max-[560px]:*:whitespace-normal max-lg:*:min-h-11 min-[561px]:*:min-w-28">
                 {actions(appointment)}
               </div>
-            </li>
-          ))}
-        </ul>
+            </>
+          )}
+        />
       ) : (
         placeholder
       )}

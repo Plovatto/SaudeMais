@@ -5,7 +5,7 @@ import { APP_NAME } from './route-handle';
 const TRACE_PATH = 'M0 100H612l12-8 12 8h20l10-62 14 120 12-58h16l12-10 16 10H1690.18';
 
 const backdrop =
-  'bg-[radial-gradient(120%_85%_at_50%_40%,#1aa6a5_0%,#0d7a7c_36%,#075154_72%,#043a3c_100%)] dark:bg-[radial-gradient(110%_80%_at_50%_40%,#17393a_0%,#12201f_55%,#0f191a_100%)]';
+  'bg-[radial-gradient(120%_85%_at_50%_40%,#1aa6a5_0%,#0d7a7c_36%,#075154_72%,#043a3c_100%)] dark:bg-[radial-gradient(110%_80%_at_50%_40%,#11706f_0%,#0a4a4c_40%,#06302f_75%,#041f20_100%)]';
 
 const ecgPaper =
   'pointer-events-none absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.07)_1px,transparent_1px)] bg-size-[28px_28px] [mask-image:radial-gradient(ellipse_55%_50%_at_50%_42%,black,transparent)]';

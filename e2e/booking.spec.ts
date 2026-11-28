@@ -42,7 +42,8 @@ test('a new patient signs up, signs in and books an appointment', async ({ page 
   await expectAccessible(page);
   await form.getByRole('button', { name: /^Agendar/ }).click();
 
-  await expect(page.getByText('Pedido enviado. Avisaremos quando o médico confirmar.')).toBeVisible();
+  await expect(page.getByText('Pedido enviado', { exact: true })).toBeVisible();
+  await expect(page.getByText('Avisaremos quando o médico confirmar.')).toBeVisible();
   await expect(page).toHaveURL(/\/paciente\/agendamentos\?id=/);
 
   await expect(page.getByRole('tab', { name: /Próximos/, selected: true })).toBeVisible();

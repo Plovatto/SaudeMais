@@ -13,11 +13,13 @@ import {
   LuX,
 } from 'react-icons/lu';
 import { Link } from 'react-router';
-import { EmptyState, QueryError, Skeleton, stagger } from '@components/ui';
+import { AnimatedList, EmptyState, QueryError, Skeleton } from '@components/ui';
 import type { Role } from '@constants/areas';
 import type { UserNotification } from '@lib/api/models';
 import { useMarkNotificationRead, type NotificationPage } from '@lib/api/notifications-api';
+import { usePresence } from '@hooks/usePresence';
 import { cx } from '@lib/cx';
+import { MOTION_MS } from '@lib/motion';
 import { groupHeader, sectionPad, softTones, type SoftTone } from '@components/ui/styles';
 import { civilDateInSaoPaulo, formatDateTime, formatSince, todayInSaoPaulo } from '@lib/date';
 import { notificationTarget, notificationText } from '@lib/messages/notifications.pt-BR';
@@ -75,13 +77,33 @@ const looks = {
   },
 };
 
+const DOT_STAGGER_MS = 20;
+const DOT_STAGGER_MAX = 5;
+
+function UnreadDot({ unread, index, className }: { unread: boolean; index: number; className: string }) {
+  const delay = Math.max(0, Math.min(index, DOT_STAGGER_MAX)) * DOT_STAGGER_MS;
+  const { mounted, leaving } = usePresence(unread, MOTION_MS.exit + delay);
+  if (!mounted) return null;
+  return (
+    <span
+      style={leaving ? { animationDelay: `${delay}ms` } : undefined}
+      className={cx(
+        'bg-role-strong absolute -end-0.5 -top-0.5 rounded-full ring-[2.5px]',
+        leaving && 'motion-safe:animate-fade-away',
+        className,
+      )}
+    />
+  );
+}
+
 interface ItemProps {
   notification: UserNotification;
   role: Role;
   variant: NotificationVariant;
+  index: number;
 }
 
-function NotificationItem({ notification, role, variant }: ItemProps) {
+function NotificationItem({ notification, role, variant, index }: ItemProps) {
   const markRead = useMarkNotificationRead();
   const { title, body } = notificationText(notification);
   const { icon: Icon, tone } = visuals[notification.type] ?? fallbackVisual;
@@ -92,7 +114,7 @@ function NotificationItem({ notification, role, variant }: ItemProps) {
       to={notificationTarget(notification, role)}
       onClick={() => markRead(notification)}
       className={cx(
-        'flex min-h-11 min-w-0 transition-colors duration-150',
+        'flex min-h-11 min-w-0 transition-colors duration-(--duration-base)',
         look.row,
         unread ? look.unread : look.read,
       )}
@@ -107,11 +129,7 @@ function NotificationItem({ notification, role, variant }: ItemProps) {
         )}
       >
         <Icon />
-        {unread && (
-          <span
-            className={cx('bg-role-strong absolute -end-0.5 -top-0.5 rounded-full ring-[2.5px]', look.badge)}
-          />
-        )}
+        <UnreadDot unread={unread} index={index} className={look.badge} />
       </span>
       <span className={cx('min-w-0 flex-1', look.body)}>
         <span
@@ -172,13 +190,20 @@ function NotificationGroup({ group, role, variant }: GroupProps) {
       <Heading id={dayId} className={look.day}>
         {group.day}
       </Heading>
-      <ul aria-labelledby={dayId} className={look.list}>
-        {group.items.map((notification, index) => (
-          <li key={notification.id} className={stagger(index)}>
-            <NotificationItem notification={notification} role={role} variant={variant} />
-          </li>
-        ))}
-      </ul>
+      <AnimatedList
+        aria-labelledby={dayId}
+        className={look.list}
+        items={group.items}
+        getKey={(notification) => String(notification.id)}
+        renderItem={(notification) => (
+          <NotificationItem
+            notification={notification}
+            role={role}
+            variant={variant}
+            index={group.items.indexOf(notification)}
+          />
+        )}
+      />
     </div>
   );
 }

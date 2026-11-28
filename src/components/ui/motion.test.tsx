@@ -4,6 +4,7 @@ import { MOTION_MS, MOTION_QUERY } from '@lib/motion';
 import { stubMatchMedia } from '@/test/match-media';
 import { AnimatedList } from './AnimatedList';
 import { Collapse } from './Collapse';
+import { FormAlert } from './FormAlert';
 import { Loaded } from './Loaded';
 import { StatusChip } from './StatusChip';
 import { SuccessCheck } from './SuccessCheck';
@@ -101,6 +102,21 @@ describe('SuccessCheck', () => {
   });
 });
 
+describe('FormAlert', () => {
+  const animations = (element: HTMLElement) =>
+    [...element.classList].filter((name) => name.includes('animate-'));
+
+  it('reveals an error and then shakes it through a single composed animation', () => {
+    render(<FormAlert>Senha incorreta</FormAlert>);
+    expect(animations(screen.getByRole('alert'))).toEqual(['motion-safe:animate-reveal-shake']);
+  });
+
+  it('only reveals the calmer tones', () => {
+    render(<FormAlert tone="info">Dica</FormAlert>);
+    expect(animations(screen.getByRole('alert'))).toEqual(['motion-safe:animate-reveal-down']);
+  });
+});
+
 describe('StatusChip', () => {
   it('pops only when its status changes', () => {
     const { rerender } = render(<StatusChip tone="warning">Pendente</StatusChip>);
@@ -109,5 +125,16 @@ describe('StatusChip', () => {
     rerender(<StatusChip tone="success">Confirmada</StatusChip>);
 
     expect(screen.getByText('Confirmada')).toHaveClass('motion-safe:animate-pop');
+  });
+
+  it('pops again when the status changes back', () => {
+    const { rerender } = render(<StatusChip tone="neutral">Inativo</StatusChip>);
+    rerender(<StatusChip tone="success">Ativo</StatusChip>);
+    const active = screen.getByText('Ativo');
+
+    rerender(<StatusChip tone="neutral">Inativo</StatusChip>);
+
+    expect(screen.getByText('Inativo')).not.toBe(active);
+    expect(screen.getByText('Inativo')).toHaveClass('motion-safe:animate-pop');
   });
 });

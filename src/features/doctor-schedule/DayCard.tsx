@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Controller, useFieldArray, useWatch, type UseFormReturn } from 'react-hook-form';
 import { LuCalendar, LuChevronDown } from 'react-icons/lu';
 import { Card, IconButton, revealDown, Switch } from '@components/ui';
@@ -61,6 +61,7 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
   const sectionRef = useRef<HTMLElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
   const removedIndex = useRef<number | null>(null);
+  const [addedIndex, setAddedIndex] = useState<number | null>(null);
   const { control, formState } = form;
   const { fields, append, remove } = useFieldArray({ control, name: `days.${weekday}.ranges` });
   const day = useWatch({ control, name: `days.${weekday}` });
@@ -180,8 +181,10 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
                     dayName={name}
                     options={options}
                     error={errors[index]}
+                    entering={index === addedIndex}
                     onRemove={() => {
                       removedIndex.current = index;
+                      setAddedIndex(null);
                       remove(index);
                     }}
                   />
@@ -195,7 +198,9 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
                   disabled={!next}
                   aria-describedby={next ? undefined : addHintId}
                   onClick={() => {
-                    if (next) append(next, { focusName: `${rangePath(weekday, fields.length)}.startMin` });
+                    if (!next) return;
+                    setAddedIndex(fields.length);
+                    append(next, { focusName: `${rangePath(weekday, fields.length)}.startMin` });
                   }}
                 >
                   Adicionar período

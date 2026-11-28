@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { stubMatchMedia } from '@/test/match-media';
 import { renderApp } from '@/test/render-app';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
+import { MOTION_QUERY } from '@lib/motion';
 import { page, policy, serveSettings as serve } from '@/test/settings-fixtures';
 
 const specialty = (index: number, overrides: Record<string, unknown> = {}) => ({
@@ -374,6 +375,25 @@ describe('admin settings', () => {
     expect(calls.find((call) => call.method === 'PUT')?.body).toMatchObject({ bookingHorizonDays: 90 });
     await waitFor(() => expect(document.getElementById('politica')).toHaveFocus());
     expect(screen.queryByRole('button', { name: 'Salvar configurações' })).not.toBeInTheDocument();
+  });
+
+  it('takes the header save button out of reach while it fades away', async () => {
+    stubMatchMedia((query) => query === DESKTOP_QUERY || query === MOTION_QUERY);
+    serve({
+      '/api/admin/policy': (method, body) =>
+        method === 'PUT'
+          ? { status: 200, body: { ...policy, ...(body as object) } }
+          : { status: 200, body: policy },
+    });
+    const { user } = renderApp('/admin/configuracoes');
+    await user.click(await screen.findByRole('button', { name: /^Agenda aberta 60 dias/ }));
+    await user.click(screen.getByRole('option', { name: /^90 dias/ }));
+    const button = screen.getByRole('button', { name: 'Salvar configurações' });
+    expect(button).not.toHaveAttribute('inert');
+    await user.click(button);
+
+    await waitFor(() => expect(button).toHaveAttribute('inert'));
+    await waitFor(() => expect(button).not.toBeInTheDocument());
   });
 
   it('saves the active booking limits with every policy field', async () => {

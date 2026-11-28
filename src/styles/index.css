@@ -108,7 +108,7 @@
   --role-glow: rgb(0 0 0 / 0.55);
   --success-glow: rgb(0 0 0 / 0.55);
   --danger-glow: rgb(0 0 0 / 0.55);
-  --brand-backdrop: linear-gradient(165deg, #0f191a 0%, #12201f 55%, #172a2a 100%);
+  --brand-backdrop: linear-gradient(160deg, #03393a 0%, #064e50 45%, #08686a 100%);
   --elevation-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 6px 14px -8px rgb(0 0 0 / 0.5);
   --elevation-raised:
     0 1px 2px rgb(0 0 0 / 0.3), 0 8px 16px -10px rgb(0 0 0 / 0.5), 0 24px 40px -22px rgb(0 0 0 / 0.7);
@@ -253,9 +253,11 @@
   --duration-spring: 360ms;
   --duration-chart: 600ms;
   --duration-count: 500ms;
+  --duration-panel: 150ms;
+  --duration-fade: 180ms;
   --stagger-step: 40ms;
   --animate-rise: rise var(--duration-base) var(--ease-out-quint) backwards;
-  --animate-fade: fade 180ms ease-out both;
+  --animate-fade: fade var(--duration-fade) ease-out both;
   --animate-fade-out: fade-out var(--duration-exit) var(--ease-out-cubic) both;
   --animate-drop: drop var(--duration-popover) var(--ease-out-quint) both;
   --animate-lift: lift var(--duration-popover) var(--ease-out-quint) both;
@@ -272,6 +274,9 @@
   --animate-draw: progress var(--duration-chart) var(--ease-out-quint) both;
   --animate-check: progress 420ms var(--ease-out-quint) 120ms both;
   --animate-shake: shake 320ms var(--ease-in-out-cubic) both;
+  --animate-reveal-shake:
+    reveal-down var(--duration-base) var(--ease-out-quint) both,
+    shake 320ms var(--ease-in-out-cubic) var(--duration-base);
   --animate-cell: fade var(--duration-base) ease-out backwards;
   --animate-progress-bar: progress-bar 1.2s var(--ease-in-out-cubic) infinite;
   --animate-pop: pop var(--duration-base) var(--ease-out-quint) both;
@@ -301,6 +306,7 @@
   --animate-panel: panel 500ms var(--ease-out-quint) backwards;
   --animate-wipe: wipe 600ms var(--ease-out-quint) backwards;
   --animate-logo-pop: pop 500ms var(--ease-spring-calm) backwards;
+  --animate-fade-away: fade-away var(--duration-exit) var(--ease-out-cubic) both;
 
   @keyframes sheet-up {
     from {
@@ -653,6 +659,12 @@
       transform: translateX(var(--nudge, 8px));
     }
   }
+
+  @keyframes fade-away {
+    to {
+      opacity: 0;
+    }
+  }
 }
 
 @theme inline {
@@ -1003,4 +1015,50 @@ html[data-splashing] body :not([data-splash-layer], [data-splash-layer] *) {
 
 ::view-transition-new(root) {
   z-index: 2;
+}
+
+html:not([data-theme-reveal]) {
+  [data-shell] {
+    view-transition-name: page;
+  }
+
+  [data-vt='top'] {
+    view-transition-name: shell-top;
+  }
+
+  [data-vt='nav'] {
+    view-transition-name: shell-nav;
+  }
+
+  [data-vt='pill'] {
+    view-transition-name: nav-pill;
+  }
+}
+
+::view-transition-group(page),
+::view-transition-group(shell-top),
+::view-transition-group(shell-nav) {
+  animation: none;
+}
+
+::view-transition-old(page) {
+  animation: fade-away var(--duration-fast) var(--ease-out-cubic) both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(page),
+::view-transition-new(shell-top),
+::view-transition-new(shell-nav) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(shell-top),
+::view-transition-old(shell-nav) {
+  display: none;
+}
+
+::view-transition-group(nav-pill) {
+  animation-duration: var(--duration-base);
+  animation-timing-function: var(--ease-in-out-cubic);
 }

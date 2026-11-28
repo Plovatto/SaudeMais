@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { LuMonitor, LuSmartphone } from 'react-icons/lu';
 import {
+  AnimatedList,
   Button,
   ConfirmDialog,
   FormAlert,
@@ -79,13 +80,14 @@ export function SessionsSection() {
         </div>
       )}
       {list ? (
-        <ul className="divide-border divide-y">
-          {list.map((session) => {
+        <AnimatedList
+          className="divide-border divide-y"
+          items={list}
+          getKey={(session) => String(session.id)}
+          renderItem={(session) => {
             const device = describeUserAgent(session.userAgent);
             return (
               <SettingRow
-                key={session.id}
-                as="li"
                 className="gap-3.5 px-4 py-3.5 lg:px-5"
                 leading={
                   <span aria-hidden className={tile}>
@@ -116,8 +118,8 @@ export function SessionsSection() {
                 }
               />
             );
-          })}
-        </ul>
+          }}
+        />
       ) : (
         !sessions.isError && <ListSkeleton />
       )}

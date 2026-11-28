@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { CountBadge } from '@components/ui';
 import type { Area } from '@constants/areas';
+import { useIncreaseCount } from '@hooks/useIncreaseCount';
 import { cx } from '@lib/cx';
 import { brandSurface } from '@components/ui/styles';
 import { AccountMenu } from './AccountMenu';
@@ -8,14 +9,16 @@ import { Brand } from './Brand';
 import { ariaCurrent, badgeText, countLabel, type NavItem } from './useNavItems';
 
 function SideLink({ item }: { item: NavItem }) {
+  const increases = useIncreaseCount(item.badge ?? 0);
   return (
     <Link
       to={item.to}
+      viewTransition
       aria-current={ariaCurrent(item)}
       className={cx(
-        'group flex min-h-[42px] items-center gap-3 rounded-[11px] px-3 text-sm transition-colors duration-(--duration-fast)',
+        'group relative isolate flex min-h-[42px] items-center gap-3 rounded-[11px] px-3 text-sm transition-colors duration-(--duration-fast)',
         item.active
-          ? 'bg-white/13 font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_4px_14px_-6px_rgb(0_0_0/0.4)]'
+          ? 'font-semibold text-white'
           : 'can-hover:bg-white/7 can-hover:text-white font-medium text-white/75',
       )}
     >
@@ -30,17 +33,26 @@ function SideLink({ item }: { item: NavItem }) {
       {item.badge ? (
         <>
           <CountBadge
+            key={increases}
             inline
-            className={
+            className={cx(
+              'motion-safe:animate-badge',
               item.quiet
                 ? 'bg-white/14 text-white'
-                : 'bg-role text-[color-mix(in_oklab,var(--role-deep)_75%,#000)]'
-            }
+                : 'bg-role text-[color-mix(in_oklab,var(--role-deep)_75%,#000)]',
+            )}
           >
             {countLabel(item.badge)}
           </CountBadge>
           <span className="sr-only">, {badgeText(item)}</span>
         </>
+      ) : null}
+      {item.active ? (
+        <span
+          aria-hidden
+          data-vt="pill"
+          className="absolute inset-0 -z-10 rounded-[inherit] bg-white/13 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_4px_14px_-6px_rgb(0_0_0/0.4)]"
+        />
       ) : null}
     </Link>
   );

@@ -39,7 +39,7 @@ async function openDialog() {
   return { user, onClose, dialog: screen.getByRole('dialog', { name: 'Exame agendado!' }) };
 }
 
-function DisabledOpenerHarness() {
+function RetiredOpenerHarness({ retire }: { retire: (opener: HTMLElement) => void }) {
   const [open, setOpen] = useState(false);
   const fallback = useRef<HTMLParagraphElement>(null);
   return (
@@ -47,15 +47,17 @@ function DisabledOpenerHarness() {
       <p ref={fallback} tabIndex={-1}>
         Aviso
       </p>
-      <button type="button" onClick={() => setOpen(true)}>
-        Agendar
-      </button>
+      <span>
+        <button type="button" onClick={() => setOpen(true)}>
+          Agendar
+        </button>
+      </span>
       <Dialog open={open} onClose={() => setOpen(false)} title="Exame agendado!" fallbackFocus={fallback}>
         <button
           type="button"
           onClick={() => {
             const opener = screen.getByRole('button', { name: 'Agendar', hidden: true });
-            opener.toggleAttribute('disabled', true);
+            retire(opener);
             setOpen(false);
           }}
         >
@@ -90,14 +92,29 @@ describe('Dialog', () => {
     expect(screen.getByRole('button', { name: 'Agendar' })).toHaveFocus();
   });
 
-  it('moves focus to the fallback when the opener became disabled', async () => {
+  it.each([
+    ['became disabled', (opener: HTMLElement) => opener.toggleAttribute('disabled', true)],
+    [
+      'is inside a row on its way out',
+      (opener: HTMLElement) => opener.parentElement?.toggleAttribute('inert', true),
+    ],
+  ])('moves focus to the fallback when the opener %s', async (_case, retire) => {
     const user = userEvent.setup();
-    render(<DisabledOpenerHarness />);
+    render(<RetiredOpenerHarness retire={retire} />);
     await user.click(screen.getByRole('button', { name: 'Agendar' }));
 
     await user.click(screen.getByRole('button', { name: 'Concluir' }));
 
     expect(screen.getByText('Aviso')).toHaveFocus();
+  });
+
+  it('keeps the closed dialog inert while it plays its exit', async () => {
+    const { user, dialog } = await openDialog();
+    expect(dialog).not.toHaveAttribute('inert');
+
+    await user.click(screen.getByRole('button', { name: 'Fechar' }));
+
+    expect(dialog).toHaveAttribute('inert');
   });
 
   it('closes when the backdrop is clicked, but not when clicking its content', async () => {

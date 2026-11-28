@@ -82,13 +82,14 @@ export function AdminSettingsPage() {
 
   if (!tab) return <Navigate to={BASE} replace />;
 
-  const save = (label: string, className?: string) => (
+  const save = (label: string, className?: string, leaving = false) => (
     <Button
       type="submit"
       form={POLICY_FORM_ID}
       icon={<LuCheck />}
       loading={policy.submitting}
       loadingLabel="Salvando"
+      inert={leaving}
       className={className}
     >
       {label}
@@ -116,9 +117,8 @@ export function AdminSettingsPage() {
             saveBar.mounted &&
             save(
               'Salvar configurações',
-              saveBar.leaving
-                ? 'motion-safe:animate-fade-out pointer-events-none'
-                : 'motion-safe:animate-pop',
+              saveBar.leaving ? 'motion-safe:animate-fade-out' : 'motion-safe:animate-pop',
+              saveBar.leaving,
             )
           }
         />

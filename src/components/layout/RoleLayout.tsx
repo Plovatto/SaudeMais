@@ -4,6 +4,7 @@ import { areas, currentPage } from '@constants/areas';
 import { cx } from '@lib/cx';
 import { BottomNav } from './BottomNav';
 import { MainContent, SkipLink } from './MainContent';
+import { NavProgress } from './NavProgress';
 import { RoleSurface } from './RoleSurface';
 import { useAreaRole } from './route-handle';
 import { Sidebar } from './Sidebar';
@@ -19,6 +20,7 @@ export function RoleLayout() {
   return (
     <RoleSurface role={area.role} className="flex">
       <SkipLink />
+      <NavProgress />
       <Sidebar area={area} menu={menu} account={account} />
       <div className="relative isolate min-w-0 flex-1">
         <Masthead />

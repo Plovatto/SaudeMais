@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useHasChanged } from '@hooks/useHasChanged';
 import { cx } from '@lib/cx';
 import { IconSlot } from './IconSlot';
 import { softTones, type SoftTone } from './styles';
@@ -12,7 +13,7 @@ export interface StatusChipProps {
 }
 
 export function StatusChip({ tone, icon, dot = true, children, className }: StatusChipProps) {
-  const [firstTone] = useState(tone);
+  const changed = useHasChanged(tone);
   return (
     <span
       key={tone}
@@ -21,7 +22,7 @@ export function StatusChip({ tone, icon, dot = true, children, className }: Stat
         (Boolean(icon) || dot) && 'ps-2',
         !icon && dot && 'before:size-1.5 before:shrink-0 before:rounded-full before:bg-current',
         softTones[tone],
-        tone !== firstTone && 'motion-safe:animate-pop',
+        changed && 'motion-safe:animate-pop',
         className,
       )}
     >
