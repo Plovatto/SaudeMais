@@ -21,6 +21,7 @@ export interface DropdownProps extends FieldProps {
   options: readonly DropdownOption[];
   value: string;
   onChange: (value: string) => void;
+  onBlur?: (() => void) | undefined;
   placeholder: string;
   icon?: ReactNode;
   disabled?: boolean | undefined;
@@ -125,6 +126,7 @@ export function Dropdown({
   options,
   value,
   onChange,
+  onBlur,
   placeholder,
   icon,
   disabled,
@@ -176,6 +178,7 @@ export function Dropdown({
             aria-expanded={open}
             aria-controls={open ? (desktop ? contentId : listId) : undefined}
             onClick={() => setOpen((current) => !current)}
+            onBlur={onBlur}
             className={cx(
               'flex min-h-[inherit] w-full min-w-0 items-center gap-2.5 text-start focus-visible:outline-none disabled:cursor-not-allowed',
               compact ? 'px-2.5' : 'px-3',

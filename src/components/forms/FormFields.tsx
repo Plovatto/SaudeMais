@@ -7,7 +7,7 @@ interface ControlledProps<T extends FieldValues> {
 }
 
 export type FormDropdownProps<T extends FieldValues> = ControlledProps<T> &
-  Omit<DropdownProps, 'value' | 'onChange' | 'error' | 'ref'> & { numeric?: boolean };
+  Omit<DropdownProps, 'value' | 'onChange' | 'onBlur' | 'error' | 'ref'> & { numeric?: boolean };
 
 export function FormDropdown<T extends FieldValues>({
   control,
@@ -25,6 +25,7 @@ export function FormDropdown<T extends FieldValues>({
           ref={field.ref}
           value={String(field.value ?? '')}
           onChange={(value) => field.onChange(numeric ? Number(value) : value)}
+          onBlur={field.onBlur}
           error={fieldState.error?.message}
         />
       )}
