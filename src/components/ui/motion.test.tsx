@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LOADER_DELAY_MS, LOADER_MIN_MS } from '@hooks/useDelayedLoading';
 import { MOTION_MS, MOTION_QUERY } from '@lib/motion';
 import { stubMatchMedia } from '@/test/match-media';
 import { AnimatedList } from './AnimatedList';
@@ -78,10 +79,15 @@ describe('Loaded', () => {
   });
 
   it('cross-fades from the fallback to the content when it arrives', async () => {
+    vi.useFakeTimers();
     const { rerender } = render(loaded(false));
-    expect(screen.getByText('Carregando')).toBeInTheDocument();
+    expect(screen.getByText('Carregando').parentElement).toHaveClass('*:invisible');
+    act(() => vi.advanceTimersByTime(LOADER_DELAY_MS));
+    expect(screen.getByText('Carregando').parentElement).not.toHaveClass('*:invisible');
     rerender(loaded(true));
-    await act(() => Promise.resolve());
+    expect(screen.queryByText('Pronto')).not.toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(LOADER_MIN_MS));
+    vi.useRealTimers();
     expect(screen.getByText('Pronto')).toBeInTheDocument();
     const ghost = document.querySelector('[data-ghost]');
     expect(ghost).toHaveTextContent('Carregando');
@@ -89,6 +95,16 @@ describe('Loaded', () => {
     expect(screen.getByText('Carregando').closest('[data-ghost]')).toBe(ghost);
     expect(animate).toHaveBeenCalledWith(SWAP_ENTER, expect.anything());
     expect(animate).toHaveBeenCalledWith([{ opacity: 1 }, { opacity: 0 }], expect.anything());
+  });
+
+  it('shows quick content without ever showing the fallback', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(loaded(false));
+    act(() => vi.advanceTimersByTime(LOADER_DELAY_MS - 50));
+    rerender(loaded(true));
+    vi.useRealTimers();
+    expect(screen.getByText('Pronto')).toBeInTheDocument();
+    expect(document.querySelector('[data-ghost]')).toBeNull();
   });
 
   it('does not fade content that was ready from the start', () => {

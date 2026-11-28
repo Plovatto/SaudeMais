@@ -1,4 +1,5 @@
 import { Component, createContext, createRef, type ReactNode } from 'react';
+import { cx } from '@lib/cx';
 import { MOTION_EASE, MOTION_MS, MOTION_SHIFT, motionAllowed } from '@lib/motion';
 
 interface Ghost {
@@ -19,6 +20,7 @@ interface Snapshot {
 
 export interface SwapProps {
   state: string;
+  waiting?: boolean;
   children: ReactNode;
 }
 
@@ -117,11 +119,11 @@ export class Swap extends Component<SwapProps> {
     this.last = this.shown().state;
   }
 
-  override getSnapshotBeforeUpdate(): Snapshot | null {
+  override getSnapshotBeforeUpdate(previous: Readonly<SwapProps>): Snapshot | null {
     const box = this.box.current;
     if (!box || this.last === this.shown().state || !motionAllowed() || typeof box.animate !== 'function')
       return null;
-    return { ghosts: capture(box) };
+    return { ghosts: previous.waiting ? [] : capture(box) };
   }
 
   override componentDidUpdate(_props: Readonly<SwapProps>, _state: unknown, snapshot: Snapshot | null) {
@@ -139,7 +141,7 @@ export class Swap extends Component<SwapProps> {
 
   override render() {
     return (
-      <div ref={this.box} className="contents">
+      <div ref={this.box} className={cx('contents', this.props.waiting && '*:invisible')}>
         {this.shown().children}
       </div>
     );

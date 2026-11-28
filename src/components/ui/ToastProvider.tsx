@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { LuCircleAlert, LuCircleCheck, LuInfo } from 'react-icons/lu';
 import { cx } from '@lib/cx';
 import { useFlip } from '@hooks/useFlip';
+import { useSwipeDismiss } from '@hooks/useSwipeDismiss';
 import { usePresenceList } from '@hooks/usePresenceList';
 import { MOTION_MS } from '@lib/motion';
 import { CloseButton } from './CloseButton';
@@ -78,11 +79,13 @@ function Toast({ toast, leaving, onDismiss }: ToastProps) {
     target?.focus();
     onDismiss(toast.id);
   };
+  const swipe = useSwipeDismiss(() => onDismiss(toast.id));
 
   return (
     <div
       data-flip
       inert={leaving}
+      {...swipe}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={(event) => {
@@ -94,7 +97,7 @@ function Toast({ toast, leaving, onDismiss }: ToastProps) {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
       className={cx(
-        'bg-surface text-text shadow-overlay relative flex w-full max-w-[400px] items-center gap-3.5 overflow-hidden rounded-[18px] border py-4 ps-5 pe-2.5',
+        'bg-surface text-text shadow-overlay relative flex w-full max-w-[400px] touch-pan-y items-center gap-3.5 overflow-hidden rounded-[18px] border py-4 ps-5 pe-2.5',
         look.card,
         leaving
           ? 'motion-safe:animate-toast-out lg:motion-safe:animate-toast-out-down'
