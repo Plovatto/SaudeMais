@@ -44,7 +44,7 @@ export function RoleSelectPage() {
                 to={area.base}
                 className={cx(
                   lift,
-                  'group rounded-card border-border bg-surface shadow-card can-hover:border-role-strong can-hover:shadow-[0_0_0_3px_color-mix(in_oklab,var(--role-strong)_18%,transparent),0_10px_22px_-12px_rgb(16_42_41/0.3)] flex items-center gap-3.5 border p-4',
+                  'pressable:scale-[0.99] group rounded-card border-border bg-surface shadow-card can-hover:border-role-strong can-hover:shadow-[0_0_0_3px_color-mix(in_oklab,var(--role-strong)_18%,transparent),0_10px_22px_-12px_rgb(16_42_41/0.3)] flex items-center gap-3.5 border p-4',
                 )}
               >
                 <RoleLogo area={area} className="size-12 rounded-[14px]" />

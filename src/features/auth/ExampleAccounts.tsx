@@ -41,7 +41,7 @@ export function ExampleAccounts({ selected, onFill }: ExampleAccountsProps) {
               aria-pressed={active}
               onClick={() => onFill(account)}
               className={cx(
-                'group rounded-tile shadow-card pressable:translate-y-px flex w-full items-center gap-3.5 border p-3.5 text-start transition-[background-color,border-color,box-shadow,translate] duration-200',
+                'group rounded-tile shadow-card pressable:translate-y-px ease-out-quint flex w-full items-center gap-3.5 border p-3.5 text-start transition-[background-color,border-color,box-shadow,translate] duration-(--duration-base)',
                 active
                   ? 'border-role-strong bg-role-soft'
                   : 'border-border bg-surface-muted can-hover:border-role-strong can-hover:bg-surface can-hover:shadow-raised',
@@ -50,7 +50,7 @@ export function ExampleAccounts({ selected, onFill }: ExampleAccountsProps) {
               <span
                 aria-hidden
                 className={cx(
-                  'grid size-11 shrink-0 place-items-center rounded-[12px] text-xl transition-colors duration-200',
+                  'grid size-11 shrink-0 place-items-center rounded-[12px] text-xl transition-colors duration-(--duration-base)',
                   active ? 'bg-role-strong text-on-role' : 'bg-role-soft text-role-text',
                 )}
               >

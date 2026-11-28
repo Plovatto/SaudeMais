@@ -9,14 +9,34 @@ const LEAVE_MS = 600;
 
 type Phase = 'show' | 'leave' | 'done';
 
+const SPLASH_FLAG = 'saudemais:v1:splash-seen';
+
 let seen = false;
+
+const alreadySeen = () => {
+  if (seen) return true;
+  try {
+    return sessionStorage.getItem(SPLASH_FLAG) === '1';
+  } catch {
+    return false;
+  }
+};
+
+const markSeen = () => {
+  seen = true;
+  try {
+    sessionStorage.setItem(SPLASH_FLAG, '1');
+  } catch {
+    return;
+  }
+};
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const LEAVE_ON = ['keydown', 'pointerdown'] as const;
 
 export function SplashGate({ children }: { children: ReactNode }) {
-  const [phase, setPhase] = useState<Phase>(seen ? 'done' : 'show');
+  const [phase, setPhase] = useState<Phase>(() => (alreadySeen() ? 'done' : 'show'));
   const loading = useSession().status === 'loading';
   const blocking = phase === 'show' && loading;
 
@@ -32,7 +52,7 @@ export function SplashGate({ children }: { children: ReactNode }) {
     if (phase === 'done') return;
     const timer = setTimeout(
       () => {
-        if (phase === 'show') seen = true;
+        if (phase === 'show') markSeen();
         setPhase(phase === 'show' ? 'leave' : 'done');
       },
       phase === 'show' ? (reducedMotion() ? SHOW_REDUCED_MS : SHOW_MS) : LEAVE_MS,
@@ -43,7 +63,7 @@ export function SplashGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (phase !== 'show' || blocking) return;
     const leave = () => {
-      seen = true;
+      markSeen();
       setPhase('leave');
     };
     for (const type of LEAVE_ON) window.addEventListener(type, leave, { capture: true, once: true });

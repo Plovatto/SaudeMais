@@ -104,6 +104,17 @@ describe('login', () => {
     );
   });
 
+  it('shakes the error alert once so the failure is noticed', async () => {
+    mockApi({ status: 401, body: { message: 'E-mail ou senha incorretos.', code: 'INVALID_CREDENTIALS' } });
+    const { user } = renderAt('/login');
+
+    await user.type(await screen.findByLabelText('E-mail'), 'ana@email.com');
+    await user.type(screen.getByLabelText('Senha'), 'errada');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(await screen.findByText('E-mail ou senha incorretos.')).toHaveClass('motion-safe:animate-shake');
+  });
+
   it('gives the form an accessible name', async () => {
     renderAt('/login');
 
