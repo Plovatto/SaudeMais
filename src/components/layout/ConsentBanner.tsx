@@ -11,7 +11,7 @@ export function ConsentBanner() {
   const { asking, requests } = useConsent();
   const ref = useRef<HTMLElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
-  const { mounted, leaving } = usePresence(analyticsEnabled && asking, MOTION_MS.exit);
+  const { mounted, leaving } = usePresence(analyticsEnabled && asking, MOTION_MS.baseExit);
 
   useEffect(() => {
     const banner = ref.current;

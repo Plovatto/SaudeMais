@@ -3,7 +3,7 @@ import { LuTrendingDown, LuTrendingUp } from 'react-icons/lu';
 import { cx } from '@lib/cx';
 import { formatCount } from '@lib/number';
 import { Card } from './Card';
-import { CountUp } from './CountUp';
+import { AnimatedNumber } from './AnimatedNumber';
 import { Skeleton } from './Skeleton';
 
 export interface StatDelta {
@@ -30,7 +30,7 @@ export function DeltaBadge({ delta }: { delta: StatDelta }) {
     <span
       key={delta.text}
       className={cx(
-        'motion-safe:animate-fade inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-[650] whitespace-nowrap tabular-nums motion-safe:[animation-delay:300ms]',
+        'motion-safe:animate-fade inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-[650] whitespace-nowrap tabular-nums motion-safe:[animation-delay:var(--duration-slow)]',
         delta.good ? 'bg-success-soft text-success-text' : 'bg-danger-soft text-danger-text',
       )}
     >
@@ -132,7 +132,7 @@ export function StatTile({
             compact ? 'text-[1.375rem]' : 'text-[1.75rem] max-[560px]:text-[1.375rem]',
           )}
         >
-          {typeof value === 'number' ? <CountUp value={value} format={format} /> : value}
+          {typeof value === 'number' ? <AnimatedNumber value={value} format={format} /> : value}
         </p>
       )}
       {(delta || foot) && (

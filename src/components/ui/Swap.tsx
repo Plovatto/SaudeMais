@@ -1,7 +1,7 @@
 import { Component, createRef, type ReactNode } from 'react';
+import { cx } from '@lib/cx';
 import { MOTION_EASE, MOTION_MS, motionAllowed } from '@lib/motion';
-import { revealTree } from '@lib/reveal-tree';
-import { SWAP_ENTER, SWAP_ENTER_MS, SWAP_WAVE_MS, SwapHoldContext } from './swap-motion';
+import { SWAP_ENTER, SwapHoldContext } from './swap-motion';
 
 interface Ghost {
   node: HTMLElement;
@@ -19,22 +19,11 @@ interface Snapshot {
   ghosts: Ghost[];
 }
 
-interface Arrival {
-  box: HTMLElement;
-  nodes: HTMLElement[];
-  ghosts: Ghost[];
-}
-
 export interface SwapProps {
   state: string;
+  waiting?: boolean;
   children: ReactNode;
 }
-
-const WAVE_MAX = 6;
-const GHOST_HOLD_MS = 200;
-const REVEAL_LAG_MS = 40;
-
-let wave: Arrival[] = [];
 
 function host(box: HTMLElement): HTMLElement | null {
   let parent = box.parentElement;
@@ -58,8 +47,8 @@ function anchor(parent: HTMLElement) {
 function capture(box: HTMLElement): Ghost[] {
   const parent = host(box);
   const origin = parent?.getBoundingClientRect();
-  const top = (origin?.top ?? 0) + (parent?.clientTop ?? 0);
-  const left = (origin?.left ?? 0) + (parent?.clientLeft ?? 0);
+  const top = (origin?.top ?? 0) + (parent?.clientTop ?? 0) - (parent?.scrollTop ?? 0);
+  const left = (origin?.left ?? 0) + (parent?.clientLeft ?? 0) - (parent?.scrollLeft ?? 0);
   return [...box.children]
     .filter(
       (child): child is HTMLElement => child instanceof HTMLElement && !child.hasAttribute('data-ghost'),
@@ -76,7 +65,7 @@ function capture(box: HTMLElement): Ghost[] {
     .filter(({ rect }) => rect.width > 0 && rect.height > 0);
 }
 
-function float({ node, rect, top, left }: Ghost, box: HTMLElement, delay: number) {
+function float({ node, rect, top, left }: Ghost, box: HTMLElement) {
   const parent = host(box);
   if (!parent) return;
   node.dataset.ghost = '';
@@ -97,9 +86,8 @@ function float({ node, rect, top, left }: Ghost, box: HTMLElement, delay: number
   const release = anchor(parent);
   box.append(node);
   const fade = node.animate([{ opacity: 1 }, { opacity: 0 }], {
-    duration: MOTION_MS.exit,
-    delay,
-    easing: MOTION_EASE.outQuint,
+    duration: MOTION_MS.baseExit,
+    easing: MOTION_EASE.out,
     fill: 'both',
   });
   const remove = () => {
@@ -107,29 +95,6 @@ function float({ node, rect, top, left }: Ghost, box: HTMLElement, delay: number
     release();
   };
   fade.finished.then(remove, remove);
-}
-
-function place(arrival: Arrival) {
-  const rect = arrival.nodes[0]?.getBoundingClientRect() ?? arrival.ghosts[0]?.rect;
-  return rect ? rect.top + rect.left / 4 : 0;
-}
-
-function flush() {
-  const arrivals = wave.map((arrival) => ({ arrival, at: place(arrival) })).sort((a, b) => a.at - b.at);
-  wave = [];
-  arrivals.forEach(({ arrival }, index) => {
-    const delay = 40 + Math.min(index, WAVE_MAX) * SWAP_WAVE_MS;
-    arrival.nodes.forEach((node) => {
-      node.animate(SWAP_ENTER, {
-        duration: SWAP_ENTER_MS,
-        delay,
-        easing: MOTION_EASE.spring,
-        fill: 'backwards',
-      });
-      revealTree(node, { start: delay + REVEAL_LAG_MS });
-    });
-    arrival.ghosts.forEach((ghost) => float(ghost, arrival.box, Math.min(delay, GHOST_HOLD_MS)));
-  });
 }
 
 export class Swap extends Component<SwapProps> {
@@ -148,11 +113,11 @@ export class Swap extends Component<SwapProps> {
     this.last = this.shown().state;
   }
 
-  override getSnapshotBeforeUpdate(): Snapshot | null {
+  override getSnapshotBeforeUpdate(previous: Readonly<SwapProps>): Snapshot | null {
     const box = this.box.current;
     if (!box || this.last === this.shown().state || !motionAllowed() || typeof box.animate !== 'function')
       return null;
-    return { ghosts: capture(box) };
+    return { ghosts: previous.waiting ? [] : capture(box) };
   }
 
   override componentDidUpdate(_props: Readonly<SwapProps>, _state: unknown, snapshot: Snapshot | null) {
@@ -162,13 +127,15 @@ export class Swap extends Component<SwapProps> {
     const nodes = [...box.children].filter(
       (child): child is HTMLElement => child instanceof HTMLElement && !child.hasAttribute('data-ghost'),
     );
-    if (wave.length === 0) queueMicrotask(flush);
-    wave.push({ box, nodes, ghosts: snapshot.ghosts });
+    nodes.forEach((node) =>
+      node.animate(SWAP_ENTER, { duration: MOTION_MS.base, easing: MOTION_EASE.out, fill: 'backwards' }),
+    );
+    snapshot.ghosts.forEach((ghost) => float(ghost, box));
   }
 
   override render() {
     return (
-      <div ref={this.box} className="contents">
+      <div ref={this.box} className={cx('contents', this.props.waiting && '*:invisible')}>
         {this.shown().children}
       </div>
     );

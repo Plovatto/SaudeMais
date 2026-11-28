@@ -88,7 +88,7 @@ function LineIndicator({ box }: { box: IndicatorBox }) {
       data-tab-indicator
       className={cx(
         'bg-role-strong pointer-events-none absolute start-0 -bottom-px h-0.5 w-px origin-left forced-color-adjust-none forced-colors:bg-[Highlight]',
-        box.animate && 'ease-in-out-cubic transition-transform duration-(--duration-base)',
+        box.animate && 'transition-transform duration-(--duration-base) ease-in-out',
       )}
       style={{ transform: `translateX(${box.left}px) scaleX(${box.width})` }}
     />

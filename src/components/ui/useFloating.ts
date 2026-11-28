@@ -19,7 +19,7 @@ export function useFloating() {
   }, []);
 
   useDismiss(rootRef, open, dismiss);
-  const presence = usePresence(open, MOTION_MS.popoverExit);
+  const presence = usePresence(open, MOTION_MS.fastExit);
 
   const [side, setSide] = useState<FloatingSide>('bottom');
   const [room, setRoom] = useState<number | undefined>(undefined);

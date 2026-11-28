@@ -114,7 +114,7 @@ describe('Menu motion', () => {
     expect(panel?.className).toContain('animate-drop-out');
 
     act(() => {
-      vi.advanceTimersByTime(MOTION_MS.popoverExit);
+      vi.advanceTimersByTime(MOTION_MS.fastExit);
     });
     expect(screen.queryByRole('menu', { hidden: true })).not.toBeInTheDocument();
     vi.useRealTimers();

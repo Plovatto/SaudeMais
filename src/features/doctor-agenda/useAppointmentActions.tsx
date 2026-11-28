@@ -39,10 +39,11 @@ export function useAppointmentActions(fallbackFocus: RefObject<HTMLElement | nul
         >
           {viewing && (
             <DrawerBody>
-              <AppointmentHeading appointment={viewing} />
+              <AppointmentHeading appointment={viewing} morphFrom="drawer" />
               <AppointmentInfo appointment={viewing} />
               <AppointmentActions
                 appointment={viewing}
+                morphFrom="drawer"
                 pending={null}
                 busy={decisions.busy}
                 onDecide={(decision, appointment) => {

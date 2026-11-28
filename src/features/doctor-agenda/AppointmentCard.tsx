@@ -2,9 +2,9 @@ import { LuCircleX, LuClock, LuFileText, LuMapPin, LuPhone } from 'react-icons/l
 import { CancellationNote, Note, PhoneLink } from '@components/bookings/BookingDetails';
 import { bookingStatus, hasStarted } from '@components/bookings/booking-display';
 import { DateTile } from '@components/bookings/DateTile';
-import { Button, ButtonLink, InfoList, Reveal, StatusChip } from '@components/ui';
+import { Button, ButtonLink, InfoList, Morph, Reveal, StatusChip } from '@components/ui';
 import { footerBar } from '@components/ui/styles';
-import { resultsLink } from '@constants/patient-results';
+import { patientMorph, resultsLink } from '@constants/patient-results';
 import { visitTypeLabels } from '@constants/visit-types';
 import type { DoctorAppointment } from '@lib/api/models';
 import { cx } from '@lib/cx';
@@ -16,6 +16,7 @@ export interface AppointmentActionsProps extends DecisionState {
   appointment: DoctorAppointment;
   onCancel: (appointment: DoctorAppointment) => void;
   footer?: boolean;
+  morphFrom?: string;
 }
 
 export function AppointmentStatus({
@@ -37,21 +38,29 @@ interface AppointmentHeadingProps {
   appointment: DoctorAppointment;
   titleId?: string;
   withStatus?: boolean;
+  morphFrom?: string;
 }
 
-export function AppointmentHeading({ appointment, titleId, withStatus = true }: AppointmentHeadingProps) {
+export function AppointmentHeading({
+  appointment,
+  titleId,
+  withStatus = true,
+  morphFrom,
+}: AppointmentHeadingProps) {
   const Title = titleId ? 'h2' : 'p';
   return (
     <div className="border-border flex items-center gap-4 border-b pb-[18px]">
       <DateTile startsAt={appointment.startsAt} size="lg" muted={hasStarted(appointment.startsAt)} />
       <div className="flex min-w-0 flex-col items-start">
         {withStatus && <AppointmentStatus appointment={appointment} className="mb-2" />}
-        <Title
-          id={titleId}
-          className="text-text text-xl leading-tight font-bold tracking-[-0.02em] text-balance break-words"
-        >
-          {appointment.patient.fullName}
-        </Title>
+        <Morph name={morphFrom && patientMorph(morphFrom, appointment.id)}>
+          <Title
+            id={titleId}
+            className="text-text text-xl leading-tight font-bold tracking-[-0.02em] text-balance break-words"
+          >
+            {appointment.patient.fullName}
+          </Title>
+        </Morph>
         <p className="text-text-secondary mt-1 text-sm">{visitTypeLabels[appointment.visitType]}</p>
       </div>
     </div>
@@ -111,6 +120,7 @@ export function AppointmentActions({
   appointment,
   onCancel,
   footer = false,
+  morphFrom,
   ...state
 }: AppointmentActionsProps) {
   const { actions, patient } = appointment;
@@ -136,7 +146,10 @@ export function AppointmentActions({
             </Button>
           )}
           {reviewable && (
-            <ButtonLink {...resultsLink(patient)} variant="secondary">
+            <ButtonLink
+              {...resultsLink(patient, morphFrom && patientMorph(morphFrom, appointment.id))}
+              variant="secondary"
+            >
               <LuFileText aria-hidden />
               Ver exames do paciente
               <ActionTarget appointment={appointment} />

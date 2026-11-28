@@ -35,7 +35,7 @@ export function PasswordStrength({ password, current }: { password: string; curr
             <span
               key={step}
               className={cx(
-                'bg-surface-strong h-[5px] flex-1 rounded-full transition-colors duration-200',
+                'bg-surface-strong h-[5px] flex-1 rounded-full transition-colors duration-(--duration-base)',
                 score >= step && level?.bar,
               )}
             />
@@ -55,7 +55,7 @@ export function PasswordStrength({ password, current }: { password: string; curr
             <span
               aria-hidden
               className={cx(
-                'grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors duration-150 [&_svg]:size-2.5',
+                'grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors duration-(--duration-fast) [&_svg]:size-2.5',
                 rule.ok
                   ? 'border-success bg-success dark:border-success-strong dark:bg-success-strong text-white'
                   : 'border-border-field text-transparent',

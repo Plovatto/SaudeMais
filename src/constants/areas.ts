@@ -177,6 +177,16 @@ export function currentPage(area: Area, pathname: string): AreaPage | undefined 
   return area.pages.find((page) => matchOf(area, page, pathname) !== null);
 }
 
+export function pageDepth(area: Area, pathname: string): number {
+  let page = currentPage(area, pathname);
+  let depth = 0;
+  while (page && !page.nav && depth < area.pages.length) {
+    depth += 1;
+    page = page.parent === undefined ? undefined : findPage(area, page.parent);
+  }
+  return depth;
+}
+
 export function parentLink(area: Area, pathname: string): { label: string; to: string } | undefined {
   const page = currentPage(area, pathname);
   const parent = page?.parent === undefined ? undefined : findPage(area, page.parent);

@@ -98,6 +98,17 @@ describe('announcement banner', { timeout: 15_000 }, () => {
     expect(localStorage.getItem(`saudemais:v1:announcements-dismissed:${testUser().id}`)).toBe('["A"]');
   });
 
+  it('keeps the focus on the dismiss button and hands it to the page after the last one', async () => {
+    serve([visible('A'), visible('B')]);
+    const { user } = renderApp('/paciente');
+
+    await user.click(await screen.findByRole('button', { name: 'Dispensar o comunicado Aviso A' }));
+    expect(screen.getByRole('button', { name: 'Dispensar o comunicado Aviso B' })).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: 'Dispensar o comunicado Aviso B' }));
+    expect(screen.getByRole('main')).toHaveFocus();
+  });
+
   it('still shows announcements when the storage is blocked', async () => {
     vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
       throw new Error('blocked');

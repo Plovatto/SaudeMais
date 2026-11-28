@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { LuCircleAlert, LuCircleCheck, LuInfo } from 'react-icons/lu';
 import { cx } from '@lib/cx';
+import { focusMain } from '@lib/focus';
 import { useFlip } from '@hooks/useFlip';
+import { useSwipeDismiss } from '@hooks/useSwipeDismiss';
 import { usePresenceList } from '@hooks/usePresenceList';
 import { MOTION_MS } from '@lib/motion';
 import { CloseButton } from './CloseButton';
 import { ToastContext, type ToastInput, type ToastTone } from './toast-context';
 
 export const TOAST_DURATION_MS = 5000;
-const TOAST_EXIT_MS = MOTION_MS.exit;
+const TOAST_EXIT_MS = MOTION_MS.baseExit;
 const MAX_TRANSIENT_TOASTS = 3;
 
 interface ToastItem {
@@ -72,17 +74,17 @@ function Toast({ toast, leaving, onDismiss }: ToastProps) {
   }, [paused, leaving, toast.id, onDismiss]);
 
   const close = () => {
-    const target = returnFocus.current?.isConnected
-      ? returnFocus.current
-      : document.querySelector<HTMLElement>('main');
-    target?.focus();
+    if (returnFocus.current?.isConnected) returnFocus.current.focus();
+    else focusMain();
     onDismiss(toast.id);
   };
+  const swipe = useSwipeDismiss(() => onDismiss(toast.id));
 
   return (
     <div
       data-flip
       inert={leaving}
+      {...swipe}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={(event) => {
@@ -94,7 +96,7 @@ function Toast({ toast, leaving, onDismiss }: ToastProps) {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
       className={cx(
-        'bg-surface text-text shadow-overlay relative flex w-full max-w-[400px] items-center gap-3.5 overflow-hidden rounded-[18px] border py-4 ps-5 pe-2.5',
+        'bg-surface text-text shadow-overlay relative flex w-full max-w-[400px] touch-pan-y items-center gap-3.5 overflow-hidden rounded-[18px] border py-4 ps-5 pe-2.5',
         look.card,
         leaving
           ? 'motion-safe:animate-toast-out lg:motion-safe:animate-toast-out-down'

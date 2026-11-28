@@ -1,5 +1,6 @@
 import { LuMoon, LuSun } from 'react-icons/lu';
 import { cx } from '@lib/cx';
+import { MOTION_EASE, MOTION_MS } from '@lib/motion';
 import { setThemePreference, type Theme } from '@lib/theme';
 import { withViewTransition } from '@lib/view-transition';
 import { useTheme } from '@hooks/useTheme';
@@ -15,13 +16,13 @@ const tones = {
 };
 
 const layer =
-  'absolute inset-0 size-full transition-[transform,opacity,filter] duration-(--duration-spring) ease-spring-calm';
+  'absolute inset-0 size-full transition-[transform,opacity,filter] duration-(--duration-spring) ease-spring';
 
 const shown = 'rotate-0 scale-100 opacity-100 blur-0';
 
-const hidden = (turn: string) => `${turn} scale-0 opacity-0 blur-[3px]`;
+const hidden = (turn: string) => `${turn} scale-75 opacity-0 blur-[3px]`;
 
-const REVEAL_MS = 800;
+let latestReveal: ViewTransition | undefined;
 
 function applyWithReveal(next: Theme, origin: { x: number; y: number }): void {
   const radius = Math.hypot(
@@ -31,10 +32,17 @@ function applyWithReveal(next: Theme, origin: { x: number; y: number }): void {
   const root = document.documentElement;
   root.dataset.themeReveal = '';
   const transition = withViewTransition(() => setThemePreference(next));
-  if (!transition) delete root.dataset.themeReveal;
-  void transition?.finished.finally(() => delete root.dataset.themeReveal);
-  void transition?.ready.then(() => {
-    document.documentElement.animate(
+  latestReveal = transition;
+  if (!transition) {
+    delete root.dataset.themeReveal;
+    return;
+  }
+  const clear = () => {
+    if (latestReveal === transition) delete root.dataset.themeReveal;
+  };
+  void transition.finished.then(clear, clear);
+  const reveal = () => {
+    root.animate(
       {
         clipPath: [
           `circle(0px at ${origin.x}px ${origin.y}px)`,
@@ -42,12 +50,14 @@ function applyWithReveal(next: Theme, origin: { x: number; y: number }): void {
         ],
       },
       {
-        duration: REVEAL_MS,
-        easing: 'cubic-bezier(0.65, 0, 0.2, 1)',
+        duration: MOTION_MS.intro,
+        easing: MOTION_EASE.inOut,
         pseudoElement: '::view-transition-new(root)',
       },
     );
-  });
+  };
+  const skipped = () => undefined;
+  void transition.ready.then(reveal, skipped);
 }
 
 export function ThemeToggle({ tone = 'default' }: { tone?: keyof typeof tones }) {

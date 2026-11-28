@@ -23,14 +23,15 @@ const found = (total: number) => plural(total, 'resultado', 'resultados');
 
 const isDenied = (error: unknown) => error instanceof ApiError && DENIED.has(error.code);
 
-function patientName(state: unknown) {
-  const name = (state as Partial<ResultsLinkState> | null)?.patientName;
-  return typeof name === 'string' && name ? name : undefined;
+function linkText(state: unknown, key: keyof ResultsLinkState) {
+  const value = (state as Partial<ResultsLinkState> | null)?.[key];
+  return typeof value === 'string' && value ? value : undefined;
 }
 
 export function PatientResultsPage() {
   const { id = '' } = useParams();
-  const name = patientName(useLocation().state);
+  const state: unknown = useLocation().state;
+  const name = linkText(state, 'patientName');
   const [page, setPage] = usePageParam();
   const query = useQuery({
     queryKey: queryKeys.doctor.patientResults(id, page),
@@ -46,6 +47,7 @@ export function PatientResultsPage() {
         title={name ? `Exames de ${name}` : 'Exames do paciente'}
         back
         backFallback={doctorAgendaUrl()}
+        morph={linkText(state, 'morph')}
       />
       <Swap state={isDenied(query.error) ? 'denied' : 'list'}>
         {isDenied(query.error) ? (

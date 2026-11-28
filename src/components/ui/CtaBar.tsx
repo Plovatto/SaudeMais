@@ -25,7 +25,7 @@ export function CtaBar({
   open = true,
   children,
 }: CtaBarProps) {
-  const { mounted, leaving } = usePresence(open, MOTION_MS.sheetExit);
+  const { mounted, leaving } = usePresence(open, MOTION_MS.slowExit);
   if (!mounted) return null;
   return (
     <>

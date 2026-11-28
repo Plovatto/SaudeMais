@@ -13,7 +13,6 @@ function SideLink({ item }: { item: NavItem }) {
   return (
     <Link
       to={item.to}
-      viewTransition
       aria-current={ariaCurrent(item)}
       className={cx(
         'group relative isolate flex min-h-[42px] items-center gap-3 rounded-[11px] px-3 text-sm transition-colors duration-(--duration-fast)',

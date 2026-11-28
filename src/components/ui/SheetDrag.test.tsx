@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SHEET_QUERY } from '@hooks/useSheetDrag';
 import { stubMatchMedia } from '@/test/match-media';
+import { stubPointerEvent } from '@/test/pointer-event';
 import { Dialog, type DialogProps } from './Dialog';
 import { SheetMore } from './SheetMore';
 
@@ -60,14 +61,7 @@ describe('draggable sheet', () => {
     natural = 520;
     stubMatchMedia((query) => query === SHEET_QUERY);
     mockGeometry();
-    class TestPointerEvent extends MouseEvent {
-      pointerId: number;
-      constructor(type: string, init: MouseEventInit & { pointerId?: number } = {}) {
-        super(type, init);
-        this.pointerId = init.pointerId ?? 1;
-      }
-    }
-    vi.stubGlobal('PointerEvent', TestPointerEvent);
+    stubPointerEvent();
     vi.stubGlobal(
       'ResizeObserver',
       class {

@@ -105,8 +105,11 @@ export function DoctorPicker({
                   <span
                     aria-hidden
                     className={cx(
-                      'bg-surface size-[18px] shrink-0 rounded-full transition-[border-width,border-color] duration-(--duration-fast)',
-                      selected ? 'border-role-strong border-[5px]' : 'border-border-field border-[1.5px]',
+                      'bg-surface relative size-[18px] shrink-0 rounded-full border-[1.5px] transition-[border-color] duration-(--duration-fast)',
+                      'after:border-role-strong after:absolute after:-inset-[1.5px] after:rounded-full after:border-[5px] after:transition-[opacity,scale] after:duration-(--duration-fast) after:ease-out',
+                      selected
+                        ? 'border-role-strong after:scale-100 after:opacity-100'
+                        : 'border-border-field after:scale-75 after:opacity-0',
                     )}
                   />
                   <Avatar name={doctor.fullName} seed={doctor.id} />

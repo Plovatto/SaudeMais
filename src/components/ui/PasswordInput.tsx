@@ -5,7 +5,7 @@ import { IconButton } from './IconButton';
 import { Input, type InputProps } from './Input';
 
 const layer =
-  'absolute inset-0 size-full transition-[opacity,transform,filter] duration-(--duration-base) ease-out-quint';
+  'absolute inset-0 size-full transition-[opacity,transform,filter] duration-(--duration-base) ease-out';
 
 const layerState = (active: boolean) =>
   active ? 'scale-100 rotate-0 opacity-100 blur-0' : 'scale-50 -rotate-90 opacity-0 blur-[2px]';

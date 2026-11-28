@@ -82,7 +82,7 @@ export function SplashGate({ children }: { children: ReactNode }) {
           data-splash-layer
           aria-hidden={!blocking || undefined}
           className={cx(
-            'fixed inset-0 z-[100] transition-[opacity,scale] duration-[600ms] ease-out',
+            'fixed inset-0 z-[100] transition-[opacity,scale] duration-(--duration-intro) ease-out',
             phase === 'leave' && 'pointer-events-none scale-105 opacity-0',
           )}
         >

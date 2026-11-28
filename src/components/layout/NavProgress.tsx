@@ -18,7 +18,7 @@ export function NavProgress() {
     return () => clearTimeout(timer);
   }, [busy]);
 
-  const { mounted, leaving } = usePresence(busy && late, MOTION_MS.exit);
+  const { mounted, leaving } = usePresence(busy && late, MOTION_MS.baseExit);
   if (!mounted) return null;
 
   return (

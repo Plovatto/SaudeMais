@@ -1,11 +1,9 @@
 import { createContext } from 'react';
+import { MOTION_SHIFT } from '@lib/motion';
 
 export const SWAP_ENTER: Keyframe[] = [
-  { opacity: 0, transform: 'translateY(12px) scale(0.985)' },
+  { opacity: 0, transform: `translateY(${MOTION_SHIFT.sm}px)` },
   { opacity: 1, transform: 'none' },
 ];
-
-export const SWAP_ENTER_MS = 520;
-export const SWAP_WAVE_MS = 45;
 
 export const SwapHoldContext = createContext(false);

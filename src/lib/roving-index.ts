@@ -1,3 +1,5 @@
+import { canTakeFocus } from './focus';
+
 const keys = {
   horizontal: { next: 'ArrowRight', previous: 'ArrowLeft' },
   vertical: { next: 'ArrowDown', previous: 'ArrowUp' },
@@ -25,7 +27,7 @@ export function moveFocus(
   { check = false } = {},
 ): void {
   const items = [...event.currentTarget.querySelectorAll<HTMLElement>(selector)].filter(
-    (item) => !item.hasAttribute('disabled'),
+    (item) => canTakeFocus(item) && !item.hasAttribute('disabled'),
   );
   const next = rovingIndex(
     event.key,

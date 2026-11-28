@@ -24,7 +24,7 @@ export function TileButton({
     <button
       type={type}
       className={cx(
-        'rounded-tile bg-surface text-text shadow-card ease-out-cubic pressable:scale-97 relative flex min-h-24 flex-col items-center justify-center gap-0.5 border-2 px-3 py-3 transition-[border-color,scale] duration-(--duration-fast)',
+        'rounded-tile bg-surface text-text shadow-card pressable:scale-97 relative flex min-h-24 flex-col items-center justify-center gap-0.5 border-2 px-3 py-3 transition-[border-color,scale] duration-(--duration-fast) ease-out',
         selected ? 'border-role-strong' : 'can-hover:border-border dark:border-border border-transparent',
         className,
       )}
