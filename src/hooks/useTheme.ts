@@ -11,4 +11,4 @@ import {
 export const useTheme = (): Theme => useSyncExternalStore(subscribeTheme, currentTheme, () => 'light');
 
 export const useThemePreference = (): ThemePreference =>
-  useSyncExternalStore(subscribeThemePreference, getThemePreference, () => 'system');
+  useSyncExternalStore(subscribeThemePreference, getThemePreference, () => 'light');
