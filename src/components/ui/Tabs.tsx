@@ -87,7 +87,7 @@ function LineIndicator({ box }: { box: IndicatorBox }) {
       data-tab-indicator
       className={cx(
         'bg-role-strong pointer-events-none absolute start-0 -bottom-px h-0.5 w-px origin-left forced-color-adjust-none forced-colors:bg-[Highlight]',
-        box.animate && 'ease-out-quint transition-transform duration-180',
+        box.animate && 'ease-in-out-cubic transition-transform duration-(--duration-base)',
       )}
       style={{ transform: `translateX(${box.left}px) scaleX(${box.width})` }}
     />
@@ -164,7 +164,7 @@ export function Tabs<T extends string>({
               type="button"
               {...tab}
               className={cx(
-                '-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent text-sm font-semibold whitespace-nowrap transition-colors duration-150 forced-colors:border-transparent',
+                '-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent text-sm font-semibold whitespace-nowrap transition-colors duration-(--duration-fast) forced-colors:border-transparent',
                 selected ? 'text-role-text' : 'text-text-secondary can-hover:text-text',
               )}
             >
@@ -173,7 +173,7 @@ export function Tabs<T extends string>({
                 <CountBadge
                   inline
                   className={cx(
-                    'text-[0.71875rem] transition-colors duration-150',
+                    'text-[0.71875rem] transition-colors duration-(--duration-fast)',
                     selected ? 'bg-role-strong text-on-role' : 'bg-surface-strong text-text-secondary',
                   )}
                 >

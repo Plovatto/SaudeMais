@@ -1,10 +1,11 @@
 import { LuMoon, LuSun } from 'react-icons/lu';
 import { cx } from '@lib/cx';
 import { setThemePreference, type Theme } from '@lib/theme';
+import { withViewTransition } from '@lib/view-transition';
 import { useTheme } from '@hooks/useTheme';
 
 const base =
-  'relative inline-flex size-11 shrink-0 items-center justify-center rounded-field text-xl transition-[background-color,color,transform] duration-200 pressable:scale-90 lg:size-10';
+  'relative inline-flex size-11 shrink-0 items-center justify-center rounded-field text-xl transition-[background-color,color,transform] duration-(--duration-fast) pressable:scale-90 lg:size-10';
 
 const tones = {
   default: 'text-text-secondary can-hover:bg-surface-strong can-hover:text-text',
@@ -14,7 +15,7 @@ const tones = {
 };
 
 const layer =
-  'absolute inset-0 size-full transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]';
+  'absolute inset-0 size-full transition-[transform,opacity,filter] duration-(--duration-spring) ease-spring-calm';
 
 const shown = 'rotate-0 scale-100 opacity-100 blur-0';
 
@@ -23,17 +24,12 @@ const hidden = (turn: string) => `${turn} scale-0 opacity-0 blur-[3px]`;
 const REVEAL_MS = 800;
 
 function applyWithReveal(next: Theme, origin: { x: number; y: number }): void {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || typeof document.startViewTransition !== 'function') {
-    setThemePreference(next);
-    return;
-  }
   const radius = Math.hypot(
     Math.max(origin.x, window.innerWidth - origin.x),
     Math.max(origin.y, window.innerHeight - origin.y),
   );
-  const transition = document.startViewTransition(() => setThemePreference(next));
-  void transition.ready.then(() => {
+  const transition = withViewTransition(() => setThemePreference(next));
+  void transition?.ready.then(() => {
     document.documentElement.animate(
       {
         clipPath: [

@@ -1,7 +1,9 @@
-import { useEffect, useEffectEvent, useId, useRef, type ReactNode, type RefObject } from 'react';
+import { memo, useEffect, useEffectEvent, useId, useRef, type ReactNode, type RefObject } from 'react';
 import { useMediaQuery } from '@hooks/useMediaQuery';
+import { usePresence } from '@hooks/usePresence';
 import { SHEET_QUERY, useSheetDrag } from '@hooks/useSheetDrag';
 import { cx } from '@lib/cx';
+import { MOTION_MS } from '@lib/motion';
 import { softTones } from './styles';
 import { CloseButton } from './CloseButton';
 import { DialogTitleContext } from './dialog-title';
@@ -24,6 +26,13 @@ export interface DialogProps {
   initialFocus?: RefObject<HTMLElement | null>;
   children?: ReactNode;
 }
+
+const Hold = memo(
+  function Hold({ children }: { children: ReactNode; hold: boolean }) {
+    return children;
+  },
+  (_previous, next) => next.hold,
+);
 
 export function Dialog({
   open,
@@ -64,6 +73,7 @@ export function Dialog({
   }, [open, initialFocus]);
 
   const sheet = useSheetDrag({ dialogRef: ref, active: open && draggable, dismissible });
+  const presence = usePresence(open, MOTION_MS.sheetExit);
 
   const onDialogClose = useEffectEvent(() => {
     if (!dismissible && !closingFromProp.current) {
@@ -89,6 +99,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
+      data-motion={placement}
       aria-labelledby={titleId}
       {...sheet.dialogProps}
       aria-describedby={description ? descriptionId : undefined}
@@ -103,58 +114,61 @@ export function Dialog({
           ref.current?.close();
       }}
       className={cx(
-        'border-border bg-surface text-text shadow-overlay backdrop:motion-safe:animate-fade motion-safe:animate-pop m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto rounded-[20px] border p-0',
+        'border-border bg-surface text-text shadow-overlay m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto rounded-[20px] border p-0',
         sheetLike &&
-          'max-sm:rounded-t-sheet max-sm:motion-safe:animate-sheet max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)] max-sm:motion-safe:[transition:height_0.28s_cubic-bezier(0.2,0.8,0.2,1),transform_0.22s_cubic-bezier(0.2,0.8,0.2,1)] max-sm:motion-safe:data-dragging:transition-none sm:max-w-md',
+          'max-sm:rounded-t-sheet max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)] sm:max-w-md',
         (placement === 'side' || placement === 'drawer') &&
-          'lg:motion-safe:animate-slide max-w-lg lg:me-0 lg:h-dvh lg:max-h-dvh lg:w-full lg:rounded-e-none lg:border-y-0 lg:border-e-0',
+          'max-w-lg lg:me-0 lg:h-dvh lg:max-h-dvh lg:w-full lg:rounded-e-none lg:border-y-0 lg:border-e-0',
         placement === 'drawer' && 'lg:max-w-[440px]',
       )}
     >
       {draggable && <SheetGrab {...sheet.grabProps} />}
-      <DialogTitleContext value={titleId}>
-        {bare ? (
-          <>
-            <h2 id={titleId} className="sr-only">
-              {title}
-            </h2>
-            {children}
-          </>
-        ) : (
-          <div
-            className={cx('relative flex flex-col gap-4 p-6 pt-8', centered && 'items-center text-center')}
-          >
-            {dismissible && (
-              <CloseButton
-                label={closeLabel}
-                onClick={() => ref.current?.close()}
-                className="absolute end-2 top-2"
-              />
-            )}
-            {icon && (
-              <IconSlot
-                className={cx(
-                  'size-12 justify-center rounded-full text-[22px]',
-                  softTones[tone === 'danger' ? 'danger' : 'info'],
-                )}
-              >
-                {icon}
-              </IconSlot>
-            )}
-            <div className="flex flex-col gap-1">
-              <h2 id={titleId} className="text-lg font-semibold">
+      <Hold hold={presence.leaving}>
+        <DialogTitleContext value={titleId}>
+          {bare ? (
+            <>
+              <h2 id={titleId} className="sr-only">
                 {title}
               </h2>
-              {description && (
-                <div id={descriptionId} className="text-text-secondary text-sm">
-                  {description}
-                </div>
+              {children}
+            </>
+          ) : (
+            <div
+              className={cx('relative flex flex-col gap-4 p-6 pt-8', centered && 'items-center text-center')}
+            >
+              {dismissible && (
+                <CloseButton
+                  label={closeLabel}
+                  onClick={() => ref.current?.close()}
+                  className="absolute end-2 top-2"
+                />
               )}
+              {icon && (
+                <IconSlot
+                  className={cx(
+                    'size-12 justify-center rounded-full text-[22px]',
+                    softTones[tone === 'danger' ? 'danger' : 'info'],
+                    centered && 'motion-safe:animate-pop motion-safe:[animation-delay:60ms]',
+                  )}
+                >
+                  {icon}
+                </IconSlot>
+              )}
+              <div className="flex flex-col gap-1">
+                <h2 id={titleId} className="text-lg font-semibold">
+                  {title}
+                </h2>
+                {description && (
+                  <div id={descriptionId} className="text-text-secondary text-sm">
+                    {description}
+                  </div>
+                )}
+              </div>
+              {children}
             </div>
-            {children}
-          </div>
-        )}
-      </DialogTitleContext>
+          )}
+        </DialogTitleContext>
+      </Hold>
     </dialog>
   );
 }

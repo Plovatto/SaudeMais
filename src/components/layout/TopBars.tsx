@@ -24,7 +24,10 @@ function Crumbs({ area }: { area: Area }) {
     >
       {crumb && (
         <>
-          <Link to={crumb.to} className="can-hover:text-text truncate transition-colors duration-150">
+          <Link
+            to={crumb.to}
+            className="can-hover:text-text truncate transition-colors duration-(--duration-fast)"
+          >
             {crumb.label}
           </Link>
           <LuChevronRight aria-hidden className="text-text-muted size-3.5 shrink-0" />

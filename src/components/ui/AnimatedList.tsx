@@ -1,0 +1,55 @@
+import { useRef, type ReactNode } from 'react';
+import { useFlip } from '@hooks/useFlip';
+import { usePresenceList, type PresenceState } from '@hooks/usePresenceList';
+import { cx } from '@lib/cx';
+import { MOTION_MS } from '@lib/motion';
+import { stagger } from './stagger';
+
+export interface AnimatedListProps<T> {
+  items: readonly T[];
+  getKey: (item: T) => string;
+  renderItem: (item: T, state: PresenceState) => ReactNode;
+  as?: 'ul' | 'ol' | 'tbody';
+  className?: string;
+  itemClassName?: string;
+  'aria-label'?: string;
+}
+
+const entrances: Record<PresenceState, string> = {
+  idle: '',
+  entering: 'motion-safe:animate-row-in',
+  leaving: 'motion-safe:animate-row-out pointer-events-none',
+};
+
+export function AnimatedList<T>({
+  items,
+  getKey,
+  renderItem,
+  as: Tag = 'ul',
+  className,
+  itemClassName,
+  'aria-label': label,
+}: AnimatedListProps<T>) {
+  const ref = useRef<HTMLUListElement & HTMLOListElement & HTMLTableSectionElement>(null);
+  const entries = usePresenceList(items, getKey, MOTION_MS.exit);
+  useFlip(ref, entries.map((entry) => `${entry.key}:${entry.state}`).join());
+  const Item = Tag === 'tbody' ? 'tr' : 'li';
+
+  return (
+    <Tag ref={ref} aria-label={label} className={className}>
+      {entries.map((entry, index) => (
+        <Item
+          key={entry.key}
+          data-flip
+          inert={entry.state === 'leaving'}
+          className={cx(
+            entry.state === 'idle' ? stagger(index, 'row') : entrances[entry.state],
+            itemClassName,
+          )}
+        >
+          {renderItem(entry.item, entry.state)}
+        </Item>
+      ))}
+    </Tag>
+  );
+}

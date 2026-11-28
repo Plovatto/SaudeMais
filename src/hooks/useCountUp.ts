@@ -1,13 +1,25 @@
 import { useEffect, useState } from 'react';
-import { motionAllowed } from '@lib/motion';
+import { MOTION_MS, motionAllowed } from '@lib/motion';
 
-export const COUNT_UP_MS = 500;
+export const COUNT_UP_MS = MOTION_MS.count;
 
 const easeOut = (progress: number) => 1 - (1 - progress) ** 3;
 
+interface Run {
+  from: number;
+  to: number;
+}
+
 export function useCountUp(target: number, duration = COUNT_UP_MS): number {
   const [animate] = useState(motionAllowed);
+  const [run, setRun] = useState<Run>({ from: animate ? 0 : target, to: target });
   const [progress, setProgress] = useState(animate ? 0 : 1);
+  const current = progress >= 1 ? run.to : run.from + (run.to - run.from) * easeOut(progress);
+
+  if (run.to !== target) {
+    setRun({ from: animate ? current : target, to: target });
+    setProgress(animate ? 0 : 1);
+  }
 
   useEffect(() => {
     if (!animate) return;
@@ -20,9 +32,8 @@ export function useCountUp(target: number, duration = COUNT_UP_MS): number {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [animate, duration]);
+  }, [animate, duration, run]);
 
-  if (progress >= 1) return target;
-  const current = target * easeOut(progress);
-  return Number.isInteger(target) ? Math.round(current) : current;
+  if (progress >= 1) return run.to;
+  return Number.isInteger(run.to) ? Math.round(current) : current;
 }

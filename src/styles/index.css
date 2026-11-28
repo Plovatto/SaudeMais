@@ -212,17 +212,68 @@
   --radius-card: 16px;
   --radius-sheet: 22px;
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-in-out-quart: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-spring-calm: linear(
+    0,
+    0.062,
+    0.198,
+    0.356,
+    0.509,
+    0.642,
+    0.75,
+    0.833,
+    0.895,
+    0.938,
+    0.967,
+    0.985,
+    0.996,
+    1.003,
+    1.005,
+    1.006,
+    1.006,
+    1.005,
+    1.004,
+    1.003,
+    1.002,
+    1.002,
+    1.001,
+    1.001,
+    1
+  );
+  --duration-instant: 80ms;
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 260ms;
+  --duration-exit: 160ms;
+  --duration-popover: 140ms;
+  --duration-popover-exit: 100ms;
+  --duration-sheet-exit: 200ms;
+  --duration-spring: 360ms;
+  --duration-chart: 600ms;
+  --duration-count: 500ms;
+  --stagger-step: 40ms;
   --animate-rise: rise var(--duration-base) var(--ease-out-quint) backwards;
   --animate-fade: fade 180ms ease-out both;
-  --animate-fade-out: fade-out 160ms ease-out both;
-  --animate-drop: drop 160ms ease-out both;
-  --animate-lift: lift 160ms ease-out both;
+  --animate-fade-out: fade-out var(--duration-exit) var(--ease-out-cubic) both;
+  --animate-drop: drop var(--duration-popover) var(--ease-out-quint) both;
+  --animate-lift: lift var(--duration-popover) var(--ease-out-quint) both;
+  --animate-drop-out: drop-out var(--duration-popover-exit) var(--ease-out-cubic) both;
+  --animate-lift-out: lift-out var(--duration-popover-exit) var(--ease-out-cubic) both;
+  --animate-reveal-down: reveal-down var(--duration-base) var(--ease-out-quint) both;
+  --animate-row-in: row-in var(--duration-base) var(--ease-out-quint) backwards;
+  --animate-row-out: row-out var(--duration-exit) var(--ease-out-cubic) both;
+  --animate-toast-out: toast-out var(--duration-exit) var(--ease-out-cubic) both;
+  --animate-toast-out-down: toast-out-down var(--duration-exit) var(--ease-out-cubic) both;
+  --animate-badge: badge var(--duration-spring) var(--ease-spring-calm) both;
+  --animate-draw: progress var(--duration-chart) var(--ease-out-quint) both;
+  --animate-check: progress 420ms var(--ease-out-quint) 120ms both;
+  --animate-shake: shake 320ms var(--ease-in-out-cubic) both;
+  --animate-cell: fade var(--duration-base) ease-out backwards;
+  --animate-progress-bar: progress-bar 1.2s var(--ease-in-out-cubic) infinite;
   --animate-pop: pop var(--duration-base) var(--ease-out-quint) both;
   --animate-sheet: sheet var(--duration-slow) var(--ease-out-quint) both;
-  --animate-slide: slide 240ms var(--ease-out-quint) both;
   --animate-shimmer: shimmer 1.4s linear infinite;
   --animate-grow: grow 400ms var(--ease-out-quint) both;
   --animate-grow-x: grow-x 400ms var(--ease-out-quint) both;
@@ -240,8 +291,8 @@
   --animate-progress: progress 3s cubic-bezier(0.45, 0, 0.2, 1) both;
   --animate-reveal: reveal 900ms var(--ease-out-quint) backwards;
   --animate-unfold: unfold 650ms var(--ease-out-quint) backwards;
-  --animate-toast-in: toast-in 560ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
-  --animate-toast-in-up: toast-in-up 560ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  --animate-toast-in: toast-in var(--duration-spring) var(--ease-spring-calm) backwards;
+  --animate-toast-in-up: toast-in-up var(--duration-spring) var(--ease-spring-calm) backwards;
   --animate-toast-timer: toast-timer 5000ms linear forwards;
   --animate-card-in: card-in 1000ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
   --animate-sheet-up: sheet-up 900ms var(--ease-out-quint) backwards;
@@ -277,13 +328,6 @@
     }
     to {
       clip-path: inset(0 0 0 0);
-    }
-  }
-
-  @keyframes field-in {
-    from {
-      opacity: 0;
-      transform: translateY(18px);
     }
   }
 
@@ -363,14 +407,28 @@
   @keyframes toast-in {
     from {
       opacity: 0;
-      transform: translateY(-24px) scale(0.92);
+      transform: translateY(-12px) scale(0.97);
     }
   }
 
   @keyframes toast-in-up {
     from {
       opacity: 0;
-      transform: translateY(28px) scale(0.92);
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+
+  @keyframes toast-out {
+    to {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes toast-out-down {
+    to {
+      opacity: 0;
+      transform: translateY(8px);
     }
   }
 
@@ -475,16 +533,76 @@
     }
   }
 
-  @keyframes slide {
-    from {
-      transform: translateX(100%);
-    }
-  }
-
   @keyframes fade-out {
     to {
       opacity: 0;
       transform: translateY(4px);
+    }
+  }
+
+  @keyframes drop-out {
+    to {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+
+  @keyframes lift-out {
+    to {
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+    }
+  }
+
+  @keyframes reveal-down {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  @keyframes row-out {
+    to {
+      opacity: 0;
+      transform: translateX(8px);
+    }
+  }
+
+  @keyframes badge {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+
+  @keyframes shake {
+    20% {
+      transform: translateX(-4px);
+    }
+    40% {
+      transform: translateX(4px);
+    }
+    60% {
+      transform: translateX(-2px);
+    }
+    80% {
+      transform: translateX(2px);
+    }
+  }
+
+  @keyframes progress-bar {
+    from {
+      transform: translateX(-100%) scaleX(0.4);
+    }
+    to {
+      transform: translateX(250%) scaleX(0.4);
     }
   }
 
@@ -696,6 +814,12 @@
       animation-duration: 1.5s !important;
       animation-iteration-count: infinite !important;
     }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
   }
 
   @media print {
@@ -746,46 +870,101 @@
   margin: 15mm;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .auth-stagger > *,
-  .auth-stagger form > * {
-    animation: field-in 800ms var(--ease-out-quint) backwards;
-  }
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[data-motion] {
+      --dialog-hidden: scale(0.96);
+      --dialog-fade: 0;
+      opacity: var(--dialog-fade);
+      transform: var(--dialog-hidden);
+      transition-property: opacity, transform, overlay, display;
+      transition-duration: var(--duration-exit);
+      transition-timing-function: var(--ease-out-cubic);
+      transition-behavior: allow-discrete;
+    }
 
-  .auth-stagger > :nth-child(1) {
-    animation-delay: 450ms;
-  }
+    dialog[data-motion]:not([open]) {
+      pointer-events: none;
+    }
 
-  .auth-stagger > :nth-child(2) {
-    animation-delay: 560ms;
-  }
+    dialog[data-motion][open] {
+      opacity: 1;
+      transform: none;
+      transition-duration: var(--duration-base);
+      transition-timing-function: var(--ease-out-quint);
+    }
 
-  .auth-stagger > :nth-child(n + 3) {
-    animation-delay: 1050ms;
-  }
+    @starting-style {
+      dialog[data-motion][open] {
+        opacity: var(--dialog-fade);
+        transform: var(--dialog-hidden);
+      }
+    }
 
-  .auth-stagger form > :nth-child(1) {
-    animation-delay: 560ms;
-  }
+    dialog[data-motion]::backdrop {
+      opacity: 0;
+      transition-property: opacity, overlay, display;
+      transition-duration: var(--duration-exit);
+      transition-timing-function: var(--ease-out-cubic);
+      transition-behavior: allow-discrete;
+    }
 
-  .auth-stagger form > :nth-child(2) {
-    animation-delay: 650ms;
-  }
+    dialog[data-motion][open]::backdrop {
+      opacity: 1;
+      transition-duration: var(--duration-base);
+      transition-timing-function: var(--ease-out-quint);
+    }
 
-  .auth-stagger form > :nth-child(3) {
-    animation-delay: 740ms;
-  }
+    @starting-style {
+      dialog[data-motion][open]::backdrop {
+        opacity: 0;
+      }
+    }
 
-  .auth-stagger form > :nth-child(4) {
-    animation-delay: 830ms;
-  }
+    @media (width < 40rem) {
+      dialog:is([data-motion='sheet'], [data-motion='drawer']) {
+        --dialog-hidden: translateY(100%);
+        --dialog-fade: 1;
+        transition-property: opacity, transform, height, overlay, display;
+        transition-duration: var(--duration-sheet-exit);
+      }
 
-  .auth-stagger form > :nth-child(5) {
-    animation-delay: 920ms;
-  }
+      dialog:is([data-motion='sheet'], [data-motion='drawer'])[open] {
+        transition-duration: var(--duration-slow);
+      }
 
-  .auth-stagger form > :nth-child(n + 6) {
-    animation-delay: 1010ms;
+      dialog:is([data-motion='sheet'], [data-motion='drawer'])::backdrop {
+        transition-duration: var(--duration-sheet-exit);
+      }
+
+      dialog:is([data-motion='sheet'], [data-motion='drawer'])[open]::backdrop {
+        transition-duration: var(--duration-slow);
+      }
+
+      dialog[data-motion][data-dragging] {
+        transition-property: overlay, display;
+      }
+    }
+
+    @media (width >= 64rem) {
+      dialog:is([data-motion='side'], [data-motion='drawer']) {
+        --dialog-hidden: translateX(100%);
+        --dialog-fade: 1;
+        transition-duration: var(--duration-sheet-exit);
+      }
+
+      dialog:is([data-motion='side'], [data-motion='drawer'])[open] {
+        transition-duration: var(--duration-slow);
+      }
+
+      dialog:is([data-motion='side'], [data-motion='drawer'])::backdrop {
+        transition-duration: var(--duration-sheet-exit);
+      }
+
+      dialog:is([data-motion='side'], [data-motion='drawer'])[open]::backdrop {
+        transition-duration: var(--duration-slow);
+      }
+    }
   }
 }
 

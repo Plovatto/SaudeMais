@@ -47,7 +47,7 @@ export interface ButtonStyle {
 
 export function buttonClass({ variant = 'primary', size = 'md', fullWidth = false }: ButtonStyle): string {
   return cx(
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap transition-[background-color,border-color,box-shadow,scale] duration-(--duration-fast) ease-out select-none pressable:scale-97',
+    'inline-flex items-center justify-center gap-2 whitespace-nowrap transition-[background-color,border-color,box-shadow,scale] duration-(--duration-fast) ease-out-cubic select-none pressable:scale-97',
     disabledState,
     buttonVariants[variant],
     buttonSizes[size],
@@ -56,10 +56,10 @@ export function buttonClass({ variant = 'primary', size = 'md', fullWidth = fals
 }
 
 export const lift =
-  'transition-[translate,box-shadow,border-color,background-color] duration-150 ease-out-quint can-hover:-translate-y-px';
+  'transition-[translate,box-shadow,border-color,background-color] duration-(--duration-fast) ease-out-quint can-hover:-translate-y-px';
 
 export const squareButton = cx(
-  'relative inline-flex size-11 shrink-0 lg:size-10 items-center justify-center rounded-field transition-colors duration-150',
+  'relative inline-flex size-11 shrink-0 lg:size-10 items-center justify-center rounded-field transition-colors duration-(--duration-fast)',
   disabledState,
 );
 
@@ -73,19 +73,29 @@ export const controlInput =
 
 export function controlBox(invalid: boolean): string {
   return cx(
-    'flex min-h-[50px] items-center gap-2.5 rounded-tile border bg-surface px-3 text-text shadow-field transition-[border-color,box-shadow] duration-150 lg:min-h-[42px] has-[:is(input,select,textarea):focus-visible]:border-role-strong has-[:is(input,select,textarea):focus-visible]:outline-2 has-[:is(input,select,textarea):focus-visible]:outline-offset-2 has-[:is(input,select,textarea):focus-visible]:outline-focus has-[:is(input,select,textarea):focus-visible]:shadow-[0_0_0_3px_var(--role-soft-strong)] has-[:is(input,select,textarea):disabled]:cursor-not-allowed has-[:is(input,select,textarea):disabled]:bg-surface-muted has-[:is(input,select,textarea):disabled]:shadow-none has-[:is(input,select,textarea):disabled]:opacity-60',
+    'flex min-h-[50px] items-center gap-2.5 rounded-tile border bg-surface px-3 text-text shadow-field transition-[border-color,box-shadow] duration-(--duration-fast) lg:min-h-[42px] has-[:is(input,select,textarea):focus-visible]:border-role-strong has-[:is(input,select,textarea):focus-visible]:outline-2 has-[:is(input,select,textarea):focus-visible]:outline-offset-2 has-[:is(input,select,textarea):focus-visible]:outline-focus has-[:is(input,select,textarea):focus-visible]:shadow-[0_0_0_3px_var(--role-soft-strong)] has-[:is(input,select,textarea):disabled]:cursor-not-allowed has-[:is(input,select,textarea):disabled]:bg-surface-muted has-[:is(input,select,textarea):disabled]:shadow-none has-[:is(input,select,textarea):disabled]:opacity-60',
     invalid
       ? 'border-danger shadow-[0_0_0_3px_var(--danger-soft)]'
       : 'border-border-strong can-hover:border-border-field',
   );
 }
 
-export function floatingPanel(align: 'start' | 'end', side: 'top' | 'bottom' = 'bottom'): string {
+export function floatingPanel(
+  align: 'start' | 'end',
+  side: 'top' | 'bottom' = 'bottom',
+  leaving = false,
+): string {
   return cx(
     'absolute z-40 max-h-(--floating-room,100dvh) overflow-y-auto overscroll-contain rounded-card border border-border bg-surface text-text shadow-overlay',
-    side === 'top'
-      ? 'bottom-full mb-1.5 motion-safe:animate-lift'
-      : 'top-full mt-1.5 motion-safe:animate-drop',
+    side === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
+    leaving
+      ? cx(
+          'pointer-events-none',
+          side === 'top' ? 'motion-safe:animate-lift-out' : 'motion-safe:animate-drop-out',
+        )
+      : side === 'top'
+        ? 'motion-safe:animate-lift'
+        : 'motion-safe:animate-drop',
     align === 'end' ? 'end-0' : 'start-0',
     side === 'top'
       ? align === 'end'
@@ -98,7 +108,7 @@ export function floatingPanel(align: 'start' | 'end', side: 'top' | 'bottom' = '
 }
 
 export const pill = {
-  base: 'min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors duration-150 lg:min-h-9',
+  base: 'min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors duration-(--duration-fast) lg:min-h-9',
   selected: 'border-role-strong bg-role-strong text-on-role',
   idle: 'border-border-strong bg-surface text-text-secondary can-hover:border-role-strong can-hover:text-role-text',
 };

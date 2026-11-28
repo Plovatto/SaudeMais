@@ -13,7 +13,7 @@ function SideLink({ item }: { item: NavItem }) {
       to={item.to}
       aria-current={ariaCurrent(item)}
       className={cx(
-        'group flex min-h-[42px] items-center gap-3 rounded-[11px] px-3 text-sm transition-colors duration-150',
+        'group flex min-h-[42px] items-center gap-3 rounded-[11px] px-3 text-sm transition-colors duration-(--duration-fast)',
         item.active
           ? 'bg-white/13 font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_4px_14px_-6px_rgb(0_0_0/0.4)]'
           : 'can-hover:bg-white/7 can-hover:text-white font-medium text-white/75',

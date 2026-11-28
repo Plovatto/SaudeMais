@@ -2,7 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { LuSend } from 'react-icons/lu';
-import { Button, FormAlert, useToast } from '@components/ui';
+import { Button, FormAlert, staggerChildren, useToast } from '@components/ui';
+import { cx } from '@lib/cx';
 import { useCooldown } from '@hooks/useCooldown';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { requestPasswordReset } from './auth-api';
@@ -87,7 +88,11 @@ export function ForgotPasswordPage() {
         </div>
       )}
       {!sentTo && (
-        <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-5">
+        <form
+          noValidate
+          onSubmit={(event) => void onSubmit(event)}
+          className={cx('flex flex-col gap-5', staggerChildren('rise', 4))}
+        >
           <EmailInput autoComplete="username" error={errors.email?.message} {...register('email')} />
           {alert && <FormAlert>{alert}</FormAlert>}
           <Button type="submit" size="lg" fullWidth loading={isSubmitting}>

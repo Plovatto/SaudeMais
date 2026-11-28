@@ -57,7 +57,7 @@ export function QuickActions({ label, actions }: QuickActionsProps) {
             <LuArrowRight
               aria-hidden
               className={cx(
-                'size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-[3px] @max-[639px]:hidden',
+                'size-4 shrink-0 transition-transform duration-(--duration-fast) group-hover:translate-x-[3px] @max-[639px]:hidden',
                 primary ? 'text-on-role' : 'text-text-muted',
               )}
             />

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router';
 import { NewPasswordFields } from '@components/forms/NewPasswordFields';
-import { Button, FormAlert, TextLink, useToast } from '@components/ui';
+import { Button, FormAlert, staggerChildren, TextLink, useToast } from '@components/ui';
+import { cx } from '@lib/cx';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { ApiError } from '@lib/api/api-error';
 import { endSession, sessionToken } from '@lib/auth/session';
@@ -78,7 +79,11 @@ export function ResetPasswordPage() {
           </FormAlert>
         </div>
       ) : (
-        <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-5">
+        <form
+          noValidate
+          onSubmit={(event) => void onSubmit(event)}
+          className={cx('flex flex-col gap-5', staggerChildren('rise', 4))}
+        >
           <NewPasswordFields
             password={register('password')}
             confirmation={register('passwordConfirmation')}

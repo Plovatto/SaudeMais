@@ -214,6 +214,20 @@ describe('draggable sheet', () => {
     expect(dialog).not.toHaveAttribute('open');
   });
 
+  it('drops the pulled offset before closing so the exit slides on from there', () => {
+    const { dialog, grab } = renderSheet();
+    const sheet = dialog as HTMLDialogElement;
+    const close = sheet.close.bind(sheet);
+    let offsetAtClose: string | undefined;
+    vi.spyOn(sheet, 'close').mockImplementation(() => {
+      offsetAtClose = sheet.style.transform;
+      close();
+    });
+    drag(grab, 400, 520);
+    expect(offsetAtClose).toBe('');
+    expect(sheet).not.toHaveAttribute('open');
+  });
+
   it('does not close a non-dismissible sheet when pulled down', () => {
     const { dialog, grab } = renderSheet({ dismissible: false });
     drag(grab, 400, 600);

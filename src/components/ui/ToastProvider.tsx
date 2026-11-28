@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { LuCircleAlert, LuCircleCheck, LuInfo } from 'react-icons/lu';
 import { cx } from '@lib/cx';
-import { motionAllowed } from '@lib/motion';
+import { useFlip } from '@hooks/useFlip';
+import { usePresenceList } from '@hooks/usePresenceList';
+import { MOTION_MS } from '@lib/motion';
 import { CloseButton } from './CloseButton';
 import { ToastContext, type ToastInput, type ToastTone } from './toast-context';
 
 export const TOAST_DURATION_MS = 5000;
-export const TOAST_EXIT_MS = 200;
+const TOAST_EXIT_MS = MOTION_MS.exit;
 const MAX_TRANSIENT_TOASTS = 3;
 
 interface ToastItem {
   id: number;
   message: string;
   tone: ToastTone;
-  leaving?: boolean;
 }
 
 const tones = {
@@ -48,11 +49,11 @@ const tones = {
 
 interface ToastProps {
   toast: ToastItem;
+  leaving: boolean;
   onDismiss: (id: number) => void;
-  onRemove: (id: number) => void;
 }
 
-function Toast({ toast, onDismiss, onRemove }: ToastProps) {
+function Toast({ toast, leaving, onDismiss }: ToastProps) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const remaining = useRef(TOAST_DURATION_MS);
@@ -61,20 +62,14 @@ function Toast({ toast, onDismiss, onRemove }: ToastProps) {
   const look = tones[toast.tone];
 
   useEffect(() => {
-    if (paused || toast.leaving) return;
+    if (paused || leaving) return;
     const startedAt = Date.now();
     const timer = setTimeout(() => onDismiss(toast.id), remaining.current);
     return () => {
       clearTimeout(timer);
       remaining.current -= Date.now() - startedAt;
     };
-  }, [paused, toast.leaving, toast.id, onDismiss]);
-
-  useEffect(() => {
-    if (!toast.leaving) return;
-    const timer = setTimeout(() => onRemove(toast.id), TOAST_EXIT_MS);
-    return () => clearTimeout(timer);
-  }, [toast.leaving, toast.id, onRemove]);
+  }, [paused, leaving, toast.id, onDismiss]);
 
   const close = () => {
     const target = returnFocus.current?.isConnected
@@ -86,10 +81,8 @@ function Toast({ toast, onDismiss, onRemove }: ToastProps) {
 
   return (
     <div
-      inert={toast.leaving}
-      onAnimationEnd={(event) => {
-        if (toast.leaving && event.target === event.currentTarget) onRemove(toast.id);
-      }}
+      data-flip
+      inert={leaving}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={(event) => {
@@ -103,8 +96,8 @@ function Toast({ toast, onDismiss, onRemove }: ToastProps) {
       className={cx(
         'bg-surface text-text shadow-overlay relative flex w-full max-w-[400px] items-center gap-3.5 overflow-hidden rounded-[18px] border py-4 ps-5 pe-2.5',
         look.card,
-        toast.leaving
-          ? 'animate-fade-out'
+        leaving
+          ? 'motion-safe:animate-toast-out lg:motion-safe:animate-toast-out-down'
           : 'motion-safe:animate-toast-in lg:motion-safe:animate-toast-in-up pointer-events-auto',
       )}
     >
@@ -130,7 +123,7 @@ function Toast({ toast, onDismiss, onRemove }: ToastProps) {
           <span
             style={{
               animationDuration: `${TOAST_DURATION_MS}ms`,
-              animationPlayState: paused || toast.leaving ? 'paused' : 'running',
+              animationPlayState: paused || leaving ? 'paused' : 'running',
             }}
             className={cx('motion-safe:animate-toast-timer block h-full origin-left', look.accent)}
           />
@@ -140,28 +133,22 @@ function Toast({ toast, onDismiss, onRemove }: ToastProps) {
   );
 }
 
+const toastKey = (toast: ToastItem) => String(toast.id);
+
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const nextId = useRef(0);
 
-  const remove = useCallback((id: number) => {
+  const dismiss = useCallback((id: number) => {
     setToasts((current) => current.filter((toast) => toast.id !== id));
   }, []);
-
-  const dismiss = useCallback(
-    (id: number) => {
-      if (!motionAllowed()) return remove(id);
-      setToasts((current) => current.map((toast) => (toast.id === id ? { ...toast, leaving: true } : toast)));
-    },
-    [remove],
-  );
 
   const show = useCallback(({ message, tone = 'info' }: ToastInput) => {
     nextId.current += 1;
     const toast = { id: nextId.current, message, tone };
     setToasts((current) => {
       const next = [...current, toast];
-      const transient = (item: ToastItem) => item.tone !== 'danger' && !item.leaving;
+      const transient = (item: ToastItem) => item.tone !== 'danger';
       const excess = next.filter(transient).length - MAX_TRANSIENT_TOASTS;
       let dropped = 0;
       return next.filter((item) => !transient(item) || dropped++ >= excess);
@@ -169,24 +156,35 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(() => ({ show }), [show]);
+  const stack = useRef<HTMLDivElement>(null);
+  const entries = usePresenceList(toasts, toastKey, TOAST_EXIT_MS);
+  useFlip(stack, entries.map((entry) => `${entry.key}:${entry.state}`).join(), 'viewport');
   const regions = [
-    { role: 'alert', items: toasts.filter((toast) => toast.tone === 'danger') },
-    { role: 'status', items: toasts.filter((toast) => toast.tone !== 'danger') },
+    { role: 'alert', entries: entries.filter((entry) => entry.item.tone === 'danger') },
+    { role: 'status', entries: entries.filter((entry) => entry.item.tone !== 'danger') },
   ] as const;
 
   return (
     <ToastContext value={value}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 top-[calc(0.75rem+env(safe-area-inset-top))] z-[110] flex flex-col items-center gap-3 ps-[max(0.75rem,env(safe-area-inset-left))] pe-[max(0.75rem,env(safe-area-inset-right))] lg:inset-x-auto lg:end-[calc(2rem+env(safe-area-inset-right))] lg:top-auto lg:bottom-[calc(2rem+env(safe-area-inset-bottom))] lg:w-[400px] lg:items-end lg:ps-0 lg:pe-0">
-        {regions.map(({ role, items }) => (
+      <div
+        ref={stack}
+        className="pointer-events-none fixed inset-x-0 top-[calc(0.75rem+env(safe-area-inset-top))] z-[110] flex flex-col items-center gap-3 ps-[max(0.75rem,env(safe-area-inset-left))] pe-[max(0.75rem,env(safe-area-inset-right))] lg:inset-x-auto lg:end-[calc(2rem+env(safe-area-inset-right))] lg:top-auto lg:bottom-[calc(2rem+env(safe-area-inset-bottom))] lg:w-[400px] lg:items-end lg:ps-0 lg:pe-0"
+      >
+        {regions.map(({ role, entries: shown }) => (
           <div
             key={role}
             role={role}
             aria-atomic="false"
             className="flex w-full flex-col items-center gap-3 lg:items-end"
           >
-            {items.map((toast) => (
-              <Toast key={toast.id} toast={toast} onDismiss={dismiss} onRemove={remove} />
+            {shown.map((entry) => (
+              <Toast
+                key={entry.key}
+                toast={entry.item}
+                leaving={entry.state === 'leaving'}
+                onDismiss={dismiss}
+              />
             ))}
           </div>
         ))}

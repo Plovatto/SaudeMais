@@ -3,7 +3,8 @@ import { useForm } from 'react-hook-form';
 import { LuPhone, LuUser } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 import { NewPasswordFields } from '@components/forms/NewPasswordFields';
-import { Button, Checkbox, FormAlert, Input, TextLink, useToast } from '@components/ui';
+import { Button, Checkbox, FormAlert, Input, staggerChildren, TextLink, useToast } from '@components/ui';
+import { cx } from '@lib/cx';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { track } from '@lib/analytics';
 import { register as createAccount } from './auth-api';
@@ -57,7 +58,7 @@ export function RegisterPage() {
       <form
         noValidate
         onSubmit={(event) => void onSubmit(event)}
-        className="flex flex-col gap-5 xl:grid xl:grid-cols-2 xl:gap-x-4"
+        className={cx('flex flex-col gap-5 xl:grid xl:grid-cols-2 xl:gap-x-4', staggerChildren('rise', 4))}
       >
         <Input
           label="Nome completo"

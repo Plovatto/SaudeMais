@@ -1,5 +1,7 @@
 import { useCallback, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useDismiss, type DismissReason } from '@hooks/useDismiss';
+import { usePresence } from '@hooks/usePresence';
+import { MOTION_MS } from '@lib/motion';
 
 export type FloatingSide = 'top' | 'bottom';
 
@@ -17,6 +19,7 @@ export function useFloating() {
   }, []);
 
   useDismiss(rootRef, open, dismiss);
+  const presence = usePresence(open, MOTION_MS.popoverExit);
 
   const [side, setSide] = useState<FloatingSide>('bottom');
   const [room, setRoom] = useState<number | undefined>(undefined);
@@ -54,5 +57,5 @@ export function useFloating() {
     'aria-controls': open ? contentId : undefined,
   };
 
-  return { open, setOpen, dismiss, rootRef, contentId, triggerProps, placement };
+  return { open, setOpen, dismiss, rootRef, contentId, triggerProps, placement, presence };
 }
