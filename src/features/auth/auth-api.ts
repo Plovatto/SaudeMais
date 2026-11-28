@@ -22,7 +22,3 @@ export function confirmPasswordReset(token: string, values: ResetPasswordValues)
 export function verifyEmail(token: string) {
   return apiFetch('post', '/api/users/verify-email', { body: { token } });
 }
-
-export function resendVerification(body: EmailLinkValues) {
-  return apiFetch('post', '/api/users/verify-email/resend', { body });
-}

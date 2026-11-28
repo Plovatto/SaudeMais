@@ -13,8 +13,7 @@ import {
 
 const VERIFICATION_TOKEN = 'c'.repeat(43);
 const VERIFY_PATH = '/api/users/verify-email';
-const RESEND_PATH = '/api/users/verify-email/resend';
-const INVALID_MESSAGE = 'Este link de confirmação é inválido ou já venceu. Peça um novo.';
+const INVALID_MESSAGE = /Este link de confirmação é inválido ou já venceu\./;
 
 const session = {
   token: TEST_TOKEN,
@@ -52,36 +51,27 @@ describe('confirm e-mail', () => {
     expect(router.state.location.pathname).toBe('/confirmar-email');
   });
 
-  it('explains an invalid link and sends a new one to the e-mail', async () => {
-    const { fetchMock, callsTo } = serve({
-      [VERIFY_PATH]: [apiError(400, 'INVALID_VERIFICATION_TOKEN')],
-      [RESEND_PATH]: [{ status: 204 }],
-    });
-    const { user } = renderApp(`/confirmar-email#token=${VERIFICATION_TOKEN}`);
+  it('explains an invalid link and points to a new sign-up or the login', async () => {
+    serve({ [VERIFY_PATH]: [apiError(400, 'INVALID_VERIFICATION_TOKEN')] });
+    renderApp(`/confirmar-email#token=${VERIFICATION_TOKEN}`);
 
     const heading = await screen.findByRole('heading', { level: 1, name: 'Confirmar e-mail' });
     await waitFor(() => expect(heading).toHaveFocus());
     expect(screen.getByText(INVALID_MESSAGE)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Criar conta de novo' })).toHaveAttribute('href', '/cadastro');
     expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login');
-
-    await user.type(screen.getByLabelText('E-mail'), 'ana@email.com');
-    await user.click(screen.getByRole('button', { name: 'Enviar novo link' }));
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Confira seu e-mail' })).toBeInTheDocument();
-    expect(screen.getByText(/Se houver um cadastro aguardando confirmação/)).toBeInTheDocument();
-    expect(screen.queryByText(INVALID_MESSAGE)).not.toBeInTheDocument();
-    expect(requestBody(fetchMock, callsTo(RESEND_PATH)[0])).toEqual({ email: 'ana@email.com' });
+    expect(screen.queryByLabelText('E-mail')).not.toBeInTheDocument();
   });
 
   it.each([
     ['without a token', '/confirmar-email'],
     ['with a malformed token', '/confirmar-email#token=curto'],
-  ])('offers a new link when opened %s, without calling the API', async (_case, path) => {
+  ])('points to a new sign-up when opened %s, without calling the API', async (_case, path) => {
     const { callsTo } = serve({});
     renderApp(path);
 
     expect(await screen.findByText(INVALID_MESSAGE)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Enviar novo link' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Criar conta de novo' })).toBeInTheDocument();
     expect(callsTo(VERIFY_PATH)).toHaveLength(0);
   });
 

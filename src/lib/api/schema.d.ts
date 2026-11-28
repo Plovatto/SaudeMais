@@ -1375,7 +1375,7 @@ export interface paths {
         put?: never;
         /**
          * Pedir a criação de uma conta
-         * @description Recebe o pedido de uma conta de paciente. A resposta é sempre 202, sem corpo, antes de qualquer consulta, exista ou não uma conta com o e-mail, para não revelar quem tem conta; o e-mail é comparado sem distinguir maiúsculas. Nenhuma conta é criada aqui: o pedido fica guardado com os próprios dados (nome, telefone, senha e aceite dos termos de uso e da política de privacidade em vigor) e o e-mail recebe um link válido por 24 horas para `POST /api/users/verify-email`. Cada pedido tem o seu link, e um novo pedido para o mesmo e-mail nunca altera os dados de outro. Se o e-mail já tem conta, nada muda nela e o dono recebe um aviso com o endereço de entrada e o da página "Esqueci a senha". Os e-mails não repetem nada do que foi digitado e seguem limites por destinatário (confirmações e avisos: 3 por dia e um por minuto para cada endereço); fora deles nada é enviado nem guardado. Pedidos não confirmados são apagados depois que vencem. Limite: 10 pedidos por hora por IP.
+         * @description Recebe o pedido de uma conta de paciente. A resposta é sempre 202, sem corpo, antes de qualquer consulta, exista ou não uma conta com o e-mail, para não revelar quem tem conta; o e-mail é comparado sem distinguir maiúsculas. Nenhuma conta é criada aqui: o pedido fica guardado com os próprios dados (nome, telefone, senha e aceite dos termos de uso e da política de privacidade em vigor) e o e-mail recebe um link válido por 24 horas para `POST /api/users/verify-email`. Cada pedido tem o seu link, e um novo pedido para o mesmo e-mail nunca altera os dados de outro. Se o e-mail já tem conta, nada muda nela e o dono recebe um aviso com o endereço de entrada e o da página "Esqueci a senha". Para pedir outro link, basta enviar o cadastro de novo. Os e-mails não repetem nada do que foi digitado e seguem limites por destinatário, contados à parte para confirmações e avisos (no máximo 2 por dia para cada endereço vindos da mesma rede (/24 no IPv4, /64 no IPv6), 10 por dia para cada endereço no total e um por minuto); fora deles nada é enviado nem guardado. Pedidos não confirmados são apagados depois que vencem. Limite: 10 pedidos por hora por IP.
          */
         post: operations["registerUser"];
         delete?: never;
@@ -1398,26 +1398,6 @@ export interface paths {
          * @description Cria a conta de paciente com os dados do pedido do link e já abre uma sessão, como o login sem "Lembrar de mim". Basta o link: a senha é a escolhida naquele pedido. Os outros pedidos pendentes do mesmo e-mail deixam de valer. Os administradores recebem o aviso `user_registered`. Se o e-mail já tem conta, o link não vale. Limite: 20 tentativas por IP a cada 15 minutos.
          */
         post: operations["verifyEmail"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/users/verify-email/resend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Pedir um novo link de confirmação
-         * @description Se o e-mail tem pedido de conta pendente e ainda não tem conta, envia um novo link, válido por 24 horas, para o pedido mais recente; o link anterior desse pedido deixa de valer. A resposta é sempre 204, antes de qualquer consulta, para não revelar quem tem conta. Segue os limites por destinatário das confirmações (3 por dia e um por minuto para cada endereço). Limite: 10 pedidos por IP a cada 15 minutos e 30 por dia.
-         */
-        post: operations["resendEmailVerification"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4189,10 +4169,6 @@ export interface components {
              * @example q8Zr3VtYw1mN0pLk7sXc2bHf9dGj4uEa6oIi5nRy_-T
              */
             token: string;
-        };
-        EmailVerificationResend: {
-            /** @example ana.silva@email.com */
-            email: string;
         };
     };
     responses: never;
@@ -13516,79 +13492,9 @@ export interface operations {
                     /**
                      * @example {
                      *       "code": "INVALID_VERIFICATION_TOKEN",
-                     *       "message": "Este link de confirmação é inválido ou já venceu. Peça um novo.",
+                     *       "message": "Este link de confirmação é inválido ou já venceu.",
                      *       "fields": {
-                     *         "token": "Este link de confirmação é inválido ou já venceu. Peça um novo."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
-                     *       "code": "TOO_MANY_REQUESTS"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "message": "Erro interno do servidor.",
-                     *       "code": "INTERNAL_ERROR"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    resendEmailVerification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["EmailVerificationResend"];
-            };
-        };
-        responses: {
-            /** @description Pedido recebido. Se houver pedido pendente com o e-mail, o link segue por e-mail. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "message": "Dados inválidos.",
-                     *       "code": "VALIDATION_ERROR",
-                     *       "fields": {
-                     *         "email": "Informe um e-mail válido."
+                     *         "token": "Este link de confirmação é inválido ou já venceu."
                      *       }
                      *     }
                      */

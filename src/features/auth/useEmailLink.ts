@@ -7,7 +7,7 @@ export type SendEmailLink = (values: EmailLinkValues) => Promise<unknown>;
 
 export const CHECK_EMAIL_TITLE = 'Confira seu e-mail';
 
-const RESEND_SECONDS = 30;
+export const RESEND_SECONDS = 60;
 const FORM_EXIT_MS = 240;
 
 export function useEmailLink() {

@@ -7,7 +7,7 @@ import { Button, Checkbox, FormAlert, Input, Reveal, TextLink } from '@component
 import { cx } from '@lib/cx';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { track } from '@lib/analytics';
-import { register as createAccount, resendVerification } from './auth-api';
+import { register as createAccount } from './auth-api';
 import { registerSchema, type RegisterValues } from './auth-schemas';
 import { authStagger } from './auth-motion';
 import { AuthFooterLink } from './AuthFooterLink';
@@ -28,6 +28,7 @@ export function RegisterPage() {
     handleSubmit,
     setError,
     setFocus,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -72,7 +73,7 @@ export function RegisterPage() {
     >
       <EmailSent
         link={link}
-        send={resendVerification}
+        send={() => createAccount(getValues())}
         actions={
           <Button variant="ghost" size="lg" fullWidth icon={<LuPencil />} onClick={link.edit}>
             Corrigir e-mail

@@ -2,13 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormAlert, Spinner, SuccessCheck, useToast } from '@components/ui';
 import { ApiError } from '@lib/api/api-error';
 import { errorMessage, messageFor } from '@lib/messages/errors.pt-BR';
-import { resendVerification, verifyEmail } from './auth-api';
-import { AuthFooterLink } from './AuthFooterLink';
+import { verifyEmail } from './auth-api';
+import { AuthFooterLink, AuthLink } from './AuthFooterLink';
 import { AuthScreen } from './AuthScreen';
 import { AuthSubmit } from './AuthSubmit';
-import { EmailLinkForm } from './EmailLinkForm';
-import { EmailSent } from './EmailSent';
-import { CHECK_EMAIL_TITLE, useEmailLink } from './useEmailLink';
 import { useHashToken } from './useHashToken';
 import { useSignIn } from './useSignIn';
 
@@ -26,7 +23,6 @@ export function ConfirmEmailPage() {
   const token = useHashToken();
   const { show } = useToast();
   const { done, signIn } = useSignIn();
-  const link = useEmailLink();
   const [status, setStatus] = useState<Status>(token ? { kind: 'verifying' } : { kind: 'invalid' });
   const started = useRef(false);
 
@@ -61,12 +57,10 @@ export function ConfirmEmailPage() {
         title: 'Falta pouco para a sua conta ficar pronta.',
         text: 'Confirmando o e-mail, você já pode agendar consultas e exames.',
       }}
-      title={link.confirmed ? CHECK_EMAIL_TITLE : titles[status.kind]}
+      title={titles[status.kind]}
       subtitle={
         status.kind === 'invalid'
-          ? link.confirmed
-            ? 'Abra o novo link para ativar a sua conta.'
-            : 'Informe seu e-mail e enviaremos um novo link de confirmação.'
+          ? 'Se você já confirmou, é só entrar. Se não, crie a conta de novo para receber outro link.'
           : 'Assim que o e-mail for confirmado, você entra na sua conta.'
       }
     >
@@ -97,12 +91,11 @@ export function ConfirmEmailPage() {
       )}
       {status.kind === 'invalid' && (
         <>
-          {!link.sentTo && <FormAlert>{messageFor(INVALID_CODE)}</FormAlert>}
-          <EmailSent link={link} send={resendVerification}>
-            Se houver um cadastro aguardando confirmação com este e-mail, enviamos um novo link. Não chegou em
-            alguns minutos? Confira a caixa de spam.
-          </EmailSent>
-          <EmailLinkForm link={link} send={resendVerification} submitLabel="Enviar novo link" />
+          <FormAlert>
+            <span>
+              {messageFor(INVALID_CODE)} <AuthLink to="/cadastro">Criar conta de novo</AuthLink>
+            </span>
+          </FormAlert>
           <AuthFooterLink question="Já confirmou o e-mail?" label="Entrar" to="/login" />
         </>
       )}

@@ -4,6 +4,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Role } from '@constants/areas';
 import { holdRequests, mockApi, renderApp, requestBody, TEST_TOKEN, testUser } from '@/test/render-app';
 import { EXAMPLE_ALL_PROFILES } from '@constants/example-accounts';
+import { RESEND_SECONDS } from './useEmailLink';
 
 const renderAt = (path: string) => renderApp(path);
 
@@ -220,20 +221,22 @@ describe('register', () => {
     onTestFinished(() => {
       vi.useRealTimers();
     });
-    const fetchMock = mockApi({ status: 202 }, { status: 204 });
+    const fetchMock = mockApi({ status: 202 }, { status: 202 });
     const { user } = renderAt('/cadastro');
 
     await fillForm(user);
     await user.click(screen.getByRole('button', { name: 'Cadastrar-se' }));
-    expect(await screen.findByRole('button', { name: /Reenviar link em 30s/ })).toHaveAttribute('disabled');
+    expect(
+      await screen.findByRole('button', { name: `Reenviar link em ${RESEND_SECONDS}s` }),
+    ).toHaveAttribute('disabled');
 
-    vi.setSystemTime(Date.now() + 31_000);
+    vi.setSystemTime(Date.now() + (RESEND_SECONDS + 1) * 1000);
     await user.click(await screen.findByRole('button', { name: 'Reenviar link' }, { timeout: 3000 }));
 
     const toast = await screen.findByText('Link reenviado.');
     expect(toast.closest('[role="status"]')).not.toBeNull();
-    expect(fetchMock.mock.calls[1]?.[0] as string).toContain('/api/users/verify-email/resend');
-    expect(requestBody(fetchMock, 1)).toEqual({ email: 'ana@email.com' });
+    expect(fetchMock.mock.calls[1]?.[0] as string).toContain('/api/users/register');
+    expect(requestBody(fetchMock, 1)).toEqual(requestBody(fetchMock, 0));
     expect(await screen.findByRole('button', { name: /Reenviar link em/ })).toHaveAttribute('disabled');
   });
 

@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { SESSION_STORAGE_KEY } from '@lib/auth/token-store';
 import { mockApi, mockFetch, renderApp, requestBody, TEST_TOKEN } from '@/test/render-app';
+import { RESEND_SECONDS } from './useEmailLink';
 
 const RESET_TOKEN = 'b'.repeat(43);
 
@@ -40,7 +41,7 @@ describe('forgot password', () => {
     await user.click(screen.getByRole('button', { name: 'Enviar link' }));
     expect(await screen.findByRole('button', { name: /Reenviar link em/ })).toHaveAttribute('disabled');
 
-    vi.setSystemTime(Date.now() + 31_000);
+    vi.setSystemTime(Date.now() + (RESEND_SECONDS + 1) * 1000);
     await user.click(await screen.findByRole('button', { name: 'Reenviar link' }, { timeout: 3000 }));
 
     expect(await screen.findByText('Link reenviado.')).toBeInTheDocument();
