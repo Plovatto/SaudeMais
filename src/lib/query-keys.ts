@@ -5,6 +5,7 @@ export const queryKeys = {
   emailPreferences: ['email-preferences'] as const,
   adminHome: ['admin-home'] as const,
   adminReport: (period: object) => ['admin-report', period] as const,
+  adminInsights: (period: object) => ['admin-insights', period] as const,
   doctorSchedule: ['doctor-schedule'] as const,
   doctorTimeOff: ['doctor-time-off'] as const,
   adminUsers: {

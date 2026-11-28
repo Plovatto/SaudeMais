@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { adminReport, emptyReport, reportCounts } from '@/test/admin-report';
+import { adminInsights, adminReport, emptyReport, reportCounts } from '@/test/admin-report';
 import { renderApp, serveApi, type MockResponse } from '@/test/render-app';
 
 const counts = { patients: 1234, doctors: 61, appointmentsToday: 24 };
@@ -12,11 +12,14 @@ const previousReport = adminReport({ appointments: { ...reportCounts, completed:
 interface Responders {
   report?: (url: URL) => MockResponse;
   home?: () => MockResponse;
+  insights?: (url: URL) => MockResponse;
 }
 
-const serve = ({ report, home }: Responders = {}) =>
+const serve = ({ report, home, insights }: Responders = {}) =>
   serveApi(['admin'], {
     '/api/admin/home': () => home?.() ?? { status: 200, body: counts },
+    '/api/admin/reports/insights': (_method, _body, url) =>
+      insights?.(url) ?? { status: 200, body: adminInsights() },
     '/api/admin/reports': (_method, _body, url) =>
       report?.(url) ??
       (url.searchParams.get('from') === CURRENT_FROM || url.searchParams.get('from') === '2026-11-08'
@@ -267,5 +270,122 @@ describe('admin panel', () => {
 
     expect(await screen.findByRole('region', { name: 'Volume de agendamentos' })).toBeInTheDocument();
     expect(screen.queryByText('Algo deu errado. Tente de novo em instantes.')).not.toBeInTheDocument();
+  });
+  it('asks for the busiest hours and the lead time of the same period', async () => {
+    const { calls } = serve();
+    renderApp('/admin');
+
+    await screen.findByRole('region', { name: 'Horários de maior procura' });
+    const asked = calls
+      .filter((call) => call.url.pathname === '/api/admin/reports/insights')
+      .map(({ url }) => `${url.searchParams.get('from')}|${url.searchParams.get('to')}`);
+    expect([...new Set(asked)]).toEqual(['2026-10-16|2026-11-14']);
+  });
+
+  it('shows the busiest hours as a heatmap of weekdays by clinic hours', async () => {
+    serve();
+    renderApp('/admin');
+
+    const card = within(await screen.findByRole('region', { name: 'Horários de maior procura' }));
+    const table = await card.findByRole('grid', { name: 'Agendamentos por dia da semana e hora de início' });
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((cell) => cell.textContent),
+    ).toEqual([
+      'Dia',
+      '8h8h às 9h',
+      '9h9h às 10h',
+      '10h10h às 11h',
+      '11h11h às 12h',
+      '12h12h às 13h',
+      '13h13h às 14h',
+      '14h14h às 15h',
+    ]);
+    expect(
+      within(table)
+        .getAllByRole('rowheader')
+        .map((cell) => cell.textContent),
+    ).toEqual(['SegSegunda', 'TerTerça', 'QuaQuarta', 'QuiQuinta', 'SexSexta', 'SábSábado']);
+    const monday = within(within(table).getByRole('rowheader', { name: 'Segunda' }).closest('tr')!);
+    expect(monday.getAllByRole('gridcell').map((cell) => cell.textContent)).toEqual([
+      'Nenhum agendamento',
+      '12 agendamentos',
+      '4 agendamentos',
+      'Nenhum agendamento',
+      'Nenhum agendamento',
+      'Nenhum agendamento',
+      'Nenhum agendamento',
+    ]);
+    expect(card.getByText('Maior procura: Segunda, 9h às 10h, com 12 agendamentos.')).toBeInTheDocument();
+  });
+
+  it('moves through the heatmap with the arrow keys and shows each value', async () => {
+    serve();
+    const { user } = renderApp('/admin');
+    const card = within(await screen.findByRole('region', { name: 'Horários de maior procura' }));
+    const peak = await card.findByRole('gridcell', { name: '12 agendamentos' });
+    expect(peak).toHaveAttribute('tabindex', '0');
+    expect(card.getAllByRole('gridcell').filter((cell) => cell.tabIndex === 0)).toHaveLength(1);
+
+    await user.click(peak);
+    await user.keyboard('{ArrowRight}');
+
+    expect(card.getByRole('gridcell', { name: '4 agendamentos' })).toHaveFocus();
+    expect(card.getByText('Segunda, 10h às 11h: 4 agendamentos.')).toBeInTheDocument();
+
+    await user.keyboard('{ArrowDown}{End}');
+    expect(document.activeElement?.closest('tr')?.querySelector('th')?.textContent).toBe('TerTerça');
+    expect(card.getByText('Terça, 14h às 15h: nenhum agendamento.')).toBeInTheDocument();
+  });
+
+  it('shows the counts inside the heatmap on demand', async () => {
+    serve();
+    const { user } = renderApp('/admin');
+    const card = within(await screen.findByRole('region', { name: 'Horários de maior procura' }));
+    const toggle = await card.findByRole('button', { name: 'Mostrar números' });
+
+    await user.click(toggle);
+
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(card.getByText('12', { selector: '[aria-hidden]' })).toBeInTheDocument();
+  });
+
+  it('shows how far ahead the bookings are made', async () => {
+    serve();
+    renderApp('/admin');
+
+    const card = within(await screen.findByRole('region', { name: 'Antecedência dos agendamentos' }));
+    expect(await card.findByText('4,2 dias')).toBeInTheDocument();
+    expect(card.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Menos de 24 horas5',
+      '1 a 3 dias9',
+      '3 a 7 dias14',
+      '7 a 14 dias7',
+      '14 a 30 dias3',
+      '30 dias ou mais2',
+    ]);
+  });
+
+  it('keeps the panel when the insights fail and loads them again on retry', async () => {
+    let available = false;
+    serve({ insights: () => (available ? { status: 200, body: adminInsights() } : { status: 500 }) });
+    const { user } = renderApp('/admin');
+    await screen.findByRole('region', { name: 'Volume de agendamentos' });
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' });
+    available = true;
+
+    await user.click(retry);
+
+    expect(await screen.findByRole('region', { name: 'Horários de maior procura' })).toBeInTheDocument();
+  });
+
+  it('marks the busiest hours as empty when no booking is active', async () => {
+    serve({ insights: () => ({ status: 200, body: adminInsights({ heatmap: [] }) }) });
+    renderApp('/admin');
+
+    const card = within(await screen.findByRole('region', { name: 'Horários de maior procura' }));
+    expect(await card.findByText('Nenhum agendamento ativo no período.')).toBeInTheDocument();
+    expect(card.queryByRole('grid')).not.toBeInTheDocument();
   });
 });

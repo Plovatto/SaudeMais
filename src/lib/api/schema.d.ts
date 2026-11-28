@@ -64,6 +64,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/reports/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver os indicadores de uso
+         * @description Complementa `GET /api/admin/reports` com os mesmos períodos e regras: mapa de calor de horários de maior procura (dia da semana ISO e hora de início no fuso de São Paulo, sem cancelados nem expirados), antecedência dos agendamentos em faixas com a mediana, os 10 médicos com mais consultas, todas as unidades com agendamentos, contas novas por intervalo e remarcações. Tudo lido no mesmo instante do banco. Só números: nada de dados pessoais. Limite: 30 requisições por minuto por IP.
+         */
+        get: operations["getAdminReportInsights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/reports/export": {
         parameters: {
             query?: never;
@@ -73,7 +93,7 @@ export interface paths {
         };
         /**
          * Exportar os relatórios
-         * @description Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados) ou `xlsx` para abrir em planilha (abas Resumo, Série, Especialidades e Exames, com números, datas e percentuais de verdade). Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`). Só números, sem dados pessoais. Limite: 20 arquivos por minuto por IP.
+         * @description Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados, médicos e unidades) ou `xlsx` para abrir em planilha (abas Resumo, Série, Especialidades, Exames, Médicos e Unidades, com números, datas e percentuais de verdade). Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`). Só números, sem dados pessoais. Limite: 20 arquivos por minuto por IP.
          */
         get: operations["exportAdminReport"];
         put?: never;
@@ -1551,7 +1571,7 @@ export interface components {
                  */
                 to: string;
                 /**
-                 * @description Tamanho dos intervalos da série: dia até 62 dias de período, semana acima disso.
+                 * @description Tamanho dos intervalos das séries: dia até 62 dias de período, semana acima disso.
                  * @example day
                  * @enum {string}
                  */
@@ -1777,6 +1797,183 @@ export interface components {
                  */
                 total: number;
             }[];
+        };
+        AdminInsights: {
+            period: {
+                /**
+                 * Format: date
+                 * @description Primeiro dia, no fuso de São Paulo.
+                 * @example 2026-10-22
+                 */
+                from: string;
+                /**
+                 * Format: date
+                 * @description Último dia, incluído.
+                 * @example 2026-11-20
+                 */
+                to: string;
+                /**
+                 * @description Tamanho dos intervalos das séries: dia até 62 dias de período, semana acima disso.
+                 * @example day
+                 * @enum {string}
+                 */
+                granularity: "day" | "week";
+            };
+            /** @description Agendamentos não cancelados e não expirados do período, por dia da semana e hora de início. Só aparecem as combinações com agendamentos. */
+            heatmap: {
+                /**
+                 * @description Dia da semana ISO: 1 é segunda e 7 é domingo.
+                 * @example 2
+                 */
+                weekday: number;
+                /**
+                 * @description Hora cheia do início, no fuso de São Paulo.
+                 * @example 9
+                 */
+                hour: number;
+                /**
+                 * @description Agendamentos que começam nesse dia da semana e hora.
+                 * @example 12
+                 */
+                total: number;
+            }[];
+            /** @description Antecedência entre o pedido e o início dos agendamentos do período, em qualquer situação, em faixas. */
+            leadTime: {
+                /**
+                 * @description Marcados com menos de 24 horas de antecedência.
+                 * @example 10
+                 */
+                sameDay: number;
+                /**
+                 * @description Marcados com 24 horas a menos de 3 dias de antecedência.
+                 * @example 20
+                 */
+                upTo3Days: number;
+                /**
+                 * @description Marcados com 3 a menos de 7 dias de antecedência.
+                 * @example 30
+                 */
+                upTo7Days: number;
+                /**
+                 * @description Marcados com 7 a menos de 14 dias de antecedência.
+                 * @example 25
+                 */
+                upTo14Days: number;
+                /**
+                 * @description Marcados com 14 a menos de 30 dias de antecedência.
+                 * @example 15
+                 */
+                upTo30Days: number;
+                /**
+                 * @description Marcados com 30 dias ou mais de antecedência.
+                 * @example 5
+                 */
+                over30Days: number;
+                /**
+                 * @description Mediana da antecedência em horas, com uma casa; nulo sem agendamentos no período.
+                 * @example 96.5
+                 */
+                medianHours: number | null;
+            };
+            /** @description Os 10 médicos com mais consultas no período, em qualquer situação, da maior para a menor; empates pelo nome. */
+            doctors: {
+                /** Format: uuid */
+                id: string;
+                /** @example Dra. Ana Ferreira */
+                name: string;
+                /**
+                 * @description Agendamentos do período em qualquer situação.
+                 * @example 42
+                 */
+                total: number;
+                /**
+                 * @description Concluídos.
+                 * @example 30
+                 */
+                completed: number;
+                /**
+                 * @description Faltas registradas.
+                 * @example 4
+                 */
+                noShow: number;
+                /**
+                 * @description Cancelados.
+                 * @example 5
+                 */
+                cancelled: number;
+            }[];
+            /** @description Todas as unidades com agendamentos no período, da maior para a menor; empates pelo nome. */
+            units: {
+                /** Format: uuid */
+                id: string;
+                /** @example Unidade Centro */
+                name: string;
+                /**
+                 * @description Agendamentos do período em qualquer situação.
+                 * @example 42
+                 */
+                total: number;
+                /**
+                 * @description Concluídos.
+                 * @example 30
+                 */
+                completed: number;
+                /**
+                 * @description Faltas registradas.
+                 * @example 4
+                 */
+                noShow: number;
+                /**
+                 * @description Cancelados.
+                 * @example 5
+                 */
+                cancelled: number;
+                /**
+                 * @description Consultas do período.
+                 * @example 30
+                 */
+                appointments: number;
+                /**
+                 * @description Exames do período.
+                 * @example 12
+                 */
+                exams: number;
+            }[];
+            /** @description Contas novas no período. */
+            signups: {
+                /**
+                 * @description Contas criadas no período.
+                 * @example 18
+                 */
+                total: number;
+                /** @description Contas criadas por intervalo, com os mesmos intervalos da série do relatório. */
+                series: {
+                    /**
+                     * Format: date
+                     * @description Primeiro dia do intervalo.
+                     * @example 2026-10-22
+                     */
+                    start: string;
+                    /**
+                     * @description Contas criadas no intervalo.
+                     * @example 2
+                     */
+                    total: number;
+                }[];
+            };
+            /** @description Remarcações dos agendamentos do período. */
+            reschedules: {
+                /**
+                 * @description Agendamentos do período remarcados ao menos uma vez.
+                 * @example 9
+                 */
+                bookings: number;
+                /**
+                 * @description Soma das remarcações desses agendamentos.
+                 * @example 11
+                 */
+                total: number;
+            };
         };
         RegisterRequest: {
             /**
@@ -3783,6 +3980,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminReport"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getAdminReportInsights: {
+        parameters: {
+            query?: {
+                /** @description Primeiro dia, no fuso de São Paulo. Sem ele, 29 dias antes do último, que por padrão é hoje. */
+                from?: string;
+                /** @description Último dia, incluído, no fuso de São Paulo. Sem ele, hoje. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Indicadores do período. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminInsights"];
                 };
             };
             /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */

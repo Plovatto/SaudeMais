@@ -2,6 +2,8 @@ import { apiDownload, apiFetch, type ResponseOf } from '@lib/api/api-fetch';
 
 export type AdminReport = ResponseOf<'/api/admin/reports', 'get'>;
 
+export type AdminInsights = ResponseOf<'/api/admin/reports/insights', 'get'>;
+
 export type ReportFormat = 'pdf' | 'xlsx';
 
 export interface Period {
@@ -15,6 +17,9 @@ const periodQuery = ({ from, to }: Period) => ({ from: from || undefined, to: to
 
 export const fetchAdminReport = (period: Period, signal: AbortSignal) =>
   apiFetch('get', '/api/admin/reports', { query: periodQuery(period), signal });
+
+export const fetchAdminInsights = (period: Period, signal: AbortSignal) =>
+  apiFetch('get', '/api/admin/reports/insights', { query: periodQuery(period), signal });
 
 export const downloadAdminReport = (period: Period, format: ReportFormat, signal: AbortSignal) =>
   apiDownload('/api/admin/reports/export', {
