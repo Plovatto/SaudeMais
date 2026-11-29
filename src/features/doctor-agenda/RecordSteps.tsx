@@ -184,6 +184,8 @@ export function FollowUpStep({
     { value: CUSTOM_DAYS as FollowUpChoice, label: t('followUp.custom') },
   ];
   const due = dueDate(choice as FollowUpChoice, customDays);
+  const dueText = due && t('followUp.due', { date: due });
+  const daysError = errors.record?.followUp?.customDays?.message;
   return (
     <div className="flex flex-col gap-4">
       <RadioChips
@@ -196,10 +198,10 @@ export function FollowUpStep({
         {() => (
           <Input
             label={t('followUp.customLabel')}
-            hint={t('followUp.customHint')}
+            hint={daysError ? undefined : dueText || t('followUp.customHint')}
             inputMode="numeric"
             autoComplete="off"
-            error={errors.record?.followUp?.customDays?.message}
+            error={daysError}
             {...register('record.followUp.customDays')}
           />
         )}
@@ -207,9 +209,9 @@ export function FollowUpStep({
       <Reveal value={choice ? true : null} className="[--reveal-gap:--spacing(4)]">
         {() => (
           <div className="flex flex-col gap-4">
-            <p aria-live="polite" className="text-text-secondary text-sm tabular-nums">
-              {due && t('followUp.due', { date: due })}
-            </p>
+            {choice !== CUSTOM_DAYS && dueText && (
+              <p className="text-text-secondary text-sm tabular-nums">{dueText}</p>
+            )}
             <Input
               label={t('followUp.note')}
               autoComplete="off"

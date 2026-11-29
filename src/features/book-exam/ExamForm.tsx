@@ -127,13 +127,14 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
         )}
       </Presence>
       <SectionCard title={t('exam.fields.title')}>
-        <Presence value={examRequestId && examTypeId === requestedType} className="[--reveal-gap:0px]">
+        <Presence
+          value={examRequestId && examTypeId === requestedType}
+          className="[--reveal-gap:--spacing(4)]"
+        >
           {() => (
-            <div className="pb-4">
-              <FormAlert tone="info" role="note">
-                {t('visitRecord:linked.exam')}
-              </FormAlert>
-            </div>
+            <FormAlert tone="info" role="note">
+              {t('visitRecord:linked.exam')}
+            </FormAlert>
           )}
         </Presence>
         <div className={fieldGrid}>

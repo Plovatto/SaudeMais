@@ -1,14 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { isStale } from '@components/bookings/stale-appointment';
 import { Button, Dialog, FormAlert, Input, Reveal, Swap } from '@components/ui';
+import { useActiveExamTypes } from '@hooks/useActiveCatalog';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { ApiError } from '@lib/api/api-error';
 import type { DoctorAppointment } from '@lib/api/models';
+import { cx } from '@lib/cx';
 import { formatDateTime } from '@lib/date';
+import { MOTION_EASE, MOTION_MS, motionAllowed } from '@lib/motion';
 import { queryKeys } from '@lib/query-keys';
 import type { CompletionInput } from './doctor-api';
 import {
@@ -61,6 +64,30 @@ const firstOf = (paths: readonly string[]) =>
       (FIELDS as readonly string[]).indexOf(a) - (FIELDS as readonly string[]).indexOf(b),
   )[0];
 
+function useHeightMorph(box: RefObject<HTMLElement | null>, key: unknown) {
+  const from = useRef<number | null>(null);
+  const running = useRef<Animation | null>(null);
+  useLayoutEffect(() => {
+    const node = box.current;
+    const start = from.current;
+    from.current = null;
+    if (!node || start === null || typeof node.animate !== 'function' || !motionAllowed()) return;
+    running.current?.cancel();
+    const end = node.offsetHeight;
+    if (Math.abs(end - start) < 1) return;
+    running.current = node.animate(
+      [
+        { height: `${start}px`, overflow: 'hidden' },
+        { height: `${end}px`, overflow: 'hidden' },
+      ],
+      { duration: MOTION_MS.base, easing: MOTION_EASE.out },
+    );
+  }, [box, key]);
+  return () => {
+    from.current = box.current?.offsetHeight ?? null;
+  };
+}
+
 interface CompleteFormProps {
   loading: boolean;
   onSubmit: (completion: CompletionInput) => Promise<void>;
@@ -76,6 +103,7 @@ function CompleteForm({
   const { t } = useTranslation('doctorAgenda');
   const { t: tRecord } = useTranslation('visitRecord');
   const queryClient = useQueryClient();
+  useActiveExamTypes();
   const schema = useMemo(() => completeSchema(t, tRecord), [t, tRecord]);
   const [step, setStep] = useState(0);
   const [focusRequest, setFocusRequest] = useState<{ path: string | null } | null>(null);
@@ -95,8 +123,10 @@ function CompleteForm({
     shouldFocusError: false,
     defaultValues: { metrics: { systolic: '', diastolic: '', weightKg: '' }, record: emptyRecord },
   });
+  const rememberHeight = useHeightMorph(stepRef, step);
   const goTo = (target: number, focusPath: string | null = null) => {
     if (target === step && !focusPath) return;
+    if (target !== step) rememberHeight();
     setStep(target);
     setFocusRequest({ path: focusPath });
   };
@@ -212,11 +242,11 @@ function CompleteForm({
       <Reveal value={alert} className="[--reveal-gap:--spacing(4)]">
         {(message) => <FormAlert>{message}</FormAlert>}
       </Reveal>
-      <div className="flex flex-wrap justify-end gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:justify-end">
         <Button
           variant="secondary"
           disabled={loading}
-          className="mr-auto"
+          className="sm:mr-auto"
           onClick={() => (step === 0 ? onClose() : goTo(step - 1))}
         >
           {step === 0 ? t('complete.back') : tRecord('nav.previous')}
@@ -226,7 +256,12 @@ function CompleteForm({
             {tRecord('nav.next')}
           </Button>
         )}
-        <Button type="submit" loading={loading} loadingLabel={t('complete.submitting')}>
+        <Button
+          type="submit"
+          loading={loading}
+          loadingLabel={t('complete.submitting')}
+          className={cx(!last && 'col-span-2')}
+        >
           {t('complete.title')}
         </Button>
       </div>

@@ -4,9 +4,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCalendarHeart, LuFlaskConical } from 'react-icons/lu';
 import { AnimatedList, CardFooter, ListRow, Pagination, Reveal, SectionCard } from '@components/ui';
-import { pill, tile } from '@components/ui/styles';
+import { tile } from '@components/ui/styles';
 import { examRequestUrl, followUpUrl } from '@constants/care-plan';
-import { cx } from '@lib/cx';
 import { formatCivilDate, formatDate, todayInSaoPaulo } from '@lib/date';
 import { carePlanQuery, type CarePlan } from './patient-home-api';
 
@@ -19,7 +18,6 @@ interface CareItem {
   title: string;
   meta: string;
   action: string;
-  overdue: boolean;
 }
 
 function careItems(plan: CarePlan, t: TFunction<'visitRecord'>): CareItem[] {
@@ -39,7 +37,6 @@ function careItems(plan: CarePlan, t: TFunction<'visitRecord'>): CareItem[] {
           item.note,
         ),
         action: t('pending.bookFollowUp'),
-        overdue,
       };
     }),
     ...plan.examRequests.map((item) => ({
@@ -55,7 +52,6 @@ function careItems(plan: CarePlan, t: TFunction<'visitRecord'>): CareItem[] {
         item.note,
       ),
       action: t('pending.bookExam'),
-      overdue: false,
     })),
   ];
 }
@@ -83,13 +79,7 @@ function CareList({ items }: { items: CareItem[] }) {
             title={item.title}
             meta={item.meta}
             trailing={
-              <span
-                className={cx(
-                  pill.base,
-                  'hidden items-center px-2.5 text-xs font-semibold sm:inline-flex',
-                  item.overdue ? pill.selected : pill.idle,
-                )}
-              >
+              <span className="text-role-text hidden text-[0.8125rem] font-semibold whitespace-nowrap sm:inline">
                 {item.action}
               </span>
             }

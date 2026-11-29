@@ -99,7 +99,11 @@ export function VisitRecordPanel({ appointment }: { appointment: DoctorAppointme
   const record = query.data;
   const state = record ? 'record' : query.isError ? 'error' : 'loading';
   return (
-    <section aria-labelledby={titleId} aria-busy={query.isPending} className="flex flex-col gap-3">
+    <section
+      aria-labelledby={titleId}
+      aria-busy={query.isPending}
+      className="border-border flex flex-col gap-3 border-t pt-[18px]"
+    >
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h3 id={titleId} className="text-text text-[0.9375rem] font-semibold">
           {t('record.title')}

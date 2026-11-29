@@ -169,14 +169,12 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
       <SectionCard title={t('appointment.care.title')}>
         <Presence
           value={followUpId && specialtyId === followUpSpecialty && visitType === 'follow_up'}
-          className="[--reveal-gap:0px]"
+          className="[--reveal-gap:--spacing(4)]"
         >
           {() => (
-            <div className="pb-4">
-              <FormAlert tone="info" role="note">
-                {t('visitRecord:linked.followUp')}
-              </FormAlert>
-            </div>
+            <FormAlert tone="info" role="note">
+              {t('visitRecord:linked.followUp')}
+            </FormAlert>
           )}
         </Presence>
         <div className={fieldGrid}>
