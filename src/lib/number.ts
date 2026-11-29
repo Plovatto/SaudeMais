@@ -16,6 +16,10 @@ const oneDecimal = numberFormat({ maximumFractionDigits: 1 });
 
 export const formatAverage = (value: number) => oneDecimal().format(value);
 
+const score = numberFormat({ minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+export const formatScore = (value: number) => score().format(value);
+
 export const formatHours = (minutes: number) =>
   intlText('units.hours', { value: oneDecimal().format(minutes / 60) });
 

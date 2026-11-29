@@ -27,6 +27,7 @@ import { areas, examResultUrl } from '@constants/areas';
 import { cx } from '@lib/cx';
 import type { PatientBooking } from '@lib/api/models';
 import { formatDuration, formatLongDay, formatTime } from '@lib/date';
+import { RatingSummary } from '@features/visit-ratings';
 import { blockedNotes } from './booking-text';
 
 const rescheduleUrl = ({ kind, id }: PatientBooking) =>
@@ -115,6 +116,7 @@ export interface BookingDetailProps {
   booking: PatientBooking;
   titleId: string;
   onCancel: (booking: PatientBooking) => void;
+  onRate?: (booking: PatientBooking) => void;
   onClose?: () => void;
   tips?: boolean;
   confirmation?: string | undefined;
@@ -126,6 +128,7 @@ export function BookingDetail({
   booking,
   titleId,
   onCancel,
+  onRate,
   onClose,
   tips = false,
   confirmation,
@@ -177,6 +180,7 @@ export function BookingDetail({
             </dl>
           )}
         </Reveal>
+        <RatingSummary booking={booking} onRate={onRate && (() => onRate(booking))} />
         <Reveal value={blocked.length > 0 ? blocked : null} className="[--reveal-gap:--spacing(4.5)]">
           {(notes) => (
             <div className="flex flex-col gap-[18px]">

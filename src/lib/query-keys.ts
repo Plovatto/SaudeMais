@@ -6,6 +6,7 @@ export const queryKeys = {
   adminHome: ['admin-home'] as const,
   adminReport: (period: object) => ['admin-report', period] as const,
   adminInsights: (period: object) => ['admin-insights', period] as const,
+  adminOperations: (period: object) => ['admin-operations', period] as const,
   adminAudit: (filters: object) => ['admin-audit', filters] as const,
   announcements: {
     all: ['announcements'] as const,

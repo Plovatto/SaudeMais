@@ -1,4 +1,4 @@
-import type { AdminInsights, AdminReport } from '@components/reports/reports-api';
+import type { AdminInsights, AdminOperations, AdminReport } from '@components/reports/reports-api';
 
 export const reportCounts = {
   total: 40,
@@ -101,6 +101,72 @@ export function adminInsights(overrides: Partial<AdminInsights> = {}): AdminInsi
       ],
     },
     reschedules: { bookings: 6, total: 9 },
+    occupancy: { offered: 120, booked: 90, occupancy: 0.75 },
+    satisfaction: {
+      average: 4.5,
+      ratings: 6,
+      series: [
+        { start: '2026-11-14', average: 4, ratings: 2 },
+        { start: '2026-11-15', average: 4.8, ratings: 4 },
+      ],
+    },
+    ...overrides,
+  };
+}
+
+const operationRow = (
+  id: string,
+  name: string,
+  overrides: Partial<AdminOperations['doctors'][number]> = {},
+) => ({
+  id,
+  name,
+  offered: 40,
+  booked: 30,
+  occupancy: 0.75,
+  completed: 24,
+  noShow: 2,
+  noShowRate: 0.077,
+  lateCancellations: 1,
+  average: 4.5,
+  ratings: 4,
+  distribution: [0, 0, 1, 0, 3],
+  topTags: [
+    { tag: 'punctuality' as const, total: 3 },
+    { tag: 'clarity' as const, total: 1 },
+  ],
+  ...overrides,
+});
+
+export function adminOperations(overrides: Partial<AdminOperations> = {}): AdminOperations {
+  return {
+    period: { from: '2026-10-17', to: '2026-11-15', granularity: 'day' },
+    doctors: [
+      operationRow('d1', 'Dra. Ana Ferreira'),
+      operationRow('d2', 'Dr. Bruno Lima', {
+        occupancy: 0.5,
+        average: null,
+        ratings: 0,
+        distribution: [0, 0, 0, 0, 0],
+        topTags: [],
+      }),
+    ],
+    units: [operationRow('u1', 'Unidade Centro')],
+    leadTime: [
+      { kind: 'appointment', bookings: 30, averageHours: 30 },
+      { kind: 'exam', bookings: 0, averageHours: null },
+    ],
+    satisfaction: { average: 4.5, ratings: 4, distribution: [0, 0, 1, 0, 3], topTags: [] },
+    comments: [
+      {
+        kind: 'appointment',
+        doctor: 'Dra. Ana Ferreira',
+        unit: 'Unidade Centro',
+        visitedIn: '2026-11',
+        score: 5,
+        comment: 'Atendimento excelente.',
+      },
+    ],
     ...overrides,
   };
 }

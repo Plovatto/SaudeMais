@@ -10,6 +10,7 @@ import { REPORT_PERIODS } from '@components/reports/report-periods';
 import {
   downloadAdminReport,
   fetchAdminInsights,
+  fetchAdminOperations,
   fetchAdminReport,
   type AdminReport,
   type ReportFormat,
@@ -22,6 +23,7 @@ import { cx } from '@lib/cx';
 import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
 import { saveFile } from '@lib/save-file';
+import { OperationsTables } from './OperationsTables';
 import { InsightTables } from './ReportInsights';
 import { ReportSummary } from './ReportSummary';
 import { ReportTables, SeriesCard } from './ReportTables';
@@ -62,6 +64,12 @@ export function AdminReportsPage() {
   const insights = useQuery({
     queryKey: queryKeys.adminInsights(period),
     queryFn: ({ signal }) => fetchAdminInsights(period, signal),
+    placeholderData: keepPreviousData,
+    enabled: query.isSuccess,
+  });
+  const operations = useQuery({
+    queryKey: queryKeys.adminOperations(period),
+    queryFn: ({ signal }) => fetchAdminOperations(period, signal),
     placeholderData: keepPreviousData,
     enabled: query.isSuccess,
   });
@@ -157,6 +165,15 @@ export function AdminReportsPage() {
                   <Reveal value={!insights.isError || null} className="[--reveal-gap:--spacing(4)]">
                     {() => <InsightTables insights={insights.data} />}
                   </Reveal>
+                  <Swap state={operations.isError ? 'error' : 'ready'}>
+                    {operations.isError ? (
+                      <Card>
+                        <QueryError error={operations.error} onRetry={() => void operations.refetch()} />
+                      </Card>
+                    ) : (
+                      <OperationsTables operations={operations.data} />
+                    )}
+                  </Swap>
                 </>
               )}
             </div>

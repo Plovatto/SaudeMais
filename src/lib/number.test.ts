@@ -7,6 +7,7 @@ import {
   formatMeasurement,
   formatPercent,
   formatPoints,
+  formatScore,
 } from './number';
 
 describe('numbers', () => {
@@ -19,6 +20,7 @@ describe('numbers', () => {
     expect(formatPercent(0.125)).toBe('12,5%');
     expect(formatMeasurement(1.25)).toBe('1,25');
     expect(formatAverage(2.46)).toBe('2,5');
+    expect(formatScore(4)).toBe('4,0');
     expect(formatDays(24)).toBe('1 dia');
     expect(formatDays(60)).toBe('2,5 dias');
     expect(formatPoints(3.25)).toBe('3,3 p.p.');
@@ -30,6 +32,7 @@ describe('numbers', () => {
     expect(formatPercent(0.125)).toBe('12.5%');
     expect(formatMeasurement(1.25)).toBe('1.25');
     expect(formatAverage(2.46)).toBe('2.5');
+    expect(formatScore(4)).toBe('4.0');
     expect(formatDays(24)).toBe('1 day');
     expect(formatDays(60)).toBe('2.5 days');
     expect(formatPoints(3.25)).toBe('3.3 pp');

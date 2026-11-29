@@ -93,7 +93,7 @@ export interface paths {
         };
         /**
          * Ver os indicadores de uso
-         * @description Complementa `GET /api/admin/reports` com os mesmos períodos e regras: mapa de calor de horários de maior procura (dia da semana ISO e hora de início no fuso de São Paulo, sem cancelados nem expirados), antecedência dos agendamentos em faixas com a mediana, os 10 médicos com mais consultas, todas as unidades com agendamentos, contas novas por intervalo e remarcações. Tudo lido no mesmo instante do banco. Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 30 requisições por minuto por IP.
+         * @description Complementa `GET /api/admin/reports` com os mesmos períodos e regras: mapa de calor de horários de maior procura (dia da semana ISO e hora de início no fuso de São Paulo, sem cancelados nem expirados), antecedência dos agendamentos em faixas com a mediana, os 10 médicos com mais consultas, todas as unidades com agendamentos, contas novas por intervalo, remarcações, a ocupação geral da grade e a tendência de satisfação por intervalo. Tudo lido no mesmo instante do banco. Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 30 requisições por minuto por IP.
          */
         get: operations["getAdminReportInsights"];
         put?: never;
@@ -113,7 +113,7 @@ export interface paths {
         };
         /**
          * Exportar os relatórios
-         * @description Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados, médicos e unidades) ou `xlsx` para abrir em planilha (seções Resumo, Série, Especialidades, Exames, Médicos e Unidades, com números, datas e percentuais de verdade). Títulos, rótulos, nome do arquivo e formato de datas e números seguem o idioma da requisição (`Accept-Language`); nomes de unidades, especialidades e exames vêm na tradução revisada desse idioma quando existe, e os de médicos saem como cadastrados. Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`, ou `report_<início>_to_<fim>.<formato>` em inglês). Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 20 arquivos por minuto por IP.
+         * @description Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados, médicos e unidades, ocupação e faltas por médico e por unidade, antecedência média por tipo, satisfação por médico e por unidade e comentários mais recentes) ou `xlsx` para abrir em planilha (as mesmas seções, com números, datas e percentuais de verdade). Títulos, rótulos, nome do arquivo e formato de datas e números seguem o idioma da requisição (`Accept-Language`); nomes de unidades, especialidades e exames vêm na tradução revisada desse idioma quando existe, e os de médicos saem como cadastrados. Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`, ou `report_<início>_to_<fim>.<formato>` em inglês). Só números, nomes de médicos e unidades e comentários das avaliações, sem identificar pacientes. Limite: 20 arquivos por minuto por IP.
          */
         get: operations["exportAdminReport"];
         put?: never;
@@ -1353,7 +1353,7 @@ export interface paths {
         };
         /**
          * Ver o início do paciente
-         * @description Os 3 próximos agendamentos, os totais das abas agendados e realizados, o aviso mais recente do perfil de paciente e os cartões de pressão e peso, cada um com a medida mais recente registrada pelo médico ao concluir uma consulta (nulo enquanto não houver). Cada agendamento traz as ações permitidas, como na lista. Limite: 120 requisições por minuto por IP.
+         * @description Os 3 próximos agendamentos, os totais das abas agendados e realizados, até 3 atendimentos concluídos que ainda podem ser avaliados (`pendingRatings`), o aviso mais recente do perfil de paciente e os cartões de pressão e peso, cada um com a medida mais recente registrada pelo médico ao concluir uma consulta (nulo enquanto não houver). Cada agendamento traz as ações permitidas e a avaliação (`rating`, `canRate`, `rateUntil`), como na lista. Limite: 120 requisições por minuto por IP.
          */
         get: operations["getPatientHome"];
         put?: never;
@@ -2032,6 +2032,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/reports/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver os indicadores operacionais
+         * @description Complementa `GET /api/admin/reports` com os mesmos períodos e regras: por médico e por unidade, a ocupação da grade (consultas marcadas sobre vagas oferecidas pela grade semanal atual, dentro do horário da unidade e sem os dias de folga), faltas e taxa de faltas, cancelamentos tardios e a satisfação das avaliações (média, total, distribuição de 1 a 5 e etiquetas mais marcadas); a antecedência média por tipo; a satisfação geral; e os 50 comentários mais recentes com médico, unidade, mês e nota, traduzidos para o idioma da requisição quando preciso. Tudo lido no mesmo instante do banco. Nunca identifica o paciente. Limite: 30 requisições por minuto por IP.
+         */
+        get: operations["getAdminReportOperations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patient/bookings/{id}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Avaliar um atendimento
+         * @description Guarda a avaliação do paciente para uma consulta ou exame concluído: nota de 1 a 5, etiquetas fixas e comentário opcional, que é traduzido na leitura para quem lê em outro idioma. Só o paciente do agendamento avalia, só depois de concluído (`NOT_COMPLETED`) e até 30 dias da conclusão (`RATING_WINDOW_CLOSED`). Cada agendamento aceita uma avaliação, que não muda depois de enviada; a segunda tentativa, mesmo simultânea, recebe `ALREADY_RATED`. Os relatórios do administrador mostram as notas por médico e unidade e os comentários sem identificar o paciente. Para os demais usuários, o agendamento responde como inexistente. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["rateVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2619,6 +2659,56 @@ export interface components {
                  * @example 11
                  */
                 total: number;
+            };
+            /** @description Ocupação da grade de todos os médicos no período. */
+            occupancy: {
+                /**
+                 * @description Vagas oferecidas no período pela grade semanal atual, dentro do horário da unidade, sem os dias de folga.
+                 * @example 120
+                 */
+                offered: number;
+                /**
+                 * @description Consultas do período pendentes, confirmadas, concluídas ou com falta.
+                 * @example 90
+                 */
+                booked: number;
+                /**
+                 * @description Consultas marcadas sobre vagas oferecidas, com três casas; passa de 1 quando a grade encolheu depois das marcações e é nula sem vagas.
+                 * @example 0.75
+                 */
+                occupancy: number | null;
+            };
+            /** @description Satisfação das consultas e exames do período, pelo início do agendamento. */
+            satisfaction: {
+                /**
+                 * @description Média das notas, com uma casa; nula sem avaliações.
+                 * @example 4.6
+                 */
+                average: number | null;
+                /**
+                 * @description Avaliações dos agendamentos do período.
+                 * @example 12
+                 */
+                ratings: number;
+                /** @description Satisfação por intervalo, com os mesmos intervalos da série do relatório. */
+                series: {
+                    /**
+                     * Format: date
+                     * @description Primeiro dia do intervalo.
+                     * @example 2026-10-22
+                     */
+                    start: string;
+                    /**
+                     * @description Média das notas dos agendamentos do intervalo; nula sem avaliações.
+                     * @example 4.5
+                     */
+                    average: number | null;
+                    /**
+                     * @description Avaliações dos agendamentos do intervalo.
+                     * @example 3
+                     */
+                    ratings: number;
+                }[];
             };
         };
         RegisterRequest: {
@@ -3525,6 +3615,19 @@ export interface components {
              * @example null
              */
             attendanceConfirmedAt: string | null;
+            /** @description Avaliação que o paciente deu a este agendamento; nula enquanto não avaliou e sempre nula para quem não é o paciente. */
+            rating: components["schemas"]["VisitRating"] | null;
+            /**
+             * @description Se o paciente ainda pode avaliar: agendamento concluído, sem avaliação e há até 30 dias da conclusão. Sempre falso para quem não é o paciente.
+             * @example false
+             */
+            canRate: boolean;
+            /**
+             * Format: date-time
+             * @description Até quando dá para avaliar (30 dias depois da conclusão); nulo quando `canRate` é falso.
+             * @example null
+             */
+            rateUntil: string | null;
         };
         CreateSpecialtyRequest: {
             /** @example Cardiologia */
@@ -4610,6 +4713,19 @@ export interface components {
              * @example null
              */
             attendanceConfirmedAt: string | null;
+            /** @description Avaliação que o paciente deu a este agendamento; nula enquanto não avaliou e sempre nula para quem não é o paciente. */
+            rating: components["schemas"]["VisitRating"] | null;
+            /**
+             * @description Se o paciente ainda pode avaliar: agendamento concluído, sem avaliação e há até 30 dias da conclusão. Sempre falso para quem não é o paciente.
+             * @example false
+             */
+            canRate: boolean;
+            /**
+             * Format: date-time
+             * @description Até quando dá para avaliar (30 dias depois da conclusão); nulo quando `canRate` é falso.
+             * @example null
+             */
+            rateUntil: string | null;
         };
         CreateIntegrationClientRequest: {
             /** @example Laboratório Central */
@@ -5091,6 +5207,19 @@ export interface components {
              * @example null
              */
             attendanceConfirmedAt: string | null;
+            /** @description Avaliação que o paciente deu a este agendamento; nula enquanto não avaliou e sempre nula para quem não é o paciente. */
+            rating: components["schemas"]["VisitRating"] | null;
+            /**
+             * @description Se o paciente ainda pode avaliar: agendamento concluído, sem avaliação e há até 30 dias da conclusão. Sempre falso para quem não é o paciente.
+             * @example false
+             */
+            canRate: boolean;
+            /**
+             * Format: date-time
+             * @description Até quando dá para avaliar (30 dias depois da conclusão); nulo quando `canRate` é falso.
+             * @example null
+             */
+            rateUntil: string | null;
         };
         PatientBookingPage: {
             items: components["schemas"]["PatientBooking"][];
@@ -5155,6 +5284,8 @@ export interface components {
                 /** @description O peso mais recente; nulo enquanto nenhuma consulta o registrou. */
                 weight: components["schemas"]["WeightReading"] | null;
             };
+            /** @description Até 3 consultas ou exames concluídos nos últimos 30 dias que o paciente ainda pode avaliar, do mais recente para o mais antigo. */
+            pendingRatings: components["schemas"]["PatientBooking"][];
         };
         EmailVerification: {
             /**
@@ -6384,6 +6515,314 @@ export interface components {
                 /** @example SP */
                 registryUf: string;
             };
+        };
+        AdminOperations: {
+            period: {
+                /**
+                 * Format: date
+                 * @description Primeiro dia, no fuso de São Paulo.
+                 * @example 2026-10-22
+                 */
+                from: string;
+                /**
+                 * Format: date
+                 * @description Último dia, incluído.
+                 * @example 2026-11-20
+                 */
+                to: string;
+                /**
+                 * @description Tamanho dos intervalos das séries: dia até 62 dias de período, semana acima disso.
+                 * @example day
+                 * @enum {string}
+                 */
+                granularity: "day" | "week";
+            };
+            /** @description Médicos com vagas ou consultas no período, com ocupação da grade, faltas, cancelamentos tardios e satisfação das consultas, da maior para a menor ocupação; empates pelo nome. */
+            doctors: {
+                /** Format: uuid */
+                id: string;
+                /** @example Dra. Ana Ferreira */
+                name: string;
+                /**
+                 * @description Vagas oferecidas no período pela grade semanal atual, dentro do horário da unidade, sem os dias de folga.
+                 * @example 120
+                 */
+                offered: number;
+                /**
+                 * @description Consultas do período pendentes, confirmadas, concluídas ou com falta.
+                 * @example 90
+                 */
+                booked: number;
+                /**
+                 * @description Consultas marcadas sobre vagas oferecidas, com três casas; passa de 1 quando a grade encolheu depois das marcações e é nula sem vagas.
+                 * @example 0.75
+                 */
+                occupancy: number | null;
+                /**
+                 * @description Consultas concluídas.
+                 * @example 70
+                 */
+                completed: number;
+                /**
+                 * @description Faltas registradas.
+                 * @example 5
+                 */
+                noShow: number;
+                /**
+                 * @description Faltas sobre concluídas mais faltas, com três casas; nula sem nenhuma das duas.
+                 * @example 0.067
+                 */
+                noShowRate: number | null;
+                /**
+                 * @description Cancelamentos tardios do paciente.
+                 * @example 3
+                 */
+                lateCancellations: number;
+                /**
+                 * @description Média das notas, com uma casa; nula sem avaliações.
+                 * @example 4.6
+                 */
+                average: number | null;
+                /**
+                 * @description Avaliações dos agendamentos do período.
+                 * @example 12
+                 */
+                ratings: number;
+                /**
+                 * @description Avaliações por nota, de 1 a 5 estrelas, nessa ordem.
+                 * @example [
+                 *       0,
+                 *       0,
+                 *       1,
+                 *       3,
+                 *       8
+                 *     ]
+                 */
+                distribution: number[];
+                /** @description As 3 etiquetas mais marcadas, da mais para a menos; empates pela ordem fixa das etiquetas. */
+                topTags: {
+                    /**
+                     * @example punctuality
+                     * @enum {string}
+                     */
+                    tag: "punctuality" | "attention" | "clarity" | "facility" | "booking_ease";
+                    /**
+                     * @description Avaliações com essa etiqueta.
+                     * @example 7
+                     */
+                    total: number;
+                }[];
+            }[];
+            /** @description Unidades com vagas ou agendamentos no período. Ocupação e faltas contam as consultas dos médicos da unidade; cancelamentos tardios e satisfação contam consultas e exames. Da maior para a menor ocupação; empates pelo nome. */
+            units: {
+                /** Format: uuid */
+                id: string;
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Centro
+                 */
+                name: string;
+                /**
+                 * @description Vagas oferecidas no período pela grade semanal atual, dentro do horário da unidade, sem os dias de folga.
+                 * @example 120
+                 */
+                offered: number;
+                /**
+                 * @description Consultas do período pendentes, confirmadas, concluídas ou com falta.
+                 * @example 90
+                 */
+                booked: number;
+                /**
+                 * @description Consultas marcadas sobre vagas oferecidas, com três casas; passa de 1 quando a grade encolheu depois das marcações e é nula sem vagas.
+                 * @example 0.75
+                 */
+                occupancy: number | null;
+                /**
+                 * @description Consultas concluídas.
+                 * @example 70
+                 */
+                completed: number;
+                /**
+                 * @description Faltas registradas.
+                 * @example 5
+                 */
+                noShow: number;
+                /**
+                 * @description Faltas sobre concluídas mais faltas, com três casas; nula sem nenhuma das duas.
+                 * @example 0.067
+                 */
+                noShowRate: number | null;
+                /**
+                 * @description Cancelamentos tardios do paciente.
+                 * @example 3
+                 */
+                lateCancellations: number;
+                /**
+                 * @description Média das notas, com uma casa; nula sem avaliações.
+                 * @example 4.6
+                 */
+                average: number | null;
+                /**
+                 * @description Avaliações dos agendamentos do período.
+                 * @example 12
+                 */
+                ratings: number;
+                /**
+                 * @description Avaliações por nota, de 1 a 5 estrelas, nessa ordem.
+                 * @example [
+                 *       0,
+                 *       0,
+                 *       1,
+                 *       3,
+                 *       8
+                 *     ]
+                 */
+                distribution: number[];
+                /** @description As 3 etiquetas mais marcadas, da mais para a menos; empates pela ordem fixa das etiquetas. */
+                topTags: {
+                    /**
+                     * @example punctuality
+                     * @enum {string}
+                     */
+                    tag: "punctuality" | "attention" | "clarity" | "facility" | "booking_ease";
+                    /**
+                     * @description Avaliações com essa etiqueta.
+                     * @example 7
+                     */
+                    total: number;
+                }[];
+            }[];
+            /** @description Antecedência média por tipo, consultas primeiro. */
+            leadTime: {
+                /**
+                 * @example appointment
+                 * @enum {string}
+                 */
+                kind: "appointment" | "exam";
+                /**
+                 * @description Agendamentos do período desse tipo, em qualquer situação.
+                 * @example 80
+                 */
+                bookings: number;
+                /**
+                 * @description Antecedência média entre o pedido e o início, em horas, com uma casa; nula sem agendamentos.
+                 * @example 101.5
+                 */
+                averageHours: number | null;
+            }[];
+            /** @description Satisfação geral das consultas e exames do período. */
+            satisfaction: {
+                /**
+                 * @description Média das notas, com uma casa; nula sem avaliações.
+                 * @example 4.6
+                 */
+                average: number | null;
+                /**
+                 * @description Avaliações dos agendamentos do período.
+                 * @example 12
+                 */
+                ratings: number;
+                /**
+                 * @description Avaliações por nota, de 1 a 5 estrelas, nessa ordem.
+                 * @example [
+                 *       0,
+                 *       0,
+                 *       1,
+                 *       3,
+                 *       8
+                 *     ]
+                 */
+                distribution: number[];
+                /** @description As 3 etiquetas mais marcadas, da mais para a menos; empates pela ordem fixa das etiquetas. */
+                topTags: {
+                    /**
+                     * @example punctuality
+                     * @enum {string}
+                     */
+                    tag: "punctuality" | "attention" | "clarity" | "facility" | "booking_ease";
+                    /**
+                     * @description Avaliações com essa etiqueta.
+                     * @example 7
+                     */
+                    total: number;
+                }[];
+            };
+            /** @description Os 50 comentários mais recentes das avaliações dos agendamentos do período, do mais novo para o mais antigo. Nunca identificam o paciente. */
+            comments: {
+                /**
+                 * @example appointment
+                 * @enum {string}
+                 */
+                kind: "appointment" | "exam";
+                /**
+                 * @description Médico da consulta; nulo em exames.
+                 * @example Dra. Ana Ferreira
+                 */
+                doctor: string | null;
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Centro
+                 */
+                unit: string;
+                /**
+                 * @description Mês do atendimento, no fuso de São Paulo; o dia fica de fora para não identificar o paciente.
+                 * @example 2026-11
+                 */
+                visitedIn: string;
+                /** @example 5 */
+                score: number;
+                /**
+                 * @description Comentário, traduzido para o idioma da requisição quando preciso.
+                 * @example Fui muito bem atendida.
+                 */
+                comment: string;
+            }[];
+        };
+        RateVisitRequest: {
+            /**
+             * @description Nota de 1 a 5 estrelas.
+             * @example 5
+             */
+            score: number;
+            /**
+             * @description Etiquetas do que se destacou: pontualidade (`punctuality`), atenção (`attention`), clareza nas explicações (`clarity`), estrutura da unidade (`facility`) e facilidade para agendar (`booking_ease`). Cada uma no máximo uma vez.
+             * @default []
+             * @example [
+             *       "punctuality",
+             *       "clarity"
+             *     ]
+             */
+            tags: ("punctuality" | "attention" | "clarity" | "facility" | "booking_ease")[];
+            /**
+             * @description Comentário livre e opcional. Espaços nas pontas são removidos; vazio vale como sem comentário.
+             * @example Fui muito bem atendida.
+             */
+            comment?: string;
+        };
+        VisitRating: {
+            /**
+             * @description Nota de 1 a 5 estrelas.
+             * @example 5
+             */
+            score: number;
+            /**
+             * @description Etiquetas do que se destacou: pontualidade (`punctuality`), atenção (`attention`), clareza nas explicações (`clarity`), estrutura da unidade (`facility`) e facilidade para agendar (`booking_ease`).
+             * @example [
+             *       "punctuality"
+             *     ]
+             */
+            tags: ("punctuality" | "attention" | "clarity" | "facility" | "booking_ease")[];
+            /**
+             * @description Comentário do paciente; nulo sem comentário. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.
+             * @example null
+             */
+            comment: string | null;
+            /**
+             * Format: date-time
+             * @description Quando a avaliação foi enviada.
+             * @example 2026-11-24T12:00:00.000Z
+             */
+            createdAt: string;
         };
     };
     responses: never;
@@ -20021,6 +20460,252 @@ export interface operations {
                      * @example {
                      *       "message": "Documento não encontrado.",
                      *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getAdminReportOperations: {
+        parameters: {
+            query?: {
+                /** @description Primeiro dia, no fuso de São Paulo. Sem ele, 29 dias antes do último, que por padrão é hoje. */
+                from?: string;
+                /** @description Último dia, incluído, no fuso de São Paulo. Sem ele, hoje. */
+                to?: string;
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Indicadores operacionais do período. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOperations"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    rateVisit: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RateVisitRequest"];
+            };
+        };
+        responses: {
+            /** @description Avaliação guardada. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitRating"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Agendamento não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description O agendamento já foi avaliado (`ALREADY_RATED`), ainda não foi concluído (`NOT_COMPLETED`) ou a conclusão foi há mais de 30 dias (`RATING_WINDOW_CLOSED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você já avaliou este atendimento.",
+                     *       "code": "ALREADY_RATED",
+                     *       "fields": {
+                     *         "score": "Você já avaliou este atendimento."
+                     *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];

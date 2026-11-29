@@ -25,11 +25,13 @@ type Home = Omit<PatientHome, 'counts'>;
 
 const homeBody = ({
   upcoming = [],
+  pendingRatings = [],
   lastNotification = null,
   metrics = { bloodPressure: null, weight: null },
 }: Partial<Home> = {}): PatientHome => ({
   upcoming,
   counts: { upcoming: upcoming.length, past: 0 },
+  pendingRatings,
   lastNotification,
   metrics,
 });
