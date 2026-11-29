@@ -108,14 +108,16 @@ export function PatientContextAside({
   patientId: string;
 }) {
   const { t } = useTranslation('visitAssessment');
+  const desktop = useMediaQuery(DESKTOP_QUERY);
+  if (!desktop) return null;
   return (
     <aside
       id={id}
       aria-label={t('context.title')}
       inert={!open}
       className={cx(
-        'hidden shrink-0 overflow-hidden motion-safe:transition-[width,margin-inline-start,opacity] motion-safe:duration-(--duration-base) motion-safe:ease-out lg:sticky lg:top-0 lg:block lg:self-start',
-        open ? 'lg:ms-6 lg:w-[300px] lg:opacity-100' : 'lg:ms-0 lg:w-0 lg:opacity-0',
+        'sticky top-0 shrink-0 self-start overflow-hidden motion-safe:transition-[width,margin-inline-start,opacity] motion-safe:duration-(--duration-base) motion-safe:ease-out',
+        open ? 'ms-6 w-[300px] opacity-100' : 'ms-0 w-0 opacity-0',
       )}
     >
       <div className="border-border flex w-[300px] flex-col gap-4 border-s ps-6">
