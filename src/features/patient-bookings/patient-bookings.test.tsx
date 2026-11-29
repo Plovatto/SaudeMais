@@ -406,6 +406,32 @@ describe('patient bookings', { timeout: 15_000 }, () => {
     expect(detail.queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument();
   });
 
+  it('confirms attendance from the details and shows the badge once the list refreshes', async () => {
+    const confirmedAt = '2030-01-09T12:00:00.000Z';
+    let upcoming = [booking('b1', { actions: actions({ canConfirmAttendance: true }) })];
+    const { calls } = serveApi(['patient'], {
+      [LIST]: () => ({
+        status: 200,
+        body: { items: upcoming, page: 1, pageSize: 10, total: 1, counts: { upcoming: 1, past: 0 } },
+      }),
+      '/api/patient/bookings/b1/attendance': () => {
+        upcoming = [booking('b1', { attendanceConfirmedAt: confirmedAt })];
+        return { status: 200, body: { attendanceConfirmedAt: confirmedAt } };
+      },
+    });
+    const { user } = renderApp('/paciente/agendamentos');
+
+    const detail = await openDetail(user, /Dr\. João Silveira/);
+    await user.click(detail.getByRole('button', { name: 'Confirmar presença' }));
+
+    expect(await screen.findByText('Presença confirmada. Até lá!')).toBeVisible();
+    expect(calls.find((call) => call.method === 'POST')?.body).toEqual({ startsAt: FUTURE });
+    await waitFor(() => expect(detail.getByText('Presença confirmada')).toBeVisible());
+    await waitFor(() =>
+      expect(detail.queryByRole('button', { name: 'Confirmar presença' })).not.toBeInTheDocument(),
+    );
+  });
+
   it('cancels a booking with an optional reason and refreshes the list', async () => {
     const { calls } = serve({ upcoming: [booking('b1')] }, () => ({ status: 200, body: {} }));
     const { user } = renderApp('/paciente/agendamentos');
