@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next';
 import { useEffect, useEffectEvent } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import { LuClock, LuFlaskConical, LuMapPin } from 'react-icons/lu';
 import { BookingForm, fieldGrid, NotesCard, WhenCard } from '@components/booking-form/BookingForm';
 import { Reveal } from '@components/booking-form/Reveal';
@@ -11,6 +12,7 @@ import { whenItem } from '@components/booking-form/when';
 import { toBody } from '@components/booking-form/slot-schema';
 import { useBookingForm } from '@components/booking-form/useBookingForm';
 import { Dropdown, FormAlert, InfoList, QueryError, Reveal as Presence, SectionCard } from '@components/ui';
+import { CARE_PARAMS } from '@constants/care-plan';
 import { useActiveExamTypes, useActiveUnits } from '@hooks/useActiveCatalog';
 import { whenText } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
@@ -31,9 +33,15 @@ function unitsPlaceholder(
 }
 
 export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }) {
-  const { t } = useTranslation(['booking', 'common']);
+  const { t } = useTranslation(['booking', 'common', 'visitRecord']);
   const queryClient = useQueryClient();
-  const form = useForm({ resolver: zodResolver(examSchema), defaultValues: emptyExam });
+  const [params] = useSearchParams();
+  const examRequestId = params.get(CARE_PARAMS.examRequest) ?? '';
+  const requestedType = params.get(CARE_PARAMS.examType) ?? '';
+  const form = useForm({
+    resolver: zodResolver(examSchema),
+    defaultValues: { ...emptyExam, examTypeId: requestedType },
+  });
   const { control, getValues, setValue } = form;
   const [examTypeId, unitId] = useWatch({ control, name: ['examTypeId', 'unitId'] });
   const examTypes = useActiveExamTypes();
@@ -48,7 +56,11 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
     messages: { NOT_FOUND: t('exam.examGone') },
     onNotFound: () =>
       void queryClient.invalidateQueries({ queryKey: queryKeys.catalog.activeUnitsFor(examTypeId) }),
-    book: (values) => examApi.book(toBody(values)),
+    book: (values) =>
+      examApi.book({
+        ...toBody(values),
+        ...(examRequestId && values.examTypeId === requestedType && { examRequestId }),
+      }),
     onBooked,
   });
   const dropGoneUnit = useEffectEvent((available: { id: string }[]) => {
@@ -115,6 +127,15 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
         )}
       </Presence>
       <SectionCard title={t('exam.fields.title')}>
+        <Presence value={examRequestId && examTypeId === requestedType} className="[--reveal-gap:0px]">
+          {() => (
+            <div className="pb-4">
+              <FormAlert tone="info" role="note">
+                {t('visitRecord:linked.exam')}
+              </FormAlert>
+            </div>
+          )}
+        </Presence>
         <div className={fieldGrid}>
           <Controller
             control={control}

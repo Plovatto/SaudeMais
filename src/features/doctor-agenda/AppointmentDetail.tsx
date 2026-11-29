@@ -9,6 +9,7 @@ import {
   AppointmentStatus,
 } from './AppointmentCard';
 import type { DecisionState } from './DecisionButton';
+import { VisitRecordPanel } from './VisitRecordPanel';
 
 export interface AppointmentDetailProps extends DecisionState {
   appointment: DoctorAppointment;
@@ -33,6 +34,7 @@ export function AppointmentDetail({ appointment, titleId, onClose, ...state }: A
           morphFrom="detail"
         />
         <AppointmentInfo appointment={appointment} />
+        {appointment.status === 'completed' && <VisitRecordPanel appointment={appointment} />}
       </div>
       <AppointmentActions appointment={appointment} footer morphFrom="detail" {...state} />
     </article>

@@ -1,85 +1,65 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { TFunction } from 'i18next';
-import { useMemo, useRef, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 import { isStale } from '@components/bookings/stale-appointment';
-import { Button, Dialog, FormAlert, Input, Reveal } from '@components/ui';
+import { Button, Dialog, FormAlert, Input, Reveal, Swap } from '@components/ui';
 import { useFormSubmit } from '@hooks/useFormSubmit';
-import type { DoctorAppointment, HealthMetricsInput } from '@lib/api/models';
+import { ApiError } from '@lib/api/api-error';
+import type { DoctorAppointment } from '@lib/api/models';
 import { formatDateTime } from '@lib/date';
-import { optionalNumber } from '@lib/validation/number';
+import type { CompletionInput } from './doctor-api';
+import {
+  completeSchema,
+  emptyRecord,
+  noteFields,
+  RECORD_ALIASES,
+  STEPS,
+  type CompleteOutput,
+  type CompleteValues,
+  type FollowUpChoice,
+} from './record-schema';
+import { ExamsStep, FollowUpStep, NoteFields, StepProgress } from './RecordSteps';
 
-const LIMITS = {
-  systolic: { min: 50, max: 300 },
-  diastolic: { min: 30, max: 200 },
-  weightKg: { min: 1, max: 500 },
-};
+const METRIC_FIELDS = ['metrics.systolic', 'metrics.diastolic', 'metrics.weightKg'] as const;
 
-const metricsSchema = (t: TFunction<'doctorAgenda'>) =>
-  z.object({
-    metrics: z
-      .object({
-        systolic: optionalNumber({
-          ...LIMITS.systolic,
-          format: t('complete.errors.systolicFormat'),
-          range: t('complete.errors.systolicRange', LIMITS.systolic),
-        }),
-        diastolic: optionalNumber({
-          ...LIMITS.diastolic,
-          format: t('complete.errors.diastolicFormat'),
-          range: t('complete.errors.diastolicRange', LIMITS.diastolic),
-        }),
-        weightKg: optionalNumber({
-          ...LIMITS.weightKg,
-          decimals: 2,
-          format: t('complete.errors.weightFormat'),
-          precision: t('complete.errors.weightPrecision'),
-          range: t('complete.errors.weightRange', LIMITS.weightKg),
-        }),
-      })
-      .superRefine(
-        ({ systolic, diastolic }, ctx) => {
-          if (systolic === undefined && diastolic !== undefined)
-            ctx.addIssue({
-              code: 'custom',
-              path: ['systolic'],
-              message: t('complete.errors.systolicMissing'),
-            });
-          else if (systolic !== undefined && diastolic === undefined)
-            ctx.addIssue({
-              code: 'custom',
-              path: ['diastolic'],
-              message: t('complete.errors.diastolicMissing'),
-            });
-          else if (typeof systolic === 'number' && typeof diastolic === 'number' && systolic <= diastolic)
-            ctx.addIssue({
-              code: 'custom',
-              path: ['systolic'],
-              message: t('complete.errors.pressureOrder'),
-            });
-        },
-        { when: () => true },
-      )
-      .transform(({ systolic, diastolic, weightKg }): HealthMetricsInput | undefined => {
-        const metrics = {
-          ...(systolic !== undefined && diastolic !== undefined && { systolic, diastolic }),
-          ...(weightKg !== undefined && { weightKg }),
-        };
-        return Object.keys(metrics).length > 0 ? metrics : undefined;
-      }),
+const FIELDS = [
+  ...METRIC_FIELDS,
+  ...noteFields,
+  'record.followUp.customDays',
+  'record.followUp.note',
+] as const;
+
+type FieldName = (typeof FIELDS)[number];
+
+const STEP_PREFIXES = ['metrics', 'record.note', 'record.examRequests', 'record.followUp'] as const;
+
+const stepOf = (path: string) =>
+  Math.max(
+    0,
+    STEP_PREFIXES.findIndex((prefix) => path.startsWith(prefix)),
+  );
+
+const isField = (path: string): path is FieldName => (FIELDS as readonly string[]).includes(path);
+
+function errorPaths(errors: object, prefix = ''): string[] {
+  return Object.entries(errors).flatMap(([key, value]: [string, unknown]) => {
+    if (!value || typeof value !== 'object') return [];
+    const path = prefix ? `${prefix}.${key}` : key;
+    return 'message' in value && typeof value.message === 'string' ? [path] : errorPaths(value, path);
   });
+}
 
-type MetricsSchema = ReturnType<typeof metricsSchema>;
-
-type MetricsValues = z.input<MetricsSchema>;
-
-const FIELDS = ['metrics.systolic', 'metrics.diastolic', 'metrics.weightKg'] as const;
+const firstOf = (paths: readonly string[]) =>
+  [...paths].sort(
+    (a, b) =>
+      stepOf(a) - stepOf(b) ||
+      (FIELDS as readonly string[]).indexOf(a) - (FIELDS as readonly string[]).indexOf(b),
+  )[0];
 
 interface CompleteFormProps {
   loading: boolean;
-  onSubmit: (metrics: HealthMetricsInput | undefined) => Promise<void>;
+  onSubmit: (completion: CompletionInput) => Promise<void>;
   onClose: () => void;
 }
 
@@ -89,71 +69,155 @@ function CompleteForm({
   onClose,
   firstFieldRef,
 }: CompleteFormProps & { firstFieldRef: RefObject<HTMLInputElement | null> }) {
-  const { t } = useTranslation('doctorAgenda');
-  const schema = useMemo(() => metricsSchema(t), [t]);
+  const { t } = useTranslation(['doctorAgenda', 'visitRecord']);
+  const { t: tRecord } = useTranslation('visitRecord');
+  const { t: tAgenda } = useTranslation('doctorAgenda');
+  const schema = useMemo(() => completeSchema(tAgenda, tRecord), [tAgenda, tRecord]);
+  const [step, setStep] = useState(0);
+  const [focusRequest, setFocusRequest] = useState<{ path: string | null } | null>(null);
+  const stepRef = useRef<HTMLDivElement>(null);
   const {
+    control,
     register,
     handleSubmit,
     setError,
+    setFocus,
+    setValue,
     getErrors,
     trigger,
     formState: { errors },
-  } = useForm<MetricsValues, unknown, z.output<MetricsSchema>>({
+  } = useForm<CompleteValues, unknown, CompleteOutput>({
     resolver: zodResolver(schema),
-    defaultValues: { metrics: { systolic: '', diastolic: '', weightKg: '' } },
+    shouldFocusError: false,
+    defaultValues: { metrics: { systolic: '', diastolic: '', weightKg: '' }, record: emptyRecord },
   });
-  const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, FIELDS, (error) => {
-    if (!isStale(error)) return false;
-    onClose();
-    return true;
-  });
-  const submit = handleSubmit(({ metrics }) => run(() => onSubmit(metrics)));
+  const goTo = (target: number, focusPath: string | null = null) => {
+    if (target === step && !focusPath) return;
+    setStep(target);
+    setFocusRequest({ path: focusPath });
+  };
+  const { alert, run } = useFormSubmit(
+    { getErrors, setError, trigger },
+    FIELDS,
+    (error) => {
+      if (isStale(error)) {
+        onClose();
+        return true;
+      }
+      if (error instanceof ApiError) {
+        const named = Object.keys(error.fields).map(
+          (name) => RECORD_ALIASES[name as keyof typeof RECORD_ALIASES] ?? name,
+        );
+        const first = firstOf(named.filter(isField));
+        if (first) goTo(stepOf(first), first);
+      }
+      return false;
+    },
+    undefined,
+    RECORD_ALIASES,
+  );
+
+  useEffect(() => {
+    if (!focusRequest) return;
+    const { path } = focusRequest;
+    const frame = requestAnimationFrame(() => {
+      if (path && isField(path)) setFocus(path);
+      else stepRef.current?.querySelector<HTMLElement>('input:not([disabled]), textarea')?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusRequest, setFocus]);
+
+  const submit = handleSubmit(
+    ({ metrics, record }) => run(() => onSubmit({ metrics, record })),
+    (invalid) => {
+      const first = firstOf(errorPaths(invalid));
+      if (first) goTo(stepOf(first), first);
+    },
+  );
+  const last = step === STEPS.length - 1;
   const pressure = { inputMode: 'numeric', autoComplete: 'off' } as const;
   const systolic = register('metrics.systolic');
+  const name = STEPS[step] ?? 'metrics';
 
   return (
-    <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
-      <fieldset disabled={loading} className="flex min-w-0 flex-col gap-4">
-        <fieldset className="flex min-w-0 flex-col gap-3">
-          <legend className="text-text mb-3 text-[0.9375rem] font-semibold">{t('complete.pressure')}</legend>
-          <div className="grid grid-cols-2 gap-3">
-            <Input
-              label={t('complete.systolic')}
-              placeholder="120"
-              error={errors.metrics?.systolic?.message}
-              {...pressure}
-              {...systolic}
-              ref={(element) => {
-                systolic.ref(element);
-                firstFieldRef.current = element;
-              }}
-            />
-            <Input
-              label={t('complete.diastolic')}
-              placeholder="80"
-              error={errors.metrics?.diastolic?.message}
-              {...pressure}
-              {...register('metrics.diastolic')}
-            />
-          </div>
-        </fieldset>
-        <Input
-          label={t('complete.weight')}
-          placeholder={t('complete.weightPlaceholder')}
-          hint={t('complete.weightHint')}
-          inputMode="decimal"
-          autoComplete="off"
-          error={errors.metrics?.weightKg?.message}
-          {...register('metrics.weightKg')}
-        />
+    <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-5">
+      <StepProgress step={step} onStep={(target) => goTo(target)} />
+      <fieldset disabled={loading} className="flex min-w-0 flex-col">
+        <legend className="sr-only">{t(`visitRecord:steps.${name}`)}</legend>
+        <div ref={stepRef} className="min-w-0">
+          <Swap state={name}>
+            {name === 'metrics' ? (
+              <div className="flex flex-col gap-4">
+                <fieldset className="flex min-w-0 flex-col gap-3">
+                  <legend className="text-text mb-3 text-[0.9375rem] font-semibold">
+                    {t('complete.pressure')}
+                  </legend>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Input
+                      label={t('complete.systolic')}
+                      placeholder="120"
+                      error={errors.metrics?.systolic?.message}
+                      {...pressure}
+                      {...systolic}
+                      ref={(element) => {
+                        systolic.ref(element);
+                        firstFieldRef.current = element;
+                      }}
+                    />
+                    <Input
+                      label={t('complete.diastolic')}
+                      placeholder="80"
+                      error={errors.metrics?.diastolic?.message}
+                      {...pressure}
+                      {...register('metrics.diastolic')}
+                    />
+                  </div>
+                </fieldset>
+                <Input
+                  label={t('complete.weight')}
+                  placeholder={t('complete.weightPlaceholder')}
+                  hint={t('complete.weightHint')}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  error={errors.metrics?.weightKg?.message}
+                  {...register('metrics.weightKg')}
+                />
+              </div>
+            ) : name === 'note' ? (
+              <NoteFields
+                field={(key) => register(`record.note.${key}`)}
+                error={(key) => errors.record?.note?.[key]?.message}
+              />
+            ) : name === 'exams' ? (
+              <ExamsStep control={control} register={register} errors={errors} />
+            ) : (
+              <FollowUpStep
+                control={control}
+                register={register}
+                errors={errors}
+                onChoice={(choice: FollowUpChoice) => setValue('record.followUp.choice', choice)}
+              />
+            )}
+          </Swap>
+        </div>
       </fieldset>
       <Reveal value={alert} className="[--reveal-gap:--spacing(4)]">
         {(message) => <FormAlert>{message}</FormAlert>}
       </Reveal>
       <div className="flex flex-wrap justify-end gap-3">
-        <Button variant="secondary" disabled={loading} onClick={onClose}>
-          {t('complete.back')}
+        <Button
+          variant="secondary"
+          disabled={loading}
+          className="mr-auto"
+          onClick={() => (step === 0 ? onClose() : goTo(step - 1))}
+        >
+          {step === 0 ? t('complete.back') : t('visitRecord:nav.previous')}
         </Button>
+        {!last && (
+          <Button variant="secondary" disabled={loading} onClick={() => goTo(step + 1)}>
+            {t('visitRecord:nav.next')}
+          </Button>
+        )}
         <Button type="submit" loading={loading} loadingLabel={t('complete.submitting')}>
           {t('complete.title')}
         </Button>
@@ -188,6 +252,7 @@ export function CompleteDialog({
           date: formatDateTime(appointment.startsAt),
         })
       }
+      wide
       dismissible={!loading}
       initialFocus={firstFieldRef}
       fallbackFocus={fallbackFocus}

@@ -11,6 +11,7 @@ import { formatDateTime } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
 import { AppointmentActions, AppointmentHeading, AppointmentInfo } from './AppointmentCard';
 import { nextTask, useDecisions } from './useDecisions';
+import { VisitRecordPanel } from './VisitRecordPanel';
 
 const cancelCopy = (t: TFunction<'doctorAgenda'>, appointment: DoctorAppointment | null) =>
   appointment?.status === 'pending'
@@ -48,6 +49,7 @@ export function useAppointmentActions(fallbackFocus: RefObject<HTMLElement | nul
             <DrawerBody>
               <AppointmentHeading appointment={viewing} morphFrom="drawer" />
               <AppointmentInfo appointment={viewing} />
+              {viewing.status === 'completed' && <VisitRecordPanel appointment={viewing} />}
               <AppointmentActions
                 appointment={viewing}
                 morphFrom="drawer"

@@ -37,6 +37,7 @@ export const queryKeys = {
     bookingById: (id: string) => ['patient', 'booking', id] as const,
     examResult: (bookingId: string) => ['patient', 'exam-result', bookingId] as const,
     examResults: (params: object) => ['patient', 'exam-results', params] as const,
+    carePlan: ['patient', 'care-plan'] as const,
   },
   notifications: {
     all: ['notifications'] as const,
@@ -50,6 +51,7 @@ export const queryKeys = {
     range: (from: string, to: string) => ['doctor', 'range', from, to] as const,
     patientResults: (patientId: string, page: number) =>
       ['doctor', 'patient-results', patientId, page] as const,
+    visitRecord: (appointmentId: string) => ['doctor', 'visit-record', appointmentId] as const,
   },
   catalog: {
     all: ['catalog'] as const,

@@ -2,7 +2,7 @@ import { ADMIN_USERS_PATH, adminUserUrl } from '@constants/admin-users';
 import { areas, examResultUrl, PATIENT_BOOKINGS_PATH, PATIENT_PAST_PATH, type Role } from '@constants/areas';
 import { AGENDA_TABS, doctorAgendaUrl } from '@constants/doctor-agenda';
 import type { PatientBooking, UserNotification } from '@lib/api/models';
-import { formatCivilDate, formatTime } from '@lib/date';
+import { formatCivilDate, formatDate, formatTime, isCivilDate } from '@lib/date';
 import { i18n } from '@lib/i18n';
 
 type Params = UserNotification['params'];
@@ -27,6 +27,11 @@ const at = (params: Params, { time = true } = {}) => {
     : i18n.t('notifications:at.date', { day });
 };
 
+const dueDate = (params: Params) => {
+  const due = textParam(params, 'dueOn');
+  return due && isCivilDate(due) ? formatDate(due) : '';
+};
+
 const isCanceller = (role: string): role is Canceller => i18n.exists(`notifications:cancellers.${role}`);
 
 export const cancellerText = (role: Canceller) => i18n.t(`notifications:cancellers.${role}`);
@@ -48,6 +53,8 @@ export function notificationText({
     at: at(params, { time: type !== 'exam_result_available' }),
     by: cancelledBy(params),
     name: textParam(params, 'fullName') ?? i18n.t('notifications:someone'),
+    count: typeof params.count === 'number' ? params.count : 1,
+    due: dueDate(params),
   };
   return {
     title: i18n.t(`notifications:types.${type}.title`, values),
@@ -72,6 +79,9 @@ export function notificationTarget({ type, bookingId, params }: UserNotification
       return PATIENT_PAST_PATH;
     case 'exam_result_available':
       return bookingId ? examResultUrl(bookingId) : PATIENT_PAST_PATH;
+    case 'exam_requested':
+    case 'follow_up_suggested':
+      return areas.patient.base;
     case 'user_registered':
       return typeof params.userId === 'string' ? adminUserUrl(params.userId) : ADMIN_USERS_PATH;
     default:

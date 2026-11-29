@@ -527,7 +527,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     const scope = await openDetail(user);
     const dialog = await openComplete(user, scope);
     expect(screen.getByRole('dialog', { name: 'Concluir consulta' })).toHaveAccessibleDescription(
-      /^Andreia Soares, .+\. Registre a pressão e o peso medidos na consulta, se houver; os campos são opcionais\.$/,
+      /^Andreia Soares, .+\. Registre as medidas, a evolução, os exames e o retorno, se houver; todos os campos são opcionais\.$/,
     );
     expect(dialog.getByRole('group', { name: 'Pressão arterial' })).toBeVisible();
     const systolic = dialog.getByRole('textbox', { name: 'Sistólica (mmHg)' });

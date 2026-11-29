@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
 import { LuCircleCheck, LuCircleCheckBig, LuUserX } from 'react-icons/lu';
 import type { ButtonProps } from '@components/ui';
-import type { DoctorAppointment, HealthMetricsInput } from '@lib/api/models';
-import { doctorApi } from './doctor-api';
+import type { DoctorAppointment } from '@lib/api/models';
+import { doctorApi, type CompletionInput } from './doctor-api';
 
 export interface Decision {
   flag: Exclude<keyof DoctorAppointment['actions'], 'canCancel'>;
   key: 'confirm' | 'complete' | 'noShow';
   variant: ButtonProps['variant'];
   icon: ReactNode;
-  send: (appointment: DoctorAppointment, metrics?: HealthMetricsInput) => Promise<unknown>;
+  send: (appointment: DoctorAppointment, completion: CompletionInput) => Promise<unknown>;
   recordsMetrics?: true;
   confirmation?: 'noShow';
 }

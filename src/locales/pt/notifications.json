@@ -42,6 +42,15 @@
     "user_registered": {
       "title": "Novo usuário cadastrado",
       "body": "{{name}} criou uma conta no Saúde+."
+    },
+    "exam_requested": {
+      "title": "Exames pedidos",
+      "body_one": "Na consulta{{at}}, o médico pediu um exame. Agende quando puder.",
+      "body_other": "Na consulta{{at}}, o médico pediu {{count}} exames. Agende quando puder."
+    },
+    "follow_up_suggested": {
+      "title": "Retorno sugerido",
+      "body": "Na consulta{{at}}, o médico sugeriu um retorno até {{due}}."
     }
   },
   "default": {

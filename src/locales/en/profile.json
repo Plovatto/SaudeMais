@@ -80,6 +80,10 @@
       "user_registration": {
         "title": "New sign-ups",
         "description": "When a new account is created."
+      },
+      "care_plan": {
+        "title": "Pending care",
+        "description": "When the doctor requests exams or suggests a follow-up."
       }
     }
   },

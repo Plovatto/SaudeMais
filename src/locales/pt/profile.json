@@ -80,6 +80,10 @@
       "user_registration": {
         "title": "Novos cadastros",
         "description": "Quando uma conta nova for criada."
+      },
+      "care_plan": {
+        "title": "Cuidados pendentes",
+        "description": "Quando o médico pedir exames ou sugerir um retorno."
       }
     }
   },

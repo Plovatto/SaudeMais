@@ -5,6 +5,7 @@ import {
   LuKeyRound,
   LuLanguages,
   LuMegaphone,
+  LuNotebookPen,
   LuSlidersHorizontal,
   LuStethoscope,
   LuUserRound,
@@ -31,7 +32,8 @@ type AreaKey =
   | 'integrations'
   | 'examResults'
   | 'announcements'
-  | 'glossary';
+  | 'glossary'
+  | 'clinicalNotes';
 
 const auditArea = <const Subjects extends readonly Subject[]>(
   key: AreaKey,
@@ -49,6 +51,7 @@ export const AUDIT_AREAS = [
   auditArea('examResults', LuFlaskConical, 'success', ['exam_result']),
   auditArea('announcements', LuMegaphone, 'accent', ['announcement']),
   auditArea('glossary', LuLanguages, 'info', ['translation_glossary']),
+  auditArea('clinicalNotes', LuNotebookPen, 'accent', ['clinical_note']),
 ] as const;
 
 const ACTIONS = Object.keys({
@@ -90,6 +93,9 @@ const ACTIONS = Object.keys({
   'translation_glossary.created': true,
   'translation_glossary.updated': true,
   'translation_glossary.deleted': true,
+  'clinical_note.created': true,
+  'clinical_note.updated': true,
+  'clinical_note.read': true,
 } satisfies Record<AuditAction, true>) as AuditAction[];
 
 export const ACTION_LABELS: Readonly<Record<AuditAction, string>> = liveLabels({}, ACTIONS, (action) =>
@@ -107,6 +113,7 @@ const ENTITIES = [
   'exam_result',
   'announcement',
   'translation_glossary',
+  'clinical_note',
 ] as const;
 
 export const ENTITY_LABELS: Readonly<Record<string, string>> = liveLabels({}, ENTITIES, (entity) =>

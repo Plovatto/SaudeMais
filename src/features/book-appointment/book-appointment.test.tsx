@@ -125,6 +125,28 @@ afterEach(() => {
 });
 
 describe('book appointment', { timeout: 20_000 }, () => {
+  it('books the suggested follow-up with the doctor, specialty and visit type already filled', async () => {
+    const { calls } = serve();
+    const { user } = renderApp('/paciente/consultas/nova?retorno=a0&medico=d1&especialidade=s1');
+    await screen.findByRole('radio', { name: /Carlos Mendes/ }, { timeout: 10_000 });
+    expect(screen.getByRole('radio', { name: /Carlos Mendes/ })).toHaveAttribute('aria-checked', 'true');
+    expect(dropdown('Tipo de consulta')).toHaveTextContent('Retorno');
+    expect(screen.getByText('Esta consulta atende o retorno sugerido pelo seu médico.')).toBeVisible();
+    await pickDay(user, MONDAY);
+    await pickTime(user, '14:30');
+    await submit(user);
+
+    await waitFor(() =>
+      expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
+        doctorId: 'd1',
+        specialtyId: 's1',
+        visitType: 'follow_up',
+        startsAt: '2026-11-23T17:30:00.000Z',
+        followUpId: 'a0',
+      }),
+    );
+  });
+
   it('fills the specialty from the doctor and narrows the doctors by specialty', async () => {
     const { calls } = serve();
     const { user } = await start();
