@@ -55,7 +55,6 @@ export function DataExportSection() {
               done={done}
               loadingLabel={t('export.preparingLabel')}
               aria-label={t('export.actionLabel')}
-              className="min-w-28"
               onClick={() => download.mutate()}
             >
               {t('export.action')}
@@ -64,7 +63,7 @@ export function DataExportSection() {
         />
         <Reveal value={download.isPending || null} className="[--reveal-gap:--spacing(1)]">
           {() => (
-            <div aria-hidden className="bg-surface-strong h-1 overflow-hidden rounded-full">
+            <div aria-hidden className="bg-border mb-1 h-1 overflow-hidden rounded-full">
               <div className="bg-role-strong motion-safe:animate-progress-bar h-full origin-left motion-reduce:opacity-60" />
             </div>
           )}
