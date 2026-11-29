@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import { LuCalendarDays, LuCheck, LuUsers, LuX } from 'react-icons/lu';
 import { PageHeader } from '@components/layout/PageHeader';
-import { countDelta, rateDelta } from '@components/reports/report-deltas';
+import { countDelta, present, rateDelta } from '@components/reports/report-deltas';
 import {
   attendanceRate,
   cancellationRate,
@@ -52,9 +52,6 @@ const isPanelPreset = (value: string): value is PanelPreset =>
 const PERIOD_OPTIONS = PERIOD_PRESETS.filter(({ value }) => isPanelPreset(value));
 
 const SERIES = outcomeSeries(['completed', 'cancelled', 'noShow']);
-
-const present = (values: readonly (number | null)[]) =>
-  values.filter((value): value is number => value !== null);
 
 function TodayTile() {
   const { t } = useTranslation('adminHome');

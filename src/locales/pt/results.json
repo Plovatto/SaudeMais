@@ -41,8 +41,6 @@
     "versionAmended": "Retificação emitida em {{date}}"
   },
   "patientResults": {
-    "titleNamed": "Exames de {{name}}",
-    "title": "Exames do paciente",
     "deniedTitle": "Sem acesso aos exames deste paciente",
     "backToAgenda": "Voltar para a agenda",
     "emptyTitle": "Nenhum resultado de exame",

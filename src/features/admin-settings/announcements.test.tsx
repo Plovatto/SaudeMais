@@ -14,6 +14,10 @@ const announcement = (id: string, overrides: Record<string, unknown> = {}) => ({
   body: 'O sistema ficará fora do ar no sábado.',
   severity: 'info',
   audienceRoles: ['patient', 'doctor'],
+  audienceUnitIds: [],
+  audienceSpecialtyIds: [],
+  seenCount: 0,
+  dismissedCount: 0,
   startsAt: '2026-11-15T12:00:00.000Z',
   endsAt: '2026-11-20T12:00:00.000Z',
   status: 'active',
@@ -22,6 +26,17 @@ const announcement = (id: string, overrides: Record<string, unknown> = {}) => ({
   ...untranslated,
   ...overrides,
 });
+
+const catalog = {
+  '/api/units': () => ({
+    status: 200,
+    body: [
+      { id: 'u1', name: 'Unidade Central', isActive: true },
+      { id: 'u2', name: 'Unidade Sul', isActive: true },
+    ],
+  }),
+  '/api/specialties': () => ({ status: 200, body: [{ id: 's1', name: 'Cardiologia', isActive: true }] }),
+};
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -32,7 +47,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('admin announcements', () => {
+describe('admin announcements', { timeout: 15_000 }, () => {
   it('lists announcements with audience, schedule and status and filters by status', async () => {
     const { calls } = serve({
       [API]: (_method, _body, url) => ({
@@ -90,14 +105,134 @@ describe('admin announcements', () => {
     await user.click(panel.getByRole('button', { name: 'Publicar' }));
 
     expect(await screen.findByText('Comunicado publicado.')).toBeInTheDocument();
-    expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
+    expect(calls.find((call) => call.method === 'POST' && call.url.pathname === API)?.body).toEqual({
       title: 'Manutenção programada',
       body: 'Fora do ar no sábado, das 2h às 4h.',
       severity: 'warning',
       audienceRoles: ['patient', 'doctor'],
+      audienceUnitIds: [],
+      audienceSpecialtyIds: [],
       startsAt: '2026-11-28T11:00:00.000Z',
       endsAt: '2026-11-28T21:00:00.000Z',
     });
+  });
+
+  it('targets units and specialties with a live reach estimate and a preview in the chosen severity', async () => {
+    const { calls } = serve({
+      ...catalog,
+      [API]: (method, body) =>
+        method === 'POST'
+          ? { status: 201, body: announcement('N', body as Record<string, unknown>) }
+          : { status: 200, body: page([]) },
+      [`${API}/reach`]: (_method, body) => ({
+        status: 200,
+        body: { users: (body as { audienceUnitIds: string[] }).audienceUnitIds.length > 0 ? 12 : 340 },
+      }),
+    });
+    const { user } = renderApp(PATH);
+    await user.click(await screen.findByRole('button', { name: 'Novo comunicado' }));
+    const panel = within(await screen.findByRole('dialog', { name: 'Novo comunicado' }));
+
+    const reach = () =>
+      panel.getAllByRole('status').find((element) => element.textContent?.includes('alcance'));
+    expect(reach()).toHaveTextContent('Escolha os perfis para ver o alcance estimado.');
+    expect(panel.queryByRole('group', { name: 'Unidades' })).not.toBeInTheDocument();
+    await user.type(panel.getByLabelText('Título'), 'Unidade Sul fechada');
+    await user.type(panel.getByLabelText('Mensagem'), 'Atendimento só na Central.');
+    await user.click(panel.getByRole('radio', { name: 'Crítico' }));
+    expect(panel.getByRole('article', { name: 'Prévia do comunicado' })).toHaveTextContent(
+      'Unidade Sul fechada',
+    );
+
+    await user.click(panel.getByRole('checkbox', { name: 'Pacientes' }));
+    expect(await panel.findByText('340')).toBeInTheDocument();
+    await user.click(await panel.findByRole('checkbox', { name: 'Unidade Sul' }));
+    await user.click(panel.getByRole('checkbox', { name: 'Cardiologia' }));
+    expect(await panel.findByText('12')).toBeInTheDocument();
+    expect(
+      panel.getAllByRole('status').find((element) => element.textContent?.includes('Alcance')),
+    ).toHaveTextContent('Alcance estimado agora: 12 pessoas');
+    await user.click(panel.getByRole('button', { name: 'Publicar' }));
+
+    expect(await screen.findByText('Comunicado publicado.')).toBeInTheDocument();
+    expect(calls.find((call) => call.method === 'POST' && call.url.pathname === API)?.body).toMatchObject({
+      severity: 'critical',
+      audienceRoles: ['patient'],
+      audienceUnitIds: ['u2'],
+      audienceSpecialtyIds: ['s1'],
+    });
+  });
+
+  it('clears units and specialties when only administrators are left', async () => {
+    const { calls } = serve({
+      ...catalog,
+      [API]: () => ({
+        status: 200,
+        body: page([
+          announcement('A', {
+            audienceRoles: ['patient', 'admin'],
+            audienceUnitIds: ['u2'],
+            audienceSpecialtyIds: ['gone'],
+          }),
+        ]),
+      }),
+      [`${API}/A`]: (_method, body) => ({
+        status: 200,
+        body: announcement('A', body as Record<string, unknown>),
+      }),
+      [`${API}/reach`]: () => ({ status: 200, body: { users: null } }),
+    });
+    const { user } = renderApp(PATH);
+    await user.click(await screen.findByRole('button', { name: 'Editar Comunicado A' }));
+    const panel = within(await screen.findByRole('dialog', { name: 'Editar comunicado' }));
+
+    expect(await panel.findByRole('checkbox', { name: 'Unidade Sul' })).toBeChecked();
+    expect(panel.getByRole('checkbox', { name: 'Especialidade inativa' })).toBeChecked();
+    expect(
+      await panel.findByText(
+        (_text, element) =>
+          element?.getAttribute('role') === 'status' &&
+          element.textContent === 'Alcance estimado agora: menos de 5 pessoas',
+      ),
+    ).toBeInTheDocument();
+    await user.click(panel.getByRole('checkbox', { name: 'Pacientes' }));
+    await user.click(panel.getByRole('button', { name: 'Salvar' }));
+
+    expect(await screen.findByText('Comunicado atualizado.')).toBeInTheDocument();
+    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({
+      audienceRoles: ['admin'],
+      audienceUnitIds: [],
+      audienceSpecialtyIds: [],
+    });
+  });
+
+  it('shows the targets and the reach of each announcement in the list', async () => {
+    serve({
+      ...catalog,
+      [API]: () => ({
+        status: 200,
+        body: page([
+          announcement('A', {
+            audienceUnitIds: ['u2', 'gone'],
+            audienceSpecialtyIds: ['s1'],
+            seenCount: 12,
+            dismissedCount: null,
+          }),
+          announcement('B', { status: 'scheduled' }),
+        ]),
+      }),
+    });
+    renderApp(PATH);
+
+    const row = (await screen.findByText('Comunicado A')).closest('li') as HTMLElement;
+    expect(
+      await within(row).findByText(
+        /Pacientes e médicos · unidades: Unidade Sul, Unidade inativa · especialidades: Cardiologia/,
+      ),
+    ).toBeInTheDocument();
+    expect(within(row).getByText('visto por 12 pessoas · menos de 5 dispensaram')).toBeInTheDocument();
+    const scheduled = screen.getByText('Comunicado B').closest('li') as HTMLElement;
+    expect(within(scheduled).queryByText(/visto por/)).not.toBeInTheDocument();
   });
 
   it('takes the focus to the audience when no role is chosen', async () => {

@@ -49,6 +49,7 @@
     "examResults": "Resultados de exames",
     "announcements": "Comunicados",
     "glossary": "Glossário médico",
+    "patientCharts": "Prontuários",
     "closures": "Fechamentos de unidades"
   },
   "actions": {
@@ -116,6 +117,9 @@
       "updated": "Termo do glossário alterado",
       "deleted": "Termo do glossário apagado"
     },
+    "patient_chart": {
+      "read": "Histórico do paciente visto"
+    },
     "unit_closure": {
       "created": "Fechamento de unidade criado",
       "deleted": "Fechamento de unidade apagado",
@@ -169,6 +173,8 @@
     "body": "Texto",
     "severity": "Importância",
     "audienceRoles": "Para quem",
+    "audienceUnitIds": "Unidades",
+    "audienceSpecialtyIds": "Especialidades",
     "startsAt": "Início",
     "endsAt": "Fim",
     "minLeadMinutes": "Antecedência mínima",
@@ -186,6 +192,7 @@
     "term": "Termo",
     "builtInKey": "Termo padrão",
     "active": "Ativo",
+    "section": "Parte lida",
     "startsOn": "Primeiro dia",
     "endsOn": "Último dia",
     "cancelledBookings": "Agendamentos cancelados",

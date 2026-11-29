@@ -10,6 +10,7 @@ export const queryKeys = {
   announcements: {
     all: ['announcements'] as const,
     visible: (role: string) => ['announcements', role] as const,
+    reach: (audience: object) => ['announcements', 'reach', audience] as const,
   },
   doctorSchedule: ['doctor-schedule'] as const,
   doctorTimeOff: ['doctor-time-off'] as const,
@@ -51,6 +52,10 @@ export const queryKeys = {
     range: (from: string, to: string) => ['doctor', 'range', from, to] as const,
     patientResults: (patientId: string, page: number) =>
       ['doctor', 'patient-results', patientId, page] as const,
+    patientSummary: (patientId: string) => ['doctor', 'patient-summary', patientId] as const,
+    patientTimeline: (patientId: string, cursor: string) =>
+      ['doctor', 'patient-timeline', patientId, cursor] as const,
+    insights: (days: string) => ['doctor', 'insights', days] as const,
   },
   catalog: {
     all: ['catalog'] as const,

@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { createMemoryRouter } from 'react-router';
 import { unit } from '@/test/patient-fixtures';
+import { chartRoutes, summaryPath } from '@/test/patient-chart-fixtures';
 import { renderApp, renderRouter, serveApi, type MockResponse } from '@/test/render-app';
 import { routes } from '@app/routes';
 import type { ExamResult } from '@lib/api/models';
@@ -43,7 +44,7 @@ const result = (id: string, name: string): ExamResult => ({
 });
 
 const serve = (respond: (url: URL) => MockResponse) =>
-  serveApi(['doctor'], { [PATH]: (_method, _body, url) => respond(url) });
+  serveApi(['doctor'], { ...chartRoutes(), [PATH]: (_method, _body, url) => respond(url) });
 
 const page = (items: ExamResult[], total = items.length) => ({
   status: 200,
@@ -51,12 +52,13 @@ const page = (items: ExamResult[], total = items.length) => ({
 });
 
 describe('patient results for the doctor', { timeout: 15_000 }, () => {
-  it('lists the results of the patient with a generic title when opened directly', async () => {
+  it('lists the results of the patient in the exams tab of the chart', async () => {
     serve(() => page([result('b1', 'Hemograma'), result('b2', 'Glicemia')]));
     const { user } = renderApp(PAGE);
 
     expect(await screen.findByText('2 resultados')).toBeVisible();
-    expect(screen.getByRole('heading', { level: 1, name: 'Exames do paciente' })).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: 'Andreia Soares' })).toBeVisible();
+    expect(screen.getByRole('tab', { name: 'Exames' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('button', { name: /^Hemograma/ })).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByRole('button', { name: /^Glicemia/ })).toBeVisible();
 
@@ -81,7 +83,7 @@ describe('patient results for the doctor', { timeout: 15_000 }, () => {
     expect(screen.queryByRole('button', { name: 'Tentar de novo' })).not.toBeInTheDocument();
   });
 
-  it('keeps the passed name in the no-access state', async () => {
+  it('keeps the chart header in the no-access state of the exams tab', async () => {
     serve(() => ({ status: 403, body: { code: 'FORBIDDEN_NO_LINK', message: 'Sem vínculo.' } }));
     renderRouter(
       createMemoryRouter(routes, {
@@ -90,11 +92,15 @@ describe('patient results for the doctor', { timeout: 15_000 }, () => {
     );
 
     expect(await screen.findByText(NO_LINK)).toBeVisible();
-    expect(screen.getByRole('heading', { level: 1, name: 'Exames de Andreia Soares' })).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: 'Andreia Soares' })).toBeVisible();
   });
 
   it('shows the no-access state for a malformed patient id', async () => {
     serveApi(['doctor'], {
+      [summaryPath('abc')]: () => ({
+        status: 400,
+        body: { code: 'VALIDATION_ERROR', message: 'Dados inválidos.' },
+      }),
       '/api/doctor/patients/abc/exam-results': () => ({
         status: 400,
         body: { code: 'VALIDATION_ERROR', message: 'Dados inválidos.' },
@@ -102,7 +108,7 @@ describe('patient results for the doctor', { timeout: 15_000 }, () => {
     });
     renderApp('/medico/pacientes/abc/exames');
 
-    expect(await screen.findByText(NO_LINK)).toBeVisible();
+    expect(await screen.findByText('Histórico indisponível')).toBeVisible();
     expect(screen.queryByText('Confira os campos destacados.')).not.toBeInTheDocument();
   });
 
@@ -123,7 +129,7 @@ describe('patient results for the doctor', { timeout: 15_000 }, () => {
       router.navigate(`/medico/pacientes/${OTHER}/exames`, { state: { patientName: 'Bruno Lima' } }),
     );
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Exames de Bruno Lima' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bruno Lima' })).toBeVisible();
     expect(screen.queryByRole('button', { name: /^Hemograma/ })).not.toBeInTheDocument();
     expect(document.querySelector('[aria-busy="true"]')).toBeInTheDocument();
   });

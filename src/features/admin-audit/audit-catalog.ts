@@ -3,6 +3,7 @@ import {
   LuBuilding2,
   LuCalendarOff,
   LuFlaskConical,
+  LuHeartPulse,
   LuKeyRound,
   LuLanguages,
   LuMegaphone,
@@ -33,6 +34,7 @@ type AreaKey =
   | 'examResults'
   | 'announcements'
   | 'glossary'
+  | 'patientCharts'
   | 'closures';
 
 const auditArea = <const Subjects extends readonly Subject[]>(
@@ -51,6 +53,7 @@ export const AUDIT_AREAS = [
   auditArea('examResults', LuFlaskConical, 'success', ['exam_result']),
   auditArea('announcements', LuMegaphone, 'accent', ['announcement']),
   auditArea('glossary', LuLanguages, 'info', ['translation_glossary']),
+  auditArea('patientCharts', LuHeartPulse, 'success', ['patient_chart']),
   auditArea('closures', LuCalendarOff, 'warning', ['unit_closure']),
 ] as const;
 
@@ -93,6 +96,7 @@ const ACTIONS = Object.keys({
   'translation_glossary.created': true,
   'translation_glossary.updated': true,
   'translation_glossary.deleted': true,
+  'patient_chart.read': true,
   'unit_closure.created': true,
   'unit_closure.deleted': true,
   'unit_closure.bookings_cancelled': true,
@@ -176,6 +180,8 @@ const FIELDS = [
   'body',
   'severity',
   'audienceRoles',
+  'audienceUnitIds',
+  'audienceSpecialtyIds',
   'startsAt',
   'endsAt',
   'minLeadMinutes',

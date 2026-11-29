@@ -126,6 +126,8 @@ export const announcementSchema = z
     body: announcementBody,
     severity: z.enum(['info', 'warning', 'critical']),
     audienceRoles: z.array(z.enum(['patient', 'doctor', 'admin'])).min(1, { error: message('audience') }),
+    audienceUnitIds: z.array(z.string()),
+    audienceSpecialtyIds: z.array(z.string()),
     startsAt: z.string(),
     endsAt: z.string(),
     translations: z.object({ title: blankOr(announcementTitle), body: blankOr(announcementBody) }),

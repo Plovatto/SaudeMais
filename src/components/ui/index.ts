@@ -37,6 +37,7 @@ export { Popover, type PopoverProps } from './Popover';
 export { QueryError, type QueryErrorProps } from './QueryError';
 export { QuickActions, type QuickAction, type QuickActionsProps } from './QuickActions';
 export { CheckChips, RadioChips, type CheckChipsProps, type RadioChipsProps } from './RadioChips';
+export { ScaleIcon } from './ScaleIcon';
 export { SearchInput, type SearchInputProps } from './SearchInput';
 export { SectionCard, type SectionCardProps } from './SectionCard';
 export { Segmented, type SegmentedProps } from './Segmented';
