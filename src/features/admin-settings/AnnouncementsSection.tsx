@@ -26,8 +26,16 @@ import type { BodyOf } from '@lib/api/api-fetch';
 import { cx } from '@lib/cx';
 import { formatDateTime, fromSaoPauloLocal, toSaoPauloLocal } from '@lib/date';
 import { i18n } from '@lib/i18n';
+import { formatCount } from '@lib/number';
 import { liveLabels } from '@lib/live-labels';
 import { queryKeys } from '@lib/query-keys';
+import {
+  AnnouncementAudience,
+  AnnouncementPreview,
+  MIN_REPORTED_PATIENTS,
+  reachesPeople,
+  useTargetNames,
+} from './AnnouncementAudience';
 import { announcementMessages } from './catalog-messages';
 import { changedOnly, type DirtyFlags } from './dirty-values';
 import { ItemList } from './ItemList';
@@ -86,6 +94,8 @@ const valuesOf = (
   body: translation.main('body', announcement?.body ?? ''),
   severity: announcement?.severity ?? 'info',
   audienceRoles: announcement?.audienceRoles ?? [],
+  audienceUnitIds: announcement?.audienceUnitIds ?? [],
+  audienceSpecialtyIds: announcement?.audienceSpecialtyIds ?? [],
   startsAt: localOf(announcement?.startsAt),
   endsAt: localOf(announcement?.endsAt),
   translations: translation.defaults,
@@ -130,7 +140,16 @@ function AnnouncementForm({
   const form = useCatalogForm({
     schema: announcementSchema,
     defaultValues: valuesOf(announcement, translation),
-    fields: ['title', 'body', 'severity', 'audienceRoles', 'startsAt', 'endsAt'],
+    fields: [
+      'title',
+      'body',
+      'severity',
+      'audienceRoles',
+      'audienceUnitIds',
+      'audienceSpecialtyIds',
+      'startsAt',
+      'endsAt',
+    ],
     aliases: translation.aliases,
     editing: announcement !== null,
     pendingChanges: translation.hasKept,
@@ -188,6 +207,7 @@ function AnnouncementForm({
           />
         )}
       />
+      <AnnouncementPreview control={form.control} />
       <Controller
         control={form.control}
         name="audienceRoles"
@@ -197,11 +217,17 @@ function AnnouncementForm({
             legend={t('announcements.audienceLegend')}
             options={AUDIENCE_OPTIONS}
             values={field.value}
-            onValuesChange={field.onChange}
+            onValuesChange={(roles) => {
+              field.onChange(roles);
+              if (reachesPeople(roles)) return;
+              form.setValue('audienceUnitIds', [], { shouldDirty: true });
+              form.setValue('audienceSpecialtyIds', [], { shouldDirty: true });
+            }}
             error={fieldState.error?.message}
           />
         )}
       />
+      <AnnouncementAudience control={form.control} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
           type="datetime-local"
@@ -239,6 +265,32 @@ function scheduleText({ status, startsAt, endsAt }: Announcement): string {
     : i18n.t('adminSettings:announcements.schedule.noEnd');
 }
 
+type TargetNames = ReturnType<typeof useTargetNames>;
+
+const targetList = (key: 'units' | 'specialties', names: string[]) =>
+  names.length > 0 ? [i18n.t(`adminSettings:announcements.targets.${key}`, { names: names.join(', ') })] : [];
+
+function audienceOf(announcement: Announcement, namesOf: TargetNames): string {
+  return [
+    audienceText(announcement.audienceRoles),
+    ...targetList('units', namesOf('units', announcement.audienceUnitIds)),
+    ...targetList('specialties', namesOf('specialties', announcement.audienceSpecialtyIds)),
+  ].join(' · ');
+}
+
+const countText = (key: 'seen' | 'dismissed', count: number | null) =>
+  count === null
+    ? i18n.t(`adminSettings:announcements.${key}Few`, { value: MIN_REPORTED_PATIENTS })
+    : i18n.t(`adminSettings:announcements.${key}`, { count, value: formatCount(count) });
+
+function reachText({ status, seenCount, dismissedCount }: Announcement): string {
+  if (status === 'scheduled') return '';
+  return i18n.t('adminSettings:announcements.metrics', {
+    seen: countText('seen', seenCount),
+    dismissed: countText('dismissed', dismissedCount),
+  });
+}
+
 function AnnouncementRow({
   announcement,
   busy,
@@ -251,8 +303,10 @@ function AnnouncementRow({
   onDelete: () => void;
 }) {
   const { t } = useTranslation('adminSettings');
+  const namesOf = useTargetNames();
   const severity = ANNOUNCEMENT_SEVERITIES[announcement.severity];
   const status = STATUSES[announcement.status];
+  const metrics = reachText(announcement);
   return (
     <SettingRow
       className={actionRow}
@@ -266,11 +320,16 @@ function AnnouncementRow({
       }
       title={announcement.title}
       titleClassName="break-words"
-      meta={t('announcements.meta', {
-        severity: severity.label,
-        audience: audienceText(announcement.audienceRoles),
-        schedule: scheduleText(announcement),
-      })}
+      meta={
+        <>
+          {t('announcements.meta', {
+            severity: severity.label,
+            audience: audienceOf(announcement, namesOf),
+            schedule: scheduleText(announcement),
+          })}
+          {metrics && <span className="block">{metrics}</span>}
+        </>
+      }
       metaClassName="tabular-nums"
       trailing={
         <span className={rowActions}>

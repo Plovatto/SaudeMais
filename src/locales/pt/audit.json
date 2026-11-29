@@ -162,6 +162,8 @@
     "body": "Texto",
     "severity": "Importância",
     "audienceRoles": "Para quem",
+    "audienceUnitIds": "Unidades",
+    "audienceSpecialtyIds": "Especialidades",
     "startsAt": "Início",
     "endsAt": "Fim",
     "minLeadMinutes": "Antecedência mínima",

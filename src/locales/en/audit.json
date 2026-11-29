@@ -162,6 +162,8 @@
     "body": "Text",
     "severity": "Importance",
     "audienceRoles": "Audience",
+    "audienceUnitIds": "Units",
+    "audienceSpecialtyIds": "Specialties",
     "startsAt": "Start",
     "endsAt": "End",
     "minLeadMinutes": "Minimum notice",
