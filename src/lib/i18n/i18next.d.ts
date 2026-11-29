@@ -3,6 +3,7 @@ import type adminHome from '@/locales/pt/adminHome.json';
 import type adminSettings from '@/locales/pt/adminSettings.json';
 import type adminUsers from '@/locales/pt/adminUsers.json';
 import type announcements from '@/locales/pt/announcements.json';
+import type attendance from '@/locales/pt/attendance.json';
 import type audit from '@/locales/pt/audit.json';
 import type auth from '@/locales/pt/auth.json';
 import type booking from '@/locales/pt/booking.json';
@@ -31,6 +32,7 @@ declare module 'i18next' {
       adminSettings: typeof adminSettings;
       adminUsers: typeof adminUsers;
       announcements: typeof announcements;
+      attendance: typeof attendance;
       audit: typeof audit;
       auth: typeof auth;
       booking: typeof booking;
