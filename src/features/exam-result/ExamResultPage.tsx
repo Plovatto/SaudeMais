@@ -25,7 +25,7 @@ import { ApiError } from '@lib/api/api-error';
 import { apiDownload, apiFetch } from '@lib/api/api-fetch';
 import { cx } from '@lib/cx';
 import { formatCivilDate } from '@lib/date';
-import { errorMessage } from '@lib/messages/errors.pt-BR';
+import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
 import { saveFile } from '@lib/save-file';
 import { ResultItems } from './ResultItems';

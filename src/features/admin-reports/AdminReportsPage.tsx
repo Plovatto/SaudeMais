@@ -18,7 +18,7 @@ import { Button, Card, QueryError, Reveal, Skeleton, stagger, Swap, useToast } f
 import { useLeaveSignal } from '@hooks/useLeaveSignal';
 import { ApiError } from '@lib/api/api-error';
 import { cx } from '@lib/cx';
-import { errorMessage } from '@lib/messages/errors.pt-BR';
+import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
 import { saveFile } from '@lib/save-file';
 import { InsightTables } from './ReportInsights';

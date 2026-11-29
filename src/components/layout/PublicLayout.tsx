@@ -4,6 +4,7 @@ import { MainContent, SkipLink } from './MainContent';
 import { NavProgress } from './NavProgress';
 import { RoleSurface } from './RoleSurface';
 import { useRouteHandle } from './route-handle';
+import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeToggle } from './ThemeToggle';
 
 export function PublicLayout() {
@@ -18,7 +19,8 @@ export function PublicLayout() {
         </MainContent>
       ) : (
         <>
-          <div className="flex justify-end p-2">
+          <div className="flex justify-end gap-1 p-2">
+            <LanguageSwitch />
             <ThemeToggle />
           </div>
           <MainContent className="max-w-[520px] px-4 pb-10">

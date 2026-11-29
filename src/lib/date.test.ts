@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { i18n } from '@lib/i18n';
 import {
   addDays,
   daysBetween,
@@ -208,5 +209,34 @@ describe('São Paulo local date and time', () => {
     expect(fromSaoPauloLocal('2018-12-15T08:00')).toBe('2018-12-15T10:00:00.000Z');
     expect(toSaoPauloLocal('2018-12-15T10:00:00.000Z')).toBe('2018-12-15T08:00');
     expect(fromSaoPauloLocal('2018-07-15T08:00')).toBe('2018-07-15T11:00:00.000Z');
+  });
+});
+
+describe('dates in English', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  afterEach(async () => {
+    await i18n.changeLanguage('pt');
+  });
+
+  it('formats with the en-US locale', () => {
+    expect(formatDateTime('2026-11-20T02:30:00.000Z')).toBe('11/19/2026, 11:30 PM');
+    expect(formatTime('2026-11-23T11:00:00.000Z')).toBe('08:00 AM');
+    expect(formatDate('2026-07-19')).toBe('07/19/2026');
+    expect(formatMonthName('2026-07-19')).toBe('July');
+    expect(formatDateTime('not-a-date')).toBe('date unavailable');
+  });
+
+  it('keeps the machine-readable values independent of the language', () => {
+    expect(hourInSaoPaulo('2026-11-23T02:30:00.000Z')).toBe(23);
+    expect(toSaoPauloLocal('2026-11-28T02:30:00.000Z')).toBe('2026-11-27T23:30');
+    expect(civilDateInSaoPaulo(new Date('2026-11-20T02:30:00.000Z'))).toBe('2026-11-19');
+  });
+
+  it('switches back to Portuguese', async () => {
+    await i18n.changeLanguage('pt');
+    expect(formatDateTime('2026-11-20T02:30:00.000Z')).toBe('19/11/2026, 23:30');
   });
 });

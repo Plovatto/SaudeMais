@@ -18,7 +18,7 @@ import {
 import { sectionPad } from '@components/ui/styles';
 import { ApiError } from '@lib/api/api-error';
 import { formatLongDay, middayOf } from '@lib/date';
-import { errorMessage } from '@lib/messages/errors.pt-BR';
+import { errorMessage } from '@lib/messages/errors';
 import { timeOffApi, timeOffQuery, type ScheduleWarning, type TimeOff } from './schedule-api';
 import { WarningAlert } from './WarningAlert';
 

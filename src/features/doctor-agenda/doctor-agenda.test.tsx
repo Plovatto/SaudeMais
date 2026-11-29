@@ -4,7 +4,7 @@ import { stubMatchMedia } from '@/test/match-media';
 import { renderApp, serveApi, type ApiCall } from '@/test/render-app';
 import { SEARCH_DELAY_MS } from '@hooks/useDebouncedValue';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
-import { GENERIC_ERROR_MESSAGE } from '@lib/messages/errors.pt-BR';
+import { genericErrorMessage } from '@lib/messages/errors';
 import { todayInSaoPaulo } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
 import {
@@ -677,7 +677,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     const { user } = renderApp(AWAITING_URL);
     const scope = await openDetail(user);
     const dialog = await complete(user, scope);
-    expect(await dialog.findByRole('alert')).toHaveTextContent(GENERIC_ERROR_MESSAGE);
+    expect(await dialog.findByRole('alert')).toHaveTextContent(genericErrorMessage());
     expect(screen.getByRole('dialog', { name: 'Concluir consulta' })).toBeVisible();
     expect(screen.getAllByRole('alert').filter((alert) => alert.textContent !== '')).toHaveLength(1);
     await waitFor(() => expect(dialog.getByRole('textbox', { name: 'Peso (kg)' })).toBeEnabled());

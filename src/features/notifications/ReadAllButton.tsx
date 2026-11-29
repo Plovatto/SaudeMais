@@ -10,7 +10,7 @@ import {
 } from '@lib/api/notifications-api';
 import { usePresence } from '@hooks/usePresence';
 import { cx } from '@lib/cx';
-import { errorMessage } from '@lib/messages/errors.pt-BR';
+import { errorMessage } from '@lib/messages/errors';
 import { MOTION_MS } from '@lib/motion';
 
 const LABEL = 'Marcar todas como lidas';

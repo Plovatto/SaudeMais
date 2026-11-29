@@ -11,12 +11,7 @@ import { useFormSubmit } from '@hooks/useFormSubmit';
 import { useToday } from '@hooks/useToday';
 import { ApiError } from '@lib/api/api-error';
 import type { FieldAliases } from '@lib/form-errors';
-import {
-  errorMessage,
-  GENERIC_ERROR_MESSAGE,
-  messageFor,
-  type MessageOverrides,
-} from '@lib/messages/errors.pt-BR';
+import { errorMessage, genericErrorMessage, messageFor, type MessageOverrides } from '@lib/messages/errors';
 import { refreshPatientBookings } from '@lib/refresh-patient-bookings';
 import {
   firstWindowPage,
@@ -35,7 +30,7 @@ const SLOT_CODES = new Set([...STALE_SLOT_CODES, 'PATIENT_CONFLICT']);
 
 const MISSING_MESSAGE = 'Preencha todas as informações.';
 
-const SLOT_GONE_MESSAGE = messageFor('SLOT_TAKEN') ?? GENERIC_ERROR_MESSAGE;
+const slotGoneMessage = () => messageFor('SLOT_TAKEN') ?? genericErrorMessage();
 
 interface BookingFormOptions<TIn extends FieldValues, TOut, R> {
   fields: readonly Path<TIn>[];
@@ -114,10 +109,10 @@ export function useBookingForm<TIn extends SlotValues, TOut, R>(
       setValue('date', '');
       setValue('startsAt', '');
       clearErrors('startsAt');
-      setError('date', { message: SLOT_GONE_MESSAGE }, { shouldFocus: true });
+      setError('date', { message: slotGoneMessage() }, { shouldFocus: true });
     } else if (current.startsAt && !day?.slots.some((slot) => slot.startsAt === current.startsAt)) {
       setValue('startsAt', '');
-      setError('startsAt', { message: SLOT_GONE_MESSAGE }, { shouldFocus: true });
+      setError('startsAt', { message: slotGoneMessage() }, { shouldFocus: true });
     }
   }, [loaded, getValues, setValue, setError, clearErrors]);
 

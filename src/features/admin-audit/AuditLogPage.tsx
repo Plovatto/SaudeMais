@@ -27,7 +27,7 @@ import { useSearchParam } from '@hooks/useSearchParam';
 import { ApiError } from '@lib/api/api-error';
 import { cx } from '@lib/cx';
 import { addDays, civilDateInSaoPaulo, formatLongDay, formatTime, todayInSaoPaulo } from '@lib/date';
-import { errorMessage } from '@lib/messages/errors.pt-BR';
+import { errorMessage } from '@lib/messages/errors';
 import { groupConsecutive } from '@lib/group';
 import { queryKeys } from '@lib/query-keys';
 import { fetchAuditLogs, type AuditFilters, type AuditLog } from './audit-api';

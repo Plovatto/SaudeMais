@@ -6,7 +6,7 @@ import type { Role } from '@constants/areas';
 import type { UserNotification } from '@lib/api/models';
 import { useMarkNotificationRead } from '@lib/api/notifications-api';
 import { formatRelative } from '@lib/date';
-import { notificationTarget, notificationText } from '@lib/messages/notifications.pt-BR';
+import { notificationTarget, notificationText } from '@lib/messages/notifications';
 
 export interface LastNotificationProps {
   notification: UserNotification;

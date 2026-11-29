@@ -4,7 +4,7 @@ import { CardFooter, ListSkeleton, Pagination, QueryError, Swap } from '@compone
 import { useClampedPage, usePageParam } from '@hooks/usePageParam';
 import { useSettledKey } from '@hooks/useSettledKey';
 import type { Page } from '@lib/api/page';
-import type { MessageOverrides } from '@lib/messages/errors.pt-BR';
+import type { MessageOverrides } from '@lib/messages/errors';
 
 export interface PagedListProps<T> {
   param: string;

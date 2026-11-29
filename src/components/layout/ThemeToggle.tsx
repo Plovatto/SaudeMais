@@ -4,16 +4,7 @@ import { MOTION_EASE, MOTION_MS } from '@lib/motion';
 import { setThemePreference, type Theme } from '@lib/theme';
 import { withViewTransition } from '@lib/view-transition';
 import { useTheme } from '@hooks/useTheme';
-
-const base =
-  'relative inline-flex size-11 shrink-0 items-center justify-center rounded-field text-xl transition-[background-color,color,transform] duration-(--duration-fast) pressable:scale-90 lg:size-10';
-
-const tones = {
-  default: 'text-text-secondary can-hover:bg-surface-strong can-hover:text-text',
-  brand: 'text-white/80 can-hover:bg-white/10 can-hover:text-white',
-  'brand-until-desktop':
-    'text-white/80 can-hover:bg-white/10 can-hover:text-white lg:text-text-secondary lg:can-hover:bg-surface-strong lg:can-hover:text-text',
-};
+import { toolbarButton, type ToolbarTone } from './toolbar-button';
 
 const layer =
   'absolute inset-0 size-full transition-[transform,opacity,filter] duration-(--duration-spring) ease-spring';
@@ -60,13 +51,13 @@ function applyWithReveal(next: Theme, origin: { x: number; y: number }): void {
   void transition.ready.then(reveal, skipped);
 }
 
-export function ThemeToggle({ tone = 'default' }: { tone?: keyof typeof tones }) {
+export function ThemeToggle({ tone = 'default' }: { tone?: ToolbarTone }) {
   const dark = useTheme() === 'dark';
   return (
     <button
       type="button"
       aria-label={dark ? 'Usar tema claro' : 'Usar tema escuro'}
-      className={cx(base, tones[tone])}
+      className={toolbarButton(tone)}
       onClick={(event) => {
         const box = event.currentTarget.getBoundingClientRect();
         applyWithReveal(dark ? 'light' : 'dark', {

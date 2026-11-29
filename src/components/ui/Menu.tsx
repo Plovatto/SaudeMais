@@ -24,6 +24,7 @@ export interface MenuItem {
   checked?: boolean;
   group?: string;
   disabled?: boolean;
+  lang?: string;
 }
 
 interface MenuSegment {
@@ -193,7 +194,9 @@ export function Menu({
                           {item.icon}
                         </IconSlot>
                       ))}
-                    <span className="flex-1">{item.label}</span>
+                    <span lang={item.lang} className="flex-1">
+                      {item.label}
+                    </span>
                     {item.checked && (
                       <IconSlot className={cx(look.check, 'text-lg')}>
                         <LuCheck />

@@ -304,6 +304,26 @@ describe('appearance', () => {
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
     expect(screen.getByRole('radio', { name: 'Claro' })).toBeChecked();
   });
+
+  it('switches the language and saves it to the account', async () => {
+    const patch = vi.fn((_method: string, body: unknown) => ({
+      status: 200,
+      body: { ...testUser(), ...(body as object) },
+    }));
+    serve(testUser(), {
+      '/api/me': (method, body) => (method === 'PATCH' ? patch(method, body) : undefined),
+    });
+    const { user } = openProfile('/paciente', 'preferencias');
+
+    const languages = within(await screen.findByRole('group', { name: 'Idioma' }));
+    expect(languages.getByRole('radio', { name: 'Português' })).toBeChecked();
+    await user.click(languages.getByRole('radio', { name: 'English' }));
+
+    expect(await screen.findByRole('group', { name: 'Language' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'English' })).toBeChecked();
+    expect(document.documentElement.lang).toBe('en');
+    await waitFor(() => expect(patch).toHaveBeenCalledWith('PATCH', { locale: 'en' }));
+  });
 });
 
 describe('appearance without storage', () => {

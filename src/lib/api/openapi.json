@@ -3,7 +3,7 @@
   "info": {
     "title": "Saúde+ API",
     "version": "0.1.0",
-    "description": "API do **Saúde+**, sistema de agendamento de consultas e exames com três perfis: paciente, médico e administrador.\n\nAs rotas de negócio ficam sob `/api`. Nesta versão existem o cadastro, o login, o logout, a redefinição de senha, o perfil da própria conta, o catálogo com a administração dele, a administração de usuários, a agenda semanal do médico, a lista de médicos com as vagas livres de cada um, o pedido de consulta com o detalhe, a confirmação, o cancelamento, a conclusão e o registro de falta dela, o início e os agendamentos do paciente, o início e a agenda do médico, as notificações e a integração com o laboratório, além de `/health` e desta documentação. Cada rota lista o que realmente pode devolver.\n\n## Erros\n\nToda resposta de erro tem o mesmo formato:\n\n```json\n{\n  \"message\": \"Dados inválidos.\",\n  \"code\": \"VALIDATION_ERROR\",\n  \"fields\": { \"email\": \"E-mail inválido.\" }\n}\n```\n\n- `message` é um texto em português, pronto para exibir.\n- `code` é estável e serve para o cliente decidir o que fazer ou escolher o próprio texto.\n- `fields` aparece em erros de validação e nos de regra ligados a um campo, com uma mensagem por campo.\n\n| Status | Quando acontece |\n|---|---|\n| `400` | Corpo, parâmetros ou JSON inválidos |\n| `401` | Sem sessão, sessão expirada, credenciais incorretas ou chave de API inválida |\n| `403` | Conta desativada ou sem o perfil exigido |\n| `404` | Rota, método ou registro inexistente |\n| `409` | Conflito com o estado atual, como e-mail já cadastrado |\n| `422` | Regra de negócio não atendida, como senha atual incorreta |\n| `413` | Corpo maior que 100 KB |\n| `415` | Charset ou codificação do corpo não suportados |\n| `429` | Limite de tentativas atingido; o cabeçalho `RateLimit` diz quando tentar de novo |\n| `500` | Erro interno; os detalhes ficam só nos logs |\n| `503` | Servidor ocupado conferindo senhas; tente de novo em instantes |\n\nUm agendamento de outra pessoa responde `404`, como se não existisse, e um horário já ocupado responde `409`.\n\n## Códigos de erro\n\nCódigos comuns a todas as rotas. Cada rota lista também os códigos específicos dela.\n\n| Código | Status | Significado |\n|---|---|---|\n| `VALIDATION_ERROR` | 400 | Algum campo não passou na validação; veja `fields` |\n| `INVALID_JSON` | 400 | O corpo não é um JSON válido ou não é um objeto ou array |\n| `BAD_REQUEST` | 400 ou 415 | Requisição malformada, como parâmetro de URL inválido, charset ou codificação não suportados |\n| `UNAUTHENTICATED` | 401 | Rota exige login e o token falta, é inválido ou expirou |\n| `FORBIDDEN` | 403 | A conta não tem o perfil exigido pela rota |\n| `EXAMPLE_ACCOUNT_RESTRICTED` | 403 | A conta de exemplo tentou uma alteração que a restauração diária não desfaz; veja Contas de exemplo |\n| `INVALID_API_KEY` | 401 | Rota do laboratório sem a chave `X-Api-Key` ou com chave inválida ou revogada |\n| `INVALID_RESET_TOKEN` | 400 | Link de redefinição de senha inválido, usado ou vencido |\n| `INVALID_VERIFICATION_TOKEN` | 400 | Link de confirmação de e-mail inválido, usado ou vencido |\n| `INVALID_CURRENT_PASSWORD` | 422 | A senha atual informada na troca de senha está errada |\n| `NOT_FOUND` | 404 | O registro pedido não existe |\n| `EMAIL_TAKEN` | 409 | O e-mail já pertence a outra conta, sem distinguir maiúsculas |\n| `NAME_TAKEN` | 409 | Já existe um cadastro com esse nome, sem distinguir maiúsculas |\n| `CODE_TAKEN` | 409 | Já existe um tipo de exame com esse código |\n| `EXAM_TYPE_INACTIVE` | 409 | O tipo de exame está inativo e não pode ter oferta ativa |\n| `IN_USE` | 409 | Há agendamento futuro ativo ligado ao cadastro; ele não pode ser desativado, nem a oferta pode ter a capacidade reduzida abaixo de um lugar ocupado |\n| `COUNCIL_IN_USE` | 409 | A especialidade tem médicos; o conselho não pode mudar |\n| `SELF_OR_LAST_ADMIN` | 409 | O administrador não pode desativar nem rebaixar a si mesmo nem deixar o sistema sem administradores |\n| `USER_INACTIVE` | 403 ou 409 | Conta desativada: login recusado (403) ou ação que exige conta ativa (409) |\n| `REGISTRY_TAKEN` | 409 | O registro profissional já pertence a outro médico |\n| `DOCTOR_PROFILE_EXISTS` | 409 | A conta já tem perfil médico |\n| `HAS_FUTURE_APPOINTMENTS` | 409 | O médico tem consultas futuras que impedem a mudança |\n| `RESET_NOT_SENT` | 409 | Um link de redefinição foi enviado há pouco ou o limite de links foi atingido |\n| `TIME_OFF_EXISTS` | 409 | O médico já bloqueou esse dia |\n| `SLOT_TAKEN` | 409 | O horário escolhido acabou de ser ocupado na agenda do médico |\n| `NO_CAPACITY` | 409 | Não há mais lugares na vaga de exame escolhida |\n| `PATIENT_CONFLICT` | 409 | O paciente já tem um agendamento ativo que coincide com o horário |\n| `RESCHEDULE_WINDOW_CLOSED` | 409 | O agendamento confirmado está dentro da janela da política e só pode ser cancelado, não reagendado |\n| `RESCHEDULE_LIMIT` | 409 | O agendamento já foi reagendado o máximo de vezes da política |\n| `INVALID_STATE` | 409 | O agendamento mudou, já foi confirmado, já começou ou já foi encerrado desde que foi exibido; atualize e tente de novo |\n| `NOT_STARTED` | 409 | A consulta confirmada ainda não começou; conclusão e falta só valem a partir do horário de início |\n| `RESULT_FINAL` | 409 | O exame já tem resultado com outro conteúdo; a correção precisa vir com `status` `amended` |\n| `RESULT_EXISTS` | 409 | O exame já tem resultado com outro `externalId` |\n| `EXTERNAL_ID_TAKEN` | 409 | O `externalId` já foi usado no resultado de outro exame |\n| `SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE` | 422 | A especialidade ou a unidade escolhida está inativa ou não existe |\n| `OVERLAP` | 422 | Faixas de horário do mesmo dia se sobrepõem; veja `fields` |\n| `OUTSIDE_UNIT_HOURS` | 422 | A faixa de horário fica fora do horário da unidade; veja `fields` |\n| `OUTSIDE_AVAILABILITY` | 422 | O horário não é uma vaga gerada pela agenda do médico, cai num dia bloqueado por ele ou, no exame, não é uma vaga do horário da unidade |\n| `PAST_DATE` | 422 | O dia escolhido para bloquear ou desbloquear já passou |\n| `DATE_TOO_FAR` | 422 | O dia escolhido para bloquear fica a mais de 365 dias |\n| `SAME_SLOT` | 422 | O novo horário pedido no reagendamento é o horário atual |\n| `ACTIVE_LIMIT` | 422 | O paciente chegou a um limite de agendamentos ativos futuros da política (`maxActiveBookings`, `maxActiveAppointments` ou `maxActiveExams`) |\n| `CATALOG_LIMIT_REACHED` | 422 | Especialidades, unidades e tipos de exame aceitam 200 itens ativos cada; criar ou reativar além disso é recusado |\n| `SPECIALTY_MISMATCH` | 422 | O médico escolhido não atende a especialidade escolhida |\n| `SELF_BOOKING` | 422 | O médico tentou marcar consulta consigo mesmo |\n| `REASON_REQUIRED` | 422 | O médico precisa informar o motivo ao cancelar uma consulta |\n| `NOT_ELIGIBLE` | 422 | O exame foi cancelado ou ainda não começou, então não recebe resultado |\n| `ISSUED_IN_FUTURE` | 422 | A data de emissão do resultado passa de 5 minutos à frente do relógio da API |\n| `WRONG_RESULT_FORMAT` | 422 | Exame laboratorial recebe `items`; exame de imagem, `report` |\n| `ROUTE_NOT_FOUND` | 404 | A rota ou o método não existe |\n| `PAYLOAD_TOO_LARGE` | 413 | O corpo passou de 100 KB |\n| `TOO_MANY_REQUESTS` | 429 | Muitas requisições do mesmo IP (300 por minuto) ou limite próprio da rota |\n| `INTERNAL_ERROR` | 500 | Erro inesperado no servidor |\n| `SERVER_BUSY` | 503 | Muitas senhas sendo conferidas ao mesmo tempo |\n\n## Autenticação\n\nPeça a conta em `POST /api/users/register`; ela é criada quando a pessoa confirma o link recebido por e-mail em `POST /api/users/verify-email`, que já devolve o token da sessão, sem precisar de login à parte. Depois, entre em `POST /api/users/login` para receber um novo token. As rotas que exigem login mostram um cadeado e recebem o token no cabeçalho:\n\n```http\nAuthorization: Bearer <token>\n```\n\nSem \"Lembrar de mim\", a sessão expira após 12 horas sem uso; com ele, dura 7 dias. Nenhuma sessão passa de 7 dias, e `POST /api/users/logout` encerra a sessão na hora. Quando a sessão não vale mais, a rota responde `401` com `UNAUTHENTICATED`.\n\nO botão **Authorize** desta página envia o token em todas as chamadas de teste. Fora de produção, o token fica salvo neste navegador até você clicar em **Logout**.\n\n## Integração com o laboratório\n\nO laboratório parceiro usa uma chave de API criada pelo administrador em `POST /api/admin/integration-clients`. A chave aparece uma única vez, a API guarda só o hash, e o administrador pode revogá-la a qualquer momento. As rotas do laboratório recebem a chave no cabeçalho, sem sessão:\n\n```http\nX-Api-Key: slab_<prefixo>_<segredo>\n```\n\n`GET /api/integrations/lab/worklist` lista, só pelo código público, os exames do dia que aguardam resultado, e `POST /api/integrations/lab/results` publica o resultado de um deles. Reenviar o mesmo conteúdo não muda nada, e uma correção (`amended`) cria uma nova versão. Cada chave tem um limite próprio de 60 requisições por minuto.\n\n## Contas de exemplo\n\nO seed (`npm run db:seed`) cria uma vez, quando ainda não existem, as contas de exemplo de paciente e de médico. A conta com os três perfis só é criada quando `EXAMPLE_ACCOUNT_RESET=true`:\n\n- Paciente: `paciente@saudemais.test`, senha `paciente-demo-123`.\n- Médico, que também é paciente e passa pela escolha de perfil: `medico@saudemais.test`, senha `medico-demo-123`.\n- Paciente, médico e administrador na mesma conta, para testar os três perfis: `admin@saudemais.com`, senha `completo-demo-123`.\n\nAs contas de paciente e de médico são comuns: seguem as mesmas regras e limites de qualquer conta, nunca são restauradas e o administrador pode editá-las, promovê-las ou desativá-las. A conta com os três perfis aceita qualquer alteração, exceto dar ou tirar os perfis de médico e de administrador, cadastrar usuários, reativar médicos ou administradores, alterar perfis médicos, desativar médicos ou administradores, trocar a própria senha, renomear ou desativar a unidade e a especialidade do próprio perfil médico e criar ou revogar integrações de laboratório (`EXAMPLE_ACCOUNT_RESTRICTED`), porque isso não seria desfeito pela restauração. Ela volta ao original uma vez por dia quando `EXAMPLE_ACCOUNT_RESET=true` e nunca recebe e-mails.\n\n## Rotinas automáticas\n\nUma rotina de manutenção grava o que o tempo já decidiu. Ela aproveita quando o banco já está ativo, no máximo de hora em hora, e roda no mínimo uma vez por dia; por isso, uma mudança abaixo pode levar até um dia para aparecer:\n\n- Pedido de consulta `pending` cujo horário chegou passa a `expired`, e o paciente recebe a notificação `appointment_expired`. Antes disso, as listas já o mostram como `expired`.\n- Exame `confirmed` cujo horário terminou passa a `completed`.\n- Consulta `confirmed` que começou há 72 horas sem registro do médico passa a `completed`, com o sistema como autor no histórico.\n- Sessões vencidas são apagadas, assim como links de redefinição de senha vencidos há mais de 48 horas, notificações com mais de 90 dias e registros de auditoria com mais de 180 dias.\n\n## Datas\n\n- Data e hora, como o início de uma vaga, em ISO 8601 e UTC: `2026-11-20T13:30:00.000Z`.\n- Datas sem horário, como `from` e `to` das vagas, em `YYYY-MM-DD`, no fuso de São Paulo (`America/Sao_Paulo`).\n- Para agendar, envie de volta o `startsAt` recebido na lista de vagas, sem montar o horário no cliente.\n\n## Paginação\n\nAs listas paginadas recebem `page` (a partir de 1) e `pageSize` (até 50) e respondem:\n\n```json\n{ \"items\": [], \"page\": 1, \"pageSize\": 20, \"total\": 0 }\n```",
+    "description": "API do **Saúde+**, sistema de agendamento de consultas e exames com três perfis: paciente, médico e administrador.\n\nAs rotas de negócio ficam sob `/api`. Nesta versão existem o cadastro, o login, o logout, a redefinição de senha, o perfil da própria conta, o catálogo com a administração dele, a administração de usuários, a agenda semanal do médico, a lista de médicos com as vagas livres de cada um, o pedido de consulta com o detalhe, a confirmação, o cancelamento, a conclusão e o registro de falta dela, o início e os agendamentos do paciente, o início e a agenda do médico, as notificações e a integração com o laboratório, além de `/health` e desta documentação. Cada rota lista o que realmente pode devolver.\n\n## Idioma\n\nA API fala português (`pt`) e inglês (`en`). O idioma de cada requisição vem do cabeçalho `Accept-Language`: vale o primeiro idioma suportado pela ordem de preferência e, sem nenhum, o português. Toda resposta traz `Content-Language` com o idioma usado e `Vary: Accept-Language`. O cadastro guarda o idioma da requisição para a conta criada, e cada pessoa pode escolher o seu em `PATCH /api/me` (campo `locale`); esse é o idioma dos e-mails e das tarefas feitas fora de uma requisição.\n\n## Erros\n\nToda resposta de erro tem o mesmo formato:\n\n```json\n{\n  \"message\": \"Dados inválidos.\",\n  \"code\": \"VALIDATION_ERROR\",\n  \"fields\": { \"email\": \"E-mail inválido.\" }\n}\n```\n\n- `message` é um texto em português, pronto para exibir.\n- `code` é estável e serve para o cliente decidir o que fazer ou escolher o próprio texto.\n- `fields` aparece em erros de validação e nos de regra ligados a um campo, com uma mensagem por campo.\n\n| Status | Quando acontece |\n|---|---|\n| `400` | Corpo, parâmetros ou JSON inválidos |\n| `401` | Sem sessão, sessão expirada, credenciais incorretas ou chave de API inválida |\n| `403` | Conta desativada ou sem o perfil exigido |\n| `404` | Rota, método ou registro inexistente |\n| `409` | Conflito com o estado atual, como e-mail já cadastrado |\n| `422` | Regra de negócio não atendida, como senha atual incorreta |\n| `413` | Corpo maior que 100 KB |\n| `415` | Charset ou codificação do corpo não suportados |\n| `429` | Limite de tentativas atingido; o cabeçalho `RateLimit` diz quando tentar de novo |\n| `500` | Erro interno; os detalhes ficam só nos logs |\n| `503` | Servidor ocupado conferindo senhas; tente de novo em instantes |\n\nUm agendamento de outra pessoa responde `404`, como se não existisse, e um horário já ocupado responde `409`.\n\n## Códigos de erro\n\nCódigos comuns a todas as rotas. Cada rota lista também os códigos específicos dela.\n\n| Código | Status | Significado |\n|---|---|---|\n| `VALIDATION_ERROR` | 400 | Algum campo não passou na validação; veja `fields` |\n| `INVALID_JSON` | 400 | O corpo não é um JSON válido ou não é um objeto ou array |\n| `BAD_REQUEST` | 400 ou 415 | Requisição malformada, como parâmetro de URL inválido, charset ou codificação não suportados |\n| `UNAUTHENTICATED` | 401 | Rota exige login e o token falta, é inválido ou expirou |\n| `FORBIDDEN` | 403 | A conta não tem o perfil exigido pela rota |\n| `EXAMPLE_ACCOUNT_RESTRICTED` | 403 | A conta de exemplo tentou uma alteração que a restauração diária não desfaz; veja Contas de exemplo |\n| `INVALID_API_KEY` | 401 | Rota do laboratório sem a chave `X-Api-Key` ou com chave inválida ou revogada |\n| `INVALID_RESET_TOKEN` | 400 | Link de redefinição de senha inválido, usado ou vencido |\n| `INVALID_VERIFICATION_TOKEN` | 400 | Link de confirmação de e-mail inválido, usado ou vencido |\n| `INVALID_CURRENT_PASSWORD` | 422 | A senha atual informada na troca de senha está errada |\n| `NOT_FOUND` | 404 | O registro pedido não existe |\n| `EMAIL_TAKEN` | 409 | O e-mail já pertence a outra conta, sem distinguir maiúsculas |\n| `NAME_TAKEN` | 409 | Já existe um cadastro com esse nome, sem distinguir maiúsculas |\n| `CODE_TAKEN` | 409 | Já existe um tipo de exame com esse código |\n| `EXAM_TYPE_INACTIVE` | 409 | O tipo de exame está inativo e não pode ter oferta ativa |\n| `IN_USE` | 409 | Há agendamento futuro ativo ligado ao cadastro; ele não pode ser desativado, nem a oferta pode ter a capacidade reduzida abaixo de um lugar ocupado |\n| `COUNCIL_IN_USE` | 409 | A especialidade tem médicos; o conselho não pode mudar |\n| `SELF_OR_LAST_ADMIN` | 409 | O administrador não pode desativar nem rebaixar a si mesmo nem deixar o sistema sem administradores |\n| `USER_INACTIVE` | 403 ou 409 | Conta desativada: login recusado (403) ou ação que exige conta ativa (409) |\n| `REGISTRY_TAKEN` | 409 | O registro profissional já pertence a outro médico |\n| `DOCTOR_PROFILE_EXISTS` | 409 | A conta já tem perfil médico |\n| `HAS_FUTURE_APPOINTMENTS` | 409 | O médico tem consultas futuras que impedem a mudança |\n| `RESET_NOT_SENT` | 409 | Um link de redefinição foi enviado há pouco ou o limite de links foi atingido |\n| `TIME_OFF_EXISTS` | 409 | O médico já bloqueou esse dia |\n| `SLOT_TAKEN` | 409 | O horário escolhido acabou de ser ocupado na agenda do médico |\n| `NO_CAPACITY` | 409 | Não há mais lugares na vaga de exame escolhida |\n| `PATIENT_CONFLICT` | 409 | O paciente já tem um agendamento ativo que coincide com o horário |\n| `RESCHEDULE_WINDOW_CLOSED` | 409 | O agendamento confirmado está dentro da janela da política e só pode ser cancelado, não reagendado |\n| `RESCHEDULE_LIMIT` | 409 | O agendamento já foi reagendado o máximo de vezes da política |\n| `INVALID_STATE` | 409 | O agendamento mudou, já foi confirmado, já começou ou já foi encerrado desde que foi exibido; atualize e tente de novo |\n| `NOT_STARTED` | 409 | A consulta confirmada ainda não começou; conclusão e falta só valem a partir do horário de início |\n| `RESULT_FINAL` | 409 | O exame já tem resultado com outro conteúdo; a correção precisa vir com `status` `amended` |\n| `RESULT_EXISTS` | 409 | O exame já tem resultado com outro `externalId` |\n| `EXTERNAL_ID_TAKEN` | 409 | O `externalId` já foi usado no resultado de outro exame |\n| `SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE` | 422 | A especialidade ou a unidade escolhida está inativa ou não existe |\n| `OVERLAP` | 422 | Faixas de horário do mesmo dia se sobrepõem; veja `fields` |\n| `OUTSIDE_UNIT_HOURS` | 422 | A faixa de horário fica fora do horário da unidade; veja `fields` |\n| `OUTSIDE_AVAILABILITY` | 422 | O horário não é uma vaga gerada pela agenda do médico, cai num dia bloqueado por ele ou, no exame, não é uma vaga do horário da unidade |\n| `PAST_DATE` | 422 | O dia escolhido para bloquear ou desbloquear já passou |\n| `DATE_TOO_FAR` | 422 | O dia escolhido para bloquear fica a mais de 365 dias |\n| `SAME_SLOT` | 422 | O novo horário pedido no reagendamento é o horário atual |\n| `ACTIVE_LIMIT` | 422 | O paciente chegou a um limite de agendamentos ativos futuros da política (`maxActiveBookings`, `maxActiveAppointments` ou `maxActiveExams`) |\n| `CATALOG_LIMIT_REACHED` | 422 | Especialidades, unidades e tipos de exame aceitam 200 itens ativos cada; criar ou reativar além disso é recusado |\n| `SPECIALTY_MISMATCH` | 422 | O médico escolhido não atende a especialidade escolhida |\n| `SELF_BOOKING` | 422 | O médico tentou marcar consulta consigo mesmo |\n| `REASON_REQUIRED` | 422 | O médico precisa informar o motivo ao cancelar uma consulta |\n| `NOT_ELIGIBLE` | 422 | O exame foi cancelado ou ainda não começou, então não recebe resultado |\n| `ISSUED_IN_FUTURE` | 422 | A data de emissão do resultado passa de 5 minutos à frente do relógio da API |\n| `WRONG_RESULT_FORMAT` | 422 | Exame laboratorial recebe `items`; exame de imagem, `report` |\n| `ROUTE_NOT_FOUND` | 404 | A rota ou o método não existe |\n| `PAYLOAD_TOO_LARGE` | 413 | O corpo passou de 100 KB |\n| `TOO_MANY_REQUESTS` | 429 | Muitas requisições do mesmo IP (300 por minuto) ou limite próprio da rota |\n| `INTERNAL_ERROR` | 500 | Erro inesperado no servidor |\n| `SERVER_BUSY` | 503 | Muitas senhas sendo conferidas ao mesmo tempo |\n\n## Autenticação\n\nPeça a conta em `POST /api/users/register`; ela é criada quando a pessoa confirma o link recebido por e-mail em `POST /api/users/verify-email`, que já devolve o token da sessão, sem precisar de login à parte. Depois, entre em `POST /api/users/login` para receber um novo token. As rotas que exigem login mostram um cadeado e recebem o token no cabeçalho:\n\n```http\nAuthorization: Bearer <token>\n```\n\nSem \"Lembrar de mim\", a sessão expira após 12 horas sem uso; com ele, dura 7 dias. Nenhuma sessão passa de 7 dias, e `POST /api/users/logout` encerra a sessão na hora. Quando a sessão não vale mais, a rota responde `401` com `UNAUTHENTICATED`.\n\nO botão **Authorize** desta página envia o token em todas as chamadas de teste. Fora de produção, o token fica salvo neste navegador até você clicar em **Logout**.\n\n## Integração com o laboratório\n\nO laboratório parceiro usa uma chave de API criada pelo administrador em `POST /api/admin/integration-clients`. A chave aparece uma única vez, a API guarda só o hash, e o administrador pode revogá-la a qualquer momento. As rotas do laboratório recebem a chave no cabeçalho, sem sessão:\n\n```http\nX-Api-Key: slab_<prefixo>_<segredo>\n```\n\n`GET /api/integrations/lab/worklist` lista, só pelo código público, os exames do dia que aguardam resultado, e `POST /api/integrations/lab/results` publica o resultado de um deles. Reenviar o mesmo conteúdo não muda nada, e uma correção (`amended`) cria uma nova versão. Cada chave tem um limite próprio de 60 requisições por minuto.\n\n## Contas de exemplo\n\nO seed (`npm run db:seed`) cria uma vez, quando ainda não existem, as contas de exemplo de paciente e de médico. A conta com os três perfis só é criada quando `EXAMPLE_ACCOUNT_RESET=true`:\n\n- Paciente: `paciente@saudemais.test`, senha `paciente-demo-123`.\n- Médico, que também é paciente e passa pela escolha de perfil: `medico@saudemais.test`, senha `medico-demo-123`.\n- Paciente, médico e administrador na mesma conta, para testar os três perfis: `admin@saudemais.com`, senha `completo-demo-123`.\n\nAs contas de paciente e de médico são comuns: seguem as mesmas regras e limites de qualquer conta, nunca são restauradas e o administrador pode editá-las, promovê-las ou desativá-las. A conta com os três perfis aceita qualquer alteração, exceto dar ou tirar os perfis de médico e de administrador, cadastrar usuários, reativar médicos ou administradores, alterar perfis médicos, desativar médicos ou administradores, trocar a própria senha, renomear ou desativar a unidade e a especialidade do próprio perfil médico e criar ou revogar integrações de laboratório (`EXAMPLE_ACCOUNT_RESTRICTED`), porque isso não seria desfeito pela restauração. Ela volta ao original uma vez por dia quando `EXAMPLE_ACCOUNT_RESET=true` e nunca recebe e-mails.\n\n## Rotinas automáticas\n\nUma rotina de manutenção grava o que o tempo já decidiu. Ela aproveita quando o banco já está ativo, no máximo de hora em hora, e roda no mínimo uma vez por dia; por isso, uma mudança abaixo pode levar até um dia para aparecer:\n\n- Pedido de consulta `pending` cujo horário chegou passa a `expired`, e o paciente recebe a notificação `appointment_expired`. Antes disso, as listas já o mostram como `expired`.\n- Exame `confirmed` cujo horário terminou passa a `completed`.\n- Consulta `confirmed` que começou há 72 horas sem registro do médico passa a `completed`, com o sistema como autor no histórico.\n- Sessões vencidas são apagadas, assim como links de redefinição de senha vencidos há mais de 48 horas, notificações com mais de 90 dias e registros de auditoria com mais de 180 dias.\n\n## Datas\n\n- Data e hora, como o início de uma vaga, em ISO 8601 e UTC: `2026-11-20T13:30:00.000Z`.\n- Datas sem horário, como `from` e `to` das vagas, em `YYYY-MM-DD`, no fuso de São Paulo (`America/Sao_Paulo`).\n- Para agendar, envie de volta o `startsAt` recebido na lista de vagas, sem montar o horário no cliente.\n\n## Paginação\n\nAs listas paginadas recebem `page` (a partir de 1) e `pageSize` (até 50) e respondem:\n\n```json\n{ \"items\": [], \"page\": 1, \"pageSize\": 20, \"total\": 0 }\n```",
     "contact": {
       "name": "Plovatto",
       "url": "https://github.com/Plovatto"
@@ -1251,6 +1251,15 @@
             ],
             "description": "Data de nascimento (AAAA-MM-DD), de no máximo 120 anos atrás até hoje no fuso de São Paulo. Uma data já salva continua aceita. Envie `null` para remover.",
             "example": "1986-03-12"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "pt",
+              "en"
+            ],
+            "description": "Idioma escolhido para a interface, os e-mails e as exportações: `pt` (português) ou `en` (inglês).",
+            "example": "en"
           }
         },
         "additionalProperties": false
@@ -1369,6 +1378,19 @@
             ],
             "example": "+5511987654321"
           },
+          "locale": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pt",
+              "en",
+              null
+            ],
+            "description": "Idioma escolhido pela pessoa: `pt` (português) ou `en` (inglês). Nulo enquanto ela não escolheu; nesse caso e-mails e exportações saem em português.",
+            "example": "pt"
+          },
           "roles": {
             "type": "array",
             "items": {
@@ -1390,6 +1412,7 @@
           "fullName",
           "email",
           "phone",
+          "locale",
           "roles"
         ]
       },
@@ -5794,9 +5817,23 @@
           "token"
         ],
         "additionalProperties": false
+      },
+      "AcceptLanguage": {
+        "type": "string",
+        "example": "en-US,en;q=0.9"
       }
     },
-    "parameters": {}
+    "parameters": {
+      "AcceptLanguage": {
+        "schema": {
+          "$ref": "#/components/schemas/AcceptLanguage"
+        },
+        "required": false,
+        "name": "Accept-Language",
+        "in": "header",
+        "description": "Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português."
+      }
+    }
   },
   "paths": {
     "/health": {
@@ -5808,6 +5845,11 @@
           "Sistema"
         ],
         "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Servidor no ar.",
@@ -5985,6 +6027,9 @@
             "description": "Quantos registros por resposta, de 1 a 100.",
             "name": "limit",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -6085,6 +6130,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -6194,6 +6244,9 @@
             "description": "Último dia, incluído, no fuso de São Paulo. Sem ele, hoje.",
             "name": "to",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -6320,6 +6373,9 @@
             "description": "Último dia, incluído, no fuso de São Paulo. Sem ele, hoje.",
             "name": "to",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -6461,6 +6517,9 @@
             "description": "Formato do arquivo: `pdf` para imprimir ou `xlsx` para abrir em planilha.",
             "name": "format",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -6641,6 +6700,9 @@
             "description": "Só contas ativas ou só desativadas.",
             "name": "status",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -6739,6 +6801,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -6908,6 +6975,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -7032,6 +7102,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -7167,6 +7240,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -7293,6 +7369,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -7436,6 +7515,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -7562,6 +7644,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -7709,6 +7794,9 @@
             "required": true,
             "name": "role",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -7861,6 +7949,9 @@
             "required": true,
             "name": "role",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -8004,6 +8095,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -8171,6 +8265,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -8338,6 +8435,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -8490,6 +8590,9 @@
             "description": "Só os agendados (`scheduled`), no ar agora (`active`) ou encerrados (`ended`).",
             "name": "status",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -8588,6 +8691,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -8709,6 +8817,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -8842,6 +8953,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -8967,6 +9081,9 @@
             "description": "Perfil da área aberta no cliente; precisa ser um perfil da conta.",
             "name": "role",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -9067,6 +9184,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -9236,6 +9358,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -9362,6 +9487,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -9531,6 +9659,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -9683,6 +9814,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -9835,6 +9969,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -9987,6 +10124,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -10146,6 +10286,11 @@
             "sessionAuth": []
           }
         ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Especialidades ativas.",
@@ -10230,6 +10375,9 @@
             "description": "Só unidades que oferecem o exame.",
             "name": "examTypeId",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -10319,6 +10467,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -10414,6 +10567,9 @@
             "required": false,
             "name": "pageSize",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -10535,6 +10691,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -10687,6 +10848,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -10864,6 +11028,9 @@
             "required": false,
             "name": "pageSize",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -10985,6 +11152,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -11137,6 +11309,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -11314,6 +11489,9 @@
             "required": false,
             "name": "pageSize",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -11435,6 +11613,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -11587,6 +11770,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -11753,6 +11939,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -11892,6 +12081,9 @@
             "required": true,
             "name": "examTypeId",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -12037,6 +12229,11 @@
             "sessionAuth": []
           }
         ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Política em vigor.",
@@ -12116,6 +12313,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -12225,6 +12427,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -12385,6 +12592,9 @@
             "description": "Parte do nome do paciente, sem distinguir acentos nem maiúsculas.",
             "name": "search",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -12487,6 +12697,11 @@
             "sessionAuth": []
           }
         ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Agenda do médico.",
@@ -12580,6 +12795,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -12722,6 +12942,11 @@
             "sessionAuth": []
           }
         ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Dias bloqueados.",
@@ -12818,6 +13043,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -12989,6 +13219,9 @@
             "description": "Dia bloqueado, no fuso de São Paulo.",
             "name": "date",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -13160,6 +13393,9 @@
             "description": "Parte do nome do médico, sem distinguir acentos nem maiúsculas.",
             "name": "search",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -13308,6 +13544,9 @@
             "description": "Agendamento do paciente logado que está sendo reagendado: ele não ocupa a vaga dele na lista, para a tela de reagendar oferecer também os horários que ele libera. Ignorado se o agendamento não for do paciente logado.",
             "name": "rescheduling",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -13424,6 +13663,11 @@
             "sessionAuth": []
           }
         ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Avisos por e-mail da conta.",
@@ -13492,6 +13736,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -13666,6 +13915,9 @@
             "description": "Agendamento do paciente logado que está sendo reagendado: ele não ocupa a vaga dele na lista, para a tela de reagendar oferecer também os horários que ele libera. Ignorado se o agendamento não for do paciente logado.",
             "name": "rescheduling",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -13780,6 +14032,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -13949,6 +14206,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -14075,6 +14335,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -14227,6 +14490,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -14407,6 +14673,9 @@
             "required": false,
             "name": "pageSize",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -14519,6 +14788,9 @@
             "required": true,
             "name": "bookingId",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -14655,6 +14927,9 @@
             "required": true,
             "name": "bookingId",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -14802,6 +15077,9 @@
             "required": false,
             "name": "pageSize",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -14925,6 +15203,9 @@
             "required": false,
             "name": "pageSize",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -15046,6 +15327,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -15184,6 +15470,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -15312,6 +15601,9 @@
             "description": "Dia dos exames, no fuso de São Paulo.",
             "name": "date",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -15398,6 +15690,11 @@
         "security": [
           {
             "labApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -15590,6 +15887,9 @@
             "description": "Perfil da área aberta no cliente; precisa ser um perfil da conta.",
             "name": "role",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -15708,6 +16008,9 @@
             "description": "Perfil da área aberta no cliente; precisa ser um perfil da conta.",
             "name": "role",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -15820,6 +16123,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -15931,6 +16237,9 @@
             "description": "Perfil da área aberta no cliente; precisa ser um perfil da conta.",
             "name": "role",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -16022,6 +16331,11 @@
           "Contas"
         ],
         "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -16092,6 +16406,11 @@
           "Contas"
         ],
         "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -16178,6 +16497,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -16331,6 +16655,9 @@
             "description": "Só agendamentos nesta situação, já com `expired` calculado.",
             "name": "status",
             "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -16429,6 +16756,11 @@
           "Contas"
         ],
         "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -16499,6 +16831,11 @@
           "Contas"
         ],
         "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -16576,6 +16913,11 @@
           "Contas"
         ],
         "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -16699,6 +17041,11 @@
             "sessionAuth": []
           }
         ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
         "responses": {
           "204": {
             "description": "Sessão encerrada."
@@ -16759,6 +17106,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -16826,6 +17178,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -16921,6 +17278,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "requestBody": {
@@ -17056,6 +17418,11 @@
             "sessionAuth": []
           }
         ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Sessões ativas.",
@@ -17126,6 +17493,11 @@
             "sessionAuth": []
           }
         ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
         "responses": {
           "204": {
             "description": "Sessões encerradas."
@@ -17186,6 +17558,11 @@
         "security": [
           {
             "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {
@@ -17260,6 +17637,9 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
         "responses": {

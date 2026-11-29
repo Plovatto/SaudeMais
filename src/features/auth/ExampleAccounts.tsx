@@ -2,14 +2,15 @@ import { LuCheck, LuMousePointerClick, LuUsers } from 'react-icons/lu';
 import { areas } from '@constants/areas';
 import { EXAMPLE_ACCOUNTS, type ExampleAccount } from '@constants/example-accounts';
 import { cx } from '@lib/cx';
+import { listFormat } from '@lib/intl';
 
-const roleList = new Intl.ListFormat('pt-BR', { type: 'conjunction' });
+const roleList = listFormat({ type: 'conjunction' });
 
 function profilesOf({ roles }: ExampleAccount): string {
   const names = roles.map((role, index) =>
     index === 0 ? areas[role].label : areas[role].label.toLowerCase(),
   );
-  return roleList.format(names);
+  return roleList().format(names);
 }
 
 export interface ExampleAccountsProps {

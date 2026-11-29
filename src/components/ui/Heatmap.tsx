@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { cx } from '@lib/cx';
+import { intlLocale } from '@lib/intl';
 import { formatCount } from '@lib/number';
 import { Button } from './Button';
 
@@ -76,7 +77,7 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
   const valueAt = ([row, column]: Cell) => values[row]?.[column] ?? 0;
   const place = ([row, column]: Cell) => `${rows[row]?.label}, ${columns[column]?.label}`;
   const readout = active
-    ? `${place(active)}: ${describe(valueAt(active)).toLocaleLowerCase('pt-BR')}.`
+    ? `${place(active)}: ${describe(valueAt(active)).toLocaleLowerCase(intlLocale())}.`
     : `${peakLabel}: ${place(peak.cell)}, com ${describe(peak.value)}.`;
 
   const onKeyDown = (event: KeyboardEvent<HTMLTableElement>) => {

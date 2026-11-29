@@ -1,8 +1,13 @@
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuCheck } from 'react-icons/lu';
 import { SectionCard } from '@components/ui';
+import { overline } from '@components/ui/styles';
+import { currentLanguage, HTML_LANG, LANGUAGE_NAMES, LANGUAGES } from '@lib/i18n';
 import { cx } from '@lib/cx';
 import { setThemePreference, THEME_OPTIONS, type Theme, type ThemePreference } from '@lib/theme';
 import { useThemePreference } from '@hooks/useTheme';
+import { useSelectLanguage } from './useLanguagePreference';
 
 const mockColors = {
   light: { background: 'bg-surface-strong', line: 'bg-surface' },
@@ -38,48 +43,100 @@ function Preview({ value }: { value: ThemePreference }) {
   );
 }
 
-export function AppearanceSection() {
+interface ChoiceProps {
+  name: string;
+  value: string;
+  label: string;
+  checked: boolean;
+  onChange: () => void;
+  lang?: string;
+  children?: ReactNode;
+}
+
+function Choice({ name, value, label, checked, onChange, lang, children }: ChoiceProps) {
+  return (
+    <label
+      className={cx(
+        'bg-surface has-[:focus-visible]:outline-focus flex cursor-pointer flex-col gap-2.5 rounded-[14px] border p-2 transition-[border-color,box-shadow] duration-(--duration-fast) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 sm:p-2.5',
+        checked
+          ? 'border-role-strong shadow-[0_0_0_1px_var(--role-strong),0_6px_16px_-8px_var(--role-glow)]'
+          : 'border-border-strong shadow-field can-hover:border-border-field',
+      )}
+    >
+      <input
+        type="radio"
+        name={name}
+        value={value}
+        checked={checked}
+        onChange={onChange}
+        className="sr-only"
+      />
+      {children}
+      <span className="text-text flex min-h-[18px] items-center justify-between gap-2 text-[0.8125rem] font-semibold sm:text-[0.84375rem]">
+        <span lang={lang}>{label}</span>
+        {checked && (
+          <span
+            aria-hidden
+            className="bg-role-strong text-on-role motion-safe:animate-pop grid size-[18px] place-items-center rounded-full [&_svg]:size-[11px]"
+          >
+            <LuCheck strokeWidth={3} />
+          </span>
+        )}
+      </span>
+    </label>
+  );
+}
+
+const legendClass = cx(overline, 'mb-2');
+
+function ThemeChoice() {
   const preference = useThemePreference();
   return (
+    <fieldset className="grid grid-cols-3 gap-2.5">
+      <legend className={legendClass}>Tema</legend>
+      {THEME_OPTIONS.map((option) => (
+        <Choice
+          key={option.value}
+          name="theme"
+          value={option.value}
+          label={option.label}
+          checked={preference === option.value}
+          onChange={() => setThemePreference(option.value)}
+        >
+          <Preview value={option.value} />
+        </Choice>
+      ))}
+    </fieldset>
+  );
+}
+
+function LanguageChoice() {
+  const { t } = useTranslation();
+  const select = useSelectLanguage();
+  const current = currentLanguage();
+  return (
+    <fieldset className="grid grid-cols-2 gap-2.5">
+      <legend className={legendClass}>{t('language.label')}</legend>
+      {LANGUAGES.map((language) => (
+        <Choice
+          key={language}
+          name="language"
+          value={language}
+          label={LANGUAGE_NAMES[language]}
+          lang={HTML_LANG[language]}
+          checked={current === language}
+          onChange={() => select(language)}
+        />
+      ))}
+    </fieldset>
+  );
+}
+
+export function AppearanceSection() {
+  return (
     <SectionCard title="Aparência">
-      <fieldset className="grid grid-cols-3 gap-2.5">
-        <legend className="sr-only">Tema</legend>
-        {THEME_OPTIONS.map((option) => {
-          const checked = preference === option.value;
-          return (
-            <label
-              key={option.value}
-              className={cx(
-                'bg-surface has-[:focus-visible]:outline-focus flex cursor-pointer flex-col gap-2.5 rounded-[14px] border p-2 transition-[border-color,box-shadow] duration-(--duration-fast) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 sm:p-2.5',
-                checked
-                  ? 'border-role-strong shadow-[0_0_0_1px_var(--role-strong),0_6px_16px_-8px_var(--role-glow)]'
-                  : 'border-border-strong shadow-field can-hover:border-border-field',
-              )}
-            >
-              <input
-                type="radio"
-                name="theme"
-                value={option.value}
-                checked={checked}
-                onChange={() => setThemePreference(option.value)}
-                className="sr-only"
-              />
-              <Preview value={option.value} />
-              <span className="text-text flex items-center justify-between text-[0.8125rem] font-semibold sm:text-[0.84375rem]">
-                {option.label}
-                {checked && (
-                  <span
-                    aria-hidden
-                    className="bg-role-strong text-on-role motion-safe:animate-pop grid size-[18px] place-items-center rounded-full [&_svg]:size-[11px]"
-                  >
-                    <LuCheck strokeWidth={3} />
-                  </span>
-                )}
-              </span>
-            </label>
-          );
-        })}
-      </fieldset>
+      <ThemeChoice />
+      <LanguageChoice />
     </SectionCard>
   );
 }

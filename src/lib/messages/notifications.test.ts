@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { UserNotification } from '@lib/api/models';
-import { notificationTarget, notificationText } from './notifications.pt-BR';
+import { i18n } from '@lib/i18n';
+import { cancellerText, notificationTarget, notificationText } from './notifications';
 
 const STARTS_AT = '2030-07-19T18:30:00.000Z';
 
@@ -57,6 +58,30 @@ describe('notification texts', () => {
       title: 'Novo aviso',
       body: 'Você recebeu um novo aviso.',
     });
+  });
+});
+
+describe('notification texts in English', () => {
+  it('follows the active language at call time', async () => {
+    await i18n.changeLanguage('en');
+    try {
+      expect(notificationText(notification('appointment_confirmed'))).toEqual({
+        title: 'Appointment confirmed',
+        body: 'Your appointment on 07/19, 03:30 PM was confirmed by the doctor.',
+      });
+      expect(
+        notificationText(
+          notification('appointment_cancelled', { startsAt: STARTS_AT, cancelledByRole: 'admin' }),
+        ).body,
+      ).toBe('The appointment on 07/19, 03:30 PM was cancelled by the administration.');
+      expect(notificationText(notification('user_registered', {})).body).toBe(
+        'Someone created an account on Saúde+.',
+      );
+      expect(cancellerText('doctor')).toBe('by the doctor');
+    } finally {
+      await i18n.changeLanguage('pt');
+    }
+    expect(cancellerText('doctor')).toBe('pelo médico');
   });
 });
 

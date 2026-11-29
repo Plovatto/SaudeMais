@@ -12,7 +12,7 @@ import type { ResultsLinkState } from '@constants/patient-results';
 import { useClampedPage, usePageParam } from '@hooks/usePageParam';
 import { ApiError } from '@lib/api/api-error';
 import { formatDateTime } from '@lib/date';
-import { NO_LINK_MESSAGE } from '@lib/messages/errors.pt-BR';
+import { noLinkMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
 import { listPatientResults } from './results-api';
 import { plural } from '@lib/plural';
@@ -55,7 +55,7 @@ export function PatientResultsPage() {
             <EmptyState
               icon={<LuLock />}
               title="Sem acesso aos exames deste paciente"
-              description={NO_LINK_MESSAGE}
+              description={noLinkMessage()}
               action={
                 <ButtonLink to={doctorAgendaUrl()} variant="secondary">
                   Voltar para a agenda

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '@lib/api/api-error';
-import { errorMessage, GENERIC_ERROR_MESSAGE } from './errors.pt-BR';
+import { i18n } from '@lib/i18n';
+import { errorMessage, genericErrorMessage, messageFor, noLinkMessage } from './errors';
 
 describe('errorMessage', () => {
   it('chooses the text by the error code', () => {
@@ -23,7 +24,22 @@ describe('errorMessage', () => {
   });
 
   it('uses a generic text when there is nothing better', () => {
-    expect(errorMessage(new ApiError(400, 'UNKNOWN_ERROR', ''))).toBe(GENERIC_ERROR_MESSAGE);
-    expect(errorMessage(new Error('boom'))).toBe(GENERIC_ERROR_MESSAGE);
+    expect(errorMessage(new ApiError(400, 'UNKNOWN_ERROR', ''))).toBe(genericErrorMessage());
+    expect(errorMessage(new Error('boom'))).toBe(genericErrorMessage());
+  });
+});
+
+describe('error texts in English', () => {
+  it('follows the active language at call time', async () => {
+    await i18n.changeLanguage('en');
+    try {
+      expect(errorMessage(new ApiError(409, 'EMAIL_TAKEN', ''))).toBe('This e-mail is already registered.');
+      expect(errorMessage(new Error('boom'))).toBe('Something went wrong. Please try again in a moment.');
+      expect(messageFor('FORBIDDEN_NO_LINK')).toBe(noLinkMessage());
+      expect(noLinkMessage()).toMatch(/^You can only see the results/);
+    } finally {
+      await i18n.changeLanguage('pt');
+    }
+    expect(genericErrorMessage()).toBe('Algo deu errado. Tente de novo em instantes.');
   });
 });

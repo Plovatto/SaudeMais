@@ -1,10 +1,11 @@
+import { dateTimeFormat, intlText, relativeTimeFormat } from './intl';
 import { plural } from './plural';
 
 const TIME_ZONE = 'America/Sao_Paulo';
 
-const INVALID_DATE = 'data indisponível';
+const invalidDate = () => intlText('date.unavailable');
 
-const dateTime = new Intl.DateTimeFormat('pt-BR', {
+const dateTime = dateTimeFormat({
   timeZone: TIME_ZONE,
   day: '2-digit',
   month: '2-digit',
@@ -13,7 +14,7 @@ const dateTime = new Intl.DateTimeFormat('pt-BR', {
   minute: '2-digit',
 });
 
-const timeOfDay = new Intl.DateTimeFormat('pt-BR', {
+const timeOfDay = dateTimeFormat({
   timeZone: TIME_ZONE,
   hour: '2-digit',
   minute: '2-digit',
@@ -26,35 +27,35 @@ const civilDate = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 });
 
-const dayLabel = new Intl.DateTimeFormat('pt-BR', {
+const dayLabel = dateTimeFormat({
   timeZone: 'UTC',
   weekday: 'short',
   day: '2-digit',
   month: '2-digit',
 });
 
-const shortDate = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', day: '2-digit', month: '2-digit' });
+const shortDate = dateTimeFormat({ timeZone: 'UTC', day: '2-digit', month: '2-digit' });
 
-const fullDate = new Intl.DateTimeFormat('pt-BR', {
+const fullDate = dateTimeFormat({
   timeZone: 'UTC',
   day: '2-digit',
   month: '2-digit',
   year: 'numeric',
 });
 
-const longDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
+const longDate = dateTimeFormat({ dateStyle: 'long', timeZone: 'UTC' });
 
-export const formatLongDate = (date: string) => longDate.format(new Date(date));
+export const formatLongDate = (date: string) => longDate().format(new Date(date));
 
 const utcDay = (date: string) => new Date(`${date}T00:00:00.000Z`);
 
 export function formatDateTime(iso: string): string {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? INVALID_DATE : dateTime.format(date);
+  return Number.isNaN(date.getTime()) ? invalidDate() : dateTime().format(date);
 }
 
 export function formatTime(iso: string): string {
-  return timeOfDay.format(new Date(iso));
+  return timeOfDay().format(new Date(iso));
 }
 
 function partsOf(format: Intl.DateTimeFormat, instant: Date) {
@@ -67,8 +68,6 @@ export function civilDateInSaoPaulo(instant: Date): string {
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
-export const toSaoPauloLocal = (iso: string) => `${civilDateInSaoPaulo(new Date(iso))}T${formatTime(iso)}`;
-
 const wallClock = new Intl.DateTimeFormat('en-US', {
   timeZone: TIME_ZONE,
   hourCycle: 'h23',
@@ -79,6 +78,11 @@ const wallClock = new Intl.DateTimeFormat('en-US', {
   minute: '2-digit',
   second: '2-digit',
 });
+
+export function toSaoPauloLocal(iso: string): string {
+  const part = partsOf(wallClock, new Date(iso));
+  return `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}`;
+}
 
 function offsetAt(instant: number): number {
   const part = partsOf(wallClock, new Date(instant));
@@ -105,7 +109,7 @@ export function todayInSaoPaulo(now = new Date()): string {
 }
 
 export function hourInSaoPaulo(iso: string): number {
-  return Number(partsOf(timeOfDay, new Date(iso))('hour'));
+  return Number(partsOf(wallClock, new Date(iso))('hour'));
 }
 
 export function isCivilDate(value: string): boolean {
@@ -143,15 +147,15 @@ export const daysBetween = (from: string, to: string) =>
   Math.round((utcDay(to).getTime() - utcDay(from).getTime()) / DAY_MS);
 
 export function formatDate(date: string, { year = true } = {}): string {
-  return (year ? fullDate : shortDate).format(utcDay(date));
+  return (year ? fullDate : shortDate)().format(utcDay(date));
 }
 
 export const formatCivilDate = (iso: string, options?: { year?: boolean }) =>
   formatDate(civilDateInSaoPaulo(new Date(iso)), options);
 
-const relativeTime = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto', style: 'short' });
-const relativeSpan = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'always' });
-const relativeLong = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
+const relativeTime = relativeTimeFormat({ numeric: 'auto', style: 'short' });
+const relativeSpan = relativeTimeFormat({ numeric: 'always' });
+const relativeLong = relativeTimeFormat({ numeric: 'auto' });
 
 export const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -162,11 +166,11 @@ function relativeOr(
   iso: string,
   now: Date,
   older: (date: Date, days: number) => string,
-  { format = relativeTime, relativeDays = RELATIVE_DAYS } = {},
+  { format = relativeTime(), relativeDays = RELATIVE_DAYS } = {},
 ): string {
   const date = new Date(iso);
   const elapsed = now.getTime() - date.getTime();
-  if (Number.isNaN(elapsed)) return INVALID_DATE;
+  if (Number.isNaN(elapsed)) return invalidDate();
   if (elapsed < MINUTE_MS) return format.format(0, 'second');
   if (elapsed < HOUR_MS) return format.format(-Math.floor(elapsed / MINUTE_MS), 'minute');
   if (elapsed < DAY_MS) return format.format(-Math.floor(elapsed / HOUR_MS), 'hour');
@@ -176,7 +180,7 @@ function relativeOr(
 }
 
 export const formatRelative = (iso: string, now = new Date()) =>
-  relativeOr(iso, now, (date) => dateTime.format(date));
+  relativeOr(iso, now, (date) => dateTime().format(date));
 
 const DAYS_PER_WEEK = 7;
 
@@ -189,20 +193,23 @@ const DAYS_PER_MONTH = 30;
 const DAYS_PER_YEAR = 365;
 
 function spanSince(days: number): string {
-  if (days < DAYS_PER_MONTH) return relativeSpan.format(-Math.floor(days / DAYS_PER_WEEK), 'week');
-  if (days < DAYS_PER_YEAR) return relativeSpan.format(-Math.floor(days / DAYS_PER_MONTH), 'month');
-  return relativeSpan.format(-Math.floor(days / DAYS_PER_YEAR), 'year');
+  if (days < DAYS_PER_MONTH) return relativeSpan().format(-Math.floor(days / DAYS_PER_WEEK), 'week');
+  if (days < DAYS_PER_YEAR) return relativeSpan().format(-Math.floor(days / DAYS_PER_MONTH), 'month');
+  return relativeSpan().format(-Math.floor(days / DAYS_PER_YEAR), 'year');
 }
 
 const SINCE_DAYS = 13;
 
 export const formatSince = (iso: string, now = new Date()) =>
-  relativeOr(iso, now, (_date, days) => spanSince(days), { format: relativeLong, relativeDays: SINCE_DAYS });
+  relativeOr(iso, now, (_date, days) => spanSince(days), {
+    format: relativeLong(),
+    relativeDays: SINCE_DAYS,
+  });
 
 export const formatAgo = (iso: string, now = new Date()) =>
   relativeOr(iso, now, (_date, days) => spanSince(days));
 
-const zonedParts = new Intl.DateTimeFormat('pt-BR', {
+const zonedParts = dateTimeFormat({
   timeZone: TIME_ZONE,
   weekday: 'long',
   day: 'numeric',
@@ -211,7 +218,7 @@ const zonedParts = new Intl.DateTimeFormat('pt-BR', {
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-const civilDay = (iso: string) => partsOf(dayLabel, utcDay(civilDateInSaoPaulo(new Date(iso))));
+const civilDay = (iso: string) => partsOf(dayLabel(), utcDay(civilDateInSaoPaulo(new Date(iso))));
 
 export function dayTile(iso: string): { weekday: string; day: string } {
   const part = civilDay(iso);
@@ -228,18 +235,18 @@ export const whenText = (iso: string) => `${formatShortDay(iso)} às ${formatTim
 export const middayOf = (date: string) => `${date}T15:00:00.000Z`;
 
 export function formatLongDay(iso: string): string {
-  const part = partsOf(zonedParts, new Date(iso));
+  const part = partsOf(zonedParts(), new Date(iso));
   return `${capitalize(part('weekday').replace('-feira', ''))}, ${part('day')} de ${part('month')}`;
 }
 
-const monthYear = new Intl.DateTimeFormat('pt-BR', { timeZone: TIME_ZONE, month: 'long', year: 'numeric' });
+const monthYear = dateTimeFormat({ timeZone: TIME_ZONE, month: 'long', year: 'numeric' });
 
-const monthName = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', month: 'long' });
+const monthName = dateTimeFormat({ timeZone: 'UTC', month: 'long' });
 
-export const formatMonthName = (date: string) => monthName.format(utcDay(date));
+export const formatMonthName = (date: string) => monthName().format(utcDay(date));
 
 export function formatMonth(iso: string): string {
-  const part = partsOf(monthYear, new Date(iso));
+  const part = partsOf(monthYear(), new Date(iso));
   return `${capitalize(part('month'))} de ${part('year')}`;
 }
 

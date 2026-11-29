@@ -1,0 +1,51 @@
+{
+  "at": {
+    "dateTime": " de {{day}}, {{time}}",
+    "date": " de {{day}}"
+  },
+  "cancellers": {
+    "patient": "pelo paciente",
+    "doctor": "pelo médico",
+    "admin": "pela administração",
+    "system": "pelo sistema"
+  },
+  "someone": "Uma pessoa",
+  "types": {
+    "appointment_requested": {
+      "title": "Novo pedido de consulta",
+      "body": "Há um pedido de consulta{{at}} aguardando sua confirmação."
+    },
+    "appointment_rescheduled": {
+      "title": "Pedido reagendado",
+      "body": "O paciente pediu um novo horário: consulta{{at}}."
+    },
+    "appointment_cancelled_by_patient": {
+      "title": "Consulta cancelada pelo paciente",
+      "body": "A consulta{{at}} foi cancelada pelo paciente."
+    },
+    "appointment_confirmed": {
+      "title": "Consulta confirmada",
+      "body": "Sua consulta{{at}} foi confirmada pelo médico."
+    },
+    "appointment_cancelled": {
+      "title": "Consulta cancelada",
+      "body": "A consulta{{at}} foi cancelada{{by}}."
+    },
+    "appointment_expired": {
+      "title": "Pedido não confirmado",
+      "body": "O pedido de consulta{{at}} não foi confirmado a tempo. Escolha outro horário."
+    },
+    "exam_result_available": {
+      "title": "Resultado disponível",
+      "body": "O resultado do seu exame{{at}} já pode ser consultado."
+    },
+    "user_registered": {
+      "title": "Novo usuário cadastrado",
+      "body": "{{name}} criou uma conta no Saúde+."
+    }
+  },
+  "default": {
+    "title": "Novo aviso",
+    "body": "Você recebeu um novo aviso."
+  }
+}

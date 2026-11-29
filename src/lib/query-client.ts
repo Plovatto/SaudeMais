@@ -1,6 +1,7 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { ApiError, isUnauthenticated } from '@lib/api/api-error';
 import { endSession, sessionToken, subscribeSession } from '@lib/auth/session';
+import { onLanguageChange } from '@lib/i18n';
 import { queryKeys } from '@lib/query-keys';
 
 const MAX_RETRIES = 2;
@@ -34,4 +35,10 @@ export function createQueryClient(): QueryClient {
     client.clear();
   });
   return client;
+}
+
+export function refetchOnLanguageChange(client: QueryClient): () => void {
+  return onLanguageChange(() => {
+    void client.invalidateQueries({ predicate: ({ queryKey }) => queryKey[0] !== queryKeys.session[0] });
+  });
 }

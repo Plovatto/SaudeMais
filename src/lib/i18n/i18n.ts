@@ -1,0 +1,84 @@
+import { createInstance, type BackendModule, type ResourceKey } from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import { setLanguageProvider } from '@lib/api/api-fetch';
+import { setIntlSource } from '@lib/intl';
+import { withViewTransition } from '@lib/view-transition';
+import { DEFAULT_LANGUAGE, HTML_LANG, isLanguage, LANGUAGES, type Language } from './language';
+import { detectLanguage, storeLanguage } from './language-storage';
+
+type Translations = { default: ResourceKey };
+
+const loaders = import.meta.glob<Translations>('../../locales/*/*.json');
+
+const fileOf = (language: string, namespace: string) => `../../locales/${language}/${namespace}.json`;
+
+export const NAMESPACES = Object.keys(loaders)
+  .map((path) => /\/locales\/pt\/([\w-]+)\.json$/.exec(path)?.[1])
+  .filter((namespace) => namespace !== undefined);
+
+const backend: BackendModule = {
+  type: 'backend',
+  init: () => undefined,
+  read(language, namespace, callback) {
+    const load = loaders[fileOf(language, namespace)];
+    if (!load) {
+      callback(new Error(`Missing translations ${language}/${namespace}`), false);
+      return;
+    }
+    load().then(
+      (module) => callback(null, module.default),
+      (error: unknown) => callback(error instanceof Error ? error : new Error(String(error)), false),
+    );
+  },
+};
+
+export const i18n = createInstance();
+
+export function currentLanguage(): Language {
+  return isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : DEFAULT_LANGUAGE;
+}
+
+setLanguageProvider(currentLanguage);
+setIntlSource({ language: currentLanguage, t: (key) => i18n.t(key) });
+
+function syncDocumentLanguage(language: Language): void {
+  if (typeof document !== 'undefined') document.documentElement.lang = HTML_LANG[language];
+}
+
+export async function initI18n(language: Language = detectLanguage()): Promise<void> {
+  syncDocumentLanguage(language);
+  if (i18n.isInitialized) {
+    await i18n.changeLanguage(language);
+    return;
+  }
+  await i18n
+    .use(backend)
+    .use(initReactI18next)
+    .init({
+      lng: language,
+      fallbackLng: false,
+      supportedLngs: LANGUAGES,
+      ns: NAMESPACES,
+      defaultNS: 'common',
+      interpolation: { escapeValue: false },
+      react: { useSuspense: false },
+    });
+}
+
+export async function changeLanguage(language: Language): Promise<void> {
+  storeLanguage(language);
+  if (language === currentLanguage()) return;
+  await i18n.loadLanguages(language);
+  withViewTransition(() => {
+    void i18n.changeLanguage(language);
+    syncDocumentLanguage(language);
+  });
+}
+
+export function onLanguageChange(listener: (language: Language) => void): () => void {
+  const handler = (language: string) => {
+    if (isLanguage(language)) listener(language);
+  };
+  i18n.on('languageChanged', handler);
+  return () => i18n.off('languageChanged', handler);
+}

@@ -1,5 +1,5 @@
 import { cx } from '@lib/cx';
-import { errorMessage, type MessageOverrides } from '@lib/messages/errors.pt-BR';
+import { errorMessage, type MessageOverrides } from '@lib/messages/errors';
 import { Button } from './Button';
 import { FormAlert } from './FormAlert';
 import { sectionPad } from './styles';

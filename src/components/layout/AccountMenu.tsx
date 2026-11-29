@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuChevronDown, LuChevronsUpDown, LuLogOut, LuUserRound } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 import { Avatar, Menu, type MenuItem } from '@components/ui';
@@ -6,6 +7,7 @@ import { areas, pageUrl, profileUrl, type Area } from '@constants/areas';
 import { useCurrentUser } from '@lib/auth/useSession';
 import { cx } from '@lib/cx';
 import { crossfadeNextTransition } from '@lib/view-transition';
+import { useLanguageItems } from './useLanguageItems';
 import { RoleLogo } from './RoleLogo';
 import { useSignOutConfirm } from './useSignOutConfirm';
 
@@ -21,6 +23,8 @@ const extraPages = (area: Area) =>
 function useAccountItems(area: Area, placement: Placement, onSignOut: () => void): MenuItem[] {
   const user = useCurrentUser();
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const languages = useLanguageItems(t('language.label'));
   const owned = Object.values(areas).filter((item) => user.roles.includes(item.role));
   const switches: MenuItem[] =
     owned.length > 1
@@ -58,6 +62,7 @@ function useAccountItems(area: Area, placement: Placement, onSignOut: () => void
   return [
     ...switches,
     ...pages,
+    ...languages,
     {
       label: 'Meu perfil',
       group: ACCOUNT_GROUP,

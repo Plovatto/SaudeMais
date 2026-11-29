@@ -3,7 +3,7 @@ import { LuSend } from 'react-icons/lu';
 import { Button, FormAlert, Reveal, staggerChildren, SuccessCheck, useToast } from '@components/ui';
 import { ApiError } from '@lib/api/api-error';
 import { cx } from '@lib/cx';
-import { errorMessage } from '@lib/messages/errors.pt-BR';
+import { errorMessage } from '@lib/messages/errors';
 import type { EmailLink, SendEmailLink } from './useEmailLink';
 
 export interface EmailSentProps {

@@ -1,0 +1,10 @@
+{
+  "language": {
+    "label": "Idioma",
+    "choose": "Escolher idioma",
+    "current": "Idioma: {{language}}"
+  },
+  "date": {
+    "unavailable": "data indisponível"
+  }
+}
