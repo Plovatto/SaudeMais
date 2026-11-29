@@ -28,37 +28,8 @@
   },
   "tabs": {
     "label": "Prontuário",
-    "timeline": "Linha do tempo",
+    "timeline": "Atendimentos",
     "exams": "Exames"
-  },
-  "timeline": {
-    "label": "Linha do tempo do paciente",
-    "pages": "Páginas da linha do tempo",
-    "pageAnnouncement": "Página {{page}} da linha do tempo",
-    "emptyTitle": "Nada no histórico ainda",
-    "emptyText": "Consultas, exames, registros de atendimento e medidas do paciente aparecem aqui.",
-    "you": "Com você",
-    "result": "Resultado de {{exam}}",
-    "resultArrived": "Resultado recebido",
-    "amended": "Retificação, versão {{version}}",
-    "metric": "Medidas registradas",
-    "cancelReason": "Motivo: {{reason}}",
-    "byYou": "Por você",
-    "clinicalNote": "Registro de atendimento · {{specialty}}",
-    "showRecord": "Ver registro",
-    "hideRecord": "Ocultar registro",
-    "examRequest": "Pedido de {{exam}}",
-    "followUp": "Retorno em {{specialty}}",
-    "followUpDue": "Até {{date}}",
-    "types": {
-      "appointment": "Consulta",
-      "exam": "Exame",
-      "result": "Resultado",
-      "metric": "Medidas",
-      "clinical_note": "Registro de atendimento",
-      "exam_request": "Pedido de exame",
-      "follow_up": "Retorno"
-    }
   },
   "denied": {
     "title": "Histórico indisponível",

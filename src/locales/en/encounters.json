@@ -1,0 +1,82 @@
+{
+  "list": {
+    "label": "Patient encounters",
+    "pages": "Encounter pages",
+    "pageAnnouncement": "Page {{page}} of the encounters",
+    "filter": "Show encounters",
+    "filters": {
+      "all": "All",
+      "mine": "Mine",
+      "specialties": "My specialties"
+    },
+    "emptyTitle": "No encounters yet",
+    "emptyText": "The patient's appointments and tests appear here, each with what was recorded in it.",
+    "emptyFilteredTitle": "Nothing in this filter",
+    "emptyFilteredText": "Change the filter to see the other encounters."
+  },
+  "card": {
+    "appointment": "Appointment",
+    "exam": "Test",
+    "withYou": "With you",
+    "records": "Encounter records",
+    "badges": {
+      "note": "Clinical note",
+      "exams_one": "{{count}} test",
+      "exams_other": "{{count}} tests",
+      "followUp": "Follow-up",
+      "documents_one": "{{count}} document",
+      "documents_other": "{{count}} documents",
+      "metrics": "Measurements",
+      "result": "Result"
+    }
+  },
+  "details": {
+    "note": "Clinical note",
+    "exams": "Requested tests",
+    "followUp": "Follow-up",
+    "followUpDue": "By {{date}}",
+    "documents": "Documents",
+    "revoked": "Revoked",
+    "metrics": "Measurements",
+    "pressure": "Blood pressure",
+    "weight": "Weight",
+    "cancelReason": "Cancellation reason",
+    "restricted": "The records of this appointment are only shown to doctors who saw the patient in the last 30 days.",
+    "nothing": "Nothing recorded in this appointment."
+  },
+  "exams": {
+    "views": {
+      "label": "Show tests",
+      "tracking": "Requests and tests",
+      "results": "Results"
+    },
+    "label": "Patient tests",
+    "pages": "Test pages",
+    "pageAnnouncement": "Page {{page}} of the tests",
+    "filter": "Stage",
+    "filters": {
+      "all": "All",
+      "requested": "Open",
+      "scheduled": "Scheduled",
+      "resulted": "With result"
+    },
+    "progress": {
+      "requested": "Open",
+      "scheduled": "Scheduled",
+      "resulted": "Result"
+    },
+    "steps": "Stage {{current}} of 3",
+    "requestedBy": "Requested by {{doctor}} on {{date}}",
+    "requestedByYou": "Requested by you on {{date}}",
+    "withoutRequest": "Booked without a request",
+    "scheduledFor": "Scheduled for {{date}}",
+    "doneOn": "Done on {{date}}, awaiting result",
+    "resultOn": "Result received on {{date}}",
+    "amended": "Amended, version {{version}}",
+    "seeResults": "See results",
+    "emptyTitle": "No tests yet",
+    "emptyText": "The patient's test requests and booked tests appear here, with the stage of each one.",
+    "emptyFilteredTitle": "Nothing at this stage",
+    "emptyFilteredText": "Change the stage to see the other tests."
+  }
+}

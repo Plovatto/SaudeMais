@@ -10,8 +10,8 @@ import { queryKeys } from '@lib/query-keys';
 import { fetchPatientSummary, isDenied } from './chart-api';
 import { MetricTrends } from './MetricTrends';
 import { PatientHeader } from './PatientHeader';
-import { PatientResults } from './PatientResults';
-import { PatientTimeline } from './PatientTimeline';
+import { PatientEncounters } from './PatientEncounters';
+import { PatientExams } from './PatientExams';
 
 const TABS_ID = 'patient-chart';
 
@@ -86,7 +86,7 @@ export function PatientChartPage() {
                 }
               />
               <TabPanel tabsId={TABS_ID} value={tab} className="mt-4 focus:outline-none">
-                {tab === 'timeline' ? <PatientTimeline patientId={id} /> : <PatientResults patientId={id} />}
+                {tab === 'timeline' ? <PatientEncounters patientId={id} /> : <PatientExams patientId={id} />}
               </TabPanel>
             </div>
           </div>
