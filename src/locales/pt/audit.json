@@ -50,6 +50,7 @@
     "announcements": "Comunicados",
     "glossary": "Glossário médico",
     "patientCharts": "Prontuários",
+    "closures": "Fechamentos de unidades",
     "clinicalNotes": "Prontuário"
   },
   "actions": {
@@ -120,6 +121,11 @@
     "patient_chart": {
       "read": "Histórico do paciente visto"
     },
+    "unit_closure": {
+      "created": "Fechamento de unidade criado",
+      "deleted": "Fechamento de unidade apagado",
+      "bookings_cancelled": "Agendamentos cancelados por fechamento"
+    },
     "clinical_note": {
       "created": "Evolução registrada",
       "updated": "Evolução alterada",
@@ -137,6 +143,7 @@
     "exam_result": "Resultado de exame",
     "announcement": "Comunicado",
     "translation_glossary": "Termo do glossário",
+    "unit_closure": "Fechamento de unidade",
     "clinical_note": "Evolução clínica"
   },
   "fields": {
@@ -192,7 +199,11 @@
     "term": "Termo",
     "builtInKey": "Termo padrão",
     "active": "Ativo",
-    "section": "Parte lida"
+    "section": "Parte lida",
+    "startsOn": "Primeiro dia",
+    "endsOn": "Último dia",
+    "cancelledBookings": "Agendamentos cancelados",
+    "units": "Unidades"
   },
   "values": {
     "yes": "Sim",

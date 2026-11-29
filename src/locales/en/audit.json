@@ -50,6 +50,7 @@
     "announcements": "Announcements",
     "glossary": "Medical glossary",
     "patientCharts": "Patient charts",
+    "closures": "Location closures",
     "clinicalNotes": "Medical records"
   },
   "actions": {
@@ -120,6 +121,11 @@
     "patient_chart": {
       "read": "Patient history viewed"
     },
+    "unit_closure": {
+      "created": "Location closure created",
+      "deleted": "Location closure deleted",
+      "bookings_cancelled": "Bookings cancelled by a closure"
+    },
     "clinical_note": {
       "created": "Clinical note recorded",
       "updated": "Clinical note changed",
@@ -137,6 +143,7 @@
     "exam_result": "Exam result",
     "announcement": "Announcement",
     "translation_glossary": "Glossary entry",
+    "unit_closure": "Location closure",
     "clinical_note": "Clinical note"
   },
   "fields": {
@@ -192,7 +199,11 @@
     "term": "Term",
     "builtInKey": "Built-in entry",
     "active": "Active",
-    "section": "Section read"
+    "section": "Section read",
+    "startsOn": "First day",
+    "endsOn": "Last day",
+    "cancelledBookings": "Cancelled bookings",
+    "units": "Locations"
   },
   "values": {
     "yes": "Yes",

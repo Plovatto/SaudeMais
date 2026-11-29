@@ -14,6 +14,7 @@ export const queryKeys = {
   },
   doctorSchedule: ['doctor-schedule'] as const,
   doctorTimeOff: ['doctor-time-off'] as const,
+  doctorClosures: ['doctor-closures'] as const,
   adminUsers: {
     all: ['admin-users'] as const,
     lists: ['admin-users', 'list'] as const,
@@ -68,6 +69,8 @@ export const queryKeys = {
     integrations: ['catalog', 'integrations'] as const,
     announcements: ['catalog', 'announcements'] as const,
     glossary: ['catalog', 'glossary'] as const,
+    closures: ['catalog', 'closures'] as const,
+    holidays: (year: number) => ['catalog', 'closures', 'holidays', year] as const,
     activeSpecialties: ['catalog', 'active-specialties'] as const,
     activeUnits: ['catalog', 'active-units'] as const,
     activeUnitsFor: (examTypeId: string) => ['catalog', 'active-units', examTypeId] as const,

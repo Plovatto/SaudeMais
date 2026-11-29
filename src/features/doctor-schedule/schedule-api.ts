@@ -28,3 +28,13 @@ export const timeOffQuery = queryOptions({
   queryKey: queryKeys.doctorTimeOff,
   queryFn: ({ signal }) => timeOffApi.list(signal),
 });
+
+const CLOSURES = '/api/doctor/closures';
+
+export type UnitClosure = ResponseOf<typeof CLOSURES, 'get'>['items'][number];
+
+export const closuresQuery = queryOptions({
+  queryKey: queryKeys.doctorClosures,
+  queryFn: ({ signal }) => apiFetch('get', CLOSURES, { signal }),
+  select: (data) => data.items,
+});

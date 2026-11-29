@@ -1,6 +1,7 @@
 import type { IconType } from 'react-icons';
 import {
   LuBuilding2,
+  LuCalendarOff,
   LuFlaskConical,
   LuHeartPulse,
   LuKeyRound,
@@ -35,6 +36,7 @@ type AreaKey =
   | 'announcements'
   | 'glossary'
   | 'patientCharts'
+  | 'closures'
   | 'clinicalNotes';
 
 const auditArea = <const Subjects extends readonly Subject[]>(
@@ -54,6 +56,7 @@ export const AUDIT_AREAS = [
   auditArea('announcements', LuMegaphone, 'accent', ['announcement']),
   auditArea('glossary', LuLanguages, 'info', ['translation_glossary']),
   auditArea('patientCharts', LuHeartPulse, 'success', ['patient_chart']),
+  auditArea('closures', LuCalendarOff, 'warning', ['unit_closure']),
   auditArea('clinicalNotes', LuNotebookPen, 'accent', ['clinical_note']),
 ] as const;
 
@@ -97,6 +100,9 @@ const ACTIONS = Object.keys({
   'translation_glossary.updated': true,
   'translation_glossary.deleted': true,
   'patient_chart.read': true,
+  'unit_closure.created': true,
+  'unit_closure.deleted': true,
+  'unit_closure.bookings_cancelled': true,
   'clinical_note.created': true,
   'clinical_note.updated': true,
   'clinical_note.read': true,
@@ -117,6 +123,7 @@ const ENTITIES = [
   'exam_result',
   'announcement',
   'translation_glossary',
+  'unit_closure',
   'clinical_note',
 ] as const;
 
@@ -199,6 +206,10 @@ const FIELDS = [
   'term',
   'builtInKey',
   'active',
+  'startsOn',
+  'endsOn',
+  'cancelledBookings',
+  'units',
 ] as const;
 
 const LABELS: Readonly<Record<string, string>> = liveLabels({}, FIELDS, (field) =>

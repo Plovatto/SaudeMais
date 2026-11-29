@@ -27,6 +27,7 @@ import { DurationCard } from './DurationCard';
 import { applyRangeErrors, rangeErrorPaths, weekdayOf, type RangePath } from './range-errors';
 import { scheduleApi, timeOffQuery, type DoctorSchedule, type ScheduleWarning } from './schedule-api';
 import { DAY_ORDER, scheduleSchema, toBody, toValues, unitFor, type ScheduleValues } from './schedule-schema';
+import { UnitClosuresCard } from './UnitClosuresCard';
 import { useTimeOff } from './useTimeOff';
 import { useWeeklySlots } from './useWeeklySlots';
 import { WarningAlert } from './WarningAlert';
@@ -175,6 +176,7 @@ function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
           <div className={cx('flex min-w-0 flex-col gap-4 max-lg:order-first lg:gap-5', stagger(1))}>
             <DurationCard control={control} schedule={base} slots={slots} />
             {timeOff.card}
+            <UnitClosuresCard />
           </div>
         </fieldset>
       </form>
