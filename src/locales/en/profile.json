@@ -95,8 +95,6 @@
   "edit": {
     "submit": "Save changes",
     "saved": "Details updated.",
-    "birthDate": "Date of birth",
-    "birthDateHint": "Optional. Leave blank to remove it.",
     "emailHint": "Used to sign in. To change it, contact the administration."
   },
   "password": {
@@ -108,8 +106,6 @@
   "validation": {
     "currentRequired": "Enter your current password.",
     "lettersAndNumbers": "The password must have letters and numbers.",
-    "differsFromCurrent": "The new password must be different from the current one.",
-    "birthDateRange": "Enter a date of birth within the last {{years}} years, no later than today.",
-    "incompleteBirthDate": "Complete the date of birth or leave the field blank."
+    "differsFromCurrent": "The new password must be different from the current one."
   }
 }

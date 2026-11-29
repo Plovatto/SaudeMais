@@ -95,8 +95,6 @@
   "edit": {
     "submit": "Salvar alterações",
     "saved": "Dados atualizados.",
-    "birthDate": "Data de nascimento",
-    "birthDateHint": "Opcional. Deixe em branco para remover.",
     "emailHint": "Usado para entrar. Para trocar, fale com a administração."
   },
   "password": {
@@ -108,8 +106,6 @@
   "validation": {
     "currentRequired": "Informe a senha atual.",
     "lettersAndNumbers": "A senha precisa ter letras e números.",
-    "differsFromCurrent": "A nova senha precisa ser diferente da atual.",
-    "birthDateRange": "Informe uma data de nascimento de até {{years}} anos atrás, sem passar de hoje.",
-    "incompleteBirthDate": "Complete a data de nascimento ou deixe o campo em branco."
+    "differsFromCurrent": "A nova senha precisa ser diferente da atual."
   }
 }

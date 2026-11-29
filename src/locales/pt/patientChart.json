@@ -9,6 +9,8 @@
     "age_one": "{{count}} ano",
     "age_other": "{{count}} anos",
     "noAge": "Idade não informada",
+    "cpf": "CPF {{cpf}}",
+    "cpfLabel": "CPF mascarado",
     "call": "Ligar",
     "email": "E-mail",
     "counts": "Consultas na clínica",

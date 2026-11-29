@@ -7,6 +7,7 @@ import { LuKeyRound, LuPower, LuSend, LuShieldCheck, LuShieldOff } from 'react-i
 import { FormShell } from '@components/forms/FormShell';
 import { FormTabs } from '@components/forms/FormTabs';
 import { IdentityHeader } from '@components/forms/IdentityHeader';
+import { MaskedCpfField } from '@components/forms/IdentityFields';
 import { PersonalDataFields } from '@components/forms/PersonalDataFields';
 import { Button, FormAlert, Reveal, SettingRow, StatusChip, Switch, useToast } from '@components/ui';
 import { tile } from '@components/ui/styles';
@@ -312,6 +313,7 @@ export function UserEditor({
                   locked={locks.isInactive}
                   ownAccount={false}
                 />
+                <MaskedCpfField cpf={user.cpf} />
                 <Reveal value={alert} className="[--reveal-gap:--spacing(3)]">
                   {(message) => <FormAlert>{message}</FormAlert>}
                 </Reveal>

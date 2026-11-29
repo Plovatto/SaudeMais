@@ -17,7 +17,6 @@ function renderSelect() {
   const queryClient = createQueryClient();
   queryClient.setQueryData(sessionQuery.queryKey, {
     ...testUser(),
-    birthDate: null,
     passwordChangedAt: null,
   });
   const fetchMock = mockFetch((path, init) =>

@@ -1395,7 +1395,7 @@ export interface paths {
         put?: never;
         /**
          * Pedir a criação de uma conta
-         * @description Recebe o pedido de uma conta de paciente. A resposta é sempre 202, sem corpo, antes de qualquer consulta, exista ou não uma conta com o e-mail, para não revelar quem tem conta; o e-mail é comparado sem distinguir maiúsculas. Nenhuma conta é criada aqui: o pedido fica guardado com os próprios dados (nome, telefone, senha e aceite dos termos de uso e da política de privacidade em vigor) e o e-mail recebe um link válido por 24 horas para `POST /api/users/verify-email`. Cada pedido tem o seu link, e um novo pedido para o mesmo e-mail nunca altera os dados de outro. Se o e-mail já tem conta, nada muda nela e o dono recebe um aviso com o endereço de entrada e o da página "Esqueci a senha". Para pedir outro link, basta enviar o cadastro de novo. Os e-mails não repetem nada do que foi digitado e seguem limites por destinatário, contados à parte para confirmações e avisos (no máximo 2 por dia para cada endereço vindos da mesma rede (/24 no IPv4, /64 no IPv6), 10 por dia para cada endereço no total e um por minuto); fora deles nada é enviado nem guardado. Pedidos não confirmados são apagados depois que vencem. Limite: 10 pedidos por hora por IP.
+         * @description Recebe o pedido de uma conta de paciente. A resposta é sempre 202, sem corpo, antes de qualquer consulta, exista ou não uma conta com o e-mail, para não revelar quem tem conta; o e-mail é comparado sem distinguir maiúsculas. Nenhuma conta é criada aqui: o pedido fica guardado com os próprios dados (nome, telefone, CPF, sexo, data de nascimento, senha e aceite dos termos de uso e da política de privacidade em vigor) e o e-mail recebe um link válido por 24 horas para `POST /api/users/verify-email`. Cada pedido tem o seu link, e um novo pedido para o mesmo e-mail nunca altera os dados de outro. Se o e-mail já tem conta, nada muda nela e o dono recebe um aviso com o endereço de entrada e o da página "Esqueci a senha". Para pedir outro link, basta enviar o cadastro de novo. A data de nascimento não pode ser no futuro (fuso de São Paulo) nem de mais de 120 anos atrás; esse erro volta como 400, sem consultar nenhuma conta. Se o CPF já pertence a outra conta, a resposta e o e-mail são os mesmos, e só a confirmação deixa de valer. Os e-mails não repetem nada do que foi digitado e seguem limites por destinatário, contados à parte para confirmações e avisos (no máximo 2 por dia para cada endereço vindos da mesma rede (/24 no IPv4, /64 no IPv6), 10 por dia para cada endereço no total e um por minuto); fora deles nada é enviado nem guardado. Pedidos não confirmados são apagados depois que vencem. Limite: 10 pedidos por hora por IP.
          */
         post: operations["registerUser"];
         delete?: never;
@@ -1415,7 +1415,7 @@ export interface paths {
         put?: never;
         /**
          * Confirmar o e-mail, criar a conta e entrar
-         * @description Cria a conta de paciente com os dados do pedido do link e já abre uma sessão, como o login sem "Lembrar de mim". Basta o link: a senha é a escolhida naquele pedido. Os outros pedidos pendentes do mesmo e-mail deixam de valer. Os administradores recebem o aviso `user_registered`. Se o e-mail já tem conta, o link não vale. Limite: 20 tentativas por IP a cada 15 minutos.
+         * @description Cria a conta de paciente com os dados do pedido do link e já abre uma sessão, como o login sem "Lembrar de mim". Basta o link: a senha é a escolhida naquele pedido. Os outros pedidos pendentes do mesmo e-mail deixam de valer. Os administradores recebem o aviso `user_registered`. Se o e-mail já tem conta, ou se o CPF do pedido passou a pertencer a outra conta, o link não vale, com a mesma resposta de link vencido, para não revelar quem tem conta. Limite: 20 tentativas por IP a cada 15 minutos.
          */
         post: operations["verifyEmail"];
         delete?: never;
@@ -1530,8 +1530,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Alterar nome, telefone ou nascimento
-         * @description Altera só os campos enviados. A data de nascimento não pode ser no futuro (fuso de São Paulo) nem antes de 1900. O e-mail não pode ser alterado nesta versão. Limite: 120 requisições de perfil por minuto por IP.
+         * Alterar dados pessoais e de identificação
+         * @description Altera só os campos enviados; se um deles é recusado, nada muda. A data de nascimento não pode ser no futuro (fuso de São Paulo) nem antes de 1900, e não pode ser removida. O CPF só pode ser informado enquanto a conta não tem um: depois de salvo, só a equipe da clínica corrige, para que a conta não troque de identidade. O sexo pode ser corrigido, mas não removido. O e-mail não pode ser alterado nesta versão. Limites: 120 requisições de perfil por minuto por IP e 10 alterações recusadas por conta a cada hora.
          */
         patch: operations["updateProfile"];
         trace?: never;
@@ -2853,6 +2853,23 @@ export interface components {
              * @enum {boolean}
              */
             acceptTerms: true;
+            /**
+             * @description CPF com ou sem pontuação; é gravado só com os 11 dígitos, depois de conferir os dígitos verificadores.
+             * @example 529.982.247-25
+             */
+            cpf: string;
+            /**
+             * @description Sexo clínico, usado na leitura de exames e na prescrição: `female` (feminino), `male` (masculino) ou `intersex` (intersexo). Não é identidade de gênero.
+             * @example female
+             * @enum {string}
+             */
+            sex: "female" | "male" | "intersex";
+            /**
+             * Format: date
+             * @description Data de nascimento (AAAA-MM-DD), de no máximo 120 anos atrás até hoje no fuso de São Paulo.
+             * @example 1986-03-12
+             */
+            birthDate: string;
         };
         UpdateProfileRequest: {
             /**
@@ -2866,16 +2883,28 @@ export interface components {
              */
             phone?: null | "" | string;
             /**
-             * @description Data de nascimento (AAAA-MM-DD), de no máximo 120 anos atrás até hoje no fuso de São Paulo. Uma data já salva continua aceita. Envie `null` para remover.
+             * Format: date
+             * @description Data de nascimento (AAAA-MM-DD), de no máximo 120 anos atrás até hoje no fuso de São Paulo. Uma data já salva continua aceita. Não pode ser removida.
              * @example 1986-03-12
              */
-            birthDate?: null | "" | string;
+            birthDate?: string;
             /**
              * @description Idioma escolhido para a interface, os e-mails e as exportações: `pt` (português) ou `en` (inglês).
              * @example en
              * @enum {string}
              */
             locale?: "pt" | "en";
+            /**
+             * @description CPF com ou sem pontuação. Só pode ser informado enquanto a conta não tem CPF; depois de salvo, reenviar o mesmo número não muda nada e outro número é recusado.
+             * @example 529.982.247-25
+             */
+            cpf?: string;
+            /**
+             * @description Sexo clínico, usado na leitura de exames e na prescrição: `female` (feminino), `male` (masculino) ou `intersex` (intersexo). Não é identidade de gênero.
+             * @example female
+             * @enum {string}
+             */
+            sex?: "female" | "male" | "intersex";
         };
         ChangePasswordRequest: {
             /** @example senha-segura-123 */
@@ -2940,6 +2969,19 @@ export interface components {
              * @example 1986-03-12
              */
             birthDate: string | null;
+            /**
+             * @description CPF completo, só com os 11 dígitos; nulo se a conta ainda não tem CPF.
+             * @example 52998224725
+             */
+            cpf: string | null;
+            /**
+             * @description Sexo clínico; nulo se ainda não informado.
+             * @example female
+             * @enum {string|null}
+             */
+            sex: "female" | "male" | "intersex" | null;
+            /** @description Se a conta já tem CPF, sexo e data de nascimento. Sem eles, agendar consultas e exames é recusado com `PATIENT_IDENTITY_INCOMPLETE`. */
+            identityComplete: boolean;
             /**
              * Format: date-time
              * @description Última troca de senha; nula se a senha nunca foi trocada.
@@ -3046,6 +3088,11 @@ export interface components {
             registryUf: string;
         };
         AdminUser: components["schemas"]["User"] & {
+            /**
+             * @description CPF mascarado, com só os seis dígitos do meio à mostra (`***.982.247-**`); nulo enquanto a conta não tem CPF.
+             * @example ***.982.247-**
+             */
+            cpf: string | null;
             /** Format: date-time */
             deactivatedAt: string | null;
             /**
@@ -5885,6 +5932,17 @@ export interface components {
                 phone: string | null;
                 /** @example ana.silva@email.com */
                 email: string;
+                /**
+                 * @description Sexo clínico: `female`, `male` ou `intersex`; nulo enquanto o paciente não informou.
+                 * @example female
+                 * @enum {string|null}
+                 */
+                sex: "female" | "male" | "intersex" | null;
+                /**
+                 * @description CPF mascarado, com só os seis dígitos do meio à mostra (`***.982.247-**`); nulo enquanto a conta não tem CPF.
+                 * @example ***.982.247-**
+                 */
+                cpf: string | null;
             };
             /** @description Totais das consultas do paciente na clínica. */
             counts: {
@@ -7402,6 +7460,18 @@ export interface components {
                 note: string | null;
             }[];
         };
+        UpdateUserRequest: {
+            /**
+             * @description Nome completo, de 2 a 120 caracteres.
+             * @example Ana Maria Silva
+             */
+            fullName?: string;
+            /**
+             * @description Telefone com DDD. Números brasileiros sem código do país ganham `+55`; é gravado em E.164. Envie `null` para remover.
+             * @example (11) 98765-4321
+             */
+            phone?: null | "" | string;
+        };
     };
     responses: never;
     parameters: {
@@ -8374,7 +8444,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["UpdateProfileRequest"];
+                "application/json": components["schemas"]["UpdateUserRequest"];
             };
         };
         responses: {
@@ -10409,7 +10479,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), unidade fechada no dia (`UNIT_CLOSED`), limite de agendamentos ativos (`ACTIVE_LIMIT`), especialidade que o médico não atende (`SPECIALTY_MISMATCH`), consulta consigo mesmo (`SELF_BOOKING`), retorno sugerido que não está em aberto (`FOLLOW_UP_UNAVAILABLE`) ou consulta de retorno com outro tipo (`FOLLOW_UP_VISIT_TYPE`). */
+            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), unidade fechada no dia (`UNIT_CLOSED`), limite de agendamentos ativos (`ACTIVE_LIMIT`), especialidade que o médico não atende (`SPECIALTY_MISMATCH`), consulta consigo mesmo (`SELF_BOOKING`), retorno sugerido que não está em aberto (`FOLLOW_UP_UNAVAILABLE`) ou consulta de retorno com outro tipo (`FOLLOW_UP_VISIT_TYPE`). Conta sem CPF, sexo ou data de nascimento não agenda (`PATIENT_IDENTITY_INCOMPLETE`); veja `identityComplete` em `GET /api/me`. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -14781,7 +14851,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), unidade fechada no dia (`UNIT_CLOSED`), limite de agendamentos ativos (`ACTIVE_LIMIT`) ou pedido de exame que não está em aberto (`EXAM_REQUEST_UNAVAILABLE`). */
+            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), unidade fechada no dia (`UNIT_CLOSED`), limite de agendamentos ativos (`ACTIVE_LIMIT`) ou pedido de exame que não está em aberto (`EXAM_REQUEST_UNAVAILABLE`). Conta sem CPF, sexo ou data de nascimento não agenda (`PATIENT_IDENTITY_INCOMPLETE`); veja `identityComplete` em `GET /api/me`. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -17149,7 +17219,7 @@ export interface operations {
                     "application/json": components["schemas"]["LoginResponse"];
                 };
             };
-            /** @description Dados inválidos, ou link inválido, usado ou vencido, ou e-mail que já tem conta (`INVALID_VERIFICATION_TOKEN`). */
+            /** @description Dados inválidos, ou link inválido, usado ou vencido, ou e-mail ou CPF que já tem conta (`INVALID_VERIFICATION_TOKEN`). */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -18012,6 +18082,24 @@ export interface operations {
                      * @example {
                      *       "message": "Sua sessão expirou. Entre novamente.",
                      *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description CPF já usado em outra conta (`CPF_UNAVAILABLE`, sem dizer qual) ou diferente do CPF já salvo (`CPF_LOCKED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este CPF não pode ser usado nesta conta. Se ele é seu, fale com a equipe da clínica.",
+                     *       "code": "CPF_UNAVAILABLE",
+                     *       "fields": {
+                     *         "cpf": "Este CPF não pode ser usado nesta conta. Se ele é seu, fale com a equipe da clínica."
+                     *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];

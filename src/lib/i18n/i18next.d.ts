@@ -16,6 +16,7 @@ import type doctorSchedule from '@/locales/pt/doctorSchedule.json';
 import type documents from '@/locales/pt/documents.json';
 import type errors from '@/locales/pt/errors.json';
 import type errorsPage from '@/locales/pt/errorsPage.json';
+import type identity from '@/locales/pt/identity.json';
 import type legal from '@/locales/pt/legal.json';
 import type nav from '@/locales/pt/nav.json';
 import type notifications from '@/locales/pt/notifications.json';
@@ -52,6 +53,7 @@ declare module 'i18next' {
       documents: typeof documents;
       errors: typeof errors;
       errorsPage: typeof errorsPage;
+      identity: typeof identity;
       legal: typeof legal;
       nav: typeof nav;
       notifications: typeof notifications;

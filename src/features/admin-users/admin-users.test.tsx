@@ -25,6 +25,7 @@ const person = (id: string, fullName: string, overrides: Partial<AdminUser> = {}
   phone: null,
   locale: null,
   roles: ['patient'],
+  cpf: null,
   deactivatedAt: null,
   anonymizedAt: null,
   createdAt: '2026-11-01T12:00:00.000Z',
@@ -329,6 +330,20 @@ describe('edit user', () => {
     expect(patch).toHaveBeenCalledWith({ fullName: 'Ana F. Souza', phone: null });
     await waitFor(() => expect(router.state.location.search).toBe(''));
     await waitFor(() => expect(lists()).toBeGreaterThan(before));
+  });
+
+  it('shows the CPF only masked and read-only', async () => {
+    serve({
+      '/api/admin/users': listOf(ana),
+      '/api/admin/users/ana': () => ok(detail({ ...ana, cpf: '***.982.247-**' })),
+    });
+    renderApp('/admin/usuarios?usuario=ana');
+
+    const dialog = await panel('Editar usuário');
+    const cpf = await within(dialog).findByRole('textbox', { name: 'CPF' });
+    expect(cpf).toHaveValue('***.982.247-**');
+    expect(cpf).toHaveAttribute('readonly');
+    expect(cpf).toHaveAccessibleDescription('Mascarado: só o paciente vê o CPF completo.');
   });
 
   it('keeps the panel open while the changes are saved', async () => {

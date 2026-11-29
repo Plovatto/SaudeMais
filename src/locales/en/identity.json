@@ -1,0 +1,46 @@
+{
+  "fields": {
+    "cpf": "CPF",
+    "cpfPlaceholder": "000.000.000-00",
+    "cpfHint": "Numbers alone are enough. Once saved, it cannot be changed here.",
+    "cpfLockedHint": "The CPF does not change once saved. To correct it, contact the clinic team.",
+    "sex": "Sex",
+    "sexPlaceholder": "Choose",
+    "sexHint": "Biological sex, used to read exams and in prescriptions.",
+    "birthDate": "Date of birth",
+    "birthDateHint": "We use it to work out your age at the visit.",
+    "maskedHint": "Masked: only the patient sees the full CPF.",
+    "notInformed": "Not provided"
+  },
+  "sexes": {
+    "female": "Female",
+    "male": "Male",
+    "intersex": "Intersex"
+  },
+  "sexHints": {
+    "female": "Female biological sex.",
+    "male": "Male biological sex.",
+    "intersex": "Sex characteristics that do not fit only female or male."
+  },
+  "validation": {
+    "cpfRequired": "Enter your CPF.",
+    "cpfInvalid": "Check the CPF: the digits do not match.",
+    "sexRequired": "Choose the sex.",
+    "birthDateRequired": "Enter the date of birth.",
+    "birthDateRange": "Enter a date of birth no more than {{years}} years ago and not after today.",
+    "incompleteBirthDate": "Complete the date of birth."
+  },
+  "section": {
+    "title": "Identification",
+    "missing": "Still missing",
+    "complete": "Complete now"
+  },
+  "gate": {
+    "title": "Complete your details to book",
+    "description": "The clinic needs your CPF, sex and date of birth to open your medical record. It takes less than a minute.",
+    "missing": "Still missing",
+    "action": "Complete profile",
+    "back": "Back to booking"
+  },
+  "saved": "Details complete. You can book now."
+}

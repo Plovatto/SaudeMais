@@ -4,6 +4,7 @@ import {
   confirmationMatches,
   emailField,
   fullNameField,
+  identityFields,
   newPasswordFields,
   phoneField,
 } from '@lib/validation/account-fields';
@@ -19,6 +20,7 @@ export const registerSchema = z
     fullName: fullNameField,
     email: emailField,
     phone: phoneField,
+    ...identityFields,
     ...newPasswordFields,
     acceptTerms: z.boolean().refine(Boolean, { error: () => i18n.t('auth:validation.acceptTerms') }),
   })
@@ -29,6 +31,7 @@ export const emailLinkSchema = z.object({ email: emailField });
 export const resetPasswordSchema = z.object(newPasswordFields).refine(...confirmationMatches);
 
 export type LoginValues = z.infer<typeof loginSchema>;
-export type RegisterValues = z.infer<typeof registerSchema>;
+export type RegisterValues = z.input<typeof registerSchema>;
+export type RegisterBody = z.output<typeof registerSchema>;
 export type EmailLinkValues = z.infer<typeof emailLinkSchema>;
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;

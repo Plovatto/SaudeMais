@@ -1,0 +1,22 @@
+export const CPF_LENGTH = 11;
+
+export const cpfDigits = (value: string) => value.replace(/\D/g, '').slice(0, CPF_LENGTH);
+
+function checkDigit(digits: string, length: number): number {
+  let sum = 0;
+  for (let index = 0; index < length; index += 1) sum += Number(digits[index]) * (length + 1 - index);
+  const rest = (sum * 10) % 11;
+  return rest === 10 ? 0 : rest;
+}
+
+export function isValidCpf(value: string): boolean {
+  const digits = value.replace(/\D/g, '');
+  if (digits.length !== CPF_LENGTH || /^(\d)\1{10}$/.test(digits)) return false;
+  return checkDigit(digits, 9) === Number(digits[9]) && checkDigit(digits, 10) === Number(digits[10]);
+}
+
+export function formatCpf(value: string): string {
+  const digits = cpfDigits(value);
+  const groups = [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6, 9)].filter(Boolean).join('.');
+  return digits.length > 9 ? `${groups}-${digits.slice(9)}` : groups;
+}
