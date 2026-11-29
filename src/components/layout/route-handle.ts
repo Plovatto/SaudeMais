@@ -4,8 +4,6 @@ import { AREA_PARAM, DEFAULT_ROLE, roleFromSlug, type NavKey, type Role } from '
 import { useCurrentUser } from '@lib/auth/useSession';
 
 export interface RouteSeo {
-  title?: string;
-  description?: string;
   index?: boolean;
 }
 
@@ -19,9 +17,7 @@ export interface RouteHandle {
 
 export const APP_NAME = SITE_NAME;
 
-export function pageTitle(title: string | undefined): string {
-  return title && title !== APP_NAME ? `${title} · ${APP_NAME}` : APP_NAME;
-}
+export { pageTitle } from '@config/site';
 
 export function useRouteHandle(): RouteHandle {
   return useMatches().reduce<RouteHandle>(
