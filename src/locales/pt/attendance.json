@@ -1,0 +1,50 @@
+{
+  "badge": {
+    "label": "Presença confirmada",
+    "title": "Presença confirmada em {{when}}"
+  },
+  "confirm": {
+    "action": "Confirmar presença",
+    "success": "Presença confirmada. Até lá!",
+    "stale": "Este agendamento mudou. Atualizamos a tela."
+  },
+  "page": {
+    "titles": {
+      "loading": "Carregando seu agendamento",
+      "ready": "Você vai comparecer?",
+      "confirmed": "Presença confirmada",
+      "cancelled": "Agendamento cancelado",
+      "expired": "Link vencido",
+      "invalid": "Link inválido",
+      "failed": "Não deu para carregar"
+    },
+    "subtitles": {
+      "loading": "Só um instante.",
+      "ready": "Confirme sua presença ou avise se não puder ir.",
+      "confirmed": "Obrigado por avisar. Esperamos você no horário marcado.",
+      "cancelled": "O horário foi liberado. Você pode agendar outro quando quiser.",
+      "expired": "Este link não vale mais: o agendamento já passou, mudou ou foi cancelado.",
+      "invalid": "Confira se o endereço do e-mail foi copiado inteiro.",
+      "failed": "Verifique sua conexão e tente de novo."
+    },
+    "loading": "Carregando o agendamento",
+    "summary": "Resumo do agendamento",
+    "appointment": "Consulta",
+    "exam": "Exame",
+    "with": "{{doctor}} · {{specialty}}",
+    "confirmedAt": "Presença confirmada em {{when}}",
+    "cantGo": "Não vou poder ir",
+    "cancelTitle": "Cancelar agendamento",
+    "cancelSummary": "O horário fica livre para outra pessoa.",
+    "late": "Faltam poucas horas: o cancelamento fica registrado como tardio.",
+    "cancelled": "Agendamento cancelado.",
+    "signIn": "Entrar no Saúde+",
+    "seeBookings": "Quer ver todos os seus agendamentos?",
+    "when": "Quando",
+    "where": "Onde",
+    "hints": {
+      "expired": "Pelo app você vê, remarca ou cancela seus agendamentos.",
+      "invalid": "Abra o link direto do e-mail de lembrete mais recente."
+    }
+  }
+}

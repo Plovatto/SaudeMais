@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
 import { bookingStatus, hasStarted } from '@components/bookings/booking-display';
 import { DateTile } from '@components/bookings/DateTile';
 import { AnimatedList, ListRow, StatusChip } from '@components/ui';
@@ -57,7 +58,14 @@ export function AgendaRow({
           · {visitTypeLabels[appointment.visitType]}
         </>
       }
-      trailing={<StatusChip tone={status.tone}>{status.label}</StatusChip>}
+      trailing={
+        <span className="flex items-center gap-1.5">
+          {appointment.attendanceConfirmedAt && (
+            <AttendanceBadge confirmedAt={appointment.attendanceConfirmedAt} compact />
+          )}
+          <StatusChip tone={status.tone}>{status.label}</StatusChip>
+        </span>
+      }
     />
   );
 }

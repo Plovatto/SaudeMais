@@ -47,6 +47,7 @@ type AuthScreenName =
   | 'ForgotPasswordPage'
   | 'ResetPasswordPage'
   | 'ConfirmEmailPage'
+  | 'AttendancePage'
   | 'TermsPage'
   | 'PrivacyPage'
   | 'RoleSelectPage';
@@ -62,9 +63,7 @@ const areaScreens: Record<string, typeof placeholder> = {
   auditoria: lazyComponent(async () => (await import('@features/admin-audit')).AuditLogPage),
   'configuracoes/*': lazyComponent(async () => (await import('@features/admin-settings')).AdminSettingsPage),
   agenda: lazyComponent(async () => (await import('@features/doctor-agenda')).DoctorAgendaPage),
-  'pacientes/:id/exames': lazyComponent(
-    async () => (await import('@features/patient-results')).PatientResultsPage,
-  ),
+  'pacientes/:id/*': lazyComponent(async () => (await import('@features/patient-chart')).PatientChartPage),
   disponibilidade: lazyComponent(async () => (await import('@features/doctor-schedule')).DoctorSchedulePage),
   'consultas/nova': lazyComponent(
     async () => (await import('@features/book-appointment')).BookAppointmentPage,
@@ -186,6 +185,7 @@ export const routes: RouteObject[] = [
             lazy: authScreen('ConfirmEmailPage'),
             surface: 'brand',
           }),
+          page('presenca', 'pages.attendance', { lazy: authScreen('AttendancePage'), surface: 'brand' }),
           { path: '403', handle: { title: 'pages.forbidden' }, Component: ForbiddenPage },
           notFound,
         ],

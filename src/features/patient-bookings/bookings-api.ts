@@ -46,6 +46,7 @@ async function getAppointment(id: string, signal: AbortSignal): Promise<PatientB
     publicCode: null,
     hasResult: false,
     unit: appointment.unit,
+    attendanceConfirmedAt: appointment.attendanceConfirmedAt,
     cancellation: appointment.cancellation,
     actions: appointment.patientActions,
   };
@@ -67,6 +68,7 @@ async function getExamBooking(id: string, signal: AbortSignal): Promise<PatientB
     publicCode: exam.publicCode,
     hasResult: exam.hasResult,
     unit: exam.unit,
+    attendanceConfirmedAt: exam.attendanceConfirmedAt,
     cancellation: exam.cancellation,
     actions: exam.actions,
   };

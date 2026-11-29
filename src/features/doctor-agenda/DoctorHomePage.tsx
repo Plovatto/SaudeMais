@@ -29,6 +29,7 @@ import { AppointmentQueue } from './AppointmentQueue';
 import { COMPLETE, CONFIRM, NO_SHOW } from './decisions';
 import { ActionTarget, DecisionButton } from './DecisionButton';
 import { agendaRangeQuery, nextAppointmentQuery } from './doctor-api';
+import { DoctorInsights } from './DoctorInsights';
 import { TodayAgenda } from './TodayAgenda';
 import { useAppointmentActions } from './useAppointmentActions';
 
@@ -210,6 +211,9 @@ export function DoctorHomePage() {
             <TodayAgenda query={day} now={now} onView={actions.view} />
           </div>
         </div>
+      </div>
+      <div className={stagger(5)}>
+        <DoctorInsights />
       </div>
       {actions.dialogs}
     </div>

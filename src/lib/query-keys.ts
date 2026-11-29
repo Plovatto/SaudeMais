@@ -51,6 +51,10 @@ export const queryKeys = {
     range: (from: string, to: string) => ['doctor', 'range', from, to] as const,
     patientResults: (patientId: string, page: number) =>
       ['doctor', 'patient-results', patientId, page] as const,
+    patientSummary: (patientId: string) => ['doctor', 'patient-summary', patientId] as const,
+    patientTimeline: (patientId: string, cursor: string) =>
+      ['doctor', 'patient-timeline', patientId, cursor] as const,
+    insights: (days: string) => ['doctor', 'insights', days] as const,
     visitRecord: (appointmentId: string) => ['doctor', 'visit-record', appointmentId] as const,
   },
   catalog: {

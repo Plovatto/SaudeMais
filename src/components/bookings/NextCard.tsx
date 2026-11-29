@@ -22,6 +22,7 @@ export type NextItem = Target & {
   when: string;
   detail: string;
   tag?: ReactNode;
+  action?: ReactNode;
 };
 
 export interface NextCardProps {
@@ -77,9 +78,10 @@ function NextBody({ label, query, next, empty }: NextCardProps) {
       </section>
     );
   }
+  const withAction = next.action !== undefined;
   const className = cx(
     cardClass,
-    lift,
+    !withAction && lift,
     'shadow-raised group can-hover:border-role-soft-strong can-hover:shadow-overlay w-full min-w-0 text-start',
   );
   const content = (
@@ -99,14 +101,23 @@ function NextBody({ label, query, next, empty }: NextCardProps) {
       </span>
     </>
   );
-  return next.to !== undefined ? (
-    <Link to={next.to} className={className}>
-      {content}
-    </Link>
-  ) : (
-    <button type="button" aria-haspopup="dialog" onClick={next.onOpen} className={className}>
-      {content}
-    </button>
+  const target = cx(className, withAction && 'pb-[78px]');
+  const card =
+    next.to !== undefined ? (
+      <Link to={next.to} className={target}>
+        {content}
+      </Link>
+    ) : (
+      <button type="button" aria-haspopup="dialog" onClick={next.onOpen} className={target}>
+        {content}
+      </button>
+    );
+  if (!withAction) return card;
+  return (
+    <div className={cx(lift, 'relative')}>
+      {card}
+      <div className="absolute inset-x-5 bottom-5 flex">{next.action}</div>
+    </div>
   );
 }
 

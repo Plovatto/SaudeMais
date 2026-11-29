@@ -1,0 +1,50 @@
+{
+  "badge": {
+    "label": "Attendance confirmed",
+    "title": "Attendance confirmed on {{when}}"
+  },
+  "confirm": {
+    "action": "Confirm attendance",
+    "success": "Attendance confirmed. See you there!",
+    "stale": "This booking has changed. We refreshed the screen."
+  },
+  "page": {
+    "titles": {
+      "loading": "Loading your booking",
+      "ready": "Will you be there?",
+      "confirmed": "Attendance confirmed",
+      "cancelled": "Booking cancelled",
+      "expired": "Link expired",
+      "invalid": "Invalid link",
+      "failed": "Could not load"
+    },
+    "subtitles": {
+      "loading": "Just a moment.",
+      "ready": "Confirm your attendance or let us know if you cannot go.",
+      "confirmed": "Thanks for letting us know. We will see you at the booked time.",
+      "cancelled": "The time is free again. You can book another whenever you like.",
+      "expired": "This link is no longer valid: the booking has passed, changed or was cancelled.",
+      "invalid": "Check that the whole address from the e-mail was copied.",
+      "failed": "Check your connection and try again."
+    },
+    "loading": "Loading the booking",
+    "summary": "Booking summary",
+    "appointment": "Appointment",
+    "exam": "Exam",
+    "with": "{{doctor}} · {{specialty}}",
+    "confirmedAt": "Attendance confirmed on {{when}}",
+    "cantGo": "I can’t go",
+    "cancelTitle": "Cancel booking",
+    "cancelSummary": "The time becomes free for someone else.",
+    "late": "Only a few hours left: the cancellation is recorded as late.",
+    "cancelled": "Booking cancelled.",
+    "signIn": "Sign in to Saúde+",
+    "seeBookings": "Want to see all your bookings?",
+    "when": "When",
+    "where": "Where",
+    "hints": {
+      "expired": "In the app you can see, reschedule or cancel your bookings.",
+      "invalid": "Open the link straight from the latest reminder e-mail."
+    }
+  }
+}

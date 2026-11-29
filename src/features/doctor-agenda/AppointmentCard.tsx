@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { LuCircleX, LuClock, LuFileText, LuMapPin, LuPhone } from 'react-icons/lu';
+import { LuCircleX, LuClock, LuFileText, LuHistory, LuMapPin, LuPhone } from 'react-icons/lu';
+import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
 import { CancellationNote, Note, PhoneLink } from '@components/bookings/BookingDetails';
 import { bookingStatus, hasStarted } from '@components/bookings/booking-display';
 import { DateTile } from '@components/bookings/DateTile';
 import { Button, ButtonLink, InfoList, Morph, Reveal, StatusChip } from '@components/ui';
 import { footerBar } from '@components/ui/styles';
-import { patientMorph, resultsLink } from '@constants/patient-results';
+import { chartLink, patientMorph, resultsLink } from '@constants/patient-results';
 import { visitTypeLabels } from '@constants/visit-types';
 import type { DoctorAppointment } from '@lib/api/models';
 import { cx } from '@lib/cx';
@@ -29,9 +30,14 @@ export function AppointmentStatus({
 }) {
   const status = bookingStatus(appointment, 'doctor');
   return (
-    <StatusChip tone={status.tone} icon={status.icon} className={className}>
-      {status.label}
-    </StatusChip>
+    <span className={cx('flex flex-wrap items-center gap-1.5', className)}>
+      <StatusChip tone={status.tone} icon={status.icon}>
+        {status.label}
+      </StatusChip>
+      {appointment.attendanceConfirmedAt && (
+        <AttendanceBadge confirmedAt={appointment.attendanceConfirmedAt} />
+      )}
+    </span>
   );
 }
 
@@ -125,9 +131,10 @@ export function AppointmentActions({
   morphFrom,
   ...state
 }: AppointmentActionsProps) {
-  const { t } = useTranslation('doctorAgenda');
+  const { t } = useTranslation(['doctorAgenda', 'patientChart']);
   const { actions, patient } = appointment;
-  const { decisions, reviewable, any } = availableActions(appointment);
+  const { decisions, reviewable, chartable, any } = availableActions(appointment);
+  const morph = morphFrom && patientMorph(morphFrom, appointment.id);
 
   const Wrapper = footer ? 'footer' : 'div';
   return (
@@ -148,11 +155,15 @@ export function AppointmentActions({
               <ActionTarget appointment={appointment} />
             </Button>
           )}
+          {chartable && (
+            <ButtonLink {...chartLink(patient, morph)} variant="secondary">
+              <LuHistory aria-hidden />
+              {t('patientChart:link')}
+              <ActionTarget appointment={appointment} />
+            </ButtonLink>
+          )}
           {reviewable && (
-            <ButtonLink
-              {...resultsLink(patient, morphFrom && patientMorph(morphFrom, appointment.id))}
-              variant="secondary"
-            >
+            <ButtonLink {...resultsLink(patient, morph)} variant="secondary">
               <LuFileText aria-hidden />
               {t('detail.results')}
               <ActionTarget appointment={appointment} />

@@ -49,6 +49,7 @@
     "examResults": "Exam results",
     "announcements": "Announcements",
     "glossary": "Medical glossary",
+    "patientCharts": "Patient charts",
     "clinicalNotes": "Medical records"
   },
   "actions": {
@@ -115,6 +116,9 @@
       "created": "Glossary entry created",
       "updated": "Glossary entry changed",
       "deleted": "Glossary entry deleted"
+    },
+    "patient_chart": {
+      "read": "Patient history viewed"
     },
     "clinical_note": {
       "created": "Clinical note recorded",
@@ -185,7 +189,8 @@
     "auditRetentionDays": "Audit log kept",
     "term": "Term",
     "builtInKey": "Built-in entry",
-    "active": "Active"
+    "active": "Active",
+    "section": "Section read"
   },
   "values": {
     "yes": "Yes",

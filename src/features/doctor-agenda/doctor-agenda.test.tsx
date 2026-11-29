@@ -242,6 +242,19 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     ]);
   });
 
+  it('shows which patients confirmed attendance in the rows and the detail', async () => {
+    const attending = confirmed('a1', { attendanceConfirmedAt: '2030-01-09T12:00:00.000Z' });
+    serve({ lists: { confirmed: [attending, confirmed('a2', patient('p2', 'Bruno Lima'))] } });
+    const { user } = renderApp(CONFIRMED_URL);
+
+    expect(await screen.findByRole('button', { name: /^Andreia Soares/ })).toHaveTextContent(
+      'Presença confirmada',
+    );
+    expect(screen.getByRole('button', { name: /^Bruno Lima/ })).not.toHaveTextContent('Presença confirmada');
+    const detail = await openDetail(user);
+    expect(detail.getAllByText('Presença confirmada')[0]).toBeVisible();
+  });
+
   it('opens the detail in a sheet with the patient phone, notes and unit', async () => {
     serve({ lists: { pending: [appointment('a1', { notes: 'Dor no peito\nhá dois dias' })] } });
     const { user, router } = renderApp(PENDING_URL);
@@ -487,6 +500,9 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     const jair = await linkIn('Jair Oliveira');
     expect(jair).toHaveAttribute('href', '/medico/pacientes/p2/exames');
     expect(jair).toHaveAccessibleName(/^Ver exames do paciente: Jair Oliveira/);
+    expect(
+      (await detailOf('Jair Oliveira')).getByRole('link', { name: /^Histórico do paciente/ }),
+    ).toHaveAttribute('href', '/medico/pacientes/p2');
     const andreia = await linkIn('Andreia Soares');
     expect(andreia).toHaveAttribute('href', '/medico/pacientes/p-a1/exames');
 
@@ -497,7 +513,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
       }),
     });
     await user.click(andreia);
-    expect(await screen.findByRole('heading', { level: 1, name: 'Exames de Andreia Soares' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Andreia Soares' })).toBeVisible();
   });
 
   it('completes with the start time it showed and refreshes the doctor data', async () => {

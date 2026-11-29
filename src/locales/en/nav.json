@@ -33,7 +33,7 @@
     "agenda": "Schedule",
     "availability": "Office hours",
     "availabilityShort": "Hours",
-    "patientExams": "Patient exams",
+    "patientChart": "Patient history",
     "dashboard": "Dashboard",
     "users": "Users",
     "reports": "Reports",
@@ -48,6 +48,7 @@
     "privacy": "Privacy policy",
     "resetPassword": "Create new password",
     "confirmEmail": "Confirm email",
+    "attendance": "Confirm attendance",
     "notFound": "Page not found",
     "forbidden": "Access denied"
   },

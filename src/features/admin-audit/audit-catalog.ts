@@ -2,6 +2,7 @@ import type { IconType } from 'react-icons';
 import {
   LuBuilding2,
   LuFlaskConical,
+  LuHeartPulse,
   LuKeyRound,
   LuLanguages,
   LuMegaphone,
@@ -33,6 +34,7 @@ type AreaKey =
   | 'examResults'
   | 'announcements'
   | 'glossary'
+  | 'patientCharts'
   | 'clinicalNotes';
 
 const auditArea = <const Subjects extends readonly Subject[]>(
@@ -51,6 +53,7 @@ export const AUDIT_AREAS = [
   auditArea('examResults', LuFlaskConical, 'success', ['exam_result']),
   auditArea('announcements', LuMegaphone, 'accent', ['announcement']),
   auditArea('glossary', LuLanguages, 'info', ['translation_glossary']),
+  auditArea('patientCharts', LuHeartPulse, 'success', ['patient_chart']),
   auditArea('clinicalNotes', LuNotebookPen, 'accent', ['clinical_note']),
 ] as const;
 
@@ -93,6 +96,7 @@ const ACTIONS = Object.keys({
   'translation_glossary.created': true,
   'translation_glossary.updated': true,
   'translation_glossary.deleted': true,
+  'patient_chart.read': true,
   'clinical_note.created': true,
   'clinical_note.updated': true,
   'clinical_note.read': true,

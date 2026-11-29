@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import type { renderApp } from './render-app';
+import { doctorInsights, INSIGHTS } from './patient-chart-fixtures';
 import { serveApi, testUser, type ApiCall, type ApiRoute, type MockResponse } from './render-app';
 import type { DoctorAppointment } from '@lib/api/models';
 import { civilDateInSaoPaulo } from '@lib/date';
@@ -31,6 +32,7 @@ export const appointment = (id: string, overrides: Partial<DoctorAppointment> = 
   patient: { id: `p-${id}`, fullName: 'Andreia Soares', phone: '+5511987654321' },
   specialty: { id: 's1', name: 'Cardiologia', council: 'CRM' },
   unit: { id: 'u1', name: 'Hospital Central', address: 'Rua das Flores, 123', phone: '+551133334444' },
+  attendanceConfirmedAt: null,
   cancellation: null,
   actions: actions({ canConfirm: true, canCancel: true }),
   ...overrides,
@@ -92,6 +94,7 @@ export const serve = ({
     ['doctor'],
     {
       [HOME]: () => ({ status: 200, body: homeData }),
+      [INSIGHTS]: () => ({ status: 200, body: doctorInsights() }),
       [LIST]: (_method, _body, url) => {
         const tab = (url.searchParams.get('tab') ?? 'pending') as AgendaTab | 'all';
         const count = (key: AgendaTab) => totals[key] ?? lists[key]?.length ?? 0;
