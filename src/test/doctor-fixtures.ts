@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import type { renderApp } from './render-app';
+import { doctorInsights, INSIGHTS } from './patient-chart-fixtures';
 import { serveApi, testUser, type ApiCall, type MockResponse } from './render-app';
 import type { DoctorAppointment } from '@lib/api/models';
 import { civilDateInSaoPaulo } from '@lib/date';
@@ -84,6 +85,7 @@ export const serve = ({ lists = {}, homeData = home(), action, totals = {}, loca
     ['doctor'],
     {
       [HOME]: () => ({ status: 200, body: homeData }),
+      [INSIGHTS]: () => ({ status: 200, body: doctorInsights() }),
       [LIST]: (_method, _body, url) => {
         const tab = (url.searchParams.get('tab') ?? 'pending') as AgendaTab | 'all';
         const count = (key: AgendaTab) => totals[key] ?? lists[key]?.length ?? 0;
