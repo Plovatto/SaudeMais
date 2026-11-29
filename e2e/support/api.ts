@@ -42,9 +42,18 @@ export const api = {
         data: { email, password, remember: true },
       })
     ).token,
-  register: async ({ fullName, email, password }: Person) => {
+  register: async ({ fullName, email, password, cpf }: Person) => {
     await call<undefined>('POST', '/api/users/register', {
-      data: { fullName, email, password, passwordConfirmation: password, acceptTerms: true },
+      data: {
+        fullName,
+        email,
+        cpf,
+        sex: 'female',
+        birthDate: '1990-01-01',
+        password,
+        passwordConfirmation: password,
+        acceptTerms: true,
+      },
     });
     return call<Schemas['LoginResponse']>('POST', '/api/users/verify-email', {
       data: { token: await confirmationToken(email) },

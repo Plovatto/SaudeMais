@@ -12,7 +12,12 @@ function checkDigit(digits: string, length: number): number {
 export function isValidCpf(value: string): boolean {
   const digits = value.replace(/\D/g, '');
   if (digits.length !== CPF_LENGTH || /^(\d)\1{10}$/.test(digits)) return false;
-  return checkDigit(digits, 9) === Number(digits[9]) && checkDigit(digits, 10) === Number(digits[10]);
+  return withCheckDigits(digits.slice(0, 9)) === digits;
+}
+
+export function withCheckDigits(base: string): string {
+  const first = `${base}${checkDigit(base, 9)}`;
+  return `${first}${checkDigit(first, 10)}`;
 }
 
 export function formatCpf(value: string): string {
