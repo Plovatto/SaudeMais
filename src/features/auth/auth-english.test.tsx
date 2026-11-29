@@ -16,23 +16,27 @@ const englishUser = (roles: Role[]) => ({ ...testUser(roles), locale: 'en' as co
 
 describe('auth screens in English', () => {
   it('shows the login screen, example accounts and document title in English', async () => {
-    renderApp('/login');
+    renderApp('/en/login');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
     expect(screen.getByText('Your health and your schedule, all in one place.')).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toHaveAttribute('placeholder', 'you@email.com');
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
     expect(screen.getByLabelText('Remember me')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Sign up' })).toHaveAttribute('href', '/cadastro');
+    expect(screen.getByRole('link', { name: 'Sign up' })).toHaveAttribute('href', '/en/sign-up');
     const examples = within(screen.getByRole('region', { name: 'Example accounts' })).getAllByRole('button');
     expect(examples[0]).toHaveTextContent('Full account');
     expect(examples[0]).toHaveTextContent('Patient, doctor, and administrator');
-    await waitFor(() => expect(document.title).toBe('Sign in · Saúde+'));
+    await waitFor(() => expect(document.title).toBe('Saúde+'));
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://saudemais.plovatto.dev/en/login',
+    );
   });
 
   it('validates the login fields with English messages', async () => {
     const fetchMock = mockApi();
-    const { user } = renderApp('/login');
+    const { user } = renderApp('/en/login');
 
     await user.click(await screen.findByRole('button', { name: 'Sign in' }));
 
@@ -42,16 +46,16 @@ describe('auth screens in English', () => {
   });
 
   it('shows the sign-up form with the terms links and password rules in English', async () => {
-    const { user } = renderApp('/cadastro');
+    const { user } = renderApp('/en/sign-up');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Create account' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^terms of use.*opens in a new tab/ })).toHaveAttribute(
       'href',
-      '/termos',
+      '/en/terms',
     );
     expect(screen.getByRole('link', { name: /^privacy policy.*opens in a new tab/ })).toHaveAttribute(
       'href',
-      '/privacidade',
+      '/en/privacy',
     );
     expect(screen.getByText('At least 8 characters.')).toBeInTheDocument();
 
@@ -68,7 +72,7 @@ describe('auth screens in English', () => {
       await screen.findByRole('heading', { level: 1, name: 'Forgot your password?' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Send link' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute('href', '/en/login');
   });
 
   it('explains an invalid reset link in English', async () => {
@@ -85,7 +89,7 @@ describe('auth screens in English', () => {
     renderApp('/confirmar-email');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Confirm email' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Create account again' })).toHaveAttribute('href', '/cadastro');
+    expect(screen.getByRole('link', { name: 'Create account again' })).toHaveAttribute('href', '/en/sign-up');
   });
 
   it('lists the profiles to choose in English', async () => {
@@ -103,7 +107,7 @@ describe('auth screens in English', () => {
 
 describe('legal pages in English', () => {
   it('shows the terms of use with the notice that the Portuguese version prevails', async () => {
-    renderApp('/termos');
+    renderApp('/en/terms');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Terms of use' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'About Saúde+' })).toBeInTheDocument();
@@ -113,7 +117,7 @@ describe('legal pages in English', () => {
   });
 
   it('shows the privacy policy in English', async () => {
-    renderApp('/privacidade');
+    renderApp('/en/privacy');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Privacy policy' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Data we collect' })).toBeInTheDocument();

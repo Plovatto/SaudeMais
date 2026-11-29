@@ -113,7 +113,7 @@ export interface paths {
         };
         /**
          * Exportar os relatórios
-         * @description Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados, médicos e unidades) ou `xlsx` para abrir em planilha (abas Resumo, Série, Especialidades, Exames, Médicos e Unidades, com números, datas e percentuais de verdade). Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`). Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 20 arquivos por minuto por IP.
+         * @description Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados, médicos e unidades) ou `xlsx` para abrir em planilha (seções Resumo, Série, Especialidades, Exames, Médicos e Unidades, com números, datas e percentuais de verdade). Títulos, rótulos, nome do arquivo e formato de datas e números seguem o idioma da requisição (`Accept-Language`); nomes de médicos, unidades, especialidades e exames saem como cadastrados. Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`, ou `report_<início>_to_<fim>.<formato>` em inglês). Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 20 arquivos por minuto por IP.
          */
         get: operations["exportAdminReport"];
         put?: never;
@@ -1089,7 +1089,7 @@ export interface paths {
         };
         /**
          * Baixar o laudo em PDF
-         * @description Gera o laudo em PDF da versão atual do exame `bookingId` do paciente logado: unidade, nome do paciente, código do exame, datas e os itens com valor, referência e indicador, ou o laudo do exame de imagem. Responde como anexo (`Content-Disposition: attachment; filename=laudo-<código>.pdf`). Exame de outra pessoa, consulta ou exame sem resultado respondem 404. Cada laudo gerado fica na auditoria como `exam_result.read`, como na leitura. Limite: 20 laudos por minuto por IP.
+         * @description Gera o laudo em PDF da versão atual do exame `bookingId` do paciente logado: unidade, nome do paciente, código do exame, datas e os itens com valor, referência e indicador, ou o laudo do exame de imagem. Rótulos, datas e números seguem o idioma da requisição (`Accept-Language`). Responde como anexo (`Content-Disposition: attachment; filename=laudo-<código>.pdf`, ou `report-<código>.pdf` em inglês). Exame de outra pessoa, consulta ou exame sem resultado respondem 404. Cada laudo gerado fica na auditoria como `exam_result.read`, como na leitura. Limite: 20 laudos por minuto por IP.
          */
         get: operations["downloadPatientExamResultPdf"];
         put?: never;
@@ -2659,9 +2659,15 @@ export interface components {
         VisibleAnnouncement: {
             /** Format: uuid */
             id: string;
-            /** @example Manutenção programada */
+            /**
+             * @description Título. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.
+             * @example Manutenção programada
+             */
             title: string;
-            /** @example O sistema ficará fora do ar no sábado, das 2h às 4h. */
+            /**
+             * @description Texto. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.
+             * @example O sistema ficará fora do ar no sábado, das 2h às 4h.
+             */
             body: string;
             /** @enum {string} */
             severity: "info" | "warning" | "critical";
@@ -2880,7 +2886,7 @@ export interface components {
              * @example 2026-11-23T11:30:00.000Z
              */
             endsAt: string;
-            /** @description Observações do paciente; só ele e o médico veem. */
+            /** @description Observações do paciente; só ele e o médico veem. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
             notes: string | null;
             patient: {
                 /** Format: uuid */
@@ -2926,7 +2932,7 @@ export interface components {
                  * @enum {string}
                  */
                 byRole: "patient" | "doctor" | "admin" | "system";
-                /** @description Motivo informado; obrigatório quando o médico cancela. */
+                /** @description Motivo informado; obrigatório quando o médico cancela. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
                 reason: string | null;
                 /** @description Se o paciente cancelou uma confirmada dentro da janela da política. */
                 late: boolean;
@@ -3540,7 +3546,7 @@ export interface components {
              * @example 2026-11-23T11:30:00.000Z
              */
             endsAt: string;
-            /** @description Observações do paciente; só ele e o médico veem. */
+            /** @description Observações do paciente; só ele e o médico veem. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
             notes: string | null;
             specialty: {
                 /** Format: uuid */
@@ -3568,7 +3574,7 @@ export interface components {
                  * @enum {string}
                  */
                 byRole: "patient" | "doctor" | "admin" | "system";
-                /** @description Motivo informado; obrigatório quando o médico cancela. */
+                /** @description Motivo informado; obrigatório quando o médico cancela. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
                 reason: string | null;
                 /** @description Se o paciente cancelou uma confirmada dentro da janela da política. */
                 late: boolean;
@@ -3823,7 +3829,10 @@ export interface components {
              * @example 2026-12-24
              */
             date: string;
-            /** @example Congresso de cardiologia */
+            /**
+             * @description Motivo da folga. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.
+             * @example Congresso de cardiologia
+             */
             reason: string | null;
         };
         CreatedDoctorTimeOff: components["schemas"]["DoctorTimeOff"] & {
@@ -3951,7 +3960,7 @@ export interface components {
              * @example 2026-11-23T11:10:00.000Z
              */
             endsAt: string;
-            /** @description Observações do paciente. */
+            /** @description Observações do paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
             notes: string | null;
             examType: {
                 /** Format: uuid */
@@ -3986,7 +3995,7 @@ export interface components {
                  * @enum {string}
                  */
                 byRole: "patient" | "doctor" | "admin" | "system";
-                /** @description Motivo informado; obrigatório quando o médico cancela. */
+                /** @description Motivo informado; obrigatório quando o médico cancela. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
                 reason: string | null;
                 /** @description Se o paciente cancelou uma confirmada dentro da janela da política. */
                 late: boolean;
@@ -4206,7 +4215,10 @@ export interface components {
                 receivedAt: string;
                 /** @description Itens do exame laboratorial, com o indicador de cada valor; nulo em exame de imagem. */
                 items: {
-                    /** @example Hemoglobina */
+                    /**
+                     * @description Nome do item. Itens do dicionário de analitos vêm com o nome no idioma da requisição; os demais seguem a regra de texto livre. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.
+                     * @example Hemoglobina
+                     */
                     name: string;
                     /**
                      * @description Número ou texto, como `Negativo`.
@@ -4219,7 +4231,7 @@ export interface components {
                      */
                     unit: string | null;
                     /**
-                     * @default null
+                     * @description Faixa de referência com os números escritos no formato do idioma da requisição (`12,0 a 16,0` em pt, `12.0 to 16.0` em en); textos que não são faixa numérica vêm como o laboratório enviou.
                      * @example 12,0 a 16,0
                      */
                     referenceRange: string | null;
@@ -4240,7 +4252,7 @@ export interface components {
                         high: number;
                     } | null;
                     /**
-                     * @description Explicação em linguagem simples do que o item mede; nula quando o item não está no glossário.
+                     * @description Explicação em linguagem simples do que o item mede, no idioma da requisição; nula quando o item não está no dicionário de analitos.
                      * @example Proteína dentro dos glóbulos vermelhos que carrega o oxigênio. Quando está baixa, pode indicar anemia.
                      */
                     about: string | null;
@@ -4272,7 +4284,10 @@ export interface components {
                 receivedAt: string;
                 /** @description Itens do exame laboratorial, com o indicador de cada valor; nulo em exame de imagem. */
                 items: {
-                    /** @example Hemoglobina */
+                    /**
+                     * @description Nome do item. Itens do dicionário de analitos vêm com o nome no idioma da requisição; os demais seguem a regra de texto livre. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.
+                     * @example Hemoglobina
+                     */
                     name: string;
                     /**
                      * @description Número ou texto, como `Negativo`.
@@ -4285,7 +4300,7 @@ export interface components {
                      */
                     unit: string | null;
                     /**
-                     * @default null
+                     * @description Faixa de referência com os números escritos no formato do idioma da requisição (`12,0 a 16,0` em pt, `12.0 to 16.0` em en); textos que não são faixa numérica vêm como o laboratório enviou.
                      * @example 12,0 a 16,0
                      */
                     referenceRange: string | null;
@@ -4306,7 +4321,7 @@ export interface components {
                         high: number;
                     } | null;
                     /**
-                     * @description Explicação em linguagem simples do que o item mede; nula quando o item não está no glossário.
+                     * @description Explicação em linguagem simples do que o item mede, no idioma da requisição; nula quando o item não está no dicionário de analitos.
                      * @example Proteína dentro dos glóbulos vermelhos que carrega o oxigênio. Quando está baixa, pode indicar anemia.
                      */
                     about: string | null;
@@ -4415,7 +4430,7 @@ export interface components {
              * @example 2026-11-23T11:30:00.000Z
              */
             endsAt: string;
-            /** @description Observações do paciente. */
+            /** @description Observações do paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
             notes: string | null;
             /**
              * @description Tipo de consulta; nulo em exames.
@@ -4471,7 +4486,7 @@ export interface components {
                  * @enum {string}
                  */
                 byRole: "patient" | "doctor" | "admin" | "system";
-                /** @description Motivo informado; obrigatório quando o médico cancela. */
+                /** @description Motivo informado; obrigatório quando o médico cancela. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
                 reason: string | null;
                 /** @description Se o paciente cancelou uma confirmada dentro da janela da política. */
                 late: boolean;
@@ -5038,7 +5053,7 @@ export interface operations {
             /** @description Relatório no formato pedido. */
             200: {
                 headers: {
-                    /** @description Sempre `attachment`, com o nome `relatorio_<primeiro dia>_a_<último dia>.<pdf ou xlsx>`. */
+                    /** @description Sempre `attachment`, com o nome `relatorio_<primeiro dia>_a_<último dia>.<pdf ou xlsx>` (em inglês, `report_<primeiro dia>_to_<último dia>.<pdf ou xlsx>`). */
                     "Content-Disposition"?: string;
                     [name: string]: unknown;
                 };
@@ -12445,7 +12460,7 @@ export interface operations {
             /** @description Laudo em PDF. */
             200: {
                 headers: {
-                    /** @description Sempre `attachment`, com o nome `laudo-<código do exame>.pdf`. */
+                    /** @description Sempre `attachment`, com o nome `laudo-<código do exame>.pdf` (em inglês, `report-<código do exame>.pdf`). */
                     "Content-Disposition"?: string;
                     [name: string]: unknown;
                 };

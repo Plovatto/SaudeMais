@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, TextLink } from '@components/ui';
 import { useConsent } from '@hooks/useConsent';
+import { useLocalizedPath } from '@hooks/useLocalizedPath';
 import { usePresence } from '@hooks/usePresence';
 import { analyticsEnabled } from '@lib/analytics';
 import { decideConsent, type ConsentChoice } from '@lib/consent';
@@ -11,6 +12,7 @@ import { MOTION_MS } from '@lib/motion';
 export function ConsentBanner() {
   const { t } = useTranslation(['common', 'nav']);
   const { asking, requests } = useConsent();
+  const localize = useLocalizedPath();
   const ref = useRef<HTMLElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
   const { mounted, leaving } = usePresence(analyticsEnabled && asking, MOTION_MS.baseExit);
@@ -50,7 +52,7 @@ export function ConsentBanner() {
           {t('consent.title')}
         </p>
         <p className="text-text-secondary text-sm leading-relaxed">
-          {t('consent.text')} <TextLink to="/privacidade">{t('nav:pages.privacy')}</TextLink>
+          {t('consent.text')} <TextLink to={localize('/privacidade')}>{t('nav:pages.privacy')}</TextLink>
         </p>
       </div>
       <div className="flex flex-wrap justify-end gap-2.5">

@@ -7,6 +7,7 @@ import { NewPasswordFields } from '@components/forms/NewPasswordFields';
 import { Button, Checkbox, FormAlert, Input, Reveal, TextLink } from '@components/ui';
 import { cx } from '@lib/cx';
 import { useFormSubmit } from '@hooks/useFormSubmit';
+import { useLocalizedPath } from '@hooks/useLocalizedPath';
 import { track } from '@lib/analytics';
 import { register as createAccount } from './auth-api';
 import { registerSchema, type RegisterValues } from './auth-schemas';
@@ -25,6 +26,7 @@ export function RegisterPage() {
   const { t } = useTranslation(['auth', 'common', 'nav']);
   const [submitRef, shake] = useShake();
   const link = useEmailLink();
+  const localize = useLocalizedPath();
   const {
     register,
     handleSubmit,
@@ -126,8 +128,8 @@ export function RegisterPage() {
                   t={t}
                   i18nKey="register.acceptTerms"
                   components={{
-                    terms: <TextLink to="/termos" newTab />,
-                    privacy: <TextLink to="/privacidade" newTab />,
+                    terms: <TextLink to={localize('/termos')} newTab />,
+                    privacy: <TextLink to={localize('/privacidade')} newTab />,
                   }}
                 />
               }
