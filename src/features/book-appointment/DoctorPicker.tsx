@@ -15,6 +15,7 @@ import {
 import type { ResponseOf } from '@lib/api/api-fetch';
 import { cx } from '@lib/cx';
 import { moveFocus } from '@lib/roving-index';
+import { specialtyNames } from '@lib/specialty-names';
 
 export type Doctor = ResponseOf<'/api/doctors', 'get'>['items'][number];
 
@@ -116,9 +117,16 @@ export function DoctorPicker({
                   <Avatar name={doctor.fullName} seed={doctor.id} />
                   <RowText
                     title={doctor.fullName}
-                    meta={doctor.unit.name}
+                    meta={
+                      <>
+                        <span className="text-text-secondary block truncate">
+                          {specialtyNames(doctor.specialties, true)}
+                        </span>
+                        <span className="block truncate">{doctor.unit.name}</span>
+                      </>
+                    }
                     titleClassName="truncate"
-                    metaClassName="truncate"
+                    metaClassName="min-w-0"
                   />
                 </button>
               );
