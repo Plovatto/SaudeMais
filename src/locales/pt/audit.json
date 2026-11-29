@@ -51,6 +51,7 @@
     "glossary": "Glossário médico",
     "patientCharts": "Prontuários",
     "closures": "Fechamentos de unidades",
+    "clinicalDocuments": "Documentos clínicos",
     "clinicalNotes": "Prontuário"
   },
   "actions": {
@@ -61,7 +62,9 @@
       "reactivated": "Conta reativada",
       "password_reset_sent": "Link para nova senha enviado",
       "role_granted": "Perfil concedido",
-      "role_revoked": "Perfil retirado"
+      "role_revoked": "Perfil retirado",
+      "data_exported": "Dados pessoais baixados",
+      "anonymized": "Conta excluída pela própria pessoa"
     },
     "doctor_profile": {
       "created": "Perfil de médico criado",
@@ -126,6 +129,11 @@
       "deleted": "Fechamento de unidade apagado",
       "bookings_cancelled": "Agendamentos cancelados por fechamento"
     },
+    "clinical_document": {
+      "issued": "Documento clínico emitido",
+      "revoked": "Documento clínico revogado",
+      "read": "Documento clínico baixado"
+    },
     "clinical_note": {
       "created": "Evolução registrada",
       "updated": "Evolução alterada",
@@ -144,6 +152,7 @@
     "announcement": "Comunicado",
     "translation_glossary": "Termo do glossário",
     "unit_closure": "Fechamento de unidade",
+    "clinical_document": "Documento clínico",
     "clinical_note": "Evolução clínica"
   },
   "fields": {
@@ -214,7 +223,10 @@
     },
     "kind": {
       "lab": "Laboratório",
-      "imaging": "Imagem"
+      "imaging": "Imagem",
+      "prescription": "Receita",
+      "certificate": "Atestado",
+      "attendance_declaration": "Declaração de comparecimento"
     }
   },
   "units": {

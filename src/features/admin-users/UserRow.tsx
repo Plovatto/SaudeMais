@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Avatar, ListRow } from '@components/ui';
 import { RoleSummary, StatusBadge } from './UserBadges';
+import { deletedOn, shownName } from './user-identity';
 import type { AdminUser } from './users-api';
 
 export interface UserRowProps {
@@ -12,25 +13,29 @@ export interface UserRowProps {
 export function UserRow({ user, isSelf, onOpen }: UserRowProps) {
   const { t } = useTranslation('adminUsers');
   const inactive = user.deactivatedAt !== null;
+  const deleted = deletedOn(user);
+  const name = shownName(user);
   const [local = '', domain = ''] = user.email.split('@');
   return (
     <ListRow
       onClick={() => onOpen(user)}
       aria-haspopup="dialog"
       className="cursor-pointer"
-      leading={<Avatar name={user.fullName} seed={user.id} muted={inactive} />}
-      title={user.fullName}
+      leading={<Avatar name={name} seed={user.id} muted={inactive} />}
+      title={name}
       meta={
-        <>
-          {isSelf && `${t('self')} · `}
-          {local}@<wbr />
-          {domain}
-        </>
+        deleted ?? (
+          <>
+            {isSelf && `${t('self')} · `}
+            {local}@<wbr />
+            {domain}
+          </>
+        )
       }
       trailing={
         <>
           <RoleSummary roles={user.roles} className="max-sm:hidden" />
-          {inactive && <StatusBadge inactive />}
+          {inactive && <StatusBadge inactive deleted={deleted !== null} />}
         </>
       }
     />

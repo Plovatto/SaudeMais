@@ -26,6 +26,7 @@ const person = (id: string, fullName: string, overrides: Partial<AdminUser> = {}
   locale: null,
   roles: ['patient'],
   deactivatedAt: null,
+  anonymizedAt: null,
   createdAt: '2026-11-01T12:00:00.000Z',
   ...overrides,
 });
@@ -460,6 +461,23 @@ describe('edit user', () => {
       calls.some((call) => call.method === 'POST' && call.url.pathname.endsWith('/joao/deactivate')),
     ).toBe(true);
     expect(await screen.findByRole('note')).toHaveTextContent('Esta conta está desativada');
+  });
+
+  it('shows a deleted account as locked, with its own badge and no way back', async () => {
+    const gone = person('gone', '— —', {
+      email: 'deleted-gone@anonymized.invalid',
+      deactivatedAt: '2026-11-20T12:00:00Z',
+      anonymizedAt: '2026-11-20T12:00:00Z',
+    });
+    serve({ '/api/admin/users': listOf(gone), '/api/admin/users/gone': () => ok(detail(gone)) });
+    const { user } = renderApp('/admin/usuarios?usuario=gone');
+
+    expect(await screen.findByRole('note')).toHaveTextContent('A pessoa excluiu esta conta em 20/11/2026');
+    expect(screen.getAllByText('Conta excluída').length).toBeGreaterThan(0);
+    expect(screen.queryByText('deleted-gone@anonymized.invalid')).not.toBeInTheDocument();
+    await openTab(user, 'Segurança');
+    expect(await screen.findByRole('switch', { name: 'Acesso ativo' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Enviar link/ })).toBeDisabled();
   });
 
   it('explains when the last administrator would be lost', async () => {

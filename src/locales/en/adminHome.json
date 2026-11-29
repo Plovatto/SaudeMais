@@ -52,5 +52,14 @@
       "upTo30Days": "14 to 30 days",
       "over30Days": "30 days or more"
     }
+  },
+  "experience": {
+    "satisfaction": "Satisfaction",
+    "satisfactionFoot_one": "{{value}} rating in the period",
+    "satisfactionFoot_other": "{{value}} ratings in the period",
+    "noRatings": "No ratings in the period",
+    "occupancy": "Occupancy",
+    "occupancyFoot": "{{booked}} of {{offered}} slots booked",
+    "noSlots": "No schedule slots in the period"
   }
 }

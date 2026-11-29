@@ -10,6 +10,12 @@
     "system": "by the system"
   },
   "someone": "Someone",
+  "documentKinds": {
+    "prescription": "a prescription",
+    "certificate": "a medical certificate",
+    "attendance_declaration": "an attendance declaration",
+    "default": "a document"
+  },
   "types": {
     "appointment_requested": {
       "title": "New appointment request",
@@ -42,6 +48,10 @@
     "user_registered": {
       "title": "New user registered",
       "body": "{{name}} created an account on Saúde+."
+    },
+    "document_issued": {
+      "title": "New appointment document",
+      "body": "The doctor issued {{document}} for your appointment{{at}}. Download the PDF from the booking details."
     },
     "exam_requested": {
       "title": "Exams requested",

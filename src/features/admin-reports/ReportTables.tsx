@@ -153,9 +153,16 @@ function CancelledByTable({ report }: { report: AdminReport }) {
   );
 }
 
-function TabbedCard({ id, title, tabs }: { id: string; title: string; tabs: readonly FormTab[] }) {
+interface TabbedCardProps {
+  id: string;
+  title: string;
+  description?: string;
+  tabs: readonly FormTab[];
+}
+
+export function TabbedCard({ id, title, description, tabs }: TabbedCardProps) {
   return (
-    <SectionCard flush title={title} className={panelSpan.full}>
+    <SectionCard flush title={title} description={description} className={panelSpan.full}>
       <div className="pb-2 [&_[role=tabpanel]>p]:px-4 lg:[&_[role=tabpanel]>p]:px-5">
         <FormTabs id={id} label={title} tabs={tabs} listClassName="mx-4 lg:mx-5" />
       </div>

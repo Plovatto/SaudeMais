@@ -2,6 +2,7 @@ import type { IconType } from 'react-icons';
 import {
   LuBuilding2,
   LuCalendarOff,
+  LuFileHeart,
   LuFlaskConical,
   LuHeartPulse,
   LuKeyRound,
@@ -37,6 +38,7 @@ type AreaKey =
   | 'glossary'
   | 'patientCharts'
   | 'closures'
+  | 'clinicalDocuments'
   | 'clinicalNotes';
 
 const auditArea = <const Subjects extends readonly Subject[]>(
@@ -57,6 +59,7 @@ export const AUDIT_AREAS = [
   auditArea('glossary', LuLanguages, 'info', ['translation_glossary']),
   auditArea('patientCharts', LuHeartPulse, 'success', ['patient_chart']),
   auditArea('closures', LuCalendarOff, 'warning', ['unit_closure']),
+  auditArea('clinicalDocuments', LuFileHeart, 'success', ['clinical_document']),
   auditArea('clinicalNotes', LuNotebookPen, 'accent', ['clinical_note']),
 ] as const;
 
@@ -68,6 +71,8 @@ const ACTIONS = Object.keys({
   'user.password_reset_sent': true,
   'user.role_granted': true,
   'user.role_revoked': true,
+  'user.data_exported': true,
+  'user.anonymized': true,
   'doctor_profile.created': true,
   'doctor_profile.updated': true,
   'doctor_profile.deleted': true,
@@ -103,6 +108,9 @@ const ACTIONS = Object.keys({
   'unit_closure.created': true,
   'unit_closure.deleted': true,
   'unit_closure.bookings_cancelled': true,
+  'clinical_document.issued': true,
+  'clinical_document.revoked': true,
+  'clinical_document.read': true,
   'clinical_note.created': true,
   'clinical_note.updated': true,
   'clinical_note.read': true,
@@ -124,6 +132,7 @@ const ENTITIES = [
   'announcement',
   'translation_glossary',
   'unit_closure',
+  'clinical_document',
   'clinical_note',
 ] as const;
 
@@ -220,8 +229,10 @@ const STATUSES: Readonly<Record<string, string>> = liveLabels({}, ['final', 'ame
   i18n.t(`audit:values.status.${status}`),
 );
 
-const KINDS: Readonly<Record<string, string>> = liveLabels({}, ['lab', 'imaging'] as const, (kind) =>
-  i18n.t(`audit:values.kind.${kind}`),
+const KINDS: Readonly<Record<string, string>> = liveLabels(
+  {},
+  ['lab', 'imaging', 'prescription', 'certificate', 'attendance_declaration'] as const,
+  (kind) => i18n.t(`audit:values.kind.${kind}`),
 );
 
 const roleLabel = (role: string) => (Object.hasOwn(areas, role) ? areas[role as Role].label : role);

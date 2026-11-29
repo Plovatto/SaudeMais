@@ -1,0 +1,127 @@
+{
+  "section": {
+    "title": "Documentos",
+    "issueLabel": "Emitir documento",
+    "listLabel": "Documentos emitidos",
+    "pagesLabel": "Páginas de documentos",
+    "empty": "Nenhum documento emitido nesta consulta.",
+    "emptyPatient": "Nenhum documento emitido nesta consulta ainda.",
+    "asWritten": "O texto sai exatamente como você escrever; só os rótulos do PDF acompanham o idioma de quem baixa."
+  },
+  "kinds": {
+    "prescription": "Receita",
+    "certificate": "Atestado",
+    "attendance_declaration": "Declaração de comparecimento"
+  },
+  "kindsShort": {
+    "prescription": "Receita",
+    "certificate": "Atestado",
+    "attendance_declaration": "Declaração"
+  },
+  "files": {
+    "prescription": "receita-{{code}}.pdf",
+    "certificate": "atestado-{{code}}.pdf",
+    "attendance_declaration": "declaracao-{{code}}.pdf"
+  },
+  "row": {
+    "issued": "Emitido em {{date}}",
+    "issuedBy": "{{doctor}} · {{date}}",
+    "revoked": "Revogado",
+    "revokedReason": "Revogado em {{date}}. Motivo: {{reason}}",
+    "download": "Baixar {{kind}} em PDF",
+    "revoke": "Revogar {{kind}} {{code}}"
+  },
+  "prescription": {
+    "title": "Nova receita",
+    "intro": "Inclua cada medicamento com a posologia. Quantidade e orientações são opcionais.",
+    "item": "Medicamento {{number}}",
+    "medication": "Medicamento",
+    "medicationPlaceholder": "Ex.: Amoxicilina 500 mg",
+    "dosage": "Posologia",
+    "dosagePlaceholder": "Ex.: 1 cápsula de 8 em 8 horas",
+    "quantity": "Quantidade",
+    "quantityPlaceholder": "Ex.: 1 caixa",
+    "instructions": "Orientações",
+    "instructionsPlaceholder": "Ex.: tomar por 7 dias",
+    "add": "Adicionar medicamento",
+    "remove": "Remover o medicamento {{number}}",
+    "count": "{{count}} de {{max}} medicamentos",
+    "submit": "Emitir receita",
+    "issued": "Receita emitida. O paciente já pode baixar."
+  },
+  "certificate": {
+    "title": "Novo atestado",
+    "startDate": "Início do afastamento",
+    "days": "Dias de afastamento",
+    "fewer": "Um dia a menos",
+    "more": "Um dia a mais",
+    "until_one": "{{count}} dia, até {{date}}",
+    "until_other": "{{count}} dias, até {{date}}",
+    "includeCid": "Incluir o CID",
+    "cidHint": "Só inclua com a autorização do paciente. Sem ela, o CID não é gravado nem impresso.",
+    "cid": "CID-10",
+    "cidPlaceholder": "Ex.: J11",
+    "note": "Observações",
+    "submit": "Emitir atestado",
+    "issued": "Atestado emitido. O paciente já pode baixar."
+  },
+  "declaration": {
+    "title": "Nova declaração de comparecimento",
+    "intro": "Os horários começam com o período da consulta de {{date}}.",
+    "start": "Chegada",
+    "end": "Saída",
+    "note": "Observações",
+    "submit": "Emitir declaração",
+    "issued": "Declaração emitida. O paciente já pode baixar."
+  },
+  "revoke": {
+    "title": "Revogar documento",
+    "description": "{{kind}} {{code}}. O documento fica no histórico como revogado e a verificação pública passa a mostrar a revogação.",
+    "reason": "Motivo",
+    "reasonHint": "O paciente vê este motivo.",
+    "reasonPlaceholder": "Ex.: dose digitada errada",
+    "back": "Voltar",
+    "submit": "Revogar",
+    "submitting": "Revogando",
+    "done": "Documento revogado."
+  },
+  "errors": {
+    "medication": "Informe o medicamento, com até {{max}} caracteres.",
+    "dosage": "Informe a posologia, com até {{max}} caracteres.",
+    "items": "Inclua pelo menos um medicamento.",
+    "itemsMax": "Inclua no máximo {{max}} medicamentos.",
+    "startDate": "Escolha o dia da consulta ou até {{days}} dias depois.",
+    "days": "Use de {{min}} a {{max}} dias.",
+    "cidRequired": "Informe o CID ou desligue a inclusão.",
+    "cidFormat": "Use um código CID-10, como J11 ou J11.1.",
+    "time": "Informe o horário.",
+    "endAfterStart": "A saída precisa ser depois da chegada.",
+    "reason": "Informe o motivo, com até {{max}} caracteres."
+  },
+  "codes": {
+    "INVALID_STATE": "Esta consulta não aceita mais documentos. Atualize a agenda.",
+    "DOCUMENT_LIMIT": "Esta consulta já tem o máximo de documentos.",
+    "ALREADY_REVOKED": "Este documento já foi revogado.",
+    "NOT_FOUND": "Este documento não existe mais."
+  },
+  "verify": {
+    "title": "Verificar documento",
+    "intro": "Confira se uma receita, um atestado ou uma declaração do Saúde+ é autêntico pelo código impresso no documento.",
+    "code": "Código de verificação",
+    "codeHint": "Formato DOC-XXXXXX, com letras maiúsculas ou minúsculas.",
+    "submit": "Verificar",
+    "checking": "Verificando",
+    "invalidCode": "Use o formato DOC-XXXXXX.",
+    "valid": "Documento válido",
+    "validText": "Este documento foi emitido pelo Saúde+ e continua válido.",
+    "revoked": "Documento revogado",
+    "revokedText": "O médico revogou este documento. Ele não tem mais validade.",
+    "notFound": "Código não encontrado",
+    "notFoundText": "Confira se o código foi digitado como aparece no documento.",
+    "kind": "Tipo",
+    "issuedOn": "Emitido em",
+    "doctor": "Médico",
+    "privacy": "A verificação não mostra dados do paciente nem o conteúdo do documento.",
+    "signature": "Os documentos do Saúde+ não têm assinatura digital ICP-Brasil; a validade é conferida por este código."
+  }
+}

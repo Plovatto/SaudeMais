@@ -13,12 +13,14 @@ import {
 } from '@lib/validation/account-fields';
 import type { ProfileBody } from './profile-api';
 
+const currentPassword = z
+  .string()
+  .min(1, { error: () => i18n.t('profile:validation.currentRequired') })
+  .max(PASSWORD_MAX, PASSWORD_MAX_MESSAGE);
+
 export const passwordSchema = z
   .object({
-    currentPassword: z
-      .string()
-      .min(1, { error: () => i18n.t('profile:validation.currentRequired') })
-      .max(PASSWORD_MAX, PASSWORD_MAX_MESSAGE),
+    currentPassword,
     ...newPasswordFields,
   })
   .refine(...confirmationMatches)
@@ -32,6 +34,17 @@ export const passwordSchema = z
   });
 
 export type PasswordValues = z.infer<typeof passwordSchema>;
+
+export const deletionWord = () => i18n.t('privacy:dialog.word');
+
+export const deletionSchema = z.object({
+  currentPassword,
+  confirmation: z.string().refine((value) => value.trim().toUpperCase() === deletionWord(), {
+    error: () => i18n.t('privacy:validation.confirmation', { word: deletionWord() }),
+  }),
+});
+
+export type DeletionValues = z.infer<typeof deletionSchema>;
 
 export const MAX_AGE_YEARS = 120;
 

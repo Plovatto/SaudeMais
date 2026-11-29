@@ -50,7 +50,8 @@
     "confirmEmail": "Confirm email",
     "attendance": "Confirm attendance",
     "notFound": "Page not found",
-    "forbidden": "Access denied"
+    "forbidden": "Access denied",
+    "verifyDocument": "Verify a document"
   },
   "menu": "Menu",
   "sidebar": "Side menu",

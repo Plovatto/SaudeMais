@@ -3,9 +3,11 @@ export const queryKeys = {
   session: ['session'] as const,
   sessions: ['sessions'] as const,
   emailPreferences: ['email-preferences'] as const,
+  consents: ['consents'] as const,
   adminHome: ['admin-home'] as const,
   adminReport: (period: object) => ['admin-report', period] as const,
   adminInsights: (period: object) => ['admin-insights', period] as const,
+  adminOperations: (period: object) => ['admin-operations', period] as const,
   adminAudit: (filters: object) => ['admin-audit', filters] as const,
   announcements: {
     all: ['announcements'] as const,
@@ -59,6 +61,14 @@ export const queryKeys = {
       ['doctor', 'patient-timeline', patientId, cursor] as const,
     insights: (days: string) => ['doctor', 'insights', days] as const,
     visitRecord: (appointmentId: string) => ['doctor', 'visit-record', appointmentId] as const,
+  },
+  documents: {
+    all: ['documents'] as const,
+    appointment: (appointmentId: string, page: number) =>
+      ['documents', 'appointment', appointmentId, page] as const,
+    appointmentAll: (appointmentId: string) => ['documents', 'appointment', appointmentId] as const,
+    booking: (bookingId: string, page: number) => ['documents', 'booking', bookingId, page] as const,
+    verify: (code: string) => ['documents', 'verify', code] as const,
   },
   catalog: {
     all: ['catalog'] as const,

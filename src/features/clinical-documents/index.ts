@@ -1,0 +1,1 @@
+export { VerifyDocumentPage } from './VerifyDocumentPage';

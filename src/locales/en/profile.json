@@ -4,7 +4,8 @@
   "tabs": {
     "personal": "Personal details",
     "security": "Security",
-    "preferences": "Preferences"
+    "preferences": "Preferences",
+    "privacy": "Privacy"
   },
   "hero": {
     "label": "Profile summary",
@@ -80,6 +81,10 @@
       "user_registration": {
         "title": "New sign-ups",
         "description": "When a new account is created."
+      },
+      "clinical_document": {
+        "title": "Appointment documents",
+        "description": "When the doctor issues a prescription, a certificate or a declaration."
       },
       "care_plan": {
         "title": "Pending care",

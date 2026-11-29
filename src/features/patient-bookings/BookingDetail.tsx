@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { LuCalendar, LuClock, LuFileText, LuHash, LuMapPin, LuPhone } from 'react-icons/lu';
 import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
 import { CancellationNote, PhoneLink } from '@components/bookings/BookingDetails';
+import { PatientDocuments } from '@components/clinical-documents/PatientDocuments';
 import { bookingStatus, bookingTitle, hasStarted, isMuted } from '@components/bookings/booking-display';
 import { ConfirmAttendanceButton } from '@components/bookings/ConfirmAttendanceButton';
 import { DateTile } from '@components/bookings/DateTile';
@@ -26,6 +27,7 @@ import { areas, examResultUrl } from '@constants/areas';
 import { cx } from '@lib/cx';
 import type { PatientBooking } from '@lib/api/models';
 import { formatDuration, formatLongDay, formatTime } from '@lib/date';
+import { RatingSummary } from '@features/visit-ratings';
 import { blockedNotes } from './booking-text';
 import { DoctorInstructions } from './DoctorInstructions';
 
@@ -115,6 +117,7 @@ export interface BookingDetailProps {
   booking: PatientBooking;
   titleId: string;
   onCancel: (booking: PatientBooking) => void;
+  onRate?: (booking: PatientBooking) => void;
   onClose?: () => void;
   tips?: boolean;
   confirmation?: string | undefined;
@@ -126,6 +129,7 @@ export function BookingDetail({
   booking,
   titleId,
   onCancel,
+  onRate,
   onClose,
   tips = false,
   confirmation,
@@ -180,6 +184,7 @@ export function BookingDetail({
             </dl>
           )}
         </Reveal>
+        <RatingSummary booking={booking} onRate={onRate && (() => onRate(booking))} />
         <Reveal value={blocked.length > 0 ? blocked : null} className="[--reveal-gap:--spacing(4.5)]">
           {(notes) => (
             <div className="flex flex-col gap-[18px]">
@@ -191,6 +196,9 @@ export function BookingDetail({
             </div>
           )}
         </Reveal>
+        {booking.kind === 'appointment' && hasStarted(booking.startsAt) && (
+          <PatientDocuments key={booking.id} bookingId={booking.id} />
+        )}
         <Reveal value={tips || null} className="[--reveal-gap:--spacing(4.5)]">
           {() => <Tips id={tipsId} {...tipsFor(booking, t)} />}
         </Reveal>

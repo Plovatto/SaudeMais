@@ -51,6 +51,7 @@
     "glossary": "Medical glossary",
     "patientCharts": "Patient charts",
     "closures": "Location closures",
+    "clinicalDocuments": "Clinical documents",
     "clinicalNotes": "Medical records"
   },
   "actions": {
@@ -61,7 +62,9 @@
       "reactivated": "Account reactivated",
       "password_reset_sent": "Password reset link sent",
       "role_granted": "Role granted",
-      "role_revoked": "Role revoked"
+      "role_revoked": "Role revoked",
+      "data_exported": "Personal data downloaded",
+      "anonymized": "Account deleted by its owner"
     },
     "doctor_profile": {
       "created": "Doctor profile created",
@@ -126,6 +129,11 @@
       "deleted": "Location closure deleted",
       "bookings_cancelled": "Bookings cancelled by a closure"
     },
+    "clinical_document": {
+      "issued": "Clinical document issued",
+      "revoked": "Clinical document revoked",
+      "read": "Clinical document downloaded"
+    },
     "clinical_note": {
       "created": "Clinical note recorded",
       "updated": "Clinical note changed",
@@ -144,6 +152,7 @@
     "announcement": "Announcement",
     "translation_glossary": "Glossary entry",
     "unit_closure": "Location closure",
+    "clinical_document": "Clinical document",
     "clinical_note": "Clinical note"
   },
   "fields": {
@@ -214,7 +223,10 @@
     },
     "kind": {
       "lab": "Laboratory",
-      "imaging": "Imaging"
+      "imaging": "Imaging",
+      "prescription": "Prescription",
+      "certificate": "Medical certificate",
+      "attendance_declaration": "Attendance declaration"
     }
   },
   "units": {

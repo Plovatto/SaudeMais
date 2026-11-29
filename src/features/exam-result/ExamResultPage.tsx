@@ -23,7 +23,7 @@ import {
 import { PATIENT_PAST_PATH } from '@constants/areas';
 import { useLeaveSignal } from '@hooks/useLeaveSignal';
 import { ApiError } from '@lib/api/api-error';
-import { apiDownload, apiFetch } from '@lib/api/api-fetch';
+import { apiDownload, apiFetch, PDF_TIMEOUT_MS } from '@lib/api/api-fetch';
 import { cx } from '@lib/cx';
 import { formatCivilDate } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors';
@@ -33,8 +33,6 @@ import { ResultItems } from './ResultItems';
 import { ResultSummary } from './ResultSummary';
 
 const GONE_CODES = new Set(['NOT_FOUND', 'VALIDATION_ERROR']);
-
-const PDF_TIMEOUT_MS = 60_000;
 
 export function ExamResultPage() {
   const { t } = useTranslation(['results', 'common']);

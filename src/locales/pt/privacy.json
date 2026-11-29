@@ -1,0 +1,59 @@
+{
+  "export": {
+    "title": "Seus dados",
+    "description": "Uma cópia de tudo o que o Saúde+ guarda sobre você, para levar aonde quiser.",
+    "row": "Baixar meus dados",
+    "meta": "Arquivo JSON com perfil, agendamentos, resultados, medidas, notificações e preferências.",
+    "action": "Baixar",
+    "actionLabel": "Baixar meus dados",
+    "preparingLabel": "Preparando seus dados",
+    "announced": "Seus dados foram baixados.",
+    "limit": "Até 3 arquivos por hora.",
+    "fileName": "meus-dados-{{date}}.json"
+  },
+  "consents": {
+    "title": "Termos e privacidade",
+    "terms": "Termos de uso",
+    "privacy": "Política de privacidade",
+    "accepted": "Versão de {{version}} · aceita em {{date}}",
+    "notRecorded": "Versão de {{version}} em vigor · sem aceite registrado",
+    "outdated": "Uma versão mais nova, de {{version}}, está em vigor.",
+    "read": "Ler"
+  },
+  "danger": {
+    "title": "Excluir conta",
+    "row": "Excluir minha conta",
+    "meta": "Apaga seus dados pessoais e encerra o acesso. Não dá para desfazer.",
+    "action": "Excluir conta",
+    "staffNote": "Contas com perfil de médico ou de administrador são excluídas pela administração da clínica."
+  },
+  "dialog": {
+    "title": "Excluir sua conta?",
+    "description": "Esta ação não pode ser desfeita.",
+    "consequencesLabel": "O que acontece",
+    "consequences": {
+      "data": "Seu nome, e-mail, telefone e data de nascimento são apagados.",
+      "bookings": "Consultas e exames futuros são cancelados e o médico é avisado.",
+      "records": "Consultas, exames e resultados já registrados ficam guardados sem seus dados de contato, pelo prazo que a lei exige para prontuários.",
+      "access": "Você sai de todos os aparelhos e não consegue mais entrar com este e-mail."
+    },
+    "exportHint": "Quer guardar uma cópia? Baixe seus dados antes de continuar.",
+    "password": "Senha atual",
+    "word": "EXCLUIR",
+    "confirmation": "Digite {{word}} para confirmar",
+    "confirm": "Excluir conta"
+  },
+  "validation": {
+    "confirmation": "Digite {{word}} para confirmar."
+  },
+  "messages": {
+    "notAllowed": "Contas com perfil de médico ou de administrador não podem ser excluídas por aqui. Fale com a administração da clínica."
+  },
+  "goodbye": {
+    "title": "Sua conta foi excluída",
+    "body": "Seus dados pessoais foram apagados. Obrigado por ter cuidado da sua saúde com a gente.",
+    "email": "Enviamos uma confirmação para o e-mail que você usava.",
+    "redirect": "Levando você para a tela de entrada.",
+    "action": "Ir para a entrada"
+  }
+}
