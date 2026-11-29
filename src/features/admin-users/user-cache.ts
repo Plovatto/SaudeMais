@@ -23,13 +23,15 @@ export function syncUser(queryClient: QueryClient, user: AdminUserDetail) {
 
 export interface UserLocks {
   isInactive: boolean;
+  isDeleted: boolean;
   isSelf: boolean;
 }
 
 export const userLocks = (
-  user: { id: string; deactivatedAt: string | null },
+  user: { id: string; deactivatedAt: string | null; anonymizedAt: string | null },
   currentUserId: string,
 ): UserLocks => ({
   isInactive: user.deactivatedAt !== null,
+  isDeleted: user.anonymizedAt !== null,
   isSelf: user.id === currentUserId,
 });

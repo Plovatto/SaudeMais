@@ -6,6 +6,7 @@ import { useAreaRole, useRouteHandle } from '@components/layout/route-handle';
 import { Swap } from '@components/ui';
 import { AREA_PARAM, areaSlug } from '@constants/areas';
 import { ConnectionErrorPage, ForbiddenPage } from '@features/errors';
+import { AccountGoodbye } from '@features/profile/AccountGoodbye';
 import { useSyncLanguagePreference } from '@features/profile/useLanguagePreference';
 import { useLocalizedPath } from '@hooks/useLocalizedPath';
 import { homeFor } from '@lib/auth/return-to';
@@ -25,6 +26,13 @@ function SessionGate() {
   }
   if (session.status === 'anonymous') {
     if (session.ended === 'signed-out') return <Navigate to={login} replace />;
+    if (session.ended === 'deleted') {
+      return (
+        <StandaloneScreen>
+          <AccountGoodbye />
+        </StandaloneScreen>
+      );
+    }
     const returnTo = encodeURIComponent(`${pathname}${search}`);
     return (
       <Navigate

@@ -113,7 +113,7 @@ export interface paths {
         };
         /**
          * Exportar os relatórios
-         * @description Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados, médicos e unidades) ou `xlsx` para abrir em planilha (seções Resumo, Série, Especialidades, Exames, Médicos e Unidades, com números, datas e percentuais de verdade). Títulos, rótulos, nome do arquivo e formato de datas e números seguem o idioma da requisição (`Accept-Language`); nomes de médicos, unidades, especialidades e exames saem como cadastrados. Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`, ou `report_<início>_to_<fim>.<formato>` em inglês). Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 20 arquivos por minuto por IP.
+         * @description Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados, médicos e unidades) ou `xlsx` para abrir em planilha (seções Resumo, Série, Especialidades, Exames, Médicos e Unidades, com números, datas e percentuais de verdade). Títulos, rótulos, nome do arquivo e formato de datas e números seguem o idioma da requisição (`Accept-Language`); nomes de unidades, especialidades e exames vêm na tradução revisada desse idioma quando existe, e os de médicos saem como cadastrados. Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`, ou `report_<início>_to_<fim>.<formato>` em inglês). Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 20 arquivos por minuto por IP.
          */
         get: operations["exportAdminReport"];
         put?: never;
@@ -223,7 +223,7 @@ export interface paths {
         put?: never;
         /**
          * Reativar conta
-         * @description Libera o login de novo. Repetir não tem efeito.
+         * @description Libera o login de novo. Repetir não tem efeito. Conta que a própria pessoa excluiu não volta.
          */
         post: operations["adminReactivateUser"];
         delete?: never;
@@ -1620,6 +1620,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver os termos aceitos
+         * @description Devolve a versão em vigor dos termos de uso e da política de privacidade e os aceites da conta dona do token, com data. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["listConsents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/data-export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Baixar os próprios dados
+         * @description Gera um arquivo JSON com os dados pessoais da conta dona do token, para a portabilidade prevista na LGPD: `account` (perfil, papéis e aceites dos termos), `sessions` (aparelhos, sem tokens), `emailPreferences`, `bookings` (agendamentos como paciente, com os eventos e só o nome do médico), `healthMetrics`, `examResults` (versão atual de cada resultado) e `notifications`. As chaves ficam em inglês e os valores saem como guardados; nomes de unidades, especialidades e exames seguem o idioma da requisição. Nenhum dado de outras pessoas entra, além do nome do médico dos próprios agendamentos. Responde como anexo (`Content-Disposition: attachment; filename=meus-dados-<data>.json`, ou `my-data-<data>.json` em inglês) e sem cache. Cada exportação fica na auditoria como `user.data_exported`. Limite: 3 exportações por hora por conta.
+         */
+        get: operations["exportPersonalData"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Excluir a própria conta
+         * @description Exclui a conta de quem só tem o perfil de paciente, como prevê a LGPD. Exige a senha atual e a palavra de confirmação (`EXCLUIR` ou `DELETE`). Numa só transação: cancela os agendamentos futuros (como cancelamento do paciente, com motivo do sistema e aviso ao médico), apaga nome, e-mail, telefone, nascimento, idioma e senha, encerra todas as sessões e remove preferências de e-mail, notificações e links pendentes. Consultas, exames, resultados e medidas já registrados ficam guardados, ligados à conta pseudonimizada, pelo prazo legal do prontuário. Um e-mail de despedida vai para o endereço antigo. Depois disso, o login com o e-mail antigo responde como e-mail inexistente. Contas com perfil de médico ou de administrador recebem 409 e devem falar com a administração. Fica na auditoria como `user.anonymized`. Limites: 10 tentativas por IP e 5 senhas atuais erradas por conta a cada 15 minutos.
+         */
+        post: operations["deleteAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1663,7 +1723,10 @@ export interface components {
             specialty: {
                 /** Format: uuid */
                 id: string;
-                /** @example Nutrição */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Nutrição
+                 */
                 name: string;
                 /** @example CRN */
                 council: string;
@@ -1671,7 +1734,10 @@ export interface components {
             unit: {
                 /** Format: uuid */
                 id: string;
-                /** @example Unidade Central */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Central
+                 */
                 name: string;
                 /** @example Rua das Flores, 123 - Centro, São Paulo - SP */
                 address: string;
@@ -1725,7 +1791,7 @@ export interface components {
              * @enum {string}
              */
             actorType: "user" | "integration" | "system";
-            /** @description Conta que agiu. Nulo para rotinas automáticas, integrações e contas que não existem mais. */
+            /** @description Conta que agiu. Nulo para rotinas automáticas, integrações, contas que não existem mais e contas excluídas pela própria pessoa. */
             actor: {
                 /** Format: uuid */
                 id: string;
@@ -1996,7 +2062,10 @@ export interface components {
             topSpecialties: {
                 /** Format: uuid */
                 id: string;
-                /** @example Cardiologia */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Cardiologia
+                 */
                 name: string;
                 /**
                  * @description Agendamentos do período em qualquer situação, inclusive cancelados e não confirmados a tempo.
@@ -2008,7 +2077,10 @@ export interface components {
             topExamTypes: {
                 /** Format: uuid */
                 id: string;
-                /** @example Cardiologia */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Cardiologia
+                 */
                 name: string;
                 /**
                  * @description Agendamentos do período em qualquer situação, inclusive cancelados e não confirmados a tempo.
@@ -2125,7 +2197,10 @@ export interface components {
             units: {
                 /** Format: uuid */
                 id: string;
-                /** @example Unidade Centro */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Centro
+                 */
                 name: string;
                 /**
                  * @description Agendamentos do período em qualquer situação.
@@ -2389,13 +2464,19 @@ export interface components {
         DoctorProfile: {
             /** Format: uuid */
             specialtyId: string;
-            /** @example Cardiologia */
+            /**
+             * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+             * @example Cardiologia
+             */
             specialtyName: string;
             /** @example CRM */
             council: string;
             /** Format: uuid */
             unitId: string;
-            /** @example Unidade Central */
+            /**
+             * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+             * @example Unidade Central
+             */
             unitName: string;
             /** @example 123456 */
             registryNumber: string;
@@ -2405,6 +2486,11 @@ export interface components {
         AdminUser: components["schemas"]["User"] & {
             /** Format: date-time */
             deactivatedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Quando a pessoa excluiu a própria conta. Conta excluída fica desativada para sempre, com nome e e-mail substituídos, e não pode ser reativada nem alterada.
+             */
+            anonymizedAt: string | null;
             /** Format: date-time */
             createdAt: string;
         };
@@ -2957,7 +3043,10 @@ export interface components {
             specialty: {
                 /** Format: uuid */
                 id: string;
-                /** @example Nutrição */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Nutrição
+                 */
                 name: string;
                 /** @example CRN */
                 council: string;
@@ -2965,7 +3054,10 @@ export interface components {
             unit: {
                 /** Format: uuid */
                 id: string;
-                /** @example Unidade Central */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Central
+                 */
                 name: string;
                 /** @example Rua das Flores, 123 - Centro, São Paulo - SP */
                 address: string;
@@ -3599,7 +3691,10 @@ export interface components {
             specialty: {
                 /** Format: uuid */
                 id: string;
-                /** @example Nutrição */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Nutrição
+                 */
                 name: string;
                 /** @example CRN */
                 council: string;
@@ -3607,7 +3702,10 @@ export interface components {
             unit: {
                 /** Format: uuid */
                 id: string;
-                /** @example Unidade Central */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Central
+                 */
                 name: string;
                 /** @example Rua das Flores, 123 - Centro, São Paulo - SP */
                 address: string;
@@ -4013,20 +4111,29 @@ export interface components {
             examType: {
                 /** Format: uuid */
                 id: string;
-                /** @example Hemograma */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Hemograma
+                 */
                 name: string;
                 /**
                  * @description `lab` para exames laboratoriais, `imaging` para imagem.
                  * @enum {string}
                  */
                 kind: "lab" | "imaging";
-                /** @example Jejum de 8 horas. */
+                /**
+                 * @description Orientações de preparo no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Jejum de 8 horas.
+                 */
                 preparationNotes: string | null;
             };
             unit: {
                 /** Format: uuid */
                 id: string;
-                /** @example Unidade Central */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Central
+                 */
                 name: string;
                 /** @example Rua das Flores, 123 - Centro, São Paulo - SP */
                 address: string;
@@ -4218,7 +4325,10 @@ export interface components {
                 examType: {
                     /** Format: uuid */
                     id: string;
-                    /** @example Hemograma */
+                    /**
+                     * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                     * @example Hemograma
+                     */
                     name: string;
                     /**
                      * @description `lab` para exames laboratoriais, `imaging` para imagem.
@@ -4229,7 +4339,10 @@ export interface components {
                 unit: {
                     /** Format: uuid */
                     id: string;
-                    /** @example Unidade Central */
+                    /**
+                     * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                     * @example Unidade Central
+                     */
                     name: string;
                     /** @example Rua das Flores, 123 - Centro, São Paulo - SP */
                     address: string;
@@ -4393,7 +4506,10 @@ export interface components {
             examType: {
                 /** Format: uuid */
                 id: string;
-                /** @example Hemograma */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Hemograma
+                 */
                 name: string;
                 /**
                  * @description `lab` para exames laboratoriais, `imaging` para imagem.
@@ -4497,7 +4613,10 @@ export interface components {
             specialty: {
                 /** Format: uuid */
                 id: string;
-                /** @example Nutrição */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Nutrição
+                 */
                 name: string;
                 /** @example CRN */
                 council: string;
@@ -4506,7 +4625,10 @@ export interface components {
             examType: {
                 /** Format: uuid */
                 id: string;
-                /** @example Hemograma completo */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Hemograma completo
+                 */
                 name: string;
             } | null;
             /**
@@ -4519,7 +4641,10 @@ export interface components {
             unit: {
                 /** Format: uuid */
                 id: string;
-                /** @example Unidade Central */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Central
+                 */
                 name: string;
                 /** @example Rua das Flores, 123 - Centro, São Paulo - SP */
                 address: string;
@@ -4705,6 +4830,29 @@ export interface components {
         };
         /** @example en-US,en;q=0.9 */
         AcceptLanguage: string;
+        AccountDeletionRequest: {
+            /** @example senha-segura-123 */
+            currentPassword: string;
+            /**
+             * @description Palavra de confirmação digitada pela pessoa: `EXCLUIR` ou `DELETE`, sem diferenciar maiúsculas.
+             * @example EXCLUIR
+             */
+            confirmation: string;
+        };
+        Consents: {
+            /**
+             * @description Versão em vigor dos termos de uso e da política de privacidade.
+             * @example 2026-11-13
+             */
+            currentVersion: string;
+            /** @description Aceites da conta, do mais recente para o mais antigo. Conta criada pela clínica pode não ter nenhum. */
+            acceptances: {
+                /** @example 2026-11-13 */
+                version: string;
+                /** Format: date-time */
+                acceptedAt: string;
+            }[];
+        };
     };
     responses: never;
     parameters: {
@@ -4763,7 +4911,7 @@ export interface operations {
                 /** @description Último dia, incluído, no fuso de São Paulo. */
                 to?: string;
                 /** @description Só registros desta ação, entre as do catálogo. */
-                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted";
+                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "user.data_exported" | "user.anonymized";
                 /** @description Só ações feitas por esta conta. */
                 actorId?: string;
                 /** @description Só registros deste tipo de item, como `user`, `unit` ou `settings`. */
@@ -5753,6 +5901,24 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Conflito com o estado atual (`ACCOUNT_ANONYMIZED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A pessoa excluiu esta conta; ela não pode ser reativada nem alterada.",
+                     *       "code": "ACCOUNT_ANONYMIZED",
+                     *       "fields": {
+                     *         "_root": "A pessoa excluiu esta conta; ela não pode ser reativada nem alterada."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
             429: {
                 headers: {
@@ -5989,7 +6155,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflito com o estado atual (`SELF_OR_LAST_ADMIN`). */
+            /** @description Conflito com o estado atual (`SELF_OR_LAST_ADMIN`, `ACCOUNT_ANONYMIZED`). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6125,6 +6291,24 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Conflito com o estado atual (`ACCOUNT_ANONYMIZED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A pessoa excluiu esta conta; ela não pode ser reativada nem alterada.",
+                     *       "code": "ACCOUNT_ANONYMIZED",
+                     *       "fields": {
+                     *         "_root": "A pessoa excluiu esta conta; ela não pode ser reativada nem alterada."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
             429: {
                 headers: {
@@ -6241,7 +6425,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflito com o estado atual (`RESET_NOT_SENT`, `USER_INACTIVE`). */
+            /** @description Conflito com o estado atual (`RESET_NOT_SENT`, `USER_INACTIVE`, `ACCOUNT_ANONYMIZED`). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6378,7 +6562,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflito com o estado atual (`USER_INACTIVE`). */
+            /** @description Conflito com o estado atual (`USER_INACTIVE`, `ACCOUNT_ANONYMIZED`). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6515,7 +6699,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflito com o estado atual (`SELF_OR_LAST_ADMIN`). */
+            /** @description Conflito com o estado atual (`SELF_OR_LAST_ADMIN`, `ACCOUNT_ANONYMIZED`). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6655,7 +6839,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflito com o estado atual (`REGISTRY_TAKEN`, `DOCTOR_PROFILE_EXISTS`, `USER_INACTIVE`). */
+            /** @description Conflito com o estado atual (`REGISTRY_TAKEN`, `DOCTOR_PROFILE_EXISTS`, `USER_INACTIVE`, `ACCOUNT_ANONYMIZED`). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6809,6 +6993,24 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Conflito com o estado atual (`ACCOUNT_ANONYMIZED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A pessoa excluiu esta conta; ela não pode ser reativada nem alterada.",
+                     *       "code": "ACCOUNT_ANONYMIZED",
+                     *       "fields": {
+                     *         "_root": "A pessoa excluiu esta conta; ela não pode ser reativada nem alterada."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
             429: {
                 headers: {
@@ -6931,7 +7133,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflito com o estado atual (`REGISTRY_TAKEN`, `HAS_FUTURE_APPOINTMENTS`). */
+            /** @description Conflito com o estado atual (`REGISTRY_TAKEN`, `HAS_FUTURE_APPOINTMENTS`, `ACCOUNT_ANONYMIZED`). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -15723,6 +15925,298 @@ export interface operations {
                      * @example {
                      *       "message": "Erro interno do servidor.",
                      *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listConsents: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Versão atual e aceites. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Consents"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    exportPersonalData: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Arquivo JSON com os dados da conta. */
+            200: {
+                headers: {
+                    /** @description Sempre `attachment`, com o nome `meus-dados-<data em São Paulo>.json` (em inglês, `my-data-<data em São Paulo>.json`). */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    deleteAccount: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AccountDeletionRequest"];
+            };
+        };
+        responses: {
+            /** @description Conta excluída; a sessão usada deixa de valer. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description É a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ACCOUNT_DELETION_NOT_ALLOWED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Contas com perfil de médico ou de administrador não podem ser excluídas por aqui. Fale com a administração da clínica.",
+                     *       "code": "ACCOUNT_DELETION_NOT_ALLOWED",
+                     *       "fields": {
+                     *         "_root": "Contas com perfil de médico ou de administrador não podem ser excluídas por aqui. Fale com a administração da clínica."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Senha atual incorreta (`INVALID_CURRENT_PASSWORD`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A senha atual está incorreta.",
+                     *       "code": "INVALID_CURRENT_PASSWORD",
+                     *       "fields": {
+                     *         "currentPassword": "A senha atual está incorreta."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Servidor ocupado conferindo outras senhas (`SERVER_BUSY`). Tente de novo em instantes. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O servidor está ocupado. Tente de novo em instantes.",
+                     *       "code": "SERVER_BUSY"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];

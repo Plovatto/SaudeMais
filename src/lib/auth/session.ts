@@ -4,7 +4,7 @@ import { clearToken, readToken, saveToken, SESSION_STORAGE_KEY } from './token-s
 const CHANNEL_NAME = 'saudemais:v1:session';
 const SIGNED_OUT = 'signed-out';
 
-export type SessionEndReason = 'signed-out' | 'expired';
+export type SessionEndReason = 'signed-out' | 'expired' | 'deleted';
 
 type Listener = () => void;
 
@@ -60,6 +60,6 @@ export function endSession(reason: SessionEndReason, failedToken?: string | null
   if (reason === 'expired' && (current === null || failedToken !== current)) return;
   endReason = reason;
   clearToken();
-  if (reason === 'signed-out') channel?.postMessage(SIGNED_OUT);
+  if (reason !== 'expired') channel?.postMessage(SIGNED_OUT);
   notify();
 }

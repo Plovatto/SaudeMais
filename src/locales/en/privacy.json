@@ -1,0 +1,59 @@
+{
+  "export": {
+    "title": "Your data",
+    "description": "A copy of everything Saúde+ keeps about you, to take wherever you like.",
+    "row": "Download my data",
+    "meta": "JSON file with your profile, bookings, results, measurements, notifications and preferences.",
+    "action": "Download",
+    "actionLabel": "Download my data",
+    "preparingLabel": "Preparing your data",
+    "announced": "Your data was downloaded.",
+    "limit": "Up to 3 files per hour.",
+    "fileName": "my-data-{{date}}.json"
+  },
+  "consents": {
+    "title": "Terms and privacy",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "accepted": "Version of {{version}} · accepted on {{date}}",
+    "notRecorded": "Version of {{version}} in effect · no acceptance recorded",
+    "outdated": "A newer version, of {{version}}, is in effect.",
+    "read": "Read"
+  },
+  "danger": {
+    "title": "Delete account",
+    "row": "Delete my account",
+    "meta": "Erases your personal data and ends your access. This cannot be undone.",
+    "action": "Delete account",
+    "staffNote": "Accounts with a doctor or administrator role are deleted by the clinic administration."
+  },
+  "dialog": {
+    "title": "Delete your account?",
+    "description": "This action cannot be undone.",
+    "consequencesLabel": "What happens",
+    "consequences": {
+      "data": "Your name, email, phone number and date of birth are erased.",
+      "bookings": "Upcoming appointments and exams are canceled and the doctor is notified.",
+      "records": "Appointments, exams and results already recorded are kept without your contact details, for the period the law requires for medical records.",
+      "access": "You are signed out everywhere and can no longer sign in with this email."
+    },
+    "exportHint": "Want to keep a copy? Download your data before you continue.",
+    "password": "Current password",
+    "word": "DELETE",
+    "confirmation": "Type {{word}} to confirm",
+    "confirm": "Delete account"
+  },
+  "validation": {
+    "confirmation": "Type {{word}} to confirm."
+  },
+  "messages": {
+    "notAllowed": "Accounts with a doctor or administrator role cannot be deleted here. Please contact the clinic administration."
+  },
+  "goodbye": {
+    "title": "Your account was deleted",
+    "body": "Your personal data was erased. Thank you for taking care of your health with us.",
+    "email": "We sent a confirmation to the email you used.",
+    "redirect": "Taking you to the sign-in screen.",
+    "action": "Go to sign in"
+  }
+}

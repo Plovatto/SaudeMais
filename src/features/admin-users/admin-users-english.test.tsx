@@ -23,6 +23,7 @@ const person = (id: string, fullName: string, overrides: Partial<AdminUser> = {}
   locale: null,
   roles: ['patient'],
   deactivatedAt: null,
+  anonymizedAt: null,
   createdAt: '2026-11-01T12:00:00.000Z',
   ...overrides,
 });

@@ -17,6 +17,7 @@ import type nav from '@/locales/pt/nav.json';
 import type notifications from '@/locales/pt/notifications.json';
 import type notificationsPage from '@/locales/pt/notificationsPage.json';
 import type patientHome from '@/locales/pt/patientHome.json';
+import type privacy from '@/locales/pt/privacy.json';
 import type profile from '@/locales/pt/profile.json';
 import type reports from '@/locales/pt/reports.json';
 import type results from '@/locales/pt/results.json';
@@ -45,6 +46,7 @@ declare module 'i18next' {
       notifications: typeof notifications;
       notificationsPage: typeof notificationsPage;
       patientHome: typeof patientHome;
+      privacy: typeof privacy;
       profile: typeof profile;
       reports: typeof reports;
       results: typeof results;

@@ -9,6 +9,9 @@ import { areas, TAB_PARAM } from '@constants/areas';
 import { useSearchParam } from '@hooks/useSearchParam';
 import { useCurrentUser } from '@lib/auth/useSession';
 import { AppearanceSection } from './AppearanceSection';
+import { ConsentsSection } from './ConsentsSection';
+import { DangerZoneSection } from './DangerZoneSection';
+import { DataExportSection } from './DataExportSection';
 import { EditProfileDrawer } from './EditProfileDrawer';
 import { EmailPreferencesSection } from './EmailPreferencesSection';
 import { PasswordDrawer } from './PasswordDrawer';
@@ -25,6 +28,7 @@ const TABS = [
   { value: 'dados', label: 'personal' },
   { value: 'seguranca', label: 'security' },
   { value: 'preferencias', label: 'preferences' },
+  { value: 'privacidade', label: 'privacy' },
 ] as const;
 
 type TabValue = (typeof TABS)[number]['value'];
@@ -91,6 +95,13 @@ export function ProfilePage() {
                 <>
                   <EmailPreferencesSection role={role} />
                   <AppearanceSection />
+                </>
+              )}
+              {tab === 'privacidade' && (
+                <>
+                  <DataExportSection />
+                  <ConsentsSection />
+                  <DangerZoneSection roles={user.roles} />
                 </>
               )}
             </TabPanel>

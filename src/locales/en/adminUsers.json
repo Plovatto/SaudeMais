@@ -2,8 +2,10 @@
   "self": "You",
   "status": {
     "active": "Active",
-    "inactive": "Inactive"
+    "inactive": "Inactive",
+    "deleted": "Account deleted"
   },
+  "deletedOn": "Deleted on {{date}}",
   "actions": {
     "makeDoctor": "Make doctor",
     "saveChanges": "Save changes",
@@ -55,6 +57,7 @@
   "editor": {
     "registered": "Joined {{date}}",
     "inactiveNote": "This account is deactivated. Reactivate it to change details and roles.",
+    "deletedNote": "This person deleted the account on {{date}}. Personal data was erased and the clinical history is kept; the account cannot be reactivated or changed.",
     "updated": "User updated.",
     "tabsLabel": "User sections",
     "tabs": {
@@ -167,6 +170,7 @@
   },
   "messages": {
     "notFound": "This user no longer exists. Go back to the list.",
-    "inactive": "The account is deactivated. Reactivate it before making this change."
+    "inactive": "The account is deactivated. Reactivate it before making this change.",
+    "anonymized": "This account was deleted by its owner; it cannot be reactivated or changed."
   }
 }

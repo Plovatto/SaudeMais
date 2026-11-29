@@ -58,7 +58,9 @@
       "reactivated": "Conta reativada",
       "password_reset_sent": "Link para nova senha enviado",
       "role_granted": "Perfil concedido",
-      "role_revoked": "Perfil retirado"
+      "role_revoked": "Perfil retirado",
+      "data_exported": "Dados pessoais baixados",
+      "anonymized": "Conta excluída pela própria pessoa"
     },
     "doctor_profile": {
       "created": "Perfil de médico criado",

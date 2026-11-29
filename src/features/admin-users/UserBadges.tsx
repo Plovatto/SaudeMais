@@ -7,11 +7,16 @@ import { ROLE_META } from './role-meta';
 
 const ROLE_ORDER: readonly Role[] = ['doctor', 'admin', 'patient'];
 
-export function StatusBadge({ inactive }: { inactive: boolean }) {
+type Status = 'active' | 'inactive' | 'deleted';
+
+const STATUS_TONES = { active: 'success', inactive: 'neutral', deleted: 'danger' } as const;
+
+export function StatusBadge({ inactive, deleted = false }: { inactive: boolean; deleted?: boolean }) {
   const { t } = useTranslation('adminUsers');
+  const status: Status = deleted ? 'deleted' : inactive ? 'inactive' : 'active';
   return (
-    <StatusChip tone={inactive ? 'neutral' : 'success'}>
-      {t(inactive ? 'status.inactive' : 'status.active')}
+    <StatusChip tone={STATUS_TONES[status]}>
+      {t(`status.${status}`)}
     </StatusChip>
   );
 }
