@@ -10,6 +10,7 @@ import {
   unrecorded,
   type User,
 } from '@/test/doctor-fixtures';
+import { patientSummary } from '@/test/patient-chart-fixtures';
 import { queryKeys } from '@lib/query-keys';
 import type { VisitRecord } from './doctor-api';
 
@@ -41,11 +42,15 @@ const record = (overrides: Partial<VisitRecord> = {}): VisitRecord => ({
   note: {
     chiefComplaint: 'Dor de cabeça',
     findings: null,
+    assessment: null,
     plan: 'Pedir hemograma',
     patientInstructions: 'Beber água',
+    version: 1,
+    edited: false,
     createdAt: PAST,
     updatedAt: PAST,
   },
+  addenda: [],
   examRequests: [
     { id: 'r1', examType: { id: 'e1', name: 'Hemograma' }, note: 'Em jejum', status: 'scheduled' },
   ],
@@ -57,6 +62,7 @@ const record = (overrides: Partial<VisitRecord> = {}): VisitRecord => ({
   },
   editableUntil: '2099-01-01T12:00:00.000Z',
   canEdit: true,
+  canAddend: false,
   ...overrides,
 });
 
@@ -83,7 +89,8 @@ describe('visit record', { timeout: 20_000 }, () => {
     await user.click(dialog.getByRole('button', { name: 'Próximo' }));
     const complaint = await dialog.findByRole('textbox', { name: 'Queixa principal' });
     await waitFor(() => expect(complaint).toHaveFocus());
-    expect(dialog.getByText('Queixa, achados e conduta ficam só para médicos.')).toBeVisible();
+    expect(dialog.getByText('Queixa, achados, avaliação e conduta ficam só para médicos.')).toBeVisible();
+    await user.type(dialog.getByRole('textbox', { name: 'Avaliação' }), 'Cefaleia tensional');
     await user.type(complaint, 'Dor de cabeça');
     await user.type(dialog.getByRole('textbox', { name: /^Orientações ao paciente/ }), 'Beber água');
 
@@ -101,7 +108,11 @@ describe('visit record', { timeout: 20_000 }, () => {
     expect(completeCall(calls)?.body).toEqual({
       startsAt: PAST,
       record: {
-        note: { chiefComplaint: 'Dor de cabeça', patientInstructions: 'Beber água' },
+        note: {
+          chiefComplaint: 'Dor de cabeça',
+          assessment: 'Cefaleia tensional',
+          patientInstructions: 'Beber água',
+        },
         examRequests: [{ examTypeId: 'e1', note: 'Em jejum' }],
         followUp: { inDays: 30 },
       },
@@ -170,5 +181,85 @@ describe('visit record', { timeout: 20_000 }, () => {
 
     expect(await section.findByText('Somente leitura')).toBeVisible();
     expect(section.queryByRole('button', { name: 'Editar evolução' })).not.toBeInTheDocument();
+  });
+  it('flags an edited note, lists its versions and adds an addendum after the window', async () => {
+    const addendum = {
+      id: 'ad1',
+      author: { id: 'd1', fullName: 'Dra. Helena Prado' },
+      text: 'Hemograma sem alterações.',
+      createdAt: PAST,
+    };
+    const edited = record({
+      note: { ...record().note!, assessment: 'Cefaleia tensional', version: 2, edited: true },
+      canEdit: false,
+      canAddend: true,
+    });
+    const { calls } = serve({
+      lists: { history: [appointment('a1', { status: 'completed', startsAt: PAST, actions: actions() })] },
+      routes: {
+        '/api/appointments/a1/record': () => ({ status: 200, body: edited }),
+        '/api/appointments/a1/record/history': () => ({
+          status: 200,
+          body: {
+            versions: [
+              { ...edited.note!, version: 2, author: addendum.author, createdAt: PAST },
+              { ...edited.note!, assessment: null, version: 1, author: addendum.author, createdAt: PAST },
+            ],
+            addenda: [],
+          },
+        }),
+        '/api/appointments/a1/record/addenda': () => ({
+          status: 201,
+          body: { ...edited, addenda: [addendum], canAddend: true },
+        }),
+      },
+    });
+    const { user } = renderApp(HISTORY_URL);
+    const detail = await openDetail(user);
+    const section = within(await detail.findByRole('region', { name: 'Registro do atendimento' }));
+
+    expect(await section.findByText('Editada')).toBeVisible();
+    expect(section.getByText('Cefaleia tensional')).toBeVisible();
+    expect(section.queryByRole('button', { name: 'Editar evolução' })).not.toBeInTheDocument();
+
+    await user.click(section.getByRole('button', { name: 'Histórico' }));
+    const history = within(await screen.findByRole('dialog', { name: 'Histórico da evolução' }));
+    expect(await history.findByText('Versão 2')).toBeVisible();
+    expect(history.getByText('Versão 1')).toBeInTheDocument();
+    expect(history.getByText('Atual')).toBeVisible();
+    expect(history.getByText('Nenhum adendo.')).toBeVisible();
+    await user.keyboard('{Escape}');
+
+    await user.click(section.getByRole('button', { name: 'Adicionar adendo' }));
+    const form = within(await screen.findByRole('dialog', { name: 'Adicionar adendo' }));
+    await user.click(form.getByRole('button', { name: 'Salvar adendo' }));
+    expect(await form.findByText('Escreva o adendo.')).toBeVisible();
+    await user.type(form.getByRole('textbox', { name: 'Adendo' }), 'Hemograma sem alterações.');
+    await user.click(form.getByRole('button', { name: 'Salvar adendo' }));
+
+    expect(await screen.findByText('Adendo salvo.')).toBeVisible();
+    expect(calls.find((call) => call.url.pathname.endsWith('/addenda'))?.body).toEqual({
+      text: 'Hemograma sem alterações.',
+    });
+    expect(await section.findByText('Hemograma sem alterações.')).toBeVisible();
+    expect(section.getByText(/^Dra\. Helena Prado · /)).toBeVisible();
+  });
+
+  it('opens the patient summary beside the record form', async () => {
+    serve({
+      lists: { awaiting: [unrecorded('a1')] },
+      routes: {
+        '/api/doctor/patients/p-a1/summary': () => ({ status: 200, body: patientSummary() }),
+      },
+    });
+    const { user } = renderApp(AWAITING_URL);
+    const dialog = await openComplete(user, await openDetail(user));
+
+    await user.click(dialog.getByRole('button', { name: 'Resumo do paciente' }));
+    const summary = within(await screen.findByRole('dialog', { name: 'Resumo do paciente' }));
+
+    expect(await summary.findByText('35 anos')).toBeVisible();
+    expect(summary.getByText('121/79 mmHg')).toBeVisible();
+    expect(summary.getByText('72,4 kg')).toBeVisible();
   });
 });

@@ -2141,7 +2141,7 @@ export interface paths {
         };
         /**
          * Ver o registro de uma consulta
-         * @description Registro do atendimento: evolução clínica completa (queixa, achados e conduta, privados, e as orientações ao paciente), exames pedidos e retorno sugerido, cada um com a situação calculada pelo agendamento ligado. Abre para o médico que atendeu a consulta e para outro médico que tenha com o paciente uma consulta confirmada ou concluída que começou há no máximo 30 dias, a mesma regra dos resultados de exame sem exigir o tipo avaliação de exames; para os demais, responde como inexistente. `canEdit` só é verdadeiro para quem atendeu, até 24 horas depois da conclusão. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, e cada gravação como `clinical_note.created` ou `clinical_note.updated`, só com a consulta, nunca com o texto. Limite: 120 requisições por minuto por IP.
+         * @description Registro do atendimento: evolução clínica completa (queixa, achados e conduta, privados, e as orientações ao paciente), exames pedidos e retorno sugerido, cada um com a situação calculada pelo agendamento ligado. A evolução vem na versão atual, com `edited` verdadeiro quando foi editada, e os adendos vêm em ordem de gravação. Abre para o médico que atendeu a consulta e para outro médico que tenha com o paciente uma consulta confirmada ou concluída que começou há no máximo 30 dias, a mesma regra dos resultados de exame sem exigir o tipo avaliação de exames; para os demais, responde como inexistente. `canEdit` só é verdadeiro para quem atendeu, até 24 horas depois da conclusão; `canAddend`, para quem atendeu, depois desse prazo. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 120 requisições por minuto por IP.
          */
         get: operations["getVisitRecord"];
         put?: never;
@@ -2167,7 +2167,7 @@ export interface paths {
         head?: never;
         /**
          * Editar a evolução de uma consulta
-         * @description Cria ou muda a evolução de uma consulta concluída. Só o médico que a atendeu edita, até 24 horas depois da conclusão; depois disso, ou se a consulta não foi concluída, a resposta é `NOTE_LOCKED` e nada muda. Campo ausente fica como está e texto vazio apaga o campo, mas a evolução precisa continuar com pelo menos um campo. O idioma do texto é detectado na gravação para a tradução na leitura. Pedidos de exame e retorno não mudam por aqui. Responde o registro atualizado; para os demais médicos, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, e cada gravação como `clinical_note.created` ou `clinical_note.updated`, só com a consulta, nunca com o texto. Limite: 60 requisições por minuto por IP.
+         * @description Cria a evolução de uma consulta concluída ou grava uma nova versão dela; a versão anterior nunca é sobrescrita e continua no histórico, com autor e data. Enviar os mesmos textos da versão atual não cria versão. Só o médico que a atendeu edita, até 24 horas depois da conclusão; depois disso, ou se a consulta não foi concluída, a resposta é `NOTE_LOCKED` e nada muda (depois do prazo, use um adendo). A evolução tem no máximo 20 versões (`NOTE_VERSION_LIMIT`). Campo ausente fica como está e texto vazio apaga o campo, mas a evolução precisa continuar com pelo menos um campo. O idioma do texto é detectado na gravação para a tradução na leitura. Pedidos de exame e retorno não mudam por aqui. Responde o registro atualizado; para os demais médicos, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 60 requisições por minuto por IP.
          */
         patch: operations["updateClinicalNote"];
         trace?: never;
@@ -2186,6 +2186,46 @@ export interface paths {
         get: operations["getPatientCarePlan"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}/record/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver o histórico da evolução
+         * @description Todas as versões da evolução de uma consulta, da mais nova para a mais antiga, cada uma com autor, data e os textos completos, e os adendos com autor e data. Os textos livres vêm traduzidos para o idioma pedido. Abre para o médico que atendeu a consulta e para outro médico que tenha com o paciente uma consulta confirmada ou concluída que começou há no máximo 30 dias, a mesma regra dos resultados de exame sem exigir o tipo avaliação de exames; para os demais, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["getClinicalNoteHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}/record/addenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acrescentar um adendo à evolução
+         * @description Grava um adendo imutável (autor, data e texto) ao registro de uma consulta concluída. Só o médico que a atendeu acrescenta, e só depois de encerrado o prazo de edição de 24 horas, sem prazo final; antes disso, ou se a consulta não foi concluída, a resposta é `ADDENDUM_LOCKED`. No máximo 20 adendos por consulta (`ADDENDUM_LIMIT`). O idioma do texto é detectado na gravação para a tradução na leitura. Responde o registro atualizado; para os demais médicos, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["addClinicalNoteAddendum"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6177,6 +6217,10 @@ export interface components {
             plan: string | null;
             /** @description Orientações ao paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
             patientInstructions: string | null;
+            /** @description Avaliação. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            assessment: string | null;
+            /** @description Se a evolução foi editada depois de gravada. */
+            edited: boolean;
             /**
              * Format: date-time
              * @description Última edição da evolução.
@@ -7206,6 +7250,11 @@ export interface components {
              * @example Beber bastante água e evitar sal.
              */
             patientInstructions?: string;
+            /**
+             * @description Avaliação: hipóteses e diagnósticos, o "A" do SOAP. Privada: só médicos veem.
+             * @example Hipertensão arterial sem controle; descartar causa secundária.
+             */
+            assessment?: string;
         };
         /** @description Campos da evolução a mudar. Campo ausente fica como está; texto vazio apaga o campo. A evolução precisa continuar com pelo menos um campo preenchido. */
         UpdateClinicalNoteRequest: {
@@ -7229,6 +7278,11 @@ export interface components {
              * @example Beber bastante água e evitar sal.
              */
             patientInstructions?: string;
+            /**
+             * @description Avaliação: hipóteses e diagnósticos, o "A" do SOAP. Privada: só médicos veem.
+             * @example Hipertensão arterial sem controle; descartar causa secundária.
+             */
+            assessment?: string;
         };
         /** @description Registro do atendimento: evolução clínica, pedidos de exame e retorno sugerido, gravados na mesma transação da conclusão. */
         VisitRecordInput: {
@@ -7261,7 +7315,7 @@ export interface components {
                 note?: string;
             };
         };
-        /** @description Evolução clínica; só médicos veem os campos privados. */
+        /** @description Versão atual da evolução clínica; só médicos veem os campos privados. */
         ClinicalNote: {
             /** @description Queixa principal. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
             chiefComplaint: string | null;
@@ -7273,8 +7327,20 @@ export interface components {
             patientInstructions: string | null;
             /** Format: date-time */
             createdAt: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Quando a versão atual foi gravada.
+             */
             updatedAt: string;
+            /** @description Avaliação. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            assessment: string | null;
+            /**
+             * @description Versão atual da evolução, a partir de 1.
+             * @example 2
+             */
+            version: number;
+            /** @description Se a evolução foi editada depois de gravada (versão maior que 1). */
+            edited: boolean;
         };
         VisitRecord: {
             /** @description Evolução; nula quando não foi registrada. */
@@ -7334,6 +7400,10 @@ export interface components {
             editableUntil: string | null;
             /** @description Se quem vê pode editar a evolução agora. */
             canEdit: boolean;
+            /** @description Adendos à evolução, do mais antigo para o mais novo. */
+            addenda: components["schemas"]["ClinicalNoteAddendum"][];
+            /** @description Se quem vê pode acrescentar um adendo agora: só quem atendeu, depois do prazo de edição, até 20 adendos. */
+            canAddend: boolean;
         };
         CarePlan: {
             /** @description Exames pedidos e ainda não agendados, do mais novo para o mais antigo. */
@@ -7402,6 +7472,61 @@ export interface components {
                 note: string | null;
             }[];
         };
+        /** @description Adendo à evolução: texto imutável com autor e data, acrescentado depois do prazo de edição. */
+        ClinicalNoteAddendum: {
+            /** Format: uuid */
+            id: string;
+            author: {
+                /** Format: uuid */
+                id: string;
+                /** @example Dr. Carlos Mendes */
+                fullName: string;
+            };
+            /** @description Texto do adendo. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            text: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ClinicalNoteHistory: {
+            /** @description Todas as versões da evolução, da mais nova para a mais antiga. */
+            versions: {
+                /**
+                 * @description Número da versão, a partir de 1.
+                 * @example 2
+                 */
+                version: number;
+                author: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @example Dr. Carlos Mendes */
+                    fullName: string;
+                };
+                /** @description Queixa principal. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                chiefComplaint: string | null;
+                /** @description Achados. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                findings: string | null;
+                /** @description Conduta. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                plan: string | null;
+                /** @description Orientações ao paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                patientInstructions: string | null;
+                /** @description Avaliação. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                assessment: string | null;
+                /**
+                 * Format: date-time
+                 * @description Quando esta versão foi gravada.
+                 */
+                createdAt: string;
+            }[];
+            /** @description Adendos, do mais antigo para o mais novo. */
+            addenda: components["schemas"]["ClinicalNoteAddendum"][];
+        };
+        ClinicalNoteAddendumInput: {
+            /**
+             * @description Texto do adendo. Depois de gravado, não muda nem sai.
+             * @example Paciente retornou com o resultado do hemograma, sem alterações.
+             */
+            text: string;
+        };
     };
     responses: never;
     parameters: {
@@ -7460,7 +7585,7 @@ export interface operations {
                 /** @description Último dia, incluído, no fuso de São Paulo. */
                 to?: string;
                 /** @description Só registros desta ação, entre as do catálogo. */
-                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "user.data_exported" | "user.anonymized" | "patient_chart.read" | "unit_closure.created" | "unit_closure.deleted" | "unit_closure.bookings_cancelled" | "clinical_document.issued" | "clinical_document.revoked" | "clinical_document.read" | "clinical_note.created" | "clinical_note.updated" | "clinical_note.read";
+                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "user.data_exported" | "user.anonymized" | "patient_chart.read" | "unit_closure.created" | "unit_closure.deleted" | "unit_closure.bookings_cancelled" | "clinical_document.issued" | "clinical_document.revoked" | "clinical_document.read" | "clinical_note.created" | "clinical_note.updated" | "clinical_note.read" | "clinical_note.history_read" | "clinical_note.addendum_created";
                 /** @description Só ações feitas por esta conta. */
                 actorId?: string;
                 /** @description Só registros deste tipo de item, como `user`, `unit` ou `settings`. */
@@ -21895,7 +22020,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflito com o estado atual (`NOTE_LOCKED`). */
+            /** @description Conflito com o estado atual (`NOTE_LOCKED`, `NOTE_VERSION_LIMIT`). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -22009,6 +22134,264 @@ export interface operations {
                      * @example {
                      *       "message": "Você não tem acesso a esta área.",
                      *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getClinicalNoteHistory: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Histórico da evolução. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClinicalNoteHistory"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Consulta não encontrada.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    addClinicalNoteAddendum: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ClinicalNoteAddendumInput"];
+            };
+        };
+        responses: {
+            /** @description Adendo gravado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitRecord"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Consulta não encontrada.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ADDENDUM_LOCKED`, `ADDENDUM_LIMIT`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Só quem atendeu acrescenta adendos, depois de concluída a consulta e encerrado o prazo de edição.",
+                     *       "code": "ADDENDUM_LOCKED",
+                     *       "fields": {
+                     *         "_root": "Só quem atendeu acrescenta adendos, depois de concluída a consulta e encerrado o prazo de edição."
+                     *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];

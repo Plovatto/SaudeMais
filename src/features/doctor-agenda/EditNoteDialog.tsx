@@ -61,6 +61,7 @@ function EditNoteForm({ appointmentId, record, onClose }: EditNoteFormProps) {
         Object.fromEntries(changed.map((key) => [key, note[key]])),
       );
       queryClient.setQueryData(queryKeys.doctor.visitRecord(appointmentId), saved);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.doctor.noteHistory(appointmentId) });
       show({ message: t('edit.saved'), tone: 'success' });
       onClose();
     }),

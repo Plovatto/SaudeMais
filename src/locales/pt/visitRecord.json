@@ -15,9 +15,10 @@
   "note": {
     "chiefComplaint": "Queixa principal",
     "findings": "Achados do exame",
+    "assessment": "Avaliação",
     "plan": "Conduta",
     "patientInstructions": "Orientações ao paciente",
-    "privateHint": "Queixa, achados e conduta ficam só para médicos.",
+    "privateHint": "Queixa, achados, avaliação e conduta ficam só para médicos.",
     "instructionsHint": "O paciente vê este texto no agendamento."
   },
   "exams": {

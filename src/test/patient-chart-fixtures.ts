@@ -132,6 +132,8 @@ export const careRecordEntries: TimelineEntry[] = [
     specialty: { id: 's1', name: 'Cardiologia' },
     chiefComplaint: 'Dor no peito ao subir escadas',
     findings: null,
+    assessment: null,
+    edited: false,
     plan: 'Pedir hemograma e retorno em 40 dias',
     patientInstructions: 'Caminhar 30 minutos por dia',
     updatedAt: '2026-11-10T13:40:00.000Z',

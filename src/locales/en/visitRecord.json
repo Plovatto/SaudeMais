@@ -15,9 +15,10 @@
   "note": {
     "chiefComplaint": "Chief complaint",
     "findings": "Exam findings",
+    "assessment": "Assessment",
     "plan": "Plan",
     "patientInstructions": "Instructions for the patient",
-    "privateHint": "Complaint, findings and plan are visible only to doctors.",
+    "privateHint": "Complaint, findings, assessment and plan are visible only to doctors.",
     "instructionsHint": "The patient sees this text on the booking."
   },
   "exams": {

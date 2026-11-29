@@ -137,7 +137,9 @@
     "clinical_note": {
       "created": "Clinical note recorded",
       "updated": "Clinical note changed",
-      "read": "Clinical note viewed"
+      "read": "Clinical note viewed",
+      "history_read": "Clinical note history viewed",
+      "addendum_created": "Clinical note addendum recorded"
     }
   },
   "entities": {

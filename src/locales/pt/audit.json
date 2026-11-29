@@ -137,7 +137,9 @@
     "clinical_note": {
       "created": "Evolução registrada",
       "updated": "Evolução alterada",
-      "read": "Evolução vista"
+      "read": "Evolução vista",
+      "history_read": "Histórico da evolução visto",
+      "addendum_created": "Adendo à evolução registrado"
     }
   },
   "entities": {

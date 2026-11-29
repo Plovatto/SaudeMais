@@ -114,6 +114,8 @@ const ACTIONS = Object.keys({
   'clinical_note.created': true,
   'clinical_note.updated': true,
   'clinical_note.read': true,
+  'clinical_note.history_read': true,
+  'clinical_note.addendum_created': true,
 } satisfies Record<AuditAction, true>) as AuditAction[];
 
 export const ACTION_LABELS: Readonly<Record<AuditAction, string>> = liveLabels({}, ACTIONS, (action) =>

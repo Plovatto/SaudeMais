@@ -73,6 +73,7 @@ export type ClinicalNoteInput = BodyOf<'/api/appointments/{id}/record/note', 'pa
 export const NOTE_LIMITS = {
   chiefComplaint: 2000,
   findings: 4000,
+  assessment: 4000,
   plan: 4000,
   patientInstructions: 2000,
 } as const;
@@ -82,6 +83,7 @@ export const STEPS = ['metrics', 'note', 'exams', 'followUp'] as const;
 export const PRIVATE_NOTE_KEYS = NOTE_KEYS.filter((key) => key !== 'patientInstructions');
 
 export const REQUEST_NOTE_MAX = 500;
+export const ADDENDUM_MAX = 2000;
 export const MAX_EXAM_REQUESTS = 10;
 export const FOLLOW_UP_DAYS = { min: 7, max: 365 } as const;
 export const FOLLOW_UP_PRESETS = ['7', '15', '30', '60', '90'] as const;
@@ -100,9 +102,16 @@ export const noteShape = () =>
 const emptyNote: Record<NoteKey, string> = {
   chiefComplaint: '',
   findings: '',
+  assessment: '',
   plan: '',
   patientInstructions: '',
 };
+
+export const filledNoteTexts = (note: Partial<Record<NoteKey, string | null>> | null | undefined) =>
+  NOTE_KEYS.flatMap((key) => {
+    const text = note?.[key];
+    return text ? [{ key, text }] : [];
+  });
 
 export const filledNote = (note: Record<NoteKey, string>) => {
   const filled = Object.fromEntries(NOTE_KEYS.filter((key) => note[key]).map((key) => [key, note[key]]));

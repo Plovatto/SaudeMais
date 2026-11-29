@@ -8457,6 +8457,17 @@
                 ],
                 "description": "Orientações ao paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
               },
+              "assessment": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Avaliação. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+              },
+              "edited": {
+                "type": "boolean",
+                "description": "Se a evolução foi editada depois de gravada."
+              },
               "updatedAt": {
                 "type": "string",
                 "format": "date-time",
@@ -8475,6 +8486,8 @@
               "findings",
               "plan",
               "patientInstructions",
+              "assessment",
+              "edited",
               "updatedAt"
             ]
           },
@@ -10662,6 +10675,12 @@
             "maxLength": 2000,
             "description": "Orientações ao paciente; é o único campo da evolução que o paciente vê.",
             "example": "Beber bastante água e evitar sal."
+          },
+          "assessment": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "Avaliação: hipóteses e diagnósticos, o \"A\" do SOAP. Privada: só médicos veem.",
+            "example": "Hipertensão arterial sem controle; descartar causa secundária."
           }
         },
         "additionalProperties": false,
@@ -10693,6 +10712,12 @@
             "maxLength": 2000,
             "description": "Orientações ao paciente; é o único campo da evolução que o paciente vê.",
             "example": "Beber bastante água e evitar sal."
+          },
+          "assessment": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "Avaliação: hipóteses e diagnósticos, o \"A\" do SOAP. Privada: só médicos veem.",
+            "example": "Hipertensão arterial sem controle; descartar causa secundária."
           }
         },
         "additionalProperties": false,
@@ -10794,7 +10819,25 @@
           },
           "updatedAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "Quando a versão atual foi gravada."
+          },
+          "assessment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Avaliação. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Versão atual da evolução, a partir de 1.",
+            "example": 2
+          },
+          "edited": {
+            "type": "boolean",
+            "description": "Se a evolução foi editada depois de gravada (versão maior que 1)."
           }
         },
         "required": [
@@ -10802,10 +10845,13 @@
           "findings",
           "plan",
           "patientInstructions",
+          "assessment",
+          "version",
+          "edited",
           "createdAt",
           "updatedAt"
         ],
-        "description": "Evolução clínica; só médicos veem os campos privados."
+        "description": "Versão atual da evolução clínica; só médicos veem os campos privados."
       },
       "VisitRecord": {
         "type": "object",
@@ -10944,14 +10990,27 @@
           "canEdit": {
             "type": "boolean",
             "description": "Se quem vê pode editar a evolução agora."
+          },
+          "addenda": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClinicalNoteAddendum"
+            },
+            "description": "Adendos à evolução, do mais antigo para o mais novo."
+          },
+          "canAddend": {
+            "type": "boolean",
+            "description": "Se quem vê pode acrescentar um adendo agora: só quem atendeu, depois do prazo de edição, até 20 adendos."
           }
         },
         "required": [
           "note",
+          "addenda",
           "examRequests",
           "followUp",
           "editableUntil",
-          "canEdit"
+          "canEdit",
+          "canAddend"
         ]
       },
       "CarePlan": {
@@ -11109,6 +11168,163 @@
           "examRequests",
           "followUps"
         ]
+      },
+      "ClinicalNoteAddendum": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "author": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "fullName": {
+                "type": "string",
+                "example": "Dr. Carlos Mendes"
+              }
+            },
+            "required": [
+              "id",
+              "fullName"
+            ]
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Texto do adendo. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "author",
+          "text",
+          "createdAt"
+        ],
+        "description": "Adendo à evolução: texto imutável com autor e data, acrescentado depois do prazo de edição."
+      },
+      "ClinicalNoteHistory": {
+        "type": "object",
+        "properties": {
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Número da versão, a partir de 1.",
+                  "example": 2
+                },
+                "author": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "fullName": {
+                      "type": "string",
+                      "example": "Dr. Carlos Mendes"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fullName"
+                  ]
+                },
+                "chiefComplaint": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Queixa principal. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+                },
+                "findings": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Achados. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+                },
+                "plan": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Conduta. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+                },
+                "patientInstructions": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Orientações ao paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+                },
+                "assessment": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Avaliação. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "Quando esta versão foi gravada."
+                }
+              },
+              "required": [
+                "version",
+                "author",
+                "chiefComplaint",
+                "findings",
+                "plan",
+                "patientInstructions",
+                "assessment",
+                "createdAt"
+              ]
+            },
+            "description": "Todas as versões da evolução, da mais nova para a mais antiga."
+          },
+          "addenda": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClinicalNoteAddendum"
+            },
+            "description": "Adendos, do mais antigo para o mais novo."
+          }
+        },
+        "required": [
+          "versions",
+          "addenda"
+        ]
+      },
+      "ClinicalNoteAddendumInput": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Texto do adendo. Depois de gravado, não muda nem sai.",
+            "example": "Paciente retornou com o resultado do hemograma, sem alterações."
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
       }
     },
     "parameters": {
@@ -11257,7 +11473,9 @@
                 "clinical_document.read",
                 "clinical_note.created",
                 "clinical_note.updated",
-                "clinical_note.read"
+                "clinical_note.read",
+                "clinical_note.history_read",
+                "clinical_note.addendum_created"
               ],
               "description": "Só registros desta ação, entre as do catálogo.",
               "example": "user.deactivated"
@@ -27430,7 +27648,7 @@
       "get": {
         "operationId": "getVisitRecord",
         "summary": "Ver o registro de uma consulta",
-        "description": "Registro do atendimento: evolução clínica completa (queixa, achados e conduta, privados, e as orientações ao paciente), exames pedidos e retorno sugerido, cada um com a situação calculada pelo agendamento ligado. Abre para o médico que atendeu a consulta e para outro médico que tenha com o paciente uma consulta confirmada ou concluída que começou há no máximo 30 dias, a mesma regra dos resultados de exame sem exigir o tipo avaliação de exames; para os demais, responde como inexistente. `canEdit` só é verdadeiro para quem atendeu, até 24 horas depois da conclusão. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, e cada gravação como `clinical_note.created` ou `clinical_note.updated`, só com a consulta, nunca com o texto. Limite: 120 requisições por minuto por IP.",
+        "description": "Registro do atendimento: evolução clínica completa (queixa, achados e conduta, privados, e as orientações ao paciente), exames pedidos e retorno sugerido, cada um com a situação calculada pelo agendamento ligado. A evolução vem na versão atual, com `edited` verdadeiro quando foi editada, e os adendos vêm em ordem de gravação. Abre para o médico que atendeu a consulta e para outro médico que tenha com o paciente uma consulta confirmada ou concluída que começou há no máximo 30 dias, a mesma regra dos resultados de exame sem exigir o tipo avaliação de exames; para os demais, responde como inexistente. `canEdit` só é verdadeiro para quem atendeu, até 24 horas depois da conclusão; `canAddend`, para quem atendeu, depois desse prazo. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 120 requisições por minuto por IP.",
         "tags": [
           "Médico"
         ],
@@ -27559,7 +27777,7 @@
       "patch": {
         "operationId": "updateClinicalNote",
         "summary": "Editar a evolução de uma consulta",
-        "description": "Cria ou muda a evolução de uma consulta concluída. Só o médico que a atendeu edita, até 24 horas depois da conclusão; depois disso, ou se a consulta não foi concluída, a resposta é `NOTE_LOCKED` e nada muda. Campo ausente fica como está e texto vazio apaga o campo, mas a evolução precisa continuar com pelo menos um campo. O idioma do texto é detectado na gravação para a tradução na leitura. Pedidos de exame e retorno não mudam por aqui. Responde o registro atualizado; para os demais médicos, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, e cada gravação como `clinical_note.created` ou `clinical_note.updated`, só com a consulta, nunca com o texto. Limite: 60 requisições por minuto por IP.",
+        "description": "Cria a evolução de uma consulta concluída ou grava uma nova versão dela; a versão anterior nunca é sobrescrita e continua no histórico, com autor e data. Enviar os mesmos textos da versão atual não cria versão. Só o médico que a atendeu edita, até 24 horas depois da conclusão; depois disso, ou se a consulta não foi concluída, a resposta é `NOTE_LOCKED` e nada muda (depois do prazo, use um adendo). A evolução tem no máximo 20 versões (`NOTE_VERSION_LIMIT`). Campo ausente fica como está e texto vazio apaga o campo, mas a evolução precisa continuar com pelo menos um campo. O idioma do texto é detectado na gravação para a tradução na leitura. Pedidos de exame e retorno não mudam por aqui. Responde o registro atualizado; para os demais médicos, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 60 requisições por minuto por IP.",
         "tags": [
           "Médico"
         ],
@@ -27663,7 +27881,7 @@
             }
           },
           "409": {
-            "description": "Conflito com o estado atual (`NOTE_LOCKED`).",
+            "description": "Conflito com o estado atual (`NOTE_LOCKED`, `NOTE_VERSION_LIMIT`).",
             "content": {
               "application/json": {
                 "example": {
@@ -27777,6 +27995,290 @@
                 "example": {
                   "message": "Você não tem acesso a esta área.",
                   "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/appointments/{id}/record/history": {
+      "get": {
+        "operationId": "getClinicalNoteHistory",
+        "summary": "Ver o histórico da evolução",
+        "description": "Todas as versões da evolução de uma consulta, da mais nova para a mais antiga, cada uma com autor, data e os textos completos, e os adendos com autor e data. Os textos livres vêm traduzidos para o idioma pedido. Abre para o médico que atendeu a consulta e para outro médico que tenha com o paciente uma consulta confirmada ou concluída que começou há no máximo 30 dias, a mesma regra dos resultados de exame sem exigir o tipo avaliação de exames; para os demais, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 120 requisições por minuto por IP.",
+        "tags": [
+          "Médico"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Histórico da evolução.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalNoteHistory"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro inexistente (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Consulta não encontrada.",
+                  "code": "NOT_FOUND"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/appointments/{id}/record/addenda": {
+      "post": {
+        "operationId": "addClinicalNoteAddendum",
+        "summary": "Acrescentar um adendo à evolução",
+        "description": "Grava um adendo imutável (autor, data e texto) ao registro de uma consulta concluída. Só o médico que a atendeu acrescenta, e só depois de encerrado o prazo de edição de 24 horas, sem prazo final; antes disso, ou se a consulta não foi concluída, a resposta é `ADDENDUM_LOCKED`. No máximo 20 adendos por consulta (`ADDENDUM_LIMIT`). O idioma do texto é detectado na gravação para a tradução na leitura. Responde o registro atualizado; para os demais médicos, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 60 requisições por minuto por IP.",
+        "tags": [
+          "Médico"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClinicalNoteAddendumInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Adendo gravado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro inexistente (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Consulta não encontrada.",
+                  "code": "NOT_FOUND"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (`ADDENDUM_LOCKED`, `ADDENDUM_LIMIT`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Só quem atendeu acrescenta adendos, depois de concluída a consulta e encerrado o prazo de edição.",
+                  "code": "ADDENDUM_LOCKED",
+                  "fields": {
+                    "_root": "Só quem atendeu acrescenta adendos, depois de concluída a consulta e encerrado o prazo de edição."
+                  }
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"

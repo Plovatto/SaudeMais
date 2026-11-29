@@ -1,0 +1,42 @@
+{
+  "edited": "Editada",
+  "history": {
+    "action": "Histórico",
+    "title": "Histórico da evolução",
+    "description": "Cada edição gera uma nova versão; nenhuma é apagada.",
+    "versions": "Versões",
+    "addenda": "Adendos",
+    "version": "Versão {{version}}",
+    "current": "Atual",
+    "byOn": "{{author}} · {{date}}",
+    "noAddenda": "Nenhum adendo.",
+    "loading": "Carregando o histórico."
+  },
+  "addendum": {
+    "action": "Adicionar adendo",
+    "title": "Adicionar adendo",
+    "description": "O prazo de edição acabou. O adendo fica com seu nome e a data e não pode ser alterado.",
+    "label": "Adendo",
+    "required": "Escreva o adendo.",
+    "save": "Salvar adendo",
+    "saving": "Salvando",
+    "saved": "Adendo salvo.",
+    "cancel": "Cancelar",
+    "list": "Adendos",
+    "byOn": "{{author}} · {{date}}"
+  },
+  "context": {
+    "title": "Resumo do paciente",
+    "open": "Resumo do paciente",
+    "show": "Mostrar o resumo do paciente",
+    "hide": "Ocultar o resumo do paciente",
+    "age_one": "{{count}} ano",
+    "age_other": "{{count}} anos",
+    "noAge": "Idade não informada",
+    "metrics": "Medidas recentes",
+    "pressure": "Pressão",
+    "weight": "Peso",
+    "noMetrics": "Nenhuma medida registrada.",
+    "recordedOn": "em {{date}}"
+  }
+}
