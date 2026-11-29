@@ -41,14 +41,13 @@
     "pressure": "Blood pressure",
     "weight": "Weight",
     "cancelReason": "Cancellation reason",
-    "restricted": "The records of this appointment are only shown to doctors who saw the patient in the last 30 days.",
-    "nothing": "Nothing recorded in this appointment."
+    "restricted": "The records of this appointment are only shown to doctors who saw the patient in the last 30 days."
   },
   "exams": {
     "views": {
       "label": "Show tests",
-      "tracking": "Requests and tests",
-      "results": "Results"
+      "pedidos": "Requests and tests",
+      "resultados": "Results"
     },
     "label": "Patient tests",
     "pages": "Test pages",

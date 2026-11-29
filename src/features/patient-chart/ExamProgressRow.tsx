@@ -24,7 +24,7 @@ function Steps({ progress }: { progress: ChartExam['progress'] }) {
           key={step}
           className={cx(
             'h-1.5 flex-1 rounded-full motion-safe:transition-colors motion-safe:duration-(--duration-base)',
-            index < current ? 'bg-role-strong' : 'bg-surface-strong',
+            index < current ? 'bg-role-strong' : 'bg-border-strong',
           )}
         />
       ))}

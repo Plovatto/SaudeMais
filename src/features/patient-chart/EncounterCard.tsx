@@ -21,7 +21,8 @@ import { visitTypeLabels } from '@constants/visit-types';
 import { cx } from '@lib/cx';
 import { formatDateTime } from '@lib/date';
 import type { Encounter, EncounterOf } from './chart-api';
-import { EncounterDetails, hasDetails } from './EncounterDetails';
+import { hasDetails } from './encounter-details';
+import { EncounterDetails } from './EncounterDetails';
 
 const LOOKS: Record<Encounter['kind'], { icon: IconType; tone: SoftTone }> = {
   appointment: { icon: LuStethoscope, tone: 'info' },
@@ -77,7 +78,10 @@ function Badges({ encounter }: { encounter: Encounter }) {
         ];
   if (items.length === 0) return null;
   return (
-    <ul aria-label={t('card.records')} className="mt-1.5 flex flex-wrap gap-1.5">
+    <ul
+      aria-label={t('card.records')}
+      className="-mt-2 flex flex-wrap gap-1.5 px-4 ps-16 pb-3.5 lg:ps-17 lg:pe-5"
+    >
       {items.map(({ key, icon, label }) => (
         <Badge key={key} icon={icon}>
           {label}
@@ -118,7 +122,6 @@ function Summary({ encounter }: { encounter: Encounter }) {
         <span className="text-text text-sm font-semibold break-words">{title}</span>
         <span className="text-text-secondary text-sm break-words">{meta}</span>
         <Status encounter={encounter} className="mt-1 flex flex-wrap items-center sm:hidden" />
-        <Badges encounter={encounter} />
       </span>
     </>
   );
@@ -166,6 +169,9 @@ function ExpandableEncounter({ encounter }: { encounter: EncounterOf<'appointmen
           </IconSlot>
         </button>
       </h4>
+      <Collapse open={!open}>
+        <Badges encounter={encounter} />
+      </Collapse>
       <Collapse id={id} open={open} className="px-4 pb-4 lg:ps-17 lg:pe-5">
         <EncounterDetails encounter={encounter} />
       </Collapse>
@@ -177,10 +183,13 @@ export function EncounterCard({ encounter }: { encounter: Encounter }) {
   if (encounter.kind === 'appointment' && hasDetails(encounter))
     return <ExpandableEncounter encounter={encounter} />;
   return (
-    <article className={row}>
-      <Summary encounter={encounter} />
-      <Status encounter={encounter} className="flex flex-col items-end max-sm:hidden" />
-      <span aria-hidden className="size-[1.125rem] shrink-0" />
+    <article>
+      <h4 className={row}>
+        <Summary encounter={encounter} />
+        <Status encounter={encounter} className="flex flex-col items-end max-sm:hidden" />
+        <span aria-hidden className="size-[1.125rem] shrink-0" />
+      </h4>
+      <Badges encounter={encounter} />
     </article>
   );
 }

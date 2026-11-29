@@ -41,14 +41,13 @@
     "pressure": "Pressão",
     "weight": "Peso",
     "cancelReason": "Motivo do cancelamento",
-    "restricted": "Os registros desta consulta só aparecem para quem atendeu o paciente nos últimos 30 dias.",
-    "nothing": "Nada registrado nesta consulta."
+    "restricted": "Os registros desta consulta só aparecem para quem atendeu o paciente nos últimos 30 dias."
   },
   "exams": {
     "views": {
       "label": "Ver exames",
-      "tracking": "Pedidos e exames",
-      "results": "Resultados"
+      "pedidos": "Pedidos e exames",
+      "resultados": "Resultados"
     },
     "label": "Exames do paciente",
     "pages": "Páginas de exames",

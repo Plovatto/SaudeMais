@@ -18,7 +18,7 @@ describe('patient exams tracking', { timeout: 15_000 }, () => {
     renderApp(PAGE);
 
     const list = await screen.findByRole('region', { name: 'Exames do paciente' });
-    const [open, resulted, booked] = (await within(list).findAllByRole('article')) as HTMLElement[];
+    const [open, resulted, booked] = await within(list).findAllByRole('article');
     expect(screen.getByRole('radio', { name: 'Pedidos e exames' })).toBeChecked();
     expect(open).toHaveTextContent('Glicemia');
     expect(open).toHaveTextContent('Pedido por você em 22/11/2026');

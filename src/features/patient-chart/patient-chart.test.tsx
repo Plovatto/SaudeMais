@@ -102,9 +102,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
     const { user } = renderApp(PAGE);
 
     const list = await screen.findByRole('region', { name: 'Atendimentos do paciente' });
-    const [upcoming, exam, , cancelled, restricted] = (await within(list).findAllByRole(
-      'article',
-    )) as HTMLElement[];
+    const [upcoming, exam, , cancelled, restricted] = await within(list).findAllByRole('article');
     expect(within(upcoming as HTMLElement).queryByRole('button')).not.toBeInTheDocument();
     expect(within(exam as HTMLElement).queryByRole('button')).not.toBeInTheDocument();
     expect(exam).toHaveTextContent('Unidade Central');

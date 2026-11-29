@@ -57,10 +57,7 @@ export function PatientExams({ patientId }: { patientId: string }) {
     <div className="flex flex-col gap-4">
       <Segmented
         label={t('exams.views.label')}
-        options={[
-          { value: 'pedidos', label: t('exams.views.tracking') },
-          { value: 'resultados', label: t('exams.views.results') },
-        ]}
+        options={EXAM_VIEWS.map((value) => ({ value, label: t(`exams.views.${value}`) }))}
         value={view}
         onValueChange={show}
         className="max-sm:w-full sm:w-80 sm:self-start"

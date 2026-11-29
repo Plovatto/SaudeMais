@@ -5,27 +5,12 @@ import { Note } from '@components/bookings/BookingDetails';
 import { RecordStatusChip } from '@components/bookings/RecordStatusChip';
 import { IconSlot, StatusChip } from '@components/ui';
 import { overline } from '@components/ui/styles';
-import { NOTE_KEYS } from '@constants/visit-record';
 import { formatDate, formatDateTime } from '@lib/date';
 import { formatMeasurement, formatPressure } from '@lib/number';
 import type { EncounterOf } from './chart-api';
+import { noteTexts } from './encounter-details';
 
 type Appointment = EncounterOf<'appointment'>;
-
-const noteTexts = (note: Appointment['note']) =>
-  NOTE_KEYS.flatMap((key) => {
-    const text = note?.[key];
-    return text ? [{ key, text }] : [];
-  });
-
-export const hasDetails = (encounter: Appointment) =>
-  encounter.restricted ||
-  Boolean(encounter.cancellation?.reason) ||
-  noteTexts(encounter.note).length > 0 ||
-  encounter.examRequests.length > 0 ||
-  encounter.followUp !== null ||
-  encounter.documents.length > 0 ||
-  encounter.metrics !== null;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
