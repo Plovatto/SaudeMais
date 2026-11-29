@@ -4,7 +4,15 @@ import type { PatientBooking } from '@lib/api/models';
 
 const PAGE_SIZE = 10;
 
-const NOT_RATED = { rating: null, canRate: false, rateUntil: null } as const;
+const ratingStateOf = ({
+  rating,
+  canRate,
+  rateUntil,
+}: Pick<PatientBooking, 'rating' | 'canRate' | 'rateUntil'>) => ({
+  rating,
+  canRate,
+  rateUntil,
+});
 
 export interface BookingListParams {
   scope: 'upcoming' | 'past';
@@ -39,7 +47,7 @@ async function getAppointment(id: string, signal: AbortSignal): Promise<PatientB
     attendanceConfirmedAt: appointment.attendanceConfirmedAt,
     cancellation: appointment.cancellation,
     actions: appointment.patientActions,
-    ...NOT_RATED,
+    ...ratingStateOf(appointment),
   };
 }
 
@@ -62,7 +70,7 @@ async function getExamBooking(id: string, signal: AbortSignal): Promise<PatientB
     attendanceConfirmedAt: exam.attendanceConfirmedAt,
     cancellation: exam.cancellation,
     actions: exam.actions,
-    ...NOT_RATED,
+    ...ratingStateOf(exam),
   };
 }
 

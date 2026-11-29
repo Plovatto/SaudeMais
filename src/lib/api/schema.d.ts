@@ -3235,6 +3235,19 @@ export interface components {
              * @example null
              */
             attendanceConfirmedAt: string | null;
+            /** @description Avaliação que o paciente deu a este agendamento; nula enquanto não avaliou e sempre nula para quem não é o paciente. */
+            rating: components["schemas"]["VisitRating"] | null;
+            /**
+             * @description Se o paciente ainda pode avaliar: agendamento concluído, sem avaliação e há até 30 dias da conclusão. Sempre falso para quem não é o paciente.
+             * @example false
+             */
+            canRate: boolean;
+            /**
+             * Format: date-time
+             * @description Até quando dá para avaliar (30 dias depois da conclusão); nulo quando `canRate` é falso.
+             * @example null
+             */
+            rateUntil: string | null;
         };
         CreateSpecialtyRequest: {
             /** @example Cardiologia */
@@ -4320,6 +4333,19 @@ export interface components {
              * @example null
              */
             attendanceConfirmedAt: string | null;
+            /** @description Avaliação que o paciente deu a este agendamento; nula enquanto não avaliou e sempre nula para quem não é o paciente. */
+            rating: components["schemas"]["VisitRating"] | null;
+            /**
+             * @description Se o paciente ainda pode avaliar: agendamento concluído, sem avaliação e há até 30 dias da conclusão. Sempre falso para quem não é o paciente.
+             * @example false
+             */
+            canRate: boolean;
+            /**
+             * Format: date-time
+             * @description Até quando dá para avaliar (30 dias depois da conclusão); nulo quando `canRate` é falso.
+             * @example null
+             */
+            rateUntil: string | null;
         };
         CreateIntegrationClientRequest: {
             /** @example Laboratório Central */
@@ -4801,10 +4827,10 @@ export interface components {
              * @example null
              */
             attendanceConfirmedAt: string | null;
-            /** @description Avaliação que o paciente deu a este agendamento; nula enquanto não avaliou. */
+            /** @description Avaliação que o paciente deu a este agendamento; nula enquanto não avaliou e sempre nula para quem não é o paciente. */
             rating: components["schemas"]["VisitRating"] | null;
             /**
-             * @description Se o paciente ainda pode avaliar: agendamento concluído, sem avaliação e há até 30 dias da conclusão.
+             * @description Se o paciente ainda pode avaliar: agendamento concluído, sem avaliação e há até 30 dias da conclusão. Sempre falso para quem não é o paciente.
              * @example false
              */
             canRate: boolean;

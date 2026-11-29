@@ -3139,6 +3139,31 @@
             "format": "date-time",
             "description": "Quando o paciente confirmou que vai comparecer, pelo link do lembrete ou pelo app; nulo enquanto não confirmou. Volta a nulo se o agendamento for reagendado ou cancelado.",
             "example": null
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitRating"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Avaliação que o paciente deu a este agendamento; nula enquanto não avaliou e sempre nula para quem não é o paciente."
+          },
+          "canRate": {
+            "type": "boolean",
+            "description": "Se o paciente ainda pode avaliar: agendamento concluído, sem avaliação e há até 30 dias da conclusão. Sempre falso para quem não é o paciente.",
+            "example": false
+          },
+          "rateUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Até quando dá para avaliar (30 dias depois da conclusão); nulo quando `canRate` é falso.",
+            "example": null
           }
         },
         "required": [
@@ -3158,6 +3183,9 @@
           "patientActions",
           "doctorActions",
           "metrics",
+          "rating",
+          "canRate",
+          "rateUntil",
           "events"
         ]
       },
@@ -5495,6 +5523,31 @@
             "format": "date-time",
             "description": "Quando o paciente confirmou que vai comparecer, pelo link do lembrete ou pelo app; nulo enquanto não confirmou. Volta a nulo se o agendamento for reagendado ou cancelado.",
             "example": null
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitRating"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Avaliação que o paciente deu a este agendamento; nula enquanto não avaliou e sempre nula para quem não é o paciente."
+          },
+          "canRate": {
+            "type": "boolean",
+            "description": "Se o paciente ainda pode avaliar: agendamento concluído, sem avaliação e há até 30 dias da conclusão. Sempre falso para quem não é o paciente.",
+            "example": false
+          },
+          "rateUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Até quando dá para avaliar (30 dias depois da conclusão); nulo quando `canRate` é falso.",
+            "example": null
           }
         },
         "required": [
@@ -5511,6 +5564,9 @@
           "cancellation",
           "createdAt",
           "actions",
+          "rating",
+          "canRate",
+          "rateUntil",
           "events"
         ]
       },
@@ -6563,11 +6619,11 @@
                 "type": "null"
               }
             ],
-            "description": "Avaliação que o paciente deu a este agendamento; nula enquanto não avaliou."
+            "description": "Avaliação que o paciente deu a este agendamento; nula enquanto não avaliou e sempre nula para quem não é o paciente."
           },
           "canRate": {
             "type": "boolean",
-            "description": "Se o paciente ainda pode avaliar: agendamento concluído, sem avaliação e há até 30 dias da conclusão.",
+            "description": "Se o paciente ainda pode avaliar: agendamento concluído, sem avaliação e há até 30 dias da conclusão. Sempre falso para quem não é o paciente.",
             "example": false
           },
           "rateUntil": {

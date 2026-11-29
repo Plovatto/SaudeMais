@@ -68,14 +68,13 @@ export function RatingSummary({
   booking: PatientBooking;
   onRate?: (() => void) | undefined;
 }) {
-  const prompt = booking.canRate && onRate ? onRate : null;
   return (
     <>
       <Reveal value={booking.rating} className="[--reveal-gap:--spacing(4.5)]">
         {(rating) => <GivenRating rating={rating} />}
       </Reveal>
-      <Reveal value={prompt} className="[--reveal-gap:--spacing(4.5)]">
-        {(rate) => <RatePrompt booking={booking} onRate={rate} />}
+      <Reveal value={booking.canRate && onRate ? booking : null} className="[--reveal-gap:--spacing(4.5)]">
+        {(ratable) => <RatePrompt booking={ratable} onRate={() => onRate?.()} />}
       </Reveal>
     </>
   );

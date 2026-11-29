@@ -121,4 +121,42 @@ describe('visit ratings', { timeout: 15_000 }, () => {
     expect(given.getByText('Clareza')).toBeVisible();
     expect(given.getByText('Explicou tudo.')).toBeVisible();
   });
+
+  it('shows the rating prompt for an exam opened by link outside the listed page', async () => {
+    serveApi(['patient'], {
+      '/api/patient/bookings': () => ({
+        status: 200,
+        body: { items: [], page: 1, pageSize: 10, total: 0, counts: { upcoming: 0, past: 0 } },
+      }),
+      '/api/appointments/b7': () => apiError(404, 'NOT_FOUND'),
+      '/api/exam-bookings/b7': () => ({
+        status: 200,
+        body: {
+          id: 'b7',
+          status: 'completed',
+          publicCode: 'EX-7F3K2Q',
+          startsAt: PAST,
+          endsAt: '2026-11-18T13:20:00.000Z',
+          notes: null,
+          examType: { id: 'e1', name: 'Ultrassom', kind: 'imaging' },
+          unit: booking('b7').unit,
+          hasResult: false,
+          attendanceConfirmedAt: null,
+          cancellation: null,
+          createdAt: PAST,
+          actions: booking('b7').actions,
+          rating: null,
+          canRate: true,
+          rateUntil: '2026-12-18T13:20:00.000Z',
+          events: [],
+        },
+      }),
+    });
+    renderApp(bookingUrl('b7', true));
+
+    const prompt = within(
+      await screen.findByRole('region', { name: 'Como foi seu atendimento?' }, { timeout: 10_000 }),
+    );
+    expect(prompt.getByRole('button', { name: 'Avaliar atendimento' })).toBeVisible();
+  });
 });
