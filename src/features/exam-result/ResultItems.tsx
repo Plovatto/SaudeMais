@@ -24,7 +24,7 @@ function RangeBar({ item }: { item: ResultItem }) {
       <span className="text-text-secondary text-[0.8125rem] tabular-nums">{item.referenceRange ?? '—'}</span>
     );
   }
-  const parts = item.referenceRange?.split(/\s+a\s+/) ?? [];
+  const parts = item.referenceRange?.split(new RegExp(`\\s+${t('items.rangeJoiner')}\\s+`)) ?? [];
   const [low, high] =
     parts.length === 2 ? parts : [formatMeasurement(range.low), formatMeasurement(range.high)];
   return (

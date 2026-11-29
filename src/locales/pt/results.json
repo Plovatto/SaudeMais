@@ -66,6 +66,7 @@
     "range": "Faixa de referência",
     "status": "Situação",
     "about": "O que é {{name}}?",
+    "rangeJoiner": "a",
     "rangeLabel": "Referência de {{low}} a {{high}}, valor {{flag}}"
   },
   "summary": {
