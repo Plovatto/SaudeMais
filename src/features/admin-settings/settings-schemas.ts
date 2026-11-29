@@ -26,6 +26,14 @@ const fiveMinuteSteps = (min: number, max: number) =>
 
 const catalogName = boundedText(2, 80, message('name'));
 
+const blankOr = (schema: z.ZodType<string, string>) =>
+  z
+    .string()
+    .trim()
+    .pipe(z.union([z.literal(''), schema]));
+
+const nameTranslation = z.object({ name: blankOr(catalogName) });
+
 export const specialtySchema = z.object({
   name: catalogName,
   council: z
@@ -35,6 +43,7 @@ export const specialtySchema = z.object({
     .regex(/^[A-Z]{3,10}$/, { error: message('council') }),
   appointmentDurationMin: fiveMinuteSteps(10, 240),
   isActive: z.boolean(),
+  translations: nameTranslation,
 });
 
 const dayHours = z
@@ -60,7 +69,13 @@ export const unitSchema = z.object({
   phone: phoneField.refine((value) => value !== '', { error: message('phone') }),
   hours: z.array(dayHours).length(WEEKDAYS.length),
   isActive: z.boolean(),
+  translations: nameTranslation,
 });
+
+const preparationNotes = z
+  .string()
+  .trim()
+  .max(1000, { error: () => i18n.t('common:validation.maxLength', { max: 1000 }) });
 
 export const examTypeSchema = z.object({
   code: z
@@ -70,11 +85,9 @@ export const examTypeSchema = z.object({
   name: catalogName,
   kind: z.enum(['lab', 'imaging'], { error: message('examKind') }),
   durationMin: fiveMinuteSteps(5, 240),
-  preparationNotes: z
-    .string()
-    .trim()
-    .max(1000, { error: () => i18n.t('common:validation.maxLength', { max: 1000 }) }),
+  preparationNotes,
   isActive: z.boolean(),
+  translations: z.object({ name: blankOr(catalogName), preparationNotes }),
 });
 
 export const offerSchema = z.object({
@@ -100,14 +113,19 @@ export const policySchema = z.object({
 
 export const integrationSchema = z.object({ name: catalogName });
 
+const announcementTitle = boundedText(1, 80, message('announcementTitle'));
+
+const announcementBody = boundedText(1, 500, message('announcementBody'), { multiline: true });
+
 export const announcementSchema = z
   .object({
-    title: boundedText(1, 80, message('announcementTitle')),
-    body: boundedText(1, 500, message('announcementBody'), { multiline: true }),
+    title: announcementTitle,
+    body: announcementBody,
     severity: z.enum(['info', 'warning', 'critical']),
     audienceRoles: z.array(z.enum(['patient', 'doctor', 'admin'])).min(1, { error: message('audience') }),
     startsAt: z.string(),
     endsAt: z.string(),
+    translations: z.object({ title: blankOr(announcementTitle), body: blankOr(announcementBody) }),
   })
   .superRefine(({ startsAt, endsAt }, context) => {
     if (endsAt === '') return;

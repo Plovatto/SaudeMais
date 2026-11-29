@@ -521,7 +521,7 @@ export interface paths {
         };
         /**
          * Listar especialidades ativas
-         * @description Especialidades disponíveis para agendar, em ordem alfabética.
+         * @description Especialidades disponíveis para agendar, em ordem alfabética. Nomes e orientações vêm no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
          */
         get: operations["listSpecialties"];
         put?: never;
@@ -541,7 +541,7 @@ export interface paths {
         };
         /**
          * Listar unidades ativas
-         * @description Unidades ativas com os horários. Com `examTypeId`, só as que oferecem o exame no momento.
+         * @description Unidades ativas com os horários. Com `examTypeId`, só as que oferecem o exame no momento. Endereço e telefone nunca são traduzidos. Nomes e orientações vêm no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
          */
         get: operations["listUnits"];
         put?: never;
@@ -561,7 +561,7 @@ export interface paths {
         };
         /**
          * Listar tipos de exame ativos
-         * @description Exames disponíveis para agendar, com duração e orientações de preparo.
+         * @description Exames disponíveis para agendar, com duração e orientações de preparo. Nomes e orientações vêm no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
          */
         get: operations["listExamTypes"];
         put?: never;
@@ -581,13 +581,13 @@ export interface paths {
         };
         /**
          * Listar especialidades
-         * @description Lista paginada, em ordem alfabética, incluindo os inativos.
+         * @description Lista paginada, em ordem alfabética no idioma da requisição, incluindo os inativos. `search` procura no nome original e nas traduções revisadas. Cada item traz `sourceLocale`, os textos em cada idioma (`translations`) e as traduções desatualizadas (`staleTranslations`). Nomes e orientações vêm no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
          */
         get: operations["adminListSpecialties"];
         put?: never;
         /**
          * Criar especialidade
-         * @description Cria uma especialidade ativa com o conselho e a duração padrão da consulta (30 minutos se omitida). Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
+         * @description Cria uma especialidade ativa com o conselho e a duração padrão da consulta (30 minutos se omitida). O idioma da requisição vira o idioma original. Os textos traduzíveis enviados nos campos principais valem para o idioma da requisição; `translations` traz os revisados dos demais idiomas. Num cadastro criado em outro idioma, os campos principais gravam a tradução revisada do idioma da requisição, e o original só muda por `translations`. Ao mudar o original, as traduções revisadas continuam valendo, mas aparecem em `staleTranslations` até serem salvas de novo. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
          */
         post: operations["adminCreateSpecialty"];
         delete?: never;
@@ -611,7 +611,7 @@ export interface paths {
         head?: never;
         /**
          * Alterar ou ativar e desativar especialidade
-         * @description Altera só os campos enviados. A nova duração vale para agendamentos futuros criados depois da mudança. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
+         * @description Altera só os campos enviados. A nova duração vale para agendamentos futuros criados depois da mudança. Os textos traduzíveis enviados nos campos principais valem para o idioma da requisição; `translations` traz os revisados dos demais idiomas. Num cadastro criado em outro idioma, os campos principais gravam a tradução revisada do idioma da requisição, e o original só muda por `translations`. Ao mudar o original, as traduções revisadas continuam valendo, mas aparecem em `staleTranslations` até serem salvas de novo. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
          */
         patch: operations["adminUpdateSpecialty"];
         trace?: never;
@@ -625,13 +625,13 @@ export interface paths {
         };
         /**
          * Listar unidades
-         * @description Lista paginada, em ordem alfabética, incluindo os inativos.
+         * @description Lista paginada, em ordem alfabética no idioma da requisição, incluindo os inativos. `search` procura no nome original e nas traduções revisadas. Cada item traz `sourceLocale`, os textos em cada idioma (`translations`) e as traduções desatualizadas (`staleTranslations`). Nomes e orientações vêm no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
          */
         get: operations["adminListUnits"];
         put?: never;
         /**
          * Criar unidade
-         * @description Cria uma unidade ativa com endereço, telefone e o horário de cada dia em que abre. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
+         * @description Cria uma unidade ativa com endereço, telefone e o horário de cada dia em que abre. O idioma da requisição vira o idioma original. Os textos traduzíveis enviados nos campos principais valem para o idioma da requisição; `translations` traz os revisados dos demais idiomas. Num cadastro criado em outro idioma, os campos principais gravam a tradução revisada do idioma da requisição, e o original só muda por `translations`. Ao mudar o original, as traduções revisadas continuam valendo, mas aparecem em `staleTranslations` até serem salvas de novo. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
          */
         post: operations["adminCreateUnit"];
         delete?: never;
@@ -655,7 +655,7 @@ export interface paths {
         head?: never;
         /**
          * Alterar ou ativar e desativar unidade
-         * @description Altera só os campos enviados. `hours`, quando enviado, substitui todos os horários da unidade. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
+         * @description Altera só os campos enviados. `hours`, quando enviado, substitui todos os horários da unidade. Os textos traduzíveis enviados nos campos principais valem para o idioma da requisição; `translations` traz os revisados dos demais idiomas. Num cadastro criado em outro idioma, os campos principais gravam a tradução revisada do idioma da requisição, e o original só muda por `translations`. Ao mudar o original, as traduções revisadas continuam valendo, mas aparecem em `staleTranslations` até serem salvas de novo. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
          */
         patch: operations["adminUpdateUnit"];
         trace?: never;
@@ -669,13 +669,13 @@ export interface paths {
         };
         /**
          * Listar tipos de exame
-         * @description Lista paginada, em ordem alfabética, incluindo os inativos.
+         * @description Lista paginada, em ordem alfabética no idioma da requisição, incluindo os inativos. `search` procura no nome original e nas traduções revisadas. Cada item traz `sourceLocale`, os textos em cada idioma (`translations`) e as traduções desatualizadas (`staleTranslations`). Nomes e orientações vêm no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
          */
         get: operations["adminListExamTypes"];
         put?: never;
         /**
          * Criar tipo de exame
-         * @description Cria um tipo de exame ativo, laboratorial ou de imagem, com código estável, duração e preparo. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
+         * @description Cria um tipo de exame ativo, laboratorial ou de imagem, com código estável, duração e preparo. O idioma da requisição vira o idioma original. Os textos traduzíveis enviados nos campos principais valem para o idioma da requisição; `translations` traz os revisados dos demais idiomas. Num cadastro criado em outro idioma, os campos principais gravam a tradução revisada do idioma da requisição, e o original só muda por `translations`. Ao mudar o original, as traduções revisadas continuam valendo, mas aparecem em `staleTranslations` até serem salvas de novo. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
          */
         post: operations["adminCreateExamType"];
         delete?: never;
@@ -699,7 +699,7 @@ export interface paths {
         head?: never;
         /**
          * Alterar ou ativar e desativar tipo de exame
-         * @description Altera só os campos enviados. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
+         * @description Altera só os campos enviados. Apagar o preparo (`preparationNotes: null` no idioma original) apaga também as traduções dele. Os textos traduzíveis enviados nos campos principais valem para o idioma da requisição; `translations` traz os revisados dos demais idiomas. Num cadastro criado em outro idioma, os campos principais gravam a tradução revisada do idioma da requisição, e o original só muda por `translations`. Ao mudar o original, as traduções revisadas continuam valendo, mas aparecem em `staleTranslations` até serem salvas de novo. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).
          */
         patch: operations["adminUpdateExamType"];
         trace?: never;
@@ -713,7 +713,7 @@ export interface paths {
         };
         /**
          * Listar exames oferecidos pela unidade
-         * @description Exames que a unidade faz, com a capacidade por horário e se a oferta está ativa.
+         * @description Exames que a unidade faz, com a capacidade por horário e se a oferta está ativa. O nome do exame vem no idioma da requisição.
          */
         get: operations["adminListExamOffers"];
         put?: never;
@@ -762,6 +762,26 @@ export interface paths {
          */
         put: operations["adminUpdatePolicy"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/translations/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sugerir tradução
+         * @description Traduz o texto automaticamente, no próprio servidor (nenhum texto sai dele), para o administrador revisar antes de salvar como tradução de catálogo ou comunicado. Não grava nada. Responde `text: null` quando a tradução automática está desligada, o idioma não foi detectado ou o texto já está no idioma pedido. Limite: 30 requisições por minuto por IP.
+         */
+        post: operations["adminSuggestTranslation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1559,7 +1579,7 @@ export interface components {
         /** @description Corpo de toda resposta de erro. */
         ErrorResponse: {
             /**
-             * @description Texto em português, pronto para exibir.
+             * @description Texto no idioma da requisição (`Accept-Language`), pronto para exibir.
              * @example Dados inválidos.
              */
             message: string;
@@ -1569,7 +1589,7 @@ export interface components {
              */
             code: string;
             /**
-             * @description Uma mensagem por campo inválido.
+             * @description Uma mensagem por campo inválido, no idioma da requisição.
              * @example {
              *       "email": "E-mail inválido."
              *     }
@@ -2355,6 +2375,35 @@ export interface components {
             /** @description Consultas futuras que ela atende. */
             futureAppointmentsAsDoctor: number;
         };
+        SuggestTranslationRequest: {
+            /** @example Jejum de 8 horas. */
+            text: string;
+            /**
+             * @description Idioma do texto, quando conhecido; ajuda a detecção.
+             * @example pt
+             * @enum {string}
+             */
+            from?: "pt" | "en";
+            /**
+             * @description Idioma da sugestão.
+             * @example en
+             * @enum {string}
+             */
+            to: "pt" | "en";
+        };
+        TranslationSuggestion: {
+            /**
+             * @description Sugestão de tradução automática, para revisar antes de salvar. `null` quando não há tradução automática disponível ou o texto já está no idioma pedido.
+             * @example 8-hour fast.
+             */
+            text: string | null;
+            /**
+             * @description Idioma detectado no texto, ou `null` se não deu para detectar.
+             * @example pt
+             * @enum {string|null}
+             */
+            from: "pt" | "en" | "es" | null;
+        };
         Notification: {
             /** Format: uuid */
             id: string;
@@ -2441,6 +2490,35 @@ export interface components {
              * @example 2026-11-29T12:00:00.000Z
              */
             endsAt?: string | null;
+            /**
+             * @description Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.
+             * @example {
+             *       "en": {
+             *         "title": "Scheduled maintenance",
+             *         "body": "The system will be down on Saturday from 2 to 4 a.m."
+             *       }
+             *     }
+             */
+            translations?: {
+                pt?: {
+                    /** @example Manutenção programada */
+                    title?: string | null;
+                    /**
+                     * @description Texto simples, exibido como está, sem formatação.
+                     * @example O sistema ficará fora do ar no sábado, das 2h às 4h.
+                     */
+                    body?: string | null;
+                };
+                en?: {
+                    /** @example Manutenção programada */
+                    title?: string | null;
+                    /**
+                     * @description Texto simples, exibido como está, sem formatação.
+                     * @example O sistema ficará fora do ar no sábado, das 2h às 4h.
+                     */
+                    body?: string | null;
+                };
+            };
         };
         /**
          * @example {
@@ -2482,6 +2560,35 @@ export interface components {
              * @example 2026-11-29T12:00:00.000Z
              */
             endsAt?: string | null;
+            /**
+             * @description Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.
+             * @example {
+             *       "en": {
+             *         "title": "Scheduled maintenance",
+             *         "body": "The system will be down on Saturday from 2 to 4 a.m."
+             *       }
+             *     }
+             */
+            translations?: {
+                pt?: {
+                    /** @example Manutenção programada */
+                    title?: string | null;
+                    /**
+                     * @description Texto simples, exibido como está, sem formatação.
+                     * @example O sistema ficará fora do ar no sábado, das 2h às 4h.
+                     */
+                    body?: string | null;
+                };
+                en?: {
+                    /** @example Manutenção programada */
+                    title?: string | null;
+                    /**
+                     * @description Texto simples, exibido como está, sem formatação.
+                     * @example O sistema ficará fora do ar no sábado, das 2h às 4h.
+                     */
+                    body?: string | null;
+                };
+            };
         };
         Announcement: {
             /** Format: uuid */
@@ -2506,6 +2613,42 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            /**
+             * @description Idioma em que o cadastro foi criado (texto original).
+             * @example pt
+             * @enum {string}
+             */
+            sourceLocale: "pt" | "en";
+            /**
+             * @description Texto de cada campo traduzível em cada idioma disponível, incluindo o original.
+             * @example {
+             *       "en": {
+             *         "title": "Scheduled maintenance",
+             *         "body": "The system will be down on Saturday from 2 to 4 a.m."
+             *       }
+             *     }
+             */
+            translations: {
+                pt?: {
+                    title?: string;
+                    body?: string;
+                };
+                en?: {
+                    title?: string;
+                    body?: string;
+                };
+            };
+            /** @description Traduções revisadas feitas sobre um texto original que mudou depois; continuam aparecendo até serem revisadas de novo. */
+            staleTranslations: {
+                /**
+                 * @description Idioma: `pt` ou `en`.
+                 * @example en
+                 * @enum {string}
+                 */
+                locale: "pt" | "en";
+                /** @enum {string} */
+                field: "title" | "body";
+            }[];
         };
         AnnouncementPage: {
             items: components["schemas"]["Announcement"][];
@@ -2845,6 +2988,24 @@ export interface components {
              * @example 30
              */
             appointmentDurationMin: number;
+            /**
+             * @description Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.
+             * @example {
+             *       "en": {
+             *         "name": "Cardiology"
+             *       }
+             *     }
+             */
+            translations?: {
+                pt?: {
+                    /** @example Cardiologia */
+                    name?: string | null;
+                };
+                en?: {
+                    /** @example Cardiologia */
+                    name?: string | null;
+                };
+            };
         };
         UpdateSpecialtyRequest: {
             /** @example Cardiologia */
@@ -2860,6 +3021,24 @@ export interface components {
              */
             appointmentDurationMin?: number;
             isActive?: boolean;
+            /**
+             * @description Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.
+             * @example {
+             *       "en": {
+             *         "name": "Cardiology"
+             *       }
+             *     }
+             */
+            translations?: {
+                pt?: {
+                    /** @example Cardiologia */
+                    name?: string | null;
+                };
+                en?: {
+                    /** @example Cardiologia */
+                    name?: string | null;
+                };
+            };
         };
         Specialty: {
             /** Format: uuid */
@@ -2877,6 +3056,41 @@ export interface components {
              */
             appointmentDurationMin: number;
             isActive: boolean;
+        };
+        AdminSpecialty: components["schemas"]["Specialty"] & {
+            /**
+             * @description Idioma em que o cadastro foi criado (texto original).
+             * @example pt
+             * @enum {string}
+             */
+            sourceLocale: "pt" | "en";
+            /**
+             * @description Texto de cada campo traduzível em cada idioma disponível, incluindo o original.
+             * @example {
+             *       "en": {
+             *         "name": "Cardiology"
+             *       }
+             *     }
+             */
+            translations: {
+                pt?: {
+                    name?: string;
+                };
+                en?: {
+                    name?: string;
+                };
+            };
+            /** @description Traduções revisadas feitas sobre um texto original que mudou depois; continuam aparecendo até serem revisadas de novo. */
+            staleTranslations: {
+                /**
+                 * @description Idioma: `pt` ou `en`.
+                 * @example en
+                 * @enum {string}
+                 */
+                locale: "pt" | "en";
+                /** @enum {string} */
+                field: "name";
+            }[];
         };
         CreateUnitRequest: {
             /** @example Unidade Central */
@@ -2906,6 +3120,24 @@ export interface components {
                  */
                 closeMin: number;
             }[];
+            /**
+             * @description Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.
+             * @example {
+             *       "en": {
+             *         "name": "Central Unit"
+             *       }
+             *     }
+             */
+            translations?: {
+                pt?: {
+                    /** @example Unidade Central */
+                    name?: string | null;
+                };
+                en?: {
+                    /** @example Unidade Central */
+                    name?: string | null;
+                };
+            };
         };
         UpdateUnitRequest: {
             /** @example Unidade Central */
@@ -2933,6 +3165,24 @@ export interface components {
                 closeMin: number;
             }[];
             isActive?: boolean;
+            /**
+             * @description Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.
+             * @example {
+             *       "en": {
+             *         "name": "Central Unit"
+             *       }
+             *     }
+             */
+            translations?: {
+                pt?: {
+                    /** @example Unidade Central */
+                    name?: string | null;
+                };
+                en?: {
+                    /** @example Unidade Central */
+                    name?: string | null;
+                };
+            };
         };
         Unit: {
             /** Format: uuid */
@@ -2946,6 +3196,41 @@ export interface components {
                 weekday: number;
                 openMin: number;
                 closeMin: number;
+            }[];
+        };
+        AdminUnit: components["schemas"]["Unit"] & {
+            /**
+             * @description Idioma em que o cadastro foi criado (texto original).
+             * @example pt
+             * @enum {string}
+             */
+            sourceLocale: "pt" | "en";
+            /**
+             * @description Texto de cada campo traduzível em cada idioma disponível, incluindo o original.
+             * @example {
+             *       "en": {
+             *         "name": "Central Unit"
+             *       }
+             *     }
+             */
+            translations: {
+                pt?: {
+                    name?: string;
+                };
+                en?: {
+                    name?: string;
+                };
+            };
+            /** @description Traduções revisadas feitas sobre um texto original que mudou depois; continuam aparecendo até serem revisadas de novo. */
+            staleTranslations: {
+                /**
+                 * @description Idioma: `pt` ou `en`.
+                 * @example en
+                 * @enum {string}
+                 */
+                locale: "pt" | "en";
+                /** @enum {string} */
+                field: "name";
             }[];
         };
         CreateExamTypeRequest: {
@@ -2968,6 +3253,29 @@ export interface components {
              * @example Jejum de 8 horas.
              */
             preparationNotes: string | null;
+            /**
+             * @description Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.
+             * @example {
+             *       "en": {
+             *         "name": "Blood glucose",
+             *         "preparationNotes": "8-hour fast."
+             *       }
+             *     }
+             */
+            translations?: {
+                pt?: {
+                    /** @example Hemograma */
+                    name?: string | null;
+                    /** @example Jejum de 8 horas. */
+                    preparationNotes?: string | null;
+                };
+                en?: {
+                    /** @example Hemograma */
+                    name?: string | null;
+                    /** @example Jejum de 8 horas. */
+                    preparationNotes?: string | null;
+                };
+            };
         };
         UpdateExamTypeRequest: {
             /**
@@ -2987,6 +3295,29 @@ export interface components {
             /** @example Jejum de 8 horas. */
             preparationNotes?: string | null;
             isActive?: boolean;
+            /**
+             * @description Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.
+             * @example {
+             *       "en": {
+             *         "name": "Blood glucose",
+             *         "preparationNotes": "8-hour fast."
+             *       }
+             *     }
+             */
+            translations?: {
+                pt?: {
+                    /** @example Hemograma */
+                    name?: string | null;
+                    /** @example Jejum de 8 horas. */
+                    preparationNotes?: string | null;
+                };
+                en?: {
+                    /** @example Hemograma */
+                    name?: string | null;
+                    /** @example Jejum de 8 horas. */
+                    preparationNotes?: string | null;
+                };
+            };
         };
         ExamType: {
             /** Format: uuid */
@@ -3008,6 +3339,44 @@ export interface components {
             /** @example Jejum de 8 horas. */
             preparationNotes: string | null;
             isActive: boolean;
+        };
+        AdminExamType: components["schemas"]["ExamType"] & {
+            /**
+             * @description Idioma em que o cadastro foi criado (texto original).
+             * @example pt
+             * @enum {string}
+             */
+            sourceLocale: "pt" | "en";
+            /**
+             * @description Texto de cada campo traduzível em cada idioma disponível, incluindo o original.
+             * @example {
+             *       "en": {
+             *         "name": "Blood glucose",
+             *         "preparationNotes": "8-hour fast."
+             *       }
+             *     }
+             */
+            translations: {
+                pt?: {
+                    name?: string;
+                    preparationNotes?: string;
+                };
+                en?: {
+                    name?: string;
+                    preparationNotes?: string;
+                };
+            };
+            /** @description Traduções revisadas feitas sobre um texto original que mudou depois; continuam aparecendo até serem revisadas de novo. */
+            staleTranslations: {
+                /**
+                 * @description Idioma: `pt` ou `en`.
+                 * @example en
+                 * @enum {string}
+                 */
+                locale: "pt" | "en";
+                /** @enum {string} */
+                field: "name" | "preparationNotes";
+            }[];
         };
         SaveExamOfferRequest: {
             /**
@@ -8271,6 +8640,8 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
+                /** @description Parte do nome em qualquer idioma (original ou tradução revisada), sem distinguir acentos nem maiúsculas. */
+                search?: string;
             };
             header?: {
                 /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
@@ -8288,7 +8659,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        items: components["schemas"]["Specialty"][];
+                        items: components["schemas"]["AdminSpecialty"][];
                         page: number;
                         pageSize: number;
                         total: number;
@@ -8397,7 +8768,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Specialty"];
+                    "application/json": components["schemas"]["AdminSpecialty"];
                 };
             };
             /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
@@ -8537,7 +8908,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Specialty"];
+                    "application/json": components["schemas"]["AdminSpecialty"];
                 };
             };
             /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
@@ -8673,6 +9044,8 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
+                /** @description Parte do nome em qualquer idioma (original ou tradução revisada), sem distinguir acentos nem maiúsculas. */
+                search?: string;
             };
             header?: {
                 /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
@@ -8690,7 +9063,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        items: components["schemas"]["Unit"][];
+                        items: components["schemas"]["AdminUnit"][];
                         page: number;
                         pageSize: number;
                         total: number;
@@ -8799,7 +9172,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Unit"];
+                    "application/json": components["schemas"]["AdminUnit"];
                 };
             };
             /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
@@ -8939,7 +9312,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Unit"];
+                    "application/json": components["schemas"]["AdminUnit"];
                 };
             };
             /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
@@ -9075,6 +9448,8 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
+                /** @description Parte do nome em qualquer idioma (original ou tradução revisada), sem distinguir acentos nem maiúsculas. */
+                search?: string;
             };
             header?: {
                 /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
@@ -9092,7 +9467,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        items: components["schemas"]["ExamType"][];
+                        items: components["schemas"]["AdminExamType"][];
                         page: number;
                         pageSize: number;
                         total: number;
@@ -9201,7 +9576,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ExamType"];
+                    "application/json": components["schemas"]["AdminExamType"];
                 };
             };
             /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
@@ -9341,7 +9716,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ExamType"];
+                    "application/json": components["schemas"]["AdminExamType"];
                 };
             };
             /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
@@ -9837,6 +10212,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Policy"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminSuggestTranslation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SuggestTranslationRequest"];
+            };
+        };
+        responses: {
+            /** @description Sugestão de tradução. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationSuggestion"];
                 };
             };
             /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
@@ -11106,8 +11586,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "code": "TOPIC_NOT_AVAILABLE",
-                     *       "message": "Este aviso não pertence a nenhum perfil da sua conta."
+                     *       "message": "Este aviso não pertence a nenhum perfil da sua conta.",
+                     *       "code": "TOPIC_NOT_AVAILABLE"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -12253,8 +12733,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "code": "FORBIDDEN_NO_LINK",
-                     *       "message": "Você só vê os resultados de um paciente com quem tem uma consulta de avaliação de exames confirmada ou concluída nos últimos 30 dias."
+                     *       "message": "Você só vê os resultados de um paciente com quem tem uma consulta de avaliação de exames confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -13754,8 +14234,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "code": "INVALID_VERIFICATION_TOKEN",
                      *       "message": "Este link de confirmação é inválido ou já venceu.",
+                     *       "code": "INVALID_VERIFICATION_TOKEN",
                      *       "fields": {
                      *         "token": "Este link de confirmação é inválido ou já venceu."
                      *       }
@@ -13847,8 +14327,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "code": "INVALID_CREDENTIALS",
-                     *       "message": "E-mail ou senha incorretos."
+                     *       "message": "E-mail ou senha incorretos.",
+                     *       "code": "INVALID_CREDENTIALS"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -13862,8 +14342,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "code": "USER_INACTIVE",
-                     *       "message": "Esta conta está desativada."
+                     *       "message": "Esta conta está desativada.",
+                     *       "code": "USER_INACTIVE"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -14553,8 +15033,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "code": "CURRENT_SESSION",
-                     *       "message": "Esta é a sessão em uso. Para encerrá-la, saia da conta."
+                     *       "message": "Esta é a sessão em uso. Para encerrá-la, saia da conta.",
+                     *       "code": "CURRENT_SESSION"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];

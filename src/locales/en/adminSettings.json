@@ -1,4 +1,16 @@
 {
+  "translations": {
+    "original": "{{language}} (original)",
+    "blankHint": "Leave blank to show the original text.",
+    "field": "{{field}} ({{language}})",
+    "stale": "The original text changed after this translation. Review it and save again.",
+    "suggest": "Suggest translation",
+    "suggestFor": "Suggest translation for {{field}}",
+    "keep": "Keep translation",
+    "keepFor": "Keep translation for {{field}}",
+    "needsSource": "Fill in the main text before translating.",
+    "unavailable": "No suggestion available right now. Write the translation yourself."
+  },
   "page": {
     "title": "Settings",
     "subtitle": "Rules that apply to the whole clinic.",
@@ -138,6 +150,7 @@
     "durationLabel": "Length (minutes)",
     "durationHint": "Multiples of 5, from 5 to 240.",
     "notesLabel": "Preparation (optional)",
+    "notesName": "Preparation",
     "notesPlaceholder": "E.g., Fast for 8 hours before the exam",
     "notesHint": "Instructions shown to people booking, such as fasting.",
     "activeLabel": "Exam type active",
