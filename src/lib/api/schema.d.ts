@@ -1700,6 +1700,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/doctor/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver os indicadores do médico
+         * @description Indicadores das consultas do médico logado nos últimos `days` dias completos (7, 30 ou 90, terminando ontem no fuso de São Paulo), com os mesmos números do período anterior de mesmo tamanho para as variações e uma série diária para os minigráficos: concluídas, taxa de faltas (faltas sobre concluídas mais faltas), taxa de cancelamento no total e por quem cancelou (paciente ou médico), mediana do tempo entre o pedido e a confirmação, ocupação da agenda (horários ocupados sobre os oferecidos pela agenda semanal atual, sem os dias de folga) e pacientes novos e de retorno. As consultas contam pelo dia em que começam. Os horários oferecidos usam a agenda semanal de hoje, porque mudanças antigas da agenda não ficam guardadas. Limite: 60 requisições por minuto por IP.
+         */
+        get: operations["getDoctorInsights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctor/patients/{patientId}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver o resumo de um paciente
+         * @description Cabeçalho do prontuário do paciente `patientId`: nome, idade, telefone e e-mail, os totais de consultas concluídas, faltas e próximas consultas na clínica, a pressão e o peso mais recentes e as séries de medidas para os gráficos de tendência. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["getDoctorPatientSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctor/patients/{patientId}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver a linha do tempo de um paciente
+         * @description Histórico do paciente `patientId`, do mais recente para o mais antigo, juntando consultas com qualquer médico da clínica (data, especialidade, médico, tipo e situação), exames agendados, chegadas de resultados (sem os valores, que seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`) e medidas registradas nas consultas. Cada item traz `type` e os campos do tipo. Os dados de cancelamento só aparecem nas consultas do médico logado. A paginação é por cursor, estável mesmo com novos registros: envie em `cursor` o `nextCursor` da resposta anterior até ele vir nulo; cursor alterado responde 400. Até 10 itens por resposta. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["listDoctorPatientTimeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/announcements/reach": {
         parameters: {
             query?: never;
@@ -5052,6 +5112,515 @@ export interface components {
              */
             attendanceConfirmedAt: string;
         };
+        DoctorInsights: {
+            period: {
+                /**
+                 * Format: date
+                 * @description Primeiro dia, no fuso de São Paulo.
+                 * @example 2026-10-21
+                 */
+                from: string;
+                /**
+                 * Format: date
+                 * @description Último dia, incluído.
+                 * @example 2026-11-19
+                 */
+                to: string;
+                /** @example 30 */
+                days: number;
+            };
+            /** @description O período de mesmo tamanho logo antes, para as variações. */
+            previousPeriod: {
+                /**
+                 * Format: date
+                 * @description Primeiro dia, no fuso de São Paulo.
+                 * @example 2026-10-21
+                 */
+                from: string;
+                /**
+                 * Format: date
+                 * @description Último dia, incluído.
+                 * @example 2026-11-19
+                 */
+                to: string;
+            };
+            /** @description Totais e taxas de um período. */
+            current: {
+                /**
+                 * @description Consultas que começam no período, menos os pedidos não confirmados a tempo.
+                 * @example 40
+                 */
+                total: number;
+                /**
+                 * @description Consultas concluídas.
+                 * @example 31
+                 */
+                completed: number;
+                /**
+                 * @description Faltas registradas.
+                 * @example 3
+                 */
+                noShow: number;
+                /**
+                 * @description Consultas canceladas por qualquer pessoa.
+                 * @example 6
+                 */
+                cancelled: number;
+                /**
+                 * @description Horários ocupados: consultas não canceladas e não expiradas.
+                 * @example 34
+                 */
+                booked: number;
+                /**
+                 * @description Horários oferecidos pela agenda semanal atual, sem os dias de folga e respeitando o horário da unidade.
+                 * @example 48
+                 */
+                offered: number;
+                /**
+                 * @description Mediana, em horas, entre o pedido e a confirmação das consultas; nula sem confirmações.
+                 * @example 5.5
+                 */
+                medianConfirmHours: number | null;
+                /**
+                 * @description Pacientes cuja primeira consulta concluída com o médico caiu no período.
+                 * @example 9
+                 */
+                newPatients: number;
+                /**
+                 * @description Pacientes com consulta concluída no período que já tinham sido atendidos antes.
+                 * @example 20
+                 */
+                returningPatients: number;
+                /**
+                 * @description Canceladas pelo paciente.
+                 * @example 4
+                 */
+                cancelledByPatient: number;
+                /**
+                 * @description Canceladas pelo médico.
+                 * @example 2
+                 */
+                cancelledByDoctor: number;
+                /**
+                 * @description Faltas sobre concluídas mais faltas. De 0 a 1; nula sem base.
+                 * @example 0.088
+                 */
+                noShowRate: number | null;
+                /**
+                 * @description Canceladas sobre o total. De 0 a 1; nula sem base.
+                 * @example 0.15
+                 */
+                cancellationRate: number | null;
+                /**
+                 * @description Canceladas pelo paciente sobre o total. De 0 a 1; nula sem base.
+                 * @example 0.1
+                 */
+                patientCancellationRate: number | null;
+                /**
+                 * @description Canceladas pelo médico sobre o total. De 0 a 1; nula sem base.
+                 * @example 0.05
+                 */
+                doctorCancellationRate: number | null;
+                /**
+                 * @description Horários ocupados sobre oferecidos, no máximo 1. De 0 a 1; nula sem base.
+                 * @example 0.708
+                 */
+                occupancyRate: number | null;
+            };
+            /** @description Totais e taxas de um período. */
+            previous: {
+                /**
+                 * @description Consultas que começam no período, menos os pedidos não confirmados a tempo.
+                 * @example 40
+                 */
+                total: number;
+                /**
+                 * @description Consultas concluídas.
+                 * @example 31
+                 */
+                completed: number;
+                /**
+                 * @description Faltas registradas.
+                 * @example 3
+                 */
+                noShow: number;
+                /**
+                 * @description Consultas canceladas por qualquer pessoa.
+                 * @example 6
+                 */
+                cancelled: number;
+                /**
+                 * @description Horários ocupados: consultas não canceladas e não expiradas.
+                 * @example 34
+                 */
+                booked: number;
+                /**
+                 * @description Horários oferecidos pela agenda semanal atual, sem os dias de folga e respeitando o horário da unidade.
+                 * @example 48
+                 */
+                offered: number;
+                /**
+                 * @description Mediana, em horas, entre o pedido e a confirmação das consultas; nula sem confirmações.
+                 * @example 5.5
+                 */
+                medianConfirmHours: number | null;
+                /**
+                 * @description Pacientes cuja primeira consulta concluída com o médico caiu no período.
+                 * @example 9
+                 */
+                newPatients: number;
+                /**
+                 * @description Pacientes com consulta concluída no período que já tinham sido atendidos antes.
+                 * @example 20
+                 */
+                returningPatients: number;
+                /**
+                 * @description Canceladas pelo paciente.
+                 * @example 4
+                 */
+                cancelledByPatient: number;
+                /**
+                 * @description Canceladas pelo médico.
+                 * @example 2
+                 */
+                cancelledByDoctor: number;
+                /**
+                 * @description Faltas sobre concluídas mais faltas. De 0 a 1; nula sem base.
+                 * @example 0.088
+                 */
+                noShowRate: number | null;
+                /**
+                 * @description Canceladas sobre o total. De 0 a 1; nula sem base.
+                 * @example 0.15
+                 */
+                cancellationRate: number | null;
+                /**
+                 * @description Canceladas pelo paciente sobre o total. De 0 a 1; nula sem base.
+                 * @example 0.1
+                 */
+                patientCancellationRate: number | null;
+                /**
+                 * @description Canceladas pelo médico sobre o total. De 0 a 1; nula sem base.
+                 * @example 0.05
+                 */
+                doctorCancellationRate: number | null;
+                /**
+                 * @description Horários ocupados sobre oferecidos, no máximo 1. De 0 a 1; nula sem base.
+                 * @example 0.708
+                 */
+                occupancyRate: number | null;
+            };
+            /** @description Um ponto por dia do período, do mais antigo para o mais recente, para os minigráficos. */
+            series: {
+                /**
+                 * Format: date
+                 * @example 2026-11-19
+                 */
+                date: string;
+                /**
+                 * @description Consultas que começam no período, menos os pedidos não confirmados a tempo.
+                 * @example 40
+                 */
+                total: number;
+                /**
+                 * @description Consultas concluídas.
+                 * @example 31
+                 */
+                completed: number;
+                /**
+                 * @description Faltas registradas.
+                 * @example 3
+                 */
+                noShow: number;
+                /**
+                 * @description Consultas canceladas por qualquer pessoa.
+                 * @example 6
+                 */
+                cancelled: number;
+                /**
+                 * @description Horários ocupados: consultas não canceladas e não expiradas.
+                 * @example 34
+                 */
+                booked: number;
+                /**
+                 * @description Horários oferecidos pela agenda semanal atual, sem os dias de folga e respeitando o horário da unidade.
+                 * @example 48
+                 */
+                offered: number;
+                /**
+                 * @description Mediana, em horas, entre o pedido e a confirmação das consultas; nula sem confirmações.
+                 * @example 5.5
+                 */
+                medianConfirmHours: number | null;
+                /**
+                 * @description Pacientes cuja primeira consulta concluída com o médico caiu no período.
+                 * @example 9
+                 */
+                newPatients: number;
+                /**
+                 * @description Pacientes com consulta concluída no período que já tinham sido atendidos antes.
+                 * @example 20
+                 */
+                returningPatients: number;
+            }[];
+        };
+        DoctorPatientSummary: {
+            patient: {
+                /** Format: uuid */
+                id: string;
+                /** @example Ana Maria Silva */
+                fullName: string;
+                /**
+                 * @description Idade em anos completos hoje, no fuso de São Paulo; nula sem data de nascimento.
+                 * @example 35
+                 */
+                age: number | null;
+                /** @example +5511987654321 */
+                phone: string | null;
+                /** @example ana.silva@email.com */
+                email: string;
+            };
+            /** @description Totais das consultas do paciente na clínica. */
+            counts: {
+                /**
+                 * @description Consultas concluídas com qualquer médico da clínica.
+                 * @example 6
+                 */
+                completed: number;
+                /**
+                 * @description Faltas registradas com qualquer médico da clínica.
+                 * @example 1
+                 */
+                noShow: number;
+                /**
+                 * @description Consultas pendentes ou confirmadas que ainda não começaram.
+                 * @example 1
+                 */
+                upcoming: number;
+            };
+            /** @description As medidas mais recentes registradas nas consultas. */
+            metrics: {
+                /** @description A pressão mais recente; nula sem registro. */
+                bloodPressure: components["schemas"]["BloodPressureReading"] | null;
+                /** @description O peso mais recente; nulo sem registro. */
+                weight: components["schemas"]["WeightReading"] | null;
+            };
+            /** @description Séries de medidas para os gráficos de tendência. */
+            series: {
+                /** @description Pressões registradas nas consultas, para o gráfico de evolução. Até 12 medidas, da mais antiga para a mais recente. */
+                bloodPressure: components["schemas"]["BloodPressureReading"][];
+                /** @description Pesos registrados nas consultas, para o gráfico de evolução. Até 12 medidas, da mais antiga para a mais recente. */
+                weight: components["schemas"]["WeightReading"][];
+            };
+        };
+        PatientTimelineEntry: {
+            /**
+             * @description Consulta com qualquer médico da clínica, no horário marcado.
+             * @enum {string}
+             */
+            type: "appointment";
+            /**
+             * @description Identificador do registro, único dentro do tipo.
+             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Momento que ordena a linha do tempo.
+             */
+            at: string;
+            /**
+             * @description Situação da consulta. Pedido pendente cujo horário já chegou aparece como `expired`.
+             * @example completed
+             * @enum {string}
+             */
+            status: "pending" | "confirmed" | "cancelled" | "completed" | "no_show" | "expired";
+            /**
+             * @description Tipo de consulta: primeira consulta (`first_visit`), rotina (`routine`), retorno (`follow_up`) ou avaliação de exames (`exam_review`).
+             * @example first_visit
+             * @enum {string}
+             */
+            visitType: "first_visit" | "routine" | "follow_up" | "exam_review";
+            specialty: {
+                /** Format: uuid */
+                id: string;
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Cardiologia
+                 */
+                name: string;
+            };
+            /**
+             * @example {
+             *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+             *       "fullName": "Dr. Carlos Mendes"
+             *     }
+             */
+            doctor: {
+                /** Format: uuid */
+                id: string;
+                /** @example Ana Maria Silva */
+                fullName: string;
+            };
+            /**
+             * @description Se a consulta é com o médico logado.
+             * @example true
+             */
+            own: boolean;
+            /**
+             * Format: date-time
+             * @description Quando o paciente confirmou que vai comparecer, pelo link do lembrete ou pelo app; nulo enquanto não confirmou. Volta a nulo se o agendamento for reagendado ou cancelado.
+             * @example null
+             */
+            attendanceConfirmedAt: string | null;
+            /** @description Dados do cancelamento, só nas consultas do médico logado; nulo nas demais e enquanto não foi cancelada. */
+            cancellation: {
+                /**
+                 * @description Quem cancelou: paciente, médico, administrador (desativação) ou sistema.
+                 * @example patient
+                 * @enum {string}
+                 */
+                byRole: "patient" | "doctor" | "admin" | "system";
+                /** @description Motivo informado; obrigatório quando o médico cancela. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                reason: string | null;
+                /** @description Se o paciente cancelou uma confirmada dentro da janela da política. */
+                late: boolean;
+                /** Format: date-time */
+                cancelledAt: string;
+            } | null;
+        } | {
+            /**
+             * @description Exame agendado, no horário marcado.
+             * @enum {string}
+             */
+            type: "exam";
+            /**
+             * @description Identificador do registro, único dentro do tipo.
+             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Momento que ordena a linha do tempo.
+             */
+            at: string;
+            /**
+             * @example completed
+             * @enum {string}
+             */
+            status: "pending" | "confirmed" | "cancelled" | "completed" | "no_show" | "expired";
+            examType: {
+                /** Format: uuid */
+                id: string;
+                /**
+                 * @description `lab` para exames laboratoriais, `imaging` para imagem.
+                 * @enum {string}
+                 */
+                kind: "lab" | "imaging";
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Hemograma
+                 */
+                name: string;
+            };
+            unit: {
+                /** Format: uuid */
+                id: string;
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Central
+                 */
+                name: string;
+            };
+            /**
+             * @description Se o laboratório já publicou o resultado.
+             * @example true
+             */
+            hasResult: boolean;
+        } | {
+            /**
+             * @description Chegada de uma versão de resultado de exame, sem o conteúdo; os valores ficam na rota de resultados.
+             * @enum {string}
+             */
+            type: "result";
+            /**
+             * @description Identificador do registro, único dentro do tipo.
+             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Momento que ordena a linha do tempo.
+             */
+            at: string;
+            /**
+             * Format: uuid
+             * @description O exame do resultado.
+             */
+            examId: string;
+            examType: {
+                /** Format: uuid */
+                id: string;
+                /**
+                 * @description `lab` para exames laboratoriais, `imaging` para imagem.
+                 * @enum {string}
+                 */
+                kind: "lab" | "imaging";
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Hemograma
+                 */
+                name: string;
+            };
+            /** @example 1 */
+            version: number;
+            /**
+             * @description Se a versão retifica uma anterior.
+             * @example false
+             */
+            amended: boolean;
+        } | {
+            /**
+             * @description Medidas registradas ao concluir uma consulta.
+             * @enum {string}
+             */
+            type: "metric";
+            /**
+             * @description Identificador do registro, único dentro do tipo.
+             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Momento que ordena a linha do tempo.
+             */
+            at: string;
+            /**
+             * Format: uuid
+             * @description A consulta em que as medidas foram registradas.
+             */
+            appointmentId: string;
+            /**
+             * @description Pressão sistólica, em mmHg.
+             * @example 120
+             */
+            systolic: number | null;
+            /**
+             * @description Pressão diastólica, em mmHg.
+             * @example 80
+             */
+            diastolic: number | null;
+            /**
+             * @description Peso, em kg, com até duas casas decimais.
+             * @example 72.4
+             */
+            weightKg: number | null;
+        };
+        PatientTimelinePage: {
+            items: components["schemas"]["PatientTimelineEntry"][];
+            /** @description Envie em `cursor` para buscar os registros seguintes. Nulo quando não há mais. */
+            nextCursor: string | null;
+        };
         /**
          * @example {
          *       "audienceRoles": [
@@ -5154,7 +5723,7 @@ export interface operations {
                 /** @description Último dia, incluído, no fuso de São Paulo. */
                 to?: string;
                 /** @description Só registros desta ação, entre as do catálogo. */
-                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted";
+                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "patient_chart.read";
                 /** @description Só ações feitas por esta conta. */
                 actorId?: string;
                 /** @description Só registros deste tipo de item, como `user`, `unit` ou `settings`. */
@@ -16546,6 +17115,321 @@ export interface operations {
                      *       "fields": {
                      *         "_root": "Este agendamento mudou ou não aceita mais confirmação de presença. Atualize a página."
                      *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getDoctorInsights: {
+        parameters: {
+            query?: {
+                /** @description Tamanho do período em dias, terminando ontem no fuso de São Paulo. */
+                days?: "7" | "30" | "90";
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Indicadores do período. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorInsights"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getDoctorPatientSummary: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumo do paciente. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorPatientSummary"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listDoctorPatientTimeline: {
+        parameters: {
+            query?: {
+                /** @description O `nextCursor` da resposta anterior, para buscar os registros mais antigos. Valor opaco. */
+                cursor?: string;
+                /** @description Quantos registros por resposta, de 1 a 10. */
+                limit?: number;
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página da linha do tempo. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientTimelinePage"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];

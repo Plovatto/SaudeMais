@@ -1,0 +1,27 @@
+{
+  "title": "Your insights",
+  "period": "Insights period",
+  "last90": "90 days",
+  "versus": {
+    "7": "Compared with the previous 7 days",
+    "30": "Compared with the previous 30 days",
+    "90": "Compared with the previous 90 days"
+  },
+  "tiles": {
+    "completed": "Completed appointments",
+    "noShow": "No-show rate",
+    "cancellation": "Cancellation rate",
+    "confirm": "Time to confirm",
+    "occupancy": "Schedule occupancy",
+    "newPatients": "New patients"
+  },
+  "feet": {
+    "cancelledBy": "Patient {{patient}} · You {{doctor}}",
+    "returning_one": "{{value}} returning",
+    "returning_other": "{{value}} returning",
+    "occupancy": "{{booked}} of {{offered}} slots",
+    "confirm": "Median from request to confirmation",
+    "noShow_one": "{{value}} no-show",
+    "noShow_other": "{{value}} no-shows"
+  }
+}

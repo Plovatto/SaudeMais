@@ -7174,6 +7174,982 @@
           "attendanceConfirmedAt"
         ]
       },
+      "DoctorInsights": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date",
+                "description": "Primeiro dia, no fuso de São Paulo.",
+                "example": "2026-10-21"
+              },
+              "to": {
+                "type": "string",
+                "format": "date",
+                "description": "Último dia, incluído.",
+                "example": "2026-11-19"
+              },
+              "days": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "example": 30
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "days"
+            ]
+          },
+          "previousPeriod": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date",
+                "description": "Primeiro dia, no fuso de São Paulo.",
+                "example": "2026-10-21"
+              },
+              "to": {
+                "type": "string",
+                "format": "date",
+                "description": "Último dia, incluído.",
+                "example": "2026-11-19"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "description": "O período de mesmo tamanho logo antes, para as variações."
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas que começam no período, menos os pedidos não confirmados a tempo.",
+                "example": 40
+              },
+              "completed": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas concluídas.",
+                "example": 31
+              },
+              "noShow": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Faltas registradas.",
+                "example": 3
+              },
+              "cancelled": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas canceladas por qualquer pessoa.",
+                "example": 6
+              },
+              "booked": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Horários ocupados: consultas não canceladas e não expiradas.",
+                "example": 34
+              },
+              "offered": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Horários oferecidos pela agenda semanal atual, sem os dias de folga e respeitando o horário da unidade.",
+                "example": 48
+              },
+              "medianConfirmHours": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Mediana, em horas, entre o pedido e a confirmação das consultas; nula sem confirmações.",
+                "example": 5.5
+              },
+              "newPatients": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Pacientes cuja primeira consulta concluída com o médico caiu no período.",
+                "example": 9
+              },
+              "returningPatients": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Pacientes com consulta concluída no período que já tinham sido atendidos antes.",
+                "example": 20
+              },
+              "cancelledByPatient": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Canceladas pelo paciente.",
+                "example": 4
+              },
+              "cancelledByDoctor": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Canceladas pelo médico.",
+                "example": 2
+              },
+              "noShowRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Faltas sobre concluídas mais faltas. De 0 a 1; nula sem base.",
+                "example": 0.088
+              },
+              "cancellationRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Canceladas sobre o total. De 0 a 1; nula sem base.",
+                "example": 0.15
+              },
+              "patientCancellationRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Canceladas pelo paciente sobre o total. De 0 a 1; nula sem base.",
+                "example": 0.1
+              },
+              "doctorCancellationRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Canceladas pelo médico sobre o total. De 0 a 1; nula sem base.",
+                "example": 0.05
+              },
+              "occupancyRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Horários ocupados sobre oferecidos, no máximo 1. De 0 a 1; nula sem base.",
+                "example": 0.708
+              }
+            },
+            "required": [
+              "total",
+              "completed",
+              "noShow",
+              "cancelled",
+              "booked",
+              "offered",
+              "medianConfirmHours",
+              "newPatients",
+              "returningPatients",
+              "cancelledByPatient",
+              "cancelledByDoctor",
+              "noShowRate",
+              "cancellationRate",
+              "patientCancellationRate",
+              "doctorCancellationRate",
+              "occupancyRate"
+            ],
+            "description": "Totais e taxas de um período."
+          },
+          "previous": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas que começam no período, menos os pedidos não confirmados a tempo.",
+                "example": 40
+              },
+              "completed": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas concluídas.",
+                "example": 31
+              },
+              "noShow": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Faltas registradas.",
+                "example": 3
+              },
+              "cancelled": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas canceladas por qualquer pessoa.",
+                "example": 6
+              },
+              "booked": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Horários ocupados: consultas não canceladas e não expiradas.",
+                "example": 34
+              },
+              "offered": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Horários oferecidos pela agenda semanal atual, sem os dias de folga e respeitando o horário da unidade.",
+                "example": 48
+              },
+              "medianConfirmHours": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Mediana, em horas, entre o pedido e a confirmação das consultas; nula sem confirmações.",
+                "example": 5.5
+              },
+              "newPatients": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Pacientes cuja primeira consulta concluída com o médico caiu no período.",
+                "example": 9
+              },
+              "returningPatients": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Pacientes com consulta concluída no período que já tinham sido atendidos antes.",
+                "example": 20
+              },
+              "cancelledByPatient": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Canceladas pelo paciente.",
+                "example": 4
+              },
+              "cancelledByDoctor": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Canceladas pelo médico.",
+                "example": 2
+              },
+              "noShowRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Faltas sobre concluídas mais faltas. De 0 a 1; nula sem base.",
+                "example": 0.088
+              },
+              "cancellationRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Canceladas sobre o total. De 0 a 1; nula sem base.",
+                "example": 0.15
+              },
+              "patientCancellationRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Canceladas pelo paciente sobre o total. De 0 a 1; nula sem base.",
+                "example": 0.1
+              },
+              "doctorCancellationRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Canceladas pelo médico sobre o total. De 0 a 1; nula sem base.",
+                "example": 0.05
+              },
+              "occupancyRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Horários ocupados sobre oferecidos, no máximo 1. De 0 a 1; nula sem base.",
+                "example": 0.708
+              }
+            },
+            "required": [
+              "total",
+              "completed",
+              "noShow",
+              "cancelled",
+              "booked",
+              "offered",
+              "medianConfirmHours",
+              "newPatients",
+              "returningPatients",
+              "cancelledByPatient",
+              "cancelledByDoctor",
+              "noShowRate",
+              "cancellationRate",
+              "patientCancellationRate",
+              "doctorCancellationRate",
+              "occupancyRate"
+            ],
+            "description": "Totais e taxas de um período."
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "example": "2026-11-19"
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Consultas que começam no período, menos os pedidos não confirmados a tempo.",
+                  "example": 40
+                },
+                "completed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Consultas concluídas.",
+                  "example": 31
+                },
+                "noShow": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Faltas registradas.",
+                  "example": 3
+                },
+                "cancelled": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Consultas canceladas por qualquer pessoa.",
+                  "example": 6
+                },
+                "booked": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Horários ocupados: consultas não canceladas e não expiradas.",
+                  "example": 34
+                },
+                "offered": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Horários oferecidos pela agenda semanal atual, sem os dias de folga e respeitando o horário da unidade.",
+                  "example": 48
+                },
+                "medianConfirmHours": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Mediana, em horas, entre o pedido e a confirmação das consultas; nula sem confirmações.",
+                  "example": 5.5
+                },
+                "newPatients": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Pacientes cuja primeira consulta concluída com o médico caiu no período.",
+                  "example": 9
+                },
+                "returningPatients": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Pacientes com consulta concluída no período que já tinham sido atendidos antes.",
+                  "example": 20
+                }
+              },
+              "required": [
+                "date",
+                "total",
+                "completed",
+                "noShow",
+                "cancelled",
+                "booked",
+                "offered",
+                "medianConfirmHours",
+                "newPatients",
+                "returningPatients"
+              ]
+            },
+            "description": "Um ponto por dia do período, do mais antigo para o mais recente, para os minigráficos."
+          }
+        },
+        "required": [
+          "period",
+          "previousPeriod",
+          "current",
+          "previous",
+          "series"
+        ]
+      },
+      "DoctorPatientSummary": {
+        "type": "object",
+        "properties": {
+          "patient": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "fullName": {
+                "type": "string",
+                "example": "Ana Maria Silva"
+              },
+              "age": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Idade em anos completos hoje, no fuso de São Paulo; nula sem data de nascimento.",
+                "example": 35
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "+5511987654321"
+              },
+              "email": {
+                "type": "string",
+                "example": "ana.silva@email.com"
+              }
+            },
+            "required": [
+              "id",
+              "fullName",
+              "age",
+              "phone",
+              "email"
+            ]
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "completed": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas concluídas com qualquer médico da clínica.",
+                "example": 6
+              },
+              "noShow": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Faltas registradas com qualquer médico da clínica.",
+                "example": 1
+              },
+              "upcoming": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas pendentes ou confirmadas que ainda não começaram.",
+                "example": 1
+              }
+            },
+            "required": [
+              "completed",
+              "noShow",
+              "upcoming"
+            ],
+            "description": "Totais das consultas do paciente na clínica."
+          },
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "bloodPressure": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/BloodPressureReading"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "A pressão mais recente; nula sem registro."
+              },
+              "weight": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/WeightReading"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "O peso mais recente; nulo sem registro."
+              }
+            },
+            "required": [
+              "bloodPressure",
+              "weight"
+            ],
+            "description": "As medidas mais recentes registradas nas consultas."
+          },
+          "series": {
+            "type": "object",
+            "properties": {
+              "bloodPressure": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BloodPressureReading"
+                },
+                "description": "Pressões registradas nas consultas, para o gráfico de evolução. Até 12 medidas, da mais antiga para a mais recente."
+              },
+              "weight": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WeightReading"
+                },
+                "description": "Pesos registrados nas consultas, para o gráfico de evolução. Até 12 medidas, da mais antiga para a mais recente."
+              }
+            },
+            "required": [
+              "bloodPressure",
+              "weight"
+            ],
+            "description": "Séries de medidas para os gráficos de tendência."
+          }
+        },
+        "required": [
+          "patient",
+          "counts",
+          "metrics",
+          "series"
+        ]
+      },
+      "PatientTimelineEntry": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "appointment"
+                ],
+                "description": "Consulta com qualquer médico da clínica, no horário marcado."
+              },
+              "id": {
+                "type": "string",
+                "description": "Identificador do registro, único dentro do tipo.",
+                "example": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Momento que ordena a linha do tempo."
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "confirmed",
+                  "cancelled",
+                  "completed",
+                  "no_show",
+                  "expired"
+                ],
+                "description": "Situação da consulta. Pedido pendente cujo horário já chegou aparece como `expired`.",
+                "example": "completed"
+              },
+              "visitType": {
+                "type": "string",
+                "enum": [
+                  "first_visit",
+                  "routine",
+                  "follow_up",
+                  "exam_review"
+                ],
+                "description": "Tipo de consulta: primeira consulta (`first_visit`), rotina (`routine`), retorno (`follow_up`) ou avaliação de exames (`exam_review`).",
+                "example": "first_visit"
+              },
+              "specialty": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
+                    "example": "Cardiologia"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              },
+              "doctor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "fullName": {
+                    "type": "string",
+                    "example": "Ana Maria Silva"
+                  }
+                },
+                "required": [
+                  "id",
+                  "fullName"
+                ],
+                "example": {
+                  "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+                  "fullName": "Dr. Carlos Mendes"
+                }
+              },
+              "own": {
+                "type": "boolean",
+                "description": "Se a consulta é com o médico logado.",
+                "example": true
+              },
+              "attendanceConfirmedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "Quando o paciente confirmou que vai comparecer, pelo link do lembrete ou pelo app; nulo enquanto não confirmou. Volta a nulo se o agendamento for reagendado ou cancelado.",
+                "example": null
+              },
+              "cancellation": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "byRole": {
+                    "type": "string",
+                    "enum": [
+                      "patient",
+                      "doctor",
+                      "admin",
+                      "system"
+                    ],
+                    "description": "Quem cancelou: paciente, médico, administrador (desativação) ou sistema.",
+                    "example": "patient"
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Motivo informado; obrigatório quando o médico cancela. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+                  },
+                  "late": {
+                    "type": "boolean",
+                    "description": "Se o paciente cancelou uma confirmada dentro da janela da política."
+                  },
+                  "cancelledAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "byRole",
+                  "reason",
+                  "late",
+                  "cancelledAt"
+                ],
+                "description": "Dados do cancelamento, só nas consultas do médico logado; nulo nas demais e enquanto não foi cancelada."
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "at",
+              "status",
+              "visitType",
+              "specialty",
+              "doctor",
+              "own",
+              "attendanceConfirmedAt",
+              "cancellation"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "exam"
+                ],
+                "description": "Exame agendado, no horário marcado."
+              },
+              "id": {
+                "type": "string",
+                "description": "Identificador do registro, único dentro do tipo.",
+                "example": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Momento que ordena a linha do tempo."
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "confirmed",
+                  "cancelled",
+                  "completed",
+                  "no_show",
+                  "expired"
+                ],
+                "example": "completed"
+              },
+              "examType": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "lab",
+                      "imaging"
+                    ],
+                    "description": "`lab` para exames laboratoriais, `imaging` para imagem."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
+                    "example": "Hemograma"
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "name"
+                ]
+              },
+              "unit": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
+                    "example": "Unidade Central"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              },
+              "hasResult": {
+                "type": "boolean",
+                "description": "Se o laboratório já publicou o resultado.",
+                "example": true
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "at",
+              "status",
+              "examType",
+              "unit",
+              "hasResult"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "result"
+                ],
+                "description": "Chegada de uma versão de resultado de exame, sem o conteúdo; os valores ficam na rota de resultados."
+              },
+              "id": {
+                "type": "string",
+                "description": "Identificador do registro, único dentro do tipo.",
+                "example": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Momento que ordena a linha do tempo."
+              },
+              "examId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "O exame do resultado."
+              },
+              "examType": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "lab",
+                      "imaging"
+                    ],
+                    "description": "`lab` para exames laboratoriais, `imaging` para imagem."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
+                    "example": "Hemograma"
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "name"
+                ]
+              },
+              "version": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "example": 1
+              },
+              "amended": {
+                "type": "boolean",
+                "description": "Se a versão retifica uma anterior.",
+                "example": false
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "at",
+              "examId",
+              "examType",
+              "version",
+              "amended"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "metric"
+                ],
+                "description": "Medidas registradas ao concluir uma consulta."
+              },
+              "id": {
+                "type": "string",
+                "description": "Identificador do registro, único dentro do tipo.",
+                "example": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Momento que ordena a linha do tempo."
+              },
+              "appointmentId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "A consulta em que as medidas foram registradas."
+              },
+              "systolic": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 50,
+                "maximum": 300,
+                "description": "Pressão sistólica, em mmHg.",
+                "example": 120
+              },
+              "diastolic": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 30,
+                "maximum": 200,
+                "description": "Pressão diastólica, em mmHg.",
+                "example": 80
+              },
+              "weightKg": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 500,
+                "description": "Peso, em kg, com até duas casas decimais.",
+                "example": 72.4
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "at",
+              "appointmentId",
+              "systolic",
+              "diastolic",
+              "weightKg"
+            ]
+          }
+        ]
+      },
+      "PatientTimelinePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientTimelineEntry"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Envie em `cursor` para buscar os registros seguintes. Nulo quando não há mais."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "AnnouncementReachRequest": {
         "type": "object",
         "properties": {
@@ -7389,7 +8365,8 @@
                 "announcement.deleted",
                 "translation_glossary.created",
                 "translation_glossary.updated",
-                "translation_glossary.deleted"
+                "translation_glossary.deleted",
+                "patient_chart.read"
               ],
               "description": "Só registros desta ação, entre as do catálogo.",
               "example": "user.deactivated"
@@ -20363,6 +21340,385 @@
                   "fields": {
                     "_root": "Este agendamento mudou ou não aceita mais confirmação de presença. Atualize a página."
                   }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctor/insights": {
+      "get": {
+        "operationId": "getDoctorInsights",
+        "summary": "Ver os indicadores do médico",
+        "description": "Indicadores das consultas do médico logado nos últimos `days` dias completos (7, 30 ou 90, terminando ontem no fuso de São Paulo), com os mesmos números do período anterior de mesmo tamanho para as variações e uma série diária para os minigráficos: concluídas, taxa de faltas (faltas sobre concluídas mais faltas), taxa de cancelamento no total e por quem cancelou (paciente ou médico), mediana do tempo entre o pedido e a confirmação, ocupação da agenda (horários ocupados sobre os oferecidos pela agenda semanal atual, sem os dias de folga) e pacientes novos e de retorno. As consultas contam pelo dia em que começam. Os horários oferecidos usam a agenda semanal de hoje, porque mudanças antigas da agenda não ficam guardadas. Limite: 60 requisições por minuto por IP.",
+        "tags": [
+          "Médico"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7",
+                "30",
+                "90"
+              ],
+              "default": "30",
+              "description": "Tamanho do período em dias, terminando ontem no fuso de São Paulo.",
+              "example": "30"
+            },
+            "required": false,
+            "description": "Tamanho do período em dias, terminando ontem no fuso de São Paulo.",
+            "name": "days",
+            "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Indicadores do período.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorInsights"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctor/patients/{patientId}/summary": {
+      "get": {
+        "operationId": "getDoctorPatientSummary",
+        "summary": "Ver o resumo de um paciente",
+        "description": "Cabeçalho do prontuário do paciente `patientId`: nome, idade, telefone e e-mail, os totais de consultas concluídas, faltas e próximas consultas na clínica, a pressão e o peso mais recentes e as séries de medidas para os gráficos de tendência. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.",
+        "tags": [
+          "Médico"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "patientId",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resumo do paciente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorPatientSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                  "code": "FORBIDDEN_NO_LINK"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctor/patients/{patientId}/timeline": {
+      "get": {
+        "operationId": "listDoctorPatientTimeline",
+        "summary": "Ver a linha do tempo de um paciente",
+        "description": "Histórico do paciente `patientId`, do mais recente para o mais antigo, juntando consultas com qualquer médico da clínica (data, especialidade, médico, tipo e situação), exames agendados, chegadas de resultados (sem os valores, que seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`) e medidas registradas nas consultas. Cada item traz `type` e os campos do tipo. Os dados de cancelamento só aparecem nas consultas do médico logado. A paginação é por cursor, estável mesmo com novos registros: envie em `cursor` o `nextCursor` da resposta anterior até ele vir nulo; cursor alterado responde 400. Até 10 itens por resposta. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.",
+        "tags": [
+          "Médico"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "patientId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "description": "O `nextCursor` da resposta anterior, para buscar os registros mais antigos. Valor opaco.",
+              "example": "WyIyMDI2LTExLTEwVDEzOjAwOjAwLjAwMDAwMFoiLCJhcHBvaW50bWVudCIsIjAxOWEiXQ"
+            },
+            "required": false,
+            "description": "O `nextCursor` da resposta anterior, para buscar os registros mais antigos. Valor opaco.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "default": 10,
+              "description": "Quantos registros por resposta, de 1 a 10.",
+              "example": 10
+            },
+            "required": false,
+            "description": "Quantos registros por resposta, de 1 a 10.",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página da linha do tempo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientTimelinePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                  "code": "FORBIDDEN_NO_LINK"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
