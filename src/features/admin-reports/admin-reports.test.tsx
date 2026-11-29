@@ -6,7 +6,7 @@ import {
   emptyReport,
   reportCounts as counts,
 } from '@/test/admin-report';
-import { renderApp, serveApi, type MockResponse } from '@/test/render-app';
+import { openTab, renderApp, serveApi, type MockResponse } from '@/test/render-app';
 
 const serve = (
   respond: (url: URL) => MockResponse,
@@ -206,20 +206,21 @@ describe('admin reports', () => {
     expect(screen.queryByRole('region', { name: 'Agendamentos por dia' })).not.toBeInTheDocument();
   });
 
-  it('shows the summary tiles for consultations and exams together', async () => {
+  it('sums consultations and exams in the period summary with the share of each outcome', async () => {
     serve(() => ({ status: 200, body: report() }));
     renderApp('/admin/relatorios');
 
-    for (const [name, value] of [
-      ['Agendamentos', '52'],
-      ['Realizados', '25'],
-      ['Cancelados', '13'],
-      ['Faltas', '2'],
-      ['Comparecimento', '92,6%'],
-    ] as const) {
-      expect(await section(name)).toBeTruthy();
-      expect(screen.getByRole('region', { name })).toHaveTextContent(`${name}${value}`);
-    }
+    const summary = await section('Resumo do período');
+    expect(summary.getByText('52')).toBeInTheDocument();
+    expect(summary.getByRole('group', { name: 'Comparecimento' })).toHaveTextContent(
+      '92,6% de comparecimento',
+    );
+    const outcomes = within(summary.getByRole('list', { name: 'Situação dos agendamentos' }));
+    expect(outcomes.getByRole('group', { name: 'Realizados' })).toHaveTextContent(
+      'Realizados2548,1% do total',
+    );
+    expect(outcomes.getByRole('group', { name: 'Cancelados' })).toHaveTextContent('Cancelados1325% do total');
+    expect(outcomes.getByRole('group', { name: 'Faltas' })).toHaveTextContent('Faltas23,8% do total');
   });
 
   it('shows a dash for the attendance without completed or missed bookings', async () => {
@@ -232,20 +233,17 @@ describe('admin reports', () => {
     }));
     renderApp('/admin/relatorios');
 
-    expect(await section('Comparecimento')).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'Comparecimento' })).toHaveTextContent('Comparecimento—');
+    const summary = await section('Resumo do período');
+    expect(summary.getByRole('group', { name: 'Comparecimento' })).toHaveTextContent('— de comparecimento');
   });
 
-  it('lists the series with the period and the totals', async () => {
+  it('lists the series in a paged table with the totals of the period', async () => {
     serve(() => ({ status: 200, body: report() }));
     renderApp('/admin/relatorios');
 
     const series = await section('Agendamentos por dia');
     expect(series.getByText('17/10/2026 a 15/11/2026')).toBeInTheDocument();
-    expect(series.getByRole('region', { name: 'Tabela: Agendamentos por dia' })).toHaveAttribute(
-      'tabindex',
-      '0',
-    );
+    expect(series.queryByRole('img')).not.toBeInTheDocument();
     const table = series.getByRole('table', { name: 'Agendamentos por dia' });
     expect(
       within(table)
@@ -258,6 +256,7 @@ describe('admin reports', () => {
         .slice(1)
         .map((row) => row.textContent),
     ).toEqual(['14/11/202673211', '15/11/202695211', 'Total168422']);
+    expect(series.getByRole('button', { name: 'Página 1' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('labels weekly intervals', async () => {
@@ -274,14 +273,14 @@ describe('admin reports', () => {
 
   it('breaks the bookings down by status and by who cancelled', async () => {
     serve(() => ({ status: 200, body: report() }));
-    renderApp('/admin/relatorios');
+    const { user } = renderApp('/admin/relatorios');
 
     const rows = (name: string) =>
       within(screen.getByRole('table', { name }))
         .getAllByRole('row')
         .slice(1)
         .map((row) => row.textContent);
-    await section('Por situação');
+    await section('Situação dos agendamentos');
     expect(rows('Agendamentos por situação')).toEqual([
       'Pendente3—',
       'Confirmado88',
@@ -292,6 +291,7 @@ describe('admin reports', () => {
       'Não confirmada1—',
       'Total4012',
     ]);
+    await openTab(user, 'Cancelamentos por autor');
     expect(rows('Cancelamentos por autor')).toEqual([
       'Paciente42',
       'Médico10',
@@ -305,22 +305,17 @@ describe('admin reports', () => {
 
   it('lists the most requested specialties and exam types', async () => {
     serve(() => ({ status: 200, body: report() }));
-    renderApp('/admin/relatorios');
+    const { user } = renderApp('/admin/relatorios');
 
-    const specialties = await section('Especialidades mais procuradas');
-    expect(
-      specialties
+    const rows = (name: string) =>
+      within(screen.getByRole('table', { name }))
         .getAllByRole('row')
         .slice(1)
-        .map((row) => row.textContent),
-    ).toEqual(['Cardiologia12', 'Dermatologia7']);
-    const exams = await section('Exames mais procurados');
-    expect(
-      exams
-        .getAllByRole('row')
-        .slice(1)
-        .map((row) => row.textContent),
-    ).toEqual(['Hemograma9']);
+        .map((row) => row.textContent);
+    await section('Mais procurados');
+    expect(rows('Especialidades mais procuradas')).toEqual(['Cardiologia12', 'Dermatologia7']);
+    await openTab(user, 'Exames');
+    expect(rows('Exames mais procurados')).toEqual(['Hemograma9']);
   });
 
   it.each([
@@ -426,19 +421,16 @@ describe('admin reports', () => {
     ).toContain('2026-11-08|2026-11-14');
   });
 
-  it('shows the new accounts with their trend and the reschedules', async () => {
+  it('shows the new accounts and the reschedules in the summary', async () => {
     serve(() => ({ status: 200, body: report() }));
     renderApp('/admin/relatorios');
 
-    const signups = await section('Novas contas');
-    expect(await signups.findByText('18')).toBeInTheDocument();
-    expect(signups.getByText('cadastradas no período')).toBeInTheDocument();
-    expect(
-      screen.getByRole('region', { name: 'Novas contas' }).querySelector('path[fill="none"]'),
-    ).not.toBeNull();
-    const reschedules = await section('Reagendamentos');
-    expect(await reschedules.findByText('9')).toBeInTheDocument();
-    expect(reschedules.getByText('em 6 agendamentos')).toBeInTheDocument();
+    const summary = await section('Resumo do período');
+    const signups = await summary.findByRole('group', { name: 'Novas contas' });
+    expect(signups).toHaveTextContent('Novas contas18cadastradas no período');
+    expect(summary.getByRole('group', { name: 'Reagendamentos' })).toHaveTextContent(
+      'Reagendamentos9em 6 agendamentos',
+    );
   });
 
   it('explains when no doctor or unit had bookings', async () => {

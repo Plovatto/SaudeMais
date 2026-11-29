@@ -24,6 +24,7 @@ export function PersonalDataFields({
       <Input
         label="Nome completo"
         autoComplete={ownAccount ? 'name' : 'off'}
+        placeholder={ownAccount ? 'Seu nome completo' : 'Nome e sobrenome'}
         icon={<LuUser />}
         disabled={locked}
         error={errors.fullName}

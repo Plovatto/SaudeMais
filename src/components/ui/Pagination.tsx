@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { cx } from '@lib/cx';
 import { paginationRange } from './pagination-range';
-import { buttonVariants, squareButton, type ButtonVariant } from './styles';
+import { disabledState, hitArea } from './styles';
 
 export interface PaginationProps {
   page: number;
@@ -12,8 +12,13 @@ export interface PaginationProps {
   className?: string;
 }
 
+const pageTone = {
+  current: 'bg-role-strong text-on-role shadow-button',
+  idle: 'text-text-secondary can-hover:bg-surface-strong can-hover:text-text',
+};
+
 interface PageButtonProps extends ComponentProps<'button'> {
-  variant: ButtonVariant;
+  variant: keyof typeof pageTone;
   target: number;
   unavailable?: boolean;
   onPageChange: (page: number) => void;
@@ -28,7 +33,12 @@ function PageButton({ variant, target, unavailable, onPageChange, ...props }: Pa
         onClick={() => {
           if (!unavailable) onPageChange(target);
         }}
-        className={cx(squareButton, buttonVariants[variant], 'text-sm font-semibold')}
+        className={cx(
+          hitArea,
+          disabledState,
+          'rounded-field inline-flex size-8 items-center justify-center text-[0.8125rem] font-semibold tabular-nums transition-colors duration-(--duration-fast) aria-disabled:pointer-events-none aria-disabled:opacity-35',
+          pageTone[variant],
+        )}
         {...props}
       />
     </li>
@@ -42,24 +52,24 @@ export function Pagination({
   label = 'Paginação',
   className,
 }: PaginationProps) {
-  if (totalPages <= 1) return null;
+  if (totalPages < 1) return null;
   const current = Math.min(Math.max(1, Math.trunc(page) || 1), totalPages);
   const arrows = [
     {
       label: 'Página anterior',
-      icon: <LuChevronLeft aria-hidden className="text-lg" />,
+      icon: <LuChevronLeft aria-hidden className="size-4" />,
       target: current - 1,
     },
     {
       label: 'Próxima página',
-      icon: <LuChevronRight aria-hidden className="text-lg" />,
+      icon: <LuChevronRight aria-hidden className="size-4" />,
       target: current + 1,
     },
   ] as const;
   const arrow = ({ label: arrowLabel, icon, target }: (typeof arrows)[number]) => (
     <PageButton
       key={arrowLabel}
-      variant="ghost"
+      variant="idle"
       target={target}
       unavailable={target < 1 || target > totalPages}
       onPageChange={onPageChange}
@@ -71,7 +81,7 @@ export function Pagination({
 
   return (
     <nav aria-label={label} className={className}>
-      <ul className="flex items-center justify-center gap-1.5">
+      <ul className="flex items-center justify-end gap-1">
         {arrow(arrows[0])}
         {paginationRange(current, totalPages).map((entry, index) =>
           entry === 'gap' ? (
@@ -81,7 +91,7 @@ export function Pagination({
           ) : (
             <PageButton
               key={entry}
-              variant={entry === current ? 'primary' : 'secondary'}
+              variant={entry === current ? 'current' : 'idle'}
               target={entry}
               onPageChange={onPageChange}
               aria-label={`Página ${entry}`}

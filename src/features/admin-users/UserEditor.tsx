@@ -2,11 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, type ReactNode, type RefObject } from 'react';
 import { useForm } from 'react-hook-form';
-import { LuMail, LuSend, LuShieldCheck, LuShieldOff, LuStethoscope } from 'react-icons/lu';
+import { LuKeyRound, LuPower, LuSend, LuShieldCheck, LuShieldOff } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
+import { FormTabs } from '@components/forms/FormTabs';
 import { IdentityHeader } from '@components/forms/IdentityHeader';
-import { PersonalDataFields, ReadOnlyEmailField } from '@components/forms/PersonalDataFields';
-import { Button, FormAlert, Reveal, SettingRow, Switch, useToast } from '@components/ui';
+import { PersonalDataFields } from '@components/forms/PersonalDataFields';
+import { Button, FormAlert, Reveal, SettingRow, StatusChip, Switch, useToast } from '@components/ui';
+import { tile } from '@components/ui/styles';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import { formatCivilDate } from '@lib/date';
@@ -19,7 +21,8 @@ import {
 } from '@lib/validation/account-fields';
 import { syncUser, type UserLocks } from './user-cache';
 import { userMessages } from './user-messages';
-import { UserBadges } from './UserBadges';
+import { ROLE_META } from './role-meta';
+import { StatusBadge } from './UserBadges';
 import { usersApi, type AdminUserDetail } from './users-api';
 import type { useUserActions } from './useUserActions';
 
@@ -30,26 +33,32 @@ interface SectionProps {
   locks: UserLocks;
 }
 
-function PanelSection({
+const rowList = 'border-border divide-border rounded-tile flex flex-col divide-y border';
+
+function ActionRow({
+  icon,
   title,
-  description,
-  children,
+  meta,
+  action,
 }: {
+  icon: ReactNode;
   title: string;
-  description?: string;
-  children: ReactNode;
+  meta: ReactNode;
+  action?: ReactNode;
 }) {
-  const id = useId();
   return (
-    <section aria-labelledby={id} className="border-border flex flex-col gap-3 border-t pt-4">
-      <div className="flex flex-col gap-0.5">
-        <h3 id={id} className="text-text text-sm font-semibold">
-          {title}
-        </h3>
-        {description && <p className="text-text-secondary text-[0.8125rem]">{description}</p>}
-      </div>
-      {children}
-    </section>
+    <SettingRow
+      as="li"
+      className="gap-3 px-3.5 py-3"
+      leading={
+        <span aria-hidden className={tile}>
+          {icon}
+        </span>
+      }
+      title={title}
+      meta={meta}
+      trailing={action && <span className="flex w-34 shrink-0 [&>*]:w-full">{action}</span>}
+    />
   );
 }
 
@@ -71,118 +80,134 @@ function RolesSection({
   const frozen = locks.isInactive;
   const ownAdmin = isAdmin && locks.isSelf;
   const ownAdminHint = useId();
+  const Doctor = ROLE_META.doctor.icon;
+  const Patient = ROLE_META.patient.icon;
   return (
-    <PanelSection title="Perfis" description="O que esta conta pode fazer no Saúde+.">
-      <Reveal value={profile} className="[--reveal-gap:--spacing(3)]">
-        {(doctor) => (
-          <dl className="text-text grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-            <dt className="text-text-secondary">Especialidade</dt>
-            <dd>{doctor.specialtyName}</dd>
-            <dt className="text-text-secondary">Registro</dt>
-            <dd>
-              {doctor.council} {doctor.registryNumber}/{doctor.registryUf}
-            </dd>
-            <dt className="text-text-secondary">Unidade</dt>
-            <dd>{doctor.unitName}</dd>
-          </dl>
+    <div className="flex flex-col gap-3">
+      <ul className={rowList}>
+        <ActionRow
+          icon={<Doctor />}
+          title={ROLE_META.doctor.label}
+          meta={
+            <span key={profile ? 'doctor' : 'none'} className="motion-safe:animate-fade-quick">
+              {profile
+                ? `${profile.specialtyName} · ${profile.council} ${profile.registryNumber}/${profile.registryUf} · ${profile.unitName}`
+                : 'Ainda não atende pela agenda.'}
+            </span>
+          }
+          action={
+            <Button
+              ref={doctorButton}
+              variant="secondary"
+              size="sm"
+              disabled={frozen}
+              autoFocus={focusDoctor}
+              aria-label={profile ? 'Editar perfil de médico' : undefined}
+              onClick={onDoctor}
+            >
+              {profile ? 'Editar' : 'Tornar médico'}
+            </Button>
+          }
+        />
+        <ActionRow
+          icon={isAdmin ? <LuShieldCheck /> : <LuShieldOff />}
+          title={ROLE_META.admin.label}
+          meta={isAdmin ? 'Gerencia usuários, relatórios e configurações.' : 'Sem acesso à administração.'}
+          action={
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={frozen || ownAdmin}
+              aria-describedby={ownAdmin ? ownAdminHint : undefined}
+              loading={actions.isBusy(user, 'grantAdmin', 'revokeAdmin')}
+              onClick={() => actions.request(isAdmin ? 'revokeAdmin' : 'grantAdmin', user)}
+            >
+              {isAdmin ? 'Remover admin' : 'Tornar admin'}
+            </Button>
+          }
+        />
+        {user.roles.includes('patient') && (
+          <ActionRow
+            icon={<Patient />}
+            title={ROLE_META.patient.label}
+            meta="Agenda consultas e exames e vê os próprios resultados."
+          />
         )}
-      </Reveal>
-      <div className="flex flex-wrap gap-3">
-        <Button
-          ref={doctorButton}
-          variant="secondary"
-          icon={<LuStethoscope />}
-          disabled={frozen}
-          autoFocus={focusDoctor}
-          onClick={onDoctor}
-        >
-          {profile ? 'Editar perfil de médico' : 'Tornar médico'}
-        </Button>
-        <Button
-          variant="secondary"
-          icon={isAdmin ? <LuShieldOff /> : <LuShieldCheck />}
-          disabled={frozen || ownAdmin}
-          aria-describedby={ownAdmin ? ownAdminHint : undefined}
-          loading={actions.isBusy(user, 'grantAdmin', 'revokeAdmin')}
-          onClick={() => actions.request(isAdmin ? 'revokeAdmin' : 'grantAdmin', user)}
-        >
-          {isAdmin ? 'Remover admin' : 'Tornar admin'}
-        </Button>
-      </div>
+      </ul>
       <Reveal value={ownAdmin || null} className="[--reveal-gap:--spacing(3)]">
         {() => (
-          <p id={ownAdminHint} className="text-text-secondary text-sm">
+          <p id={ownAdminHint} className="text-text-secondary text-[0.8125rem]">
             Você não pode remover o perfil de administrador da própria conta.
           </p>
         )}
       </Reveal>
-    </PanelSection>
+    </div>
   );
 }
 
-function PasswordResetSection({ user, locks }: SectionProps) {
+function SecuritySection({ user, locks, actions }: SectionProps & { actions: UserActions }) {
   const { show } = useToast();
+  const selfHint = useId();
   const send = useMutation({
     mutationFn: () => usersApi.sendPasswordReset(user.id),
     onSuccess: () => show({ message: `Link de redefinição enviado para ${user.email}.`, tone: 'success' }),
   });
   return (
-    <PanelSection
-      title="Senha"
-      description="A senha não é definida por aqui. Envie um link para a pessoa criar uma nova senha pelo e-mail; ele vale por 30 minutos."
-    >
+    <div className="flex flex-col gap-3">
+      <ul className={rowList}>
+        <ActionRow
+          icon={<LuKeyRound />}
+          title="Redefinir senha"
+          meta="Envia por e-mail um link para criar uma nova senha. Vale por 30 minutos."
+          action={
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<LuSend />}
+              loading={send.isPending}
+              disabled={locks.isInactive}
+              aria-label="Enviar link de redefinição"
+              onClick={() => send.mutate()}
+            >
+              Enviar link
+            </Button>
+          }
+        />
+        <ActionRow
+          icon={<LuPower />}
+          title="Acesso ativo"
+          meta={
+            locks.isInactive
+              ? 'Usuários inativos não conseguem entrar.'
+              : 'Ao desativar, a conta deixa de entrar e os agendamentos futuros são cancelados.'
+          }
+          action={
+            <Switch
+              label="Acesso ativo"
+              labelHidden
+              checked={!locks.isInactive}
+              disabled={locks.isSelf && !locks.isInactive}
+              ariaDescribedBy={locks.isSelf ? selfHint : undefined}
+              busy={actions.isBusy(user, 'deactivate', 'reactivate')}
+              onCheckedChange={(active) => actions.request(active ? 'reactivate' : 'deactivate', user)}
+            />
+          }
+        />
+      </ul>
       <Reveal
         value={send.isError && errorMessage(send.error, userMessages)}
         className="[--reveal-gap:--spacing(3)]"
       >
         {(message) => <FormAlert>{message}</FormAlert>}
       </Reveal>
-      <Button
-        variant="secondary"
-        icon={<LuSend />}
-        loading={send.isPending}
-        disabled={locks.isInactive}
-        onClick={() => send.mutate()}
-        className="self-start"
-      >
-        Enviar link de redefinição
-      </Button>
-    </PanelSection>
-  );
-}
-
-function AccessSection({ user, locks, actions }: SectionProps & { actions: UserActions }) {
-  const selfHint = useId();
-  return (
-    <PanelSection title="Acesso">
-      <SettingRow
-        className="gap-4"
-        title="Acesso ativo"
-        meta={
-          locks.isInactive
-            ? 'Usuários inativos não conseguem entrar.'
-            : 'Ao desativar, a conta deixa de entrar e os agendamentos futuros dela são cancelados.'
-        }
-        trailing={
-          <Switch
-            label="Acesso ativo"
-            labelHidden
-            checked={!locks.isInactive}
-            disabled={locks.isSelf && !locks.isInactive}
-            ariaDescribedBy={locks.isSelf ? selfHint : undefined}
-            busy={actions.isBusy(user, 'deactivate', 'reactivate')}
-            onCheckedChange={(active) => actions.request(active ? 'reactivate' : 'deactivate', user)}
-          />
-        }
-      />
       <Reveal value={locks.isSelf || null} className="[--reveal-gap:--spacing(3)]">
         {() => (
-          <p id={selfHint} className="text-text-secondary text-sm">
+          <p id={selfHint} className="text-text-secondary text-[0.8125rem]">
             Você não pode desativar a própria conta.
           </p>
         )}
       </Reveal>
-    </PanelSection>
+    </div>
   );
 }
 
@@ -211,7 +236,7 @@ export function UserEditor({
     register,
     handleSubmit,
     setError,
-    formState: { errors, isSubmitting, isDirty },
+    formState: { errors, isSubmitting, isDirty, submitCount },
   } = useForm<PersonalDataValues>({
     resolver: zodResolver(personalDataSchema),
     defaultValues: personalDataValues(user),
@@ -239,9 +264,15 @@ export function UserEditor({
       <IdentityHeader
         name={user.fullName}
         seed={user.id}
-        detail={`Cadastro em ${formatCivilDate(user.createdAt)}`}
+        detail={user.email}
+        meta={`Cadastro em ${formatCivilDate(user.createdAt)}`}
+        aside={
+          <>
+            <StatusBadge inactive={locks.isInactive} />
+            {locks.isSelf && <StatusChip tone="neutral">Você</StatusChip>}
+          </>
+        }
       />
-      <UserBadges roles={user.roles} locks={locks} specialty={user.doctorProfile?.specialtyName} />
       <Reveal value={locks.isInactive || null} className="[--reveal-gap:--spacing(4)]">
         {() => (
           <FormAlert tone="warning" role="note">
@@ -249,31 +280,52 @@ export function UserEditor({
           </FormAlert>
         )}
       </Reveal>
-      <ReadOnlyEmailField
-        email={user.email}
-        icon={<LuMail />}
-        hint="O e-mail é usado para entrar e não pode ser alterado."
+      <FormTabs
+        id="user-editor"
+        label="Seções do usuário"
+        attempt={submitCount}
+        initial={focusDoctor ? 'perfis' : undefined}
+        tabs={[
+          {
+            value: 'dados',
+            label: 'Dados pessoais',
+            invalid: Boolean(errors.fullName ?? errors.phone),
+            content: (
+              <>
+                <PersonalDataFields
+                  fullName={register('fullName')}
+                  phone={register('phone')}
+                  errors={{ fullName: errors.fullName?.message, phone: errors.phone?.message }}
+                  locked={locks.isInactive}
+                  ownAccount={false}
+                />
+                <Reveal value={alert} className="[--reveal-gap:--spacing(3)]">
+                  {(message) => <FormAlert>{message}</FormAlert>}
+                </Reveal>
+              </>
+            ),
+          },
+          {
+            value: 'perfis',
+            label: 'Perfis',
+            content: (
+              <RolesSection
+                user={user}
+                locks={locks}
+                actions={actions}
+                doctorButton={doctorButton}
+                focusDoctor={focusDoctor}
+                onDoctor={onDoctor}
+              />
+            ),
+          },
+          {
+            value: 'seguranca',
+            label: 'Segurança',
+            content: <SecuritySection user={user} locks={locks} actions={actions} />,
+          },
+        ]}
       />
-      <PersonalDataFields
-        fullName={register('fullName')}
-        phone={register('phone')}
-        errors={{ fullName: errors.fullName?.message, phone: errors.phone?.message }}
-        locked={locks.isInactive}
-        ownAccount={false}
-      />
-      <Reveal value={alert} className="[--reveal-gap:--spacing(4)]">
-        {(message) => <FormAlert>{message}</FormAlert>}
-      </Reveal>
-      <RolesSection
-        user={user}
-        locks={locks}
-        actions={actions}
-        doctorButton={doctorButton}
-        focusDoctor={focusDoctor}
-        onDoctor={onDoctor}
-      />
-      <PasswordResetSection user={user} locks={locks} />
-      <AccessSection user={user} locks={locks} actions={actions} />
     </FormShell>
   );
 }

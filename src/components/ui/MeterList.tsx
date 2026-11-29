@@ -17,7 +17,7 @@ export interface MeterListProps {
 
 export function MeterList({ label, items, max }: MeterListProps) {
   return (
-    <ul aria-label={label} className="flex flex-col gap-3">
+    <ul aria-label={label} className="flex flex-col gap-3.5">
       {items.map(({ key, label: itemLabel, value }, index) => (
         <li key={key} className="flex flex-col gap-1.5">
           <div className="text-text flex items-center justify-between gap-3 text-sm">
@@ -26,7 +26,7 @@ export function MeterList({ label, items, max }: MeterListProps) {
               <AnimatedNumber value={value} />
             </span>
           </div>
-          <div aria-hidden className="bg-chart-1/15 h-2 overflow-hidden rounded-full">
+          <div aria-hidden className="bg-surface-strong h-1.5 overflow-hidden rounded-full">
             <div
               key={`${value}/${max}`}
               className={cx(

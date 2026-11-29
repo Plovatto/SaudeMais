@@ -1,8 +1,11 @@
 import { statusDisplay, type StatusKey } from '@components/bookings/booking-display';
+import { FormTabs, type FormTab } from '@components/forms/FormTabs';
+import { panelSpan } from '@components/reports/panel-grid';
 import { seriesCopy, TOP_LISTS } from '@components/reports/report-copy';
 import { outcomesOf } from '@components/reports/report-outcomes';
 import type { AdminReport } from '@components/reports/reports-api';
-import { SectionCard, StatusChip } from '@components/ui';
+import { CardFooter, Pagination, SectionCard, StatusChip } from '@components/ui';
+import { usePagedItems } from '@hooks/usePageParam';
 import { formatDate } from '@lib/date';
 import { formatCount } from '@lib/number';
 import { plural } from '@lib/plural';
@@ -34,9 +37,13 @@ const KIND_COLUMNS = ['Consultas', 'Exames'];
 
 const SERIES_COLUMNS = ['Total', 'Realizados', 'Em aberto', 'Cancelados', 'Faltas'];
 
+const SERIES_PAGE_PARAM = 'pagina-serie';
+
+const SERIES_PAGE_SIZE = 10;
+
 const counts = (values: readonly number[]) => values.map(formatCount);
 
-function SeriesTable({ report }: { report: AdminReport }) {
+export function SeriesCard({ report, className }: { report: AdminReport; className?: string }) {
   const { title, rowHeader, rowLabel } = seriesCopy(report.period.granularity);
   const values = (point: Parameters<typeof outcomesOf>[0]) => {
     const { total, completed, open, cancelled, noShow } = outcomesOf(point);
@@ -45,9 +52,13 @@ function SeriesTable({ report }: { report: AdminReport }) {
   const totals = report.series
     .map(values)
     .reduce((sum, row) => sum.map((value, index) => value + (row[index] ?? 0)), [0, 0, 0, 0, 0]);
+  const { page, setPage, lastPage, shown } = usePagedItems(
+    report.series,
+    SERIES_PAGE_PARAM,
+    SERIES_PAGE_SIZE,
+  );
   return (
     <SectionCard
-      flush
       title={title}
       description="Consultas e exames pela situação atual. Cancelados inclui os não confirmados a tempo."
       action={
@@ -55,52 +66,59 @@ function SeriesTable({ report }: { report: AdminReport }) {
           {formatDate(report.period.from)} a {formatDate(report.period.to)}
         </span>
       }
-      className="lg:col-span-2"
+      flush
+      className={className}
     >
       <ReportTable
         label={title}
         rowHeader={rowHeader}
         columns={SERIES_COLUMNS}
-        rows={report.series.map((point) => ({
+        rows={(shown ?? []).map((point) => ({
           key: point.start,
           header: rowLabel(point.start),
           cells: counts(values(point)),
         }))}
         total={counts(totals)}
       />
+      <CardFooter>
+        <Pagination
+          label={`Páginas de ${title.toLowerCase()}`}
+          page={page}
+          totalPages={lastPage}
+          onPageChange={(next) => setPage(next)}
+        />
+      </CardFooter>
     </SectionCard>
   );
 }
 
 function StatusTable({ report }: { report: AdminReport }) {
   return (
-    <SectionCard flush title="Por situação">
-      <ReportTable
-        label="Agendamentos por situação"
-        rowHeader="Situação"
-        columns={KIND_COLUMNS}
-        rows={STATUSES.map(({ field, status, exams }) => {
-          const display = statusDisplay(status, 'admin');
-          return {
-            key: field,
-            header: (
-              <StatusChip tone={display.tone} icon={display.icon}>
-                {display.label}
-              </StatusChip>
-            ),
-            cells: [formatCount(report.appointments[field]), exams ? formatCount(report.exams[field]) : '—'],
-          };
-        })}
-        total={counts([report.appointments.total, report.exams.total])}
-      />
-    </SectionCard>
+    <ReportTable
+      label="Agendamentos por situação"
+      rowHeader="Situação"
+      columns={KIND_COLUMNS}
+      rows={STATUSES.map(({ field, status, exams }) => {
+        const display = statusDisplay(status, 'admin');
+        return {
+          key: field,
+          header: (
+            <StatusChip tone={display.tone} icon={display.icon}>
+              {display.label}
+            </StatusChip>
+          ),
+          cells: [formatCount(report.appointments[field]), exams ? formatCount(report.exams[field]) : '—'],
+        };
+      })}
+      total={counts([report.appointments.total, report.exams.total])}
+    />
   );
 }
 
 function CancelledByTable({ report }: { report: AdminReport }) {
   const { appointments, exams } = report;
   return (
-    <SectionCard flush title="Cancelamentos por autor">
+    <>
       <ReportTable
         label="Cancelamentos por autor"
         rowHeader="Autor"
@@ -115,40 +133,64 @@ function CancelledByTable({ report }: { report: AdminReport }) {
         ]}
         total={counts([outcomesOf(appointments).cancelled, outcomesOf(exams).cancelled])}
       />
-      <p className="text-text-muted px-4 py-3 text-[0.8125rem] lg:px-5">
+      <p className="text-text-muted px-3 text-[0.8125rem] lg:px-4">
         {`Cancelamentos tardios: ${plural(appointments.lateCancellations, 'consulta', 'consultas')} e ${plural(exams.lateCancellations, 'exame', 'exames')}.`}
       </p>
+    </>
+  );
+}
+
+function TabbedCard({ id, title, tabs }: { id: string; title: string; tabs: readonly FormTab[] }) {
+  return (
+    <SectionCard flush title={title} className={panelSpan.full}>
+      <div className="pb-2 [&_[role=tabpanel]>p]:px-4 lg:[&_[role=tabpanel]>p]:px-5">
+        <FormTabs id={id} label={title} tabs={tabs} listClassName="mx-4 lg:mx-5" />
+      </div>
     </SectionCard>
   );
 }
 
 export function ReportTables({ report }: { report: AdminReport }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
-      <SeriesTable report={report} />
-      <StatusTable report={report} />
-      <CancelledByTable report={report} />
-      {TOP_LISTS.map(({ key, title, rowHeader, empty }) => {
-        const items = report[key];
-        return (
-          <SectionCard key={key} flush={items.length > 0} title={title}>
-            {items.length === 0 ? (
-              <p className="text-text-secondary text-sm">{empty}</p>
-            ) : (
-              <ReportTable
-                label={title}
-                rowHeader={rowHeader}
-                columns={['Agendamentos']}
-                rows={items.map(({ id, name, total }) => ({
-                  key: id,
-                  header: name,
-                  cells: [formatCount(total)],
-                }))}
-              />
-            )}
-          </SectionCard>
-        );
-      })}
-    </div>
+    <>
+      <TabbedCard
+        id="report-status"
+        title="Situação dos agendamentos"
+        tabs={[
+          { value: 'situacao', label: 'Por situação', content: <StatusTable report={report} /> },
+          {
+            value: 'cancelamentos',
+            label: 'Cancelamentos por autor',
+            content: <CancelledByTable report={report} />,
+          },
+        ]}
+      />
+      <TabbedCard
+        id="report-top"
+        title="Mais procurados"
+        tabs={TOP_LISTS.map(({ key, title, tab, rowHeader, empty }) => {
+          const items = report[key];
+          return {
+            value: key,
+            label: tab,
+            content:
+              items.length === 0 ? (
+                <p className="text-text-secondary text-sm">{empty}</p>
+              ) : (
+                <ReportTable
+                  label={title}
+                  rowHeader={rowHeader}
+                  columns={['Agendamentos']}
+                  rows={items.map(({ id, name, total }) => ({
+                    key: id,
+                    header: name,
+                    cells: [formatCount(total)],
+                  }))}
+                />
+              ),
+          };
+        })}
+      />
+    </>
   );
 }

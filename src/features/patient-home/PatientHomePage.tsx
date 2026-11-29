@@ -3,9 +3,9 @@ import { LuFlaskConical, LuStethoscope } from 'react-icons/lu';
 import { bookingStatus, bookingTitle } from '@components/bookings/booking-display';
 import { NextCard } from '@components/bookings/NextCard';
 import { PageTitle } from '@components/layout/PageTitle';
-import { LastNotification } from '@components/notifications/LastNotification';
-import { QuickActions, Reveal, stagger, StatusChip, type QuickAction } from '@components/ui';
-import { areas, bookingUrl } from '@constants/areas';
+import { HomeNotice } from '@components/notifications/LastNotification';
+import { QuickActions, stagger, StatusChip, type QuickAction } from '@components/ui';
+import { areas, bookingUrl, PATIENT_BOOKINGS_PATH } from '@constants/areas';
 import type { PatientBooking } from '@lib/api/models';
 import { cx } from '@lib/cx';
 import { formatShortDay, formatTime } from '@lib/date';
@@ -33,10 +33,18 @@ const ACTIONS: readonly QuickAction[] = [
   },
 ];
 
-const waitingText = (count: number) =>
-  count === 0
-    ? 'Agende uma consulta ou um exame.'
-    : `${plural(count, 'pedido aguarda', 'pedidos aguardam')} a confirmação do médico.`;
+const emptyNext = (pending: number) => ({
+  title: 'Nenhum compromisso confirmado',
+  ...(pending === 0
+    ? { text: 'Agende uma consulta ou um exame.' }
+    : {
+        text: 'Aparece aqui quando o médico confirmar.',
+        action: {
+          to: PATIENT_BOOKINGS_PATH,
+          label: `${plural(pending, 'pedido aguardando', 'pedidos aguardando')} confirmação`,
+        },
+      }),
+});
 
 function nextItem(booking: PatientBooking) {
   const status = bookingStatus(booking, 'patient');
@@ -68,9 +76,7 @@ export function PatientHomePage() {
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
       <PageTitle className="sr-only">Início</PageTitle>
-      <Reveal value={notification} className="[--reveal-gap:--spacing(4)] lg:[--reveal-gap:--spacing(5)]">
-        {(last) => <LastNotification notification={last} role="patient" />}
-      </Reveal>
+      <HomeNotice notification={notification} pending={query.isPending} role="patient" />
       <div className="@container">
         <div className="grid grid-cols-1 items-start gap-4 lg:gap-5 @min-[880px]:grid-cols-[minmax(0,1fr)_360px] @min-[880px]:items-stretch">
           <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
@@ -79,10 +85,7 @@ export function PatientHomePage() {
                 label="Próximo compromisso"
                 query={nextQuery}
                 next={next && nextItem(next)}
-                empty={{
-                  title: 'Nenhum compromisso confirmado',
-                  text: waitingText(pendingCount),
-                }}
+                empty={emptyNext(pendingCount)}
               />
             </div>
             <div className={stagger(1)}>

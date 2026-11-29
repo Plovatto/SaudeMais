@@ -1,5 +1,6 @@
 import { LuBuilding2, LuMapPin, LuPhone } from 'react-icons/lu';
 import { ActiveField } from '@components/forms/FormFields';
+import { FormTabs } from '@components/forms/FormTabs';
 import { FormShell } from '@components/forms/FormShell';
 import { Input } from '@components/ui';
 import { WEEKDAYS } from '@constants/weekdays';
@@ -52,42 +53,63 @@ function UnitForm({ unit, onDone }: { unit: Unit | null; onDone: () => void }) {
     success: unit ? 'Unidade atualizada.' : 'Unidade criada.',
     onDone,
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting, submitCount } = form.formState;
   return (
     <FormShell onSubmit={form.onSubmit} alert={form.alert} submitting={isSubmitting} onCancel={onDone}>
-      <Input
-        label="Nome"
-        placeholder="Ex.: Unidade Central"
-        autoComplete="off"
-        error={errors.name?.message}
-        {...form.register('name')}
+      <FormTabs
+        id="unit-form"
+        label="Seções da unidade"
+        attempt={submitCount}
+        tabs={[
+          {
+            value: 'dados',
+            label: 'Dados',
+            invalid: Boolean(errors.name ?? errors.address ?? errors.phone),
+            content: (
+              <>
+                <Input
+                  label="Nome"
+                  placeholder="Ex.: Unidade Central"
+                  autoComplete="off"
+                  error={errors.name?.message}
+                  {...form.register('name')}
+                />
+                <Input
+                  label="Endereço"
+                  placeholder="Rua, número, bairro e cidade"
+                  autoComplete="off"
+                  icon={<LuMapPin />}
+                  error={errors.address?.message}
+                  {...form.register('address')}
+                />
+                <Input
+                  label="Telefone"
+                  type="tel"
+                  inputMode="tel"
+                  placeholder="(11) 3333-4444"
+                  icon={<LuPhone />}
+                  error={errors.phone?.message}
+                  {...form.register('phone')}
+                />
+                {unit && (
+                  <ActiveField
+                    control={form.control}
+                    name="isActive"
+                    label="Unidade ativa"
+                    hint="Desativada, deixa de aparecer para quem agenda."
+                  />
+                )}
+              </>
+            ),
+          },
+          {
+            value: 'horarios',
+            label: 'Horários',
+            invalid: Boolean(errors.hours),
+            content: <HoursEditor control={form.control} register={form.register} errors={errors} />,
+          },
+        ]}
       />
-      <Input
-        label="Endereço"
-        placeholder="Rua, número, bairro e cidade"
-        autoComplete="off"
-        icon={<LuMapPin />}
-        error={errors.address?.message}
-        {...form.register('address')}
-      />
-      <Input
-        label="Telefone"
-        type="tel"
-        inputMode="tel"
-        placeholder="(11) 3333-4444"
-        icon={<LuPhone />}
-        error={errors.phone?.message}
-        {...form.register('phone')}
-      />
-      <HoursEditor control={form.control} register={form.register} errors={errors} />
-      {unit && (
-        <ActiveField
-          control={form.control}
-          name="isActive"
-          label="Unidade ativa"
-          hint="Desativada, deixa de aparecer para quem agenda."
-        />
-      )}
     </FormShell>
   );
 }

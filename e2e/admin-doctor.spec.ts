@@ -33,6 +33,7 @@ test('the admin makes a user a doctor and patients can book the new free slots',
   const panel = page.getByRole('dialog', { name: 'Editar usuário' });
   await expect(panel.getByRole('textbox', { name: 'Nome completo' })).toHaveValue(person.fullName);
   await expectAccessible(page);
+  await panel.getByRole('tab', { name: 'Perfis' }).click();
   await panel.getByRole('button', { name: 'Tornar médico' }).click();
 
   const doctorForm = page.getByRole('dialog', { name: 'Tornar médico' });

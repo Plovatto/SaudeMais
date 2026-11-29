@@ -1,5 +1,5 @@
 import { Avatar, ListRow } from '@components/ui';
-import { RoleChips, StatusBadge } from './UserBadges';
+import { RoleSummary, StatusBadge } from './UserBadges';
 import type { AdminUser } from './users-api';
 
 export interface UserRowProps {
@@ -27,8 +27,8 @@ export function UserRow({ user, isSelf, onOpen }: UserRowProps) {
       }
       trailing={
         <>
-          <RoleChips roles={user.roles} className="shrink-0 max-lg:hidden" />
-          <StatusBadge inactive={inactive} />
+          <RoleSummary roles={user.roles} className="max-sm:hidden" />
+          {inactive && <StatusBadge inactive />}
         </>
       }
     />

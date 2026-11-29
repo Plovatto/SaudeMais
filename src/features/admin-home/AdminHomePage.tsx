@@ -19,7 +19,9 @@ import {
 } from '@components/reports/report-periods';
 import { NoBookings } from '@components/reports/NoBookings';
 import { seriesCopy, TOP_LISTS } from '@components/reports/report-copy';
+import { outcomeRows, outcomeSeries } from '@components/reports/report-chart';
 import { fetchAdminReport, type AdminReport } from '@components/reports/reports-api';
+import { PANEL, PANEL_GRID, panelSpan } from '@components/reports/panel-grid';
 import {
   Card,
   MeterList,
@@ -33,13 +35,11 @@ import {
   Swap,
   AnimatedNumber,
   DeltaBadge,
-  type ChartRow,
-  type ChartSeries,
 } from '@components/ui';
 import { useSearchParam } from '@hooks/useSearchParam';
 import { cx } from '@lib/cx';
 import { formatDate } from '@lib/date';
-import { formatCount, formatPercent } from '@lib/number';
+import { formatAverage, formatCount, formatPercent } from '@lib/number';
 import { pluralWord } from '@lib/plural';
 import { queryKeys } from '@lib/query-keys';
 import { fetchAdminHome } from './admin-home-api';
@@ -51,29 +51,10 @@ const isPanelPreset = (value: string): value is PanelPreset =>
 
 const PERIOD_OPTIONS = PERIOD_PRESETS.filter(({ value }) => isPanelPreset(value));
 
-type Group = 'completed' | 'cancelled' | 'noShow';
-
-const SERIES: readonly ChartSeries<Group>[] = [
-  { key: 'completed', label: 'Realizados', swatch: 'bg-chart-1' },
-  { key: 'cancelled', label: 'Cancelados', swatch: 'bg-chart-2' },
-  { key: 'noShow', label: 'Faltas', swatch: 'bg-chart-4' },
-];
+const SERIES = outcomeSeries(['completed', 'cancelled', 'noShow']);
 
 const present = (values: readonly (number | null)[]) =>
   values.filter((value): value is number => value !== null);
-
-function chartRows({ series, period }: AdminReport): ChartRow<Group>[] {
-  const { rowLabel } = seriesCopy(period.granularity);
-  return series.map((point) => {
-    const { completed, cancelled, noShow } = outcomesOf(point);
-    return {
-      key: point.start,
-      label: rowLabel(point.start),
-      axisLabel: formatDate(point.start, { year: false }),
-      values: { completed, cancelled, noShow },
-    };
-  });
-}
 
 function TodayTile() {
   const { data, isError } = useQuery({
@@ -147,15 +128,13 @@ function PanelStats({ outcomes, previous, report, versus }: StatsProps) {
   );
 }
 
-const CHART_GRID = 'grid gap-4 min-[1281px]:grid-cols-12 lg:gap-5';
-
 function PanelSkeleton() {
   return (
-    <div aria-busy="true" className={CHART_GRID}>
-      <Skeleton className="h-80 min-[1281px]:col-span-8" />
-      <Skeleton className="h-80 min-[1281px]:col-span-4" />
-      <Skeleton className="h-56 min-[1281px]:col-span-6" />
-      <Skeleton className="h-56 min-[1281px]:col-span-6" />
+    <div aria-busy="true" className={PANEL_GRID}>
+      <Skeleton className={cx('h-80', panelSpan.wide)} />
+      <Skeleton className={cx('h-80', panelSpan.side)} />
+      <Skeleton className={cx('h-56', panelSpan.half)} />
+      <Skeleton className={cx('h-56', panelSpan.half)} />
     </div>
   );
 }
@@ -173,11 +152,11 @@ function PanelCharts({
   const delta = countDelta(outcomes.total, previous?.total);
   const average = outcomes.total / Math.max(report.series.length, 1);
   return (
-    <div className={CHART_GRID}>
+    <div className={PANEL_GRID}>
       <SectionCard
         title="Volume de agendamentos"
         description="Consultas e exames marcados no período, pela situação atual."
-        className={cx('min-[1281px]:col-span-8', stagger(1))}
+        className={cx(panelSpan.wide, stagger(1))}
       >
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2.5">
@@ -187,21 +166,20 @@ function PanelCharts({
             {delta && <DeltaBadge delta={delta} />}
           </div>
           <p className="text-text-secondary text-[0.8125rem]">
-            média de <b className="text-text tabular-nums">{formatCount(Math.round(average))}</b> por{' '}
-            {copy.unit}
+            média de <b className="text-text tabular-nums">{formatAverage(average)}</b> por {copy.unit}
           </p>
         </div>
         <StackedColumns
           label={copy.title}
           rowHeader={copy.rowHeader}
           series={SERIES}
-          rows={chartRows(report)}
+          rows={outcomeRows(report)}
         />
       </SectionCard>
       <SectionCard
         title="Situação dos agendamentos"
         description="Cancelados inclui os pedidos não confirmados a tempo."
-        className={cx('min-[1281px]:col-span-4', stagger(2))}
+        className={cx(panelSpan.side, stagger(2))}
       >
         <StatusDonut
           total={outcomes.total}
@@ -240,7 +218,7 @@ function PanelCharts({
       {TOP_LISTS.map(({ key, title, empty }, index) => {
         const items = report[key];
         return (
-          <SectionCard key={key} title={title} className={cx('min-[1281px]:col-span-6', stagger(3 + index))}>
+          <SectionCard key={key} title={title} className={cx(panelSpan.half, stagger(3 + index))}>
             {items.length === 0 ? (
               <p className="text-text-secondary text-sm">{empty}</p>
             ) : (
@@ -302,6 +280,7 @@ export function AdminHomePage() {
           <div
             aria-busy={current.isPlaceholderData}
             className={cx(
+              PANEL,
               'flex flex-col gap-4 transition-opacity duration-(--duration-base) lg:gap-5',
               current.isPlaceholderData && 'opacity-60',
             )}
@@ -315,7 +294,7 @@ export function AdminHomePage() {
               ) : (
                 <>
                   <PanelCharts report={report} outcomes={outcomes} previous={previous} />
-                  <PanelInsights period={period} grid={CHART_GRID} />
+                  <PanelInsights period={period} />
                 </>
               )}
             </Swap>

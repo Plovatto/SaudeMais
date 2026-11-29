@@ -715,6 +715,7 @@ html:not([data-theme-reveal]) {
 
 ::view-transition-group(shell-top),
 ::view-transition-group(shell-nav) {
+  z-index: 3;
   animation: none;
 }
 

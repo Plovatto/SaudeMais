@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react';
-import { SectionCard, type SectionCardProps } from '@components/ui';
-import { footerBar } from '@components/ui/styles';
+import { LuPlus } from 'react-icons/lu';
+import { Button, SectionCard, type SectionCardProps } from '@components/ui';
 import { cx } from '@lib/cx';
 
 export function SettingsCard({ flush = true, className, ...props }: SectionCardProps) {
@@ -17,10 +16,25 @@ export function SettingsCard({ flush = true, className, ...props }: SectionCardP
   );
 }
 
-export function SettingsFooter({ children }: { children: ReactNode }) {
+export function CardAddButton({
+  label,
+  compact = false,
+  onClick,
+}: {
+  label: string;
+  compact?: boolean;
+  onClick: () => void;
+}) {
   return (
-    <div className={cx(footerBar, 'flex flex-wrap items-center justify-between gap-3 px-4 py-3 lg:px-5')}>
-      {children}
-    </div>
+    <Button
+      variant="secondary"
+      size="sm"
+      icon={<LuPlus />}
+      aria-label={compact ? label : undefined}
+      className={cx(compact && 'max-sm:w-10 max-sm:px-0')}
+      onClick={onClick}
+    >
+      <span className={cx(compact && 'max-sm:hidden')}>{label}</span>
+    </Button>
   );
 }

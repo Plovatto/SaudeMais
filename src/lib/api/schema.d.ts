@@ -4730,7 +4730,7 @@ export interface operations {
                 pageSize?: number;
                 /** @description Parte do nome (sem distinguir acentos nem maiúsculas) ou do e-mail. */
                 search?: string;
-                /** @description Só contas com este perfil. */
+                /** @description Só contas com este perfil. `patient` traz só quem é apenas paciente, sem perfil de médico nem de administrador. */
                 role?: "patient" | "doctor" | "admin";
                 /** @description Só contas ativas ou só desativadas. */
                 status?: "active" | "inactive";

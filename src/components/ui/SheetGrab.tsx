@@ -9,7 +9,7 @@ export function SheetGrab(props: ComponentProps<'div'>) {
       aria-valuemin={0}
       aria-valuemax={100}
       tabIndex={0}
-      className="bg-surface group/grab sticky top-0 z-10 flex h-[30px] flex-none cursor-grab touch-none items-center justify-center rounded-xl focus-visible:-outline-offset-4 in-data-dragging:cursor-grabbing"
+      className="bg-surface group/grab rounded-tile sticky top-0 z-10 flex h-[30px] flex-none cursor-grab touch-none items-center justify-center focus-visible:-outline-offset-4 in-data-dragging:cursor-grabbing"
       {...props}
     >
       <span

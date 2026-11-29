@@ -5,7 +5,15 @@ import { SHEET_QUERY } from '@hooks/useSheetDrag';
 import { SESSION_STORAGE_KEY } from '@lib/auth/token-store';
 import { stubMatchMedia } from '@/test/match-media';
 import { chooseOption } from '@/test/dropdown';
-import { mockFetch, renderApp, serveApi, TEST_TOKEN, testUser, type ApiRoute } from '@/test/render-app';
+import {
+  mockFetch,
+  openTab,
+  renderApp,
+  serveApi,
+  TEST_TOKEN,
+  testUser,
+  type ApiRoute,
+} from '@/test/render-app';
 import type { AdminUser } from './users-api';
 
 const SELF_ID = testUser().id;
@@ -113,7 +121,7 @@ describe('admin users list', () => {
     expect(doctor).toHaveTextContent('joao@email.com');
     expect(within(doctor).getByText('Médico')).toBeInTheDocument();
     expect(within(doctor).queryByText('Paciente')).not.toBeInTheDocument();
-    expect(within(doctor).getByText('Ativo')).toBeInTheDocument();
+    expect(within(doctor).queryByText('Ativo')).not.toBeInTheDocument();
     expect(within(await rowOf('Ana Ferreira')).getByText('Paciente')).toBeInTheDocument();
     expect(
       within(await rowOf('Ana Maria Silva')).getByText(`Você · ${SELF_ID}@email.com`),
@@ -303,7 +311,8 @@ describe('edit user', () => {
 
     const dialog = await panel('Editar usuário');
     const name = await within(dialog).findByRole('textbox', { name: 'Nome completo' });
-    expect(within(dialog).getByRole('textbox', { name: 'E-mail' })).toHaveAttribute('readonly');
+    expect(within(dialog).getByText('ana@email.com')).toBeInTheDocument();
+    expect(within(dialog).queryByRole('textbox', { name: 'E-mail' })).not.toBeInTheDocument();
     expect(within(dialog).getByRole('textbox', { name: /Telefone/ })).toHaveValue('(11) 98765-4321');
     expect(within(dialog).queryByLabelText(/senha/i, { selector: 'input' })).not.toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Salvar alterações' })).toBeDisabled();
@@ -390,6 +399,7 @@ describe('edit user', () => {
     });
     const { user } = renderApp('/admin/usuarios?usuario=ana');
 
+    await openTab(user, 'Segurança');
     const send = await screen.findByRole('button', { name: 'Enviar link de redefinição' });
     await user.click(send);
     expect(await screen.findByText('Link de redefinição enviado para ana@email.com.')).toBeInTheDocument();
@@ -408,9 +418,10 @@ describe('edit user', () => {
     const { user } = renderApp('/admin/usuarios?usuario=joao');
 
     const dialog = await panel('Editar usuário');
-    expect(await within(dialog).findByText('CRM 123456/SP')).toBeInTheDocument();
-    expect(within(dialog).getByText('Médico · Cardiologia')).toBeInTheDocument();
+    await openTab(user, 'Perfis');
+    expect(await within(dialog).findByText(/^Cardiologia · CRM 123456\/SP · /)).toBeInTheDocument();
     expect(within(dialog).getByRole('note')).toHaveTextContent('Esta conta está desativada');
+    await openTab(user, 'Segurança');
     expect(within(dialog).getByRole('button', { name: 'Enviar link de redefinição' })).toBeDisabled();
     const access = within(dialog).getByRole('switch', { name: 'Acesso ativo' });
     expect(access).not.toBeChecked();
@@ -433,6 +444,7 @@ describe('edit user', () => {
     });
     const { user } = renderApp('/admin/usuarios?usuario=joao');
 
+    await openTab(user, 'Segurança');
     await user.click(await screen.findByRole('switch', { name: 'Acesso ativo' }));
     const dialog = await screen.findByRole('dialog', { name: 'Desativar a conta de João Silveira?' });
     expect(
@@ -458,6 +470,7 @@ describe('edit user', () => {
     });
     const { user } = renderApp('/admin/usuarios?usuario=bia');
 
+    await openTab(user, 'Perfis');
     await user.click(await screen.findByRole('button', { name: 'Remover admin' }));
     await user.click(
       within(await screen.findByRole('dialog', { name: /Remover o perfil de administrador/ })).getByRole(
@@ -477,6 +490,7 @@ describe('edit user', () => {
     });
     const { user } = renderApp('/admin/usuarios?usuario=ana');
 
+    await openTab(user, 'Perfis');
     await user.click(await screen.findByRole('button', { name: 'Tornar admin' }));
     await user.click(
       within(await screen.findByRole('dialog', { name: /Dar perfil de administrador/ })).getByRole('button', {
@@ -498,6 +512,7 @@ describe('edit user', () => {
     });
     const { user } = renderApp('/admin/usuarios?usuario=ana');
 
+    await openTab(user, 'Perfis');
     await user.click(await screen.findByRole('button', { name: 'Tornar admin' }));
     const confirm = await screen.findByRole('dialog', { name: /Dar perfil de administrador/ });
     fetchMock.mockImplementationOnce(() => new Promise<Response>(() => undefined));
@@ -510,6 +525,7 @@ describe('edit user', () => {
         'true',
       ),
     );
+    await openTab(user, 'Segurança');
     expect(within(panelDialog).getByRole('switch', { name: 'Acesso ativo' })).not.toHaveAttribute(
       'aria-busy',
     );
@@ -520,11 +536,13 @@ describe('edit user', () => {
       '/api/admin/users': listOf(me),
       [`/api/admin/users/${SELF_ID}`]: () => ok(detail(me)),
     });
-    renderApp(`/admin/usuarios?usuario=${SELF_ID}`);
+    const { user } = renderApp(`/admin/usuarios?usuario=${SELF_ID}`);
 
+    await openTab(user, 'Segurança');
     const access = await screen.findByRole('switch', { name: 'Acesso ativo' });
     expect(access).toBeDisabled();
     expect(access).toHaveAccessibleDescription('Você não pode desativar a própria conta.');
+    await openTab(user, 'Perfis');
     const revoke = screen.getByRole('button', { name: 'Remover admin' });
     expect(revoke).toBeDisabled();
     expect(revoke).toHaveAccessibleDescription(
@@ -554,11 +572,13 @@ describe('doctor profile', () => {
     });
     const { user, router } = renderApp('/admin/usuarios?usuario=ana');
 
+    await openTab(user, 'Perfis');
     const start = await screen.findByRole('button', { name: 'Tornar médico' });
     await user.click(start);
     const dialog = await panel('Tornar médico');
     expect(searchOf(router)).toEqual({ usuario: 'ana', secao: 'medico' });
-    expect(await within(dialog).findByRole('textbox', { name: 'Nome' })).toHaveAttribute('readonly');
+    expect(await within(dialog).findByText('Dados profissionais')).toBeInTheDocument();
+    expect(within(dialog).queryByRole('textbox', { name: 'Nome' })).not.toBeInTheDocument();
     const specialty = within(dialog).getByRole('button', { name: /^Especialidade/ });
     await user.click(specialty);
     expect(
@@ -628,6 +648,7 @@ describe('doctor profile', () => {
     await user.click(await rowOf('João Silveira'));
 
     const editor = await panel('Editar usuário');
+    await openTab(user, 'Perfis');
     const doctorButton = await within(editor).findByRole('button', { name: 'Editar perfil de médico' });
     expect(doctorButton).not.toHaveFocus();
   });

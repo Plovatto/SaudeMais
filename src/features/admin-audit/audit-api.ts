@@ -16,10 +16,13 @@ export interface AuditFilters {
   entityType: string;
 }
 
+export const AUDIT_PAGE_SIZE = 10;
+
 export const fetchAuditLogs = (
   { from, to, action, entityType }: AuditFilters,
   cursor: string | undefined,
   signal: AbortSignal,
+  limit = AUDIT_PAGE_SIZE,
 ) =>
   apiFetch('get', '/api/admin/audit-logs', {
     query: {
@@ -28,6 +31,7 @@ export const fetchAuditLogs = (
       action,
       entityType: entityType || undefined,
       cursor,
+      limit,
     },
     signal,
   });

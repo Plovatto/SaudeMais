@@ -1,9 +1,9 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { LuCalendar } from 'react-icons/lu';
+import { LuCalendar, LuHourglass } from 'react-icons/lu';
 import { Link } from 'react-router';
 import { Chevron, IconSlot, QueryError, Skeleton, Swap } from '@components/ui';
-import { lift, overline } from '@components/ui/styles';
+import { lift, overline, softTones } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import { DateTile } from './DateTile';
 
@@ -27,7 +27,7 @@ export interface NextCardProps {
   label: string;
   query: UseQueryResult<unknown>;
   next: NextItem | undefined;
-  empty: { title: string; text: string };
+  empty: { title: string; text: string; action?: { to: string; label: string } | undefined };
 }
 
 function NextBody({ label, query, next, empty }: NextCardProps) {
@@ -50,15 +50,28 @@ function NextBody({ label, query, next, empty }: NextCardProps) {
     return (
       <section aria-label={label} className={cx(cardClass, 'shadow-card')}>
         <p className={nextLabel}>{label}</p>
-        <div className="flex items-center gap-3.5 min-[561px]:gap-[18px]">
-          <IconSlot className="bg-surface-strong text-text-secondary rounded-card size-[52px] justify-center text-[22px]">
+        <div className="flex items-center gap-3.5">
+          <IconSlot className={cx(softTones.neutral, 'rounded-field size-11 justify-center text-xl')}>
             <LuCalendar />
           </IconSlot>
-          <div className="flex min-w-0 flex-col gap-1">
-            <p className={cx(whenClass, 'min-[561px]:text-[1.0625rem]')}>{empty.title}</p>
-            <p className="text-text-secondary text-sm">{empty.text}</p>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <p className="text-text text-[0.9375rem]/[1.35] font-semibold">{empty.title}</p>
+            <p className="text-text-secondary text-[0.8125rem]">{empty.text}</p>
           </div>
         </div>
+        {empty.action && (
+          <Link
+            to={empty.action.to}
+            className={cx(
+              softTones.warning,
+              'group rounded-field can-hover:bg-warning-soft/70 flex items-center gap-2.5 px-3.5 py-2.5 text-[0.8125rem] font-semibold transition-colors duration-(--duration-fast)',
+            )}
+          >
+            <LuHourglass aria-hidden className="size-4 shrink-0" />
+            <span className="min-w-0 flex-1">{empty.action.label}</span>
+            <Chevron className="text-current" />
+          </Link>
+        )}
       </section>
     );
   }

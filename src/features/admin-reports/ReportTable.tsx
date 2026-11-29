@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { scrollFadeClass, useScrollFade } from '@hooks/useScrollFade';
+import { dataTable } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 
 export interface ReportRow {
@@ -15,11 +17,11 @@ export interface ReportTableProps {
   total?: readonly ReactNode[] | undefined;
 }
 
-const cell = 'px-4 whitespace-nowrap lg:px-5';
-
 const sticky = 'max-lg:sticky max-lg:start-0 max-lg:z-[1]';
 
 const plain = (value: ReactNode) => (typeof value === 'string' || typeof value === 'number' ? value : '');
+
+const empty = (value: ReactNode) => value === '0' || value === '—';
 
 const signatureOf = (rows: readonly ReportRow[], total: readonly ReactNode[] | undefined) =>
   [
@@ -29,22 +31,31 @@ const signatureOf = (rows: readonly ReportRow[], total: readonly ReactNode[] | u
 
 export function ReportTable({ label, rowHeader, columns, rows, total }: ReportTableProps) {
   const signature = signatureOf(rows, total);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const fade = useScrollFade(frameRef, true, signature);
   return (
     <div
+      ref={frameRef}
+      data-fade={fade}
       tabIndex={0}
       role="region"
       aria-label={`Tabela: ${label}`}
-      className="focus-visible:outline-focus overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2"
+      className={cx(
+        dataTable.frame,
+        dataTable.scroll,
+        scrollFadeClass,
+        'focus-visible:outline-focus focus-visible:outline-2 focus-visible:-outline-offset-2',
+      )}
     >
-      <table className="w-full border-collapse text-[0.8125rem]">
+      <table className={dataTable.table}>
         <caption className="sr-only">{label}</caption>
         <thead>
-          <tr className="bg-surface-muted text-text-muted border-border border-b text-xs font-semibold">
-            <th scope="col" className={cx(cell, sticky, 'bg-surface-muted py-2.5 text-start')}>
+          <tr>
+            <th scope="col" className={cx(dataTable.cell, dataTable.head, sticky, 'bg-surface text-start')}>
               {rowHeader}
             </th>
             {columns.map((column) => (
-              <th key={column} scope="col" className={cx(cell, 'py-2.5 text-end')}>
+              <th key={column} scope="col" className={cx(dataTable.cell, dataTable.head, 'text-end')}>
                 {column}
               </th>
             ))}
@@ -52,16 +63,14 @@ export function ReportTable({ label, rowHeader, columns, rows, total }: ReportTa
         </thead>
         <tbody key={signature} className="motion-safe:animate-fade-quick">
           {rows.map(({ key, header, cells }) => (
-            <tr
-              key={key}
-              className="group border-border can-hover:bg-surface-muted/60 border-b transition-colors duration-(--duration-fast) last:border-0"
-            >
+            <tr key={key} className={dataTable.row}>
               <th
                 scope="row"
                 className={cx(
-                  cell,
+                  dataTable.cell,
+                  dataTable.body,
                   sticky,
-                  'bg-surface text-text can-hover:group-hover:bg-[color-mix(in_oklab,var(--surface-muted)_60%,var(--surface))] py-3 text-start font-normal transition-colors duration-(--duration-fast)',
+                  'bg-surface can-hover:group-hover:bg-surface-muted text-start font-medium transition-colors duration-(--duration-fast)',
                 )}
               >
                 {header}
@@ -69,7 +78,12 @@ export function ReportTable({ label, rowHeader, columns, rows, total }: ReportTa
               {cells.map((value, index) => (
                 <td
                   key={columns[index]}
-                  className={cx(cell, 'text-text-secondary py-3 text-end tabular-nums')}
+                  className={cx(
+                    dataTable.cell,
+                    dataTable.body,
+                    'text-end tabular-nums',
+                    empty(value) && dataTable.zero,
+                  )}
                 >
                   {value}
                 </td>
@@ -79,12 +93,12 @@ export function ReportTable({ label, rowHeader, columns, rows, total }: ReportTa
         </tbody>
         {total && (
           <tfoot key={`total-${signature}`} className="motion-safe:animate-fade-quick">
-            <tr className="bg-surface-muted text-text border-border border-t font-[650]">
-              <th scope="row" className={cx(cell, sticky, 'bg-surface-muted py-3 text-start')}>
+            <tr className={dataTable.total}>
+              <th scope="row" className={cx(dataTable.cell, sticky, 'text-start')}>
                 Total
               </th>
               {total.map((value, index) => (
-                <td key={columns[index]} className={cx(cell, 'py-3 text-end tabular-nums')}>
+                <td key={columns[index]} className={cx(dataTable.cell, 'text-end tabular-nums')}>
                   {value}
                 </td>
               ))}

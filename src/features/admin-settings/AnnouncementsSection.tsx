@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Controller } from 'react-hook-form';
-import { LuPencil, LuPlus, LuTrash2 } from 'react-icons/lu';
+import { LuPencil, LuTrash2 } from 'react-icons/lu';
 import {
   ANNOUNCEMENT_SEVERITIES,
   AUDIENCE_OPTIONS,
@@ -30,7 +30,7 @@ import { ItemList } from './ItemList';
 import { PagedList } from './PagedList';
 import { announcementsApi, type Announcement, type AnnouncementStatus } from './settings-api';
 import { announcementSchema, type AnnouncementValues } from './settings-schemas';
-import { SettingsCard } from './SettingsCard';
+import { CardAddButton, SettingsCard } from './SettingsCard';
 import { useCatalogEditor } from './useCatalogEditor';
 import { useCatalogForm } from './useCatalogForm';
 import { useConfirmedAction } from './useConfirmedAction';
@@ -280,15 +280,18 @@ export function AnnouncementsSection() {
       title="Comunicados"
       description="Avisos que aparecem no topo do app para os perfis escolhidos."
       action={
-        <Dropdown
-          compact
-          label="Situação dos comunicados"
-          labelHidden
-          placeholder="Todos"
-          options={STATUS_FILTER_OPTIONS}
-          value={status ?? ''}
-          onChange={(value) => setStatusParam(value, { replace: true, reset: [PAGE_PARAM] })}
-        />
+        <>
+          <Dropdown
+            compact
+            label="Situação dos comunicados"
+            labelHidden
+            placeholder="Todos"
+            options={STATUS_FILTER_OPTIONS}
+            value={status ?? ''}
+            onChange={(value) => setStatusParam(value, { replace: true, reset: [PAGE_PARAM] })}
+          />
+          <CardAddButton label="Novo comunicado" compact onClick={editor.create} />
+        </>
       }
     >
       <PagedList
@@ -297,11 +300,6 @@ export function AnnouncementsSection() {
         queryKey={[...queryKeys.catalog.announcements, status ?? 'all']}
         load={(page, signal) => announcementsApi.list(page, status, signal)}
         messages={announcementMessages}
-        footer={
-          <Button variant="secondary" size="sm" icon={<LuPlus />} onClick={editor.create}>
-            Novo comunicado
-          </Button>
-        }
       >
         {(items) => (
           <ItemList

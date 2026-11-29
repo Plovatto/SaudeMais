@@ -1,4 +1,5 @@
 import type { ExamResult } from '@lib/api/models';
+import { dataTable } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import { FlagChip } from './FlagChip';
 import { formatResultValue } from './result-flags';
@@ -15,7 +16,7 @@ const paragraphs = (report: string) =>
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
 
-const cell = 'border-border border-b px-2 py-2.5 align-top first:ps-0 last:pe-0';
+const cell = cx(dataTable.cell, 'align-top');
 
 const wideOnly = 'hidden lg:table-cell print:table-cell';
 
@@ -58,25 +59,30 @@ export function ResultVersion({
     );
   }
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="rounded-field min-w-0 overflow-x-auto">
-      <table className="w-full text-sm">
-        <caption className="text-text pb-2 text-start text-sm font-semibold">{label}</caption>
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className={cx(dataTable.scroll, 'rounded-field min-w-0')}
+    >
+      <table className={cx(dataTable.table, 'text-sm')}>
+        <caption className="text-text px-2.5 pb-2 text-start text-sm font-semibold lg:px-3">{label}</caption>
         <thead>
-          <tr className="text-text-secondary text-xs font-semibold">
+          <tr>
             {columns.map(({ label: column, className }) => (
-              <th key={column} scope="col" className={cx(cell, 'text-start', className)}>
+              <th key={column} scope="col" className={cx(cell, dataTable.head, 'text-start', className)}>
                 {column}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="text-text">
+        <tbody>
           {items.map((item, index) => (
-            <tr key={`${index}-${item.name}`}>
-              <th scope="row" className={`${cell} text-start font-medium`}>
+            <tr key={`${index}-${item.name}`} className={dataTable.row}>
+              <th scope="row" className={cx(cell, dataTable.body, 'text-start font-medium')}>
                 {item.name}
               </th>
-              <td className={cell}>
+              <td className={cx(cell, dataTable.body)}>
                 <span className="font-semibold tabular-nums">{formatResultValue(item.value)}</span>
                 {item.unit && <span className="text-text-secondary"> {item.unit}</span>}
                 {item.referenceRange && (
@@ -85,10 +91,10 @@ export function ResultVersion({
                   </span>
                 )}
               </td>
-              <td className={cx(cell, wideOnly, 'text-text-secondary tabular-nums')}>
+              <td className={cx(cell, dataTable.body, wideOnly, 'text-text-secondary tabular-nums')}>
                 {item.referenceRange ?? '—'}
               </td>
-              <td className={cell}>
+              <td className={cx(cell, dataTable.body)}>
                 <FlagChip flag={item.flag} />
               </td>
             </tr>

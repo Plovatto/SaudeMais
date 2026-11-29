@@ -56,6 +56,7 @@ export function DoctorProfileFields<T extends FieldValues>({
               label={catalog.council ? `Número do ${catalog.council}` : 'Número do registro profissional'}
               inputMode="numeric"
               autoComplete="off"
+              placeholder="Ex.: 123456"
               hint={catalog.council ? undefined : 'O conselho depende da especialidade escolhida.'}
               disabled={locked}
               error={registryNumberError}

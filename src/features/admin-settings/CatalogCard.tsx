@@ -1,13 +1,11 @@
 import type { QueryKey } from '@tanstack/react-query';
 import { useRef, type ReactNode } from 'react';
-import { LuPlus } from 'react-icons/lu';
-import { Button } from '@components/ui';
 import type { Page } from '@lib/api/page';
 import { CatalogRow } from './CatalogRow';
 import { catalogMessages } from './catalog-messages';
 import { ItemList } from './ItemList';
 import { PagedList } from './PagedList';
-import { SettingsCard } from './SettingsCard';
+import { CardAddButton, SettingsCard } from './SettingsCard';
 import { useCatalogEditor } from './useCatalogEditor';
 
 interface CatalogItem {
@@ -50,18 +48,18 @@ export function CatalogCard<T extends CatalogItem>({
   const editor = useCatalogEditor<T>(cardRef);
 
   return (
-    <SettingsCard id={id} ref={cardRef} title={title}>
+    <SettingsCard
+      id={id}
+      ref={cardRef}
+      title={title}
+      action={<CardAddButton label={addLabel} onClick={editor.create} />}
+    >
       <PagedList
         param={`pagina-${id}`}
         label={`Páginas de ${title.toLowerCase()}`}
         queryKey={queryKey}
         load={load}
         messages={catalogMessages}
-        footer={
-          <Button variant="secondary" size="sm" icon={<LuPlus />} onClick={editor.create}>
-            {addLabel}
-          </Button>
-        }
       >
         {(items) => (
           <ItemList

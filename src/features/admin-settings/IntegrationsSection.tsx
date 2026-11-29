@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { LuKeyRound, LuPlus } from 'react-icons/lu';
+import { LuKeyRound } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
 import { Button, Input, SettingRow, StatusChip } from '@components/ui';
 import { softTones, tile } from '@components/ui/styles';
@@ -13,7 +13,7 @@ import { ItemList } from './ItemList';
 import { PagedList } from './PagedList';
 import { integrationsApi, type IntegrationClient } from './settings-api';
 import { integrationSchema } from './settings-schemas';
-import { SettingsCard } from './SettingsCard';
+import { CardAddButton, SettingsCard } from './SettingsCard';
 import { useCatalogEditor } from './useCatalogEditor';
 import { useCatalogForm } from './useCatalogForm';
 import { useConfirmedAction } from './useConfirmedAction';
@@ -67,7 +67,7 @@ const separated = "not-last:after:text-text-muted not-last:after:ms-1.5 not-last
 function ClientDetails({ client }: { client: IntegrationClient }) {
   return (
     <span className="flex flex-wrap gap-x-1.5">
-      <span className={cx(separated, 'text-text font-mono')}>{`slab_${client.keyPrefix}_…`}</span>
+      <span className="text-text basis-full font-mono">{`slab_${client.keyPrefix}_…`}</span>
       <span className={separated}>Criada em {formatDateTime(client.createdAt)}</span>
       {client.revokedAt ? (
         <span className={separated}>Revogada em {formatDateTime(client.revokedAt)}</span>
@@ -105,6 +105,7 @@ export function IntegrationsSection() {
       ref={cardRef}
       title="Integrações"
       description="Chaves de API para o laboratório enviar resultados de exame."
+      action={<CardAddButton label="Adicionar integração" onClick={editor.create} />}
     >
       <PagedList
         param="pagina-integracoes"
@@ -112,11 +113,6 @@ export function IntegrationsSection() {
         queryKey={queryKeys.catalog.integrations}
         load={integrationsApi.list}
         messages={integrationMessages}
-        footer={
-          <Button variant="secondary" size="sm" icon={<LuPlus />} onClick={editor.create}>
-            Adicionar integração
-          </Button>
-        }
       >
         {(items) => (
           <ItemList
@@ -131,27 +127,29 @@ export function IntegrationsSection() {
                     <LuKeyRound />
                   </span>
                 }
-                title={client.name}
-                titleClassName="break-words"
-                meta={<ClientDetails client={client} />}
-                metaClassName="tabular-nums"
-                trailing={
-                  <span className="flex items-center gap-2.5 max-sm:basis-full max-sm:ps-[50px]">
+                title={
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="min-w-0 break-words">{client.name}</span>
                     <StatusChip tone={client.revokedAt ? 'neutral' : 'success'}>
                       {client.revokedAt ? 'Revogada' : 'Ativa'}
                     </StatusChip>
-                    {!client.revokedAt && (
-                      <Button
-                        variant="danger-outline"
-                        size="sm"
-                        aria-label={`Revogar ${client.name}`}
-                        loading={revoke.isBusy(client)}
-                        onClick={() => revoke.ask(client)}
-                      >
-                        Revogar
-                      </Button>
-                    )}
                   </span>
+                }
+                meta={<ClientDetails client={client} />}
+                metaClassName="tabular-nums"
+                trailing={
+                  !client.revokedAt && (
+                    <Button
+                      variant="danger-outline"
+                      size="sm"
+                      className="max-sm:ms-[50px] max-sm:w-[calc(100%-50px)]"
+                      aria-label={`Revogar ${client.name}`}
+                      loading={revoke.isBusy(client)}
+                      onClick={() => revoke.ask(client)}
+                    >
+                      Revogar
+                    </Button>
+                  )
                 }
               />
             )}

@@ -1,8 +1,7 @@
 import { useId } from 'react';
-import { LuBell } from 'react-icons/lu';
-import { ListRow } from '@components/ui';
+import { ListRow, Reveal, Skeleton } from '@components/ui';
 import { cx } from '@lib/cx';
-import { tile } from '@components/ui/styles';
+import { overline } from '@components/ui/styles';
 import type { Role } from '@constants/areas';
 import type { UserNotification } from '@lib/api/models';
 import { useMarkNotificationRead } from '@lib/api/notifications-api';
@@ -29,27 +28,50 @@ export function LastNotification({ notification, role }: LastNotificationProps) 
         to={notificationTarget(notification, role)}
         onClick={() => markRead(notification)}
         className="rounded-card border-border bg-surface shadow-card border"
-        leading={
-          <span aria-hidden className={cx(tile, 'relative')}>
-            <LuBell />
-            {unread && (
-              <span className="bg-role-strong border-surface absolute -end-1 -top-1 size-3 rounded-full border-2" />
-            )}
-          </span>
-        }
+        leading={null}
         title={
           <>
+            <span className={cx(overline, 'mb-1 flex items-center gap-1.5')}>
+              {unread && <span aria-hidden className="bg-role-strong size-1.5 shrink-0 rounded-full" />}
+              Último aviso
+              <span aria-hidden>·</span>
+              <time dateTime={notification.createdAt} className="normal-case">
+                {formatRelative(notification.createdAt)}
+              </time>
+            </span>
             {title}
             {unread && <span className="sr-only"> (não lida)</span>}
           </>
         }
         meta={<span className="line-clamp-2 break-words lg:line-clamp-1">{body}</span>}
-        trailing={
-          <time dateTime={notification.createdAt} className="text-text-muted shrink-0 text-xs">
-            {formatRelative(notification.createdAt)}
-          </time>
-        }
       />
     </section>
+  );
+}
+
+const PENDING = 'pending';
+
+export interface HomeNoticeProps {
+  notification: UserNotification | null | undefined;
+  pending: boolean;
+  role: Role;
+}
+
+export function HomeNotice({ notification, pending, role }: HomeNoticeProps) {
+  return (
+    <Reveal
+      value={pending ? PENDING : notification}
+      className="[--reveal-gap:--spacing(4)] lg:[--reveal-gap:--spacing(5)]"
+    >
+      {(shown) =>
+        shown === PENDING ? (
+          <Skeleton aria-hidden className="rounded-card h-[109px] lg:h-[89px]" />
+        ) : (
+          <div className="motion-safe:animate-fade-quick">
+            <LastNotification notification={shown} role={role} />
+          </div>
+        )
+      }
+    </Reveal>
   );
 }

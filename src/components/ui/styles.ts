@@ -34,7 +34,7 @@ export const buttonVariants = {
 export type ButtonVariant = keyof typeof buttonVariants;
 
 const buttonSizes = {
-  sm: 'min-h-11 rounded-field px-3 text-[0.8125rem] font-semibold lg:min-h-8',
+  sm: 'min-h-10 rounded-field px-3 text-[0.8125rem] font-semibold lg:min-h-8',
   md: 'min-h-11 rounded-field px-4 text-sm font-semibold lg:min-h-10',
   lg: 'min-h-[50px] rounded-tile px-6 text-[0.9375rem] font-semibold lg:min-h-12',
 };
@@ -73,7 +73,7 @@ export const controlInput =
 
 export function controlBox(invalid: boolean): string {
   return cx(
-    'flex min-h-[50px] items-center gap-2.5 rounded-tile border bg-surface px-3 text-text shadow-field transition-[border-color,box-shadow] duration-(--duration-fast) lg:min-h-[42px] has-[:is(input,textarea):focus-visible]:border-role-strong has-[:is(input,textarea):focus-visible]:outline-2 has-[:is(input,textarea):focus-visible]:outline-offset-2 has-[:is(input,textarea):focus-visible]:outline-focus has-[:is(input,textarea):focus-visible]:shadow-[0_0_0_3px_var(--role-soft-strong)] has-[:is(input,textarea):disabled]:cursor-not-allowed has-[:is(input,textarea):disabled]:bg-surface-muted has-[:is(input,textarea):disabled]:shadow-none has-[:is(input,textarea):disabled]:opacity-60',
+    'flex min-h-11 items-center gap-2.5 rounded-tile border bg-surface px-3 text-text shadow-field transition-[border-color,box-shadow] duration-(--duration-fast) lg:min-h-[42px] has-[:is(input,textarea):focus-visible]:border-role-strong has-[:is(input,textarea):focus-visible]:outline-2 has-[:is(input,textarea):focus-visible]:outline-offset-2 has-[:is(input,textarea):focus-visible]:outline-focus has-[:is(input,textarea):focus-visible]:shadow-[0_0_0_3px_var(--role-soft-strong)] has-[:is(input,textarea):disabled]:cursor-not-allowed has-[:is(input,textarea):disabled]:bg-surface-muted has-[:is(input,textarea):disabled]:shadow-none has-[:is(input,textarea):disabled]:opacity-60',
     invalid
       ? 'border-danger shadow-[0_0_0_3px_var(--danger-soft)]'
       : 'border-border-strong can-hover:border-border-field',
@@ -113,6 +113,13 @@ export const pill = {
   idle: 'border-border-strong bg-surface text-text-secondary can-hover:border-role-strong can-hover:text-role-text',
 };
 
+export const segment = {
+  track: 'bg-surface-strong rounded-[10px] p-[3px]',
+  item: 'has-[:focus-visible]:outline-focus pressable:scale-97 relative flex min-h-11 cursor-pointer items-center justify-center rounded-[7px] text-[0.8125rem] font-semibold whitespace-nowrap transition-[color,scale,background-color,box-shadow] duration-(--duration-fast) ease-out has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 lg:min-h-8',
+  thumb: 'bg-surface rounded-[7px] shadow-[0_1px_2px_rgb(16_42_41/0.08),0_0_0_1px_var(--border)]',
+  idle: 'text-text-secondary can-hover:text-text',
+};
+
 export const tile = cx(
   softTones.info,
   'inline-grid size-9 shrink-0 place-items-center rounded-field [&_svg]:size-[18px]',
@@ -135,6 +142,19 @@ export const textLink =
   'text-role-text can-hover:decoration-2 font-medium underline decoration-1 underline-offset-2';
 
 export const overline = 'text-[0.6875rem] font-semibold tracking-[0.06em] text-text-muted uppercase';
+
+export const dataTable = {
+  frame: 'px-1.5 pb-2 sm:px-3 lg:px-5',
+  table: 'w-full border-separate border-spacing-0 text-[0.8125rem]',
+  cell: 'px-2 sm:px-2.5 lg:px-3',
+  scroll: 'overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+  head: cx(overline, 'border-border border-b py-2.5 whitespace-nowrap'),
+  row: 'group transition-colors duration-(--duration-fast) can-hover:bg-surface-muted [&>*]:border-border [&>*]:border-b [&:last-child>*]:border-b-0',
+  body: 'text-text py-3',
+  zero: 'text-text-muted',
+  total:
+    'text-text font-[650] [&>*]:bg-surface-muted [&>*]:py-3 [&>*:first-child]:rounded-s-field [&>*:last-child]:rounded-e-field',
+};
 
 export const brandSurface =
   'bg-role-deep bg-[radial-gradient(120%_60%_at_0%_0%,rgb(255_255_255/0.08),transparent_60%),radial-gradient(circle,rgb(255_255_255/0.06)_1px,transparent_1.4px)] bg-size-[100%_100%,18px_18px] text-white [--focus:#fff] dark:bg-[color-mix(in_oklab,var(--role-deep)_70%,#000)]';

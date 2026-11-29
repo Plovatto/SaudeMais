@@ -1,16 +1,8 @@
-import { useState } from 'react';
-import { LuShieldCheck } from 'react-icons/lu';
+import { Fragment, useState } from 'react';
 import { StatusChip } from '@components/ui';
-import type { SoftTone } from '@components/ui/styles';
 import type { Role } from '@constants/areas';
 import { cx } from '@lib/cx';
-import type { UserLocks } from './user-cache';
-
-const ROLE_CHIPS: Record<Role, { label: string; tone: SoftTone }> = {
-  doctor: { label: 'Médico', tone: 'accent' },
-  admin: { label: 'Administrador', tone: 'neutral' },
-  patient: { label: 'Paciente', tone: 'info' },
-};
+import { ROLE_META } from './role-meta';
 
 const ROLE_ORDER: readonly Role[] = ['doctor', 'admin', 'patient'];
 
@@ -18,53 +10,27 @@ export function StatusBadge({ inactive }: { inactive: boolean }) {
   return <StatusChip tone={inactive ? 'neutral' : 'success'}>{inactive ? 'Inativo' : 'Ativo'}</StatusChip>;
 }
 
-function RoleChip({ role, specialty }: { role: Role; specialty?: string | undefined }) {
-  const { label, tone } = ROLE_CHIPS[role];
-  return (
-    <StatusChip tone={tone} dot={false} icon={role === 'admin' ? <LuShieldCheck /> : undefined}>
-      {role === 'doctor' && specialty ? `${label} · ${specialty}` : label}
-    </StatusChip>
-  );
-}
-
-export function RoleChips({ roles, className }: { roles: readonly Role[]; className?: string }) {
+export function RoleSummary({ roles, className }: { roles: readonly Role[]; className?: string }) {
+  const [initialRoles] = useState(roles);
   const main = ROLE_ORDER.filter((role) => role !== 'patient' && roles.includes(role));
+  const shown = main.length > 0 ? main : (['patient'] as const);
+  const Icon = ROLE_META[shown[0] ?? 'patient'].icon;
   return (
-    <span className={cx('flex gap-1.5', className)}>
-      {(main.length > 0 ? main : (['patient'] as const)).map((role) => (
-        <RoleChip key={role} role={role} />
+    <span
+      className={cx(
+        'text-text-secondary flex items-center gap-1.5 text-[0.8125rem] whitespace-nowrap',
+        className,
+      )}
+    >
+      <Icon aria-hidden className="size-3.5 shrink-0" />
+      {shown.map((role, index) => (
+        <Fragment key={role}>
+          {index > 0 && <span aria-hidden>·</span>}
+          <span className={initialRoles.includes(role) ? undefined : 'motion-safe:animate-pop inline-block'}>
+            {ROLE_META[role].label}
+          </span>
+        </Fragment>
       ))}
     </span>
-  );
-}
-
-export interface UserBadgesProps {
-  roles: readonly Role[];
-  locks: UserLocks;
-  specialty?: string | undefined;
-}
-
-export function UserBadges({ roles, locks, specialty }: UserBadgesProps) {
-  const [initialRoles] = useState(roles);
-  return (
-    <ul aria-label="Situação e perfis" className="flex flex-wrap gap-1.5">
-      <li>
-        <StatusBadge inactive={locks.isInactive} />
-      </li>
-      {ROLE_ORDER.filter((role) => roles.includes(role)).map((role) => (
-        <li
-          key={role}
-          data-role={role}
-          className={initialRoles.includes(role) ? undefined : 'motion-safe:animate-pop'}
-        >
-          <RoleChip role={role} specialty={specialty} />
-        </li>
-      ))}
-      {locks.isSelf && (
-        <li>
-          <StatusChip tone="neutral">Você</StatusChip>
-        </li>
-      )}
-    </ul>
   );
 }

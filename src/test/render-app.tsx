@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
 import { createMemoryRouter, RouterProvider, type createBrowserRouter } from 'react-router';
@@ -146,6 +146,10 @@ export function renderRouter(router: AppRouter, { signedInAs }: { signedInAs?: R
     </StrictMode>,
   );
   return { router, queryClient, user: userEvent.setup() };
+}
+
+export async function openTab(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(await screen.findByRole('tab', { name }));
 }
 
 export function renderApp(path: string, options: { basename?: string; signedInAs?: Role[] } = {}) {

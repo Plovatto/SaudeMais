@@ -11,6 +11,8 @@ export const formatMeasurement = (value: number) => measurement.format(value);
 
 const oneDecimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 
+export const formatAverage = (value: number) => oneDecimal.format(value);
+
 export const formatHours = (minutes: number) => `${oneDecimal.format(minutes / 60)} h`;
 
 export const formatDays = (hours: number) => {

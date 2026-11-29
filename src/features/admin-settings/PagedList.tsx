@@ -1,11 +1,10 @@
 import { keepPreviousData, useQuery, type QueryKey } from '@tanstack/react-query';
 import { Fragment, type ReactNode } from 'react';
-import { ListSkeleton, Pagination, QueryError, Swap } from '@components/ui';
+import { CardFooter, ListSkeleton, Pagination, QueryError, Swap } from '@components/ui';
 import { useClampedPage, usePageParam } from '@hooks/usePageParam';
 import { useSettledKey } from '@hooks/useSettledKey';
 import type { Page } from '@lib/api/page';
 import type { MessageOverrides } from '@lib/messages/errors.pt-BR';
-import { SettingsFooter } from './SettingsCard';
 
 export interface PagedListProps<T> {
   param: string;
@@ -13,19 +12,10 @@ export interface PagedListProps<T> {
   queryKey: QueryKey;
   load: (page: number, signal: AbortSignal) => Promise<Page<T>>;
   messages: MessageOverrides;
-  footer: ReactNode;
   children: (items: readonly T[]) => ReactNode;
 }
 
-export function PagedList<T>({
-  param,
-  label,
-  queryKey,
-  load,
-  messages,
-  footer,
-  children,
-}: PagedListProps<T>) {
+export function PagedList<T>({ param, label, queryKey, load, messages, children }: PagedListProps<T>) {
   const [page, setPage] = usePageParam(param);
   const query = useQuery({
     queryKey: [...queryKey, page],
@@ -44,15 +34,16 @@ export function PagedList<T>({
         )}
         {query.data && !outOfRange && <Fragment key={shownPage}>{children(query.data.items)}</Fragment>}
       </Swap>
-      <SettingsFooter>
-        {footer}
-        <Pagination
-          label={label}
-          page={page}
-          totalPages={query.data ? lastPage : 0}
-          onPageChange={(next) => setPage(next)}
-        />
-      </SettingsFooter>
+      {query.data && query.data.total > 0 && (
+        <CardFooter>
+          <Pagination
+            label={label}
+            page={page}
+            totalPages={lastPage}
+            onPageChange={(next) => setPage(next)}
+          />
+        </CardFooter>
+      )}
     </>
   );
 }

@@ -1,9 +1,12 @@
-import { useId, type ReactNode, type Ref } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import { LuCheck } from 'react-icons/lu';
+import { scrollFadeClass, useScrollFade } from '@hooks/useScrollFade';
 import { cx } from '@lib/cx';
 import { FieldError } from './FieldControl';
 import { IconSlot } from './IconSlot';
-import { pill } from './styles';
+import { overline, pill, segment } from './styles';
+
+type ChipVariant = 'chip' | 'segment';
 
 interface ChipOption<T extends string> {
   value: T;
@@ -18,6 +21,7 @@ interface ChipProps<T extends string> {
   invalid?: boolean;
   describedBy?: string | undefined;
   inputRef?: Ref<HTMLInputElement> | undefined;
+  variant?: ChipVariant;
   onChange: () => void;
 }
 
@@ -29,15 +33,30 @@ function Chip<T extends string>({
   invalid = false,
   describedBy,
   inputRef,
+  variant = 'chip',
   onChange,
 }: ChipProps<T>) {
+  const segmented = variant === 'segment';
   return (
     <label
       className={cx(
-        pill.base,
-        'has-[:focus-visible]:outline-focus inline-flex cursor-pointer items-center gap-1.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
-        checked ? pill.selected : pill.idle,
-        invalid && !checked && 'border-danger',
+        segmented
+          ? cx(
+              segment.item,
+              'shrink-0 px-3.5 max-sm:flex-auto',
+              checked
+                ? cx(
+                    segment.thumb,
+                    'text-text forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
+                  )
+                : segment.idle,
+            )
+          : cx(
+              pill.base,
+              'has-[:focus-visible]:outline-focus relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
+              checked ? pill.selected : pill.idle,
+              invalid && !checked && 'border-danger',
+            ),
       )}
     >
       <input
@@ -51,7 +70,7 @@ function Chip<T extends string>({
         onChange={onChange}
         className="sr-only"
       />
-      {checked && (
+      {checked && !segmented && (
         <IconSlot>
           <LuCheck />
         </IconSlot>
@@ -61,21 +80,55 @@ function Chip<T extends string>({
   );
 }
 
+const scrollRow =
+  '-mx-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pb-0 [&::-webkit-scrollbar]:hidden';
+
+const segmentRow = 'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
+
 function ChipGroup({
   legend,
   error,
+  scroll = false,
+  selected,
+  variant = 'chip',
   children,
 }: {
   legend: string;
   error?: string | undefined;
+  scroll?: boolean;
+  selected?: string | undefined;
+  variant?: ChipVariant;
   children: (name: string, errorId: string | undefined) => ReactNode;
 }) {
   const name = useId();
   const errorId = `${name}-error`;
+  const rowRef = useRef<HTMLDivElement>(null);
+  const fade = useScrollFade(rowRef, scroll);
+  useLayoutEffect(() => {
+    if (!scroll) return;
+    rowRef.current
+      ?.querySelector('input:checked')
+      ?.closest('label')
+      ?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
+  }, [scroll, selected]);
   return (
-    <fieldset className="flex flex-col gap-2" aria-describedby={error ? errorId : undefined}>
-      <legend className="text-text mb-2 text-sm font-semibold">{legend}</legend>
-      <div className="flex flex-wrap gap-2">{children(name, error ? errorId : undefined)}</div>
+    <fieldset className="flex min-w-0 flex-col gap-2" aria-describedby={error ? errorId : undefined}>
+      <legend className={cx('mb-2', variant === 'segment' ? overline : 'text-text text-sm font-semibold')}>
+        {legend}
+      </legend>
+      <div
+        ref={rowRef}
+        data-fade={fade}
+        className={cx(
+          'flex',
+          variant === 'segment'
+            ? cx(segment.track, segmentRow, 'w-full gap-0.5 sm:w-fit sm:max-w-full')
+            : cx('gap-2', scroll ? scrollRow : 'flex-wrap'),
+          scroll && scrollFadeClass,
+        )}
+      >
+        {children(name, error ? errorId : undefined)}
+      </div>
       <FieldError id={errorId}>{error}</FieldError>
     </fieldset>
   );
@@ -86,11 +139,20 @@ export interface RadioChipsProps<T extends string> {
   options: readonly ChipOption<T>[];
   value: T | undefined;
   onValueChange: (value: T) => void;
+  scroll?: boolean;
+  variant?: ChipVariant;
 }
 
-export function RadioChips<T extends string>({ legend, options, value, onValueChange }: RadioChipsProps<T>) {
+export function RadioChips<T extends string>({
+  legend,
+  options,
+  value,
+  onValueChange,
+  scroll = false,
+  variant = 'chip',
+}: RadioChipsProps<T>) {
   return (
-    <ChipGroup legend={legend}>
+    <ChipGroup legend={legend} scroll={scroll} selected={value} variant={variant}>
       {(name) =>
         options.map((option) => (
           <Chip
@@ -99,6 +161,7 @@ export function RadioChips<T extends string>({ legend, options, value, onValueCh
             name={name}
             option={option}
             checked={option.value === value}
+            variant={variant}
             onChange={() => onValueChange(option.value)}
           />
         ))

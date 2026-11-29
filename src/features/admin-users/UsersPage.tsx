@@ -123,6 +123,7 @@ export function UsersPage() {
         </Card>
         <PagedResults<AdminUser>
           bare
+          listLabel="Lista de usuários"
           list={list}
           found={found}
           resultsRef={results}
@@ -139,17 +140,15 @@ export function UsersPage() {
           }
         >
           {(items) => (
-            <Card as="section" variant="plain" aria-label="Lista de usuários" className="overflow-hidden">
-              <AnimatedList
-                key={listKey}
-                items={items}
-                getKey={(user) => user.id}
-                renderItem={(user) => (
-                  <UserRow user={user} isSelf={user.id === currentUser.id} onOpen={openUser} />
-                )}
-                className="divide-border divide-y"
-              />
-            </Card>
+            <AnimatedList
+              key={listKey}
+              items={items}
+              getKey={(user) => user.id}
+              renderItem={(user) => (
+                <UserRow user={user} isSelf={user.id === currentUser.id} onOpen={openUser} />
+              )}
+              className="divide-border divide-y"
+            />
           )}
         </PagedResults>
       </TabPanel>

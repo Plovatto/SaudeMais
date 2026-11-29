@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
-import { LuTrash2, LuUser } from 'react-icons/lu';
+import { LuTrash2 } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
-import { Button, Input, useToast } from '@components/ui';
+import { IdentityHeader } from '@components/forms/IdentityHeader';
+import { Button, SettingRow, useToast } from '@components/ui';
 import { DoctorProfileFields } from './DoctorProfileFields';
 import { useDoctorCatalog } from './useDoctorCatalog';
 import { useFormSubmit } from '@hooks/useFormSubmit';
@@ -80,35 +81,48 @@ export function DoctorProfileForm({
       submitLabel={profile ? 'Salvar alterações' : 'Tornar médico'}
       submitDisabled={locked || catalog.loading || catalog.error !== null || (profile !== null && !isDirty)}
     >
-      <p className="text-text-secondary text-sm">
-        {profile
-          ? 'Mudar a especialidade ou a unidade só é possível sem consultas futuras.'
-          : 'Preencha os dados profissionais para dar o perfil de médico a esta conta.'}
-      </p>
-      <Input label="Nome" value={user.fullName} readOnly icon={<LuUser />} />
-      <DoctorProfileFields
-        catalog={catalog}
-        form={{ register, control }}
-        names={{
-          specialtyId: 'specialtyId',
-          registryNumber: 'registryNumber',
-          registryUf: 'registryUf',
-          unitId: 'unitId',
-        }}
-        registryNumberError={errors.registryNumber?.message}
-        disabled={locked}
-        autoFocus
-      />
-      {profile && (
-        <Button
-          variant="danger-outline"
-          icon={<LuTrash2 />}
+      <IdentityHeader name={user.fullName} seed={user.id} detail={user.email} />
+      <fieldset className="border-border flex flex-col gap-4 border-t pt-5">
+        <legend className="contents">
+          <span className="text-text block text-[0.9375rem] font-semibold">Dados profissionais</span>
+        </legend>
+        <p className="text-text-muted -mt-2 text-[0.8125rem]">
+          {profile
+            ? 'Mudar a especialidade ou a unidade só é possível sem consultas futuras.'
+            : 'Preencha os dados profissionais para dar o perfil de médico a esta conta.'}
+        </p>
+        <DoctorProfileFields
+          catalog={catalog}
+          form={{ register, control }}
+          names={{
+            specialtyId: 'specialtyId',
+            registryNumber: 'registryNumber',
+            registryUf: 'registryUf',
+            unitId: 'unitId',
+          }}
+          registryNumberError={errors.registryNumber?.message}
           disabled={locked}
-          onClick={onRemove}
-          className="self-start"
-        >
-          Remover perfil de médico
-        </Button>
+          autoFocus
+        />
+      </fieldset>
+      {profile && (
+        <SettingRow
+          className="border-border gap-3 border-t pt-5"
+          title="Remover perfil de médico"
+          meta="A conta continua ativa como paciente."
+          trailing={
+            <Button
+              variant="danger-outline"
+              size="sm"
+              icon={<LuTrash2 />}
+              disabled={locked}
+              aria-label="Remover perfil de médico"
+              onClick={onRemove}
+            >
+              Remover
+            </Button>
+          }
+        />
       )}
     </FormShell>
   );

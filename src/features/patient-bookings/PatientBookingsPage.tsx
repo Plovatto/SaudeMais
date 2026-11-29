@@ -173,6 +173,7 @@ export function PatientBookingsPage() {
         <div className="flex min-w-0 flex-col gap-3">
           <PagedResults<PatientBooking>
             bare
+            listLabel="Lista de agendamentos"
             list={list}
             found={found}
             resultsRef={results}
@@ -202,31 +203,24 @@ export function PatientBookingsPage() {
             }
           >
             {(items) => (
-              <Card
-                as="section"
-                variant="plain"
-                aria-label="Lista de agendamentos"
-                className="overflow-hidden"
-              >
-                <AnimatedList
-                  key={`${list.tab.value}|${valid.tipo}|${valid.status}`}
-                  items={monthRows(items)}
-                  getKey={(row) => row.key}
-                  className="divide-border divide-y"
-                  renderItem={({ booking, month }) =>
-                    booking ? (
-                      <BookingRow
-                        booking={booking}
-                        selected={desktop && booking.id === selected?.id}
-                        onSelect={() => select(booking)}
-                        opensDialog={!desktop}
-                      />
-                    ) : (
-                      <p className={cx(groupHeader, overline, 'border-b-0')}>{month}</p>
-                    )
-                  }
-                />
-              </Card>
+              <AnimatedList
+                key={`${list.tab.value}|${valid.tipo}|${valid.status}`}
+                items={monthRows(items)}
+                getKey={(row) => row.key}
+                className="divide-border divide-y"
+                renderItem={({ booking, month }) =>
+                  booking ? (
+                    <BookingRow
+                      booking={booking}
+                      selected={desktop && booking.id === selected?.id}
+                      onSelect={() => select(booking)}
+                      opensDialog={!desktop}
+                    />
+                  ) : (
+                    <p className={cx(groupHeader, overline, 'border-b-0')}>{month}</p>
+                  )
+                }
+              />
             )}
           </PagedResults>
         </div>

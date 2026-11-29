@@ -29,13 +29,13 @@ export interface TabsProps<T extends string> {
   value: T;
   onValueChange: (value: T) => void;
   variant?: 'pill' | 'tile' | 'line' | 'chip';
-  className?: string;
+  className?: string | undefined;
 }
 
 const listLayout: Record<NonNullable<TabsProps<string>['variant']>, string> = {
   pill: 'gap-3',
   tile: 'gap-3',
-  line: 'border-border gap-6 border-b',
+  line: 'gap-6 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--border)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
   chip: '-mx-1 gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden',
 };
 
@@ -43,9 +43,10 @@ const safe = (value: string) => encodeURIComponent(value).replace(/%/g, '_');
 const tabId = (id: string, value: string) => `${id}-tab-${safe(value)}`;
 const panelId = (id: string, value: string) => `${id}-panel-${safe(value)}`;
 
+const INDICATOR_WIDTH = 32;
+
 interface IndicatorBox {
   left: number;
-  width: number;
   animate: boolean;
 }
 
@@ -55,10 +56,9 @@ function useIndicator(listRef: RefObject<HTMLDivElement | null>, value: string, 
     const tab = listRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     setBox((previous) => {
       if (!tab) return null;
-      const left = tab.offsetLeft;
-      const width = tab.offsetWidth;
-      if (previous && previous.left === left && previous.width === width) return previous;
-      return { left, width, animate: previous !== null };
+      const left = tab.offsetLeft + (tab.offsetWidth - INDICATOR_WIDTH) / 2;
+      if (previous && previous.left === left) return previous;
+      return { left, animate: previous !== null };
     });
   }, [listRef]);
 
@@ -87,10 +87,10 @@ function LineIndicator({ box }: { box: IndicatorBox }) {
       aria-hidden
       data-tab-indicator
       className={cx(
-        'bg-role-strong pointer-events-none absolute start-0 -bottom-px h-0.5 w-px origin-left forced-color-adjust-none forced-colors:bg-[Highlight]',
-        box.animate && 'transition-transform duration-(--duration-base) ease-in-out',
+        'bg-role-strong pointer-events-none absolute bottom-0 h-0.5 rounded-full forced-color-adjust-none forced-colors:bg-[Highlight]',
+        box.animate && 'transition-[left] duration-(--duration-base) ease-in-out',
       )}
-      style={{ transform: `translateX(${box.left}px) scaleX(${box.width})` }}
+      style={{ left: box.left, width: INDICATOR_WIDTH }}
     />
   );
 }
@@ -108,7 +108,7 @@ export function Tabs<T extends string>({
   const indicator = useIndicator(listRef, value, variant === 'line');
   const fade = useScrollFade(
     listRef,
-    variant === 'chip',
+    variant === 'chip' || variant === 'line',
     items
       .map(
         (item) =>
@@ -117,7 +117,7 @@ export function Tabs<T extends string>({
       .join('|'),
   );
   useLayoutEffect(() => {
-    if (variant !== 'chip') return;
+    if (variant !== 'chip' && variant !== 'line') return;
     listRef.current
       ?.querySelector('[aria-selected="true"]')
       ?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
@@ -142,7 +142,7 @@ export function Tabs<T extends string>({
       className={cx(
         'flex',
         variant === 'line' && 'relative',
-        variant === 'chip' && scrollFadeClass,
+        (variant === 'chip' || variant === 'line') && scrollFadeClass,
         listLayout[variant],
         className,
       )}
@@ -165,7 +165,7 @@ export function Tabs<T extends string>({
               type="button"
               {...tab}
               className={cx(
-                '-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent text-sm font-semibold whitespace-nowrap transition-colors duration-(--duration-fast) forced-colors:border-transparent',
+                'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 border-b-2 border-transparent text-sm font-semibold whitespace-nowrap transition-colors duration-(--duration-fast) max-sm:flex-auto forced-colors:border-transparent',
                 selected ? 'text-role-text' : 'text-text-secondary can-hover:text-text',
               )}
             >
