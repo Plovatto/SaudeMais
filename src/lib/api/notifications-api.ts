@@ -1,8 +1,8 @@
-import { pluralWord } from '@lib/plural';
 import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import type { Role } from '@constants/areas';
 import { MINUTE_MS } from '@lib/date';
+import { i18n } from '@lib/i18n';
 import { queryKeys } from '@lib/query-keys';
 import { apiFetch, type ResponseOf } from './api-fetch';
 import type { UserNotification } from './models';
@@ -25,9 +25,9 @@ export const useUnreadCount = (role: Role): number | undefined =>
     refetchIntervalInBackground: false,
   }).data;
 
-export const unreadNoun = (count: number) => pluralWord(count, 'não lida', 'não lidas');
+export const unreadNoun = (count: number) => i18n.t('notificationsPage:unreadNoun', { count });
 
-export const unreadText = (count: number) => `${count} ${unreadNoun(count)}`;
+export const unreadText = (count: number) => i18n.t('notificationsPage:unread', { count });
 
 export type NotificationPage = ResponseOf<'/api/notifications', 'get'>;
 

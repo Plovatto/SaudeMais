@@ -1,0 +1,44 @@
+{
+  "title": "Home",
+  "nextLabel": "Next booking",
+  "quickLabel": "Book",
+  "actions": {
+    "book": {
+      "title": "Book an appointment",
+      "hint": "Choose the doctor and the time"
+    },
+    "exam": {
+      "title": "Book an exam",
+      "hint": "Blood, urine and imaging"
+    }
+  },
+  "emptyNext": {
+    "title": "No confirmed bookings",
+    "bookText": "Book an appointment or an exam.",
+    "pendingText": "Shows up here once the doctor confirms.",
+    "pending_zero": "{{count}} requests awaiting confirmation",
+    "pending_one": "{{count}} request awaiting confirmation",
+    "pending_other": "{{count}} requests awaiting confirmation"
+  },
+  "health": {
+    "title": "My health",
+    "bloodPressure": "Blood pressure",
+    "weight": "Weight",
+    "noRecord": "No record",
+    "hint": "Values show up here after the doctor records your appointments."
+  },
+  "later": {
+    "title": "After that",
+    "empty": "Nothing else scheduled.",
+    "error": "Couldn't load your bookings."
+  },
+  "recent": {
+    "title": "Recent results",
+    "empty": "Results show up here once they are ready.",
+    "available": "report available",
+    "within": "within the reference range",
+    "off_zero": "{{count}} items outside the reference range",
+    "off_one": "{{count}} item outside the reference range",
+    "off_other": "{{count}} items outside the reference range"
+  }
+}

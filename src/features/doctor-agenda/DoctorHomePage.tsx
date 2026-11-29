@@ -60,7 +60,7 @@ const untilText = (t: TFunction<'doctorAgenda'>, minutes: number) => {
 const dayOf = (iso: string) => civilDateInSaoPaulo(new Date(iso));
 
 export function DoctorHomePage() {
-  const { t } = useTranslation('doctorAgenda');
+  const { t } = useTranslation(['doctorAgenda', 'common']);
   const now = useNow();
   const today = civilDateInSaoPaulo(now);
   const home = useQuery({ ...doctorHomeQuery, refetchInterval: MINUTE_MS });
@@ -129,7 +129,7 @@ export function DoctorHomePage() {
               {(awaiting) => (
                 <div className={stagger(2)}>
                   <AppointmentQueue
-                    title={t('home.awaiting')}
+                    title={t('common:bookingStatus.awaiting')}
                     total={data?.counts.awaiting}
                     items={awaiting}
                     more={doctorAgendaUrl(AGENDA_TABS.awaiting)}

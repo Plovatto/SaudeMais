@@ -23,15 +23,12 @@
     "inMinutes": "em {{minutes}} min",
     "inHours": "em {{hours}} h",
     "inHoursMinutes": "em {{hours}} h {{minutes}} min",
-    "awaiting": "Aguardando registro",
     "requests": "Pedidos a confirmar",
     "allConfirmed": "Tudo confirmado",
     "allConfirmedHint": "Novos pedidos de consulta aparecem aqui."
   },
   "queue": {
-    "total": "{{total}} no total",
-    "seeAll": "Ver todos",
-    "viewDetails": ", ver detalhes"
+    "total": "{{total}} no total"
   },
   "today": {
     "title": "Agenda de hoje",
@@ -52,9 +49,7 @@
     "status": {
       "label": "Situação",
       "all": "Todas",
-      "pending": "A confirmar",
       "confirmed": "Confirmadas",
-      "awaiting": "Aguardando registro",
       "history": "Histórico"
     },
     "dayLabel": "Consultas de {{day}}",
@@ -80,7 +75,6 @@
     "when": "Quando",
     "phone": "Telefone do paciente",
     "noPhone": "Não informado",
-    "place": "Local",
     "notes": "Observações do paciente",
     "decline": "Recusar",
     "cancel": "Cancelar consulta",

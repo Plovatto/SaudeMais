@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuTriangleAlert } from 'react-icons/lu';
 import { StatusChip } from '@components/ui';
 import type { Role } from '@constants/areas';
@@ -19,13 +20,14 @@ export function Note({ label, children }: { label: string; children: ReactNode }
 }
 
 export function CancellationNote({ cancellation, viewer }: { cancellation: Cancellation; viewer: Role }) {
-  const by = cancellation.byRole === viewer ? 'por você' : cancellerText(cancellation.byRole);
+  const { t } = useTranslation('bookings');
+  const by = cancellation.byRole === viewer ? t('note.byYou') : cancellerText(cancellation.byRole);
   return (
-    <Note label={`Cancelada ${by} em ${formatDateTime(cancellation.cancelledAt)}`}>
-      {cancellation.reason ? `Motivo: ${cancellation.reason}` : 'Nenhum motivo informado.'}
+    <Note label={t('note.cancelledBy', { by, when: formatDateTime(cancellation.cancelledAt) })}>
+      {cancellation.reason ? t('note.reason', { reason: cancellation.reason }) : t('note.noReason')}
       {cancellation.late && (
         <StatusChip tone="warning" icon={<LuTriangleAlert />} className="mt-2 flex w-fit">
-          Cancelamento tardio
+          {t('note.late')}
         </StatusChip>
       )}
     </Note>

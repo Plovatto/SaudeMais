@@ -23,15 +23,12 @@
     "inMinutes": "in {{minutes}} min",
     "inHours": "in {{hours}} h",
     "inHoursMinutes": "in {{hours}} h {{minutes}} min",
-    "awaiting": "Awaiting record",
     "requests": "Requests to confirm",
     "allConfirmed": "All confirmed",
     "allConfirmedHint": "New appointment requests show up here."
   },
   "queue": {
-    "total": "{{total}} in total",
-    "seeAll": "See all",
-    "viewDetails": ", view details"
+    "total": "{{total}} in total"
   },
   "today": {
     "title": "Today's agenda",
@@ -52,9 +49,7 @@
     "status": {
       "label": "Status",
       "all": "All",
-      "pending": "To confirm",
       "confirmed": "Confirmed",
-      "awaiting": "Awaiting record",
       "history": "History"
     },
     "dayLabel": "Appointments on {{day}}",
@@ -80,7 +75,6 @@
     "when": "When",
     "phone": "Patient's phone",
     "noPhone": "Not provided",
-    "place": "Location",
     "notes": "Patient's notes",
     "decline": "Decline",
     "cancel": "Cancel appointment",

@@ -1,0 +1,115 @@
+{
+  "kind": {
+    "exam": "Exam",
+    "appointment": "Appointment"
+  },
+  "note": {
+    "cancelledBy": "Cancelled {{by}} on {{when}}",
+    "byYou": "by you",
+    "reason": "Reason: {{reason}}",
+    "noReason": "No reason given.",
+    "late": "Late cancellation"
+  },
+  "reschedule": {
+    "windowClosed": "It is too close to the booked time: this booking can no longer be rescheduled, only cancelled.",
+    "limit": "You have used all the reschedules for this booking. You can still cancel it.",
+    "closed": "This booking can no longer be rescheduled.",
+    "left_zero": "{{count}} reschedules left",
+    "left_one": "{{count}} reschedule left",
+    "left_other": "{{count}} reschedules left"
+  },
+  "cancelBlocked": {
+    "started": "This booking has already started and can no longer be cancelled."
+  },
+  "stale": {
+    "notFound": "This booking no longer exists. Check the updated list."
+  },
+  "cancelDialog": {
+    "reasonRequired": "Enter the reason for the cancellation.",
+    "reason": "Reason",
+    "reasonOptional": "Reason (optional)",
+    "reasonPlaceholder": "Briefly tell us why",
+    "confirm": "Cancel booking",
+    "success": "Booking cancelled."
+  },
+  "filters": {
+    "all": "All",
+    "kinds": {
+      "appointment": "Appointments",
+      "exam": "Exams"
+    },
+    "button": "Filter",
+    "ariaAll": "Filter, all",
+    "ariaActive_one": "Filter, filters: {{count}} active",
+    "ariaActive_other": "Filter, filters: {{count}} active",
+    "title": "Filter bookings",
+    "type": "Type",
+    "status": "Status",
+    "clear": "Clear",
+    "apply": "Apply"
+  },
+  "detail": {
+    "when": "When",
+    "where": "Where",
+    "unitPhone": "Unit phone",
+    "showCode": "Show this code at the unit.",
+    "notes": "Notes",
+    "done": "Done",
+    "reschedule": "Reschedule",
+    "viewResult": "View result",
+    "tips": {
+      "before": {
+        "title": "Before you go",
+        "arrive": "Arrive 15 minutes early.",
+        "bringId": "Bring a photo ID.",
+        "bringIdExam": "Bring a photo ID and the doctor's order.",
+        "cancelEarly": "If you can't make it, cancel or reschedule in advance."
+      },
+      "result": {
+        "title": "About the result",
+        "ready": "Your result is ready to view.",
+        "download": "Download the PDF report to take to your next appointment.",
+        "talk": "Talk to your doctor about values outside the reference range."
+      },
+      "about": {
+        "title": "About this booking",
+        "happened": "This visit has already taken place.",
+        "released": "The time slot was released to other people.",
+        "rebook": "You can book again whenever you like."
+      }
+    }
+  },
+  "cancel": {
+    "titleExam": "Cancel the exam?",
+    "titleAppointment": "Cancel the appointment?",
+    "summary": "The time slot becomes available to someone else. You can book again whenever you like.",
+    "late": "This time is within the minimum cancellation notice. The cancellation will be recorded as late."
+  },
+  "page": {
+    "title": "My bookings",
+    "subtitle": "Your appointments and exams in one place.",
+    "book": "Book appointment",
+    "tabsLabel": "Bookings",
+    "listLabel": "Bookings list",
+    "detailsLabel": "Booking details",
+    "tabs": {
+      "upcoming": {
+        "label": "Upcoming",
+        "emptyTitle": "Nothing here yet",
+        "emptyDescription": "Your upcoming bookings show up in this list."
+      },
+      "past": {
+        "label": "History",
+        "emptyTitle": "No bookings in your history",
+        "emptyDescription": "Past or cancelled appointments and exams show up here."
+      }
+    },
+    "found_one": "{{count}} booking",
+    "found_other": "{{count}} bookings",
+    "foundFiltered_one": "{{count}} booking matching these filters",
+    "foundFiltered_other": "{{count}} bookings matching these filters",
+    "filteredEmptyTitle": "No bookings match these filters",
+    "filteredEmptyDescription": "Change or clear the filters to see other bookings.",
+    "clearFilters": "Clear filters"
+  }
+}

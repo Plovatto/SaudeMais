@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuArrowRight, LuBell } from 'react-icons/lu';
 import { Link, useLocation } from 'react-router';
 import { CloseButton, CountBadge, IconLink, Popover, Reveal } from '@components/ui';
@@ -10,13 +11,10 @@ import { useIncreaseCount } from '@hooks/useIncreaseCount';
 import { cx } from '@lib/cx';
 import { NotificationList } from './NotificationList';
 import { ReadAllButton } from './ReadAllButton';
-import { plural } from '@lib/plural';
 
 const PREVIEW_SIZE = 6;
 const PER_GROUP = 3;
 const BADGE_MAX = 9;
-
-const newText = (count: number) => plural(count, 'nova', 'novas');
 
 interface PreviewProps {
   role: Role;
@@ -25,16 +23,17 @@ interface PreviewProps {
 }
 
 function NotificationsPreview({ role, unread, close }: PreviewProps) {
+  const { t } = useTranslation('notificationsPage');
   const query = useQuery(notificationsQuery(role, 1, PREVIEW_SIZE));
   const doneRef = useRef<HTMLSpanElement>(null);
   return (
     <>
       <div className="border-border flex items-center gap-2 border-b py-3 ps-4 pe-2.5">
-        <h2 className="text-text text-[0.90625rem] font-semibold">Notificações</h2>
+        <h2 className="text-text text-[0.90625rem] font-semibold">{t('title')}</h2>
         <Reveal value={unread || null} className="[--reveal-gap:--spacing(2)]">
           {(count) => (
             <span className="bg-role-strong text-on-role rounded-full px-[7px] py-px text-[0.65625rem] font-[650] whitespace-nowrap">
-              {newText(count)}
+              {t('new', { count })}
             </span>
           )}
         </Reveal>
@@ -42,12 +41,12 @@ function NotificationsPreview({ role, unread, close }: PreviewProps) {
         <Reveal value={unread === 0 || null} className="ms-auto [--reveal-gap:--spacing(2)]">
           {() => (
             <span ref={doneRef} tabIndex={-1} className="text-text-muted px-1.5 text-xs">
-              Tudo lido
+              {t('allRead')}
             </span>
           )}
         </Reveal>
         <CloseButton
-          label="Fechar notificações"
+          label={t('close')}
           onClick={close}
           className="text-text-muted size-7 lg:size-7 [&_svg]:size-4"
         />
@@ -62,7 +61,7 @@ function NotificationsPreview({ role, unread, close }: PreviewProps) {
           'text-role-text can-hover:bg-surface-strong flex items-center justify-center gap-1.5 p-2.5 text-[0.78125rem] font-semibold transition-colors duration-(--duration-fast)',
         )}
       >
-        Ver todas as notificações
+        {t('viewAll')}
         <LuArrowRight aria-hidden className="size-3.5" />
       </Link>
     </>
@@ -70,6 +69,7 @@ function NotificationsPreview({ role, unread, close }: PreviewProps) {
 }
 
 function useIncreaseAnnouncement(count: number | undefined) {
+  const { t } = useTranslation('notificationsPage');
   const [previous, setPrevious] = useState(count);
   const [pending, setPending] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
@@ -77,7 +77,7 @@ function useIncreaseAnnouncement(count: number | undefined) {
     setPrevious(count);
     if (count !== undefined && previous !== undefined && count > previous) {
       setAnnouncement('');
-      setPending(`Nova notificação. ${unreadText(count)}.`);
+      setPending(t('bell.announce', { unread: unreadText(count) }));
     }
   }
   useEffect(() => {
@@ -110,11 +110,12 @@ const caret =
   "before:border-border before:bg-surface before:absolute before:-top-1.5 before:end-[22px] before:z-[2] before:size-3 before:rotate-45 before:rounded-tl-[3px] before:border-s before:border-t before:content-[''] lg:before:end-3.5";
 
 export function NotificationBell({ role }: { role: Role }) {
+  const { t } = useTranslation('notificationsPage');
   const count = useUnreadCount(role);
   const announcement = useIncreaseAnnouncement(count);
   const { pathname } = useLocation();
   const unread = count ?? 0;
-  const label = unread > 0 ? `Notificações, ${unreadText(unread)}` : 'Notificações';
+  const label = unread > 0 ? t('bell.label', { unread: unreadText(unread) }) : t('title');
   return (
     <>
       {pathname === NOTIFICATIONS_PATH ? (
@@ -124,7 +125,7 @@ export function NotificationBell({ role }: { role: Role }) {
       ) : (
         <Popover
           label={label}
-          title="Notificações"
+          title={t('title')}
           icon={bellIcon}
           badge={<BellBadge unread={unread} />}
           panelClassName={cx(

@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { LuHeart } from 'react-icons/lu';
 import { Reveal, SectionCard, Skeleton, Swap } from '@components/ui';
 import { tile } from '@components/ui/styles';
@@ -22,9 +24,9 @@ function ScaleIcon() {
   );
 }
 
-const measures = ({ bloodPressure, weight }: Partial<HomeMetrics>) => [
+const measures = (t: TFunction<'patientHome'>, { bloodPressure, weight }: Partial<HomeMetrics>) => [
   {
-    label: 'Pressão arterial',
+    label: t('health.bloodPressure'),
     icon: <LuHeart />,
     reading: bloodPressure && {
       value: `${formatCount(bloodPressure.systolic)}/${formatCount(bloodPressure.diastolic)}`,
@@ -33,16 +35,17 @@ const measures = ({ bloodPressure, weight }: Partial<HomeMetrics>) => [
     },
   },
   {
-    label: 'Peso',
+    label: t('health.weight'),
     icon: <ScaleIcon />,
     reading: weight && { value: formatMeasurement(weight.kg), unit: 'kg', recordedAt: weight.recordedAt },
   },
 ];
 
 export function HealthSummary({ metrics }: { metrics: HomeMetrics | undefined }) {
-  const items = measures(metrics ?? {});
+  const { t } = useTranslation('patientHome');
+  const items = measures(t, metrics ?? {});
   return (
-    <SectionCard title="Minha saúde">
+    <SectionCard title={t('health.title')}>
       <Swap state={metrics ? 'ready' : 'loading'}>
         <ul className="divide-border flex flex-col divide-y">
           {items.map(({ label, icon, reading }) => (
@@ -63,7 +66,7 @@ export function HealthSummary({ metrics }: { metrics: HomeMetrics | undefined })
                   ) : (
                     <>
                       <span aria-hidden>—</span>
-                      <span className="sr-only">Sem registro</span>
+                      <span className="sr-only">{t('health.noRecord')}</span>
                     </>
                   )}
                 </span>
@@ -85,11 +88,7 @@ export function HealthSummary({ metrics }: { metrics: HomeMetrics | undefined })
         value={(metrics && items.every(({ reading }) => !reading)) || null}
         className="[--reveal-gap:--spacing(4)]"
       >
-        {() => (
-          <p className="text-text-muted text-xs">
-            Os valores aparecem aqui depois que o médico registrar suas consultas.
-          </p>
-        )}
+        {() => <p className="text-text-muted text-xs">{t('health.hint')}</p>}
       </Reveal>
     </SectionCard>
   );

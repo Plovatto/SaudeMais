@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { CloseButton, IconButton, Reveal } from '@components/ui';
 import { softTones } from '@components/ui/styles';
@@ -39,19 +40,20 @@ interface PagerProps {
 }
 
 function Pager({ index, total, onChange }: PagerProps) {
+  const { t } = useTranslation('announcements');
   return (
     <div className="-ms-2 mt-1 flex items-center gap-1">
       <IconButton
-        label="Comunicado anterior"
+        label={t('banner.previous')}
         icon={<LuChevronLeft />}
         onClick={() => onChange((index - 1 + total) % total, -1)}
         className={pagerButton}
       />
       <span className="text-text-muted min-w-12 text-center text-xs font-semibold tabular-nums">
-        {index + 1} de {total}
+        {t('banner.position', { index: index + 1, total })}
       </span>
       <IconButton
-        label="Próximo comunicado"
+        label={t('banner.next')}
         icon={<LuChevronRight />}
         onClick={() => onChange((index + 1) % total, 1)}
         className={pagerButton}
@@ -61,6 +63,7 @@ function Pager({ index, total, onChange }: PagerProps) {
 }
 
 export function AnnouncementBanner({ role }: { role: Role }) {
+  const { t } = useTranslation('announcements');
   const user = useCurrentUser();
   const [dismissed, setDismissed] = useState(() => readDismissed(user.id));
   const [index, setIndex] = useState(0);
@@ -107,7 +110,10 @@ export function AnnouncementBanner({ role }: { role: Role }) {
   return (
     <>
       {live}
-      <section aria-label="Comunicados" className="motion-safe:animate-reveal-down mb-4 lg:mb-5 print:hidden">
+      <section
+        aria-label={t('banner.label')}
+        className="motion-safe:animate-reveal-down mb-4 lg:mb-5 print:hidden"
+      >
         <article
           aria-label={`${severity.label}: ${announcement.title}`}
           inert={presence.leaving}
@@ -139,7 +145,7 @@ export function AnnouncementBanner({ role }: { role: Role }) {
               {() => <Pager index={current} total={visible.length} onChange={page} />}
             </Reveal>
           </div>
-          <CloseButton label={`Dispensar o comunicado ${announcement.title}`} onClick={dismiss} />
+          <CloseButton label={t('banner.dismiss', { title: announcement.title })} onClick={dismiss} />
         </article>
       </section>
     </>

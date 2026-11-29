@@ -1,0 +1,19 @@
+{
+  "severity": {
+    "info": "Informational",
+    "warning": "Warning",
+    "critical": "Critical"
+  },
+  "audience": {
+    "patient": "Patients",
+    "doctor": "Doctors",
+    "admin": "Administrators"
+  },
+  "banner": {
+    "label": "Announcements",
+    "previous": "Previous announcement",
+    "next": "Next announcement",
+    "position": "{{index}} of {{total}}",
+    "dismiss": "Dismiss the announcement {{title}}"
+  }
+}

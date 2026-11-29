@@ -1,23 +1,24 @@
-import { FLAG_ORDER, flagCount, flags } from '@components/exam-results/result-flags';
+import { useTranslation } from 'react-i18next';
+import { FLAG_ORDER, flagCount, flagLabel, flags } from '@components/exam-results/result-flags';
 import type { ResultItem } from '@components/exam-results/ResultVersion';
 import { Card, stagger } from '@components/ui';
 import { cx } from '@lib/cx';
-import { plural, pluralWord } from '@lib/plural';
 
 export function ResultSummary({ items }: { items: ResultItem[] }) {
+  const { t } = useTranslation('results');
   const off = items.filter((item) => item.flag !== 'normal');
   const legend = FLAG_ORDER.map((flag) => ({
     flag,
     count: items.filter((item) => item.flag === flag).length,
   }))
     .filter(({ count }) => count > 0)
-    .map(({ flag, count }) => ({ flag, text: flagCount(flag, count) }));
+    .map(({ flag, count }) => ({ flag, text: flagCount(t, flag, count) }));
 
   return (
     <Card
       as="section"
       variant="plain"
-      aria-label="Resumo do resultado"
+      aria-label={t('summary.label')}
       className={cx(
         stagger(0),
         'flex flex-col items-stretch gap-[30px] px-5 py-5 sm:flex-row sm:items-center sm:gap-6 sm:px-[22px] sm:py-[18px]',
@@ -26,13 +27,17 @@ export function ResultSummary({ items }: { items: ResultItem[] }) {
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="text-text text-[0.96875rem] font-[650]">
           {off.length > 0
-            ? `${off.length} de ${items.length} ${pluralWord(items.length, 'item', 'itens')} fora da referência`
-            : 'Todos os itens dentro da referência'}
+            ? t('summary.off', { off: off.length, count: items.length })
+            : t('summary.allWithin')}
         </p>
         <p className="text-text-secondary mt-0.5 text-[0.8125rem]">
           {off.length > 0
-            ? off.map((item) => `${item.name} ${flags[item.flag].label.toLowerCase()}`).join(' · ')
-            : plural(items.length, 'item analisado', 'itens analisados')}
+            ? off
+                .map((item) =>
+                  t('summary.flagged', { name: item.name, flag: flagLabel(t, item.flag).toLowerCase() }),
+                )
+                .join(' · ')
+            : t('summary.analyzed', { count: items.length })}
         </p>
       </div>
       <div className="flex min-w-0 flex-col items-stretch gap-2 sm:max-w-[45%] sm:items-end">

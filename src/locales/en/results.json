@@ -1,0 +1,82 @@
+{
+  "flags": {
+    "normal": "Normal",
+    "low": "Low",
+    "high": "High",
+    "critical": "Critical"
+  },
+  "flagCount": {
+    "normal_zero": "{{count}} normal",
+    "normal_one": "{{count}} normal",
+    "normal_other": "{{count}} normal",
+    "low_zero": "{{count}} low",
+    "low_one": "{{count}} low",
+    "low_other": "{{count}} low",
+    "high_zero": "{{count}} high",
+    "high_one": "{{count}} high",
+    "high_other": "{{count}} high",
+    "critical_zero": "{{count}} critical",
+    "critical_one": "{{count}} critical",
+    "critical_other": "{{count}} critical"
+  },
+  "columns": {
+    "exam": "Exam",
+    "result": "Result",
+    "reference": "Reference",
+    "indicator": "Flag"
+  },
+  "referenceInline": "Reference: {{range}}",
+  "report": "Report",
+  "examItems": "Exam items",
+  "versionItems": "Version {{version}} items",
+  "version": "Version {{version}}",
+  "amended": "Amended",
+  "amendedVersion": "Amended · version {{version}}",
+  "issuedOn": "Issued on {{date}}",
+  "view": {
+    "date": "Exam date",
+    "issuedAt": "Issued on",
+    "previousTitle": "Previous versions ({{total}})",
+    "versionIssued": "Issued on {{date}}",
+    "versionAmended": "Amendment issued on {{date}}"
+  },
+  "patientResults": {
+    "titleNamed": "{{name}}'s exams",
+    "title": "Patient exams",
+    "deniedTitle": "No access to this patient's exams",
+    "backToAgenda": "Back to the agenda",
+    "emptyTitle": "No exam results",
+    "emptyText": "This patient's results show up here once the lab sends them.",
+    "found_zero": "{{count}} results",
+    "found_one": "{{count}} result",
+    "found_other": "{{count}} results"
+  },
+  "page": {
+    "title": "Exam result",
+    "missingTitle": "Result not found",
+    "missingText": "This exam has no result yet or it is no longer available.",
+    "subtitle": "Collected on {{date}} · {{unit}}",
+    "download": "Download report as PDF",
+    "downloading": "Generating PDF…",
+    "downloadingLabel": "Generating PDF",
+    "fileName": "report-{{code}}.pdf",
+    "note": "The flags compare each result with the lab's reference range. Talk to your doctor about what they mean for you."
+  },
+  "items": {
+    "range": "Reference range",
+    "status": "Status",
+    "about": "What is {{name}}?",
+    "rangeLabel": "Reference {{low}} to {{high}}, {{flag}} value"
+  },
+  "summary": {
+    "label": "Result summary",
+    "off_zero": "{{off}} of {{count}} items outside the reference range",
+    "off_one": "{{off}} of {{count}} item outside the reference range",
+    "off_other": "{{off}} of {{count}} items outside the reference range",
+    "allWithin": "All items within the reference range",
+    "analyzed_zero": "{{count}} items analyzed",
+    "analyzed_one": "{{count}} item analyzed",
+    "analyzed_other": "{{count}} items analyzed",
+    "flagged": "{{name}} {{flag}}"
+  }
+}

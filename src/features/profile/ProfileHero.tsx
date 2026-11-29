@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { LuMail, LuPencil, LuPhone } from 'react-icons/lu';
 import { Avatar, Button, Card, StatusChip } from '@components/ui';
 import { areas, type Role } from '@constants/areas';
@@ -11,9 +12,10 @@ export interface ProfileHeroProps {
 }
 
 export function ProfileHero({ user, role, onEdit }: ProfileHeroProps) {
+  const { t } = useTranslation('profile');
   const age = role === 'patient' && user.birthDate ? ageText(user.birthDate) : null;
   return (
-    <Card as="section" variant="plain" aria-label="Resumo do perfil" className="overflow-hidden">
+    <Card as="section" variant="plain" aria-label={t('hero.label')} className="overflow-hidden">
       <div
         aria-hidden
         className="h-[72px] bg-[radial-gradient(120%_140%_at_100%_0%,color-mix(in_oklab,var(--role-strong)_32%,transparent),transparent_60%),linear-gradient(120deg,var(--role-soft),color-mix(in_oklab,var(--role-strong)_18%,var(--surface)))] sm:h-[84px]"
@@ -40,7 +42,7 @@ export function ProfileHero({ user, role, onEdit }: ProfileHeroProps) {
           onClick={onEdit}
           className="mt-1.5 w-full max-sm:min-h-11 max-sm:text-[0.9375rem] sm:mt-5 sm:w-auto sm:self-start lg:mt-[22px]"
         >
-          Editar perfil
+          {t('hero.edit')}
         </Button>
       </div>
       <div className="border-border text-text-secondary mx-[18px] mt-4 flex flex-col gap-x-[22px] gap-y-2 border-t pt-3.5 pb-4 text-[0.84375rem] sm:mx-6 sm:mt-[18px] sm:flex-row sm:flex-wrap sm:pb-[18px]">
@@ -50,7 +52,7 @@ export function ProfileHero({ user, role, onEdit }: ProfileHeroProps) {
         </span>
         <span className="inline-flex items-center gap-2 tabular-nums">
           <LuPhone aria-hidden className="text-text-muted shrink-0" />
-          {phoneText(user.phone) ?? 'Telefone não informado'}
+          {phoneText(user.phone) ?? t('hero.noPhone')}
         </span>
       </div>
     </Card>

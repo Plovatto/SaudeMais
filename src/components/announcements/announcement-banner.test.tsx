@@ -1,5 +1,6 @@
 import { cleanup, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { i18n } from '@lib/i18n';
 import { renderApp, serveApi, testUser } from '@/test/render-app';
 
 const PATH = '/api/announcements';
@@ -14,8 +15,15 @@ const visible = (id: string, overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-const serve = (items: unknown[]) =>
-  serveApi(['patient', 'doctor'], { [PATH]: () => ({ status: 200, body: { items } }) });
+const serve = (items: unknown[], locale: 'pt' | 'en' = 'pt') =>
+  serveApi(
+    ['patient', 'doctor'],
+    { [PATH]: () => ({ status: 200, body: { items } }) },
+    {
+      ...testUser(['patient', 'doctor']),
+      locale,
+    },
+  );
 
 const announcementCalls = (calls: ReturnType<typeof serve>['calls']) =>
   calls.filter((call) => call.url.pathname === PATH).map((call) => call.url.searchParams.get('role'));
@@ -117,5 +125,27 @@ describe('announcement banner', { timeout: 15_000 }, () => {
     renderApp('/paciente');
 
     expect(await screen.findByRole('article', { name: /Aviso A/ })).toBeInTheDocument();
+  });
+});
+
+describe('announcement banner in English', { timeout: 15_000 }, () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  afterEach(async () => {
+    await i18n.changeLanguage('pt');
+  });
+
+  it('labels the banner, severity, pager and dismiss button in English', async () => {
+    serve([visible('B'), visible('A', { severity: 'critical', title: 'Outage' })], 'en');
+    renderApp('/medico');
+
+    const region = within(await screen.findByRole('region', { name: 'Announcements' }));
+    expect(region.getByRole('article', { name: 'Critical: Outage' })).toBeInTheDocument();
+    expect(region.getByText('1 of 2')).toBeInTheDocument();
+    expect(region.getByRole('button', { name: 'Next announcement' })).toBeInTheDocument();
+    expect(region.getByRole('button', { name: 'Previous announcement' })).toBeInTheDocument();
+    expect(region.getByRole('button', { name: 'Dismiss the announcement Outage' })).toBeInTheDocument();
   });
 });

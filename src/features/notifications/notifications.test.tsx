@@ -1,10 +1,11 @@
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Role } from '@constants/areas';
 import type { UserNotification } from '@lib/api/models';
 import { formatDateTime } from '@lib/date';
+import { i18n, type Language } from '@lib/i18n';
 import { queryKeys } from '@lib/query-keys';
-import { mockFetch, renderApp, serveApi, type ApiCall, type MockResponse } from '@/test/render-app';
+import { mockFetch, renderApp, serveApi, testUser, type ApiCall, type MockResponse } from '@/test/render-app';
 
 const FUTURE = '2030-07-19T18:30:00.000Z';
 const HOUR_MS = 3_600_000;
@@ -28,29 +29,42 @@ interface Setup {
   total?: number;
   read?: MockResponse;
   readAll?: MockResponse;
+  locale?: Language;
 }
 
-function serve({ roles = ['patient'], count = 0, items = [], total, read, readAll }: Setup = {}) {
+function serve({
+  roles = ['patient'],
+  count = 0,
+  items = [],
+  total,
+  read,
+  readAll,
+  locale = 'pt',
+}: Setup = {}) {
   const state = { count };
   const settle = (response: MockResponse | undefined, next: number) => {
     if (response) return response;
     state.count = next;
     return { status: 204 };
   };
-  const api = serveApi(roles, {
-    '/api/notifications/unread-count': () => ({ status: 200, body: { count: state.count } }),
-    '/api/notifications': (_method, _body, url) => ({
-      status: 200,
-      body: {
-        items,
-        page: Number(url.searchParams.get('page')),
-        pageSize: Number(url.searchParams.get('pageSize')),
-        total: total ?? items.length,
-      },
-    }),
-    '/api/notifications/read-all': () => settle(readAll, 0),
-    '/api/notifications/n1/read': () => settle(read, Math.max(0, state.count - 1)),
-  });
+  const api = serveApi(
+    roles,
+    {
+      '/api/notifications/unread-count': () => ({ status: 200, body: { count: state.count } }),
+      '/api/notifications': (_method, _body, url) => ({
+        status: 200,
+        body: {
+          items,
+          page: Number(url.searchParams.get('page')),
+          pageSize: Number(url.searchParams.get('pageSize')),
+          total: total ?? items.length,
+        },
+      }),
+      '/api/notifications/read-all': () => settle(readAll, 0),
+      '/api/notifications/n1/read': () => settle(read, Math.max(0, state.count - 1)),
+    },
+    { ...testUser(roles), locale },
+  );
   return { ...api, state };
 }
 
@@ -432,5 +446,43 @@ describe('notifications', { timeout: 15_000 }, () => {
     await act(() => queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all }));
 
     expect(await page.findByText('Tudo lido')).not.toHaveFocus();
+  });
+});
+
+describe('notifications in English', { timeout: 15_000 }, () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  afterEach(async () => {
+    await i18n.changeLanguage('pt');
+  });
+
+  it('labels the bell and lists the notifications in English', async () => {
+    serve({
+      count: 3,
+      items: [notification('n1'), notification('n2', { readAt: '2026-01-01T00:00:00.000Z' })],
+      locale: 'en',
+    });
+    const { user } = renderApp('/paciente');
+
+    await user.click(await bell(/^Notifications, 3 unread/));
+    const popover = within(await screen.findByRole('dialog', { name: 'Notifications' }));
+
+    expect(await popover.findByText('3 new')).toBeVisible();
+    expect(popover.getByRole('button', { name: 'Mark all as read' })).toBeInTheDocument();
+    expect(popover.getByRole('link', { name: /View all notifications/ })).toBeVisible();
+    expect(popover.getByRole('heading', { name: 'Today' })).toBeVisible();
+    expect(popover.getAllByText('Appointment confirmed').length).toBeGreaterThan(0);
+  });
+
+  it('shows the page summary, empty state and region label in English', async () => {
+    serve({ count: 0, locale: 'en' });
+    renderApp('/notificacoes?perfil=paciente');
+
+    const page = within(await screen.findByRole('region', { name: 'Notifications for the Patient profile' }));
+    expect(await page.findByText('All caught up')).toBeVisible();
+    expect(await page.findByText('No notifications')).toBeVisible();
+    expect(screen.getByText('Updates about your bookings and results.')).toBeVisible();
   });
 });

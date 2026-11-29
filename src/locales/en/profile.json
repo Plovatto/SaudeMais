@@ -1,0 +1,106 @@
+{
+  "subtitle": "Your details, security and preferences.",
+  "tabsLabel": "Profile sections",
+  "tabs": {
+    "personal": "Personal details",
+    "security": "Security",
+    "preferences": "Preferences"
+  },
+  "hero": {
+    "label": "Profile summary",
+    "edit": "Edit profile",
+    "noPhone": "No phone number"
+  },
+  "age_zero": "{{count}} years old",
+  "age_one": "{{count}} year old",
+  "age_other": "{{count}} years old",
+  "passwordChanged": "Last changed {{since}}",
+  "passwordNeverChanged": "Never changed",
+  "personal": {
+    "title": "Personal details",
+    "editLabel": "Edit personal details",
+    "edit": "Edit",
+    "birthDate": "Date of birth",
+    "missing": "Not provided",
+    "fixed": "Fixed",
+    "fixedNote": ": used to sign in, cannot be changed."
+  },
+  "security": {
+    "title": "Security",
+    "change": "Change",
+    "changeLabel": "Change password",
+    "signOutMeta": "Ends the session on this device",
+    "signOut": "Sign out"
+  },
+  "sessions": {
+    "title": "Active sessions",
+    "devices_zero": "{{count}} devices",
+    "devices_one": "{{count}} device",
+    "devices_other": "{{count}} devices",
+    "lastUsed": "Last active {{date}}",
+    "current": "This session",
+    "end": "End",
+    "endLabel": "End session: {{device}}",
+    "hint": "If you don't recognize a device, end its session and change your password.",
+    "endOthers": "End the others",
+    "endAll": "Sign out of all sessions",
+    "ended": "Session ended.",
+    "endedOthers": "The other sessions were ended.",
+    "unknownDevice": "Unknown device",
+    "deviceOn": "{{browser}} on {{system}}",
+    "confirm": {
+      "title": "Sign out of all sessions?",
+      "description": "Your account will be signed out on all devices, including this one. To come back, sign in again.",
+      "confirm": "Sign out of all"
+    }
+  },
+  "emailPreferences": {
+    "title": "Email notices",
+    "topics": {
+      "booking_reminder": {
+        "title": "Email reminder",
+        "description": "Sent 24 hours before appointments and exams."
+      },
+      "booking_decision": {
+        "title": "Confirmations",
+        "description": "When a request is confirmed, cancelled or cannot be confirmed."
+      },
+      "exam_result": {
+        "title": "Result available",
+        "description": "When an exam result is released."
+      },
+      "appointment_request": {
+        "title": "New requests",
+        "description": "When a patient requests or reschedules an appointment."
+      },
+      "appointment_cancellation": {
+        "title": "Cancellations",
+        "description": "When an appointment is cancelled."
+      },
+      "user_registration": {
+        "title": "New sign-ups",
+        "description": "When a new account is created."
+      }
+    }
+  },
+  "edit": {
+    "submit": "Save changes",
+    "saved": "Details updated.",
+    "birthDate": "Date of birth",
+    "birthDateHint": "Optional. Leave blank to remove it.",
+    "emailHint": "Used to sign in. To change it, contact the administration."
+  },
+  "password": {
+    "title": "Change password",
+    "current": "Current password",
+    "note": "When you change your password, your account's other sessions are ended.",
+    "changed": "Password changed. The other sessions were ended."
+  },
+  "validation": {
+    "currentRequired": "Enter your current password.",
+    "lettersAndNumbers": "The password must have letters and numbers.",
+    "differsFromCurrent": "The new password must be different from the current one.",
+    "birthDateRange": "Enter a date of birth within the last {{years}} years, no later than today.",
+    "incompleteBirthDate": "Complete the date of birth or leave the field blank."
+  }
+}

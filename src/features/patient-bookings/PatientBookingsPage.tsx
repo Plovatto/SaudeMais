@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuCalendarX, LuFilterX, LuPlus } from 'react-icons/lu';
 import { useBookedConfirmation } from '@components/booking-form/useBookedRedirect';
 import { BookingRow } from '@components/bookings/BookingRow';
@@ -39,28 +40,14 @@ import {
 import { BookingsFilter } from './BookingsFilter';
 import { getBooking, listBookings, type BookingListParams } from './bookings-api';
 import { CancelDialog } from './CancelDialog';
-import { plural } from '@lib/plural';
 
 const BOOK_URL = `${areas.patient.base}/${BOOK_APPOINTMENT_PATH}`;
 const TABS_ID = 'patient-bookings';
 const RESET_SELECTION = [BOOKING_PARAM];
 
 const TABS = [
-  {
-    value: 'agendados',
-    label: 'Próximos',
-    scope: 'upcoming',
-    empty: { title: 'Nada por aqui', description: 'Seus próximos agendamentos aparecem nesta lista.' },
-  },
-  {
-    value: 'realizados',
-    label: 'Histórico',
-    scope: 'past',
-    empty: {
-      title: 'Nenhum agendamento no histórico',
-      description: 'Consultas e exames passados ou cancelados aparecem aqui.',
-    },
-  },
+  { value: 'agendados', scope: 'upcoming' },
+  { value: 'realizados', scope: 'past' },
 ] as const;
 
 type TabValue = (typeof TABS)[number]['value'];
@@ -73,9 +60,8 @@ const monthRows = (items: PatientBooking[]): MonthRow[] =>
     ...bookings.map((booking) => ({ key: booking.id, month: key, booking })),
   ]);
 
-const count = (total: number) => plural(total, 'agendamento', 'agendamentos');
-
 export function PatientBookingsPage() {
+  const { t } = useTranslation('bookings');
   const [tipo] = useSearchParam('tipo');
   const [status] = useSearchParam('status');
   const setParams = useSetSearchParams();
@@ -97,7 +83,7 @@ export function PatientBookingsPage() {
   const counts = list.lastData?.counts;
   const valid = normalizeFilters(list.tab.scope, raw);
   const filtered = activeCount(valid) > 0 && !list.query.isPlaceholderData;
-  const found = (total: number) => (filtered ? `${count(total)} com esses filtros` : count(total));
+  const found = (total: number) => t(filtered ? 'page.foundFiltered' : 'page.found', { count: total });
   const applyFilters = (next: BookingFilters) => setParams(next, resetPageAnd(RESET_SELECTION));
   const clearFilters = () => {
     applyFilters(NO_FILTERS);
@@ -140,23 +126,23 @@ export function PatientBookingsPage() {
   return (
     <>
       <PageHeader
-        title="Meus agendamentos"
-        subtitle="Suas consultas e exames em um só lugar."
+        title={t('page.title')}
+        subtitle={t('page.subtitle')}
         action={
           <ButtonLink to={BOOK_URL} className="max-lg:hidden">
             <LuPlus aria-hidden />
-            Agendar consulta
+            {t('page.book')}
           </ButtonLink>
         }
       />
       <div className="border-border flex items-end gap-3 border-b">
         <Tabs<TabValue>
           id={TABS_ID}
-          label="Agendamentos"
+          label={t('page.tabsLabel')}
           variant="line"
-          items={TABS.map(({ value, label, scope }) => ({
+          items={TABS.map(({ value, scope }) => ({
             value,
-            label,
+            label: t(`page.tabs.${scope}.label`),
             count: counts ? counts[scope] : '–',
           }))}
           value={list.tab.value}
@@ -173,29 +159,30 @@ export function PatientBookingsPage() {
         <div className="flex min-w-0 flex-col gap-3">
           <PagedResults<PatientBooking>
             bare
-            listLabel="Lista de agendamentos"
+            listLabel={t('page.listLabel')}
             list={list}
             found={found}
             resultsRef={results}
             empty={
-              <Card as="section" variant="plain" aria-label="Lista de agendamentos">
+              <Card as="section" variant="plain" aria-label={t('page.listLabel')}>
                 <Swap state={filtered ? 'filtered' : 'empty'}>
                   {filtered ? (
                     <EmptyState
                       icon={<LuFilterX />}
-                      title="Nenhum agendamento com esses filtros"
-                      description="Altere ou limpe os filtros para ver outros agendamentos."
+                      title={t('page.filteredEmptyTitle')}
+                      description={t('page.filteredEmptyDescription')}
                       action={
                         <Button variant="secondary" onClick={clearFilters}>
-                          Limpar filtros
+                          {t('page.clearFilters')}
                         </Button>
                       }
                     />
                   ) : (
                     <EmptyState
                       icon={<LuCalendarX />}
-                      {...list.tab.empty}
-                      action={<ButtonLink to={BOOK_URL}>Agendar consulta</ButtonLink>}
+                      title={t(`page.tabs.${list.tab.scope}.emptyTitle`)}
+                      description={t(`page.tabs.${list.tab.scope}.emptyDescription`)}
+                      action={<ButtonLink to={BOOK_URL}>{t('page.book')}</ButtonLink>}
                     />
                   )}
                 </Swap>
@@ -226,7 +213,7 @@ export function PatientBookingsPage() {
         </div>
         <DetailPane
           desktop={desktop}
-          label="Detalhes do agendamento"
+          label={t('page.detailsLabel')}
           open={selected !== undefined}
           paneKey={selected?.id}
           className="mt-8"

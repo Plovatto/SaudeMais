@@ -1,4 +1,6 @@
+import type { TFunction } from 'i18next';
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuCalendar, LuClock, LuFileText, LuHash, LuMapPin, LuPhone } from 'react-icons/lu';
 import { CancellationNote, PhoneLink } from '@components/bookings/BookingDetails';
 import { bookingStatus, bookingTitle, hasStarted, isMuted } from '@components/bookings/booking-display';
@@ -27,43 +29,41 @@ import { blockedNotes } from './booking-text';
 const rescheduleUrl = ({ kind, id }: PatientBooking) =>
   `${areas.patient.base}/${kind === 'exam' ? 'exames' : 'consultas'}/${id}/reagendar`;
 
-function tipsFor(booking: PatientBooking): { title: string; items: string[] } {
+type Translate = TFunction<['bookings', 'common']>;
+
+function tipsFor(booking: PatientBooking, t: Translate): { title: string; items: string[] } {
   if (!hasStarted(booking.startsAt) && (booking.status === 'pending' || booking.status === 'confirmed')) {
     return {
-      title: 'Antes de ir',
+      title: t('detail.tips.before.title'),
       items: [
-        'Chegue 15 minutos antes do horário.',
-        `Leve um documento com foto${booking.kind === 'exam' ? ' e o pedido médico' : ''}.`,
-        'Se não puder ir, cancele ou reagende com antecedência.',
+        t('detail.tips.before.arrive'),
+        t(booking.kind === 'exam' ? 'detail.tips.before.bringIdExam' : 'detail.tips.before.bringId'),
+        t('detail.tips.before.cancelEarly'),
       ],
     };
   }
   if (booking.hasResult) {
     return {
-      title: 'Sobre o resultado',
-      items: [
-        'O resultado já pode ser consultado.',
-        'Baixe o laudo em PDF para levar à próxima consulta.',
-        'Converse com seu médico sobre os valores fora da referência.',
-      ],
+      title: t('detail.tips.result.title'),
+      items: [t('detail.tips.result.ready'), t('detail.tips.result.download'), t('detail.tips.result.talk')],
     };
   }
   if (booking.status === 'completed' || booking.status === 'confirmed') {
-    return { title: 'Sobre este agendamento', items: ['Este atendimento já aconteceu.'] };
+    return { title: t('detail.tips.about.title'), items: [t('detail.tips.about.happened')] };
   }
   return {
-    title: 'Sobre este agendamento',
-    items: ['O horário foi liberado para outras pessoas.', 'Você pode agendar de novo quando quiser.'],
+    title: t('detail.tips.about.title'),
+    items: [t('detail.tips.about.released'), t('detail.tips.about.rebook')],
   };
 }
 
-function detailItems(booking: PatientBooking): InfoItem[] {
+function detailItems(booking: PatientBooking, t: Translate): InfoItem[] {
   const { unit, publicCode, notes, startsAt, endsAt } = booking;
   const items: InfoItem[] = [
     {
       key: 'when',
       icon: <LuClock />,
-      label: 'Quando',
+      label: t('detail.when'),
       boxed: false,
       value: formatLongDay(startsAt),
       hint: (
@@ -73,7 +73,7 @@ function detailItems(booking: PatientBooking): InfoItem[] {
     {
       key: 'unit',
       icon: <LuMapPin />,
-      label: 'Onde',
+      label: t('detail.where'),
       boxed: false,
       value: unit.name,
       hint: unit.address,
@@ -81,7 +81,7 @@ function detailItems(booking: PatientBooking): InfoItem[] {
     {
       key: 'phone',
       icon: <LuPhone />,
-      label: 'Telefone da unidade',
+      label: t('detail.unitPhone'),
       boxed: false,
       value: <PhoneLink phone={unit.phone} />,
     },
@@ -90,17 +90,17 @@ function detailItems(booking: PatientBooking): InfoItem[] {
     items.push({
       key: 'code',
       icon: <LuHash />,
-      label: 'Código do exame',
+      label: t('common:fields.examCode'),
       boxed: false,
       value: <span className="tabular-nums">{publicCode}</span>,
-      hint: 'Apresente este código na unidade.',
+      hint: t('detail.showCode'),
     });
   }
   if (notes) {
     items.push({
       key: 'notes',
       icon: <LuFileText />,
-      label: 'Observações',
+      label: t('detail.notes'),
       boxed: false,
       value: <span className="font-normal whitespace-pre-line">{notes}</span>,
     });
@@ -127,12 +127,13 @@ export function BookingDetail({
   tips = false,
   confirmation,
 }: BookingDetailProps) {
+  const { t } = useTranslation(['bookings', 'common']);
   const leftId = useId();
   const tipsId = useId();
   const status = bookingStatus(booking, 'patient');
   const { title, kindLabel } = bookingTitle(booking);
   const [lead, detail] =
-    booking.kind === 'exam' ? ['Exame'] : [booking.specialty?.name ?? 'Consulta', kindLabel];
+    booking.kind === 'exam' ? [kindLabel] : [booking.specialty?.name ?? t('kind.appointment'), kindLabel];
   const { actions, cancellation } = booking;
   const muted = isMuted(booking);
   const blocked = [
@@ -164,7 +165,7 @@ export function BookingDetail({
             {detail && <p className="text-text-muted text-[0.8125rem]">{detail}</p>}
           </div>
         </div>
-        <InfoList items={detailItems(booking)} />
+        <InfoList items={detailItems(booking, t)} />
         <Reveal value={cancellation} className="[--reveal-gap:--spacing(4.5)]">
           {(reason) => (
             <dl>
@@ -184,7 +185,7 @@ export function BookingDetail({
           )}
         </Reveal>
         <Reveal value={tips || null} className="[--reveal-gap:--spacing(4.5)]">
-          {() => <Tips id={tipsId} {...tipsFor(booking)} />}
+          {() => <Tips id={tipsId} {...tipsFor(booking, t)} />}
         </Reveal>
       </div>
       <Reveal value={actions.canCancel || actions.canReschedule || booking.hasResult || null}>
@@ -196,19 +197,19 @@ export function BookingDetail({
                 onClick={() => onCancel(booking)}
                 className={footerButton}
               >
-                Cancelar
+                {t('common:actions.cancel')}
               </Button>
             )}
             {actions.canReschedule && (
               <ButtonLink to={rescheduleUrl(booking)} aria-describedby={leftId} className={footerButton}>
                 <LuCalendar aria-hidden />
-                Reagendar
+                {t('detail.reschedule')}
               </ButtonLink>
             )}
             {booking.hasResult && (
               <ButtonLink to={examResultUrl(booking.id)} className={footerButton}>
                 <LuFileText aria-hidden />
-                Ver resultado
+                {t('detail.viewResult')}
               </ButtonLink>
             )}
             {actions.canReschedule && (
@@ -224,10 +225,11 @@ export function BookingDetail({
 }
 
 function BookedNote({ message }: { message: string }) {
+  const { t } = useTranslation('bookings');
   const [title = message, ...rest] = message.split(/(?<=\.)\s+/);
   return (
     <div className="flex items-center gap-3.5">
-      <SuccessCheck label="Concluído" className="size-11" />
+      <SuccessCheck label={t('detail.done')} className="size-11" />
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className={cx('text-text text-[0.9375rem] font-semibold', stagger(1))}>
           {title.replace(/\.$/, '')}

@@ -28,7 +28,7 @@ export function AppointmentQueue({
   placeholder,
   sectionRef,
 }: AppointmentQueueProps) {
-  const { t } = useTranslation('doctorAgenda');
+  const { t } = useTranslation(['doctorAgenda', 'common']);
   return (
     <SectionCard
       ref={sectionRef}
@@ -44,7 +44,9 @@ export function AppointmentQueue({
               {total}
             </CountBadge>
             <span className="sr-only">{t('queue.total', { total })}</span>
-            {items && total > items.length && <SectionLink to={more}>{t('queue.seeAll')}</SectionLink>}
+            {items && total > items.length && (
+              <SectionLink to={more}>{t('common:actions.seeAll')}</SectionLink>
+            )}
           </>
         )
       }
@@ -69,7 +71,7 @@ export function AppointmentQueue({
                     title={
                       <>
                         {appointment.patient.fullName}
-                        <span className="sr-only">{t('queue.viewDetails')}</span>
+                        <span className="sr-only">{t('common:actions.seeDetails')}</span>
                       </>
                     }
                     meta={meta(appointment)}

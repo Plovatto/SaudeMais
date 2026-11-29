@@ -1,0 +1,147 @@
+{
+  "shared": {
+    "whenTitle": "Data e horário",
+    "chooseDayTime": "Escolha dia e horário",
+    "pickDayHint": "Escolha um dia com horários livres no calendário.",
+    "sending": "Enviando pedido",
+    "missing": "Preencha todas as informações.",
+    "notes": "Observação"
+  },
+  "calendar": {
+    "label": "Calendário",
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "loadingSlots": "Carregando horários…",
+    "noSlots": ", sem horários"
+  },
+  "slots": {
+    "free_zero": "{{count}} horários livres",
+    "free_one": "{{count}} horário livre",
+    "free_other": "{{count}} horários livres",
+    "period": "Período",
+    "list": "Horários livres",
+    "places_zero": "{{count}} vagas",
+    "places_one": "{{count}} vaga",
+    "places_other": "{{count}} vagas",
+    "current": "atual"
+  },
+  "validation": {
+    "date": "Escolha a data.",
+    "startsAt": "Escolha o horário.",
+    "doctor": "Escolha o médico.",
+    "specialty": "Escolha a especialidade.",
+    "visitType": "Escolha o tipo de consulta.",
+    "examType": "Escolha o tipo de exame.",
+    "examUnit": "Escolha o local do exame."
+  },
+  "preparation": {
+    "none": "Sem preparo especial",
+    "noneInline": "sem preparo especial",
+    "withNotes": "Preparo: {{notes}}"
+  },
+  "appointment": {
+    "formLabel": "Dados da consulta",
+    "title": "Agendar consulta",
+    "subtitle": "Escolha o médico e um horário livre. O médico confirma o pedido.",
+    "submit": "Agendar consulta",
+    "submitShort": "Agendar",
+    "booked": "Pedido enviado. Avisaremos quando o médico confirmar.",
+    "doctorGone": "Este médico não está mais disponível. Escolha outro.",
+    "summary": {
+      "title": "Sua consulta",
+      "chooseDoctor": "Escolha o médico",
+      "note": "Você recebe um aviso quando o médico confirmar.",
+      "care": "Atendimento",
+      "doctor": "Médico"
+    },
+    "care": {
+      "title": "Atendimento",
+      "specialty": "Especialidade",
+      "specialtyPlaceholder": "Escolha a especialidade",
+      "duration_one": "Consultas de {{count}} minuto",
+      "duration_other": "Consultas de {{count}} minutos",
+      "visitType": "Tipo de consulta",
+      "visitTypePlaceholder": "Escolha o tipo"
+    },
+    "doctors": {
+      "title": "Médico",
+      "searchLabel": "Buscar médico",
+      "searchPlaceholder": "Buscar pelo nome",
+      "available_zero": "{{count}} disponíveis",
+      "available_one": "{{count}} disponível",
+      "available_other": "{{count}} disponíveis",
+      "emptySearch": "Nenhum médico encontrado para \"{{search}}\".",
+      "empty": "Nenhum médico disponível.",
+      "showingRefine": "Mostrando {{shown}} de {{total}}. Refine a busca para encontrar outros médicos.",
+      "showingSearch": "Mostrando {{shown}} de {{total}}. Busque pelo nome para encontrar os demais."
+    },
+    "noSlots": "Este médico não tem vagas livres nas próximas semanas. Escolha outro médico.",
+    "notesPlaceholder": "Algo que o médico deva saber antes da consulta",
+    "reschedule": {
+      "formLabel": "Novo horário da consulta",
+      "noticePending": "A consulta fica aguardando confirmação do médico.",
+      "noticeAgain": "A consulta volta a aguardar confirmação do médico.",
+      "confirmNote": "O médico precisa confirmar o novo horário.",
+      "booked": "Pedido de novo horário enviado ao médico.",
+      "empty": "Este médico não tem outras vagas livres nas próximas semanas.",
+      "kind": "Consulta",
+      "changeHint": "Para trocar o médico ou o tipo de consulta, cancele e faça um novo agendamento.",
+      "calendarHint": "Agenda de {{name}}"
+    }
+  },
+  "exam": {
+    "formLabel": "Dados do exame",
+    "title": "Agendar exame",
+    "subtitle": "Escolha o exame, a unidade e um horário livre.",
+    "submit": "Agendar exame",
+    "submitShort": "Agendar",
+    "booked": "Exame agendado. Apresente o código {{code}} na unidade.",
+    "unitGone": "Este local não faz mais este exame. Escolha outro.",
+    "examGone": "Este exame não está mais disponível neste local. Escolha outro.",
+    "summary": {
+      "title": "Seu exame",
+      "chooseExam": "Escolha o exame",
+      "note": "O exame já fica confirmado.",
+      "exam": "Exame",
+      "imaging": "Exame de imagem",
+      "lab": "Exame laboratorial"
+    },
+    "fields": {
+      "title": "Exame",
+      "exam": "Exame",
+      "examPlaceholder": "Escolha o exame",
+      "unit": "Unidade",
+      "unitPlaceholder": "Escolha o local",
+      "unitFirst": "Escolha o exame primeiro",
+      "unitLoading": "Carregando locais…",
+      "unitNone": "Nenhum local faz este exame"
+    },
+    "preparationAlert": "<strong>Preparo:</strong> {{preparation}}. Leve um documento com foto e o pedido médico.",
+    "noSlots": "Este local não tem vagas livres para o exame nas próximas semanas. Escolha outro local.",
+    "notesPlaceholder": "Algo que a unidade deva saber antes do exame",
+    "reschedule": {
+      "formLabel": "Novo horário do exame",
+      "confirmNote": "O novo horário já fica confirmado.",
+      "booked": "Exame reagendado.",
+      "empty": "Este local não tem outras vagas livres para o exame nas próximas semanas.",
+      "kind": "Exame",
+      "changeHint": "Para trocar o exame ou a unidade, cancele e faça um novo agendamento.",
+      "calendarHint": "Horários da {{unit}}"
+    }
+  },
+  "reschedule": {
+    "title": "Reagendar",
+    "subtitle": "Escolha uma nova data e horário. O restante continua igual.",
+    "gone": "Este agendamento não pode mais ser reagendado. Confira a lista atualizada.",
+    "current": "Atual",
+    "next": "Novo",
+    "chooseOther": "Escolha outro horário",
+    "submit": "Confirmar novo horário",
+    "submitShort": "Confirmar",
+    "summaryTitle": "Mudança de horário",
+    "before": "Antes: {{when}}",
+    "yourBooking": "Seu agendamento",
+    "locked": "Não muda",
+    "newWhen": "Nova data e horário"
+  }
+}

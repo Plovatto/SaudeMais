@@ -1,7 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 import { useEffect, useEffectEvent } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Trans, useTranslation } from 'react-i18next';
 import { LuClock, LuFlaskConical, LuMapPin } from 'react-icons/lu';
 import { BookingForm, fieldGrid, NotesCard, WhenCard } from '@components/booking-form/BookingForm';
 import { Reveal } from '@components/booking-form/Reveal';
@@ -14,26 +16,25 @@ import { whenText } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
 import { examApi, type ExamBooking } from './exam-api';
 import { emptyExam, examSchema } from './exam-schema';
-import { NO_PREPARATION } from './preparation';
+import { noPreparation } from './preparation';
 
 const FIELDS = ['examTypeId', 'unitId', 'startsAt', 'notes'] as const;
 
-const UNIT_GONE_MESSAGE = 'Este local não faz mais este exame. Escolha outro.';
-
-const examMessages = {
-  NOT_FOUND: 'Este exame não está mais disponível neste local. Escolha outro.',
-} as const;
-
-function unitsPlaceholder(examTypeId: string, units: ReturnType<typeof useActiveUnits>) {
-  if (!examTypeId) return 'Escolha o exame primeiro';
-  if (units.isPending) return 'Carregando locais…';
-  return units.data?.length === 0 ? 'Nenhum local faz este exame' : 'Escolha o local';
+function unitsPlaceholder(
+  t: TFunction<'booking'>,
+  examTypeId: string,
+  units: ReturnType<typeof useActiveUnits>,
+) {
+  if (!examTypeId) return t('exam.fields.unitFirst');
+  if (units.isPending) return t('exam.fields.unitLoading');
+  return units.data?.length === 0 ? t('exam.fields.unitNone') : t('exam.fields.unitPlaceholder');
 }
 
 export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }) {
+  const { t } = useTranslation(['booking', 'common']);
   const queryClient = useQueryClient();
   const form = useForm({ resolver: zodResolver(examSchema), defaultValues: emptyExam });
-  const { control, getValues, setValue, setError } = form;
+  const { control, getValues, setValue } = form;
   const [examTypeId, unitId] = useWatch({ control, name: ['examTypeId', 'unitId'] });
   const examTypes = useActiveExamTypes();
   const units = useActiveUnits(examTypeId);
@@ -44,7 +45,7 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
       load: (signal, page) => examApi.availability(unitId, examTypeId, page, signal),
       enabled: unitId !== '' && examTypeId !== '',
     },
-    messages: examMessages,
+    messages: { NOT_FOUND: t('exam.examGone') },
     onNotFound: () =>
       void queryClient.invalidateQueries({ queryKey: queryKeys.catalog.activeUnitsFor(examTypeId) }),
     book: (values) => examApi.book(toBody(values)),
@@ -55,7 +56,7 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
     if (!chosen || available.some((item) => item.id === chosen)) return;
     setValue('unitId', '');
     booking.clearDay();
-    setError('unitId', { message: UNIT_GONE_MESSAGE });
+    booking.setFieldError('unitId', 'booking:exam.unitGone');
   });
 
   useEffect(() => {
@@ -65,34 +66,34 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
   const examType = examTypes.data?.find((item) => item.id === examTypeId);
   const unit = units.data?.find((item) => item.id === unitId);
   const catalogError = examTypes.error ?? units.error;
-  const kind = examType?.kind === 'imaging' ? 'Exame de imagem' : 'Exame laboratorial';
+  const kind = examType?.kind === 'imaging' ? t('exam.summary.imaging') : t('exam.summary.lab');
 
   return (
     <BookingForm
-      label="Dados do exame"
-      heading={{ title: 'Agendar exame', subtitle: 'Escolha o exame, a unidade e um horário livre.' }}
+      label={t('exam.formLabel')}
+      heading={{ title: t('exam.title'), subtitle: t('exam.subtitle') }}
       booking={booking}
-      submitLabel="Agendar exame"
-      shortLabel="Agendar"
+      submitLabel={t('exam.submit')}
+      shortLabel={t('exam.submitShort')}
       summary={{
-        title: 'Seu exame',
+        title: t('exam.summary.title'),
         line: booking.startsAt ? whenText(booking.startsAt) : null,
-        sub: [examType?.name, unit?.name].filter(Boolean).join(' · ') || 'Escolha o exame',
-        note: 'O exame já fica confirmado.',
+        sub: [examType?.name, unit?.name].filter(Boolean).join(' · ') || t('exam.summary.chooseExam'),
+        note: t('exam.summary.note'),
         details: (
           <InfoList
             items={[
               {
                 key: 'exam',
                 icon: <LuFlaskConical />,
-                label: examType ? kind : 'Exame',
+                label: examType ? kind : t('exam.summary.exam'),
                 value: examType?.name ?? '—',
-                hint: examType && (examType.preparationNotes ?? NO_PREPARATION),
+                hint: examType && (examType.preparationNotes ?? noPreparation()),
               },
               {
                 key: 'unit',
                 icon: <LuMapPin />,
-                label: 'Local',
+                label: t('common:fields.unit'),
                 value: unit?.name ?? '—',
                 hint: unit?.address,
               },
@@ -113,7 +114,7 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
           />
         )}
       </Presence>
-      <SectionCard title="Exame">
+      <SectionCard title={t('exam.fields.title')}>
         <div className={fieldGrid}>
           <Controller
             control={control}
@@ -121,14 +122,14 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
             render={({ field, fieldState }) => (
               <Dropdown
                 ref={field.ref}
-                label="Exame"
-                placeholder="Escolha o exame"
+                label={t('exam.fields.exam')}
+                placeholder={t('exam.fields.examPlaceholder')}
                 icon={<LuFlaskConical />}
                 disabled={!examTypes.data}
                 options={(examTypes.data ?? []).map((item) => ({
                   value: item.id,
                   label: item.name,
-                  hint: item.preparationNotes ?? NO_PREPARATION,
+                  hint: item.preparationNotes ?? noPreparation(),
                 }))}
                 value={field.value}
                 error={fieldState.error?.message}
@@ -146,8 +147,8 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
             render={({ field, fieldState }) => (
               <Dropdown
                 ref={field.ref}
-                label="Unidade"
-                placeholder={unitsPlaceholder(examTypeId, units)}
+                label={t('exam.fields.unit')}
+                placeholder={unitsPlaceholder(t, examTypeId, units)}
                 icon={<LuMapPin />}
                 disabled={!examTypeId || !units.data?.length}
                 options={(units.data ?? []).map((item) => ({
@@ -169,20 +170,20 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
           {(type) => (
             <FormAlert tone="info" role="note" icon={<LuClock />}>
               <span className="font-normal">
-                <strong className="font-semibold">Preparo:</strong>{' '}
-                {type.preparationNotes ?? NO_PREPARATION.toLowerCase()}. Leve um documento com foto e o pedido
-                médico.
+                <Trans
+                  t={t}
+                  i18nKey="exam.preparationAlert"
+                  values={{ preparation: type.preparationNotes ?? t('preparation.noneInline') }}
+                  components={{ strong: <strong className="font-semibold" /> }}
+                />
               </span>
             </FormAlert>
           )}
         </Presence>
       </SectionCard>
       <Reveal show={examTypeId !== '' && unitId !== ''} className="flex flex-col gap-4 lg:gap-5">
-        <WhenCard
-          booking={booking}
-          emptyNote="Este local não tem vagas livres para o exame nas próximas semanas. Escolha outro local."
-        />
-        <NotesCard booking={booking} placeholder="Algo que a unidade deva saber antes do exame" />
+        <WhenCard booking={booking} emptyNote={t('exam.noSlots')} />
+        <NotesCard booking={booking} placeholder={t('exam.notesPlaceholder')} />
       </Reveal>
     </BookingForm>
   );

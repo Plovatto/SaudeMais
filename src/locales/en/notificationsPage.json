@@ -1,0 +1,39 @@
+{
+  "title": "Notifications",
+  "close": "Close notifications",
+  "viewAll": "View all notifications",
+  "allRead": "All caught up",
+  "markAllRead": "Mark all as read",
+  "unreadFlag": " (unread)",
+  "unread_zero": "{{count}} unread",
+  "unread_one": "{{count}} unread",
+  "unread_other": "{{count}} unread",
+  "unreadNoun_zero": "unread",
+  "unreadNoun_one": "unread",
+  "unreadNoun_other": "unread",
+  "new_zero": "{{count}} new",
+  "new_one": "{{count}} new",
+  "new_other": "{{count}} new",
+  "bell": {
+    "label": "Notifications, {{unread}}",
+    "announce": "New notification. {{unread}}."
+  },
+  "list": {
+    "today": "Today",
+    "earlier": "Earlier",
+    "emptyTitle": "No notifications",
+    "emptyDescription": "When there is news, it will show up here."
+  },
+  "page": {
+    "subtitle": {
+      "patient": "Updates about your bookings and results.",
+      "doctor": "Updates about requests and changes to your schedule.",
+      "admin": "Updates about sign-ups and clinic operations."
+    },
+    "region": "Notifications for the {{role}} profile"
+  },
+  "last": {
+    "heading": "Latest notification",
+    "label": "Latest update"
+  }
+}

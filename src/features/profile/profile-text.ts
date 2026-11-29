@@ -1,6 +1,6 @@
 import { formatDate, formatSince, todayInSaoPaulo } from '@lib/date';
+import { i18n } from '@lib/i18n';
 import { formatPhone } from '@lib/phone';
-import { plural } from '@lib/plural';
 
 function ageOf(birthDate: string, today = todayInSaoPaulo()): number {
   const years = Number(today.slice(0, 4)) - Number(birthDate.slice(0, 4));
@@ -8,8 +8,7 @@ function ageOf(birthDate: string, today = todayInSaoPaulo()): number {
 }
 
 export const ageText = (birthDate: string) => {
-  const age = ageOf(birthDate);
-  return plural(age, 'ano', 'anos');
+  return i18n.t('profile:age', { count: ageOf(birthDate) });
 };
 
 export const birthDateText = (birthDate: string) => `${formatDate(birthDate)} · ${ageText(birthDate)}`;
@@ -17,4 +16,6 @@ export const birthDateText = (birthDate: string) => `${formatDate(birthDate)} ·
 export const phoneText = (phone: string | null) => (phone ? formatPhone(phone) : null);
 
 export const passwordChangeText = (changedAt: string | null | undefined) =>
-  changedAt ? `Última alteração ${formatSince(changedAt)}` : 'Ainda não foi alterada';
+  changedAt
+    ? i18n.t('profile:passwordChanged', { since: formatSince(changedAt) })
+    : i18n.t('profile:passwordNeverChanged');

@@ -2,17 +2,21 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState, type ReactNode, type RefObject } from 'react';
 import { LuCircleX } from 'react-icons/lu';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { Button, Dialog, FormAlert, Textarea, useToast } from '@components/ui';
 import { footerBar } from '@components/ui/styles';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { cx } from '@lib/cx';
+import { i18n } from '@lib/i18n';
 import { FREE_TEXT_MAX, freeText } from '@lib/validation/text';
 import { isStale, staleMessages } from './stale-appointment';
 
 const schemas = {
   optional: z.object({ reason: freeText() }),
-  required: z.object({ reason: freeText().min(1, 'Informe o motivo do cancelamento.') }),
+  required: z.object({
+    reason: freeText().min(1, { error: () => i18n.t('bookings:cancelDialog.reasonRequired') }),
+  }),
 };
 
 type CancelValues = z.infer<typeof schemas.optional>;
@@ -47,6 +51,7 @@ function CancelForm({
   refresh,
   onClose,
 }: CancelFormProps) {
+  const { t } = useTranslation(['bookings', 'common']);
   const { show } = useToast();
   const [stale, setStale] = useState(false);
   const {
@@ -87,9 +92,11 @@ function CancelForm({
       {warning}
       {mode !== 'none' && (
         <Textarea
-          label={mode === 'required' ? 'Motivo' : 'Motivo (opcional)'}
+          label={t(
+            mode === 'required' ? 'bookings:cancelDialog.reason' : 'bookings:cancelDialog.reasonOptional',
+          )}
           required={mode === 'required'}
-          placeholder="Conte brevemente o motivo"
+          placeholder={t('bookings:cancelDialog.reasonPlaceholder')}
           maxLength={FREE_TEXT_MAX}
           disabled={stale}
           error={errors.reason?.message}
@@ -101,7 +108,7 @@ function CancelForm({
         className={cx(footerBar, '-mx-6 -mb-6 grid grid-cols-2 gap-2.5 px-6 py-3.5 sm:flex sm:justify-end')}
       >
         <Button variant="secondary" onClick={onClose} className={stale ? 'col-span-2' : undefined}>
-          Voltar
+          {t('common:actions.back')}
         </Button>
         {!stale && (
           <Button type="submit" variant="danger" loading={isSubmitting}>
@@ -136,12 +143,13 @@ export function CancelBookingDialog({
   reason = 'optional',
   cancel,
   warning,
-  confirmLabel = 'Cancelar agendamento',
-  success = 'Agendamento cancelado.',
+  confirmLabel,
+  success,
   refresh,
   onClose,
   fallbackFocus,
 }: CancelBookingDialogProps) {
+  const { t } = useTranslation('bookings');
   return (
     <Dialog
       open={target !== null}
@@ -160,8 +168,8 @@ export function CancelBookingDialog({
           reason={reason}
           cancel={cancel}
           warning={warning}
-          confirmLabel={confirmLabel}
-          success={success}
+          confirmLabel={confirmLabel ?? t('cancelDialog.confirm')}
+          success={success ?? t('cancelDialog.success')}
           refresh={refresh}
           onClose={onClose}
         />

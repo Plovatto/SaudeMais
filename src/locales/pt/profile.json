@@ -1,0 +1,106 @@
+{
+  "subtitle": "Seus dados, segurança e preferências.",
+  "tabsLabel": "Seções do perfil",
+  "tabs": {
+    "personal": "Dados pessoais",
+    "security": "Segurança",
+    "preferences": "Preferências"
+  },
+  "hero": {
+    "label": "Resumo do perfil",
+    "edit": "Editar perfil",
+    "noPhone": "Telefone não informado"
+  },
+  "age_zero": "{{count}} anos",
+  "age_one": "{{count}} ano",
+  "age_other": "{{count}} anos",
+  "passwordChanged": "Última alteração {{since}}",
+  "passwordNeverChanged": "Ainda não foi alterada",
+  "personal": {
+    "title": "Dados pessoais",
+    "editLabel": "Editar dados pessoais",
+    "edit": "Editar",
+    "birthDate": "Nascimento",
+    "missing": "Não informado",
+    "fixed": "Fixo",
+    "fixedNote": ": usado para entrar, não pode ser alterado."
+  },
+  "security": {
+    "title": "Segurança",
+    "change": "Alterar",
+    "changeLabel": "Alterar senha",
+    "signOutMeta": "Encerra a sessão neste aparelho",
+    "signOut": "Sair"
+  },
+  "sessions": {
+    "title": "Sessões ativas",
+    "devices_zero": "{{count}} aparelhos",
+    "devices_one": "{{count}} aparelho",
+    "devices_other": "{{count}} aparelhos",
+    "lastUsed": "Último acesso em {{date}}",
+    "current": "Esta sessão",
+    "end": "Encerrar",
+    "endLabel": "Encerrar sessão: {{device}}",
+    "hint": "Se não reconhecer um aparelho, encerre a sessão e troque a senha.",
+    "endOthers": "Encerrar as outras",
+    "endAll": "Sair de todas as sessões",
+    "ended": "Sessão encerrada.",
+    "endedOthers": "As outras sessões foram encerradas.",
+    "unknownDevice": "Dispositivo desconhecido",
+    "deviceOn": "{{browser}} no {{system}}",
+    "confirm": {
+      "title": "Sair de todas as sessões?",
+      "description": "Sua conta será encerrada em todos os aparelhos, inclusive neste. Para voltar, entre de novo.",
+      "confirm": "Sair de todas"
+    }
+  },
+  "emailPreferences": {
+    "title": "Avisos por e-mail",
+    "topics": {
+      "booking_reminder": {
+        "title": "Lembrete por e-mail",
+        "description": "Enviado 24 horas antes de consultas e exames."
+      },
+      "booking_decision": {
+        "title": "Confirmações",
+        "description": "Quando um pedido for confirmado, cancelado ou não puder ser confirmado."
+      },
+      "exam_result": {
+        "title": "Resultado disponível",
+        "description": "Quando um exame for liberado."
+      },
+      "appointment_request": {
+        "title": "Novos pedidos",
+        "description": "Quando um paciente pedir ou reagendar uma consulta."
+      },
+      "appointment_cancellation": {
+        "title": "Cancelamentos",
+        "description": "Quando uma consulta for cancelada."
+      },
+      "user_registration": {
+        "title": "Novos cadastros",
+        "description": "Quando uma conta nova for criada."
+      }
+    }
+  },
+  "edit": {
+    "submit": "Salvar alterações",
+    "saved": "Dados atualizados.",
+    "birthDate": "Data de nascimento",
+    "birthDateHint": "Opcional. Deixe em branco para remover.",
+    "emailHint": "Usado para entrar. Para trocar, fale com a administração."
+  },
+  "password": {
+    "title": "Alterar senha",
+    "current": "Senha atual",
+    "note": "Ao trocar a senha, as outras sessões da conta são encerradas.",
+    "changed": "Senha alterada. As outras sessões foram encerradas."
+  },
+  "validation": {
+    "currentRequired": "Informe a senha atual.",
+    "lettersAndNumbers": "A senha precisa ter letras e números.",
+    "differsFromCurrent": "A nova senha precisa ser diferente da atual.",
+    "birthDateRange": "Informe uma data de nascimento de até {{years}} anos atrás, sem passar de hoje.",
+    "incompleteBirthDate": "Complete a data de nascimento ou deixe o campo em branco."
+  }
+}

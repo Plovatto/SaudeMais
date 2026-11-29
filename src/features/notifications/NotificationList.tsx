@@ -1,5 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { IconType } from 'react-icons';
 import {
   LuBell,
@@ -104,6 +105,7 @@ interface ItemProps {
 }
 
 function NotificationItem({ notification, role, variant, index }: ItemProps) {
+  const { t } = useTranslation('notificationsPage');
   const markRead = useMarkNotificationRead();
   const { title, body } = notificationText(notification);
   const { icon: Icon, tone } = visuals[notification.type] ?? fallbackVisual;
@@ -140,7 +142,7 @@ function NotificationItem({ notification, role, variant, index }: ItemProps) {
           )}
         >
           {title}
-          {unread && <span className="sr-only"> (não lida)</span>}
+          {unread && <span className="sr-only">{t('unreadFlag')}</span>}
         </span>
         <span className={cx('text-text-secondary break-words', look.text)}>{body}</span>
         <time
@@ -159,18 +161,21 @@ function NotificationItem({ notification, role, variant, index }: ItemProps) {
   );
 }
 
+type Day = 'today' | 'earlier';
+
 interface Group {
-  day: string;
+  day: Day;
   items: UserNotification[];
 }
 
 function groupByRecency(items: UserNotification[], perGroup: number): Group[] {
   const today = todayInSaoPaulo();
   const isToday = (item: UserNotification) => civilDateInSaoPaulo(new Date(item.createdAt)) === today;
-  return [
-    { day: 'Hoje', items: items.filter(isToday) },
-    { day: 'Anteriores', items: items.filter((item) => !isToday(item)) },
-  ]
+  const groups: Group[] = [
+    { day: 'today', items: items.filter(isToday) },
+    { day: 'earlier', items: items.filter((item) => !isToday(item)) },
+  ];
+  return groups
     .map((group) => ({ ...group, items: group.items.slice(0, perGroup) }))
     .filter((group) => group.items.length > 0);
 }
@@ -182,13 +187,14 @@ interface GroupProps {
 }
 
 function NotificationGroup({ group, role, variant }: GroupProps) {
+  const { t } = useTranslation('notificationsPage');
   const dayId = useId();
   const look = looks[variant];
   const Heading = variant === 'page' ? 'h2' : 'h3';
   return (
     <div className={look.group}>
       <Heading id={dayId} className={look.day}>
-        {group.day}
+        {t(`list.${group.day}`)}
       </Heading>
       <AnimatedList
         aria-labelledby={dayId}
@@ -223,6 +229,7 @@ export function NotificationList({
   placeholders,
   perGroup = Number.POSITIVE_INFINITY,
 }: NotificationListProps) {
+  const { t } = useTranslation('notificationsPage');
   const padding = variant === 'page' ? sectionPad : 'px-4 py-3';
   const state = query.isPending
     ? 'loading'
@@ -246,8 +253,8 @@ export function NotificationList({
       ) : query.data.items.length === 0 ? (
         <EmptyState
           icon={<LuBellOff />}
-          title="Nenhuma notificação"
-          description="Quando houver novidades, elas aparecem aqui."
+          title={t('list.emptyTitle')}
+          description={t('list.emptyDescription')}
           className="px-4 py-8"
         />
       ) : (

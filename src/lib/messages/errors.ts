@@ -6,6 +6,9 @@ type ErrorCode = keyof typeof errors.codes;
 
 const isErrorCode = (code: string): code is ErrorCode => i18n.exists(`errors:codes.${code}`);
 
+export const errorCodeKey = (code: string) =>
+  isErrorCode(code) ? (`errors:codes.${code}` as const) : undefined;
+
 export const genericErrorMessage = () => i18n.t('errors:generic');
 
 export const noLinkMessage = () => i18n.t('errors:noLink');

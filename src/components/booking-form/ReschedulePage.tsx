@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { LuChevronDown, LuLock, LuMapPin, LuTriangleAlert } from 'react-icons/lu';
 import { useParams } from 'react-router';
 import { z } from 'zod';
 import { DateTile } from '@components/bookings/DateTile';
-import { RESCHEDULE_CLOSED_NOTE, rescheduleBlockedNotes } from '@components/bookings/reschedule-text';
+import { rescheduleBlockedNotes, rescheduleClosedNote } from '@components/bookings/reschedule-text';
 import { PageHeader } from '@components/layout/PageHeader';
 import { FormAlert, InfoList, QueryError, SectionCard, Skeleton, Swap, TextLink } from '@components/ui';
 import { PATIENT_BOOKINGS_PATH } from '@constants/areas';
@@ -15,6 +16,7 @@ import type { PatientBooking } from '@lib/api/models';
 import { softTones } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import { civilDateInSaoPaulo, middayOf, whenText } from '@lib/date';
+import { i18n } from '@lib/i18n';
 import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
 import type { AvailableDay, WindowPage } from './availability';
@@ -33,17 +35,20 @@ const fieldAliases = { newStartsAt: 'startsAt' } as const;
 
 const POLICY_CODES = new Set(['RESCHEDULE_WINDOW_CLOSED', 'RESCHEDULE_LIMIT', 'INVALID_STATE', 'NOT_FOUND']);
 
-const GONE_MESSAGE = 'Este agendamento não pode mais ser reagendado. Confira a lista atualizada.';
-
-const rescheduleMessages = { NOT_FOUND: GONE_MESSAGE } as const;
+const useGoneMessages = () => {
+  const { t } = useTranslation('booking', { keyPrefix: 'reschedule' });
+  const gone = t('gone');
+  return { gone, messages: { NOT_FOUND: gone } as const };
+};
 
 function ClosedNote({ message, alert = false }: { message: string; alert?: boolean }) {
+  const { t } = useTranslation();
   return (
     <FormAlert {...(!alert && ({ tone: 'warning', role: 'note' } as const))}>
       <span>
         {message}{' '}
         <TextLink to={PATIENT_BOOKINGS_PATH} className="text-current">
-          Voltar para meus agendamentos
+          {t('actions.backToBookings')}
         </TextLink>
       </span>
     </FormAlert>
@@ -84,10 +89,11 @@ function SwapRow({
 }
 
 function TimeSwap({ current, next, moved }: { current: string; next: string; moved: boolean }) {
+  const { t } = useTranslation('booking', { keyPrefix: 'reschedule' });
   return (
     <dl className="flex flex-col gap-1.5">
       <SwapRow
-        label="Atual"
+        label={t('current')}
         startsAt={current}
         text={whenText(current)}
         muted
@@ -100,9 +106,9 @@ function TimeSwap({ current, next, moved }: { current: string; next: string; mov
         </span>
       </div>
       <SwapRow
-        label="Novo"
+        label={t('next')}
         startsAt={next}
-        text={moved ? whenText(next) : 'Escolha outro horário'}
+        text={moved ? whenText(next) : t('chooseOther')}
         className="border-role-soft-strong bg-[color-mix(in_oklab,var(--role-soft)_45%,var(--surface))]"
         tileClassName={moved ? 'motion-safe:animate-pop' : ''}
         textClassName={moved ? 'text-text' : 'text-text-muted'}
@@ -147,9 +153,9 @@ interface ReschedulePageProps<B extends Reschedulable> extends RescheduleFormPro
   actionsOf: (booking: B) => PatientBooking['actions'] | null;
 }
 
-const HEADING = {
-  title: 'Reagendar',
-  subtitle: 'Escolha uma nova data e horário. O restante continua igual.',
+const useHeading = () => {
+  const { t } = useTranslation('booking', { keyPrefix: 'reschedule' });
+  return { title: t('title'), subtitle: t('subtitle') };
 };
 
 function RescheduleForm<B extends Reschedulable>({
@@ -163,6 +169,9 @@ function RescheduleForm<B extends Reschedulable>({
   availability,
   reschedule,
 }: RescheduleFormProps<B> & { current: B }) {
+  const { t } = useTranslation('booking', { keyPrefix: 'reschedule' });
+  const heading = useHeading();
+  const { gone, messages } = useGoneMessages();
   const queryClient = useQueryClient();
   const onBooked = useBookedRedirect<B>(() => bookedMessage);
   const [closed, setClosed] = useState<string | null>(null);
@@ -185,12 +194,12 @@ function RescheduleForm<B extends Reschedulable>({
     },
     fieldByCode,
     fieldAliases,
-    messages: rescheduleMessages,
-    onNotFound: () => close(GONE_MESSAGE),
+    messages,
+    onNotFound: () => close(gone),
     book: ({ startsAt }) =>
       reschedule(current, startsAt).catch((error: unknown) => {
         if (error instanceof ApiError && POLICY_CODES.has(error.code)) {
-          close(errorMessage(error, rescheduleMessages));
+          close(errorMessage(error, messages));
         }
         throw error;
       }),
@@ -211,21 +220,21 @@ function RescheduleForm<B extends Reschedulable>({
     <Swap state={closed ? 'closed' : 'form'}>
       {closed ? (
         <>
-          <PageHeader {...HEADING} />
+          <PageHeader {...heading} />
           <ClosedNote message={closed} alert />
         </>
       ) : (
         <BookingForm
           label={formLabel}
-          heading={HEADING}
+          heading={heading}
           booking={booking}
           ready={moved}
-          submitLabel="Confirmar novo horário"
-          shortLabel="Confirmar"
+          submitLabel={t('submit')}
+          shortLabel={t('submitShort')}
           summary={{
-            title: 'Mudança de horário',
+            title: t('summaryTitle'),
             line: moved ? whenText(booking.startsAt) : null,
-            sub: `Antes: ${whenText(current.startsAt)}`,
+            sub: t('before', { when: whenText(current.startsAt) }),
             note: confirmNote,
             details: (
               <TimeSwap
@@ -237,7 +246,7 @@ function RescheduleForm<B extends Reschedulable>({
           }}
         >
           <SectionCard
-            title="Seu agendamento"
+            title={t('yourBooking')}
             action={
               <span
                 className={cx(
@@ -246,7 +255,7 @@ function RescheduleForm<B extends Reschedulable>({
                 )}
               >
                 <LuLock aria-hidden className="size-3 shrink-0 -translate-y-px" />
-                Não muda
+                {t('locked')}
               </span>
             }
           >
@@ -262,7 +271,7 @@ function RescheduleForm<B extends Reschedulable>({
                 {
                   key: 'unit',
                   icon: <LuMapPin />,
-                  label: 'Local',
+                  label: i18n.t('common:fields.unit'),
                   value: locked.unitName,
                   hint: locked.unitAddress,
                 },
@@ -272,7 +281,7 @@ function RescheduleForm<B extends Reschedulable>({
           </SectionCard>
           <WhenCard
             booking={booking}
-            title="Nova data e horário"
+            title={t('newWhen')}
             hint={locked.calendarHint}
             current={current.startsAt}
             emptyNote={emptyNote}
@@ -295,6 +304,8 @@ export function ReschedulePage<B extends Reschedulable>({
   actionsOf,
   ...form
 }: ReschedulePageProps<B>) {
+  const heading = useHeading();
+  const { gone: goneMessage } = useGoneMessages();
   const id = useParams().id ?? '';
   const detail = useQuery({
     queryKey: queryKeys.patient.booking(kind, id),
@@ -320,19 +331,19 @@ export function ReschedulePage<B extends Reschedulable>({
         <RescheduleForm {...form} current={detail.data} />
       ) : (
         <>
-          <PageHeader {...HEADING} />
+          <PageHeader {...heading} />
           {detail.isPending && (
             <div aria-busy="true" className="flex flex-col gap-4">
               <Skeleton className="rounded-card h-40" />
               <Skeleton className="rounded-card h-72" />
             </div>
           )}
-          {gone && <ClosedNote message={GONE_MESSAGE} />}
+          {gone && <ClosedNote message={goneMessage} />}
           {detail.isError && !gone && (
             <QueryError error={detail.error} onRetry={() => void detail.refetch()} />
           )}
           {detail.data && (
-            <ClosedNote message={(blocked && rescheduleBlockedNotes[blocked]) ?? RESCHEDULE_CLOSED_NOTE} />
+            <ClosedNote message={(blocked && rescheduleBlockedNotes[blocked]) ?? rescheduleClosedNote()} />
           )}
         </>
       )}

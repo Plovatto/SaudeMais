@@ -1,0 +1,19 @@
+{
+  "severity": {
+    "info": "Informativo",
+    "warning": "Atenção",
+    "critical": "Crítico"
+  },
+  "audience": {
+    "patient": "Pacientes",
+    "doctor": "Médicos",
+    "admin": "Administradores"
+  },
+  "banner": {
+    "label": "Comunicados",
+    "previous": "Comunicado anterior",
+    "next": "Próximo comunicado",
+    "position": "{{index}} de {{total}}",
+    "dismiss": "Dispensar o comunicado {{title}}"
+  }
+}

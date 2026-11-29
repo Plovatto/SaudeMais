@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { i18n } from '@lib/i18n';
 import { freeText } from '@lib/validation/text';
 
-export const choice = (message: string) => z.string().min(1, message);
+export const choice = (message: () => string) => z.string().min(1, { error: message });
 
 export const slotShape = {
-  date: choice('Escolha a data.'),
-  startsAt: choice('Escolha o horário.'),
+  date: choice(() => i18n.t('booking:validation.date')),
+  startsAt: choice(() => i18n.t('booking:validation.startsAt')),
   notes: freeText(),
 };
 

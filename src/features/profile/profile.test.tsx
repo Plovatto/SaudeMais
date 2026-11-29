@@ -1,6 +1,7 @@
-import { screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SESSION_STORAGE_KEY } from '@lib/auth/token-store';
+import { i18n } from '@lib/i18n';
 import { THEME_STORAGE_KEY } from '@lib/theme';
 import { passwordSchema } from './profile-schemas';
 import {
@@ -58,6 +59,9 @@ function serve(user: ServedUser, routes: Record<string, Route> = {}) {
   });
   return serveApi(user.roles, Object.fromEntries(served), user).fetchMock;
 }
+
+const apiDefaults = () =>
+  Object.fromEntries(Object.entries(defaults).map(([path, response]) => [path, () => response]));
 
 const openProfile = (base = '/paciente', tab = '') => renderApp(`${base}/perfil${tab ? `?aba=${tab}` : ''}`);
 
@@ -219,6 +223,29 @@ describe('profile page', () => {
       await drawer.findByText('Complete a data de nascimento ou deixe o campo em branco.'),
     ).toBeInTheDocument();
     expect(patch).not.toHaveBeenCalledWith('PATCH', expect.anything());
+  });
+
+  it('translates the incomplete birth date error when the language changes', async () => {
+    serve({ ...testUser(), birthDate: '1986-03-12' });
+    const { user } = openProfile();
+
+    const drawer = await openDrawer(user, 'Editar perfil');
+    Object.defineProperty(drawer.getByLabelText('Data de nascimento'), 'validity', {
+      value: { badInput: true },
+    });
+    await user.type(drawer.getByLabelText('Nome completo'), ' Souza');
+    await user.click(drawer.getByRole('button', { name: 'Salvar alterações' }));
+    const portuguese = 'Complete a data de nascimento ou deixe o campo em branco.';
+    expect(await drawer.findByText(portuguese)).toBeInTheDocument();
+
+    await act(() => i18n.changeLanguage('en'));
+    expect(
+      await drawer.findByText('Complete the date of birth or leave the field blank.'),
+    ).toBeInTheDocument();
+    expect(drawer.queryByText(portuguese)).not.toBeInTheDocument();
+
+    await act(() => i18n.changeLanguage('pt'));
+    expect(await drawer.findByText(portuguese)).toBeInTheDocument();
   });
 
   it('sends null to remove the phone', async () => {
@@ -701,5 +728,73 @@ describe('sessions failures', () => {
     expect(screen.getAllByRole('alert').some((element) => element.textContent?.trim())).toBe(true);
     expect(router.state.location.pathname).toBe('/paciente/perfil');
     expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBe(TEST_TOKEN);
+  });
+});
+
+describe('profile page in English', { timeout: 15_000 }, () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  afterEach(async () => {
+    await i18n.changeLanguage('pt');
+  });
+
+  const english = (extra: object = {}) => ({
+    ...testUser(),
+    locale: 'en' as const,
+    birthDate: '1986-03-12',
+    passwordChangedAt: null,
+    ...extra,
+  });
+
+  it('shows the personal details and the edit drawer in English', async () => {
+    serveApi(['patient'], apiDefaults(), english());
+    const { user } = openProfile();
+
+    expect(await screen.findByRole('heading', { name: 'My profile' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Personal details' })).toBeInTheDocument();
+    expect(screen.getByText('Fixed')).toBeInTheDocument();
+    expect(screen.getByText('No phone number')).toBeInTheDocument();
+    expect(screen.getAllByText(/years old/).length).toBeGreaterThan(0);
+
+    const drawer = await openDrawer(user, 'Edit profile');
+    expect(drawer.getByLabelText('Date of birth')).toBeInTheDocument();
+    expect(drawer.getByText('Used to sign in. To change it, contact the administration.')).toBeVisible();
+    expect(drawer.getByRole('button', { name: 'Save changes' })).toBeDisabled();
+  });
+
+  it('shows the security tab, sessions and password drawer in English', async () => {
+    serveApi(['patient'], apiDefaults(), english());
+    const { user } = openProfile('/paciente', 'seguranca');
+
+    expect(await screen.findByText('Never changed')).toBeInTheDocument();
+    expect(await screen.findByText('2 devices')).toBeInTheDocument();
+    expect(screen.getByText('Chrome on Windows')).toBeInTheDocument();
+    expect(screen.getByText('Unknown device')).toBeInTheDocument();
+    expect(screen.getByText('This session')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign out of all sessions' })).toBeInTheDocument();
+
+    const drawer = await openDrawer(user, 'Change password');
+    expect(drawer.getByLabelText('Current password')).toBeInTheDocument();
+    expect(drawer.getByLabelText('New password')).toBeInTheDocument();
+    const result = passwordSchema.safeParse({
+      currentPassword: 'abcdefgh',
+      password: 'abcdefgh',
+      passwordConfirmation: 'abcdefgh',
+    });
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+      'The password must have letters and numbers.',
+      'The new password must be different from the current one.',
+    ]);
+  });
+
+  it('shows the email notices in English', async () => {
+    serveApi(['patient'], apiDefaults(), english());
+    openProfile('/paciente', 'preferencias');
+
+    expect(await screen.findByText('Email notices')).toBeInTheDocument();
+    expect(await screen.findByText('Email reminder')).toBeInTheDocument();
+    expect(screen.getByText('Sent 24 hours before appointments and exams.')).toBeInTheDocument();
   });
 });

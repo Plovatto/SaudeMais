@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuMonitor, LuSmartphone } from 'react-icons/lu';
 import {
   AnimatedList,
@@ -19,14 +20,12 @@ import { cx } from '@lib/cx';
 import { useSignOut } from '@lib/auth/useSignOut';
 import { formatDateTime } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors';
-import { plural } from '@lib/plural';
 import { queryKeys } from '@lib/query-keys';
 import { describeUserAgent, isMobileUserAgent } from '@lib/user-agent';
 import { endAllSessions, endOtherSessions, endSession, listSessions } from './profile-api';
 
-const devicesText = (count: number) => plural(count, 'aparelho', 'aparelhos');
-
 export function SessionsSection() {
+  const { t } = useTranslation('profile');
   const signOut = useSignOut();
   const queryClient = useQueryClient();
   const { show } = useToast();
@@ -45,12 +44,12 @@ export function SessionsSection() {
   };
   const endOne = useMutation({
     mutationFn: endSession,
-    onSuccess: ended('Sessão encerrada.'),
+    onSuccess: ended(t('sessions.ended')),
     onError: failed,
   });
   const endOthers = useMutation({
     mutationFn: endOtherSessions,
-    onSuccess: ended('As outras sessões foram encerradas.'),
+    onSuccess: ended(t('sessions.endedOthers')),
     onError: failed,
   });
 
@@ -72,9 +71,15 @@ export function SessionsSection() {
 
   return (
     <SectionCard
-      title="Sessões ativas"
+      title={t('sessions.title')}
       flush
-      action={list && <span className="text-text-muted text-[0.8125rem]">{devicesText(list.length)}</span>}
+      action={
+        list && (
+          <span className="text-text-muted text-[0.8125rem]">
+            {t('sessions.devices', { count: list.length })}
+          </span>
+        )
+      }
     >
       <Reveal value={sessions.isError ? errorMessage(sessions.error) : null}>
         {(message) => (
@@ -101,23 +106,23 @@ export function SessionsSection() {
                   }
                   title={device}
                   titleClassName="truncate"
-                  meta={`Último acesso em ${formatDateTime(session.lastUsedAt)}`}
+                  meta={t('sessions.lastUsed', { date: formatDateTime(session.lastUsedAt) })}
                   metaClassName="tabular-nums"
                   trailing={
                     session.current ? (
                       <StatusChip tone="info" dot={false}>
-                        Esta sessão
+                        {t('sessions.current')}
                       </StatusChip>
                     ) : (
                       <Button
                         variant="danger-outline"
                         size="sm"
-                        aria-label={`Encerrar sessão: ${device}`}
+                        aria-label={t('sessions.endLabel', { device })}
                         disabled={endOne.isPending && endOne.variables !== session.id}
                         loading={endOne.isPending && endOne.variables === session.id}
                         onClick={() => endOne.mutate(session.id)}
                       >
-                        Encerrar
+                        {t('sessions.end')}
                       </Button>
                     )
                   }
@@ -130,9 +135,7 @@ export function SessionsSection() {
         )}
       </Swap>
       <div className={cx(footerBar, 'flex flex-wrap items-center gap-3 px-4 py-3 lg:px-5')}>
-        <p className="text-text-muted min-w-0 flex-1 basis-56 text-xs">
-          Se não reconhecer um aparelho, encerre a sessão e troque a senha.
-        </p>
+        <p className="text-text-muted min-w-0 flex-1 basis-56 text-xs">{t('sessions.hint')}</p>
         <div className="flex flex-wrap gap-2">
           <Button
             variant="secondary"
@@ -141,10 +144,10 @@ export function SessionsSection() {
             loading={endOthers.isPending}
             onClick={() => endOthers.mutate()}
           >
-            Encerrar as outras
+            {t('sessions.endOthers')}
           </Button>
           <Button variant="danger-ghost" size="sm" onClick={() => setConfirming(true)}>
-            Sair de todas as sessões
+            {t('sessions.endAll')}
           </Button>
         </div>
       </div>
@@ -158,9 +161,9 @@ export function SessionsSection() {
       <ConfirmDialog
         open={confirming}
         onClose={() => setConfirming(false)}
-        title="Sair de todas as sessões?"
-        description="Sua conta será encerrada em todos os aparelhos, inclusive neste. Para voltar, entre de novo."
-        confirmLabel="Sair de todas"
+        title={t('sessions.confirm.title')}
+        description={t('sessions.confirm.description')}
+        confirmLabel={t('sessions.confirm.confirm')}
         loading={ending}
         onConfirm={() => void endEverywhere()}
       />

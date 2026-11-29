@@ -54,11 +54,11 @@ const SEARCH_PARAM = 'busca';
 const RESET_SELECTION = [SELECTED_PARAM];
 
 const STATUS_TABS = [
-  { value: AGENDA_TABS.all, tab: 'all' },
-  { value: AGENDA_TABS.pending, tab: 'pending' },
-  { value: AGENDA_TABS.confirmed, tab: 'confirmed' },
-  { value: AGENDA_TABS.awaiting, tab: 'awaiting' },
-  { value: AGENDA_TABS.history, tab: 'history' },
+  { value: AGENDA_TABS.all, tab: 'all', label: 'agenda.status.all' },
+  { value: AGENDA_TABS.pending, tab: 'pending', label: 'common:bookingStatus.pendingDoctor' },
+  { value: AGENDA_TABS.confirmed, tab: 'confirmed', label: 'agenda.status.confirmed' },
+  { value: AGENDA_TABS.awaiting, tab: 'awaiting', label: 'common:bookingStatus.awaiting' },
+  { value: AGENDA_TABS.history, tab: 'history', label: 'agenda.status.history' },
 ] as const;
 
 type View = (typeof AGENDA_VIEWS)[keyof typeof AGENDA_VIEWS];
@@ -88,7 +88,7 @@ function rowFor({ selectedId, desktop, now, onView }: SelectionProps) {
 }
 
 export function DoctorAgendaPage() {
-  const { t } = useTranslation('doctorAgenda');
+  const { t } = useTranslation(['doctorAgenda', 'common']);
   const now = useNow();
   const today = civilDateInSaoPaulo(now);
   const detailId = useId();
@@ -212,9 +212,9 @@ export function DoctorAgendaPage() {
                 id={STATUS_ID}
                 label={t('agenda.status.label')}
                 variant="chip"
-                items={STATUS_TABS.map(({ value, tab }) => ({
+                items={STATUS_TABS.map(({ value, tab, label }) => ({
                   value,
-                  label: t(`agenda.status.${tab}`),
+                  label: t(label),
                   count: counts && tab !== 'all' ? counts[tab] : undefined,
                 }))}
                 value={list.tab.value}

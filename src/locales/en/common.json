@@ -37,7 +37,10 @@
     "accept": "Accept",
     "decline": "Decline",
     "showPassword": "Show password",
-    "viewTable": "View table"
+    "viewTable": "View table",
+    "backToBookings": "Back to my bookings",
+    "seeAll": "See all",
+    "seeDetails": ", view details"
   },
   "status": {
     "loading": "Loading",
@@ -85,7 +88,9 @@
     "otherFullNamePlaceholder": "First and last name",
     "phone": "Phone",
     "phonePlaceholder": "(99) 99999-9999",
-    "phoneHint": "Optional, with area code. Leave blank to remove it."
+    "phoneHint": "Optional, with area code. Leave blank to remove it.",
+    "unit": "Unit",
+    "examCode": "Exam code"
   },
   "newPassword": {
     "create": {
@@ -156,5 +161,15 @@
     "days": "{{value}} days",
     "points": "{{value}} pp",
     "hours": "{{value}} h"
+  },
+  "bookingStatus": {
+    "confirmed": "Confirmed",
+    "awaiting": "Awaiting record",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "no_show": "No-show",
+    "expired": "Not confirmed",
+    "pending": "Pending",
+    "pendingDoctor": "To confirm"
   }
 }

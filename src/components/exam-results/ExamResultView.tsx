@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Note } from '@components/bookings/BookingDetails';
 import type { ExamResult } from '@lib/api/models';
 import { formatDateTime } from '@lib/date';
@@ -15,6 +16,7 @@ export function ExamResultView({
   result: { booking, current, previous },
   headingLevel = 2,
 }: ExamResultViewProps) {
+  const { t } = useTranslation(['results', 'common']);
   const titleId = useId();
   const Heading = `h${headingLevel}` as const;
   const inner = (headingLevel + 1) as HeadingLevel;
@@ -28,21 +30,21 @@ export function ExamResultView({
           {current.status === 'amended' && (
             <span className="text-text-secondary flex items-center gap-2 text-sm">
               <AmendedChip />
-              Versão {current.version}
+              {t('version', { version: current.version })}
             </span>
           )}
         </div>
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
-          <Note label="Código do exame">{booking.publicCode}</Note>
-          <Note label="Data do exame">{formatDateTime(booking.startsAt)}</Note>
-          <Note label="Local">
+          <Note label={t('common:fields.examCode')}>{booking.publicCode}</Note>
+          <Note label={t('view.date')}>{formatDateTime(booking.startsAt)}</Note>
+          <Note label={t('common:fields.unit')}>
             <span className="block font-medium">{booking.unit.name}</span>
             <span className="text-text-secondary">{booking.unit.address}</span>
           </Note>
-          <Note label="Emitido em">{formatDateTime(current.issuedAt)}</Note>
+          <Note label={t('view.issuedAt')}>{formatDateTime(current.issuedAt)}</Note>
         </dl>
       </header>
-      <ResultVersion version={current} label="Itens do exame" headingLevel={inner} />
+      <ResultVersion version={current} label={t('examItems')} headingLevel={inner} />
       {previous.length > 0 && <PreviousVersions versions={previous} headingLevel={inner} />}
     </article>
   );

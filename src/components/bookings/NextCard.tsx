@@ -1,6 +1,7 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { LuCalendar, LuHourglass } from 'react-icons/lu';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Chevron, IconSlot, QueryError, Skeleton, Swap } from '@components/ui';
 import { lift, overline, softTones } from '@components/ui/styles';
@@ -31,6 +32,7 @@ export interface NextCardProps {
 }
 
 function NextBody({ label, query, next, empty }: NextCardProps) {
+  const { t } = useTranslation(['bookings', 'common']);
   if (query.isPending)
     return (
       <div aria-hidden className={cx(cardClass, 'shadow-card')}>
@@ -92,7 +94,7 @@ function NextBody({ label, query, next, empty }: NextCardProps) {
           <span className={cx(whenClass, 'tabular-nums')}>{next.when}</span>
           <span className="text-text-secondary truncate text-sm">{next.detail}</span>
         </span>
-        <span className="sr-only">, ver detalhes</span>
+        <span className="sr-only">{t('common:actions.seeDetails')}</span>
         <Chevron />
       </span>
     </>

@@ -1,0 +1,82 @@
+{
+  "flags": {
+    "normal": "Normal",
+    "low": "Baixo",
+    "high": "Alto",
+    "critical": "Crítico"
+  },
+  "flagCount": {
+    "normal_zero": "{{count}} normais",
+    "normal_one": "{{count}} normal",
+    "normal_other": "{{count}} normais",
+    "low_zero": "{{count}} baixos",
+    "low_one": "{{count}} baixo",
+    "low_other": "{{count}} baixos",
+    "high_zero": "{{count}} altos",
+    "high_one": "{{count}} alto",
+    "high_other": "{{count}} altos",
+    "critical_zero": "{{count}} críticos",
+    "critical_one": "{{count}} crítico",
+    "critical_other": "{{count}} críticos"
+  },
+  "columns": {
+    "exam": "Exame",
+    "result": "Resultado",
+    "reference": "Referência",
+    "indicator": "Indicador"
+  },
+  "referenceInline": "Referência: {{range}}",
+  "report": "Laudo",
+  "examItems": "Itens do exame",
+  "versionItems": "Itens da versão {{version}}",
+  "version": "Versão {{version}}",
+  "amended": "Retificado",
+  "amendedVersion": "Retificado · versão {{version}}",
+  "issuedOn": "Emitido em {{date}}",
+  "view": {
+    "date": "Data do exame",
+    "issuedAt": "Emitido em",
+    "previousTitle": "Versões anteriores ({{total}})",
+    "versionIssued": "Emitida em {{date}}",
+    "versionAmended": "Retificação emitida em {{date}}"
+  },
+  "patientResults": {
+    "titleNamed": "Exames de {{name}}",
+    "title": "Exames do paciente",
+    "deniedTitle": "Sem acesso aos exames deste paciente",
+    "backToAgenda": "Voltar para a agenda",
+    "emptyTitle": "Nenhum resultado de exame",
+    "emptyText": "Os resultados deste paciente aparecem aqui quando o laboratório os enviar.",
+    "found_zero": "{{count}} resultados",
+    "found_one": "{{count}} resultado",
+    "found_other": "{{count}} resultados"
+  },
+  "page": {
+    "title": "Resultado do exame",
+    "missingTitle": "Resultado não encontrado",
+    "missingText": "Este exame ainda não tem resultado ou não está mais disponível.",
+    "subtitle": "Coletado em {{date}} · {{unit}}",
+    "download": "Baixar laudo em PDF",
+    "downloading": "Gerando PDF…",
+    "downloadingLabel": "Gerando PDF",
+    "fileName": "laudo-{{code}}.pdf",
+    "note": "Os indicadores comparam cada resultado com a faixa de referência do laboratório. Converse com seu médico sobre o que eles significam para você."
+  },
+  "items": {
+    "range": "Faixa de referência",
+    "status": "Situação",
+    "about": "O que é {{name}}?",
+    "rangeLabel": "Referência de {{low}} a {{high}}, valor {{flag}}"
+  },
+  "summary": {
+    "label": "Resumo do resultado",
+    "off_zero": "{{off}} de {{count}} itens fora da referência",
+    "off_one": "{{off}} de {{count}} item fora da referência",
+    "off_other": "{{off}} de {{count}} itens fora da referência",
+    "allWithin": "Todos os itens dentro da referência",
+    "analyzed_zero": "{{count}} itens analisados",
+    "analyzed_one": "{{count}} item analisado",
+    "analyzed_other": "{{count}} itens analisados",
+    "flagged": "{{name}} {{flag}}"
+  }
+}
