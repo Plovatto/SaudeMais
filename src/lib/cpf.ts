@@ -20,3 +20,13 @@ export function formatCpf(value: string): string {
   const groups = [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6, 9)].filter(Boolean).join('.');
   return digits.length > 9 ? `${groups}-${digits.slice(9)}` : groups;
 }
+
+export function caretAfterDigits(formatted: string, digits: number): number {
+  if (digits === 0) return 0;
+  let seen = 0;
+  for (let index = 0; index < formatted.length; index += 1) {
+    if (/\d/.test(formatted.charAt(index))) seen += 1;
+    if (seen === digits) return index + 1;
+  }
+  return formatted.length;
+}

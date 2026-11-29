@@ -14,6 +14,7 @@ describe('identity return', () => {
     { completeIdentityFor: 3 },
     identityReturnState('https://x.test'),
     identityReturnState('//x.test'),
+    identityReturnState('/\\x.test'),
   ])('ignores %o', (state) => {
     expect(returnPathOf(state)).toBeNull();
   });

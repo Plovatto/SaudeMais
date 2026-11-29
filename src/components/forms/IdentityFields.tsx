@@ -4,7 +4,7 @@ import { LuCake, LuIdCard, LuLock, LuPersonStanding } from 'react-icons/lu';
 import { FormDropdown } from '@components/forms/FormFields';
 import { Input } from '@components/ui';
 import { SEXES, sexHints, sexLabels } from '@constants/sexes';
-import { formatCpf } from '@lib/cpf';
+import { caretAfterDigits, cpfDigits, formatCpf } from '@lib/cpf';
 import { birthDateLimits } from '@lib/validation/account-fields';
 
 type IdentityField = 'cpf' | 'sex' | 'birthDate';
@@ -40,14 +40,17 @@ export function IdentityFields<T extends FieldValues>({
           label={t('fields.cpf')}
           inputMode="numeric"
           autoComplete="off"
-          maxLength={14}
           placeholder={t('fields.cpfPlaceholder')}
           hint={t('fields.cpfHint')}
           icon={<LuIdCard />}
           error={errors.cpf}
           {...cpf}
           onChange={(event) => {
-            event.target.value = formatCpf(event.target.value);
+            const input = event.target;
+            const typed = cpfDigits(input.value.slice(0, input.selectionStart ?? input.value.length)).length;
+            input.value = formatCpf(input.value);
+            const caret = caretAfterDigits(input.value, typed);
+            input.setSelectionRange(caret, caret);
             void cpf.onChange(event);
           }}
         />

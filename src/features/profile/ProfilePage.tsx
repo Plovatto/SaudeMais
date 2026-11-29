@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { PageColumn } from '@components/layout/PageColumn';
@@ -44,13 +44,13 @@ export function ProfilePage() {
   const logout = useSignOutConfirm();
   const navigate = useNavigate();
   const location = useLocation();
-  const returnTo = returnPathOf(location.state);
   const withIdentity = role === 'patient';
-  const [panel, setPanel] = useState<Panel>(withIdentity && returnTo ? 'edit' : null);
-  const close = () => {
-    setPanel(null);
-    if (returnTo) void navigate(location, { replace: true, state: null });
-  };
+  const [returnTo] = useState(() => (withIdentity ? returnPathOf(location.state) : null));
+  const [panel, setPanel] = useState<Panel>(returnTo && !user.identityComplete ? 'edit' : null);
+  const close = () => setPanel(null);
+  useEffect(() => {
+    if (returnPathOf(location.state)) void navigate(location, { replace: true, state: null });
+  }, [location, navigate]);
   const Area = areas[role];
   const [tabParam, setTab] = useSearchParam(TAB_PARAM, TABS[0].value);
   const tab = isTab(tabParam) ? tabParam : TABS[0].value;

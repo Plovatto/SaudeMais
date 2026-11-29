@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cpfDigits, formatCpf, isValidCpf } from './cpf';
+import { caretAfterDigits, cpfDigits, formatCpf, isValidCpf } from './cpf';
 
 describe('cpf', () => {
   it.each([
@@ -28,5 +28,15 @@ describe('cpf', () => {
 
   it.each(['529.982.247-24', '111.111.111-11', '529.982.247', ''])('refuses %s', (cpf) => {
     expect(isValidCpf(cpf)).toBe(false);
+  });
+
+  it.each([
+    [0, 0],
+    [3, 3],
+    [4, 5],
+    [9, 11],
+    [11, 14],
+  ])('puts the caret after %i digits at %i', (digits, caret) => {
+    expect(caretAfterDigits('529.982.247-25', digits)).toBe(caret);
   });
 });

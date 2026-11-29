@@ -32,15 +32,13 @@
   },
   "section": {
     "title": "Identification",
-    "missing": "Still missing",
-    "complete": "Complete now"
+    "missing": "Still missing"
   },
   "gate": {
     "title": "Complete your details to book",
     "description": "The clinic needs your CPF, sex and date of birth to open your medical record. It takes less than a minute.",
     "missing": "Still missing",
-    "action": "Complete profile",
-    "back": "Back to booking"
+    "action": "Complete profile"
   },
   "saved": "Details complete. You can book now."
 }

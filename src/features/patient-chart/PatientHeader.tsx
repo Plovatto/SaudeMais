@@ -32,11 +32,9 @@ export function PatientHeader({ summary, name }: { summary: PatientSummary | und
                     .join(' · ')}
                 </span>
                 {patient.cpf && (
-                  <span
-                    title={t('header.cpfLabel')}
-                    className="text-text-secondary bg-surface-strong rounded-full px-2 text-xs tabular-nums"
-                  >
-                    {t('header.cpf', { cpf: patient.cpf })}
+                  <span className="text-text-secondary bg-surface-strong rounded-full px-2 text-xs tabular-nums">
+                    <span aria-hidden>{t('header.cpf', { cpf: patient.cpf })}</span>
+                    <span className="sr-only">{t('header.cpfLabel')}</span>
                   </span>
                 )}
               </p>
