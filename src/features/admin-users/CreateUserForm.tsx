@@ -1,14 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { LuMail, LuUserCog } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
 import { PersonalDataFields } from '@components/forms/PersonalDataFields';
 import { Dropdown, Input, Reveal, useToast } from '@components/ui';
-import type { Role } from '@constants/areas';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import { DoctorProfileFields } from './DoctorProfileFields';
+import { ROLE_META } from './role-meta';
 import { useDoctorCatalog } from './useDoctorCatalog';
 import { syncUser } from './user-cache';
 import { userMessages } from './user-messages';
@@ -21,12 +22,6 @@ import {
   type CreateUserValues,
 } from './user-schemas';
 import { usersApi } from './users-api';
-
-const ROLE_OPTIONS: Record<Role, { label: string; hint: string }> = {
-  patient: { label: 'Paciente', hint: 'Agenda consultas e exames' },
-  doctor: { label: 'Médico', hint: 'Atende e cuida da própria agenda' },
-  admin: { label: 'Administrador', hint: 'Cuida de usuários e configurações' },
-};
 
 const FIELDS = [
   'fullName',
@@ -44,6 +39,7 @@ export interface CreateUserFormProps {
 }
 
 export function CreateUserForm({ onClose, onSubmittingChange }: CreateUserFormProps) {
+  const { t } = useTranslation(['adminUsers', 'common']);
   const queryClient = useQueryClient();
   const { show } = useToast();
   const {
@@ -73,7 +69,7 @@ export function CreateUserForm({ onClose, onSubmittingChange }: CreateUserFormPr
   const onSubmit = handleSubmit((values) =>
     run(async () => {
       syncUser(queryClient, await usersApi.create(createUserBody(values)));
-      show({ message: 'Usuário criado. Ele recebe um e-mail para criar a senha.', tone: 'success' });
+      show({ message: t('create.created'), tone: 'success' });
       onClose();
     }),
   );
@@ -84,15 +80,15 @@ export function CreateUserForm({ onClose, onSubmittingChange }: CreateUserFormPr
       alert={alert}
       submitting={isSubmitting}
       onCancel={onClose}
-      submitLabel="Criar usuário"
+      submitLabel={t('create.submit')}
       submitDisabled={role === 'doctor' && (catalog.loading || catalog.error !== null)}
     >
       <Input
-        label="E-mail"
+        label={t('common:fields.email')}
         type="email"
         autoComplete="off"
-        placeholder="nome@email.com"
-        hint="A pessoa recebe neste e-mail o link para criar a senha."
+        placeholder={t('create.emailPlaceholder')}
+        hint={t('create.emailHint')}
         icon={<LuMail />}
         error={errors.email?.message}
         {...register('email')}
@@ -102,7 +98,7 @@ export function CreateUserForm({ onClose, onSubmittingChange }: CreateUserFormPr
         phone={register('phone')}
         errors={{ fullName: errors.fullName?.message, phone: errors.phone?.message }}
         ownAccount={false}
-        phoneHint="Opcional, com DDD."
+        phoneHint={t('create.phoneHint')}
       />
       <Controller
         control={control}
@@ -110,10 +106,14 @@ export function CreateUserForm({ onClose, onSubmittingChange }: CreateUserFormPr
         render={({ field, fieldState }) => (
           <Dropdown
             ref={field.ref}
-            label="Perfil"
-            placeholder="Escolha o perfil"
+            label={t('create.roleLabel')}
+            placeholder={t('create.rolePlaceholder')}
             icon={<LuUserCog />}
-            options={USER_ROLES.map((value) => ({ value, ...ROLE_OPTIONS[value] }))}
+            options={USER_ROLES.map((value) => ({
+              value,
+              label: ROLE_META[value].label,
+              hint: t(`create.roleHints.${value}`),
+            }))}
             value={field.value}
             error={fieldState.error?.message}
             onChange={field.onChange}

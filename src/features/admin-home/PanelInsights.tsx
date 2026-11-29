@@ -1,4 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { fetchAdminInsights, type AdminInsights, type Period } from '@components/reports/reports-api';
 import { PANEL_GRID, panelSpan } from '@components/reports/panel-grid';
 import {
@@ -14,48 +16,47 @@ import {
   type HeatmapAxis,
 } from '@components/ui';
 import { cx } from '@lib/cx';
+import { weekdayName } from '@lib/date';
 import { formatCount, formatDays, formatHours } from '@lib/number';
-import { pluralWord } from '@lib/plural';
 import { queryKeys } from '@lib/query-keys';
 
-const WEEKDAYS: readonly HeatmapAxis[] = [
-  { key: '1', label: 'Segunda', short: 'Seg' },
-  { key: '2', label: 'Terça', short: 'Ter' },
-  { key: '3', label: 'Quarta', short: 'Qua' },
-  { key: '4', label: 'Quinta', short: 'Qui' },
-  { key: '5', label: 'Sexta', short: 'Sex' },
-  { key: '6', label: 'Sábado', short: 'Sáb' },
-  { key: '7', label: 'Domingo', short: 'Dom' },
-];
+const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
+
+const SHORT_WEEKDAY_LENGTH = 3;
+
+const weekdayAxis = (weekday: number): HeatmapAxis => {
+  const label = weekdayName(weekday, { bare: true });
+  return { key: String(weekday), label, short: label.slice(0, SHORT_WEEKDAY_LENGTH) };
+};
 
 const WORKDAYS = 5;
 
-const LEAD_TIMES: readonly { key: keyof Omit<AdminInsights['leadTime'], 'medianHours'>; label: string }[] = [
-  { key: 'sameDay', label: 'Menos de 24 horas' },
-  { key: 'upTo3Days', label: '1 a 3 dias' },
-  { key: 'upTo7Days', label: '3 a 7 dias' },
-  { key: 'upTo14Days', label: '7 a 14 dias' },
-  { key: 'upTo30Days', label: '14 a 30 dias' },
-  { key: 'over30Days', label: '30 dias ou mais' },
-];
+const LEAD_TIMES = [
+  'sameDay',
+  'upTo3Days',
+  'upTo7Days',
+  'upTo14Days',
+  'upTo30Days',
+  'over30Days',
+] as const satisfies readonly (keyof Omit<AdminInsights['leadTime'], 'medianHours'>)[];
 
-const HEATMAP_LABEL = 'Agendamentos por dia da semana e hora de início';
+const describeBookings = (t: TFunction<'adminHome'>) => (value: number) =>
+  value === 0 ? t('demand.none') : t('demand.bookings', { count: value, value: formatCount(value) });
 
-const describeBookings = (value: number) =>
-  value === 0
-    ? 'Nenhum agendamento'
-    : `${formatCount(value)} ${pluralWord(value, 'agendamento', 'agendamentos')}`;
-
-function demandGrid(heatmap: AdminInsights['heatmap']) {
+function demandGrid(heatmap: AdminInsights['heatmap'], t: TFunction<'adminHome'>) {
   const hours = heatmap.map(({ hour }) => hour);
   const first = Math.min(...hours);
   const last = Math.max(...hours);
   const rows = WEEKDAYS.filter(
-    (_, index) => index < WORKDAYS || heatmap.some(({ weekday }) => weekday === index + 1),
-  );
+    (weekday) => weekday <= WORKDAYS || heatmap.some((cell) => cell.weekday === weekday),
+  ).map(weekdayAxis);
   const columns = Array.from({ length: last - first + 1 }, (_, index) => {
     const hour = first + index;
-    return { key: String(hour), label: `${hour}h às ${hour + 1}h`, short: `${hour}h` };
+    return {
+      key: String(hour),
+      label: t('demand.hourRange', { from: hour, to: hour + 1 }),
+      short: t('demand.hourShort', { hour }),
+    };
   });
   const values = rows.map(({ key }) =>
     columns.map(
@@ -70,21 +71,18 @@ function demandGrid(heatmap: AdminInsights['heatmap']) {
 const formatLead = (hours: number) => (hours < 48 ? formatHours(hours * 60) : formatDays(hours));
 
 function DemandCard({ heatmap, className }: { heatmap: AdminInsights['heatmap']; className: string }) {
+  const { t } = useTranslation(['adminHome', 'reports']);
   return (
-    <SectionCard
-      title="Horários de maior procura"
-      description="Consultas e exames ativos do período, pelo dia e pela hora de início."
-      className={className}
-    >
+    <SectionCard title={t('demand.title')} description={t('demand.description')} className={className}>
       {heatmap.length === 0 ? (
-        <p className="text-text-secondary text-sm">Nenhum agendamento ativo no período.</p>
+        <p className="text-text-secondary text-sm">{t('demand.empty')}</p>
       ) : (
         <Heatmap
-          label={HEATMAP_LABEL}
-          rowHeader="Dia"
-          peakLabel="Maior procura"
-          describe={describeBookings}
-          {...demandGrid(heatmap)}
+          label={t('demand.label')}
+          rowHeader={t('reports:series.rowHeaderDay')}
+          peakLabel={t('demand.peak')}
+          describe={describeBookings(t)}
+          {...demandGrid(heatmap, t)}
         />
       )}
     </SectionCard>
@@ -92,25 +90,26 @@ function DemandCard({ heatmap, className }: { heatmap: AdminInsights['heatmap'];
 }
 
 function LeadTimeCard({ leadTime, className }: { leadTime: AdminInsights['leadTime']; className: string }) {
-  const items = LEAD_TIMES.map(({ key, label }) => ({ key, label, value: leadTime[key] }));
+  const { t } = useTranslation('adminHome');
+  const items = LEAD_TIMES.map((key) => ({
+    key,
+    label: t(`leadTime.buckets.${key}`),
+    value: leadTime[key],
+  }));
   return (
-    <SectionCard
-      title="Antecedência dos agendamentos"
-      description="Tempo entre o pedido e o horário marcado."
-      className={className}
-    >
+    <SectionCard title={t('leadTime.title')} description={t('leadTime.description')} className={className}>
       <Reveal value={leadTime.medianHours} className="[--reveal-gap:--spacing(4)]">
         {(median) => (
           <div className="flex flex-col gap-1">
             <span className="text-text text-[1.875rem]/[1.1] font-[650] tracking-[-0.02em] tabular-nums">
               {formatLead(median)}
             </span>
-            <p className="text-text-secondary text-[0.8125rem]">de antecedência na mediana</p>
+            <p className="text-text-secondary text-[0.8125rem]">{t('leadTime.median')}</p>
           </div>
         )}
       </Reveal>
       <MeterList
-        label="Agendamentos por antecedência"
+        label={t('leadTime.label')}
         max={Math.max(0, ...items.map(({ value }) => value))}
         items={items}
       />

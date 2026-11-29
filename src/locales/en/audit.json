@@ -1,0 +1,193 @@
+{
+  "page": {
+    "title": "Audit log",
+    "subtitle": "What was done in the system, by whom and when.",
+    "entries": "Audit entries",
+    "pages": "Audit log pages",
+    "pageAnnouncement": "Audit log page {{page}}",
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
+  "period": {
+    "all": "All",
+    "outOfRange": "Choose a date from the last {{days}} days up to today."
+  },
+  "filters": {
+    "action": "Action",
+    "allActions": "All actions",
+    "entity": "Item type",
+    "allEntities": "All items"
+  },
+  "empty": {
+    "filteredTitle": "No entries match these filters",
+    "filteredDescription": "Try another period, action or item type.",
+    "title": "No entries in this period",
+    "description": "Actions by admins, integrations and scheduled jobs show up here."
+  },
+  "entry": {
+    "fallbackTitle": "Entry",
+    "when": "When",
+    "who": "Who",
+    "item": "Item",
+    "noItem": "No linked item",
+    "ip": "IP address",
+    "noIp": "Not recorded",
+    "details": "Details",
+    "noDetails": "No details beyond the action."
+  },
+  "actors": {
+    "system": "Scheduled job",
+    "integration": "Lab integration",
+    "removed": "Deleted account"
+  },
+  "areas": {
+    "accounts": "Accounts",
+    "doctors": "Doctors",
+    "catalog": "Catalog and units",
+    "policy": "Clinic rules",
+    "integrations": "Integrations",
+    "examResults": "Exam results",
+    "announcements": "Announcements"
+  },
+  "actions": {
+    "user": {
+      "created": "Account created",
+      "updated": "Account updated",
+      "deactivated": "Account deactivated",
+      "reactivated": "Account reactivated",
+      "password_reset_sent": "Password reset link sent",
+      "role_granted": "Role granted",
+      "role_revoked": "Role revoked"
+    },
+    "doctor_profile": {
+      "created": "Doctor profile created",
+      "updated": "Doctor profile updated",
+      "deleted": "Doctor profile removed"
+    },
+    "doctor_schedule": {
+      "saved": "Office hours saved"
+    },
+    "doctor_time_off": {
+      "created": "Day blocked on the schedule",
+      "deleted": "Day unblocked on the schedule"
+    },
+    "specialty": {
+      "created": "Specialty created",
+      "updated": "Specialty updated",
+      "activated": "Specialty activated",
+      "deactivated": "Specialty deactivated"
+    },
+    "unit": {
+      "created": "Unit created",
+      "updated": "Unit updated",
+      "activated": "Unit activated",
+      "deactivated": "Unit deactivated"
+    },
+    "exam_type": {
+      "created": "Exam type created",
+      "updated": "Exam type updated",
+      "activated": "Exam type activated",
+      "deactivated": "Exam type deactivated"
+    },
+    "unit_exam_offer": {
+      "saved": "Unit exam saved"
+    },
+    "policy": {
+      "updated": "Clinic rules updated"
+    },
+    "integration_client": {
+      "created": "Integration key created",
+      "revoked": "Integration key revoked"
+    },
+    "exam_result": {
+      "created": "Exam result published",
+      "amended": "Exam result amended",
+      "read": "Exam result viewed"
+    },
+    "announcement": {
+      "created": "Announcement created",
+      "updated": "Announcement updated",
+      "deleted": "Announcement deleted"
+    }
+  },
+  "entities": {
+    "user": "Account",
+    "doctor_profile": "Doctor profile",
+    "specialty": "Specialty",
+    "unit": "Unit",
+    "exam_type": "Exam type",
+    "settings": "Clinic rules",
+    "integration_client": "Integration key",
+    "exam_result": "Exam result",
+    "announcement": "Announcement"
+  },
+  "fields": {
+    "fields": "Changed fields",
+    "fullName": "Name",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "role": "Role",
+    "roles": "Roles",
+    "council": "Council",
+    "address": "Address",
+    "hours": "Days with hours",
+    "code": "Code",
+    "kind": "Type",
+    "durationMin": "Duration",
+    "appointmentDurationMin": "Appointment length",
+    "preparationNotes": "Preparation",
+    "isActive": "Active",
+    "registryNumber": "Professional license",
+    "registryUf": "License state",
+    "specialtyId": "Specialty",
+    "unitId": "Unit",
+    "examTypeId": "Exam type",
+    "capacityPerSlot": "Exams at the same time",
+    "activeDays": "Working days",
+    "ranges": "Time ranges",
+    "date": "Day",
+    "bookingId": "Booking",
+    "version": "Version",
+    "status": "Status",
+    "keyPrefix": "Key prefix",
+    "title": "Title",
+    "body": "Text",
+    "severity": "Importance",
+    "audienceRoles": "Audience",
+    "startsAt": "Start",
+    "endsAt": "End",
+    "minLeadMinutes": "Minimum notice",
+    "bookingHorizonDays": "Booking window",
+    "appointmentLateWindowHours": "Appointment cancellation deadline",
+    "examLateWindowHours": "Exam cancellation deadline",
+    "maxReschedules": "Reschedules",
+    "maxActiveBookings": "Active bookings per patient",
+    "maxActiveAppointments": "Active appointments per patient",
+    "maxActiveExams": "Active exams per patient",
+    "reminderLeadHours": "Email reminder",
+    "autoCompleteAfterHours": "Auto-completion",
+    "notificationRetentionDays": "Notifications kept",
+    "auditRetentionDays": "Audit log kept"
+  },
+  "values": {
+    "yes": "Yes",
+    "no": "No",
+    "status": {
+      "final": "Final",
+      "amended": "Amended"
+    },
+    "kind": {
+      "lab": "Laboratory",
+      "imaging": "Imaging"
+    }
+  },
+  "units": {
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes"
+  }
+}

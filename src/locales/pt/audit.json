@@ -1,0 +1,193 @@
+{
+  "page": {
+    "title": "Auditoria",
+    "subtitle": "O que foi feito no sistema, por quem e quando.",
+    "entries": "Registros de auditoria",
+    "pages": "Páginas da auditoria",
+    "pageAnnouncement": "Página {{page}} da auditoria",
+    "today": "Hoje",
+    "yesterday": "Ontem"
+  },
+  "period": {
+    "all": "Tudo",
+    "outOfRange": "Escolha uma data dos últimos {{days}} dias até hoje."
+  },
+  "filters": {
+    "action": "Ação",
+    "allActions": "Todas as ações",
+    "entity": "Tipo de item",
+    "allEntities": "Todos os itens"
+  },
+  "empty": {
+    "filteredTitle": "Nenhum registro com esses filtros",
+    "filteredDescription": "Tente outro período, ação ou tipo de item.",
+    "title": "Nenhum registro no período",
+    "description": "As ações de administradores, integrações e rotinas aparecem aqui."
+  },
+  "entry": {
+    "fallbackTitle": "Registro",
+    "when": "Quando",
+    "who": "Quem",
+    "item": "Item",
+    "noItem": "Sem item ligado",
+    "ip": "Endereço IP",
+    "noIp": "Não registrado",
+    "details": "Detalhes",
+    "noDetails": "Nenhum detalhe além da ação."
+  },
+  "actors": {
+    "system": "Rotina automática",
+    "integration": "Integração do laboratório",
+    "removed": "Conta removida"
+  },
+  "areas": {
+    "accounts": "Contas",
+    "doctors": "Médicos",
+    "catalog": "Catálogo e unidades",
+    "policy": "Regras da clínica",
+    "integrations": "Integrações",
+    "examResults": "Resultados de exames",
+    "announcements": "Comunicados"
+  },
+  "actions": {
+    "user": {
+      "created": "Conta criada",
+      "updated": "Conta alterada",
+      "deactivated": "Conta desativada",
+      "reactivated": "Conta reativada",
+      "password_reset_sent": "Link para nova senha enviado",
+      "role_granted": "Perfil concedido",
+      "role_revoked": "Perfil retirado"
+    },
+    "doctor_profile": {
+      "created": "Perfil de médico criado",
+      "updated": "Perfil de médico alterado",
+      "deleted": "Perfil de médico removido"
+    },
+    "doctor_schedule": {
+      "saved": "Horários de atendimento salvos"
+    },
+    "doctor_time_off": {
+      "created": "Dia bloqueado na agenda",
+      "deleted": "Dia desbloqueado na agenda"
+    },
+    "specialty": {
+      "created": "Especialidade criada",
+      "updated": "Especialidade alterada",
+      "activated": "Especialidade ativada",
+      "deactivated": "Especialidade desativada"
+    },
+    "unit": {
+      "created": "Unidade criada",
+      "updated": "Unidade alterada",
+      "activated": "Unidade ativada",
+      "deactivated": "Unidade desativada"
+    },
+    "exam_type": {
+      "created": "Tipo de exame criado",
+      "updated": "Tipo de exame alterado",
+      "activated": "Tipo de exame ativado",
+      "deactivated": "Tipo de exame desativado"
+    },
+    "unit_exam_offer": {
+      "saved": "Exame da unidade salvo"
+    },
+    "policy": {
+      "updated": "Regras da clínica alteradas"
+    },
+    "integration_client": {
+      "created": "Chave de integração criada",
+      "revoked": "Chave de integração revogada"
+    },
+    "exam_result": {
+      "created": "Resultado de exame publicado",
+      "amended": "Resultado de exame corrigido",
+      "read": "Resultado de exame visto"
+    },
+    "announcement": {
+      "created": "Comunicado criado",
+      "updated": "Comunicado alterado",
+      "deleted": "Comunicado apagado"
+    }
+  },
+  "entities": {
+    "user": "Conta",
+    "doctor_profile": "Perfil de médico",
+    "specialty": "Especialidade",
+    "unit": "Unidade",
+    "exam_type": "Tipo de exame",
+    "settings": "Regras da clínica",
+    "integration_client": "Chave de integração",
+    "exam_result": "Resultado de exame",
+    "announcement": "Comunicado"
+  },
+  "fields": {
+    "fields": "Campos alterados",
+    "fullName": "Nome",
+    "name": "Nome",
+    "email": "E-mail",
+    "phone": "Telefone",
+    "role": "Perfil",
+    "roles": "Perfis",
+    "council": "Conselho",
+    "address": "Endereço",
+    "hours": "Dias com horário",
+    "code": "Código",
+    "kind": "Tipo",
+    "durationMin": "Duração",
+    "appointmentDurationMin": "Duração da consulta",
+    "preparationNotes": "Preparo",
+    "isActive": "Ativo",
+    "registryNumber": "Registro profissional",
+    "registryUf": "UF do registro",
+    "specialtyId": "Especialidade",
+    "unitId": "Unidade",
+    "examTypeId": "Tipo de exame",
+    "capacityPerSlot": "Exames ao mesmo tempo",
+    "activeDays": "Dias de atendimento",
+    "ranges": "Faixas de horário",
+    "date": "Dia",
+    "bookingId": "Agendamento",
+    "version": "Versão",
+    "status": "Situação",
+    "keyPrefix": "Início da chave",
+    "title": "Título",
+    "body": "Texto",
+    "severity": "Importância",
+    "audienceRoles": "Para quem",
+    "startsAt": "Início",
+    "endsAt": "Fim",
+    "minLeadMinutes": "Antecedência mínima",
+    "bookingHorizonDays": "Agenda aberta",
+    "appointmentLateWindowHours": "Prazo para cancelar consultas",
+    "examLateWindowHours": "Prazo para cancelar exames",
+    "maxReschedules": "Reagendamentos",
+    "maxActiveBookings": "Agendamentos ativos por paciente",
+    "maxActiveAppointments": "Consultas ativas por paciente",
+    "maxActiveExams": "Exames ativos por paciente",
+    "reminderLeadHours": "Lembrete por e-mail",
+    "autoCompleteAfterHours": "Conclusão automática",
+    "notificationRetentionDays": "Notificações guardadas",
+    "auditRetentionDays": "Auditoria guardada"
+  },
+  "values": {
+    "yes": "Sim",
+    "no": "Não",
+    "status": {
+      "final": "Final",
+      "amended": "Corrigido"
+    },
+    "kind": {
+      "lab": "Laboratório",
+      "imaging": "Imagem"
+    }
+  },
+  "units": {
+    "hours_one": "{{count}} hora",
+    "hours_other": "{{count}} horas",
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minutos"
+  }
+}

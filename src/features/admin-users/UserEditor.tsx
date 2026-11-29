@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, type ReactNode, type RefObject } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { LuKeyRound, LuPower, LuSend, LuShieldCheck, LuShieldOff } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
 import { FormTabs } from '@components/forms/FormTabs';
@@ -80,6 +81,7 @@ function RolesSection({
   const frozen = locks.isInactive;
   const ownAdmin = isAdmin && locks.isSelf;
   const ownAdminHint = useId();
+  const { t } = useTranslation('adminUsers');
   const Doctor = ROLE_META.doctor.icon;
   const Patient = ROLE_META.patient.icon;
   return (
@@ -91,8 +93,14 @@ function RolesSection({
           meta={
             <span key={profile ? 'doctor' : 'none'} className="motion-safe:animate-fade-quick">
               {profile
-                ? `${profile.specialtyName} · ${profile.council} ${profile.registryNumber}/${profile.registryUf} · ${profile.unitName}`
-                : 'Ainda não atende pela agenda.'}
+                ? t('editor.roles.doctorSummary', {
+                    specialty: profile.specialtyName,
+                    council: profile.council,
+                    number: profile.registryNumber,
+                    uf: profile.registryUf,
+                    unit: profile.unitName,
+                  })
+                : t('editor.roles.noDoctor')}
             </span>
           }
           action={
@@ -102,17 +110,17 @@ function RolesSection({
               size="sm"
               disabled={frozen}
               autoFocus={focusDoctor}
-              aria-label={profile ? 'Editar perfil de médico' : undefined}
+              aria-label={profile ? t('editor.roles.editLabel') : undefined}
               onClick={onDoctor}
             >
-              {profile ? 'Editar' : 'Tornar médico'}
+              {t(profile ? 'editor.roles.edit' : 'actions.makeDoctor')}
             </Button>
           }
         />
         <ActionRow
           icon={isAdmin ? <LuShieldCheck /> : <LuShieldOff />}
           title={ROLE_META.admin.label}
-          meta={isAdmin ? 'Gerencia usuários, relatórios e configurações.' : 'Sem acesso à administração.'}
+          meta={t(isAdmin ? 'editor.roles.adminOn' : 'editor.roles.adminOff')}
           action={
             <Button
               variant="secondary"
@@ -122,22 +130,18 @@ function RolesSection({
               loading={actions.isBusy(user, 'grantAdmin', 'revokeAdmin')}
               onClick={() => actions.request(isAdmin ? 'revokeAdmin' : 'grantAdmin', user)}
             >
-              {isAdmin ? 'Remover admin' : 'Tornar admin'}
+              {t(isAdmin ? 'actions.removeAdmin' : 'actions.makeAdmin')}
             </Button>
           }
         />
         {user.roles.includes('patient') && (
-          <ActionRow
-            icon={<Patient />}
-            title={ROLE_META.patient.label}
-            meta="Agenda consultas e exames e vê os próprios resultados."
-          />
+          <ActionRow icon={<Patient />} title={ROLE_META.patient.label} meta={t('editor.roles.patient')} />
         )}
       </ul>
       <Reveal value={ownAdmin || null} className="[--reveal-gap:--spacing(3)]">
         {() => (
           <p id={ownAdminHint} className="text-text-secondary text-[0.8125rem]">
-            Você não pode remover o perfil de administrador da própria conta.
+            {t('editor.roles.ownAdminHint')}
           </p>
         )}
       </Reveal>
@@ -146,19 +150,21 @@ function RolesSection({
 }
 
 function SecuritySection({ user, locks, actions }: SectionProps & { actions: UserActions }) {
+  const { t } = useTranslation('adminUsers');
   const { show } = useToast();
   const selfHint = useId();
   const send = useMutation({
     mutationFn: () => usersApi.sendPasswordReset(user.id),
-    onSuccess: () => show({ message: `Link de redefinição enviado para ${user.email}.`, tone: 'success' }),
+    onSuccess: () =>
+      show({ message: t('editor.security.resetSent', { email: user.email }), tone: 'success' }),
   });
   return (
     <div className="flex flex-col gap-3">
       <ul className={rowList}>
         <ActionRow
           icon={<LuKeyRound />}
-          title="Redefinir senha"
-          meta="Envia por e-mail um link para criar uma nova senha. Vale por 30 minutos."
+          title={t('editor.security.resetTitle')}
+          meta={t('editor.security.resetMeta')}
           action={
             <Button
               variant="secondary"
@@ -166,24 +172,20 @@ function SecuritySection({ user, locks, actions }: SectionProps & { actions: Use
               icon={<LuSend />}
               loading={send.isPending}
               disabled={locks.isInactive}
-              aria-label="Enviar link de redefinição"
+              aria-label={t('editor.security.sendLinkLabel')}
               onClick={() => send.mutate()}
             >
-              Enviar link
+              {t('editor.security.sendLink')}
             </Button>
           }
         />
         <ActionRow
           icon={<LuPower />}
-          title="Acesso ativo"
-          meta={
-            locks.isInactive
-              ? 'Usuários inativos não conseguem entrar.'
-              : 'Ao desativar, a conta deixa de entrar e os agendamentos futuros são cancelados.'
-          }
+          title={t('editor.security.accessTitle')}
+          meta={t(locks.isInactive ? 'editor.security.accessInactive' : 'editor.security.accessActive')}
           action={
             <Switch
-              label="Acesso ativo"
+              label={t('editor.security.accessTitle')}
               labelHidden
               checked={!locks.isInactive}
               disabled={locks.isSelf && !locks.isInactive}
@@ -203,7 +205,7 @@ function SecuritySection({ user, locks, actions }: SectionProps & { actions: Use
       <Reveal value={locks.isSelf || null} className="[--reveal-gap:--spacing(3)]">
         {() => (
           <p id={selfHint} className="text-text-secondary text-[0.8125rem]">
-            Você não pode desativar a própria conta.
+            {t('editor.security.selfHint')}
           </p>
         )}
       </Reveal>
@@ -230,6 +232,7 @@ export function UserEditor({
   onClose,
   onSubmittingChange,
 }: UserEditorProps) {
+  const { t } = useTranslation('adminUsers');
   const queryClient = useQueryClient();
   const { show } = useToast();
   const {
@@ -254,7 +257,7 @@ export function UserEditor({
   const onSubmit = handleSubmit((values) =>
     run(async () => {
       syncUser(queryClient, await usersApi.update(user.id, personalDataBody(values)));
-      show({ message: 'Usuário atualizado.', tone: 'success' });
+      show({ message: t('editor.updated'), tone: 'success' });
       onClose();
     }),
   );
@@ -265,37 +268,37 @@ export function UserEditor({
       alert={null}
       submitting={isSubmitting}
       onCancel={onClose}
-      submitLabel="Salvar alterações"
+      submitLabel={t('actions.saveChanges')}
       submitDisabled={locks.isInactive || !isDirty}
     >
       <IdentityHeader
         name={user.fullName}
         seed={user.id}
         detail={user.email}
-        meta={`Cadastro em ${formatCivilDate(user.createdAt)}`}
+        meta={t('editor.registered', { date: formatCivilDate(user.createdAt) })}
         aside={
           <>
             <StatusBadge inactive={locks.isInactive} />
-            {locks.isSelf && <StatusChip tone="neutral">Você</StatusChip>}
+            {locks.isSelf && <StatusChip tone="neutral">{t('self')}</StatusChip>}
           </>
         }
       />
       <Reveal value={locks.isInactive || null} className="[--reveal-gap:--spacing(4)]">
         {() => (
           <FormAlert tone="warning" role="note">
-            Esta conta está desativada. Reative-a para alterar dados e perfis.
+            {t('editor.inactiveNote')}
           </FormAlert>
         )}
       </Reveal>
       <FormTabs
         id="user-editor"
-        label="Seções do usuário"
+        label={t('editor.tabsLabel')}
         attempt={submitCount}
         initial={focusDoctor ? 'perfis' : undefined}
         tabs={[
           {
             value: 'dados',
-            label: 'Dados pessoais',
+            label: t('editor.tabs.personal'),
             invalid: Boolean(errors.fullName ?? errors.phone),
             content: (
               <>
@@ -314,7 +317,7 @@ export function UserEditor({
           },
           {
             value: 'perfis',
-            label: 'Perfis',
+            label: t('editor.tabs.roles'),
             content: (
               <RolesSection
                 user={user}
@@ -328,7 +331,7 @@ export function UserEditor({
           },
           {
             value: 'seguranca',
-            label: 'Segurança',
+            label: t('editor.tabs.security'),
             content: <SecuritySection user={user} locks={locks} actions={actions} />,
           },
         ]}

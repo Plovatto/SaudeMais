@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { ConfirmDialog, type ConfirmDialogProps } from '@components/ui';
 import { queryKeys } from '@lib/query-keys';
 import { usersApi, type DeactivationImpact } from './users-api';
@@ -13,6 +14,7 @@ export interface ImpactDialogProps extends Pick<
 }
 
 export function ImpactDialog({ userId, describe, ...dialog }: ImpactDialogProps) {
+  const { t } = useTranslation('adminUsers');
   const impact = useQuery({
     queryKey: queryKeys.adminUsers.impact(userId ?? ''),
     queryFn: ({ signal }) => usersApi.impact(userId ?? '', signal),
@@ -21,8 +23,8 @@ export function ImpactDialog({ userId, describe, ...dialog }: ImpactDialogProps)
   const description = impact.data
     ? describe(impact.data)
     : impact.isError
-      ? 'Não foi possível conferir os agendamentos futuros. Os que existirem serão cancelados.'
-      : 'Conferindo os agendamentos futuros…';
+      ? t('dialogs.impact.error')
+      : t('dialogs.impact.loading');
   return (
     <ConfirmDialog {...dialog} open={userId !== null} description={description} disabled={impact.isPending} />
   );

@@ -1,4 +1,6 @@
 import { addDays, addYears, daysBetween, formatMonthName, todayInSaoPaulo, type DateLimits } from '@lib/date';
+import { i18n } from '@lib/i18n';
+import { liveLabels } from '@lib/live-labels';
 import type { Period } from './reports-api';
 
 export const MAX_REPORT_DAYS = 366;
@@ -33,34 +35,44 @@ export interface PeriodConfig<T extends string = string> {
   maxDays: number;
 }
 
+export const preset = <const Value extends string>(
+  value: Value,
+  label: () => string,
+  period: (today: string) => Period,
+) => liveLabels({ value, period }, ['label'], label);
+
 export const PERIOD_PRESETS = [
-  { value: 'hoje', label: 'Hoje', period: (today: string) => ({ from: today, to: today }) },
-  { value: '7', label: '7 dias', period: lastDays(7) },
-  { value: '30', label: '30 dias', period: lastDays(30) },
-  {
-    value: 'mes',
-    label: 'Este mês',
-    period: (today: string) => {
+  preset(
+    'hoje',
+    () => i18n.t('reports:period.presets.today'),
+    (today) => ({ from: today, to: today }),
+  ),
+  preset('7', () => i18n.t('reports:period.presets.last7'), lastDays(7)),
+  preset('30', () => i18n.t('reports:period.presets.last30'), lastDays(30)),
+  preset(
+    'mes',
+    () => i18n.t('reports:period.presets.thisMonth'),
+    (today) => {
       const from = monthStart(today);
       return { from, to: today === from ? today : addDays(today, -1) };
     },
-  },
-  {
-    value: 'mes-passado',
-    label: 'Mês passado',
-    period: (today: string) => {
+  ),
+  preset(
+    'mes-passado',
+    () => i18n.t('reports:period.presets.lastMonth'),
+    (today) => {
       const end = addDays(monthStart(today), -1);
       return { from: monthStart(end), to: end };
     },
-  },
-  {
-    value: '365',
-    label: '12 meses',
-    period: (today: string) => {
+  ),
+  preset(
+    '365',
+    () => i18n.t('reports:period.presets.last12Months'),
+    (today) => {
       const start = monthStart(today);
       return { from: yearBefore(start), to: addDays(start, -1) };
     },
-  },
+  ),
 ] as const satisfies readonly PeriodPresetOption[];
 
 export type PeriodPreset = (typeof PERIOD_PRESETS)[number]['value'];
@@ -74,14 +86,17 @@ export type PanelPreset = (typeof PANEL_PRESETS)[number];
 export const panelPeriod = (preset: PanelPreset, today = todayInSaoPaulo()): Period =>
   presetPeriod(preset, today);
 
-export const REPORT_PERIODS: PeriodConfig<PeriodPreset> = {
-  presets: PERIOD_PRESETS,
-  fallback: DEFAULT_PRESET,
-  tieOrder: ['mes', 'mes-passado', 'hoje', '7', '30', '365'],
-  limits: reportLimits,
-  outOfRange: `Escolha uma data dos últimos ${REPORT_YEARS_BACK} anos até 1 ano à frente.`,
-  maxDays: MAX_REPORT_DAYS,
-};
+export const REPORT_PERIODS: PeriodConfig<PeriodPreset> = liveLabels(
+  {
+    presets: PERIOD_PRESETS,
+    fallback: DEFAULT_PRESET,
+    tieOrder: ['mes', 'mes-passado', 'hoje', '7', '30', '365'],
+    limits: reportLimits,
+    maxDays: MAX_REPORT_DAYS,
+  },
+  ['outOfRange'],
+  () => i18n.t('reports:period.outOfRange', { years: REPORT_YEARS_BACK }),
+);
 
 export const isPresetOf = <T extends string>(config: PeriodConfig<T>, value: string | null): value is T =>
   config.presets.some((preset) => preset.value === value);
@@ -116,11 +131,11 @@ function previousPeriod({ from, to }: Period): Period {
   return { from: addDays(from, -days), to: addDays(from, -1) };
 }
 
-const COMPARISON_LABELS: Record<Exclude<PanelPreset, 'mes'>, string> = {
-  '7': 'vs. semana anterior',
-  '30': 'vs. 30 dias anteriores',
-  '365': 'vs. ano anterior',
-};
+const COMPARISON_LABELS = {
+  '7': 'reports:period.versus.week',
+  '30': 'reports:period.versus.days30',
+  '365': 'reports:period.versus.year',
+} as const satisfies Record<Exclude<PanelPreset, 'mes'>, string>;
 
 export function comparison(preset: PanelPreset, period: Period): { period: Period; label: string } {
   if (preset === 'mes') {
@@ -129,14 +144,14 @@ export function comparison(preset: PanelPreset, period: Period): { period: Perio
     const sameDay = addDays(start, daysBetween(period.from, period.to));
     return {
       period: { from: start, to: sameDay < end ? sameDay : end },
-      label: `vs. ${formatMonthName(start)}`,
+      label: i18n.t('reports:period.versus.month', { month: formatMonthName(start) }),
     };
   }
   if (preset === '365') {
     return {
       period: { from: yearBefore(period.from), to: addDays(period.from, -1) },
-      label: COMPARISON_LABELS[preset],
+      label: i18n.t(COMPARISON_LABELS[preset]),
     };
   }
-  return { period: previousPeriod(period), label: COMPARISON_LABELS[preset] };
+  return { period: previousPeriod(period), label: i18n.t(COMPARISON_LABELS[preset]) };
 }

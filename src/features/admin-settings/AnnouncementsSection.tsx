@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Controller } from 'react-hook-form';
 import { LuPencil, LuTrash2 } from 'react-icons/lu';
 import {
@@ -24,6 +25,8 @@ import { useSearchParam } from '@hooks/useSearchParam';
 import type { BodyOf } from '@lib/api/api-fetch';
 import { cx } from '@lib/cx';
 import { formatDateTime, fromSaoPauloLocal, toSaoPauloLocal } from '@lib/date';
+import { i18n } from '@lib/i18n';
+import { liveLabels } from '@lib/live-labels';
 import { queryKeys } from '@lib/query-keys';
 import { announcementMessages } from './catalog-messages';
 import { ItemList } from './ItemList';
@@ -35,21 +38,25 @@ import { useCatalogEditor } from './useCatalogEditor';
 import { useCatalogForm } from './useCatalogForm';
 import { useConfirmedAction } from './useConfirmedAction';
 
+const statusEntry = (status: AnnouncementStatus, tone: SoftTone) =>
+  liveLabels({ tone }, ['label', 'filter'] as const, (key) =>
+    i18n.t(`adminSettings:announcements.status.${status}.${key}`),
+  );
+
 const STATUSES: Record<AnnouncementStatus, { label: string; filter: string; tone: SoftTone }> = {
-  active: { label: 'No ar', filter: 'No ar', tone: 'success' },
-  scheduled: { label: 'Agendado', filter: 'Agendados', tone: 'info' },
-  ended: { label: 'Encerrado', filter: 'Encerrados', tone: 'neutral' },
+  active: statusEntry('active', 'success'),
+  scheduled: statusEntry('scheduled', 'info'),
+  ended: statusEntry('ended', 'neutral'),
 };
 
 const STATUS_PARAM = 'comunicados';
 const PAGE_PARAM = 'pagina-comunicados';
 
 const STATUS_FILTER_OPTIONS: readonly DropdownOption[] = [
-  { value: '', label: 'Todos' },
-  ...(Object.keys(STATUSES) as AnnouncementStatus[]).map((value) => ({
-    value,
-    label: STATUSES[value].filter,
-  })),
+  liveLabels({ value: '' }, ['label'], () => i18n.t('adminSettings:announcements.all')),
+  ...(Object.keys(STATUSES) as AnnouncementStatus[]).map((value) =>
+    liveLabels({ value }, ['label'], () => STATUSES[value].filter),
+  ),
 ];
 
 const isStatus = (value: string): value is AnnouncementStatus => Object.hasOwn(STATUSES, value);
@@ -107,13 +114,14 @@ function AnnouncementForm({
   announcement: Announcement | null;
   onDone: () => void;
 }) {
+  const { t } = useTranslation(['adminSettings', 'common']);
   const form = useCatalogForm({
     schema: announcementSchema,
     defaultValues: valuesOf(announcement),
     fields: ['title', 'body', 'severity', 'audienceRoles', 'startsAt', 'endsAt'],
     save: (values) => save(announcement, values),
     invalidate,
-    success: announcement ? 'Comunicado atualizado.' : 'Comunicado publicado.',
+    success: announcement ? t('announcements.updated') : t('announcements.published'),
     messages: announcementMessages,
     onDone,
   });
@@ -124,21 +132,21 @@ function AnnouncementForm({
       alert={form.alert}
       submitting={isSubmitting}
       onCancel={onDone}
-      submitLabel={announcement ? 'Salvar' : 'Publicar'}
+      submitLabel={announcement ? t('common:actions.save') : t('announcements.publish')}
       submitDisabled={announcement !== null && !form.formState.isDirty}
     >
       <Input
-        label="Título"
-        placeholder="Ex.: Manutenção programada"
+        label={t('announcements.titleLabel')}
+        placeholder={t('announcements.titlePlaceholder')}
         autoComplete="off"
         maxLength={80}
         error={errors.title?.message}
         {...form.register('title')}
       />
       <Textarea
-        label="Mensagem"
-        placeholder="Ex.: O sistema ficará fora do ar no sábado, das 2h às 4h."
-        hint="Texto simples, até 500 caracteres. Aparece como foi escrito."
+        label={t('announcements.bodyLabel')}
+        placeholder={t('announcements.bodyPlaceholder')}
+        hint={t('announcements.bodyHint')}
         rows={4}
         maxLength={500}
         error={errors.body?.message}
@@ -149,7 +157,7 @@ function AnnouncementForm({
         name="severity"
         render={({ field }) => (
           <RadioChips
-            legend="Importância"
+            legend={t('announcements.severityLegend')}
             options={SEVERITY_OPTIONS}
             value={field.value}
             onValueChange={field.onChange}
@@ -162,7 +170,7 @@ function AnnouncementForm({
         render={({ field, fieldState }) => (
           <CheckChips
             ref={field.ref}
-            legend="Para quem"
+            legend={t('announcements.audienceLegend')}
             options={AUDIENCE_OPTIONS}
             values={field.value}
             onValuesChange={field.onChange}
@@ -173,15 +181,15 @@ function AnnouncementForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
           type="datetime-local"
-          label="Início"
-          hint="Em branco, entra no ar ao publicar."
+          label={t('announcements.startsLabel')}
+          hint={t('announcements.startsHint')}
           error={errors.startsAt?.message}
           {...form.register('startsAt')}
         />
         <Input
           type="datetime-local"
-          label="Fim"
-          hint="Em branco, fica no ar até ser apagado."
+          label={t('announcements.endsLabel')}
+          hint={t('announcements.endsHint')}
           error={errors.endsAt?.message}
           {...form.register('endsAt')}
         />
@@ -193,10 +201,18 @@ function AnnouncementForm({
 function scheduleText({ status, startsAt, endsAt }: Announcement): string {
   if (status === 'scheduled')
     return endsAt
-      ? `de ${formatDateTime(startsAt)} até ${formatDateTime(endsAt)}`
-      : `a partir de ${formatDateTime(startsAt)}`;
-  if (status === 'ended') return endsAt ? `encerrado em ${formatDateTime(endsAt)}` : 'encerrado';
-  return endsAt ? `até ${formatDateTime(endsAt)}` : 'sem data para sair';
+      ? i18n.t('adminSettings:announcements.schedule.range', {
+          start: formatDateTime(startsAt),
+          end: formatDateTime(endsAt),
+        })
+      : i18n.t('adminSettings:announcements.schedule.from', { start: formatDateTime(startsAt) });
+  if (status === 'ended')
+    return endsAt
+      ? i18n.t('adminSettings:announcements.schedule.endedAt', { end: formatDateTime(endsAt) })
+      : i18n.t('adminSettings:announcements.schedule.ended');
+  return endsAt
+    ? i18n.t('adminSettings:announcements.schedule.until', { end: formatDateTime(endsAt) })
+    : i18n.t('adminSettings:announcements.schedule.noEnd');
 }
 
 function AnnouncementRow({
@@ -210,6 +226,7 @@ function AnnouncementRow({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation('adminSettings');
   const severity = ANNOUNCEMENT_SEVERITIES[announcement.severity];
   const status = STATUSES[announcement.status];
   return (
@@ -225,7 +242,11 @@ function AnnouncementRow({
       }
       title={announcement.title}
       titleClassName="break-words"
-      meta={`${severity.label} · ${audienceText(announcement.audienceRoles)} · ${scheduleText(announcement)}`}
+      meta={t('announcements.meta', {
+        severity: severity.label,
+        audience: audienceText(announcement.audienceRoles),
+        schedule: scheduleText(announcement),
+      })}
       metaClassName="tabular-nums"
       trailing={
         <span className="flex items-center gap-2 max-sm:basis-full max-sm:ps-[50px]">
@@ -234,20 +255,20 @@ function AnnouncementRow({
             variant="secondary"
             size="sm"
             icon={<LuPencil />}
-            aria-label={`Editar ${announcement.title}`}
+            aria-label={t('announcements.editRowLabel', { title: announcement.title })}
             onClick={onEdit}
           >
-            Editar
+            {t('announcements.editRow')}
           </Button>
           <Button
             variant="danger-outline"
             size="sm"
             icon={<LuTrash2 />}
-            aria-label={`Apagar ${announcement.title}`}
+            aria-label={t('announcements.deleteRowLabel', { title: announcement.title })}
             loading={busy}
             onClick={onDelete}
           >
-            Apagar
+            {t('announcements.deleteRow')}
           </Button>
         </span>
       }
@@ -256,6 +277,7 @@ function AnnouncementRow({
 }
 
 export function AnnouncementsSection() {
+  const { t } = useTranslation('adminSettings');
   const cardRef = useRef<HTMLElement>(null);
   const editor = useCatalogEditor<Announcement>(cardRef);
   const [statusParam, setStatusParam] = useSearchParam(STATUS_PARAM);
@@ -264,11 +286,13 @@ export function AnnouncementsSection() {
     keyOf: idOf,
     run: (announcement) => announcementsApi.remove(announcement.id),
     invalidate,
-    success: () => 'Comunicado apagado.',
+    success: () => t('announcements.deleted'),
     confirm: (announcement) => ({
-      title: announcement ? `Apagar “${announcement.title}”?` : 'Apagar o comunicado?',
-      description: 'Ele some na hora para quem o via. Não é possível desfazer.',
-      confirmLabel: 'Apagar comunicado',
+      title: announcement
+        ? t('announcements.confirm.title', { title: announcement.title })
+        : t('announcements.confirm.titleFallback'),
+      description: t('announcements.confirm.description'),
+      confirmLabel: t('announcements.confirm.confirm'),
     }),
     messages: announcementMessages,
   });
@@ -277,26 +301,26 @@ export function AnnouncementsSection() {
     <SettingsCard
       id="comunicados"
       ref={cardRef}
-      title="Comunicados"
-      description="Avisos que aparecem no topo do app para os perfis escolhidos."
+      title={t('announcements.title')}
+      description={t('announcements.description')}
       action={
         <>
           <Dropdown
             compact
-            label="Situação dos comunicados"
+            label={t('announcements.statusLabel')}
             labelHidden
-            placeholder="Todos"
+            placeholder={t('announcements.all')}
             options={STATUS_FILTER_OPTIONS}
             value={status ?? ''}
             onChange={(value) => setStatusParam(value, { replace: true, reset: [PAGE_PARAM] })}
           />
-          <CardAddButton label="Novo comunicado" compact onClick={editor.create} />
+          <CardAddButton label={t('announcements.create')} compact onClick={editor.create} />
         </>
       }
     >
       <PagedList
         param={PAGE_PARAM}
-        label="Páginas de comunicados"
+        label={t('announcements.pages')}
         queryKey={[...queryKeys.catalog.announcements, status ?? 'all']}
         load={(page, signal) => announcementsApi.list(page, status, signal)}
         messages={announcementMessages}
@@ -305,7 +329,7 @@ export function AnnouncementsSection() {
           <ItemList
             items={items}
             keyOf={idOf}
-            empty="Nenhum comunicado por aqui."
+            empty={t('announcements.empty')}
             renderItem={(announcement) => (
               <AnnouncementRow
                 announcement={announcement}
@@ -318,7 +342,7 @@ export function AnnouncementsSection() {
         )}
       </PagedList>
       {editor.panel(
-        (item) => (item ? 'Editar comunicado' : 'Novo comunicado'),
+        (item) => (item ? t('announcements.edit') : t('announcements.create')),
         (item, close) => (
           <AnnouncementForm announcement={item} onDone={close} />
         ),

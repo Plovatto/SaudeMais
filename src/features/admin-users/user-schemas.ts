@@ -1,19 +1,22 @@
 import { z } from 'zod';
 import type { Role } from '@constants/areas';
 import { UFS } from '@constants/ufs';
+import { i18n } from '@lib/i18n';
 import { emailField, fullNameField, phoneField } from '@lib/validation/account-fields';
 import type { CreateUserInput } from './users-api';
 
 const ufs: readonly string[] = UFS;
 
 export const doctorProfileSchema = z.object({
-  specialtyId: z.string().min(1, 'Escolha a especialidade.'),
+  specialtyId: z.string().min(1, { error: () => i18n.t('adminUsers:validation.specialty') }),
   registryNumber: z
     .string()
     .trim()
-    .regex(/^[1-9][0-9]{0,9}$/, 'Informe só os números do registro, sem zeros à esquerda (até 10 dígitos).'),
-  registryUf: z.string().refine((value) => ufs.includes(value), 'Escolha a UF do registro.'),
-  unitId: z.string().min(1, 'Escolha a unidade.'),
+    .regex(/^[1-9][0-9]{0,9}$/, { error: () => i18n.t('adminUsers:validation.registryNumber') }),
+  registryUf: z
+    .string()
+    .refine((value) => ufs.includes(value), { error: () => i18n.t('adminUsers:validation.registryUf') }),
+  unitId: z.string().min(1, { error: () => i18n.t('adminUsers:validation.unit') }),
 });
 
 export type DoctorProfileValues = z.infer<typeof doctorProfileSchema>;

@@ -1,0 +1,56 @@
+{
+  "page": {
+    "title": "Dashboard",
+    "subtitle": "Clinic overview · {{from}} to {{to}}"
+  },
+  "today": {
+    "label": "Appointments today",
+    "error": "Could not load.",
+    "foot": "{{patients}} and {{doctors}} active",
+    "patients_zero": "{{value}} patients",
+    "patients_one": "{{value}} patient",
+    "patients_other": "{{value}} patients",
+    "doctors_zero": "{{value}} doctors",
+    "doctors_one": "{{value}} doctor",
+    "doctors_other": "{{value}} doctors"
+  },
+  "stats": {
+    "cancellations": "Cancellations"
+  },
+  "volume": {
+    "title": "Booking volume",
+    "description": "Appointments and exams booked in the period, by current status.",
+    "average": "average of <b>{{value}}</b> per {{unit}}"
+  },
+  "status": {
+    "description": "Cancelled includes requests not confirmed in time.",
+    "center": "completed"
+  },
+  "demand": {
+    "title": "Busiest times",
+    "description": "Active appointments and exams in the period, by day and start time.",
+    "empty": "No active bookings in this period.",
+    "label": "Bookings by weekday and start time",
+    "peak": "Peak demand",
+    "none": "No bookings",
+    "bookings_zero": "{{value}} bookings",
+    "bookings_one": "{{value}} booking",
+    "bookings_other": "{{value}} bookings",
+    "hourShort": "{{hour}}:00",
+    "hourRange": "{{from}}:00 to {{to}}:00"
+  },
+  "leadTime": {
+    "title": "Booking lead time",
+    "description": "Time between the request and the scheduled time.",
+    "median": "median lead time",
+    "label": "Bookings by lead time",
+    "buckets": {
+      "sameDay": "Under 24 hours",
+      "upTo3Days": "1 to 3 days",
+      "upTo7Days": "3 to 7 days",
+      "upTo14Days": "7 to 14 days",
+      "upTo30Days": "14 to 30 days",
+      "over30Days": "30 days or more"
+    }
+  }
+}

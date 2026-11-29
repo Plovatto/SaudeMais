@@ -1,4 +1,5 @@
 import { useRef, useState, type RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerBody, Loaded, QueryError, Skeleton, Swap } from '@components/ui';
 import { DOCTOR_SECTION, NEW_USER, USER_PARAM, USER_SECTION_PARAM } from '@constants/admin-users';
 import { useSearchParam, useSetSearchParams } from '@hooks/useSearchParam';
@@ -15,6 +16,7 @@ export interface UserPanelProps {
 }
 
 export function UserPanel({ fallbackFocus }: UserPanelProps) {
+  const { t } = useTranslation('adminUsers');
   const setParams = useSetSearchParams();
   const [userParam] = useSearchParam(USER_PARAM);
   const [section, setSection] = useSearchParam(USER_SECTION_PARAM);
@@ -38,12 +40,12 @@ export function UserPanel({ fallbackFocus }: UserPanelProps) {
   const doctor = section === DOCTOR_SECTION;
   const close = () => setParams({ [USER_PARAM]: '', [USER_SECTION_PARAM]: '' }, { replace: true });
   const title = creating
-    ? 'Novo usuário'
+    ? t('panel.titles.create')
     : doctor
       ? user?.doctorProfile
-        ? 'Perfil de médico'
-        : 'Tornar médico'
-      : 'Editar usuário';
+        ? t('panel.titles.doctorProfile')
+        : t('actions.makeDoctor')
+      : t('panel.titles.edit');
 
   return (
     <>

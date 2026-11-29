@@ -1,9 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '@components/ui';
 import { usePendingMutation } from '@hooks/usePendingMutation';
 import { ImpactDialog } from './ImpactDialog';
-import { plural } from '@lib/plural';
+import { i18n } from '@lib/i18n';
+import { listFormat } from '@lib/intl';
 import { refreshUser, syncUser } from './user-cache';
 import { userMessages } from './user-messages';
 import { usersApi, type AdminUser, type DeactivationImpact } from './users-api';
@@ -22,12 +24,16 @@ const run: Record<UserAction, typeof usersApi.deactivate> = {
   revokeAdmin: usersApi.revokeAdmin,
 };
 
-const done: Record<UserAction, (name: string) => string> = {
-  deactivate: (name) => `Conta de ${name} desativada.`,
-  reactivate: (name) => `Conta de ${name} reativada.`,
-  grantAdmin: (name) => `${name} agora tem perfil de administrador.`,
-  revokeAdmin: (name) => `${name} não tem mais perfil de administrador.`,
-};
+const DONE_KEYS = {
+  deactivate: 'deactivated',
+  reactivate: 'reactivated',
+  grantAdmin: 'grantedAdmin',
+  revokeAdmin: 'revokedAdmin',
+} as const satisfies Record<UserAction, string>;
+
+const done = (action: UserAction, name: string) => i18n.t(`adminUsers:toasts.${DONE_KEYS[action]}`, { name });
+
+const cancellationList = listFormat({ style: 'long', type: 'conjunction' });
 
 const describeDeactivation = ({
   futureAppointmentsAsPatient,
@@ -35,21 +41,22 @@ const describeDeactivation = ({
 }: DeactivationImpact) => {
   const parts = [
     futureAppointmentsAsPatient > 0 &&
-      `${plural(futureAppointmentsAsPatient, 'agendamento futuro', 'agendamentos futuros')} como paciente`,
+      i18n.t('adminUsers:dialogs.deactivate.asPatient', { count: futureAppointmentsAsPatient }),
     futureAppointmentsAsDoctor > 0 &&
-      `${plural(futureAppointmentsAsDoctor, 'consulta futura', 'consultas futuras')} como médico`,
-  ].filter(Boolean);
+      i18n.t('adminUsers:dialogs.deactivate.asDoctor', { count: futureAppointmentsAsDoctor }),
+  ].filter((part) => part !== false);
   const bookings = parts.length
-    ? `Serão cancelados: ${parts.join(' e ')}.`
-    : 'Não há agendamentos futuros para cancelar.';
-  return `A conta não poderá mais entrar no Saúde+. ${bookings} Você pode reativá-la depois.`;
+    ? i18n.t('adminUsers:dialogs.deactivate.willCancel', { items: cancellationList().format(parts) })
+    : i18n.t('adminUsers:dialogs.deactivate.none');
+  return i18n.t('adminUsers:dialogs.deactivate.description', { bookings });
 };
 
 export function useUserActions(fallbackFocus?: RefObject<HTMLElement | null>) {
+  const { t } = useTranslation('adminUsers');
   const queryClient = useQueryClient();
   const { mutation, pending, ask, close } = usePendingMutation({
     run: ({ action, user }: Pending) => run[action](user.id),
-    success: ({ action, user }) => done[action](user.fullName),
+    success: ({ action, user }) => done(action, user.fullName),
     messages: userMessages,
     onSuccess: (updated) => syncUser(queryClient, updated),
     onError: (_error, { user }) => refreshUser(queryClient, user.id),
@@ -74,8 +81,8 @@ export function useUserActions(fallbackFocus?: RefObject<HTMLElement | null>) {
     <>
       <ImpactDialog
         userId={pending?.action === 'deactivate' ? pending.user.id : null}
-        title={`Desativar a conta de ${name}?`}
-        confirmLabel="Desativar"
+        title={t('dialogs.deactivate.title', { name })}
+        confirmLabel={t('dialogs.deactivate.confirm')}
         describe={describeDeactivation}
         loading={mutation.isPending}
         onConfirm={confirm}
@@ -85,17 +92,9 @@ export function useUserActions(fallbackFocus?: RefObject<HTMLElement | null>) {
       <ConfirmDialog
         open={adminChange !== null}
         tone={revoking ? 'danger' : 'primary'}
-        title={
-          revoking
-            ? `Remover o perfil de administrador de ${name}?`
-            : `Dar perfil de administrador a ${name}?`
-        }
-        description={
-          revoking
-            ? 'A conta deixa de acessar a área de administração.'
-            : 'A conta passa a gerenciar usuários e configurações do sistema.'
-        }
-        confirmLabel={revoking ? 'Remover admin' : 'Tornar admin'}
+        title={t(revoking ? 'dialogs.revokeAdmin.title' : 'dialogs.grantAdmin.title', { name })}
+        description={t(revoking ? 'dialogs.revokeAdmin.description' : 'dialogs.grantAdmin.description')}
+        confirmLabel={t(revoking ? 'actions.removeAdmin' : 'actions.makeAdmin')}
         loading={mutation.isPending}
         onConfirm={confirm}
         onClose={close}

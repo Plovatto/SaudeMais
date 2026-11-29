@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { LuTrash2 } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
 import { IdentityHeader } from '@components/forms/IdentityHeader';
@@ -29,6 +30,7 @@ export function DoctorProfileForm({
   onRemove,
   onSubmittingChange,
 }: DoctorProfileFormProps) {
+  const { t } = useTranslation('adminUsers');
   const queryClient = useQueryClient();
   const { show } = useToast();
   const profile = user.doctorProfile;
@@ -70,11 +72,11 @@ export function DoctorProfileForm({
         const changes = Object.fromEntries(
           DOCTOR_FIELDS.filter((field) => dirtyFields[field]).map((field) => [field, values[field]]),
         );
-        finish(await usersApi.updateDoctorProfile(user.id, changes), 'Perfil de médico atualizado.');
+        finish(await usersApi.updateDoctorProfile(user.id, changes), t('doctor.updated'));
       } else
         finish(
           await usersApi.createDoctorProfile(user.id, values),
-          `${user.fullName} agora tem perfil de médico.`,
+          t('doctor.created', { name: user.fullName }),
         );
     }),
   );
@@ -85,18 +87,16 @@ export function DoctorProfileForm({
       alert={alert}
       submitting={isSubmitting}
       onCancel={onBack}
-      submitLabel={profile ? 'Salvar alterações' : 'Tornar médico'}
+      submitLabel={t(profile ? 'actions.saveChanges' : 'actions.makeDoctor')}
       submitDisabled={locked || catalog.loading || catalog.error !== null || (profile !== null && !isDirty)}
     >
       <IdentityHeader name={user.fullName} seed={user.id} detail={user.email} />
       <fieldset className="border-border flex flex-col gap-4 border-t pt-5">
         <legend className="contents">
-          <span className="text-text block text-[0.9375rem] font-semibold">Dados profissionais</span>
+          <span className="text-text block text-[0.9375rem] font-semibold">{t('doctor.sectionTitle')}</span>
         </legend>
         <p className="text-text-muted -mt-2 text-[0.8125rem]">
-          {profile
-            ? 'Mudar a especialidade ou a unidade só é possível sem consultas futuras.'
-            : 'Preencha os dados profissionais para dar o perfil de médico a esta conta.'}
+          {t(profile ? 'doctor.hintEdit' : 'doctor.hintCreate')}
         </p>
         <DoctorProfileFields
           catalog={catalog}
@@ -115,18 +115,18 @@ export function DoctorProfileForm({
       {profile && (
         <SettingRow
           className="border-border gap-3 border-t pt-5"
-          title="Remover perfil de médico"
-          meta="A conta continua ativa como paciente."
+          title={t('doctor.removeTitle')}
+          meta={t('doctor.removeMeta')}
           trailing={
             <Button
               variant="danger-outline"
               size="sm"
               icon={<LuTrash2 />}
               disabled={locked}
-              aria-label="Remover perfil de médico"
+              aria-label={t('doctor.removeTitle')}
               onClick={onRemove}
             >
-              Remover
+              {t('actions.remove')}
             </Button>
           }
         />

@@ -1,0 +1,124 @@
+{
+  "period": {
+    "legend": "Período",
+    "custom": "Personalizado",
+    "customAria": "Período personalizado",
+    "from": "De",
+    "to": "Até",
+    "apply": "Aplicar",
+    "reversed": "A data final deve ser igual ou posterior à inicial.",
+    "tooLong": "Escolha um período de no máximo {{max}} dias.",
+    "outOfRange": "Escolha uma data dos últimos {{years}} anos até 1 ano à frente.",
+    "presets": {
+      "today": "Hoje",
+      "last7": "7 dias",
+      "last30": "30 dias",
+      "thisMonth": "Este mês",
+      "lastMonth": "Mês passado",
+      "last12Months": "12 meses"
+    },
+    "versus": {
+      "week": "vs. semana anterior",
+      "days30": "vs. 30 dias anteriores",
+      "year": "vs. ano anterior",
+      "month": "vs. {{month}}"
+    }
+  },
+  "outcomes": {
+    "completed": "Realizados",
+    "open": "Em aberto",
+    "cancelled": "Cancelados",
+    "noShow": "Faltas"
+  },
+  "kinds": {
+    "appointments": "Consultas",
+    "exams": "Exames"
+  },
+  "words": {
+    "bookings": "Agendamentos",
+    "attendance": "Comparecimento"
+  },
+  "noBookings": {
+    "title": "Nenhum agendamento no período",
+    "description": "Escolha outro período para ver os números."
+  },
+  "empty": {
+    "appointments": "Nenhuma consulta no período.",
+    "exams": "Nenhum exame no período.",
+    "bookings": "Nenhum agendamento no período."
+  },
+  "table": {
+    "label": "Tabela: {{label}}"
+  },
+  "series": {
+    "titleWeek": "Agendamentos por semana",
+    "titleDay": "Agendamentos por dia",
+    "rowHeaderWeek": "Semana",
+    "rowHeaderDay": "Dia",
+    "unitWeek": "semana",
+    "unitDay": "dia",
+    "rowLabelWeek": "Semana de {{date}}",
+    "description": "Consultas e exames pela situação atual. Cancelados inclui os não confirmados a tempo.",
+    "range": "{{from}} a {{to}}",
+    "pages": "Páginas de {{title}}"
+  },
+  "topLists": {
+    "title": "Mais procurados",
+    "topSpecialties": {
+      "title": "Especialidades mais procuradas",
+      "tab": "Especialidades",
+      "rowHeader": "Especialidade"
+    },
+    "topExamTypes": {
+      "title": "Exames mais procurados",
+      "tab": "Exames",
+      "rowHeader": "Exame"
+    }
+  },
+  "status": {
+    "title": "Situação dos agendamentos",
+    "tab": "Por situação",
+    "tableLabel": "Agendamentos por situação",
+    "rowHeader": "Situação",
+    "cancelledByTitle": "Cancelamentos por autor",
+    "cancelledByHeader": "Autor",
+    "patient": "Paciente",
+    "doctor": "Médico",
+    "admin": "Administrador",
+    "system": "Sistema",
+    "notConfirmed": "Não confirmada",
+    "late": "Cancelamentos tardios: {{appointments}} e {{exams}}.",
+    "lateAppointments_zero": "{{count}} consultas",
+    "lateAppointments_one": "{{count}} consulta",
+    "lateAppointments_other": "{{count}} consultas",
+    "lateExams_zero": "{{count}} exames",
+    "lateExams_one": "{{count}} exame",
+    "lateExams_other": "{{count}} exames"
+  },
+  "summary": {
+    "title": "Resumo do período",
+    "attendanceOf": "{{percent}} de comparecimento",
+    "shareOfTotal": "{{percent}} do total",
+    "newAccounts": "Novas contas",
+    "signedUp": "cadastradas no período",
+    "reschedules": "Reagendamentos",
+    "reschedulesIn_zero": "em {{count}} agendamentos",
+    "reschedulesIn_one": "em {{count}} agendamento",
+    "reschedulesIn_other": "em {{count}} agendamentos"
+  },
+  "insights": {
+    "doctorsTitle": "Médicos com mais agendamentos",
+    "doctor": "Médico",
+    "unitsTitle": "Agendamentos por unidade",
+    "unit": "Unidade"
+  },
+  "page": {
+    "title": "Relatórios",
+    "subtitle": "Escolha o período, confira na tela e exporte.",
+    "generating": "Gerando…",
+    "excel": "Excel",
+    "pdf": "PDF",
+    "downloaded": "Relatório em {{format}} baixado.",
+    "fileName": "relatorio_{{from}}_a_{{to}}"
+  }
+}

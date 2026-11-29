@@ -1,0 +1,172 @@
+{
+  "self": "You",
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "actions": {
+    "makeDoctor": "Make doctor",
+    "saveChanges": "Save changes",
+    "remove": "Remove",
+    "makeAdmin": "Make admin",
+    "removeAdmin": "Remove admin"
+  },
+  "list": {
+    "title": "Users",
+    "subtitle": "People with access to Saúde+ and what each one can do.",
+    "newUser": "New user",
+    "listLabel": "User list",
+    "found_zero": "{{count}} users found",
+    "found_one": "{{count}} user found",
+    "found_other": "{{count}} users found",
+    "filters": {
+      "roleLabel": "Filter by role",
+      "tabs": {
+        "all": "All",
+        "patients": "Patients",
+        "doctors": "Doctors",
+        "admins": "Administrators"
+      },
+      "situationLabel": "Status",
+      "situations": {
+        "all": "All statuses",
+        "active": "Active",
+        "inactive": "Inactive"
+      }
+    },
+    "search": {
+      "label": "Search users",
+      "placeholder": "Search by name or email"
+    },
+    "empty": {
+      "filteredTitle": "No one found",
+      "filteredDescription": "Try another name, email or filter.",
+      "title": "No users yet",
+      "description": "Accounts you create show up here."
+    }
+  },
+  "panel": {
+    "titles": {
+      "create": "New user",
+      "doctorProfile": "Doctor profile",
+      "edit": "Edit user"
+    }
+  },
+  "editor": {
+    "registered": "Joined {{date}}",
+    "inactiveNote": "This account is deactivated. Reactivate it to change details and roles.",
+    "updated": "User updated.",
+    "tabsLabel": "User sections",
+    "tabs": {
+      "personal": "Personal details",
+      "roles": "Roles",
+      "security": "Security"
+    },
+    "roles": {
+      "noDoctor": "Does not see patients through the schedule yet.",
+      "doctorSummary": "{{specialty}} · {{council}} {{number}}/{{uf}} · {{unit}}",
+      "edit": "Edit",
+      "editLabel": "Edit doctor profile",
+      "adminOn": "Manages users, reports and settings.",
+      "adminOff": "No access to administration.",
+      "patient": "Books appointments and exams and sees their own results.",
+      "ownAdminHint": "You can't remove the administrator role from your own account."
+    },
+    "security": {
+      "resetTitle": "Reset password",
+      "resetMeta": "Sends a link by email to create a new password. Valid for 30 minutes.",
+      "sendLink": "Send link",
+      "sendLinkLabel": "Send reset link",
+      "resetSent": "Reset link sent to {{email}}.",
+      "accessTitle": "Active access",
+      "accessInactive": "Inactive users can't sign in.",
+      "accessActive": "When deactivated, the account can no longer sign in and future bookings are cancelled.",
+      "selfHint": "You can't deactivate your own account."
+    }
+  },
+  "create": {
+    "submit": "Create user",
+    "created": "User created. They will get an email to set a password.",
+    "emailPlaceholder": "name@email.com",
+    "emailHint": "This is where the person gets the link to create a password.",
+    "phoneHint": "Optional, with area code.",
+    "roleLabel": "Role",
+    "rolePlaceholder": "Choose a role",
+    "roleHints": {
+      "patient": "Books appointments and exams",
+      "doctor": "Sees patients and manages their own schedule",
+      "admin": "Manages users and settings"
+    }
+  },
+  "doctor": {
+    "sectionTitle": "Professional details",
+    "hintEdit": "The specialty or unit can only change when there are no future appointments.",
+    "hintCreate": "Fill in the professional details to give this account a doctor profile.",
+    "updated": "Doctor profile updated.",
+    "created": "{{name}} now has a doctor profile.",
+    "removeTitle": "Remove doctor profile",
+    "removeMeta": "The account stays active as a patient.",
+    "fields": {
+      "specialty": "Specialty",
+      "specialtyPlaceholder": "Choose the specialty",
+      "councilNumber": "{{council}} number",
+      "registryNumber": "Professional registration number",
+      "registryPlaceholder": "E.g.: 123456",
+      "registryHint": "The council depends on the chosen specialty.",
+      "uf": "State",
+      "ufPlaceholder": "State",
+      "unit": "Unit",
+      "unitPlaceholder": "Choose the unit"
+    },
+    "inactiveOption": "{{name}} (inactive)"
+  },
+  "validation": {
+    "specialty": "Choose the specialty.",
+    "registryNumber": "Enter only the registration digits, with no leading zeros (up to 10 digits).",
+    "registryUf": "Choose the registration state.",
+    "unit": "Choose the unit."
+  },
+  "dialogs": {
+    "impact": {
+      "loading": "Checking future bookings…",
+      "error": "Couldn't check future bookings. Any that exist will be cancelled."
+    },
+    "deactivate": {
+      "title": "Deactivate {{name}}'s account?",
+      "confirm": "Deactivate",
+      "description": "The account will no longer be able to sign in to Saúde+. {{bookings}} You can reactivate it later.",
+      "willCancel": "Will be cancelled: {{items}}.",
+      "none": "There are no future bookings to cancel.",
+      "asPatient_one": "{{count}} future booking as a patient",
+      "asPatient_other": "{{count}} future bookings as a patient",
+      "asDoctor_one": "{{count}} future appointment as a doctor",
+      "asDoctor_other": "{{count}} future appointments as a doctor"
+    },
+    "grantAdmin": {
+      "title": "Give {{name}} the administrator role?",
+      "description": "The account will manage users and system settings."
+    },
+    "revokeAdmin": {
+      "title": "Remove {{name}}'s administrator role?",
+      "description": "The account will no longer access the administration area."
+    },
+    "removeDoctor": {
+      "title": "Remove {{name}}'s doctor profile?",
+      "confirm": "Remove profile",
+      "none": "There are no future appointments to cancel. The account stays as a patient.",
+      "cancelled_one": "{{count}} future appointment will be cancelled. The account stays as a patient.",
+      "cancelled_other": "{{count}} future appointments will be cancelled. The account stays as a patient."
+    }
+  },
+  "toasts": {
+    "deactivated": "{{name}}'s account deactivated.",
+    "reactivated": "{{name}}'s account reactivated.",
+    "grantedAdmin": "{{name}} now has the administrator role.",
+    "revokedAdmin": "{{name}} no longer has the administrator role.",
+    "doctorRemoved": "Doctor profile removed."
+  },
+  "messages": {
+    "notFound": "This user no longer exists. Go back to the list.",
+    "inactive": "The account is deactivated. Reactivate it before making this change."
+  }
+}

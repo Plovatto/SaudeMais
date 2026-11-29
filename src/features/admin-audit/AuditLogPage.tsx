@@ -1,9 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuHistory, LuSearchX } from 'react-icons/lu';
 import { PageHeader } from '@components/layout/PageHeader';
 import { PeriodControls } from '@components/reports/PeriodControls';
-import type { PeriodConfig } from '@components/reports/report-periods';
+import { PERIOD_PRESETS, preset, type PeriodConfig } from '@components/reports/report-periods';
 import { usePeriod } from '@components/reports/usePeriod';
 import {
   Card,
@@ -29,6 +30,8 @@ import { cx } from '@lib/cx';
 import { addDays, civilDateInSaoPaulo, formatLongDay, formatTime, todayInSaoPaulo } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors';
 import { groupConsecutive } from '@lib/group';
+import { i18n } from '@lib/i18n';
+import { liveLabels } from '@lib/live-labels';
 import { queryKeys } from '@lib/query-keys';
 import { fetchAuditLogs, type AuditFilters, type AuditLog } from './audit-api';
 import {
@@ -50,26 +53,39 @@ const lastDays = (days: number) => (today: string) => ({ from: addDays(today, 1 
 
 const AUDIT_DAYS_BACK = 1825;
 
-const AUDIT_PERIODS: PeriodConfig<AuditPreset> = {
-  presets: [
-    { value: 'tudo', label: 'Tudo', period: () => ({ from: '', to: '' }) },
-    { value: 'hoje', label: 'Hoje', period: lastDays(1) },
-    { value: '7', label: '7 dias', period: lastDays(7) },
-    { value: '30', label: '30 dias', period: lastDays(30) },
-  ],
-  fallback: 'tudo',
-  tieOrder: ['hoje', '7', '30', 'tudo'],
-  limits: (today = todayInSaoPaulo()) => ({ min: addDays(today, -AUDIT_DAYS_BACK), max: today }),
-  outOfRange: `Escolha uma data dos últimos ${AUDIT_DAYS_BACK} dias até hoje.`,
-  maxDays: AUDIT_DAYS_BACK + 1,
-};
+const presetLabel = (value: AuditPreset) => () =>
+  PERIOD_PRESETS.find((option) => option.value === value)?.label ?? value;
+
+const AUDIT_PERIODS: PeriodConfig<AuditPreset> = liveLabels<
+  'outOfRange',
+  Omit<PeriodConfig<AuditPreset>, 'outOfRange'>
+>(
+  {
+    presets: [
+      preset(
+        'tudo',
+        () => i18n.t('audit:period.all'),
+        () => ({ from: '', to: '' }),
+      ),
+      preset('hoje', presetLabel('hoje'), lastDays(1)),
+      preset('7', presetLabel('7'), lastDays(7)),
+      preset('30', presetLabel('30'), lastDays(30)),
+    ],
+    fallback: 'tudo',
+    tieOrder: ['hoje', '7', '30', 'tudo'],
+    limits: (today = todayInSaoPaulo()) => ({ min: addDays(today, -AUDIT_DAYS_BACK), max: today }),
+    maxDays: AUDIT_DAYS_BACK + 1,
+  },
+  ['outOfRange'],
+  () => i18n.t('audit:period.outOfRange', { days: AUDIT_DAYS_BACK }),
+);
 
 const NO_ERRORS = {};
 
 function dayLabel(day: string): string {
   const today = todayInSaoPaulo();
-  if (day === today) return 'Hoje';
-  if (day === addDays(today, -1)) return 'Ontem';
+  if (day === today) return i18n.t('audit:page.today');
+  if (day === addDays(today, -1)) return i18n.t('audit:page.yesterday');
   return formatLongDay(`${day}T15:00:00.000Z`);
 }
 
@@ -119,35 +135,36 @@ function AuditDay({
   );
 }
 
-const ACTION_OPTIONS: readonly DropdownOption[] = [
-  { value: '', label: 'Todas as ações' },
+const actionOptions = (): DropdownOption[] => [
+  { value: '', label: i18n.t('audit:filters.allActions') },
   ...AUDIT_AREAS.flatMap((area) =>
     actionsOf(area).map((value) => ({ value, label: ACTION_LABELS[value], group: area.label })),
   ),
 ];
 
-const ENTITY_OPTIONS: readonly DropdownOption[] = [
-  { value: '', label: 'Todos os itens' },
+const entityOptions = (): DropdownOption[] => [
+  { value: '', label: i18n.t('audit:filters.allEntities') },
   ...Object.entries(ENTITY_LABELS).map(([value, label]) => ({ value, label })),
 ];
 
 function AuditFiltersCard() {
+  const { t } = useTranslation('audit');
   const [action, setAction] = useSearchParam('acao');
   const [entity, setEntity] = useSearchParam('item');
   return (
     <Card className="flex flex-col gap-3 p-3 sm:flex-row lg:p-4">
       <Dropdown
-        label="Ação"
-        placeholder="Todas as ações"
-        options={ACTION_OPTIONS}
+        label={t('filters.action')}
+        placeholder={t('filters.allActions')}
+        options={actionOptions()}
         value={isAuditAction(action) ? action : ''}
         onChange={(value) => setAction(value, { replace: true })}
         className="sm:flex-1"
       />
       <Dropdown
-        label="Tipo de item"
-        placeholder="Todos os itens"
-        options={ENTITY_OPTIONS}
+        label={t('filters.entity')}
+        placeholder={t('filters.allEntities')}
+        options={entityOptions()}
         value={Object.hasOwn(ENTITY_LABELS, entity) ? entity : ''}
         onChange={(value) => setEntity(value, { replace: true })}
         className="sm:w-64"
@@ -168,6 +185,7 @@ function useAuditFilters(): AuditFilters {
 }
 
 export function AuditLogPage() {
+  const { t } = useTranslation('audit');
   const filters = useAuditFilters();
   const listRef = useRef<HTMLElement>(null);
   const [openId, setOpenId] = useState<string>();
@@ -203,7 +221,7 @@ export function AuditLogPage() {
 
   return (
     <>
-      <PageHeader title="Auditoria" subtitle="O que foi feito no sistema, por quem e quando." />
+      <PageHeader title={t('page.title')} subtitle={t('page.subtitle')} />
       <div className="flex flex-col gap-4 lg:gap-5">
         <PeriodControls config={AUDIT_PERIODS} errors={fieldErrors ?? NO_ERRORS} />
         <AuditFiltersCard />
@@ -226,12 +244,8 @@ export function AuditLogPage() {
               <Card>
                 <EmptyState
                   icon={filtered ? <LuSearchX /> : <LuHistory />}
-                  title={filtered ? 'Nenhum registro com esses filtros' : 'Nenhum registro no período'}
-                  description={
-                    filtered
-                      ? 'Tente outro período, ação ou tipo de item.'
-                      : 'As ações de administradores, integrações e rotinas aparecem aqui.'
-                  }
+                  title={filtered ? t('empty.filteredTitle') : t('empty.title')}
+                  description={filtered ? t('empty.filteredDescription') : t('empty.description')}
                 />
               </Card>
             )}
@@ -242,7 +256,7 @@ export function AuditLogPage() {
                   ref={listRef}
                   tabIndex={-1}
                   variant="plain"
-                  aria-label="Registros de auditoria"
+                  aria-label={t('page.entries')}
                   className="overflow-hidden focus:outline-none"
                 >
                   {groupConsecutive(entries, dayOf).map((group) => (
@@ -255,7 +269,7 @@ export function AuditLogPage() {
                   ))}
                   <CardFooter>
                     <Pagination
-                      label="Páginas da auditoria"
+                      label={t('page.pages')}
                       page={page}
                       totalPages={list.length}
                       onPageChange={(next) => setPage(next)}
@@ -263,7 +277,7 @@ export function AuditLogPage() {
                   </CardFooter>
                 </Card>
                 <p aria-live="polite" className="sr-only">
-                  {`Página ${page} da auditoria`}
+                  {t('page.pageAnnouncement', { page })}
                 </p>
                 <Reveal
                   value={query.isError && query.data !== undefined && errorMessage(error)}

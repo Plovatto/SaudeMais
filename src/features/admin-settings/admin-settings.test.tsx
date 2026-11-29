@@ -1,8 +1,9 @@
-import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { stubMatchMedia } from '@/test/match-media';
 import { openTab, renderApp } from '@/test/render-app';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
+import { i18n } from '@lib/i18n';
 import { MOTION_QUERY } from '@lib/motion';
 import { page, policy, serveSettings as serve } from '@/test/settings-fixtures';
 
@@ -672,5 +673,70 @@ describe('admin settings', () => {
       expect(queryClient.getQueryState(['catalog', 'active-units', 'e1'])?.isInvalidated).toBe(true),
     );
     expect(queryClient.getQueryState(['catalog', 'active-specialties'])?.isInvalidated).toBe(false);
+  });
+});
+
+describe('admin settings in English', () => {
+  afterEach(async () => {
+    await act(() => i18n.changeLanguage('pt'));
+  });
+
+  it('shows the sections, statuses, hours and policy rows in English', async () => {
+    serve({
+      '/api/admin/specialties': () => ({
+        status: 200,
+        body: page([specialty(1, { isActive: false, council: 'CRN' })]),
+      }),
+      '/api/admin/units': () => ({
+        status: 200,
+        body: page([
+          unit({ hours: [{ weekday: 1, openMin: 480, closeMin: 1080 }] }),
+          unit({ id: 'u2', name: 'North' }),
+        ]),
+      }),
+    });
+    const { user } = renderApp('/admin/configuracoes');
+    await screen.findByText('Especialidade 1');
+    await act(() => i18n.changeLanguage('en'));
+
+    expect(await screen.findByText('CRN · 30-min appointments')).toBeInTheDocument();
+    expect(within(row('Especialidade 1')).getByText('Inactive')).toBeInTheDocument();
+    expect(screen.getByText('Rua A, 1 · open 1 day a week')).toBeInTheDocument();
+    expect(screen.getByText('Rua A, 1 · no hours set')).toBeInTheDocument();
+    for (const title of ['Specialties', 'Locations', 'Exams by location', 'Integrations', 'Scheduling']) {
+      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('tab', { name: 'Scheduling' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('How many days ahead the patient can book.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Open schedule/ })).toHaveTextContent('60 days');
+    expect(screen.getByRole('button', { name: /^Minimum lead time/ })).toHaveTextContent('1 hour');
+    expect(screen.getByRole('button', { name: /^Appointment cancellation deadline/ })).toHaveTextContent(
+      '24 hours before',
+    );
+    expect(screen.getByRole('button', { name: /^Automatic completion/ })).toHaveTextContent('3 days after');
+    expect(screen.getByText('Choose a location to see the exams it offers.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Add location' }));
+    const form = await findForm('New location');
+    await openTab(user, 'Hours');
+    expect(within(form).getByText('Opening hours')).toBeInTheDocument();
+    expect(within(form).getAllByText('Closed')).toHaveLength(7);
+    expect(within(form).getByRole('switch', { name: 'Monday' })).toBeInTheDocument();
+  });
+
+  it('validates a new specialty in English', async () => {
+    serve({});
+    const { user } = renderApp('/admin/configuracoes');
+    await screen.findByRole('button', { name: 'Adicionar especialidade' });
+    await act(() => i18n.changeLanguage('en'));
+    await user.click(screen.getByRole('button', { name: 'Add specialty' }));
+    const form = await findForm('New specialty');
+
+    await user.clear(within(form).getByLabelText('Appointment length (minutes)'));
+    await user.type(within(form).getByLabelText('Appointment length (minutes)'), '17');
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    expect(await within(form).findByText('Enter the name (2 to 80 characters).')).toBeInTheDocument();
+    expect(within(form).getByText('Use multiples of 5 minutes.')).toBeInTheDocument();
   });
 });

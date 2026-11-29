@@ -1,20 +1,30 @@
 import { z } from 'zod';
 import { WEEKDAYS } from '@constants/weekdays';
 import { toSaoPauloLocal } from '@lib/date';
+import { i18n } from '@lib/i18n';
 import { isTimeOfDay, toMinutes } from '@lib/time-of-day';
 import { phoneField } from '@lib/validation/account-fields';
 import { boundedText } from '@lib/validation/text';
+import type adminSettings from '@/locales/pt/adminSettings.json';
 
-const wholeNumber = (min: number, max: number, message: string) =>
-  z.number({ error: message }).int(message).min(min, message).max(max, message);
+type MessageKey = keyof typeof adminSettings.validation;
+
+type RangeKey = Extract<MessageKey, `${string}ange`>;
+
+const message = (key: MessageKey) => () => i18n.t(`adminSettings:validation.${key}`);
+
+const rangeMessage = (key: RangeKey, min: number, max: number) => () =>
+  i18n.t(`adminSettings:validation.${key}`, { min, max });
+
+const wholeNumber = (min: number, max: number, error: () => string) =>
+  z.number({ error }).int({ error }).min(min, { error }).max(max, { error });
 
 const fiveMinuteSteps = (min: number, max: number) =>
-  wholeNumber(min, max, `Use de ${min} a ${max} minutos.`).refine(
-    (value) => value % 5 === 0,
-    'Use múltiplos de 5 minutos.',
-  );
+  wholeNumber(min, max, rangeMessage('minutesRange', min, max)).refine((value) => value % 5 === 0, {
+    error: message('multipleOfFive'),
+  });
 
-const catalogName = boundedText(2, 80, 'Informe o nome (2 a 80 caracteres).');
+const catalogName = boundedText(2, 80, message('name'));
 
 export const specialtySchema = z.object({
   name: catalogName,
@@ -22,7 +32,7 @@ export const specialtySchema = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^[A-Z]{3,10}$/, 'Use a sigla do conselho, com 3 a 10 letras (ex.: CRM).'),
+    .regex(/^[A-Z]{3,10}$/, { error: message('council') }),
   appointmentDurationMin: fiveMinuteSteps(10, 240),
   isActive: z.boolean(),
 });
@@ -32,22 +42,22 @@ const dayHours = z
   .superRefine((day, context) => {
     if (!day.open) return;
     const startValid = isTimeOfDay(day.start) && day.start !== '24:00';
-    if (!startValid) context.addIssue({ code: 'custom', path: ['start'], message: 'Use o formato 08:00.' });
+    if (!startValid) context.addIssue({ code: 'custom', path: ['start'], message: message('timeStart')() });
     if (!isTimeOfDay(day.end)) {
-      context.addIssue({ code: 'custom', path: ['end'], message: 'Use o formato 18:00.' });
+      context.addIssue({ code: 'custom', path: ['end'], message: message('timeEnd')() });
     } else if (startValid && toMinutes(day.start) >= toMinutes(day.end)) {
       context.addIssue({
         code: 'custom',
         path: ['end'],
-        message: 'O fechamento precisa ser depois da abertura.',
+        message: message('closeAfterOpen')(),
       });
     }
   });
 
 export const unitSchema = z.object({
   name: catalogName,
-  address: boundedText(5, 200, 'Informe o endereço (5 a 200 caracteres).'),
-  phone: phoneField.refine((value) => value !== '', 'Informe o telefone com DDD.'),
+  address: boundedText(5, 200, message('address')),
+  phone: phoneField.refine((value) => value !== '', { error: message('phone') }),
   hours: z.array(dayHours).length(WEEKDAYS.length),
   isActive: z.boolean(),
 });
@@ -56,55 +66,55 @@ export const examTypeSchema = z.object({
   code: z
     .string()
     .trim()
-    .regex(
-      /^[a-z][a-z0-9_]{1,39}$/,
-      'Use letras minúsculas, números e _, começando por letra (ex.: hemograma).',
-    ),
+    .regex(/^[a-z][a-z0-9_]{1,39}$/, { error: message('examCode') }),
   name: catalogName,
-  kind: z.enum(['lab', 'imaging'], { error: 'Escolha o tipo.' }),
+  kind: z.enum(['lab', 'imaging'], { error: message('examKind') }),
   durationMin: fiveMinuteSteps(5, 240),
-  preparationNotes: z.string().trim().max(1000, 'Use até 1000 caracteres.'),
+  preparationNotes: z
+    .string()
+    .trim()
+    .max(1000, { error: () => i18n.t('common:validation.maxLength', { max: 1000 }) }),
   isActive: z.boolean(),
 });
 
 export const offerSchema = z.object({
-  examTypeId: z.string().min(1, 'Escolha o exame.'),
-  capacityPerSlot: wholeNumber(1, 50, 'Use de 1 a 50 exames ao mesmo tempo.'),
+  examTypeId: z.string().min(1, { error: message('examType') }),
+  capacityPerSlot: wholeNumber(1, 50, message('capacity')),
   isActive: z.boolean(),
 });
 
 export const policySchema = z.object({
-  appointmentLateWindowHours: wholeNumber(0, 168, 'Use de 0 a 168 horas.'),
-  examLateWindowHours: wholeNumber(0, 168, 'Use de 0 a 168 horas.'),
-  maxReschedules: wholeNumber(0, 10, 'Use de 0 a 10.'),
-  bookingHorizonDays: wholeNumber(1, 365, 'Use de 1 a 365 dias.'),
-  minLeadMinutes: wholeNumber(0, 10080, 'Use de 0 a 10080 minutos.'),
-  maxActiveBookings: wholeNumber(1, 50, 'Use de 1 a 50.'),
-  maxActiveAppointments: wholeNumber(1, 50, 'Use de 1 a 50.'),
-  maxActiveExams: wholeNumber(1, 50, 'Use de 1 a 50.'),
-  reminderLeadHours: wholeNumber(1, 168, 'Use de 1 a 168 horas.'),
-  autoCompleteAfterHours: wholeNumber(1, 720, 'Use de 1 a 720 horas.'),
-  notificationRetentionDays: wholeNumber(7, 730, 'Use de 7 a 730 dias.'),
-  auditRetentionDays: wholeNumber(30, 1825, 'Use de 30 a 1825 dias.'),
+  appointmentLateWindowHours: wholeNumber(0, 168, rangeMessage('hoursRange', 0, 168)),
+  examLateWindowHours: wholeNumber(0, 168, rangeMessage('hoursRange', 0, 168)),
+  maxReschedules: wholeNumber(0, 10, rangeMessage('range', 0, 10)),
+  bookingHorizonDays: wholeNumber(1, 365, rangeMessage('daysRange', 1, 365)),
+  minLeadMinutes: wholeNumber(0, 10080, rangeMessage('minutesRange', 0, 10080)),
+  maxActiveBookings: wholeNumber(1, 50, rangeMessage('range', 1, 50)),
+  maxActiveAppointments: wholeNumber(1, 50, rangeMessage('range', 1, 50)),
+  maxActiveExams: wholeNumber(1, 50, rangeMessage('range', 1, 50)),
+  reminderLeadHours: wholeNumber(1, 168, rangeMessage('hoursRange', 1, 168)),
+  autoCompleteAfterHours: wholeNumber(1, 720, rangeMessage('hoursRange', 1, 720)),
+  notificationRetentionDays: wholeNumber(7, 730, rangeMessage('daysRange', 7, 730)),
+  auditRetentionDays: wholeNumber(30, 1825, rangeMessage('daysRange', 30, 1825)),
 });
 
 export const integrationSchema = z.object({ name: catalogName });
 
 export const announcementSchema = z
   .object({
-    title: boundedText(1, 80, 'Informe o título (até 80 caracteres).'),
-    body: boundedText(1, 500, 'Escreva a mensagem (até 500 caracteres).', { multiline: true }),
+    title: boundedText(1, 80, message('announcementTitle')),
+    body: boundedText(1, 500, message('announcementBody'), { multiline: true }),
     severity: z.enum(['info', 'warning', 'critical']),
-    audienceRoles: z.array(z.enum(['patient', 'doctor', 'admin'])).min(1, 'Escolha ao menos um perfil.'),
+    audienceRoles: z.array(z.enum(['patient', 'doctor', 'admin'])).min(1, { error: message('audience') }),
     startsAt: z.string(),
     endsAt: z.string(),
   })
   .superRefine(({ startsAt, endsAt }, context) => {
     if (endsAt === '') return;
     if (startsAt === '' && endsAt <= toSaoPauloLocal(new Date().toISOString()))
-      context.addIssue({ code: 'custom', path: ['endsAt'], message: 'O fim precisa ser depois de agora.' });
+      context.addIssue({ code: 'custom', path: ['endsAt'], message: message('endAfterNow')() });
     else if (startsAt !== '' && endsAt <= startsAt)
-      context.addIssue({ code: 'custom', path: ['endsAt'], message: 'O fim precisa ser depois do início.' });
+      context.addIssue({ code: 'custom', path: ['endsAt'], message: message('endAfterStart')() });
   });
 
 export type UnitValues = z.infer<typeof unitSchema>;

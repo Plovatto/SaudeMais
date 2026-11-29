@@ -13,6 +13,18 @@ const browsers = {
   webkit: devices['Desktop Safari'],
 };
 
+const ENGLISH_SPEC = /english\.spec\.ts/;
+
+const matrix = Object.entries(browsers).flatMap(([browser, device]) =>
+  Object.entries(viewports).map(([size, viewport]) => ({
+    name: `${browser}-${size}`,
+    testMatch: /\.spec\.ts/,
+    testIgnore: ENGLISH_SPEC,
+    dependencies: ['setup'],
+    use: { ...device, viewport },
+  })),
+);
+
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: false,
@@ -31,14 +43,13 @@ export default defineConfig({
   },
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },
-    ...Object.entries(browsers).flatMap(([browser, device]) =>
-      Object.entries(viewports).map(([size, viewport]) => ({
-        name: `${browser}-${size}`,
-        testMatch: /\.spec\.ts/,
-        dependencies: ['setup'],
-        use: { ...device, viewport },
-      })),
-    ),
+    ...matrix,
+    {
+      name: 'english',
+      testMatch: ENGLISH_SPEC,
+      dependencies: matrix.map(({ name }) => name),
+      use: { ...browsers.chromium, viewport: viewports.desktop },
+    },
   ],
   webServer: {
     command: 'npm run build && npm run preview -- --strictPort',

@@ -1,19 +1,27 @@
+import { useTranslation } from 'react-i18next';
 import { LuFlaskConical } from 'react-icons/lu';
 import { ActiveField, FormDropdown } from '@components/forms/FormFields';
 import { FormShell } from '@components/forms/FormShell';
 import { Input, Textarea } from '@components/ui';
+import { i18n } from '@lib/i18n';
+import { liveLabels } from '@lib/live-labels';
 import { queryKeys } from '@lib/query-keys';
 import { CatalogCard } from './CatalogCard';
 import { examTypesApi, type ExamType } from './settings-api';
 import { examTypeSchema, type ExamTypeValues } from './settings-schemas';
 import { useCatalogForm } from './useCatalogForm';
 
-const KIND_LABELS: Record<ExamType['kind'], string> = { lab: 'Laboratorial', imaging: 'Imagem' };
+const KINDS = ['lab', 'imaging'] as const satisfies readonly ExamType['kind'][];
 
-const KIND_OPTIONS = [
-  { value: 'lab', label: KIND_LABELS.lab, hint: 'Coleta e análise de amostras' },
-  { value: 'imaging', label: KIND_LABELS.imaging, hint: 'Raio-X, ultrassom e tomografia' },
-];
+const KIND_LABELS: Readonly<Record<ExamType['kind'], string>> = liveLabels({}, KINDS, (kind) =>
+  i18n.t(`adminSettings:examTypes.kind.${kind}`),
+);
+
+const KIND_OPTIONS = KINDS.map((value) =>
+  liveLabels({ value }, ['label', 'hint'] as const, (key) =>
+    key === 'label' ? KIND_LABELS[value] : i18n.t(`adminSettings:examTypes.kindHint.${value}`),
+  ),
+);
 
 const valuesOf = (examType: ExamType | null): ExamTypeValues => ({
   code: examType?.code ?? '',
@@ -30,6 +38,7 @@ const toBody = ({ preparationNotes, ...values }: ExamTypeValues) => ({
 });
 
 function ExamTypeForm({ examType, onDone }: { examType: ExamType | null; onDone: () => void }) {
+  const { t } = useTranslation('adminSettings');
   const form = useCatalogForm({
     schema: examTypeSchema,
     defaultValues: valuesOf(examType),
@@ -41,23 +50,23 @@ function ExamTypeForm({ examType, onDone }: { examType: ExamType | null; onDone:
       queryKeys.catalog.offers,
       queryKeys.catalog.activeUnits,
     ],
-    success: examType ? 'Tipo de exame atualizado.' : 'Tipo de exame criado.',
+    success: examType ? t('examTypes.updated') : t('examTypes.created'),
     onDone,
   });
   const { errors, isSubmitting } = form.formState;
   return (
     <FormShell onSubmit={form.onSubmit} alert={form.alert} submitting={isSubmitting} onCancel={onDone}>
       <Input
-        label="Nome"
-        placeholder="Ex.: Hemograma completo"
+        label={t('catalog.name')}
+        placeholder={t('examTypes.namePlaceholder')}
         autoComplete="off"
         error={errors.name?.message}
         {...form.register('name')}
       />
       <Input
-        label="Código"
-        placeholder="Ex.: hemograma_completo"
-        hint="Usado na integração com o laboratório. Letras minúsculas, números e _."
+        label={t('examTypes.codeLabel')}
+        placeholder={t('examTypes.codePlaceholder')}
+        hint={t('examTypes.codeHint')}
         autoComplete="off"
         error={errors.code?.message}
         {...form.register('code')}
@@ -65,24 +74,24 @@ function ExamTypeForm({ examType, onDone }: { examType: ExamType | null; onDone:
       <FormDropdown
         control={form.control}
         name="kind"
-        label="Tipo"
-        placeholder="Escolha o tipo"
+        label={t('examTypes.kindLabel')}
+        placeholder={t('examTypes.kindPlaceholder')}
         options={KIND_OPTIONS}
       />
       <Input
-        label="Duração (minutos)"
+        label={t('examTypes.durationLabel')}
         type="number"
         inputMode="numeric"
         step={5}
-        placeholder="Ex.: 30"
-        hint="Múltiplos de 5, de 5 a 240."
+        placeholder={t('catalog.exampleDuration')}
+        hint={t('examTypes.durationHint')}
         error={errors.durationMin?.message}
         {...form.register('durationMin', { valueAsNumber: true })}
       />
       <Textarea
-        label="Preparo (opcional)"
-        placeholder="Ex.: Jejum de 8 horas antes do exame"
-        hint="Orientações exibidas a quem agenda, como jejum."
+        label={t('examTypes.notesLabel')}
+        placeholder={t('examTypes.notesPlaceholder')}
+        hint={t('examTypes.notesHint')}
         error={errors.preparationNotes?.message}
         {...form.register('preparationNotes')}
       />
@@ -90,8 +99,8 @@ function ExamTypeForm({ examType, onDone }: { examType: ExamType | null; onDone:
         <ActiveField
           control={form.control}
           name="isActive"
-          label="Tipo de exame ativo"
-          hint="Desativado, deixa de aparecer para quem agenda."
+          label={t('examTypes.activeLabel')}
+          hint={t('catalog.inactiveHint.masculine')}
         />
       )}
     </FormShell>
@@ -99,21 +108,27 @@ function ExamTypeForm({ examType, onDone }: { examType: ExamType | null; onDone:
 }
 
 export function ExamTypesSection() {
+  const { t } = useTranslation('adminSettings');
   return (
     <CatalogCard<ExamType>
       id="exames"
-      title="Tipos de exame"
+      title={t('examTypes.title')}
       icon={<LuFlaskConical />}
-      addLabel="Adicionar tipo de exame"
-      createLabel="Novo tipo de exame"
-      editLabel="Editar tipo de exame"
-      empty="Nenhum tipo de exame cadastrado."
-      statusLabels={['Ativo', 'Inativo']}
+      addLabel={t('examTypes.add')}
+      createLabel={t('examTypes.create')}
+      pagesLabel={t('examTypes.pages')}
+      editLabel={t('examTypes.edit')}
+      empty={t('examTypes.empty')}
+      statusLabels={[t('catalog.status.active'), t('catalog.status.inactive')]}
       queryKey={queryKeys.catalog.examTypes}
       load={examTypesApi.list}
       describe={(item) => ({
         name: item.name,
-        details: `${KIND_LABELS[item.kind]} · ${item.durationMin} min · código ${item.code}`,
+        details: t('examTypes.details', {
+          kind: KIND_LABELS[item.kind],
+          minutes: item.durationMin,
+          code: item.code,
+        }),
       })}
       renderForm={(item, close) => <ExamTypeForm examType={item} onDone={close} />}
     />

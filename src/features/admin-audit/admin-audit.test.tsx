@@ -1,9 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import openapi from '@lib/api/openapi.json';
 import { stubMatchMedia } from '@/test/match-media';
 import { chooseOption } from '@/test/dropdown';
-import { renderApp, serveApi, type ApiRoute } from '@/test/render-app';
+import { renderApp, serveApi, testUser, type ApiRoute } from '@/test/render-app';
+import { i18n } from '@lib/i18n';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
 import { ACTION_LABELS, metadataRows } from './audit-catalog';
 
@@ -232,5 +233,42 @@ describe('admin audit log', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Auditoria' }));
 
     expect(router.state.location.pathname).toBe('/admin/auditoria');
+  });
+});
+
+describe('admin audit log in English', () => {
+  afterEach(async () => {
+    await act(() => i18n.changeLanguage('pt'));
+  });
+
+  it('names the actions, filters and details in English', async () => {
+    await act(() => i18n.changeLanguage('en'));
+    serveApi(
+      ['admin'],
+      {
+        [PATH]: () => ({
+          status: 200,
+          body: {
+            items: [entry({ metadata: { fields: ['fullName'], isActive: true, reminderLeadHours: 2 } })],
+            nextCursor: null,
+          },
+        }),
+      },
+      { ...testUser(['admin']), locale: 'en' },
+    );
+    const { user } = renderApp('/admin/auditoria');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Audit log' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'All' })).toBeChecked();
+    expect(screen.getByRole('button', { name: /^Item type/ })).toBeInTheDocument();
+    const today = within(await screen.findByRole('list', { name: 'Today' }));
+    await user.click(today.getByRole('button', { name: /Account updated/ }));
+
+    const drawer = within(await screen.findByRole('dialog', { name: 'Account updated' }));
+    expect(drawer.getByText('Accounts')).toBeInTheDocument();
+    expect(drawer.getByText('IP address')).toBeInTheDocument();
+    expect(drawer.getByText('Changed fields')).toBeInTheDocument();
+    expect(drawer.getByText('Yes')).toBeInTheDocument();
+    expect(drawer.getByText('2 hours')).toBeInTheDocument();
   });
 });

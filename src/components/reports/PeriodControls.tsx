@@ -1,4 +1,6 @@
+import type { TFunction } from 'i18next';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuArrowRight } from 'react-icons/lu';
 import { Button, Card, Input, RadioChips } from '@components/ui';
 import { overline } from '@components/ui/styles';
@@ -11,20 +13,17 @@ type PeriodRules = Pick<PeriodConfig, 'limits' | 'outOfRange' | 'maxDays'>;
 import type { Period } from './reports-api';
 import { usePeriod } from './usePeriod';
 
-const REVERSED_MESSAGE = 'A data final deve ser igual ou posterior à inicial.';
-
 type Draft = { from: string; to: string };
 type DraftErrors = Partial<Record<keyof Draft, string>>;
 
-function validate({ from, to }: Draft, config: PeriodRules): DraftErrors {
+function validate({ from, to }: Draft, config: PeriodRules, t: TFunction<'reports'>): DraftErrors {
   const limits = config.limits();
   const issues: DraftErrors = {};
   if (from !== '' && !isDateWithin(from, limits)) issues.from = config.outOfRange;
   if (to !== '' && !isDateWithin(to, limits)) issues.to = config.outOfRange;
   if (issues.from || issues.to || from === '' || to === '') return issues;
-  if (from > to) return { to: REVERSED_MESSAGE };
-  if (daysBetween(from, to) >= config.maxDays)
-    return { to: `Escolha um período de no máximo ${config.maxDays} dias.` };
+  if (from > to) return { to: t('period.reversed') };
+  if (daysBetween(from, to) >= config.maxDays) return { to: t('period.tooLong', { max: config.maxDays }) };
   return issues;
 }
 
@@ -36,6 +35,7 @@ interface CustomPeriodProps {
 }
 
 function CustomPeriodForm({ config, period, errors, onApply }: CustomPeriodProps) {
+  const { t } = useTranslation('reports');
   const [draft, setDraft] = useState(period);
   const [issues, setIssues] = useState<DraftErrors>({});
   const limits = config.limits();
@@ -51,23 +51,23 @@ function CustomPeriodForm({ config, period, errors, onApply }: CustomPeriodProps
   return (
     <form
       noValidate
-      aria-label="Período personalizado"
+      aria-label={t('period.customAria')}
       className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-x-2 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] xl:w-auto xl:grid-cols-[10.5rem_auto_10.5rem_auto]"
       onSubmit={(event) => {
         event.preventDefault();
-        const found = validate(draft, config);
+        const found = validate(draft, config, t);
         setIssues(found);
         if (!found.from && !found.to) onApply(draft);
       }}
     >
       <p aria-hidden className={cx(overline, 'col-span-full -mb-1')}>
-        Personalizado
+        {t('period.custom')}
       </p>
       <Input
         ref={fromRef}
         labelHidden
         type="date"
-        label="De"
+        label={t('period.from')}
         value={draft.from}
         {...limits}
         error={fromError}
@@ -81,7 +81,7 @@ function CustomPeriodForm({ config, period, errors, onApply }: CustomPeriodProps
         ref={toRef}
         labelHidden
         type="date"
-        label="Até"
+        label={t('period.to')}
         value={draft.to}
         {...limits}
         error={toError}
@@ -95,7 +95,7 @@ function CustomPeriodForm({ config, period, errors, onApply }: CustomPeriodProps
         variant="soft"
         className="max-sm:col-span-full sm:ms-1 sm:min-h-11 lg:min-h-[42px]"
       >
-        Aplicar
+        {t('period.apply')}
       </Button>
     </form>
   );
@@ -107,13 +107,14 @@ interface PeriodControlsProps<T extends string> {
 }
 
 export function PeriodControls<T extends string>({ errors, config }: PeriodControlsProps<T>) {
+  const { t } = useTranslation('reports');
   const { period, preset, setPreset, setPeriod } = usePeriod(config);
   return (
     <Card className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between xl:gap-6">
       <RadioChips
         scroll
         variant="segment"
-        legend="Período"
+        legend={t('period.legend')}
         options={config.presets}
         value={preset}
         onValueChange={setPreset}
