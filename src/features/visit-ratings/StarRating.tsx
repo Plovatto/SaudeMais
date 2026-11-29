@@ -13,10 +13,12 @@ const levelKey = (score: number) => `stars.levels.${score}` as `stars.levels.${1
 
 function Star({
   filled,
+  preview = false,
   delay,
   className,
 }: {
   filled: boolean;
+  preview?: boolean;
   delay?: number | undefined;
   className?: string;
 }) {
@@ -26,7 +28,8 @@ function Star({
       style={delay === undefined ? undefined : { animationDelay: `${delay}ms` }}
       className={cx(
         'transition-colors duration-(--duration-fast)',
-        filled ? 'fill-warning text-warning' : 'text-border-strong fill-transparent',
+        filled && (preview ? 'fill-warning/30 text-warning' : 'fill-warning text-warning'),
+        !filled && 'text-border-strong fill-transparent',
         className,
       )}
     />
@@ -47,6 +50,7 @@ export function StarRating({ value, onChange, error, ref }: StarRatingProps) {
   const levelId = `${name}-level`;
   const [preview, setPreview] = useState<number | null>(null);
   const shown = preview ?? value ?? 0;
+  const previewing = preview !== null && preview !== value;
   return (
     <fieldset
       className="flex flex-col items-center gap-2"
@@ -77,6 +81,7 @@ export function StarRating({ value, onChange, error, ref }: StarRatingProps) {
             <Star
               key={value !== undefined && score <= value ? `on-${value}` : 'off'}
               filled={score <= shown}
+              preview={previewing}
               delay={value !== undefined && score <= value ? (score - 1) * STAR_STAGGER_MS : undefined}
               className={cx('size-9', value !== undefined && score <= value && 'motion-safe:animate-badge')}
             />

@@ -86,7 +86,7 @@ export function ReportTable({ label, rowHeader, columns, rows, total, align }: R
                   dataTable.cell,
                   dataTable.body,
                   sticky,
-                  'bg-surface can-hover:group-hover:bg-surface-muted text-start font-medium transition-colors duration-(--duration-fast)',
+                  'bg-surface can-hover:group-hover:bg-surface-muted text-start font-medium whitespace-nowrap transition-colors duration-(--duration-fast)',
                 )}
               >
                 {header}

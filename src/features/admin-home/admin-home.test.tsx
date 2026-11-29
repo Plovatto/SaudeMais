@@ -374,7 +374,7 @@ describe('admin panel', () => {
     expect(await screen.findByText('6 avaliações no período')).toBeInTheDocument();
     expect(screen.getByText('Satisfação')).toBeInTheDocument();
     expect(screen.getByText('90 de 120 vagas marcadas')).toBeInTheDocument();
-    expect(screen.getByText('Ocupação da grade')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Ocupação' })).toBeInTheDocument();
   });
 
   it('keeps the panel when the insights fail and loads them again on retry', async () => {

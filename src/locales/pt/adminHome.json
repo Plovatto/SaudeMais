@@ -58,7 +58,7 @@
     "satisfactionFoot_one": "{{value}} avaliação no período",
     "satisfactionFoot_other": "{{value}} avaliações no período",
     "noRatings": "Sem avaliações no período",
-    "occupancy": "Ocupação da grade",
+    "occupancy": "Ocupação",
     "occupancyFoot": "{{booked}} de {{offered}} vagas marcadas",
     "noSlots": "Sem vagas na grade no período"
   }

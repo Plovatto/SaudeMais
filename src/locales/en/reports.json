@@ -143,10 +143,8 @@
     "topTags": "Highlights",
     "kind": "Type",
     "averageLead": "Average lead time",
-    "score": "Score",
-    "comment": "Comment",
     "noRatings": "No ratings in the period.",
     "noComments": "No comments in the period.",
-    "visitMonth": "Visit month"
+    "exam": "Exam"
   }
 }

@@ -143,10 +143,8 @@
     "topTags": "Destaques",
     "kind": "Tipo",
     "averageLead": "Antecedência média",
-    "score": "Nota",
-    "comment": "Comentário",
     "noRatings": "Nenhuma avaliação no período.",
     "noComments": "Nenhum comentário no período.",
-    "visitMonth": "Mês do atendimento"
+    "exam": "Exame"
   }
 }

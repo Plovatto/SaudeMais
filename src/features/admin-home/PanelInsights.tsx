@@ -19,7 +19,7 @@ import {
 } from '@components/ui';
 import { cx } from '@lib/cx';
 import { weekdayName } from '@lib/date';
-import { formatAverage, formatCount, formatLeadTime, formatPercent } from '@lib/number';
+import { formatCount, formatLeadTime, formatPercent, formatScore } from '@lib/number';
 import { queryKeys } from '@lib/query-keys';
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -127,7 +127,7 @@ function ExperienceTiles({ insights }: { insights: AdminInsights }) {
         label={t('experience.satisfaction')}
         icon={<LuStar />}
         value={satisfaction.average ?? '—'}
-        format={formatAverage}
+        format={formatScore}
         trend={averages.length > 1 ? averages : undefined}
         foot={
           satisfaction.ratings === 0
@@ -143,6 +143,7 @@ function ExperienceTiles({ insights }: { insights: AdminInsights }) {
         icon={<LuCalendarCheck />}
         value={occupancy.occupancy ?? '—'}
         format={formatPercent}
+        meter={occupancy.occupancy ?? undefined}
         foot={
           occupancy.offered === 0
             ? t('experience.noSlots')

@@ -491,5 +491,6 @@ describe('admin reports', () => {
     const comments = await section('Comentários recentes');
     expect(comments.getByText('Atendimento excelente.')).toBeVisible();
     expect(comments.getByRole('img', { name: 'Nota 5 de 5' })).toBeVisible();
+    expect(comments.getByText('Dra. Ana Ferreira · Unidade Centro')).toBeVisible();
   });
 });
