@@ -8,6 +8,7 @@ export const actions = (overrides: Partial<PatientBooking['actions']> = {}): Pat
   canReschedule: true,
   rescheduleBlockedReason: null,
   reschedulesLeft: 2,
+  canConfirmAttendance: false,
   ...overrides,
 });
 
@@ -33,6 +34,7 @@ export const booking = (id: string, overrides: Partial<PatientBooking> = {}): Pa
   publicCode: null,
   unit: unit({ name: 'Hospital Central' }),
   actions: actions(),
+  attendanceConfirmedAt: null,
   cancellation: null,
   hasResult: false,
   ...overrides,

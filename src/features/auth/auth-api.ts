@@ -22,3 +22,15 @@ export function confirmPasswordReset(token: string, values: ResetPasswordValues)
 export function verifyEmail(token: string) {
   return apiFetch('post', '/api/users/verify-email', { body: { token } });
 }
+
+export function previewAttendance(token: string) {
+  return apiFetch('post', '/api/attendance/preview', { body: { token } });
+}
+
+export function confirmAttendance(token: string) {
+  return apiFetch('post', '/api/attendance/confirm', { body: { token } });
+}
+
+export function cancelAttendance(token: string, reason: string) {
+  return apiFetch('post', '/api/attendance/cancel', { body: { token, ...(reason && { reason }) } });
+}
