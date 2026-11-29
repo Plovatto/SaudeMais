@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { StatusChip } from '@components/ui';
 import type { Role } from '@constants/areas';
 import { cx } from '@lib/cx';
@@ -11,6 +11,7 @@ export function StatusBadge({ inactive }: { inactive: boolean }) {
 }
 
 export function RoleSummary({ roles, className }: { roles: readonly Role[]; className?: string }) {
+  const [initialRoles] = useState(roles);
   const main = ROLE_ORDER.filter((role) => role !== 'patient' && roles.includes(role));
   const shown = main.length > 0 ? main : (['patient'] as const);
   const Icon = ROLE_META[shown[0] ?? 'patient'].icon;
@@ -25,7 +26,9 @@ export function RoleSummary({ roles, className }: { roles: readonly Role[]; clas
       {shown.map((role, index) => (
         <Fragment key={role}>
           {index > 0 && <span aria-hidden>·</span>}
-          <span>{ROLE_META[role].label}</span>
+          <span className={initialRoles.includes(role) ? undefined : 'motion-safe:animate-pop inline-block'}>
+            {ROLE_META[role].label}
+          </span>
         </Fragment>
       ))}
     </span>

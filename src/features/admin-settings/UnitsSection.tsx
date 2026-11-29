@@ -53,12 +53,13 @@ function UnitForm({ unit, onDone }: { unit: Unit | null; onDone: () => void }) {
     success: unit ? 'Unidade atualizada.' : 'Unidade criada.',
     onDone,
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting, submitCount } = form.formState;
   return (
     <FormShell onSubmit={form.onSubmit} alert={form.alert} submitting={isSubmitting} onCancel={onDone}>
       <FormTabs
         id="unit-form"
         label="Seções da unidade"
+        attempt={submitCount}
         tabs={[
           {
             value: 'dados',

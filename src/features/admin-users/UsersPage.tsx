@@ -140,17 +140,15 @@ export function UsersPage() {
           }
         >
           {(items) => (
-            <>
-              <AnimatedList
-                key={listKey}
-                items={items}
-                getKey={(user) => user.id}
-                renderItem={(user) => (
-                  <UserRow user={user} isSelf={user.id === currentUser.id} onOpen={openUser} />
-                )}
-                className="divide-border divide-y"
-              />
-            </>
+            <AnimatedList
+              key={listKey}
+              items={items}
+              getKey={(user) => user.id}
+              renderItem={(user) => (
+                <UserRow user={user} isSelf={user.id === currentUser.id} onOpen={openUser} />
+              )}
+              className="divide-border divide-y"
+            />
           )}
         </PagedResults>
       </TabPanel>

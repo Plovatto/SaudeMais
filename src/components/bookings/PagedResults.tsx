@@ -61,21 +61,12 @@ export function PagedResults<Item>({
         {items?.length === 0 && (bare ? empty : <Card>{empty}</Card>)}
         {items && items.length > 0 && (
           <>
-            {listLabel ? (
-              <Card variant="plain" className="overflow-hidden">
-                <section aria-label={listLabel}>
-                  <Fragment key={page}>{children(items)}</Fragment>
-                </section>
-                <CardFooter>{pagination}</CardFooter>
-              </Card>
-            ) : (
-              <Card className="overflow-hidden p-0">
-                <div className={bare ? undefined : 'p-4 sm:p-6'}>
-                  <Fragment key={page}>{children(items)}</Fragment>
-                </div>
-                <CardFooter>{pagination}</CardFooter>
-              </Card>
-            )}
+            <Card variant="plain" className="overflow-hidden">
+              <section aria-label={listLabel} className={bare ? undefined : 'p-4 sm:p-6'}>
+                <Fragment key={page}>{children(items)}</Fragment>
+              </section>
+              <CardFooter>{pagination}</CardFooter>
+            </Card>
             {footer}
           </>
         )}

@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react';
+import { useId, useState, type ChangeEvent } from 'react';
 import { Controller, useWatch, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
 import { LuChevronDown } from 'react-icons/lu';
 import { Collapse, IconButton, Input, Switch } from '@components/ui';
@@ -26,7 +26,15 @@ function summaryOf(day: UnitValues['hours'][number] | undefined) {
 
 export function HoursEditor({ control, register, errors }: HoursEditorProps) {
   const hours = useWatch({ control, name: 'hours' });
+  const baseId = useId();
   const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set());
+  const invalidDays = WEEKDAYS.flatMap((_weekday, index) => (errors.hours?.[index] ? [index] : []));
+  const invalidKey = invalidDays.join('|');
+  const [seenInvalid, setSeenInvalid] = useState(invalidKey);
+  if (seenInvalid !== invalidKey) {
+    setSeenInvalid(invalidKey);
+    if (invalidDays.length > 0) setExpanded((current) => new Set([...current, ...invalidDays]));
+  }
   const setDay = (index: number, open: boolean) =>
     setExpanded((current) => {
       const next = new Set(current);
@@ -43,8 +51,8 @@ export function HoursEditor({ control, register, errors }: HoursEditorProps) {
           const day = hours[index];
           const open = day?.open ?? false;
           const dayErrors = errors.hours?.[index];
-          const isOpen = open && (expanded.has(index) || dayErrors !== undefined);
-          const bodyId = `hours-${index}`;
+          const isOpen = open && expanded.has(index);
+          const bodyId = `${baseId}-${index}`;
           return (
             <li key={weekday}>
               <div className="flex items-center gap-3 py-2 ps-3.5 pe-1.5">

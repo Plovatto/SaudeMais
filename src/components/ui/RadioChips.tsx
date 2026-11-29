@@ -44,7 +44,12 @@ function Chip<T extends string>({
           ? cx(
               segment.item,
               'shrink-0 px-3.5 max-sm:flex-auto',
-              checked ? cx(segment.thumb, 'text-text') : segment.idle,
+              checked
+                ? cx(
+                    segment.thumb,
+                    'text-text forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
+                  )
+                : segment.idle,
             )
           : cx(
               pill.base,

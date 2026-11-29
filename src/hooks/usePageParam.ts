@@ -39,6 +39,7 @@ export function useClampedPage(
 export function usePagedItems<T>(items: readonly T[] | undefined, name: string, pageSize: number) {
   const [page, setPage] = usePageParam(name);
   const { lastPage } = useClampedPage(page, setPage, items && { total: items.length, pageSize });
-  const shown = items?.slice((page - 1) * pageSize, page * pageSize);
-  return { page, setPage, lastPage, shown };
+  const current = Math.min(page, lastPage);
+  const shown = items?.slice((current - 1) * pageSize, current * pageSize);
+  return { page: current, setPage, lastPage, shown };
 }

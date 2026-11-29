@@ -89,9 +89,11 @@ function RolesSection({
           icon={<Doctor />}
           title={ROLE_META.doctor.label}
           meta={
-            profile
-              ? `${profile.specialtyName} · ${profile.council} ${profile.registryNumber}/${profile.registryUf} · ${profile.unitName}`
-              : 'Ainda não atende pela agenda.'
+            <span key={profile ? 'doctor' : 'none'} className="motion-safe:animate-fade-quick">
+              {profile
+                ? `${profile.specialtyName} · ${profile.council} ${profile.registryNumber}/${profile.registryUf} · ${profile.unitName}`
+                : 'Ainda não atende pela agenda.'}
+            </span>
           }
           action={
             <Button
@@ -234,7 +236,7 @@ export function UserEditor({
     register,
     handleSubmit,
     setError,
-    formState: { errors, isSubmitting, isDirty },
+    formState: { errors, isSubmitting, isDirty, submitCount },
   } = useForm<PersonalDataValues>({
     resolver: zodResolver(personalDataSchema),
     defaultValues: personalDataValues(user),
@@ -281,6 +283,7 @@ export function UserEditor({
       <FormTabs
         id="user-editor"
         label="Seções do usuário"
+        attempt={submitCount}
         initial={focusDoctor ? 'perfis' : undefined}
         tabs={[
           {

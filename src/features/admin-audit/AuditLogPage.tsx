@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { LuHistory, LuSearchX } from 'react-icons/lu';
 import { PageHeader } from '@components/layout/PageHeader';
 import { PeriodControls } from '@components/reports/PeriodControls';
@@ -22,6 +22,7 @@ import {
   Swap,
 } from '@components/ui';
 import { groupHeader } from '@components/ui/styles';
+import { usePageParam } from '@hooks/usePageParam';
 import { useSearchParam } from '@hooks/useSearchParam';
 import { ApiError } from '@lib/api/api-error';
 import { cx } from '@lib/cx';
@@ -171,21 +172,25 @@ export function AuditLogPage() {
   const listRef = useRef<HTMLElement>(null);
   const [openId, setOpenId] = useState<string>();
   const filterKey = JSON.stringify(filters);
-  const [cursors, setCursors] = useState<{ key: string; list: (string | undefined)[]; page: number }>({
+  const [cursors, setCursors] = useState<{ key: string; list: (string | undefined)[] }>({
     key: filterKey,
     list: [undefined],
-    page: 1,
   });
-  if (cursors.key !== filterKey) setCursors({ key: filterKey, list: [undefined], page: 1 });
-  const { page } = cursors;
+  const known = cursors.key === filterKey ? cursors.list : [undefined];
+  const [requested, setPage] = usePageParam();
+  const page = Math.min(requested, known.length);
+  const cursor = known[page - 1];
   const query = useQuery({
-    queryKey: [...queryKeys.adminAudit(filters), page, cursors.list[page - 1] ?? ''],
-    queryFn: ({ signal }) => fetchAuditLogs(filters, cursors.list[page - 1], signal),
+    queryKey: [...queryKeys.adminAudit(filters), page, cursor ?? ''],
+    queryFn: ({ signal }) => fetchAuditLogs(filters, cursor, signal),
     placeholderData: keepPreviousData,
   });
   const nextCursor = query.isPlaceholderData ? undefined : query.data?.nextCursor;
-  if (nextCursor && cursors.list.length === page)
-    setCursors({ ...cursors, list: [...cursors.list, nextCursor] });
+  const list = nextCursor && known.length === page ? [...known, nextCursor] : known;
+  if (cursors.key !== filterKey || list !== cursors.list) setCursors({ key: filterKey, list });
+  useEffect(() => {
+    if (requested > page) setPage(page, { replace: true });
+  }, [requested, page, setPage]);
   const entries = query.data?.items ?? [];
   const open = entries.find((entry) => entry.id === openId);
   const { error } = query;
@@ -252,11 +257,14 @@ export function AuditLogPage() {
                     <Pagination
                       label="Páginas da auditoria"
                       page={page}
-                      totalPages={cursors.list.length}
-                      onPageChange={(next) => setCursors({ ...cursors, page: next })}
+                      totalPages={list.length}
+                      onPageChange={(next) => setPage(next)}
                     />
                   </CardFooter>
                 </Card>
+                <p aria-live="polite" className="sr-only">
+                  {`Página ${page} da auditoria`}
+                </p>
                 <Reveal
                   value={query.isError && query.data !== undefined && errorMessage(error)}
                   className="[--reveal-gap:--spacing(4)]"

@@ -203,26 +203,24 @@ export function PatientBookingsPage() {
             }
           >
             {(items) => (
-              <>
-                <AnimatedList
-                  key={`${list.tab.value}|${valid.tipo}|${valid.status}`}
-                  items={monthRows(items)}
-                  getKey={(row) => row.key}
-                  className="divide-border divide-y"
-                  renderItem={({ booking, month }) =>
-                    booking ? (
-                      <BookingRow
-                        booking={booking}
-                        selected={desktop && booking.id === selected?.id}
-                        onSelect={() => select(booking)}
-                        opensDialog={!desktop}
-                      />
-                    ) : (
-                      <p className={cx(groupHeader, overline, 'border-b-0')}>{month}</p>
-                    )
-                  }
-                />
-              </>
+              <AnimatedList
+                key={`${list.tab.value}|${valid.tipo}|${valid.status}`}
+                items={monthRows(items)}
+                getKey={(row) => row.key}
+                className="divide-border divide-y"
+                renderItem={({ booking, month }) =>
+                  booking ? (
+                    <BookingRow
+                      booking={booking}
+                      selected={desktop && booking.id === selected?.id}
+                      onSelect={() => select(booking)}
+                      opensDialog={!desktop}
+                    />
+                  ) : (
+                    <p className={cx(groupHeader, overline, 'border-b-0')}>{month}</p>
+                  )
+                }
+              />
             )}
           </PagedResults>
         </div>

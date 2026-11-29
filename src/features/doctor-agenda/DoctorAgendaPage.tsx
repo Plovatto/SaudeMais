@@ -285,15 +285,13 @@ export function DoctorAgendaPage() {
                     }
                   >
                     {(items) => (
-                      <>
-                        <AgendaRows
-                          items={items}
-                          now={now}
-                          showNow={false}
-                          groupOf={(appointment) => dayHeading(civilDay(appointment), today)}
-                          row={row}
-                        />
-                      </>
+                      <AgendaRows
+                        items={items}
+                        now={now}
+                        showNow={false}
+                        groupOf={(appointment) => dayHeading(civilDay(appointment), today)}
+                        row={row}
+                      />
                     )}
                   </PagedResults>
                 </TabPanel>
