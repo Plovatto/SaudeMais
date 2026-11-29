@@ -1,0 +1,127 @@
+{
+  "section": {
+    "title": "Documents",
+    "issueLabel": "Issue a document",
+    "listLabel": "Issued documents",
+    "pagesLabel": "Document pages",
+    "empty": "No documents issued for this appointment.",
+    "emptyPatient": "No documents issued for this appointment yet.",
+    "asWritten": "The text is printed exactly as you write it; only the PDF labels follow the language of whoever downloads it."
+  },
+  "kinds": {
+    "prescription": "Prescription",
+    "certificate": "Medical certificate",
+    "attendance_declaration": "Attendance declaration"
+  },
+  "kindsShort": {
+    "prescription": "Prescription",
+    "certificate": "Certificate",
+    "attendance_declaration": "Declaration"
+  },
+  "files": {
+    "prescription": "prescription-{{code}}.pdf",
+    "certificate": "certificate-{{code}}.pdf",
+    "attendance_declaration": "declaration-{{code}}.pdf"
+  },
+  "row": {
+    "issued": "Issued on {{date}}",
+    "issuedBy": "{{doctor}} · {{date}}",
+    "revoked": "Revoked",
+    "revokedReason": "Revoked on {{date}}. Reason: {{reason}}",
+    "download": "Download {{kind}} as PDF",
+    "revoke": "Revoke {{kind}} {{code}}"
+  },
+  "prescription": {
+    "title": "New prescription",
+    "intro": "Add each medication with its dosage. Quantity and instructions are optional.",
+    "item": "Medication {{number}}",
+    "medication": "Medication",
+    "medicationPlaceholder": "E.g. Amoxicillin 500 mg",
+    "dosage": "Dosage",
+    "dosagePlaceholder": "E.g. 1 capsule every 8 hours",
+    "quantity": "Quantity",
+    "quantityPlaceholder": "E.g. 1 box",
+    "instructions": "Instructions",
+    "instructionsPlaceholder": "E.g. take for 7 days",
+    "add": "Add medication",
+    "remove": "Remove medication {{number}}",
+    "count": "{{count}} of {{max}} medications",
+    "submit": "Issue prescription",
+    "issued": "Prescription issued. The patient can download it now."
+  },
+  "certificate": {
+    "title": "New medical certificate",
+    "startDate": "Leave starts on",
+    "days": "Days of leave",
+    "fewer": "One day less",
+    "more": "One day more",
+    "until_one": "{{count}} day, until {{date}}",
+    "until_other": "{{count}} days, until {{date}}",
+    "includeCid": "Include the ICD code",
+    "cidHint": "Only include it with the patient’s consent. Without it, the code is neither stored nor printed.",
+    "cid": "ICD-10",
+    "cidPlaceholder": "E.g. J11",
+    "note": "Notes",
+    "submit": "Issue certificate",
+    "issued": "Certificate issued. The patient can download it now."
+  },
+  "declaration": {
+    "title": "New attendance declaration",
+    "intro": "The times start with the appointment period on {{date}}.",
+    "start": "Arrival",
+    "end": "Departure",
+    "note": "Notes",
+    "submit": "Issue declaration",
+    "issued": "Declaration issued. The patient can download it now."
+  },
+  "revoke": {
+    "title": "Revoke document",
+    "description": "{{kind}} {{code}}. The document stays in the history as revoked and the public verification starts showing the revocation.",
+    "reason": "Reason",
+    "reasonHint": "The patient sees this reason.",
+    "reasonPlaceholder": "E.g. mistyped dose",
+    "back": "Back",
+    "submit": "Revoke",
+    "submitting": "Revoking",
+    "done": "Document revoked."
+  },
+  "errors": {
+    "medication": "Enter the medication, up to {{max}} characters.",
+    "dosage": "Enter the dosage, up to {{max}} characters.",
+    "items": "Add at least one medication.",
+    "itemsMax": "Add at most {{max}} medications.",
+    "startDate": "Choose the appointment day or up to {{days}} days later.",
+    "days": "Use from {{min}} to {{max}} days.",
+    "cidRequired": "Enter the ICD code or turn off including it.",
+    "cidFormat": "Use an ICD-10 code, such as J11 or J11.1.",
+    "time": "Enter the time.",
+    "endAfterStart": "The departure must be after the arrival.",
+    "reason": "Enter the reason, up to {{max}} characters."
+  },
+  "codes": {
+    "INVALID_STATE": "This appointment no longer accepts documents. Refresh the schedule.",
+    "DOCUMENT_LIMIT": "This appointment already has the maximum number of documents.",
+    "ALREADY_REVOKED": "This document has already been revoked.",
+    "NOT_FOUND": "This document no longer exists."
+  },
+  "verify": {
+    "title": "Verify a document",
+    "intro": "Check that a Saúde+ prescription, certificate or declaration is authentic with the code printed on it.",
+    "code": "Verification code",
+    "codeHint": "Format DOC-XXXXXX, upper or lower case.",
+    "submit": "Verify",
+    "checking": "Checking",
+    "invalidCode": "Use the format DOC-XXXXXX.",
+    "valid": "Valid document",
+    "validText": "This document was issued by Saúde+ and is still valid.",
+    "revoked": "Revoked document",
+    "revokedText": "The doctor revoked this document. It is no longer valid.",
+    "notFound": "Code not found",
+    "notFoundText": "Check that the code was typed as it appears on the document.",
+    "kind": "Type",
+    "issuedOn": "Issued on",
+    "doctor": "Doctor",
+    "privacy": "The verification shows neither patient data nor the content of the document.",
+    "signature": "Saúde+ documents carry no ICP-Brasil digital signature; their validity is checked with this code."
+  }
+}

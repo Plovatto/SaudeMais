@@ -52,5 +52,14 @@
       "upTo30Days": "14 a 30 dias",
       "over30Days": "30 dias ou mais"
     }
+  },
+  "experience": {
+    "satisfaction": "Satisfação",
+    "satisfactionFoot_one": "{{value}} avaliação no período",
+    "satisfactionFoot_other": "{{value}} avaliações no período",
+    "noRatings": "Sem avaliações no período",
+    "occupancy": "Ocupação",
+    "occupancyFoot": "{{booked}} de {{offered}} vagas marcadas",
+    "noSlots": "Sem vagas na grade no período"
   }
 }

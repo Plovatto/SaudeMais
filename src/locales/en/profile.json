@@ -81,6 +81,10 @@
       "user_registration": {
         "title": "New sign-ups",
         "description": "When a new account is created."
+      },
+      "clinical_document": {
+        "title": "Appointment documents",
+        "description": "When the doctor issues a prescription, a certificate or a declaration."
       }
     }
   },

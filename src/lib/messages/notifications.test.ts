@@ -47,6 +47,18 @@ describe('notification texts', () => {
     );
   });
 
+  it('names the issued document kind and falls back for an unknown one', () => {
+    expect(
+      notificationText(notification('document_issued', { startsAt: STARTS_AT, kind: 'certificate' })),
+    ).toEqual({
+      title: 'Novo documento da consulta',
+      body: 'O médico emitiu um atestado da sua consulta de 19/07, 15:30. Baixe o PDF no detalhe do agendamento.',
+    });
+    expect(notificationText(notification('document_issued', { kind: 'toString' })).body).toBe(
+      'O médico emitiu um documento da sua consulta. Baixe o PDF no detalhe do agendamento.',
+    );
+  });
+
   it('uses the account name for a new user', () => {
     expect(notificationText(notification('user_registered', { fullName: 'Ana Maria Silva' })).body).toBe(
       'Ana Maria Silva criou uma conta no Saúde+.',
@@ -96,6 +108,7 @@ describe('notification targets', () => {
     ['appointment_cancelled_by_patient', 'doctor', '/medico/agenda?aba=consultas&situacao=historico'],
     ['appointment_cancelled', 'doctor', '/medico/agenda?aba=consultas&situacao=historico'],
     ['user_registered', 'admin', '/admin/usuarios'],
+    ['document_issued', 'patient', '/paciente/agendamentos?aba=realizados&id=b1'],
     ['brand_new' as UserNotification['type'], 'doctor', '/medico'],
   ])('opens %s for the %s at %s', (type, role, target) => {
     expect(notificationTarget(notification(type), role)).toBe(target);

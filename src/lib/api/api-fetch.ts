@@ -4,6 +4,8 @@ import type { paths } from './schema';
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
+export const PDF_TIMEOUT_MS = 60_000;
+
 type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 type MethodOf<P extends keyof paths> = {
   [M in Method]: paths[P][M] extends undefined ? never : M;

@@ -49,7 +49,9 @@
     "examResults": "Exam results",
     "announcements": "Announcements",
     "glossary": "Medical glossary",
-    "patientCharts": "Patient charts"
+    "patientCharts": "Patient charts",
+    "closures": "Location closures",
+    "clinicalDocuments": "Clinical documents"
   },
   "actions": {
     "user": {
@@ -120,6 +122,16 @@
     },
     "patient_chart": {
       "read": "Patient history viewed"
+    },
+    "unit_closure": {
+      "created": "Location closure created",
+      "deleted": "Location closure deleted",
+      "bookings_cancelled": "Bookings cancelled by a closure"
+    },
+    "clinical_document": {
+      "issued": "Clinical document issued",
+      "revoked": "Clinical document revoked",
+      "read": "Clinical document downloaded"
     }
   },
   "entities": {
@@ -132,7 +144,9 @@
     "integration_client": "Integration key",
     "exam_result": "Exam result",
     "announcement": "Announcement",
-    "translation_glossary": "Glossary entry"
+    "translation_glossary": "Glossary entry",
+    "unit_closure": "Location closure",
+    "clinical_document": "Clinical document"
   },
   "fields": {
     "fields": "Changed fields",
@@ -168,6 +182,8 @@
     "body": "Text",
     "severity": "Importance",
     "audienceRoles": "Audience",
+    "audienceUnitIds": "Units",
+    "audienceSpecialtyIds": "Specialties",
     "startsAt": "Start",
     "endsAt": "End",
     "minLeadMinutes": "Minimum notice",
@@ -185,7 +201,11 @@
     "term": "Term",
     "builtInKey": "Built-in entry",
     "active": "Active",
-    "section": "Section read"
+    "section": "Section read",
+    "startsOn": "First day",
+    "endsOn": "Last day",
+    "cancelledBookings": "Cancelled bookings",
+    "units": "Locations"
   },
   "values": {
     "yes": "Yes",
@@ -196,7 +216,10 @@
     },
     "kind": {
       "lab": "Laboratory",
-      "imaging": "Imaging"
+      "imaging": "Imaging",
+      "prescription": "Prescription",
+      "certificate": "Medical certificate",
+      "attendance_declaration": "Attendance declaration"
     }
   },
   "units": {

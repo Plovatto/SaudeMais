@@ -1,0 +1,47 @@
+{
+  "card": {
+    "title": "Como foi seu atendimento?",
+    "description": "Sua avaliação ajuda a clínica a cuidar melhor de você.",
+    "rate": "Avaliar"
+  },
+  "stars": {
+    "legend": "Sua nota",
+    "label_one": "{{count}} estrela",
+    "label_other": "{{count}} estrelas",
+    "rated": "Nota {{score}} de 5",
+    "levels": {
+      "1": "Muito ruim",
+      "2": "Ruim",
+      "3": "Regular",
+      "4": "Bom",
+      "5": "Excelente"
+    },
+    "pick": "Toque em uma estrela para dar sua nota."
+  },
+  "tags": {
+    "legend": "O que se destacou?",
+    "punctuality": "Pontualidade",
+    "attention": "Atenção",
+    "clarity": "Clareza",
+    "facility": "Estrutura",
+    "booking_ease": "Facilidade para agendar"
+  },
+  "sheet": {
+    "title": "Avaliar atendimento",
+    "comment": "Comentário",
+    "commentNote": "opcional",
+    "commentPlaceholder": "Conte como foi, se quiser.",
+    "commentHint": "Não inclua dados pessoais. A clínica vê o comentário sem o seu nome.",
+    "submit": "Enviar avaliação",
+    "scoreRequired": "Escolha de 1 a 5 estrelas.",
+    "thanks": "Obrigado pela avaliação!",
+    "thanksText": "Sua opinião chega à equipe da clínica sem identificar você.",
+    "done": "Pronto"
+  },
+  "detail": {
+    "title": "Sua avaliação",
+    "prompt": "Conte como foi este atendimento.",
+    "until": "Você pode avaliar até {{date}}.",
+    "rate": "Avaliar atendimento"
+  }
+}

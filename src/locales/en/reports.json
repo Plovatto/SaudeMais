@@ -120,5 +120,31 @@
     "pdf": "PDF",
     "downloaded": "{{format}} report downloaded.",
     "fileName": "report_{{from}}_to_{{to}}"
+  },
+  "operations": {
+    "occupancyTitle": "Schedule occupancy and no-shows",
+    "occupancyDescription": "Booked appointments over the weekly schedule slots, without days off.",
+    "satisfactionTitle": "Satisfaction",
+    "satisfactionDescription": "Scores patients gave to the visits of the period.",
+    "leadTimeTitle": "Average lead time",
+    "commentsTitle": "Recent comments",
+    "commentsDescription": "The newest rating comments, without identifying the patient.",
+    "doctors": "Doctors",
+    "units": "Units",
+    "offered": "Slots",
+    "booked": "Booked",
+    "occupancy": "Occupancy",
+    "noShowRate": "No-show rate",
+    "lateCancellations": "Late cancel.",
+    "ratings": "Ratings",
+    "average": "Average",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "topTags": "Highlights",
+    "kind": "Type",
+    "averageLead": "Average lead time",
+    "noRatings": "No ratings in the period.",
+    "noComments": "No comments in the period.",
+    "exam": "Exam"
   }
 }

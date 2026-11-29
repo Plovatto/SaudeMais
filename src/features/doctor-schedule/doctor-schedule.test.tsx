@@ -937,3 +937,49 @@ describe('doctor schedule in English', { timeout: 15_000 }, () => {
     expect(await drawer.findByText('Choose the date.')).toBeInTheDocument();
   });
 });
+
+describe('unit closures notice', { timeout: 15_000 }, () => {
+  it('lists the upcoming closures of the doctor location read-only', async () => {
+    serve({
+      extra: {
+        '/api/doctor/closures': () => ({
+          status: 200,
+          body: {
+            items: [
+              {
+                startsOn: '2026-12-24',
+                endsOn: '2026-12-26',
+                kind: 'maintenance',
+                reason: 'Reforma',
+                allUnits: false,
+              },
+              {
+                startsOn: '2027-01-01',
+                endsOn: '2027-01-01',
+                kind: 'holiday',
+                reason: 'Ano-novo',
+                allUnits: true,
+              },
+            ],
+          },
+        }),
+      },
+    });
+    renderApp(PAGE);
+
+    const card = await sectionOf('Unidade fechada');
+    const list = within(card.getByRole('list', { name: 'Próximos fechamentos da unidade' }));
+    expect(list.getByText('Reforma')).toBeInTheDocument();
+    expect(list.getByText(/Manutenção · 24\/12 a 26\/12\/2026/)).toBeInTheDocument();
+    expect(list.getByText(/Feriado · 01\/01\/2027 · Todas as unidades/)).toBeInTheDocument();
+    expect(card.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('stays hidden without closures', async () => {
+    serve({ extra: { '/api/doctor/closures': () => ({ status: 200, body: { items: [] } }) } });
+    renderApp(PAGE);
+
+    await sectionOf('Segunda-feira');
+    expect(screen.queryByRole('heading', { name: 'Unidade fechada' })).not.toBeInTheDocument();
+  });
+});

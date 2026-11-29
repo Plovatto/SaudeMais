@@ -1,0 +1,110 @@
+{
+  "kind": {
+    "holiday": "Holiday",
+    "maintenance": "Maintenance",
+    "other": "Other reason"
+  },
+  "period": "{{from}} to {{to}}",
+  "allUnits": "All locations",
+  "messages": {
+    "NOT_FOUND": "This closure no longer exists. Refresh the list.",
+    "PAST_DATE": "Choose today or a future date.",
+    "DATE_TOO_FAR": "Choose a date within 730 days.",
+    "UNIT_NOT_FOUND": "One of the locations no longer exists. Refresh the list.",
+    "CLOSURE_STARTED": "This closure has already started and can no longer be deleted.",
+    "NOT_A_HOLIDAY": "One of the dates is no longer an upcoming holiday. Refresh the list.",
+    "YEAR_OUT_OF_RANGE": "Choose this year or the next one."
+  },
+  "validation": {
+    "startsOn": "Enter the first day, from today on.",
+    "endsOn": "Enter the last day, on or after the first day.",
+    "tooLong": "A closure can last at most 60 days.",
+    "units": "Choose at least one location.",
+    "reason": "Enter the reason (up to 200 characters)."
+  },
+  "section": {
+    "title": "Closures and holidays",
+    "description": "Days when locations are closed. No appointment or exam slots are offered on these days.",
+    "add": "New closure",
+    "import": "Import holidays",
+    "whenLabel": "Closures shown",
+    "when": {
+      "upcoming": "Upcoming",
+      "past": "Ended"
+    },
+    "pages": "Closure pages",
+    "empty": {
+      "upcoming": "No closures scheduled.",
+      "past": "No ended closures."
+    },
+    "meta": "{{kind}} · {{units}} · {{period}}",
+    "ongoing": "Ongoing",
+    "deleteRow": "Delete",
+    "deleteRowLabel": "Delete the closure {{reason}}",
+    "deleted": "Closure deleted. The days are open for booking again.",
+    "confirm": {
+      "title": "Delete the closure {{reason}}?",
+      "titleFallback": "Delete the closure?",
+      "description": "The days are open for booking again. Bookings that were already cancelled stay cancelled.",
+      "confirm": "Delete closure"
+    }
+  },
+  "form": {
+    "scopeLegend": "Where",
+    "scope": {
+      "all": "All locations",
+      "some": "Choose locations"
+    },
+    "unitsLegend": "Closed locations",
+    "startsLabel": "First day",
+    "endsLabel": "Last day",
+    "endsHint": "Up to 60 days in a row.",
+    "kindLegend": "Kind",
+    "reasonLabel": "Reason",
+    "reasonPlaceholder": "E.g. electrical work",
+    "reasonHint": "Shown to doctors and, to patients, as the cancellation reason.",
+    "review": "Review impact",
+    "back": "Back",
+    "confirm": "Close locations",
+    "created": "Closure created.",
+    "createdCancelled_one": "Closure created. {{count}} booking was cancelled and people were notified.",
+    "createdCancelled_other": "Closure created. {{count}} bookings were cancelled and people were notified.",
+    "impact": {
+      "summary": "{{units}} · {{period}}",
+      "count_one": "active booking in this period",
+      "count_other": "active bookings in this period",
+      "none": "No active booking will be affected. Only the slots on these days go away.",
+      "more_one": "And {{count}} more booking.",
+      "more_other": "And {{count}} more bookings.",
+      "listLabel": "Affected bookings",
+      "cancel": "Cancel these bookings and notify patients and doctors",
+      "keepHint": "Without cancelling, the bookings stay in place; only new slots go away.",
+      "appointment": "Appointment · {{doctor}}",
+      "exam": "Exam · {{exam}}"
+    }
+  },
+  "holidays": {
+    "title": "Import national holidays",
+    "yearLabel": "Year",
+    "listLabel": "Holidays in {{year}}",
+    "optional": "Optional day off",
+    "registered": "Already added",
+    "past": "Already passed",
+    "affected_one": "{{count}} active booking",
+    "affected_other": "{{count}} active bookings",
+    "hint": "Closes every location on the checked days. Active bookings on those days are cancelled and people are notified.",
+    "loading": "Loading holidays…",
+    "submit_one": "Import {{count}} holiday",
+    "submit_other": "Import {{count}} holidays",
+    "submitNone": "Import holidays",
+    "imported_one": "{{count}} holiday imported.",
+    "imported_other": "{{count}} holidays imported.",
+    "importedCancelled_one": "Holidays imported. {{count}} booking was cancelled.",
+    "importedCancelled_other": "Holidays imported. {{count}} bookings were cancelled."
+  },
+  "doctor": {
+    "title": "Location closed",
+    "description": "Days when your location is closed. No slots are offered on these days.",
+    "listLabel": "Upcoming closures of your location"
+  }
+}

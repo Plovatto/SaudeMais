@@ -1,4 +1,6 @@
-import { CloseButton } from '@components/ui';
+import { hasDocumentsSection } from '@components/clinical-documents/document-display';
+import { DocumentsSection } from '@components/clinical-documents/DocumentsSection';
+import { CloseButton, Reveal } from '@components/ui';
 import { headerBar } from '@components/ui/styles';
 import type { DoctorAppointment } from '@lib/api/models';
 import { cx } from '@lib/cx';
@@ -33,6 +35,12 @@ export function AppointmentDetail({ appointment, titleId, onClose, ...state }: A
           morphFrom="detail"
         />
         <AppointmentInfo appointment={appointment} />
+        <Reveal
+          value={hasDocumentsSection(appointment) ? appointment : null}
+          className="[--reveal-gap:--spacing(4.5)]"
+        >
+          {(shown) => <DocumentsSection key={shown.id} appointment={shown} />}
+        </Reveal>
       </div>
       <AppointmentActions appointment={appointment} footer morphFrom="detail" {...state} />
     </article>

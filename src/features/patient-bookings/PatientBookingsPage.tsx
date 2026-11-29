@@ -39,6 +39,7 @@ import {
 } from './booking-filters';
 import { BookingsFilter } from './BookingsFilter';
 import { getBooking, listBookings, type BookingListParams } from './bookings-api';
+import { RatingSheet } from '@features/visit-ratings';
 import { CancelDialog } from './CancelDialog';
 
 const BOOK_URL = `${areas.patient.base}/${BOOK_APPOINTMENT_PATH}`;
@@ -79,6 +80,7 @@ export function PatientBookingsPage() {
     RESET_SELECTION,
   );
   const [cancelling, setCancelling] = useState<PatientBooking | null>(null);
+  const [rating, setRating] = useState<PatientBooking | null>(null);
   const results = useRef<HTMLParagraphElement>(null);
   const counts = list.lastData?.counts;
   const valid = normalizeFilters(list.tab.scope, raw);
@@ -225,6 +227,7 @@ export function PatientBookingsPage() {
                 booking={selected}
                 titleId={detailId}
                 onCancel={setCancelling}
+                onRate={setRating}
                 confirmation={confirmation}
                 {...(sheet && { onClose, tips: true })}
               />
@@ -233,6 +236,7 @@ export function PatientBookingsPage() {
         </DetailPane>
       </TabPanel>
       <CancelDialog booking={cancelling} onClose={() => setCancelling(null)} fallbackFocus={results} />
+      <RatingSheet booking={rating} onClose={() => setRating(null)} fallbackFocus={results} />
     </>
   );
 }

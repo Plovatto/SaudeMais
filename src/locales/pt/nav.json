@@ -50,7 +50,8 @@
     "confirmEmail": "Confirmar e-mail",
     "attendance": "Confirmar presença",
     "notFound": "Página não encontrada",
-    "forbidden": "Acesso negado"
+    "forbidden": "Acesso negado",
+    "verifyDocument": "Verificar documento"
   },
   "menu": "Menu",
   "sidebar": "Menu lateral",

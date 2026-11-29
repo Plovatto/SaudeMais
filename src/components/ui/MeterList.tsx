@@ -15,6 +15,18 @@ export interface MeterListProps {
   max: number;
 }
 
+export function MeterBar({ share, className }: { share: number; className?: string | undefined }) {
+  return (
+    <div aria-hidden className="bg-surface-strong h-1.5 overflow-hidden rounded-full">
+      <div
+        key={share}
+        className={cx('bg-chart-1 motion-safe:animate-grow-x h-full origin-left rounded-full', className)}
+        style={{ width: `${Math.min(Math.max(share, 0), 1) * 100}%` }}
+      />
+    </div>
+  );
+}
+
 export function MeterList({ label, items, max }: MeterListProps) {
   return (
     <ul aria-label={label} className="flex flex-col gap-3.5">
@@ -26,16 +38,7 @@ export function MeterList({ label, items, max }: MeterListProps) {
               <AnimatedNumber value={value} />
             </span>
           </div>
-          <div aria-hidden className="bg-surface-strong h-1.5 overflow-hidden rounded-full">
-            <div
-              key={`${value}/${max}`}
-              className={cx(
-                'bg-chart-1 motion-safe:animate-grow-x h-full origin-left rounded-full',
-                staggerDelay(index),
-              )}
-              style={{ width: `${max > 0 ? (value / max) * 100 : 0}%` }}
-            />
-          </div>
+          <MeterBar share={max > 0 ? value / max : 0} className={staggerDelay(index)} />
         </li>
       ))}
     </ul>

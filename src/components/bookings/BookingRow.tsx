@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react';
 import { ListRow, StatusChip } from '@components/ui';
 import type { PatientBooking } from '@lib/api/models';
 import { formatShortDay } from '@lib/date';
 import { bookingMeta, bookingStatus, bookingTitle, isMuted } from './booking-display';
 import { DateTile } from './DateTile';
 
-type BookingRowProps = { booking: PatientBooking; selected?: boolean } & (
+type BookingRowProps = { booking: PatientBooking; selected?: boolean; trailing?: ReactNode } & (
   { to: string; onSelect?: undefined } | { to?: undefined; onSelect: () => void; opensDialog?: boolean }
 );
 
@@ -21,7 +22,7 @@ export function BookingRow(props: BookingRowProps) {
       </>
     ),
     meta: bookingMeta(booking),
-    trailing: (
+    trailing: props.trailing ?? (
       <StatusChip tone={status.tone} className="shrink-0">
         {status.label}
       </StatusChip>

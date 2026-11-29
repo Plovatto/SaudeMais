@@ -3,6 +3,7 @@ import { LuTrendingDown, LuTrendingUp } from 'react-icons/lu';
 import { cx } from '@lib/cx';
 import { formatCount } from '@lib/number';
 import { Card } from './Card';
+import { MeterBar } from './MeterList';
 import { AnimatedNumber } from './AnimatedNumber';
 import { Skeleton } from './Skeleton';
 
@@ -20,6 +21,7 @@ export interface StatTileProps {
   delta?: StatDelta | undefined;
   foot?: string | undefined;
   trend?: readonly number[] | undefined;
+  meter?: number | undefined;
   compact?: boolean;
   className?: string;
 }
@@ -99,10 +101,12 @@ export function StatTile({
   delta,
   foot,
   trend,
+  meter,
   compact = false,
   className,
 }: StatTileProps) {
   const sparkline = !compact && trend !== undefined && trend.length > 1;
+  const bar = compact || sparkline ? undefined : meter;
   return (
     <Card
       as="section"
@@ -133,7 +137,7 @@ export function StatTile({
           className={cx(
             'text-text leading-[1.15] font-[650] tracking-[-0.02em] tabular-nums',
             compact ? 'text-[1.375rem]' : 'text-[1.75rem] max-[560px]:text-[1.375rem]',
-            !sparkline && 'mt-auto',
+            !sparkline && bar === undefined && 'mt-auto',
           )}
         >
           {typeof value === 'number' ? <AnimatedNumber value={value} format={format} /> : value}
@@ -146,6 +150,11 @@ export function StatTile({
         </p>
       )}
       {sparkline && <Sparkline values={trend} />}
+      {bar !== undefined && (
+        <div className="mt-auto pt-3">
+          <MeterBar share={bar} />
+        </div>
+      )}
     </Card>
   );
 }
