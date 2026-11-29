@@ -5,7 +5,6 @@ import { api } from './support/api';
 import { tokenFor } from './support/auth';
 import { admin, API_URL } from './support/env';
 import { expect, signIn, test } from './support/fixtures';
-import { newPerson } from './support/people';
 
 const PORTUGUESE_LETTERS = /[ãõçáéíóúâêôàÃÕÇÁÉÍÓÚÂÊÔÀ]/;
 const PORTUGUESE_WORDS =
@@ -77,29 +76,32 @@ async function keepingLocale(token: string, walk: () => Promise<void>) {
   }
 }
 
-test('a patient switches to English on the sign-in screen and sees the patient area in English', async ({
-  page,
-}) => {
-  const person = newPerson('Paciente');
-  await api.register(person);
+test('a visitor switches to English on the sign-in screen', async ({ page }) => {
   const data = recordApiData(page);
-
   await page.goto('login');
   await page.getByRole('button', { name: /^Idioma/ }).click();
   await page.getByRole('menuitemradio', { name: LANGUAGE_NAMES.en }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expectEnglish(page, data, 'login');
-  await signIn(page, person, 'en');
-  await expect(page).toHaveURL(/\/paciente$/);
+});
 
-  for (const path of [
-    'paciente',
-    'paciente/agendamentos',
-    'paciente/consultas/nova',
-    'paciente/exames/novo',
-    'paciente/perfil',
-  ])
-    await expectEnglish(page, data, path);
+test('a patient switches to English from the account menu and sees the patient area in English', async ({
+  signedIn,
+}) => {
+  const page = await signedIn('patient');
+  const data = recordApiData(page);
+  await keepingLocale(await tokenFor('patient'), async () => {
+    await page.goto('paciente');
+    await switchToEnglish(page);
+    for (const path of [
+      'paciente',
+      'paciente/agendamentos',
+      'paciente/consultas/nova',
+      'paciente/exames/novo',
+      'paciente/perfil',
+    ])
+      await expectEnglish(page, data, path);
+  });
 });
 
 test('a doctor switches to English from the account menu and sees the doctor area in English', async ({
