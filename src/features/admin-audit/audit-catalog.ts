@@ -2,6 +2,7 @@ import type { IconType } from 'react-icons';
 import {
   LuBuilding2,
   LuFlaskConical,
+  LuHeartPulse,
   LuKeyRound,
   LuLanguages,
   LuMegaphone,
@@ -31,7 +32,8 @@ type AreaKey =
   | 'integrations'
   | 'examResults'
   | 'announcements'
-  | 'glossary';
+  | 'glossary'
+  | 'patientCharts';
 
 const auditArea = <const Subjects extends readonly Subject[]>(
   key: AreaKey,
@@ -49,6 +51,7 @@ export const AUDIT_AREAS = [
   auditArea('examResults', LuFlaskConical, 'success', ['exam_result']),
   auditArea('announcements', LuMegaphone, 'accent', ['announcement']),
   auditArea('glossary', LuLanguages, 'info', ['translation_glossary']),
+  auditArea('patientCharts', LuHeartPulse, 'success', ['patient_chart']),
 ] as const;
 
 const ACTIONS = Object.keys({
@@ -92,6 +95,7 @@ const ACTIONS = Object.keys({
   'translation_glossary.created': true,
   'translation_glossary.updated': true,
   'translation_glossary.deleted': true,
+  'patient_chart.read': true,
 } satisfies Record<AuditAction, true>) as AuditAction[];
 
 export const ACTION_LABELS: Readonly<Record<AuditAction, string>> = liveLabels({}, ACTIONS, (action) =>
