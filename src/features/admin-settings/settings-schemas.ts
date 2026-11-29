@@ -114,7 +114,9 @@ export const policySchema = z.object({
   auditRetentionDays: wholeNumber(30, 1825, rangeMessage('daysRange', 30, 1825)),
 });
 
-export const integrationSchema = z.object({ name: catalogName });
+export const INTEGRATION_SCOPES = ['lab', 'signature'] as const;
+
+export const integrationSchema = z.object({ name: catalogName, scope: z.enum(INTEGRATION_SCOPES) });
 
 const announcementTitle = boundedText(1, 80, message('announcementTitle'));
 
