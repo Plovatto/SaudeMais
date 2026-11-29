@@ -3,6 +3,7 @@ import {
   LuBuilding2,
   LuFlaskConical,
   LuKeyRound,
+  LuLanguages,
   LuMegaphone,
   LuSlidersHorizontal,
   LuStethoscope,
@@ -23,7 +24,14 @@ import type { AuditAction, AuditLog } from './audit-api';
 type Subject = AuditAction extends `${infer S}.${string}` ? S : never;
 
 type AreaKey =
-  'accounts' | 'doctors' | 'catalog' | 'policy' | 'integrations' | 'examResults' | 'announcements';
+  | 'accounts'
+  | 'doctors'
+  | 'catalog'
+  | 'policy'
+  | 'integrations'
+  | 'examResults'
+  | 'announcements'
+  | 'glossary';
 
 const auditArea = <const Subjects extends readonly Subject[]>(
   key: AreaKey,
@@ -40,6 +48,7 @@ export const AUDIT_AREAS = [
   auditArea('integrations', LuKeyRound, 'danger', ['integration_client']),
   auditArea('examResults', LuFlaskConical, 'success', ['exam_result']),
   auditArea('announcements', LuMegaphone, 'accent', ['announcement']),
+  auditArea('glossary', LuLanguages, 'info', ['translation_glossary']),
 ] as const;
 
 const ACTIONS = Object.keys({
@@ -78,6 +87,9 @@ const ACTIONS = Object.keys({
   'announcement.created': true,
   'announcement.updated': true,
   'announcement.deleted': true,
+  'translation_glossary.created': true,
+  'translation_glossary.updated': true,
+  'translation_glossary.deleted': true,
 } satisfies Record<AuditAction, true>) as AuditAction[];
 
 export const ACTION_LABELS: Readonly<Record<AuditAction, string>> = liveLabels({}, ACTIONS, (action) =>
@@ -94,6 +106,7 @@ const ENTITIES = [
   'integration_client',
   'exam_result',
   'announcement',
+  'translation_glossary',
 ] as const;
 
 export const ENTITY_LABELS: Readonly<Record<string, string>> = liveLabels({}, ENTITIES, (entity) =>
@@ -170,6 +183,9 @@ const FIELDS = [
   'autoCompleteAfterHours',
   'notificationRetentionDays',
   'auditRetentionDays',
+  'term',
+  'builtInKey',
+  'active',
 ] as const;
 
 const LABELS: Readonly<Record<string, string>> = liveLabels({}, FIELDS, (field) =>
@@ -242,6 +258,6 @@ export const metadataRows = (metadata: Record<string, unknown>): MetadataRow[] =
   }));
 
 export function subjectOfEntry({ metadata }: Pick<AuditLog, 'metadata'>): string | undefined {
-  const named = metadata['title'] ?? metadata['name'];
+  const named = metadata['title'] ?? metadata['name'] ?? metadata['term'];
   return typeof named === 'string' && named !== '' ? named : undefined;
 }

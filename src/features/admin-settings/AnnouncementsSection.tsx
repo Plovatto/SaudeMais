@@ -34,7 +34,7 @@ import { ItemList } from './ItemList';
 import { PagedList } from './PagedList';
 import { announcementsApi, type Announcement, type AnnouncementStatus } from './settings-api';
 import { announcementSchema, type AnnouncementValues } from './settings-schemas';
-import { CardAddButton, SettingsCard } from './SettingsCard';
+import { actionRow, CardAddButton, rowActions, SettingsCard } from './SettingsCard';
 import { TranslationFields } from './TranslationFields';
 import { useCatalogEditor } from './useCatalogEditor';
 import { useCatalogForm } from './useCatalogForm';
@@ -255,7 +255,7 @@ function AnnouncementRow({
   const status = STATUSES[announcement.status];
   return (
     <SettingRow
-      className="flex-wrap gap-x-3.5 gap-y-2 px-4 py-3.5 lg:px-5"
+      className={actionRow}
       leading={
         <span
           aria-hidden
@@ -273,7 +273,7 @@ function AnnouncementRow({
       })}
       metaClassName="tabular-nums"
       trailing={
-        <span className="flex items-center gap-2 max-sm:basis-full max-sm:ps-[50px]">
+        <span className={rowActions}>
           <StatusChip tone={status.tone}>{status.label}</StatusChip>
           <Button
             variant="secondary"

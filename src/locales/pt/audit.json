@@ -47,7 +47,8 @@
     "policy": "Regras da clínica",
     "integrations": "Integrações",
     "examResults": "Resultados de exames",
-    "announcements": "Comunicados"
+    "announcements": "Comunicados",
+    "glossary": "Glossário médico"
   },
   "actions": {
     "user": {
@@ -108,6 +109,11 @@
       "created": "Comunicado criado",
       "updated": "Comunicado alterado",
       "deleted": "Comunicado apagado"
+    },
+    "translation_glossary": {
+      "created": "Termo do glossário criado",
+      "updated": "Termo do glossário alterado",
+      "deleted": "Termo do glossário apagado"
     }
   },
   "entities": {
@@ -119,7 +125,8 @@
     "settings": "Regras da clínica",
     "integration_client": "Chave de integração",
     "exam_result": "Resultado de exame",
-    "announcement": "Comunicado"
+    "announcement": "Comunicado",
+    "translation_glossary": "Termo do glossário"
   },
   "fields": {
     "fields": "Campos alterados",
@@ -168,7 +175,10 @@
     "reminderLeadHours": "Lembrete por e-mail",
     "autoCompleteAfterHours": "Conclusão automática",
     "notificationRetentionDays": "Notificações guardadas",
-    "auditRetentionDays": "Auditoria guardada"
+    "auditRetentionDays": "Auditoria guardada",
+    "term": "Termo",
+    "builtInKey": "Termo padrão",
+    "active": "Ativo"
   },
   "values": {
     "yes": "Sim",

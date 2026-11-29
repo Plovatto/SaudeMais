@@ -13,6 +13,7 @@ import { MOTION_MS } from '@lib/motion';
 import { queryKeys } from '@lib/query-keys';
 import { AnnouncementsSection } from './AnnouncementsSection';
 import { ExamTypesSection } from './ExamTypesSection';
+import { GlossarySection } from './GlossarySection';
 import { IntegrationsSection } from './IntegrationsSection';
 import { OffersSection } from './OffersSection';
 import { PolicySection } from './PolicySection';
@@ -23,7 +24,7 @@ import { UnitsSection } from './UnitsSection';
 const BASE = '/admin/configuracoes';
 const TABS_ID = 'admin-settings';
 
-const TABS = ['agendamento', 'unidades', 'catalogo', 'integracoes', 'comunicados'] as const;
+const TABS = ['agendamento', 'unidades', 'catalogo', 'glossario', 'integracoes', 'comunicados'] as const;
 
 type TabValue = (typeof TABS)[number];
 
@@ -38,6 +39,7 @@ const TAB_OF: Record<string, TabValue> = {
   catalogo: 'catalogo',
   especialidades: 'catalogo',
   exames: 'catalogo',
+  glossario: 'glossario',
   integracoes: 'integracoes',
   comunicados: 'comunicados',
 };
@@ -147,6 +149,7 @@ export function AdminSettingsPage() {
               <ExamTypesSection />
             </>,
           )}
+          {panel('glossario', <GlossarySection />)}
           {panel('integracoes', <IntegrationsSection />)}
           {panel('comunicados', <AnnouncementsSection />)}
         </div>

@@ -60,6 +60,7 @@ export const queryKeys = {
     policy: ['catalog', 'policy'] as const,
     integrations: ['catalog', 'integrations'] as const,
     announcements: ['catalog', 'announcements'] as const,
+    glossary: ['catalog', 'glossary'] as const,
     activeSpecialties: ['catalog', 'active-specialties'] as const,
     activeUnits: ['catalog', 'active-units'] as const,
     activeUnitsFor: (examTypeId: string) => ['catalog', 'active-units', examTypeId] as const,
