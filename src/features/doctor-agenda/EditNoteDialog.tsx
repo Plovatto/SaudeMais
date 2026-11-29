@@ -5,11 +5,12 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { Button, Dialog, FormAlert, Reveal, useToast } from '@components/ui';
+import { NOTE_KEYS, type NoteKey } from '@constants/visit-record';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { formatDateTime } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
 import { doctorApi, type VisitRecord } from './doctor-api';
-import { filledNote, noteShape, NOTE_KEYS, type NoteKey } from './record-schema';
+import { filledNote, noteShape } from './record-schema';
 import { NoteFields } from './RecordSteps';
 
 const FIELDS = NOTE_KEYS.map((key) => `note.${key}` as const);

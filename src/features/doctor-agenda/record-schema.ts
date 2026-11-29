@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import { z } from 'zod';
+import { NOTE_KEYS, type NoteKey } from '@constants/visit-record';
 import type { BodyOf } from '@lib/api/api-fetch';
 import type { HealthMetricsInput } from '@lib/api/models';
 import { optionalNumber } from '@lib/validation/number';
@@ -77,10 +78,6 @@ export const NOTE_LIMITS = {
 } as const;
 
 export const STEPS = ['metrics', 'note', 'exams', 'followUp'] as const;
-
-export const NOTE_KEYS = ['chiefComplaint', 'findings', 'plan', 'patientInstructions'] as const;
-
-export type NoteKey = (typeof NOTE_KEYS)[number];
 
 export const PRIVATE_NOTE_KEYS = NOTE_KEYS.filter((key) => key !== 'patientInstructions');
 

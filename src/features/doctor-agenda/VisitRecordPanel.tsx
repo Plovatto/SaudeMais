@@ -3,15 +3,14 @@ import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuPencil } from 'react-icons/lu';
 import { Note } from '@components/bookings/BookingDetails';
+import { RecordStatusChip } from '@components/bookings/RecordStatusChip';
 import { Button, QueryError, Skeleton, StatusChip, Swap } from '@components/ui';
 import { overline } from '@components/ui/styles';
+import { NOTE_KEYS } from '@constants/visit-record';
 import type { DoctorAppointment } from '@lib/api/models';
 import { formatDate, formatDateTime } from '@lib/date';
 import { visitRecordQuery, type VisitRecord } from './doctor-api';
 import { EditNoteDialog } from './EditNoteDialog';
-import { NOTE_KEYS } from './record-schema';
-
-const STATUS_TONES = { requested: 'warning', scheduled: 'info', done: 'success' } as const;
 
 function RecordBody({ record }: { record: VisitRecord }) {
   const { t } = useTranslation('visitRecord');
@@ -48,9 +47,7 @@ function RecordBody({ record }: { record: VisitRecord }) {
                     <span className="text-text-secondary text-[0.8125rem]">{request.note}</span>
                   )}
                 </span>
-                <StatusChip tone={STATUS_TONES[request.status]}>
-                  {t(`record.status.${request.status}`)}
-                </StatusChip>
+                <RecordStatusChip status={request.status} />
               </li>
             ))}
           </ul>
@@ -71,9 +68,7 @@ function RecordBody({ record }: { record: VisitRecord }) {
                 <span className="text-text-secondary text-[0.8125rem]">{record.followUp.note}</span>
               )}
             </span>
-            <StatusChip tone={STATUS_TONES[record.followUp.status]}>
-              {t(`record.status.${record.followUp.status}`)}
-            </StatusChip>
+            <RecordStatusChip status={record.followUp.status} />
           </div>
         </div>
       )}
