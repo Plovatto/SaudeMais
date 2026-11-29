@@ -94,6 +94,8 @@ export const announcementsApi = {
   update: (id: string, body: BodyOf<'/api/admin/announcements/{id}', 'patch'>) =>
     apiFetch('patch', '/api/admin/announcements/{id}', { params: { id }, body }),
   remove: (id: string) => apiFetch('delete', '/api/admin/announcements/{id}', { params: { id } }),
+  reach: (body: BodyOf<'/api/admin/announcements/reach', 'post'>, signal: AbortSignal) =>
+    apiFetch('post', '/api/admin/announcements/reach', { body, signal }),
 };
 
 export const translationsApi = {

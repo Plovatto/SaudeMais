@@ -313,13 +313,13 @@ export interface paths {
         };
         /**
          * Listar comunicados
-         * @description Lista paginada dos comunicados, do mais novo para o mais antigo, com a situação de cada um calculada na hora (`scheduled`, `active` ou `ended`). `status` filtra por situação. Limite: 120 requisições por minuto por IP.
+         * @description Lista paginada dos comunicados, do mais novo para o mais antigo, com a situação de cada um calculada na hora (`scheduled`, `active` ou `ended`), o público (perfis, unidades e especialidades) e quantas pessoas já o viram (`seenCount`) e dispensaram (`dismissedCount`). `status` filtra por situação. Limite: 120 requisições por minuto por IP.
          */
         get: operations["adminListAnnouncements"];
         put?: never;
         /**
          * Criar comunicado
-         * @description Cria um comunicado para os perfis escolhidos. Sem `startsAt`, ele entra no ar agora; sem `endsAt`, fica até ser apagado. O texto é simples e aparece como foi escrito. Registra `announcement.created` na auditoria. Limite: 60 requisições por minuto por IP.
+         * @description Cria um comunicado para os perfis escolhidos e, se enviadas, só para as unidades e especialidades indicadas. Unidade ou especialidade inexistente, ou público só de administradores com unidades ou especialidades, devolvem 400. Sem `startsAt`, ele entra no ar agora; sem `endsAt`, fica até ser apagado. O texto é simples e aparece como foi escrito. Registra `announcement.created` na auditoria. Limite: 60 requisições por minuto por IP.
          */
         post: operations["adminCreateAnnouncement"];
         delete?: never;
@@ -347,7 +347,7 @@ export interface paths {
         head?: never;
         /**
          * Alterar comunicado
-         * @description Altera só os campos enviados; `endsAt: null` remove o fim. O fim precisa continuar depois do início. Registra `announcement.updated` na auditoria, com os nomes dos campos alterados. Limite: 60 requisições por minuto por IP.
+         * @description Altera só os campos enviados; `endsAt: null` remove o fim e uma lista de unidades ou especialidades substitui a anterior (vazia: todas). O fim precisa continuar depois do início. Registra `announcement.updated` na auditoria, com os nomes dos campos alterados. Limite: 60 requisições por minuto por IP.
          */
         patch: operations["adminUpdateAnnouncement"];
         trace?: never;
@@ -361,7 +361,7 @@ export interface paths {
         };
         /**
          * Ver os comunicados no ar
-         * @description Comunicados no ar agora para o perfil da área aberta (`role`, um perfil da conta), no máximo 5: os críticos primeiro e, dentro de cada grupo, os de início mais recente. Uma conta só vê os comunicados dos perfis dela. O cliente pode consultar ao abrir a área e ao voltar o foco. Limite: 120 requisições por minuto por IP.
+         * @description Comunicados no ar agora para o perfil da área aberta (`role`, um perfil da conta), no máximo 5: os críticos primeiro e, dentro de cada grupo, os de início mais recente. Uma conta só vê os comunicados dos perfis dela. Unidades e especialidades restringem o público: paciente entra com agendamento ativo futuro ou dos últimos 12 meses ali; médico, pela unidade e especialidade em que atende; administrador vê tudo o que é para administradores. Comunicados dispensados pela conta não voltam, em nenhum dispositivo. Cada comunicado devolvido conta como visto pela conta, uma vez só, para as métricas. O cliente pode consultar ao abrir a área e ao voltar o foco. Limite: 120 requisições por minuto por IP.
          */
         get: operations["listAnnouncements"];
         put?: never;
@@ -1760,6 +1760,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/announcements/reach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Estimar o alcance de um público
+         * @description Conta quantas contas ativas veriam agora um comunicado com o público enviado (perfis, unidades e especialidades), sem contar a mesma pessoa duas vezes. Usa as mesmas regras da exibição: paciente com agendamento ativo futuro ou dos últimos 12 meses na unidade ou especialidade, médico pela unidade e especialidade em que atende, administrador sempre. Não grava nada. Limite: 120 requisições por minuto por IP.
+         */
+        post: operations["adminEstimateAnnouncementReach"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/announcements/{id}/dismissal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Dispensar um comunicado
+         * @description Dispensa o comunicado para a conta, em todos os dispositivos; ele deixa de aparecer em `GET /api/announcements`. Repetir não muda nada. Só vale para comunicado no ar e destinado à conta em algum dos perfis dela; os demais devolvem 404. Limite: 60 requisições por minuto por IP.
+         */
+        put: operations["dismissAnnouncement"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2661,7 +2701,11 @@ export interface components {
          *         "doctor"
          *       ],
          *       "startsAt": "2026-11-28T12:00:00.000Z",
-         *       "endsAt": "2026-11-29T12:00:00.000Z"
+         *       "endsAt": "2026-11-29T12:00:00.000Z",
+         *       "audienceUnitIds": [
+         *         "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f31"
+         *       ],
+         *       "audienceSpecialtyIds": []
          *     }
          */
         CreateAnnouncementRequest: {
@@ -2728,6 +2772,22 @@ export interface components {
                     body?: string | null;
                 };
             };
+            /**
+             * @description Unidades do público, sem repetição, até 50. Paciente entra com agendamento ativo futuro ou dos últimos 12 meses na unidade; médico, pela unidade em que atende. Vazio: todas. Não se aplica a administradores.
+             * @default []
+             * @example [
+             *       "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f31"
+             *     ]
+             */
+            audienceUnitIds: string[];
+            /**
+             * @description Especialidades do público, sem repetição, até 50. Paciente entra com consulta ativa futura ou dos últimos 12 meses na especialidade (exames não têm especialidade); médico, pela especialidade dele. Com unidades também, o mesmo agendamento ou perfil precisa casar as duas. Vazio: todas.
+             * @default []
+             * @example [
+             *       "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f32"
+             *     ]
+             */
+            audienceSpecialtyIds: string[];
         };
         /**
          * @example {
@@ -2798,6 +2858,20 @@ export interface components {
                     body?: string | null;
                 };
             };
+            /**
+             * @description Unidades do público, sem repetição, até 50. Paciente entra com agendamento ativo futuro ou dos últimos 12 meses na unidade; médico, pela unidade em que atende. Vazio: todas. Não se aplica a administradores.
+             * @example [
+             *       "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f31"
+             *     ]
+             */
+            audienceUnitIds?: string[];
+            /**
+             * @description Especialidades do público, sem repetição, até 50. Paciente entra com consulta ativa futura ou dos últimos 12 meses na especialidade (exames não têm especialidade); médico, pela especialidade dele. Com unidades também, o mesmo agendamento ou perfil precisa casar as duas. Vazio: todas.
+             * @example [
+             *       "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f32"
+             *     ]
+             */
+            audienceSpecialtyIds?: string[];
         };
         Announcement: {
             /** Format: uuid */
@@ -2858,6 +2932,20 @@ export interface components {
                 /** @enum {string} */
                 field: "title" | "body";
             }[];
+            /** @description Unidades do público; vazio é todas. */
+            audienceUnitIds: string[];
+            /** @description Especialidades do público; vazio é todas. */
+            audienceSpecialtyIds: string[];
+            /**
+             * @description Pessoas que já receberam o comunicado na tela. Quando o público inclui pacientes e tem unidades ou especialidades, contagens de 1 a 4 vêm como `null` para não expor quem se consultou ali.
+             * @example 120
+             */
+            seenCount: number | null;
+            /**
+             * @description Pessoas que dispensaram o comunicado. Quando o público inclui pacientes e tem unidades ou especialidades, contagens de 1 a 4 vêm como `null` para não expor quem se consultou ali.
+             * @example 35
+             */
+            dismissedCount: number | null;
         };
         AnnouncementPage: {
             items: components["schemas"]["Announcement"][];
@@ -5532,6 +5620,50 @@ export interface components {
             items: components["schemas"]["PatientTimelineEntry"][];
             /** @description Envie em `cursor` para buscar os registros seguintes. Nulo quando não há mais. */
             nextCursor: string | null;
+        };
+        /**
+         * @example {
+         *       "audienceRoles": [
+         *         "patient"
+         *       ],
+         *       "audienceUnitIds": [
+         *         "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f31"
+         *       ],
+         *       "audienceSpecialtyIds": []
+         *     }
+         */
+        AnnouncementReachRequest: {
+            /**
+             * @description Perfis que veem o comunicado, sem repetição.
+             * @example [
+             *       "patient",
+             *       "doctor"
+             *     ]
+             */
+            audienceRoles: ("patient" | "doctor" | "admin")[];
+            /**
+             * @description Unidades do público, sem repetição, até 50. Paciente entra com agendamento ativo futuro ou dos últimos 12 meses na unidade; médico, pela unidade em que atende. Vazio: todas. Não se aplica a administradores.
+             * @default []
+             * @example [
+             *       "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f31"
+             *     ]
+             */
+            audienceUnitIds: string[];
+            /**
+             * @description Especialidades do público, sem repetição, até 50. Paciente entra com consulta ativa futura ou dos últimos 12 meses na especialidade (exames não têm especialidade); médico, pela especialidade dele. Com unidades também, o mesmo agendamento ou perfil precisa casar as duas. Vazio: todas.
+             * @default []
+             * @example [
+             *       "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f32"
+             *     ]
+             */
+            audienceSpecialtyIds: string[];
+        };
+        AnnouncementReach: {
+            /**
+             * @description Contas ativas que veriam o comunicado agora, sem contar a mesma pessoa duas vezes. Quando o público inclui pacientes e tem unidades ou especialidades, contagens de 1 a 4 vêm como `null` para não expor quem se consultou ali.
+             * @example 42
+             */
+            users: number | null;
         };
     };
     responses: never;
@@ -17298,6 +17430,212 @@ export interface operations {
                      * @example {
                      *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
                      *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminEstimateAnnouncementReach: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementReachRequest"];
+            };
+        };
+        responses: {
+            /** @description Alcance estimado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnouncementReach"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    dismissAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Comunicado dispensado. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Comunicado não encontrado.",
+                     *       "code": "NOT_FOUND"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
