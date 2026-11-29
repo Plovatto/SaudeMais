@@ -10,6 +10,7 @@ export const queryKeys = {
   announcements: {
     all: ['announcements'] as const,
     visible: (role: string) => ['announcements', role] as const,
+    reach: (audience: object) => ['announcements', 'reach', audience] as const,
   },
   doctorSchedule: ['doctor-schedule'] as const,
   doctorTimeOff: ['doctor-time-off'] as const,

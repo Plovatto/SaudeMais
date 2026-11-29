@@ -180,6 +180,8 @@ const FIELDS = [
   'body',
   'severity',
   'audienceRoles',
+  'audienceUnitIds',
+  'audienceSpecialtyIds',
   'startsAt',
   'endsAt',
   'minLeadMinutes',
