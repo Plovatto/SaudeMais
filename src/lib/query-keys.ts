@@ -3,6 +3,7 @@ export const queryKeys = {
   session: ['session'] as const,
   sessions: ['sessions'] as const,
   emailPreferences: ['email-preferences'] as const,
+  consents: ['consents'] as const,
   adminHome: ['admin-home'] as const,
   adminReport: (period: object) => ['admin-report', period] as const,
   adminInsights: (period: object) => ['admin-insights', period] as const,

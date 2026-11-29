@@ -2,8 +2,10 @@
   "self": "Você",
   "status": {
     "active": "Ativo",
-    "inactive": "Inativo"
+    "inactive": "Inativo",
+    "deleted": "Conta excluída"
   },
+  "deletedOn": "Excluída em {{date}}",
   "actions": {
     "makeDoctor": "Tornar médico",
     "saveChanges": "Salvar alterações",
@@ -55,6 +57,7 @@
   "editor": {
     "registered": "Cadastro em {{date}}",
     "inactiveNote": "Esta conta está desativada. Reative-a para alterar dados e perfis.",
+    "deletedNote": "A pessoa excluiu esta conta em {{date}}. Os dados pessoais foram apagados e o histórico clínico fica guardado; a conta não pode ser reativada nem alterada.",
     "updated": "Usuário atualizado.",
     "tabsLabel": "Seções do usuário",
     "tabs": {
@@ -167,6 +170,7 @@
   },
   "messages": {
     "notFound": "Este usuário não existe mais. Volte para a lista.",
-    "inactive": "A conta está desativada. Reative-a antes de fazer essa alteração."
+    "inactive": "A conta está desativada. Reative-a antes de fazer essa alteração.",
+    "anonymized": "A pessoa excluiu esta conta; ela não pode ser reativada nem alterada."
   }
 }

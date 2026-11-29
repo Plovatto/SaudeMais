@@ -61,7 +61,9 @@
       "reactivated": "Account reactivated",
       "password_reset_sent": "Password reset link sent",
       "role_granted": "Role granted",
-      "role_revoked": "Role revoked"
+      "role_revoked": "Role revoked",
+      "data_exported": "Personal data downloaded",
+      "anonymized": "Account deleted by its owner"
     },
     "doctor_profile": {
       "created": "Doctor profile created",

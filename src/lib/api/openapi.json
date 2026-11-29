@@ -347,7 +347,7 @@
                 "type": "null"
               }
             ],
-            "description": "Conta que agiu. Nulo para rotinas automáticas, integrações e contas que não existem mais."
+            "description": "Conta que agiu. Nulo para rotinas automáticas, integrações, contas que não existem mais e contas excluídas pela própria pessoa."
           },
           "action": {
             "type": "string",
@@ -1765,6 +1765,14 @@
                 ],
                 "format": "date-time"
               },
+              "anonymizedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "Quando a pessoa excluiu a própria conta. Conta excluída fica desativada para sempre, com nome e e-mail substituídos, e não pode ser reativada nem alterada."
+              },
               "createdAt": {
                 "type": "string",
                 "format": "date-time"
@@ -1772,6 +1780,7 @@
             },
             "required": [
               "deactivatedAt",
+              "anonymizedAt",
               "createdAt"
             ]
           }
@@ -10188,6 +10197,63 @@
           "comment",
           "createdAt"
         ]
+      },
+      "AccountDeletionRequest": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "example": "senha-segura-123"
+          },
+          "confirmation": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Palavra de confirmação digitada pela pessoa: `EXCLUIR` ou `DELETE`, sem diferenciar maiúsculas.",
+            "example": "EXCLUIR"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "confirmation"
+        ],
+        "additionalProperties": false
+      },
+      "Consents": {
+        "type": "object",
+        "properties": {
+          "currentVersion": {
+            "type": "string",
+            "description": "Versão em vigor dos termos de uso e da política de privacidade.",
+            "example": "2026-11-13"
+          },
+          "acceptances": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "string",
+                  "example": "2026-11-13"
+                },
+                "acceptedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "version",
+                "acceptedAt"
+              ]
+            },
+            "description": "Aceites da conta, do mais recente para o mais antigo. Conta criada pela clínica pode não ter nenhum."
+          }
+        },
+        "required": [
+          "currentVersion",
+          "acceptances"
+        ]
       }
     },
     "parameters": {
@@ -10325,6 +10391,8 @@
                 "translation_glossary.created",
                 "translation_glossary.updated",
                 "translation_glossary.deleted",
+                "user.data_exported",
+                "user.anonymized",
                 "patient_chart.read",
                 "unit_closure.created",
                 "unit_closure.deleted",
@@ -11590,6 +11658,23 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (`ACCOUNT_ANONYMIZED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "A pessoa excluiu esta conta; ela não pode ser reativada nem alterada.",
+                  "code": "ACCOUNT_ANONYMIZED",
+                  "fields": {
+                    "_root": "A pessoa excluiu esta conta; ela não pode ser reativada nem alterada."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -11822,7 +11907,7 @@
             }
           },
           "409": {
-            "description": "Conflito com o estado atual (`SELF_OR_LAST_ADMIN`).",
+            "description": "Conflito com o estado atual (`SELF_OR_LAST_ADMIN`, `ACCOUNT_ANONYMIZED`).",
             "content": {
               "application/json": {
                 "example": {
@@ -11873,7 +11958,7 @@
       "post": {
         "operationId": "adminReactivateUser",
         "summary": "Reativar conta",
-        "description": "Libera o login de novo. Repetir não tem efeito.",
+        "description": "Libera o login de novo. Repetir não tem efeito. Conta que a própria pessoa excluiu não volta.",
         "tags": [
           "Administração"
         ],
@@ -11994,6 +12079,23 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (`ACCOUNT_ANONYMIZED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "A pessoa excluiu esta conta; ela não pode ser reativada nem alterada.",
+                  "code": "ACCOUNT_ANONYMIZED",
+                  "fields": {
+                    "_root": "A pessoa excluiu esta conta; ela não pode ser reativada nem alterada."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -12090,7 +12192,7 @@
             }
           },
           "409": {
-            "description": "Conflito com o estado atual (`RESET_NOT_SENT`, `USER_INACTIVE`).",
+            "description": "Conflito com o estado atual (`RESET_NOT_SENT`, `USER_INACTIVE`, `ACCOUNT_ANONYMIZED`).",
             "content": {
               "application/json": {
                 "example": {
@@ -12247,7 +12349,7 @@
             }
           },
           "409": {
-            "description": "Conflito com o estado atual (`USER_INACTIVE`).",
+            "description": "Conflito com o estado atual (`USER_INACTIVE`, `ACCOUNT_ANONYMIZED`).",
             "content": {
               "application/json": {
                 "example": {
@@ -12402,7 +12504,7 @@
             }
           },
           "409": {
-            "description": "Conflito com o estado atual (`SELF_OR_LAST_ADMIN`).",
+            "description": "Conflito com o estado atual (`SELF_OR_LAST_ADMIN`, `ACCOUNT_ANONYMIZED`).",
             "content": {
               "application/json": {
                 "example": {
@@ -12557,7 +12659,7 @@
             }
           },
           "409": {
-            "description": "Conflito com o estado atual (`REGISTRY_TAKEN`, `DOCTOR_PROFILE_EXISTS`, `USER_INACTIVE`).",
+            "description": "Conflito com o estado atual (`REGISTRY_TAKEN`, `DOCTOR_PROFILE_EXISTS`, `USER_INACTIVE`, `ACCOUNT_ANONYMIZED`).",
             "content": {
               "application/json": {
                 "example": {
@@ -12727,7 +12829,7 @@
             }
           },
           "409": {
-            "description": "Conflito com o estado atual (`REGISTRY_TAKEN`, `HAS_FUTURE_APPOINTMENTS`).",
+            "description": "Conflito com o estado atual (`REGISTRY_TAKEN`, `HAS_FUTURE_APPOINTMENTS`, `ACCOUNT_ANONYMIZED`).",
             "content": {
               "application/json": {
                 "example": {
@@ -12908,6 +13010,23 @@
                 "example": {
                   "message": "Erro interno do servidor.",
                   "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (`ACCOUNT_ANONYMIZED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "A pessoa excluiu esta conta; ela não pode ser reativada nem alterada.",
+                  "code": "ACCOUNT_ANONYMIZED",
+                  "fields": {
+                    "_root": "A pessoa excluiu esta conta; ela não pode ser reativada nem alterada."
+                  }
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -26097,6 +26216,319 @@
                 "example": {
                   "message": "Erro interno do servidor.",
                   "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/consents": {
+      "get": {
+        "operationId": "listConsents",
+        "summary": "Ver os termos aceitos",
+        "description": "Devolve a versão em vigor dos termos de uso e da política de privacidade e os aceites da conta dona do token, com data. Limite: 120 requisições por minuto por IP.",
+        "tags": [
+          "Perfil"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Versão atual e aceites.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consents"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/data-export": {
+      "get": {
+        "operationId": "exportPersonalData",
+        "summary": "Baixar os próprios dados",
+        "description": "Gera um arquivo JSON com os dados pessoais da conta dona do token, para a portabilidade prevista na LGPD: `account` (perfil, papéis e aceites dos termos), `sessions` (navegador e datas, sem tokens nem IP), `emailPreferences`, `bookings` (agendamentos como paciente, com a confirmação de presença, os eventos e só o nome do médico), `healthMetrics`, `examResults` (versão atual de cada resultado) e `notifications`. As chaves ficam em inglês e os valores saem como guardados; nomes de unidades, especialidades e exames seguem o idioma da requisição. Nenhum dado de outras pessoas entra, além do nome do médico dos próprios agendamentos. Responde como anexo (`Content-Disposition: attachment; filename=meus-dados-<data>.json`, ou `my-data-<data>.json` em inglês) e sem cache. Cada exportação fica na auditoria como `user.data_exported`. Limite: 3 exportações por hora por conta.",
+        "tags": [
+          "Perfil"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Arquivo JSON com os dados da conta.",
+            "headers": {
+              "Content-Disposition": {
+                "description": "Sempre `attachment`, com o nome `meus-dados-<data em São Paulo>.json` (em inglês, `my-data-<data em São Paulo>.json`).",
+                "schema": {
+                  "type": "string",
+                  "example": "attachment; filename=meus-dados-2026-11-29.json"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/deletion": {
+      "post": {
+        "operationId": "deleteAccount",
+        "summary": "Excluir a própria conta",
+        "description": "Exclui a conta de quem só tem o perfil de paciente, como prevê a LGPD. Exige a senha atual e a palavra de confirmação (`EXCLUIR` ou `DELETE`). Numa só transação: cancela os agendamentos futuros (como cancelamento do paciente, com motivo do sistema e aviso ao médico), apaga nome, e-mail, telefone, nascimento, idioma e senha, encerra todas as sessões e remove preferências de e-mail, notificações, links pendentes e links de confirmação de presença. Consultas, exames, resultados e medidas já registrados ficam guardados, ligados à conta pseudonimizada, pelo prazo legal do prontuário. Um e-mail de despedida vai para o endereço antigo. Depois disso, o login com o e-mail antigo responde como e-mail inexistente. Contas com perfil de médico ou de administrador recebem 409 e devem falar com a administração. Fica na auditoria como `user.anonymized`. Limites: 10 tentativas por IP e 5 senhas atuais erradas por conta a cada 15 minutos.",
+        "tags": [
+          "Perfil"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Conta excluída; a sessão usada deixa de valer."
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "É a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                  "code": "EXAMPLE_ACCOUNT_RESTRICTED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual (`ACCOUNT_DELETION_NOT_ALLOWED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Contas com perfil de médico ou de administrador não podem ser excluídas por aqui. Fale com a administração da clínica.",
+                  "code": "ACCOUNT_DELETION_NOT_ALLOWED",
+                  "fields": {
+                    "_root": "Contas com perfil de médico ou de administrador não podem ser excluídas por aqui. Fale com a administração da clínica."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Senha atual incorreta (`INVALID_CURRENT_PASSWORD`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "A senha atual está incorreta.",
+                  "code": "INVALID_CURRENT_PASSWORD",
+                  "fields": {
+                    "currentPassword": "A senha atual está incorreta."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servidor ocupado conferindo outras senhas (`SERVER_BUSY`). Tente de novo em instantes.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "O servidor está ocupado. Tente de novo em instantes.",
+                  "code": "SERVER_BUSY"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"

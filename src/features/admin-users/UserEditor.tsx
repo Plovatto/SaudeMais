@@ -24,6 +24,7 @@ import { syncUser, type UserLocks } from './user-cache';
 import { userMessages } from './user-messages';
 import { ROLE_META } from './role-meta';
 import { StatusBadge } from './UserBadges';
+import { deletedOn, shownName } from './user-identity';
 import { usersApi, type AdminUserDetail } from './users-api';
 import type { useUserActions } from './useUserActions';
 
@@ -188,7 +189,7 @@ function SecuritySection({ user, locks, actions }: SectionProps & { actions: Use
               label={t('editor.security.accessTitle')}
               labelHidden
               checked={!locks.isInactive}
-              disabled={locks.isSelf && !locks.isInactive}
+              disabled={locks.isDeleted || (locks.isSelf && !locks.isInactive)}
               ariaDescribedBy={locks.isSelf ? selfHint : undefined}
               busy={actions.isBusy(user, 'deactivate', 'reactivate')}
               onCheckedChange={(active) => actions.request(active ? 'reactivate' : 'deactivate', user)}
@@ -272,13 +273,13 @@ export function UserEditor({
       submitDisabled={locks.isInactive || !isDirty}
     >
       <IdentityHeader
-        name={user.fullName}
+        name={shownName(user)}
         seed={user.id}
-        detail={user.email}
+        detail={deletedOn(user) ?? user.email}
         meta={t('editor.registered', { date: formatCivilDate(user.createdAt) })}
         aside={
           <>
-            <StatusBadge inactive={locks.isInactive} />
+            <StatusBadge inactive={locks.isInactive} deleted={locks.isDeleted} />
             {locks.isSelf && <StatusChip tone="neutral">{t('self')}</StatusChip>}
           </>
         }
@@ -286,7 +287,9 @@ export function UserEditor({
       <Reveal value={locks.isInactive || null} className="[--reveal-gap:--spacing(4)]">
         {() => (
           <FormAlert tone="warning" role="note">
-            {t('editor.inactiveNote')}
+            {user.anonymizedAt
+              ? t('editor.deletedNote', { date: formatCivilDate(user.anonymizedAt) })
+              : t('editor.inactiveNote')}
           </FormAlert>
         )}
       </Reveal>

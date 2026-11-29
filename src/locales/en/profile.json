@@ -4,7 +4,8 @@
   "tabs": {
     "personal": "Personal details",
     "security": "Security",
-    "preferences": "Preferences"
+    "preferences": "Preferences",
+    "privacy": "Privacy"
   },
   "hero": {
     "label": "Profile summary",

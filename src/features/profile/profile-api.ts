@@ -1,9 +1,12 @@
 import { ApiError } from '@lib/api/api-error';
-import { apiFetch, type BodyOf, type ResponseOf } from '@lib/api/api-fetch';
-import type { PasswordValues } from './profile-schemas';
+import { apiDownload, apiFetch, type BodyOf, type ResponseOf } from '@lib/api/api-fetch';
+import type { DeletionValues, PasswordValues } from './profile-schemas';
 
 export type ProfileBody = BodyOf<'/api/me', 'patch'>;
 export type EmailPreference = ResponseOf<'/api/me/email-preferences', 'get'>[number];
+export type Consents = ResponseOf<'/api/me/consents', 'get'>;
+
+const EXPORT_TIMEOUT_MS = 60_000;
 
 export function updateProfile(body: ProfileBody) {
   return apiFetch('patch', '/api/me', { body });
@@ -39,4 +42,16 @@ export function listEmailPreferences(signal: AbortSignal) {
 
 export function updateEmailPreference({ topic, enabled }: EmailPreference) {
   return apiFetch('patch', '/api/me/email-preferences', { body: { preferences: [{ topic, enabled }] } });
+}
+
+export function listConsents(signal: AbortSignal) {
+  return apiFetch('get', '/api/me/consents', { signal });
+}
+
+export function downloadPersonalData(signal: AbortSignal) {
+  return apiDownload('/api/me/data-export', { signal, timeoutMs: EXPORT_TIMEOUT_MS });
+}
+
+export function deleteAccount(body: DeletionValues) {
+  return apiFetch('post', '/api/me/deletion', { body });
 }
