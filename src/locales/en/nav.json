@@ -49,7 +49,8 @@
     "resetPassword": "Create new password",
     "confirmEmail": "Confirm email",
     "notFound": "Page not found",
-    "forbidden": "Access denied"
+    "forbidden": "Access denied",
+    "verifyDocument": "Verify a document"
   },
   "menu": "Menu",
   "sidebar": "Side menu",

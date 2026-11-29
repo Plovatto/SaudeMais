@@ -136,11 +136,16 @@ const seoPages = (language: Language): RouteObject[] => [
   seoPage('privacy', language, { lazy: authScreen('PrivacyPage') }),
 ];
 
+const verifyDocument = lazyComponent(
+  async () => (await import('@features/clinical-documents')).VerifyDocumentPage,
+);
+
 const englishPages: RouteObject = {
   path: LANGUAGE_PREFIX.en.slice(1),
   children: [
     { index: true, loader: () => redirect(localizedPagePath(HOME_PAGE, 'en')) },
     ...seoPages('en'),
+    page('verify', 'pages.verifyDocument', { lazy: verifyDocument }),
     notFound,
   ],
 };
@@ -186,6 +191,7 @@ export const routes: RouteObject[] = [
             lazy: authScreen('ConfirmEmailPage'),
             surface: 'brand',
           }),
+          page('verificar', 'pages.verifyDocument', { lazy: verifyDocument }),
           { path: '403', handle: { title: 'pages.forbidden' }, Component: ForbiddenPage },
           notFound,
         ],

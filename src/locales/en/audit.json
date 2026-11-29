@@ -48,7 +48,8 @@
     "integrations": "Integrations",
     "examResults": "Exam results",
     "announcements": "Announcements",
-    "glossary": "Medical glossary"
+    "glossary": "Medical glossary",
+    "clinicalDocuments": "Clinical documents"
   },
   "actions": {
     "user": {
@@ -114,6 +115,11 @@
       "created": "Glossary entry created",
       "updated": "Glossary entry changed",
       "deleted": "Glossary entry deleted"
+    },
+    "clinical_document": {
+      "issued": "Clinical document issued",
+      "revoked": "Clinical document revoked",
+      "read": "Clinical document downloaded"
     }
   },
   "entities": {
@@ -126,7 +132,8 @@
     "integration_client": "Integration key",
     "exam_result": "Exam result",
     "announcement": "Announcement",
-    "translation_glossary": "Glossary entry"
+    "translation_glossary": "Glossary entry",
+    "clinical_document": "Clinical document"
   },
   "fields": {
     "fields": "Changed fields",
@@ -189,7 +196,10 @@
     },
     "kind": {
       "lab": "Laboratory",
-      "imaging": "Imaging"
+      "imaging": "Imaging",
+      "prescription": "Prescription",
+      "certificate": "Medical certificate",
+      "attendance_declaration": "Attendance declaration"
     }
   },
   "units": {

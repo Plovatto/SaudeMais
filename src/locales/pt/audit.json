@@ -48,7 +48,8 @@
     "integrations": "Integrações",
     "examResults": "Resultados de exames",
     "announcements": "Comunicados",
-    "glossary": "Glossário médico"
+    "glossary": "Glossário médico",
+    "clinicalDocuments": "Documentos clínicos"
   },
   "actions": {
     "user": {
@@ -114,6 +115,11 @@
       "created": "Termo do glossário criado",
       "updated": "Termo do glossário alterado",
       "deleted": "Termo do glossário apagado"
+    },
+    "clinical_document": {
+      "issued": "Documento clínico emitido",
+      "revoked": "Documento clínico revogado",
+      "read": "Documento clínico baixado"
     }
   },
   "entities": {
@@ -126,7 +132,8 @@
     "integration_client": "Chave de integração",
     "exam_result": "Resultado de exame",
     "announcement": "Comunicado",
-    "translation_glossary": "Termo do glossário"
+    "translation_glossary": "Termo do glossário",
+    "clinical_document": "Documento clínico"
   },
   "fields": {
     "fields": "Campos alterados",
@@ -189,7 +196,10 @@
     },
     "kind": {
       "lab": "Laboratório",
-      "imaging": "Imagem"
+      "imaging": "Imagem",
+      "prescription": "Receita",
+      "certificate": "Atestado",
+      "attendance_declaration": "Declaração de comparecimento"
     }
   },
   "units": {

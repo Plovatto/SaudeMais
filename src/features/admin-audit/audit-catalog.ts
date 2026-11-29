@@ -1,6 +1,7 @@
 import type { IconType } from 'react-icons';
 import {
   LuBuilding2,
+  LuFileHeart,
   LuFlaskConical,
   LuKeyRound,
   LuLanguages,
@@ -31,7 +32,8 @@ type AreaKey =
   | 'integrations'
   | 'examResults'
   | 'announcements'
-  | 'glossary';
+  | 'glossary'
+  | 'clinicalDocuments';
 
 const auditArea = <const Subjects extends readonly Subject[]>(
   key: AreaKey,
@@ -49,6 +51,7 @@ export const AUDIT_AREAS = [
   auditArea('examResults', LuFlaskConical, 'success', ['exam_result']),
   auditArea('announcements', LuMegaphone, 'accent', ['announcement']),
   auditArea('glossary', LuLanguages, 'info', ['translation_glossary']),
+  auditArea('clinicalDocuments', LuFileHeart, 'success', ['clinical_document']),
 ] as const;
 
 const ACTIONS = Object.keys({
@@ -90,6 +93,9 @@ const ACTIONS = Object.keys({
   'translation_glossary.created': true,
   'translation_glossary.updated': true,
   'translation_glossary.deleted': true,
+  'clinical_document.issued': true,
+  'clinical_document.revoked': true,
+  'clinical_document.read': true,
 } satisfies Record<AuditAction, true>) as AuditAction[];
 
 export const ACTION_LABELS: Readonly<Record<AuditAction, string>> = liveLabels({}, ACTIONS, (action) =>
@@ -107,6 +113,7 @@ const ENTITIES = [
   'exam_result',
   'announcement',
   'translation_glossary',
+  'clinical_document',
 ] as const;
 
 export const ENTITY_LABELS: Readonly<Record<string, string>> = liveLabels({}, ENTITIES, (entity) =>
@@ -196,8 +203,10 @@ const STATUSES: Readonly<Record<string, string>> = liveLabels({}, ['final', 'ame
   i18n.t(`audit:values.status.${status}`),
 );
 
-const KINDS: Readonly<Record<string, string>> = liveLabels({}, ['lab', 'imaging'] as const, (kind) =>
-  i18n.t(`audit:values.kind.${kind}`),
+const KINDS: Readonly<Record<string, string>> = liveLabels(
+  {},
+  ['lab', 'imaging', 'prescription', 'certificate', 'attendance_declaration'] as const,
+  (kind) => i18n.t(`audit:values.kind.${kind}`),
 );
 
 const roleLabel = (role: string) => (Object.hasOwn(areas, role) ? areas[role as Role].label : role);

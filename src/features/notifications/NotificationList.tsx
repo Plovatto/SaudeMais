@@ -9,6 +9,7 @@ import {
   LuCalendarPlus,
   LuCheck,
   LuClock,
+  LuFileHeart,
   LuFileText,
   LuUserPlus,
   LuX,
@@ -41,6 +42,7 @@ const visuals: Record<UserNotification['type'], Visual> = {
   appointment_expired: { icon: LuClock, tone: 'warning' },
   exam_result_available: { icon: LuFileText, tone: 'accent' },
   user_registered: { icon: LuUserPlus, tone: 'accent' },
+  document_issued: { icon: LuFileHeart, tone: 'success' },
 };
 
 const fallbackVisual: Visual = { icon: LuBell, tone: 'info' };
