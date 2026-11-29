@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuFileX, LuLock } from 'react-icons/lu';
 import { useLocation, useParams } from 'react-router';
 import { ExpandableCard } from '@components/bookings/ExpandableCard';
@@ -15,11 +16,8 @@ import { formatDateTime } from '@lib/date';
 import { noLinkMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
 import { listPatientResults } from './results-api';
-import { plural } from '@lib/plural';
 
 const DENIED = new Set(['FORBIDDEN_NO_LINK', 'VALIDATION_ERROR']);
-
-const found = (total: number) => plural(total, 'resultado', 'resultados');
 
 const isDenied = (error: unknown) => error instanceof ApiError && DENIED.has(error.code);
 
@@ -29,6 +27,7 @@ function linkText(state: unknown, key: keyof ResultsLinkState) {
 }
 
 export function PatientResultsPage() {
+  const { t } = useTranslation('results');
   const { id = '' } = useParams();
   const state: unknown = useLocation().state;
   const name = linkText(state, 'patientName');
@@ -44,7 +43,7 @@ export function PatientResultsPage() {
   return (
     <>
       <PageHeader
-        title={name ? `Exames de ${name}` : 'Exames do paciente'}
+        title={name ? t('patientResults.titleNamed', { name }) : t('patientResults.title')}
         back
         backFallback={doctorAgendaUrl()}
         morph={linkText(state, 'morph')}
@@ -54,11 +53,11 @@ export function PatientResultsPage() {
           <Card>
             <EmptyState
               icon={<LuLock />}
-              title="Sem acesso aos exames deste paciente"
+              title={t('patientResults.deniedTitle')}
               description={noLinkMessage()}
               action={
                 <ButtonLink to={doctorAgendaUrl()} variant="secondary">
-                  Voltar para a agenda
+                  {t('patientResults.backToAgenda')}
                 </ButtonLink>
               }
             />
@@ -67,13 +66,13 @@ export function PatientResultsPage() {
           <div className="flex flex-col gap-4">
             <PagedResults
               list={{ query, items: outOfRange ? undefined : query.data?.items, page, lastPage, setPage }}
-              found={found}
+              found={(total) => t('patientResults.found', { count: total })}
               resultsRef={results}
               empty={
                 <EmptyState
                   icon={<LuFileX />}
-                  title="Nenhum resultado de exame"
-                  description="Os resultados deste paciente aparecem aqui quando o laboratório os enviar."
+                  title={t('patientResults.emptyTitle')}
+                  description={t('patientResults.emptyText')}
                 />
               }
             >

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { i18n } from '@lib/i18n';
 import { addYears, isDateWithin, todayInSaoPaulo, type DateLimits } from '@lib/date';
 import {
   confirmationMatches,
@@ -14,17 +15,20 @@ import type { ProfileBody } from './profile-api';
 
 export const passwordSchema = z
   .object({
-    currentPassword: z.string().min(1, 'Informe a senha atual.').max(PASSWORD_MAX, PASSWORD_MAX_MESSAGE),
+    currentPassword: z
+      .string()
+      .min(1, { error: () => i18n.t('profile:validation.currentRequired') })
+      .max(PASSWORD_MAX, PASSWORD_MAX_MESSAGE),
     ...newPasswordFields,
   })
   .refine(...confirmationMatches)
   .refine((data) => hasLettersAndNumbers(data.password), {
     path: ['password'],
-    message: 'A senha precisa ter letras e números.',
+    error: () => i18n.t('profile:validation.lettersAndNumbers'),
   })
   .refine((data) => data.password !== data.currentPassword, {
     path: ['password'],
-    message: 'A nova senha precisa ser diferente da atual.',
+    error: () => i18n.t('profile:validation.differsFromCurrent'),
   });
 
 export type PasswordValues = z.infer<typeof passwordSchema>;
@@ -36,12 +40,9 @@ export function birthDateLimits(today = todayInSaoPaulo()): DateLimits {
 }
 
 export const profileSchema = personalDataSchema.extend({
-  birthDate: z
-    .string()
-    .refine(
-      (value) => value === '' || isDateWithin(value, birthDateLimits()),
-      `Informe uma data de nascimento de até ${MAX_AGE_YEARS} anos atrás, sem passar de hoje.`,
-    ),
+  birthDate: z.string().refine((value) => value === '' || isDateWithin(value, birthDateLimits()), {
+    error: () => i18n.t('profile:validation.birthDateRange', { years: MAX_AGE_YEARS }),
+  }),
 });
 
 export type ProfileValues = z.infer<typeof profileSchema>;

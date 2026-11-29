@@ -1,26 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { QueryError, SectionCard, SettingRow, Skeleton, Swap, Switch, useToast } from '@components/ui';
 import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
 import { listEmailPreferences, updateEmailPreference, type EmailPreference } from './profile-api';
-
-const topics: Record<EmailPreference['topic'], { title: string; description: string }> = {
-  booking_reminder: {
-    title: 'Lembrete por e-mail',
-    description: 'Enviado 24 horas antes de consultas e exames.',
-  },
-  booking_decision: {
-    title: 'Confirmações',
-    description: 'Quando um pedido for confirmado, cancelado ou não puder ser confirmado.',
-  },
-  exam_result: { title: 'Resultado disponível', description: 'Quando um exame for liberado.' },
-  appointment_request: {
-    title: 'Novos pedidos',
-    description: 'Quando um paciente pedir ou reagendar uma consulta.',
-  },
-  appointment_cancellation: { title: 'Cancelamentos', description: 'Quando uma consulta for cancelada.' },
-  user_registration: { title: 'Novos cadastros', description: 'Quando uma conta nova for criada.' },
-};
 
 function setPreference(queryClient: QueryClient, changed: EmailPreference) {
   queryClient.setQueryData<EmailPreference[]>(queryKeys.emailPreferences, (items) =>
@@ -35,7 +18,9 @@ function PreferenceRow({
   preference: EmailPreference;
   onChange: (enabled: boolean) => void;
 }) {
-  const { title, description } = topics[preference.topic];
+  const { t } = useTranslation('profile');
+  const title = t(`emailPreferences.topics.${preference.topic}.title`);
+  const description = t(`emailPreferences.topics.${preference.topic}.description`);
   return (
     <SettingRow
       as="li"
@@ -48,6 +33,7 @@ function PreferenceRow({
 }
 
 export function EmailPreferencesSection({ role }: { role: EmailPreference['role'] }) {
+  const { t } = useTranslation('profile');
   const queryClient = useQueryClient();
   const { show } = useToast();
   const query = useQuery({
@@ -79,7 +65,7 @@ export function EmailPreferencesSection({ role }: { role: EmailPreference['role'
   const state = query.isError && !items ? 'error' : items ? 'ready' : 'loading';
 
   return (
-    <SectionCard title="Avisos por e-mail" className="lg:flex-1" aria-busy={query.isPending}>
+    <SectionCard title={t('emailPreferences.title')} className="lg:flex-1" aria-busy={query.isPending}>
       <Swap state={state}>
         {query.isError && !items ? (
           <QueryError error={query.error} onRetry={() => void query.refetch()} />

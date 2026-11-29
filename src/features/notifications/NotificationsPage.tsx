@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageColumn } from '@components/layout/PageColumn';
 import { PageHeader } from '@components/layout/PageHeader';
 import { useAreaRole } from '@components/layout/route-handle';
@@ -14,13 +15,8 @@ import { ReadAllButton } from './ReadAllButton';
 
 const PAGE_SIZE = 20;
 
-const subtitles: Record<Role, string> = {
-  patient: 'Avisos sobre seus agendamentos e resultados.',
-  doctor: 'Avisos sobre pedidos e mudanças na sua agenda.',
-  admin: 'Avisos sobre cadastros e a operação da clínica.',
-};
-
 function UnreadSummary({ role }: { role: Role }) {
+  const { t } = useTranslation('notificationsPage');
   const unread = useQuery(unreadCountQuery(role)).data;
   const summaryRef = useRef<HTMLDivElement>(null);
   return (
@@ -34,7 +30,7 @@ function UnreadSummary({ role }: { role: Role }) {
               <b className="text-role-text font-bold">{unread}</b> {unreadNoun(unread)}
             </>
           ) : (
-            'Tudo lido'
+            t('allRead')
           )}
         </div>
       </Swap>
@@ -44,17 +40,23 @@ function UnreadSummary({ role }: { role: Role }) {
 }
 
 export function NotificationsPage() {
+  const { t } = useTranslation('notificationsPage');
   const role = useAreaRole();
   const [page, setPage] = usePageParam();
   const query = useQuery(notificationsQuery(role, page, PAGE_SIZE));
   const { lastPage } = useClampedPage(page, setPage, query.data);
   return (
     <PageColumn>
-      <PageHeader title="Notificações" subtitle={subtitles[role]} back backFallback={areas[role].base} />
+      <PageHeader
+        title={t('title')}
+        subtitle={t(`page.subtitle.${role}`)}
+        back
+        backFallback={areas[role].base}
+      />
       <div className="flex flex-col gap-4">
         <Card
           role="region"
-          aria-label={`Notificações do perfil ${areas[role].label}`}
+          aria-label={t('page.region', { role: areas[role].label })}
           className="min-w-0 overflow-hidden p-0"
         >
           <UnreadSummary role={role} />

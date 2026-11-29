@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { bookingTitle } from '@components/bookings/booking-display';
 import { CancelBookingDialog } from '@components/bookings/CancelBookingDialog';
 import { DateTile } from '@components/bookings/DateTile';
@@ -30,6 +31,7 @@ function Summary({ booking }: { booking: PatientBooking }) {
 }
 
 export function CancelDialog({ booking, onClose, fallbackFocus }: CancelDialogProps) {
+  const { t } = useTranslation('bookings');
   const queryClient = useQueryClient();
   const exam = booking?.kind === 'exam';
   const refresh = () => refreshPatientBookings(queryClient);
@@ -37,16 +39,15 @@ export function CancelDialog({ booking, onClose, fallbackFocus }: CancelDialogPr
   return (
     <CancelBookingDialog
       target={booking}
-      title={exam ? 'Cancelar o exame?' : 'Cancelar a consulta?'}
-      summary="O horário fica livre para outra pessoa. Você pode agendar de novo quando quiser."
+      title={t(exam ? 'cancel.titleExam' : 'cancel.titleAppointment')}
+      summary={t('cancel.summary')}
       details={booking && <Summary booking={booking} />}
       reason={exam ? 'none' : 'optional'}
       cancel={exam ? cancelExam : cancelAppointment}
       warning={
         booking?.actions.lateCancellation && (
           <FormAlert tone="warning" role="note">
-            O horário está dentro do prazo mínimo de cancelamento. Este cancelamento ficará registrado como
-            tardio.
+            {t('cancel.late')}
           </FormAlert>
         )
       }

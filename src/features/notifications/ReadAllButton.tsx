@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, type RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuCheck } from 'react-icons/lu';
 import { Button, useToast } from '@components/ui';
 import type { Role } from '@constants/areas';
@@ -13,8 +14,6 @@ import { cx } from '@lib/cx';
 import { errorMessage } from '@lib/messages/errors';
 import { MOTION_MS } from '@lib/motion';
 
-const LABEL = 'Marcar todas como lidas';
-
 export interface ReadAllButtonProps {
   role: Role;
   unread: number | undefined;
@@ -23,6 +22,7 @@ export interface ReadAllButtonProps {
 }
 
 export function ReadAllButton({ role, unread, focusAfter, compact = false }: ReadAllButtonProps) {
+  const { t } = useTranslation('notificationsPage');
   const queryClient = useQueryClient();
   const { show } = useToast();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -56,7 +56,7 @@ export function ReadAllButton({ role, unread, focusAfter, compact = false }: Rea
       icon={<LuCheck />}
       loading={mutation.isPending}
       inert={leaving}
-      title={compact ? LABEL : undefined}
+      title={compact ? t('markAllRead') : undefined}
       onClick={() => {
         refocus.current = document.activeElement === buttonRef.current;
         mutation.mutate();
@@ -67,7 +67,7 @@ export function ReadAllButton({ role, unread, focusAfter, compact = false }: Rea
         compact ? 'ms-auto -me-2 min-h-7 px-2 lg:min-h-7' : '-me-2 px-2',
       )}
     >
-      <span className={cx(compact && 'sr-only')}>{LABEL}</span>
+      <span className={cx(compact && 'sr-only')}>{t('markAllRead')}</span>
     </Button>
   );
 }

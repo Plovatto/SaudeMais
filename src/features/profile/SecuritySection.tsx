@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { LuKeyRound, LuLogOut } from 'react-icons/lu';
 import { Button, SectionCard, SettingRow } from '@components/ui';
 import { tile } from '@components/ui/styles';
@@ -10,8 +11,9 @@ export interface SecuritySectionProps {
 }
 
 export function SecuritySection({ passwordChangedAt, onChangePassword, onLogout }: SecuritySectionProps) {
+  const { t } = useTranslation(['profile', 'common']);
   return (
-    <SectionCard title="Segurança">
+    <SectionCard title={t('security.title')}>
       <ul className="-my-2 flex flex-col">
         <SettingRow
           as="li"
@@ -21,17 +23,17 @@ export function SecuritySection({ passwordChangedAt, onChangePassword, onLogout 
               <LuKeyRound />
             </span>
           }
-          title="Senha"
+          title={t('common:fields.password')}
           meta={passwordChangeText(passwordChangedAt)}
           trailing={
             <Button
               variant="secondary"
               size="sm"
               onClick={onChangePassword}
-              aria-label="Alterar senha"
+              aria-label={t('security.changeLabel')}
               aria-haspopup="dialog"
             >
-              Alterar
+              {t('security.change')}
             </Button>
           }
         />
@@ -43,17 +45,17 @@ export function SecuritySection({ passwordChangedAt, onChangePassword, onLogout 
               <LuLogOut />
             </span>
           }
-          title="Sair da conta"
-          meta="Encerra a sessão neste aparelho"
+          title={t('common:account.signOut')}
+          meta={t('security.signOutMeta')}
           trailing={
             <Button
               variant="danger-soft-outline"
               size="sm"
               onClick={onLogout}
-              aria-label="Sair da conta"
+              aria-label={t('common:account.signOut')}
               aria-haspopup="dialog"
             >
-              Sair
+              {t('security.signOut')}
             </Button>
           }
         />

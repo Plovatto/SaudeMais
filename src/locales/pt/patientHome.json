@@ -1,0 +1,45 @@
+{
+  "title": "Início",
+  "nextLabel": "Próximo compromisso",
+  "quickLabel": "Agendar",
+  "actions": {
+    "book": {
+      "title": "Agendar consulta",
+      "hint": "Escolha o médico e o horário"
+    },
+    "exam": {
+      "title": "Agendar exame",
+      "hint": "Sangue, urina e imagem"
+    }
+  },
+  "emptyNext": {
+    "title": "Nenhum compromisso confirmado",
+    "bookText": "Agende uma consulta ou um exame.",
+    "pendingText": "Aparece aqui quando o médico confirmar.",
+    "pending_zero": "{{count}} pedidos aguardando confirmação",
+    "pending_one": "{{count}} pedido aguardando confirmação",
+    "pending_other": "{{count}} pedidos aguardando confirmação"
+  },
+  "health": {
+    "title": "Minha saúde",
+    "bloodPressure": "Pressão arterial",
+    "weight": "Peso",
+    "noRecord": "Sem registro",
+    "hint": "Os valores aparecem aqui depois que o médico registrar suas consultas."
+  },
+  "later": {
+    "title": "Depois disso",
+    "all": "Ver todos",
+    "empty": "Nada mais agendado.",
+    "error": "Não foi possível carregar os agendamentos."
+  },
+  "recent": {
+    "title": "Resultados recentes",
+    "empty": "Os resultados aparecem aqui quando ficarem prontos.",
+    "available": "laudo disponível",
+    "within": "dentro da referência",
+    "off_zero": "{{count}} itens fora da referência",
+    "off_one": "{{count}} item fora da referência",
+    "off_other": "{{count}} itens fora da referência"
+  }
+}

@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useForm, useWatch } from 'react-hook-form';
 import { NewPasswordFields } from '@components/forms/NewPasswordFields';
 import { PasswordStrength } from '@components/forms/PasswordStrength';
@@ -20,6 +21,7 @@ interface PasswordFormProps {
 }
 
 function PasswordForm({ onClose, onSubmittingChange }: PasswordFormProps) {
+  const { t } = useTranslation('profile');
   const queryClient = useQueryClient();
   const { show } = useToast();
   const {
@@ -46,7 +48,7 @@ function PasswordForm({ onClose, onSubmittingChange }: PasswordFormProps) {
       onClose();
       await queryClient.invalidateQueries({ queryKey: queryKeys.session });
       await queryClient.invalidateQueries({ queryKey: queryKeys.sessions });
-      show({ message: 'Senha alterada. As outras sessões foram encerradas.', tone: 'success' });
+      show({ message: t('password.changed'), tone: 'success' });
     }),
   );
 
@@ -56,11 +58,11 @@ function PasswordForm({ onClose, onSubmittingChange }: PasswordFormProps) {
       alert={alert}
       submitting={isSubmitting}
       onCancel={onClose}
-      submitLabel="Alterar senha"
+      submitLabel={t('password.title')}
       submitDisabled={!canSubmit}
     >
       <PasswordInput
-        label="Senha atual"
+        label={t('password.current')}
         autoComplete="current-password"
         error={errors.currentPassword?.message}
         {...register('currentPassword')}
@@ -72,7 +74,7 @@ function PasswordForm({ onClose, onSubmittingChange }: PasswordFormProps) {
         showHint={false}
       />
       <PasswordStrength password={values.password ?? ''} current={values.currentPassword ?? ''} />
-      <p className="text-text-muted text-xs">Ao trocar a senha, as outras sessões da conta são encerradas.</p>
+      <p className="text-text-muted text-xs">{t('password.note')}</p>
     </FormShell>
   );
 }
@@ -83,9 +85,10 @@ export interface PasswordDrawerProps {
 }
 
 export function PasswordDrawer({ open, onClose }: PasswordDrawerProps) {
+  const { t } = useTranslation('profile');
   const [submitting, setSubmitting] = useState(false);
   return (
-    <Drawer open={open} onClose={onClose} title="Alterar senha" dismissible={!submitting}>
+    <Drawer open={open} onClose={onClose} title={t('password.title')} dismissible={!submitting}>
       {open && <PasswordForm onClose={onClose} onSubmittingChange={setSubmitting} />}
     </Drawer>
   );

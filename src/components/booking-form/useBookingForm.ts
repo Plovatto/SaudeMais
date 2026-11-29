@@ -6,8 +6,10 @@ import {
   type QueryKey,
 } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useWatch, type FieldValues, type Path, type UseFormReturn } from 'react-hook-form';
 import { useFormSubmit } from '@hooks/useFormSubmit';
+import { useLocalizedErrors } from '@hooks/useLocalizedErrors';
 import { useToday } from '@hooks/useToday';
 import { ApiError } from '@lib/api/api-error';
 import type { FieldAliases } from '@lib/form-errors';
@@ -27,8 +29,6 @@ type SlotValues = { date: string; startsAt: string; notes: string };
 const STALE_SLOT_CODES = new Set(['SLOT_TAKEN', 'NO_CAPACITY', 'OUTSIDE_AVAILABILITY']);
 
 const SLOT_CODES = new Set([...STALE_SLOT_CODES, 'PATIENT_CONFLICT']);
-
-const MISSING_MESSAGE = 'Preencha todas as informações.';
 
 const slotGoneMessage = () => messageFor('SLOT_TAKEN') ?? genericErrorMessage();
 
@@ -60,11 +60,14 @@ export function useBookingForm<TIn extends SlotValues, TOut, R>(
     onBooked,
   }: BookingFormOptions<TIn, TOut, R>,
 ) {
+  const { t } = useTranslation('booking');
   const queryClient = useQueryClient();
   const today = useToday();
   const [missing, setMissing] = useState(false);
-  const { control, register, getValues, setValue, setError, clearErrors, formState } =
-    form as unknown as UseFormReturn<SlotValues>;
+  const slotForm = form as unknown as UseFormReturn<SlotValues>;
+  const { control, register, getValues, setValue, clearErrors, formState } = slotForm;
+  const setSlotError = useLocalizedErrors(slotForm);
+  const setFieldError = useLocalizedErrors(form);
   const [date, startsAt] = useWatch({ control, name: ['date', 'startsAt'] });
   const availability = useInfiniteQuery<
     AvailableDay[],
@@ -109,12 +112,12 @@ export function useBookingForm<TIn extends SlotValues, TOut, R>(
       setValue('date', '');
       setValue('startsAt', '');
       clearErrors('startsAt');
-      setError('date', { message: slotGoneMessage() }, { shouldFocus: true });
+      setSlotError('date', slotGoneMessage, { shouldFocus: true });
     } else if (current.startsAt && !day?.slots.some((slot) => slot.startsAt === current.startsAt)) {
       setValue('startsAt', '');
-      setError('startsAt', { message: slotGoneMessage() }, { shouldFocus: true });
+      setSlotError('startsAt', slotGoneMessage, { shouldFocus: true });
     }
-  }, [loaded, getValues, setValue, setError, clearErrors]);
+  }, [loaded, getValues, setValue, setSlotError, clearErrors]);
 
   const notFound = useEffectEvent(onNotFound);
 
@@ -152,12 +155,12 @@ export function useBookingForm<TIn extends SlotValues, TOut, R>(
           clearSlot();
           void reset();
         }
-        setError('startsAt', { message: errorMessage(error) }, { shouldFocus: true });
+        setSlotError('startsAt', () => errorMessage(error), { shouldFocus: true });
         return true;
       }
       const field = fieldByCode[error.code];
       if (!field) return false;
-      form.setError(field, { message: errorMessage(error) }, { shouldFocus: true });
+      setFieldError(field, () => errorMessage(error), { shouldFocus: true });
       return true;
     },
     messages,
@@ -191,7 +194,7 @@ export function useBookingForm<TIn extends SlotValues, TOut, R>(
     onSubmit,
     field,
     submitting: isSubmitting,
-    banner: alert ?? (showMissing ? MISSING_MESSAGE : null),
+    banner: alert ?? (showMissing ? t('shared.missing') : null),
     slots: {
       days,
       slots,

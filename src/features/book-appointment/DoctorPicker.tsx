@@ -1,4 +1,5 @@
 import { useId, type Ref } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Avatar,
   FieldError,
@@ -14,7 +15,6 @@ import {
 import type { ResponseOf } from '@lib/api/api-fetch';
 import { cx } from '@lib/cx';
 import { moveFocus } from '@lib/roving-index';
-import { plural } from '@lib/plural';
 
 export type Doctor = ResponseOf<'/api/doctors', 'get'>['items'][number];
 
@@ -30,8 +30,6 @@ export interface DoctorPickerProps {
   focusRef?: Ref<HTMLDivElement>;
 }
 
-const countText = (count: number) => plural(count, 'disponível', 'disponíveis');
-
 export function DoctorPicker({
   doctors,
   total = doctors?.length ?? 0,
@@ -43,19 +41,24 @@ export function DoctorPicker({
   error,
   focusRef,
 }: DoctorPickerProps) {
+  const { t } = useTranslation('booking', { keyPrefix: 'appointment.doctors' });
   const errorId = useId();
   const hasChecked = doctors?.some((doctor) => doctor.id === value) ?? false;
   const shown = doctors?.length ?? 0;
   const more = doctors !== undefined && total > shown;
   return (
     <SectionCard
-      title="Médico"
-      action={doctors && <span className="text-text-muted text-[0.8125rem]">{countText(total)}</span>}
+      title={t('title')}
+      action={
+        doctors && (
+          <span className="text-text-muted text-[0.8125rem]">{t('available', { count: total })}</span>
+        )
+      }
     >
       <div className="-mt-1 lg:-mt-0.5">
         <SearchInput
-          label="Buscar médico"
-          placeholder="Buscar pelo nome"
+          label={t('searchLabel')}
+          placeholder={t('searchPlaceholder')}
           value={search}
           onChange={(event) => onSearch(event.target.value)}
           onKeyDown={(event) => {
@@ -67,7 +70,7 @@ export function DoctorPicker({
         ref={focusRef}
         tabIndex={-1}
         role="radiogroup"
-        aria-label="Médico"
+        aria-label={t('title')}
         aria-busy={!doctors}
         aria-describedby={error ? errorId : undefined}
         onKeyDown={(event) => moveFocus(event, '[role="radio"]', 'vertical')}
@@ -80,9 +83,7 @@ export function DoctorPicker({
           {!doctors ? (
             <ListSkeleton />
           ) : doctors.length === 0 ? (
-            <ListMessage>
-              {searched ? `Nenhum médico encontrado para "${searched}".` : 'Nenhum médico disponível.'}
-            </ListMessage>
+            <ListMessage>{searched ? t('emptySearch', { search: searched }) : t('empty')}</ListMessage>
           ) : (
             doctors.map((doctor, index) => {
               const selected = doctor.id === value;
@@ -128,7 +129,7 @@ export function DoctorPicker({
       <Reveal value={more || null} className="[--reveal-gap:--spacing(4)]">
         {() => (
           <p className="text-text-muted text-center text-[0.8125rem]">
-            {`Mostrando ${shown} de ${total}. ${searched ? 'Refine a busca para encontrar outros médicos.' : 'Busque pelo nome para encontrar os demais.'}`}
+            {t(searched ? 'showingRefine' : 'showingSearch', { shown, total })}
           </p>
         )}
       </Reveal>

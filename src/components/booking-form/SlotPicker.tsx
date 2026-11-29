@@ -1,22 +1,15 @@
 import { useState, type Ref } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cx } from '@lib/cx';
 import { softTones } from '@components/ui/styles';
 import { moveFocus } from '@lib/roving-index';
 import { formatLongDay, formatTime, middayOf } from '@lib/date';
 import { DAY_PERIODS, dayPeriodOf, type DayPeriod } from '@lib/day-periods';
 import type { Slot } from './availability';
-import { plural } from '@lib/plural';
 
 const FEW_PLACES = 3;
 
 type PeriodId = DayPeriod['id'];
-
-const placesLeft = (slot: Slot) =>
-  'remaining' in slot && slot.remaining <= FEW_PLACES
-    ? slot.remaining === 1
-      ? '1 vaga'
-      : `${slot.remaining} vagas`
-    : null;
 
 export interface SlotPickerProps {
   date: string;
@@ -29,6 +22,9 @@ export interface SlotPickerProps {
 }
 
 export function SlotPicker({ date, slots, value, onPick, current, focusRef, describedBy }: SlotPickerProps) {
+  const { t } = useTranslation('booking', { keyPrefix: 'slots' });
+  const placesLeft = (slot: Slot) =>
+    'remaining' in slot && slot.remaining <= FEW_PLACES ? t('places', { count: slot.remaining }) : null;
   const groups = DAY_PERIODS.map((period) => ({
     ...period,
     slots: slots.filter((slot) => dayPeriodOf(slot.startsAt).id === period.id),
@@ -44,14 +40,12 @@ export function SlotPicker({ date, slots, value, onPick, current, focusRef, desc
     <div className="@container flex flex-col gap-4">
       <div className="flex flex-col gap-0.5">
         <p className="text-text text-sm font-semibold">{formatLongDay(middayOf(date))}</p>
-        <p className="text-text-muted text-[0.8125rem] tabular-nums">
-          {plural(free, 'horário livre', 'horários livres')}
-        </p>
+        <p className="text-text-muted text-[0.8125rem] tabular-nums">{t('free', { count: free })}</p>
       </div>
       {groups.length > 1 && (
         <div
           role="group"
-          aria-label="Período"
+          aria-label={t('period')}
           className="bg-surface-strong rounded-field grid auto-cols-fr grid-flow-col gap-0.5 p-[3px]"
         >
           {groups.map((period) => (
@@ -85,7 +79,7 @@ export function SlotPicker({ date, slots, value, onPick, current, focusRef, desc
         ref={focusRef}
         tabIndex={-1}
         role="radiogroup"
-        aria-label="Horários livres"
+        aria-label={t('list')}
         aria-describedby={describedBy}
         onKeyDown={(event) => moveFocus(event, '[role="radio"]', 'horizontal', { check: true })}
         className="motion-safe:animate-fade grid grid-cols-3 gap-2 focus-visible:outline-none"
@@ -112,7 +106,9 @@ export function SlotPicker({ date, slots, value, onPick, current, focusRef, desc
               )}
             >
               {formatTime(slot.startsAt)}
-              {(isCurrent || places) && <span className="sr-only">, {isCurrent ? 'atual' : places}</span>}
+              {(isCurrent || places) && (
+                <span className="sr-only">, {isCurrent ? t('current') : places}</span>
+              )}
             </button>
           );
         })}

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ListRow, Reveal, Skeleton } from '@components/ui';
 import { cx } from '@lib/cx';
 import { overline } from '@components/ui/styles';
@@ -14,6 +15,7 @@ export interface LastNotificationProps {
 }
 
 export function LastNotification({ notification, role }: LastNotificationProps) {
+  const { t } = useTranslation('notificationsPage');
   const labelId = useId();
   const markRead = useMarkNotificationRead();
   const { title, body } = notificationText(notification);
@@ -22,7 +24,7 @@ export function LastNotification({ notification, role }: LastNotificationProps) 
   return (
     <section aria-labelledby={labelId}>
       <h2 id={labelId} className="sr-only">
-        Última notificação
+        {t('last.heading')}
       </h2>
       <ListRow
         to={notificationTarget(notification, role)}
@@ -33,14 +35,14 @@ export function LastNotification({ notification, role }: LastNotificationProps) 
           <>
             <span className={cx(overline, 'mb-1 flex items-center gap-1.5')}>
               {unread && <span aria-hidden className="bg-role-strong size-1.5 shrink-0 rounded-full" />}
-              Último aviso
+              {t('last.label')}
               <span aria-hidden>·</span>
               <time dateTime={notification.createdAt} className="normal-case">
                 {formatRelative(notification.createdAt)}
               </time>
             </span>
             {title}
-            {unread && <span className="sr-only"> (não lida)</span>}
+            {unread && <span className="sr-only">{t('unreadFlag')}</span>}
           </>
         }
         meta={<span className="line-clamp-2 break-words lg:line-clamp-1">{body}</span>}

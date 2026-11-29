@@ -1,0 +1,130 @@
+{
+  "status": {
+    "confirmed": "Confirmado",
+    "awaiting": "Aguardando registro",
+    "completed": "Concluída",
+    "cancelled": "Cancelada",
+    "no_show": "Não compareceu",
+    "expired": "Não confirmada",
+    "pending": "Pendente",
+    "pendingDoctor": "A confirmar"
+  },
+  "kind": {
+    "exam": "Exame",
+    "appointment": "Consulta"
+  },
+  "note": {
+    "cancelledBy": "Cancelada {{by}} em {{when}}",
+    "byYou": "por você",
+    "reason": "Motivo: {{reason}}",
+    "noReason": "Nenhum motivo informado.",
+    "late": "Cancelamento tardio"
+  },
+  "reschedule": {
+    "windowClosed": "Falta pouco para o horário: este agendamento não pode mais ser reagendado, só cancelado.",
+    "limit": "Você já usou todos os reagendamentos deste agendamento. Ainda é possível cancelá-lo.",
+    "closed": "Este agendamento não pode mais ser reagendado.",
+    "left_zero": "{{count}} reagendamentos restantes",
+    "left_one": "{{count}} reagendamento restante",
+    "left_other": "{{count}} reagendamentos restantes"
+  },
+  "cancelBlocked": {
+    "started": "Este agendamento já começou e não pode mais ser cancelado."
+  },
+  "stale": {
+    "notFound": "Este agendamento não existe mais. Confira a lista atualizada."
+  },
+  "cancelDialog": {
+    "reasonRequired": "Informe o motivo do cancelamento.",
+    "reason": "Motivo",
+    "reasonOptional": "Motivo (opcional)",
+    "reasonPlaceholder": "Conte brevemente o motivo",
+    "confirm": "Cancelar agendamento",
+    "success": "Agendamento cancelado."
+  },
+  "next": {
+    "seeDetails": ", ver detalhes"
+  },
+  "filters": {
+    "all": "Todos",
+    "kinds": {
+      "appointment": "Consultas",
+      "exam": "Exames"
+    },
+    "button": "Filtrar",
+    "ariaAll": "Filtrar, todos",
+    "ariaActive_one": "Filtrar, filtros: {{count}} ativo",
+    "ariaActive_other": "Filtrar, filtros: {{count}} ativos",
+    "title": "Filtrar agendamentos",
+    "type": "Tipo",
+    "status": "Status",
+    "clear": "Limpar",
+    "apply": "Aplicar"
+  },
+  "detail": {
+    "when": "Quando",
+    "where": "Onde",
+    "unitPhone": "Telefone da unidade",
+    "examCode": "Código do exame",
+    "showCode": "Apresente este código na unidade.",
+    "notes": "Observações",
+    "done": "Concluído",
+    "cancel": "Cancelar",
+    "reschedule": "Reagendar",
+    "viewResult": "Ver resultado",
+    "tips": {
+      "before": {
+        "title": "Antes de ir",
+        "arrive": "Chegue 15 minutos antes do horário.",
+        "bringId": "Leve um documento com foto.",
+        "bringIdExam": "Leve um documento com foto e o pedido médico.",
+        "cancelEarly": "Se não puder ir, cancele ou reagende com antecedência."
+      },
+      "result": {
+        "title": "Sobre o resultado",
+        "ready": "O resultado já pode ser consultado.",
+        "download": "Baixe o laudo em PDF para levar à próxima consulta.",
+        "talk": "Converse com seu médico sobre os valores fora da referência."
+      },
+      "about": {
+        "title": "Sobre este agendamento",
+        "happened": "Este atendimento já aconteceu.",
+        "released": "O horário foi liberado para outras pessoas.",
+        "rebook": "Você pode agendar de novo quando quiser."
+      }
+    }
+  },
+  "cancel": {
+    "titleExam": "Cancelar o exame?",
+    "titleAppointment": "Cancelar a consulta?",
+    "summary": "O horário fica livre para outra pessoa. Você pode agendar de novo quando quiser.",
+    "late": "O horário está dentro do prazo mínimo de cancelamento. Este cancelamento ficará registrado como tardio."
+  },
+  "page": {
+    "title": "Meus agendamentos",
+    "subtitle": "Suas consultas e exames em um só lugar.",
+    "book": "Agendar consulta",
+    "tabsLabel": "Agendamentos",
+    "listLabel": "Lista de agendamentos",
+    "detailsLabel": "Detalhes do agendamento",
+    "tabs": {
+      "upcoming": {
+        "label": "Próximos",
+        "emptyTitle": "Nada por aqui",
+        "emptyDescription": "Seus próximos agendamentos aparecem nesta lista."
+      },
+      "past": {
+        "label": "Histórico",
+        "emptyTitle": "Nenhum agendamento no histórico",
+        "emptyDescription": "Consultas e exames passados ou cancelados aparecem aqui."
+      }
+    },
+    "found_one": "{{count}} agendamento",
+    "found_other": "{{count}} agendamentos",
+    "foundFiltered_one": "{{count}} agendamento com esses filtros",
+    "foundFiltered_other": "{{count}} agendamentos com esses filtros",
+    "filteredEmptyTitle": "Nenhum agendamento com esses filtros",
+    "filteredEmptyDescription": "Altere ou limpe os filtros para ver outros agendamentos.",
+    "clearFilters": "Limpar filtros"
+  }
+}

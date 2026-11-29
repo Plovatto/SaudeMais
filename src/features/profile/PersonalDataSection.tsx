@@ -1,11 +1,15 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuLock } from 'react-icons/lu';
 import { Button, SectionCard } from '@components/ui';
 import { ghostEnd } from '@components/ui/styles';
 import type { CurrentUser } from '@lib/auth/useSession';
 import { birthDateText, phoneText } from './profile-text';
 
-const missing = <span className="text-text-muted font-normal">Não informado</span>;
+function Missing() {
+  const { t } = useTranslation(['profile', 'common']);
+  return <span className="text-text-muted font-normal">{t('personal.missing')}</span>;
+}
 
 function Row({ label, value, extra }: { label: string; value: ReactNode; extra?: ReactNode }) {
   return (
@@ -28,44 +32,47 @@ export interface PersonalDataSectionProps {
 }
 
 export function PersonalDataSection({ user, withBirthDate, onEdit }: PersonalDataSectionProps) {
+  const { t } = useTranslation(['profile', 'common']);
   return (
     <SectionCard
-      title="Dados pessoais"
+      title={t('personal.title')}
       flush
       action={
         <Button
           variant="ghost"
           size="sm"
           onClick={onEdit}
-          aria-label="Editar dados pessoais"
+          aria-label={t('personal.editLabel')}
           className={ghostEnd}
         >
-          Editar
+          {t('personal.edit')}
         </Button>
       }
     >
       <dl className="divide-border flex flex-col divide-y">
-        <Row label="Nome completo" value={user.fullName} />
+        <Row label={t('common:fields.fullName')} value={user.fullName} />
         <Row
-          label="E-mail"
+          label={t('common:fields.email')}
           value={user.email}
           extra={
             <span className="text-text-muted inline-flex items-center gap-1.5 text-xs">
               <LuLock aria-hidden className="size-3 shrink-0 -translate-y-px" />
-              Fixo
-              <span className="sr-only">: usado para entrar, não pode ser alterado.</span>
+              {t('personal.fixed')}
+              <span className="sr-only">{t('personal.fixedNote')}</span>
             </span>
           }
         />
         <Row
-          label="Telefone"
-          value={<span className="tabular-nums">{phoneText(user.phone) ?? missing}</span>}
+          label={t('common:fields.phone')}
+          value={<span className="tabular-nums">{phoneText(user.phone) ?? <Missing />}</span>}
         />
         {withBirthDate && (
           <Row
-            label="Nascimento"
+            label={t('personal.birthDate')}
             value={
-              <span className="tabular-nums">{user.birthDate ? birthDateText(user.birthDate) : missing}</span>
+              <span className="tabular-nums">
+                {user.birthDate ? birthDateText(user.birthDate) : <Missing />}
+              </span>
             }
           />
         )}

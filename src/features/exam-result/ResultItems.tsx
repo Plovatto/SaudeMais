@@ -1,7 +1,8 @@
 import { useId, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuFileText } from 'react-icons/lu';
 import { FlagChip } from '@components/exam-results/FlagChip';
-import { flags, formatResultValue } from '@components/exam-results/result-flags';
+import { flagLabel, flags, formatResultValue } from '@components/exam-results/result-flags';
 import type { ResultItem } from '@components/exam-results/ResultVersion';
 import { Card, Reveal, stagger, staggerChildren } from '@components/ui';
 import { cx } from '@lib/cx';
@@ -16,6 +17,7 @@ const position = (value: number, low: number, high: number) =>
   Math.max(4, Math.min(96, NORMAL_START + (NORMAL_SPAN * (value - low)) / (high - low)));
 
 function RangeBar({ item }: { item: ResultItem }) {
+  const { t } = useTranslation('results');
   const { range, value } = item;
   if (!range || typeof value !== 'number' || range.high <= range.low) {
     return (
@@ -29,7 +31,7 @@ function RangeBar({ item }: { item: ResultItem }) {
     <div>
       <div
         role="img"
-        aria-label={`Referência de ${low} a ${high}, valor ${flags[item.flag].label.toLowerCase()}`}
+        aria-label={t('items.rangeLabel', { low, high, flag: flagLabel(t, item.flag).toLowerCase() })}
         className="relative h-2.5 rounded-full bg-[linear-gradient(to_right,var(--surface-strong)_0_calc(25%-3px),transparent_calc(25%-3px)_calc(75%+3px),var(--surface-strong)_calc(75%+3px))]"
       >
         <span className="absolute inset-y-0 start-1/4 end-1/4 rounded-full bg-[color-mix(in_oklab,var(--success-text)_22%,var(--surface))]" />
@@ -53,6 +55,7 @@ const row =
   'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2.5 px-4 py-3.5 [grid-template-areas:"name_flag"_"value_value"_"range_range"] sm:gap-5 sm:px-5 sm:py-4 sm:[grid-template-areas:"name_value_range_flag"]';
 
 function ItemRow({ item }: { item: ResultItem }) {
+  const { t } = useTranslation('results');
   const [open, setOpen] = useState(false);
   const aboutId = useId();
   return (
@@ -66,7 +69,7 @@ function ItemRow({ item }: { item: ResultItem }) {
             type="button"
             aria-expanded={open}
             aria-controls={aboutId}
-            aria-label={`O que é ${item.name}?`}
+            aria-label={t('items.about', { name: item.name })}
             onClick={() => setOpen((current) => !current)}
             className={cx(
               'relative grid size-5 shrink-0 place-items-center rounded-full border text-[0.71875rem] leading-none font-bold transition-colors duration-(--duration-fast) after:absolute after:-inset-3',
@@ -108,6 +111,7 @@ function ItemRow({ item }: { item: ResultItem }) {
 }
 
 export function ResultItems({ items, meta }: { items: ResultItem[]; meta: ReactNode }) {
+  const { t } = useTranslation('results');
   const titleId = useId();
   return (
     <Card
@@ -118,7 +122,7 @@ export function ResultItems({ items, meta }: { items: ResultItem[]; meta: ReactN
     >
       <header className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3.5 sm:px-5">
         <h2 id={titleId} className="text-text flex-1 text-[0.9375rem] font-semibold tracking-[-0.01em]">
-          Itens do exame
+          {t('examItems')}
         </h2>
         {meta}
       </header>
@@ -129,10 +133,10 @@ export function ResultItems({ items, meta }: { items: ResultItem[]; meta: ReactN
           COLUMNS,
         )}
       >
-        <span>Exame</span>
-        <span>Resultado</span>
-        <span>Faixa de referência</span>
-        <span className="text-end">Situação</span>
+        <span>{t('columns.exam')}</span>
+        <span>{t('columns.result')}</span>
+        <span>{t('items.range')}</span>
+        <span className="text-end">{t('items.status')}</span>
       </div>
       <ul role="list" className={cx('divide-border divide-y', staggerChildren('row', 2))}>
         {items.map((item, index) => (

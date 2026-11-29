@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { LuFileText } from 'react-icons/lu';
 import { ListPlaceholder, ListRow, QueryError, SectionCard, staggerChildren, Swap } from '@components/ui';
 import { tile } from '@components/ui/styles';
@@ -8,20 +10,19 @@ import { cx } from '@lib/cx';
 import { formatCivilDate } from '@lib/date';
 import { recentResultsQuery, type ResultSummary } from './patient-home-api';
 
-function summaryText({ summary }: ResultSummary): string {
-  if (!summary) return 'laudo disponível';
-  if (summary.outOfRange === 0) return 'dentro da referência';
-  return summary.outOfRange === 1
-    ? '1 item fora da referência'
-    : `${summary.outOfRange} itens fora da referência`;
+function summaryText(t: TFunction<'patientHome'>, { summary }: ResultSummary): string {
+  if (!summary) return t('recent.available');
+  if (summary.outOfRange === 0) return t('recent.within');
+  return t('recent.off', { count: summary.outOfRange });
 }
 
 export function RecentResults() {
+  const { t } = useTranslation('patientHome');
   const query = useQuery(recentResultsQuery);
   const items = query.data?.items;
   const waited = useWaited(!query.isPending);
   return (
-    <SectionCard title="Resultados recentes" flush aria-busy={query.isPending}>
+    <SectionCard title={t('recent.title')} flush aria-busy={query.isPending}>
       <Swap
         state={
           query.isError && !items ? 'error' : items?.length ? 'list' : query.isPending ? 'loading' : 'empty'
@@ -41,16 +42,13 @@ export function RecentResults() {
                     </span>
                   }
                   title={result.examType.name}
-                  meta={`${formatCivilDate(result.startsAt, { year: false })} · ${summaryText(result)}`}
+                  meta={`${formatCivilDate(result.startsAt, { year: false })} · ${summaryText(t, result)}`}
                 />
               </li>
             ))}
           </ul>
         ) : (
-          <ListPlaceholder
-            pending={query.isPending}
-            message="Os resultados aparecem aqui quando ficarem prontos."
-          />
+          <ListPlaceholder pending={query.isPending} message={t('recent.empty')} />
         )}
       </Swap>
     </SectionCard>

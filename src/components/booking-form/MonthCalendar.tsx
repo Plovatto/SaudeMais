@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useState, type Ref } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { IconButton, Spinner } from '@components/ui';
 import { WEEKDAY_SHORT_NAMES, WEEKDAYS } from '@constants/weekdays';
@@ -43,6 +44,7 @@ export function MonthCalendar({
   loading = false,
   onShowMonth,
 }: MonthCalendarProps) {
+  const { t } = useTranslation('booking', { keyPrefix: 'calendar' });
   const today = todayInSaoPaulo();
   const open = new Set(available);
   const first = monthOf(available[0] ?? today);
@@ -70,7 +72,7 @@ export function MonthCalendar({
       ref={focusRef}
       tabIndex={-1}
       role="group"
-      aria-label="Calendário"
+      aria-label={t('label')}
       aria-describedby={describedBy}
       className="flex flex-col gap-3 focus-visible:outline-none"
     >
@@ -82,19 +84,19 @@ export function MonthCalendar({
           {loading && (
             <>
               <Spinner />
-              <span className="sr-only">Carregando horários…</span>
+              <span className="sr-only">{t('loadingSlots')}</span>
             </>
           )}
         </span>
         <IconButton
-          label="Mês anterior"
+          label={t('previousMonth')}
           icon={<LuChevronLeft />}
           disabled={month <= first}
           onClick={() => go(-1)}
           className="border-border-strong bg-surface shadow-button size-9 border lg:size-8"
         />
         <IconButton
-          label="Próximo mês"
+          label={t('nextMonth')}
           icon={<LuChevronRight />}
           disabled={month >= last}
           onClick={() => go(1)}
@@ -128,7 +130,7 @@ export function MonthCalendar({
               disabled={!bookable}
               aria-pressed={bookable ? isSelected : undefined}
               aria-current={date === today ? 'date' : undefined}
-              aria-label={`${formatLongDay(middayOf(date))}${bookable ? '' : ', sem horários'}`}
+              aria-label={`${formatLongDay(middayOf(date))}${bookable ? '' : t('noSlots')}`}
               onClick={() => onSelect(date)}
               className={cx(
                 'rounded-field relative h-10 text-[0.8125rem] font-medium tabular-nums transition-[background-color,color,scale] duration-(--duration-fast) lg:h-9',

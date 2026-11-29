@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { LuDownload, LuFileText, LuFileX } from 'react-icons/lu';
 import { useParams } from 'react-router';
 import { PreviousVersions } from '@components/exam-results/PreviousVersions';
@@ -33,11 +34,10 @@ import { ResultSummary } from './ResultSummary';
 
 const GONE_CODES = new Set(['NOT_FOUND', 'VALIDATION_ERROR']);
 
-const DOWNLOAD_LABEL = 'Baixar laudo em PDF';
-
 const PDF_TIMEOUT_MS = 60_000;
 
 export function ExamResultPage() {
+  const { t } = useTranslation('results');
   const bookingId = useParams().id ?? '';
   const { show } = useToast();
   const result = useQuery({
@@ -53,7 +53,8 @@ export function ExamResultPage() {
         signal: leaving.current.signal,
         timeoutMs: PDF_TIMEOUT_MS,
       }),
-    onSuccess: (file) => saveFile(file, `laudo-${result.data?.booking.publicCode ?? bookingId}.pdf`),
+    onSuccess: (file) =>
+      saveFile(file, t('page.fileName', { code: result.data?.booking.publicCode ?? bookingId })),
     onError: (error) => {
       if (!leaving.current.signal.aborted) show({ tone: 'danger', message: errorMessage(error) });
     },
@@ -67,7 +68,7 @@ export function ExamResultPage() {
     return (
       <PageColumn>
         <Swap state={state}>
-          <PageHeader title="Resultado do exame" back backFallback={PATIENT_PAST_PATH} />
+          <PageHeader title={t('page.title')} back backFallback={PATIENT_PAST_PATH} />
           {result.isPending && (
             <div aria-busy="true" className="flex flex-col gap-4">
               <Skeleton className="rounded-card h-24" />
@@ -77,11 +78,11 @@ export function ExamResultPage() {
           {missing && (
             <EmptyState
               icon={<LuFileX />}
-              title="Resultado não encontrado"
-              description="Este exame ainda não tem resultado ou não está mais disponível."
+              title={t('page.missingTitle')}
+              description={t('page.missingText')}
               action={
                 <ButtonLink to={PATIENT_PAST_PATH} variant="secondary">
-                  Voltar para meus agendamentos
+                  {t('page.backToBookings')}
                 </ButtonLink>
               }
             />
@@ -102,7 +103,7 @@ export function ExamResultPage() {
     <PageColumn>
       <PageHeader
         title={booking.examType.name}
-        subtitle={`Coletado em ${collected} · ${booking.unit.name}`}
+        subtitle={t('page.subtitle', { date: collected, unit: booking.unit.name })}
         back
         backFallback={PATIENT_PAST_PATH}
         action={
@@ -110,10 +111,10 @@ export function ExamResultPage() {
             variant="secondary"
             icon={<LuDownload />}
             loading={download.isPending}
-            loadingLabel="Gerando PDF"
+            loadingLabel={t('page.downloadingLabel')}
             onClick={() => download.mutate()}
           >
-            {download.isPending ? 'Gerando PDF…' : DOWNLOAD_LABEL}
+            {download.isPending ? t('page.downloading') : t('page.download')}
           </Button>
         }
       />
@@ -125,13 +126,12 @@ export function ExamResultPage() {
               <ResultItems items={current.items} meta={meta} />
               <div className={cx('-mt-3', stagger(3))}>
                 <FormAlert tone="quiet" role="note" icon={<LuFileText />}>
-                  Os indicadores comparam cada resultado com a faixa de referência do laboratório. Converse
-                  com seu médico sobre o que eles significam para você.
+                  {t('page.note')}
                 </FormAlert>
               </div>
             </>
           ) : (
-            <SectionCard title="Laudo" action={meta} className={stagger(0)}>
+            <SectionCard title={t('report')} action={meta} className={stagger(0)}>
               <ReportText report={current.report ?? ''} />
             </SectionCard>
           )}

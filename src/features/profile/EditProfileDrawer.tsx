@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { LuCake, LuLock } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
@@ -9,6 +10,7 @@ import { PersonalDataFields, ReadOnlyEmailField } from '@components/forms/Person
 import { Drawer, Input, useToast } from '@components/ui';
 import { areas, type Role } from '@constants/areas';
 import { useFormSubmit } from '@hooks/useFormSubmit';
+import { useLocalizedErrors } from '@hooks/useLocalizedErrors';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import type { CurrentUser } from '@lib/auth/useSession';
 import { queryKeys } from '@lib/query-keys';
@@ -20,8 +22,6 @@ import {
   profileValues,
   type ProfileValues,
 } from './profile-schemas';
-
-const INCOMPLETE_BIRTH_DATE = 'Complete a data de nascimento ou deixe o campo em branco.';
 
 function hasIncompleteBirthDate(form: HTMLFormElement): boolean {
   const field = form.elements.namedItem('birthDate');
@@ -37,6 +37,7 @@ interface EditProfileFormProps {
 }
 
 function EditProfileForm({ user, role, withBirthDate, onClose, onSubmittingChange }: EditProfileFormProps) {
+  const { t } = useTranslation('profile');
   const queryClient = useQueryClient();
   const { show } = useToast();
   const {
@@ -44,9 +45,11 @@ function EditProfileForm({ user, role, withBirthDate, onClose, onSubmittingChang
     handleSubmit,
     setError,
     getErrors,
+    getFieldState,
     trigger,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<ProfileValues>({ resolver: zodResolver(profileSchema), defaultValues: profileValues(user) });
+  const setLocalizedError = useLocalizedErrors({ getFieldState, setError });
   const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, ['fullName', 'phone', 'birthDate']);
   useReportSubmitting(isSubmitting, onSubmittingChange);
 
@@ -55,7 +58,7 @@ function EditProfileForm({ user, role, withBirthDate, onClose, onSubmittingChang
       const updated = await updateProfile(profileBody(values, withBirthDate));
       queryClient.setQueryData(queryKeys.session, updated);
       onClose();
-      show({ message: 'Dados atualizados.', tone: 'success' });
+      show({ message: t('edit.saved'), tone: 'success' });
     }),
   );
 
@@ -64,7 +67,7 @@ function EditProfileForm({ user, role, withBirthDate, onClose, onSubmittingChang
       onSubmit={async (event) => {
         if (hasIncompleteBirthDate(event.currentTarget)) {
           event.preventDefault();
-          setError('birthDate', { message: INCOMPLETE_BIRTH_DATE }, { shouldFocus: true });
+          setLocalizedError('birthDate', () => t('validation.incompleteBirthDate'), { shouldFocus: true });
           return;
         }
         await submit(event);
@@ -72,7 +75,7 @@ function EditProfileForm({ user, role, withBirthDate, onClose, onSubmittingChang
       alert={alert}
       submitting={isSubmitting}
       onCancel={onClose}
-      submitLabel="Salvar alterações"
+      submitLabel={t('edit.submit')}
       submitDisabled={!isDirty}
     >
       <IdentityHeader name={user.fullName} seed={user.id} detail={areas[role].label} />
@@ -84,11 +87,11 @@ function EditProfileForm({ user, role, withBirthDate, onClose, onSubmittingChang
       />
       {withBirthDate && (
         <Input
-          label="Data de nascimento"
+          label={t('edit.birthDate')}
           type="date"
           autoComplete="bday"
           icon={<LuCake />}
-          hint="Opcional. Deixe em branco para remover."
+          hint={t('edit.birthDateHint')}
           {...birthDateLimits()}
           error={errors.birthDate?.message}
           {...register('birthDate')}
@@ -97,7 +100,7 @@ function EditProfileForm({ user, role, withBirthDate, onClose, onSubmittingChang
       <ReadOnlyEmailField
         email={user.email}
         end={<LuLock aria-hidden className="text-text-muted me-3.5 shrink-0" />}
-        hint="Usado para entrar. Para trocar, fale com a administração."
+        hint={t('edit.emailHint')}
       />
     </FormShell>
   );
@@ -108,9 +111,10 @@ export interface EditProfileDrawerProps extends Omit<EditProfileFormProps, 'onSu
 }
 
 export function EditProfileDrawer({ open, ...props }: EditProfileDrawerProps) {
+  const { t } = useTranslation('profile');
   const [submitting, setSubmitting] = useState(false);
   return (
-    <Drawer open={open} onClose={props.onClose} title="Editar perfil" dismissible={!submitting}>
+    <Drawer open={open} onClose={props.onClose} title={t('hero.edit')} dismissible={!submitting}>
       {open && <EditProfileForm {...props} onSubmittingChange={setSubmitting} />}
     </Drawer>
   );

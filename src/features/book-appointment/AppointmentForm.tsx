@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { LuFileText, LuMapPin, LuStethoscope, LuUserRound } from 'react-icons/lu';
 import { BookingForm, fieldGrid, NotesCard, WhenCard } from '@components/booking-form/BookingForm';
 import { Reveal } from '@components/booking-form/Reveal';
@@ -25,15 +26,15 @@ const fieldByCode = {
   SELF_BOOKING: 'doctorId',
 } as const;
 
-const bookingMessages = { NOT_FOUND: 'Este médico não está mais disponível. Escolha outro.' } as const;
-
-const VISIT_OPTIONS = VISIT_TYPES.map((value) => ({
-  value,
-  label: visitTypeLabels[value],
-  hint: visitTypeHints[value],
-}));
+const visitOptions = () =>
+  VISIT_TYPES.map((value) => ({
+    value,
+    label: visitTypeLabels[value],
+    hint: visitTypeHints[value],
+  }));
 
 export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointment) => void }) {
+  const { t } = useTranslation('booking');
   const queryClient = useQueryClient();
   const form = useForm({ resolver: zodResolver(bookingSchema), defaultValues: emptyBooking });
   const { control, setValue, clearErrors } = form;
@@ -57,7 +58,7 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
       enabled: doctorId !== '',
     },
     fieldByCode,
-    messages: bookingMessages,
+    messages: { NOT_FOUND: t('appointment.doctorGone') },
     onNotFound: () => void queryClient.invalidateQueries({ queryKey: queryKeys.booking.doctorLists }),
     book: (values) => bookingApi.book(toBody(values)),
     onBooked,
@@ -79,26 +80,24 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
 
   return (
     <BookingForm
-      label="Dados da consulta"
-      heading={{
-        title: 'Agendar consulta',
-        subtitle: 'Escolha o médico e um horário livre. O médico confirma o pedido.',
-      }}
+      label={t('appointment.formLabel')}
+      heading={{ title: t('appointment.title'), subtitle: t('appointment.subtitle') }}
       booking={booking}
-      submitLabel="Agendar consulta"
-      shortLabel="Agendar"
+      submitLabel={t('appointment.submit')}
+      shortLabel={t('appointment.submitShort')}
       summary={{
-        title: 'Sua consulta',
+        title: t('appointment.summary.title'),
         line: booking.startsAt ? whenText(booking.startsAt) : null,
-        sub: [doctor?.fullName, visitLabel].filter(Boolean).join(' · ') || 'Escolha o médico',
-        note: 'Você recebe um aviso quando o médico confirmar.',
+        sub:
+          [doctor?.fullName, visitLabel].filter(Boolean).join(' · ') || t('appointment.summary.chooseDoctor'),
+        note: t('appointment.summary.note'),
         details: (
           <InfoList
             items={[
               {
                 key: 'care',
                 icon: <LuStethoscope />,
-                label: 'Atendimento',
+                label: t('appointment.summary.care'),
                 value:
                   [specialty?.name ?? doctor?.specialty.name, visitLabel].filter(Boolean).join(' · ') || '—',
               },
@@ -106,14 +105,14 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
                 key: 'doctor',
                 icon: doctor ? <Avatar name={doctor.fullName} seed={doctor.id} square /> : <LuUserRound />,
                 boxed: !doctor,
-                label: 'Médico',
+                label: t('appointment.summary.doctor'),
                 value: doctor?.fullName ?? '—',
                 hint: doctor?.specialty.name,
               },
               {
                 key: 'unit',
                 icon: <LuMapPin />,
-                label: 'Local',
+                label: t('shared.unit'),
                 value: doctor?.unit.name ?? '—',
                 hint: doctor?.unit.address,
               },
@@ -134,7 +133,7 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
           />
         )}
       </Presence>
-      <SectionCard title="Atendimento">
+      <SectionCard title={t('appointment.care.title')}>
         <div className={fieldGrid}>
           <Controller
             control={control}
@@ -142,14 +141,14 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
             render={({ field, fieldState }) => (
               <Dropdown
                 ref={field.ref}
-                label="Especialidade"
-                placeholder="Escolha a especialidade"
+                label={t('appointment.care.specialty')}
+                placeholder={t('appointment.care.specialtyPlaceholder')}
                 icon={<LuStethoscope />}
                 disabled={!specialties.data}
                 options={(specialties.data ?? []).map((item) => ({
                   value: item.id,
                   label: item.name,
-                  hint: `Consultas de ${item.appointmentDurationMin} minutos`,
+                  hint: t('appointment.care.duration', { count: item.appointmentDurationMin }),
                 }))}
                 value={field.value}
                 error={fieldState.error?.message}
@@ -169,10 +168,10 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
             render={({ field, fieldState }) => (
               <Dropdown
                 ref={field.ref}
-                label="Tipo de consulta"
-                placeholder="Escolha o tipo"
+                label={t('appointment.care.visitType')}
+                placeholder={t('appointment.care.visitTypePlaceholder')}
                 icon={<LuFileText />}
-                options={VISIT_OPTIONS}
+                options={visitOptions()}
                 value={field.value}
                 error={fieldState.error?.message}
                 onChange={field.onChange}
@@ -199,11 +198,8 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
         )}
       />
       <Reveal show={doctorId !== ''} className="flex flex-col gap-4 lg:gap-5">
-        <WhenCard
-          booking={booking}
-          emptyNote="Este médico não tem vagas livres nas próximas semanas. Escolha outro médico."
-        />
-        <NotesCard booking={booking} placeholder="Algo que o médico deva saber antes da consulta" />
+        <WhenCard booking={booking} emptyNote={t('appointment.noSlots')} />
+        <NotesCard booking={booking} placeholder={t('appointment.notesPlaceholder')} />
       </Reveal>
     </BookingForm>
   );

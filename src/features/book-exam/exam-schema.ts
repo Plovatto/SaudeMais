@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { i18n } from '@lib/i18n';
 import { choice, emptySlot, slotShape } from '@components/booking-form/slot-schema';
 
 export const examSchema = z.object({
-  examTypeId: choice('Escolha o tipo de exame.'),
-  unitId: choice('Escolha o local do exame.'),
+  examTypeId: choice(() => i18n.t('booking:validation.examType')),
+  unitId: choice(() => i18n.t('booking:validation.examUnit')),
   ...slotShape,
 });
 

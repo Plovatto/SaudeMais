@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageColumn } from '@components/layout/PageColumn';
 import { PageHeader } from '@components/layout/PageHeader';
 import { useAreaRole } from '@components/layout/route-handle';
@@ -21,9 +22,9 @@ type Panel = 'edit' | 'password' | null;
 const TABS_ID = 'profile';
 
 const TABS = [
-  { value: 'dados', label: 'Dados pessoais' },
-  { value: 'seguranca', label: 'Segurança' },
-  { value: 'preferencias', label: 'Preferências' },
+  { value: 'dados', label: 'personal' },
+  { value: 'seguranca', label: 'security' },
+  { value: 'preferencias', label: 'preferences' },
 ] as const;
 
 type TabValue = (typeof TABS)[number]['value'];
@@ -31,6 +32,7 @@ type TabValue = (typeof TABS)[number]['value'];
 const isTab = (value: string): value is TabValue => TABS.some((tab) => tab.value === value);
 
 export function ProfilePage() {
+  const { t } = useTranslation(['profile', 'common']);
   const user = useCurrentUser();
   const role = useAreaRole();
   const logout = useSignOutConfirm();
@@ -45,8 +47,8 @@ export function ProfilePage() {
     <>
       <PageColumn>
         <PageHeader
-          title="Meu perfil"
-          subtitle="Seus dados, segurança e preferências."
+          title={t('common:account.profile')}
+          subtitle={t('subtitle')}
           back
           backFallback={Area.base}
         />
@@ -57,9 +59,9 @@ export function ProfilePage() {
           <div className={stagger(1)}>
             <Tabs<TabValue>
               id={TABS_ID}
-              label="Seções do perfil"
+              label={t('tabsLabel')}
               variant="line"
-              items={[...TABS]}
+              items={TABS.map(({ value, label }) => ({ value, label: t(`tabs.${label}`) }))}
               value={tab}
               onValueChange={(next) => setTab(next, { replace: true })}
             />

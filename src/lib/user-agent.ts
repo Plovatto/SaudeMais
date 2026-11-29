@@ -1,3 +1,5 @@
+import { i18n } from '@lib/i18n';
+
 const browsers: [RegExp, string][] = [
   [/Edg\/|EdgiOS\//, 'Edge'],
   [/OPR\/|Opera/, 'Opera'],
@@ -19,11 +21,11 @@ const match = (value: string, patterns: [RegExp, string][]) =>
   patterns.find(([pattern]) => pattern.test(value))?.[1];
 
 export function describeUserAgent(userAgent: string | null): string {
-  if (!userAgent) return 'Dispositivo desconhecido';
+  if (!userAgent) return i18n.t('profile:sessions.unknownDevice');
   const browser = match(userAgent, browsers);
   const system = match(userAgent, systems);
-  if (browser && system) return `${browser} no ${system}`;
-  return browser ?? system ?? 'Dispositivo desconhecido';
+  if (browser && system) return i18n.t('profile:sessions.deviceOn', { browser, system });
+  return browser ?? system ?? i18n.t('profile:sessions.unknownDevice');
 }
 
 const mobileSystems = new Set(['iOS', 'Android']);

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { BookingRow } from '@components/bookings/BookingRow';
 import { ListPlaceholder, SectionCard, SectionLink, staggerChildren, Swap } from '@components/ui';
 import { bookingUrl, PATIENT_BOOKINGS_PATH } from '@constants/areas';
@@ -11,13 +12,14 @@ export interface LaterBookingsProps {
 }
 
 export function LaterBookings({ items, pending }: LaterBookingsProps) {
+  const { t } = useTranslation('patientHome');
   const waited = useWaited(!pending);
   return (
     <SectionCard
-      title="Depois disso"
+      title={t('later.title')}
       flush
       aria-busy={pending}
-      action={<SectionLink to={PATIENT_BOOKINGS_PATH}>Ver todos</SectionLink>}
+      action={<SectionLink to={PATIENT_BOOKINGS_PATH}>{t('later.all')}</SectionLink>}
     >
       <Swap state={items?.length ? 'list' : pending ? 'loading' : items ? 'empty' : 'error'}>
         {items?.length ? (
@@ -29,10 +31,7 @@ export function LaterBookings({ items, pending }: LaterBookingsProps) {
             ))}
           </ul>
         ) : (
-          <ListPlaceholder
-            pending={pending}
-            message={items ? 'Nada mais agendado.' : 'Não foi possível carregar os agendamentos.'}
-          />
+          <ListPlaceholder pending={pending} message={items ? t('later.empty') : t('later.error')} />
         )}
       </Swap>
     </SectionCard>

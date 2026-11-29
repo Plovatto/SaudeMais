@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuCalendar, LuCheck } from 'react-icons/lu';
 import { PageHeader } from '@components/layout/PageHeader';
 import {
@@ -24,6 +25,13 @@ import type { BookingFormState } from './useBookingForm';
 
 const whenGrid = 'grid @min-[520px]:grid-cols-[300px_minmax(0,1fr)]';
 
+const FULL_WIDTH = 'w-full';
+
+const SHORT_SUBMIT = cx(
+  ctaButton,
+  'data-[ready=false]:border-transparent data-[ready=false]:bg-surface-strong data-[ready=false]:text-text-secondary data-[ready=false]:opacity-100',
+);
+
 export const fieldGrid = 'grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-4';
 
 interface WhenCardProps {
@@ -34,7 +42,8 @@ interface WhenCardProps {
   current?: string | undefined;
 }
 
-export function WhenCard({ booking, emptyNote, title = 'Data e horário', hint, current }: WhenCardProps) {
+export function WhenCard({ booking, emptyNote, title, hint, current }: WhenCardProps) {
+  const { t } = useTranslation('booking', { keyPrefix: 'shared' });
   const { days, slots, loading, loadingMore, failure, retry, empty, reach, showUntil, sourceKey, messages } =
     booking.slots;
   const error = booking.errors.date ?? booking.errors.startsAt;
@@ -42,7 +51,7 @@ export function WhenCard({ booking, emptyNote, title = 'Data e horário', hint, 
   const state = loading ? 'loading' : failure ? 'error' : empty ? 'empty' : 'ready';
   return (
     <SectionCard
-      title={title}
+      title={title ?? t('whenTitle')}
       className="@container"
       flush
       action={hint && <span className="text-text-muted text-[0.8125rem]">{hint}</span>}
@@ -100,7 +109,7 @@ export function WhenCard({ booking, emptyNote, title = 'Data e horário', hint, 
                     tabIndex={-1}
                     className="text-text-muted text-[0.8125rem] focus-visible:outline-none"
                   >
-                    Escolha um dia com horários livres no calendário.
+                    {t('pickDayHint')}
                   </p>
                 )}
               </Swap>
@@ -120,10 +129,11 @@ export function WhenCard({ booking, emptyNote, title = 'Data e horário', hint, 
 }
 
 export function NotesCard({ booking, placeholder }: { booking: BookingFormState; placeholder: string }) {
+  const { t } = useTranslation('booking', { keyPrefix: 'shared' });
   return (
-    <SectionCard title="Observação" optional>
+    <SectionCard title={t('notes')} optional>
       <Textarea
-        label="Observação"
+        label={t('notes')}
         labelHidden
         placeholder={placeholder}
         rows={3}
@@ -163,6 +173,7 @@ export function BookingForm({
   ready = booking.startsAt !== '',
   children,
 }: BookingFormProps) {
+  const { t } = useTranslation('booking', { keyPrefix: 'shared' });
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const submit = (text: string, className: string, icon?: ReactNode) => (
     <Button
@@ -170,7 +181,7 @@ export function BookingForm({
       size="lg"
       icon={icon}
       loading={booking.submitting}
-      loadingLabel="Enviando pedido"
+      loadingLabel={t('sending')}
       data-ready={ready}
       aria-disabled={!ready || booking.submitting || undefined}
       className={cx('transition-none', className)}
@@ -201,24 +212,18 @@ export function BookingForm({
             <SectionCard title={summary.title} raised className="motion-safe:animate-rise sticky top-4">
               {summary.details}
               <div className={cx(footerBar, '-mx-5 -mb-5 flex flex-col gap-2.5 px-5 pt-4 pb-[18px]')}>
-                {submit(submitLabel, 'w-full', <LuCheck />)}
+                {submit(submitLabel, FULL_WIDTH, <LuCheck />)}
                 <p className="text-text-muted text-center text-xs">{summary.note}</p>
               </div>
             </SectionCard>
           ) : (
             <CtaBar
               icon={<LuCalendar />}
-              title={summary.line ?? 'Escolha dia e horário'}
+              title={summary.line ?? t('chooseDayTime')}
               muted={!summary.line}
               sub={summary.sub}
             >
-              {submit(
-                shortLabel,
-                cx(
-                  ctaButton,
-                  'data-[ready=false]:border-transparent data-[ready=false]:bg-surface-strong data-[ready=false]:text-text-secondary data-[ready=false]:opacity-100',
-                ),
-              )}
+              {submit(shortLabel, SHORT_SUBMIT)}
             </CtaBar>
           )}
         </div>

@@ -1,14 +1,17 @@
 import type { PatientBooking } from '@lib/api/models';
-import { plural } from '@lib/plural';
+import { i18n } from '@lib/i18n';
+import { liveLabels } from '@lib/live-labels';
 
 type RescheduleBlock = NonNullable<PatientBooking['actions']['rescheduleBlockedReason']>;
 
-export const rescheduleBlockedNotes: Partial<Record<RescheduleBlock, string>> = {
-  window_closed: 'Falta pouco para o horário: este agendamento não pode mais ser reagendado, só cancelado.',
-  limit: 'Você já usou todos os reagendamentos deste agendamento. Ainda é possível cancelá-lo.',
-};
+const NOTE_KEYS = { window_closed: 'windowClosed', limit: 'limit' } as const;
 
-export const RESCHEDULE_CLOSED_NOTE = 'Este agendamento não pode mais ser reagendado.';
+export const rescheduleBlockedNotes: Partial<Record<RescheduleBlock, string>> = liveLabels(
+  {},
+  Object.keys(NOTE_KEYS) as (keyof typeof NOTE_KEYS)[],
+  (reason) => i18n.t(`bookings:reschedule.${NOTE_KEYS[reason]}`),
+);
 
-export const reschedulesLeftText = (left: number) =>
-  plural(left, 'reagendamento restante', 'reagendamentos restantes');
+export const rescheduleClosedNote = () => i18n.t('bookings:reschedule.closed');
+
+export const reschedulesLeftText = (left: number) => i18n.t('bookings:reschedule.left', { count: left });

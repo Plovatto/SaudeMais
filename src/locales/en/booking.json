@@ -1,0 +1,149 @@
+{
+  "shared": {
+    "whenTitle": "Date and time",
+    "chooseDayTime": "Choose a day and time",
+    "unit": "Location",
+    "pickDayHint": "Choose a day with open times on the calendar.",
+    "sending": "Sending request",
+    "missing": "Fill in all the information.",
+    "notes": "Notes"
+  },
+  "calendar": {
+    "label": "Calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "loadingSlots": "Loading times…",
+    "noSlots": ", no times"
+  },
+  "slots": {
+    "free_zero": "{{count}} open times",
+    "free_one": "{{count}} open time",
+    "free_other": "{{count}} open times",
+    "period": "Period",
+    "list": "Open times",
+    "places_zero": "{{count}} spots",
+    "places_one": "{{count}} spot",
+    "places_other": "{{count}} spots",
+    "current": "current"
+  },
+  "validation": {
+    "date": "Choose the date.",
+    "startsAt": "Choose the time.",
+    "doctor": "Choose the doctor.",
+    "specialty": "Choose the specialty.",
+    "visitType": "Choose the visit type.",
+    "examType": "Choose the exam type.",
+    "examUnit": "Choose the exam location."
+  },
+  "preparation": {
+    "none": "No special preparation",
+    "noneInline": "no special preparation",
+    "withNotes": "Preparation: {{notes}}"
+  },
+  "appointment": {
+    "formLabel": "Appointment details",
+    "title": "Book an appointment",
+    "subtitle": "Choose the doctor and an open time. The doctor confirms the request.",
+    "submit": "Book appointment",
+    "submitShort": "Book",
+    "booked": "Request sent. We will let you know when the doctor confirms.",
+    "doctorGone": "This doctor is no longer available. Choose another.",
+    "summary": {
+      "title": "Your appointment",
+      "chooseDoctor": "Choose the doctor",
+      "note": "You get a notice when the doctor confirms.",
+      "care": "Care",
+      "doctor": "Doctor"
+    },
+    "care": {
+      "title": "Care",
+      "specialty": "Specialty",
+      "specialtyPlaceholder": "Choose the specialty",
+      "duration_one": "{{count}}-minute appointments",
+      "duration_other": "{{count}}-minute appointments",
+      "visitType": "Visit type",
+      "visitTypePlaceholder": "Choose the type"
+    },
+    "doctors": {
+      "title": "Doctor",
+      "searchLabel": "Search doctors",
+      "searchPlaceholder": "Search by name",
+      "available_zero": "{{count}} available",
+      "available_one": "{{count}} available",
+      "available_other": "{{count}} available",
+      "emptySearch": "No doctors found for \"{{search}}\".",
+      "empty": "No doctors available.",
+      "showingRefine": "Showing {{shown}} of {{total}}. Refine your search to find other doctors.",
+      "showingSearch": "Showing {{shown}} of {{total}}. Search by name to find the rest."
+    },
+    "noSlots": "This doctor has no open times in the coming weeks. Choose another doctor.",
+    "notesPlaceholder": "Anything the doctor should know before the appointment",
+    "reschedule": {
+      "formLabel": "New appointment time",
+      "noticePending": "The appointment stays pending the doctor's confirmation.",
+      "noticeAgain": "The appointment goes back to awaiting the doctor's confirmation.",
+      "confirmNote": "The doctor needs to confirm the new time.",
+      "booked": "New time request sent to the doctor.",
+      "empty": "This doctor has no other open times in the coming weeks.",
+      "kind": "Appointment",
+      "changeHint": "To change the doctor or visit type, cancel and book again.",
+      "calendarHint": "{{name}}'s schedule"
+    }
+  },
+  "exam": {
+    "formLabel": "Exam details",
+    "title": "Book an exam",
+    "subtitle": "Choose the exam, the location and an open time.",
+    "submit": "Book exam",
+    "submitShort": "Book",
+    "booked": "Exam booked. Show code {{code}} at the location.",
+    "unitGone": "This location no longer offers this exam. Choose another.",
+    "examGone": "This exam is no longer available at this location. Choose another.",
+    "summary": {
+      "title": "Your exam",
+      "chooseExam": "Choose the exam",
+      "note": "The exam is confirmed right away.",
+      "exam": "Exam",
+      "imaging": "Imaging exam",
+      "lab": "Lab exam"
+    },
+    "fields": {
+      "title": "Exam",
+      "exam": "Exam",
+      "examPlaceholder": "Choose the exam",
+      "unit": "Location",
+      "unitPlaceholder": "Choose the location",
+      "unitFirst": "Choose the exam first",
+      "unitLoading": "Loading locations…",
+      "unitNone": "No location offers this exam"
+    },
+    "preparationAlert": "<strong>Preparation:</strong> {{preparation}}. Bring a photo ID and the doctor's exam order.",
+    "noSlots": "This location has no open times for the exam in the coming weeks. Choose another location.",
+    "notesPlaceholder": "Anything the location should know before the exam",
+    "reschedule": {
+      "formLabel": "New exam time",
+      "confirmNote": "The new time is confirmed right away.",
+      "booked": "Exam rescheduled.",
+      "empty": "This location has no other open times for the exam in the coming weeks.",
+      "kind": "Exam",
+      "changeHint": "To change the exam or the location, cancel and book again.",
+      "calendarHint": "Times at {{unit}}"
+    }
+  },
+  "reschedule": {
+    "title": "Reschedule",
+    "subtitle": "Choose a new date and time. Everything else stays the same.",
+    "gone": "This booking can no longer be rescheduled. Check the updated list.",
+    "backToBookings": "Back to my bookings",
+    "current": "Current",
+    "next": "New",
+    "chooseOther": "Choose another time",
+    "submit": "Confirm new time",
+    "submitShort": "Confirm",
+    "summaryTitle": "Time change",
+    "before": "Before: {{when}}",
+    "yourBooking": "Your booking",
+    "locked": "Can't change",
+    "newWhen": "New date and time"
+  }
+}

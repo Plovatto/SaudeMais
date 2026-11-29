@@ -1,0 +1,39 @@
+{
+  "title": "Notificações",
+  "close": "Fechar notificações",
+  "viewAll": "Ver todas as notificações",
+  "allRead": "Tudo lido",
+  "markAllRead": "Marcar todas como lidas",
+  "unreadFlag": " (não lida)",
+  "unread_zero": "{{count}} não lidas",
+  "unread_one": "{{count}} não lida",
+  "unread_other": "{{count}} não lidas",
+  "unreadNoun_zero": "não lidas",
+  "unreadNoun_one": "não lida",
+  "unreadNoun_other": "não lidas",
+  "new_zero": "{{count}} novas",
+  "new_one": "{{count}} nova",
+  "new_other": "{{count}} novas",
+  "bell": {
+    "label": "Notificações, {{unread}}",
+    "announce": "Nova notificação. {{unread}}."
+  },
+  "list": {
+    "today": "Hoje",
+    "earlier": "Anteriores",
+    "emptyTitle": "Nenhuma notificação",
+    "emptyDescription": "Quando houver novidades, elas aparecem aqui."
+  },
+  "page": {
+    "subtitle": {
+      "patient": "Avisos sobre seus agendamentos e resultados.",
+      "doctor": "Avisos sobre pedidos e mudanças na sua agenda.",
+      "admin": "Avisos sobre cadastros e a operação da clínica."
+    },
+    "region": "Notificações do perfil {{role}}"
+  },
+  "last": {
+    "heading": "Última notificação",
+    "label": "Último aviso"
+  }
+}

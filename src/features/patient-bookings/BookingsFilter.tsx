@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { LuSlidersHorizontal } from 'react-icons/lu';
+import { useTranslation } from 'react-i18next';
 import { Button, CountBadge, Dialog, RadioChips } from '@components/ui';
-import { activeCount, NO_FILTERS, statusOptions, TYPE_OPTIONS, type BookingFilters } from './booking-filters';
+import { activeCount, NO_FILTERS, statusOptions, typeOptions, type BookingFilters } from './booking-filters';
 import type { BookingListParams } from './bookings-api';
-import { plural } from '@lib/plural';
 
 export interface BookingsFilterProps {
   scope: BookingListParams['scope'];
@@ -11,12 +11,10 @@ export interface BookingsFilterProps {
   onApply: (filters: BookingFilters) => void;
 }
 
-const activeText = (count: number) => plural(count, 'ativo', 'ativos');
-
 export function BookingsFilter({ scope, filters, onApply }: BookingsFilterProps) {
+  const { t } = useTranslation('bookings');
   const [draft, setDraft] = useState<BookingFilters | null>(null);
   const count = activeCount(filters);
-  const label = count > 0 ? 'Filtros' : 'Todos';
   const apply = (next: BookingFilters) => {
     onApply(next);
     setDraft(null);
@@ -28,12 +26,12 @@ export function BookingsFilter({ scope, filters, onApply }: BookingsFilterProps)
         variant="secondary"
         size="sm"
         aria-haspopup="dialog"
-        aria-label={`Filtrar, ${label.toLowerCase()}${count > 0 ? `: ${activeText(count)}` : ''}`}
+        aria-label={count > 0 ? t('filters.ariaActive', { count }) : t('filters.ariaAll')}
         onClick={() => setDraft(filters)}
         icon={<LuSlidersHorizontal />}
         className="mb-1.5 shrink-0"
       >
-        Filtrar
+        {t('filters.button')}
         {count > 0 && (
           <CountBadge inline className="bg-role-strong text-on-role">
             {count}
@@ -43,28 +41,28 @@ export function BookingsFilter({ scope, filters, onApply }: BookingsFilterProps)
       <Dialog
         open={draft !== null}
         onClose={() => setDraft(null)}
-        title="Filtrar agendamentos"
+        title={t('filters.title')}
         placement="sheet"
       >
         {draft && (
           <div className="flex flex-col gap-5">
             <RadioChips
-              legend="Tipo"
-              options={TYPE_OPTIONS}
+              legend={t('filters.type')}
+              options={typeOptions()}
               value={draft.tipo}
               onValueChange={(tipo) => setDraft({ ...draft, tipo })}
             />
             <RadioChips
-              legend="Status"
+              legend={t('filters.status')}
               options={statusOptions(scope)}
               value={draft.status}
               onValueChange={(status) => setDraft({ ...draft, status })}
             />
             <div className="grid grid-cols-2 gap-3">
               <Button variant="secondary" onClick={() => apply(NO_FILTERS)}>
-                Limpar
+                {t('filters.clear')}
               </Button>
-              <Button onClick={() => apply(draft)}>Aplicar</Button>
+              <Button onClick={() => apply(draft)}>{t('filters.apply')}</Button>
             </div>
           </div>
         )}
