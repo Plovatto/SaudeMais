@@ -33,7 +33,7 @@
     "agenda": "Agenda",
     "availability": "Horários de atendimento",
     "availabilityShort": "Horários",
-    "patientExams": "Exames do paciente",
+    "patientChart": "Histórico do paciente",
     "dashboard": "Painel",
     "users": "Usuários",
     "reports": "Relatórios",
@@ -50,7 +50,8 @@
     "confirmEmail": "Confirmar e-mail",
     "attendance": "Confirmar presença",
     "notFound": "Página não encontrada",
-    "forbidden": "Acesso negado"
+    "forbidden": "Acesso negado",
+    "verifyDocument": "Verificar documento"
   },
   "menu": "Menu",
   "sidebar": "Menu lateral",

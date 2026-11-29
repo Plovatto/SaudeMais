@@ -1,6 +1,14 @@
 import { ADMIN_USERS_PATH, adminUserUrl } from '@constants/admin-users';
-import { areas, examResultUrl, PATIENT_BOOKINGS_PATH, PATIENT_PAST_PATH, type Role } from '@constants/areas';
+import {
+  areas,
+  bookingUrl,
+  examResultUrl,
+  PATIENT_BOOKINGS_PATH,
+  PATIENT_PAST_PATH,
+  type Role,
+} from '@constants/areas';
 import { AGENDA_TABS, doctorAgendaUrl } from '@constants/doctor-agenda';
+import { isDocumentKind } from '@constants/documents';
 import type { PatientBooking, UserNotification } from '@lib/api/models';
 import { formatCivilDate, formatTime } from '@lib/date';
 import { i18n } from '@lib/i18n';
@@ -27,6 +35,11 @@ const at = (params: Params, { time = true } = {}) => {
     : i18n.t('notifications:at.date', { day });
 };
 
+const documentKind = (params: Params) => {
+  const kind = textParam(params, 'kind');
+  return i18n.t(`notifications:documentKinds.${isDocumentKind(kind) ? kind : 'default'}`);
+};
+
 const isCanceller = (role: string): role is Canceller => i18n.exists(`notifications:cancellers.${role}`);
 
 export const cancellerText = (role: Canceller) => i18n.t(`notifications:cancellers.${role}`);
@@ -48,6 +61,7 @@ export function notificationText({
     at: at(params, { time: type !== 'exam_result_available' }),
     by: cancelledBy(params),
     name: textParam(params, 'fullName') ?? i18n.t('notifications:someone'),
+    document: documentKind(params),
   };
   return {
     title: i18n.t(`notifications:types.${type}.title`, values),
@@ -72,6 +86,8 @@ export function notificationTarget({ type, bookingId, params }: UserNotification
       return PATIENT_PAST_PATH;
     case 'exam_result_available':
       return bookingId ? examResultUrl(bookingId) : PATIENT_PAST_PATH;
+    case 'document_issued':
+      return bookingId ? bookingUrl(bookingId, true) : PATIENT_PAST_PATH;
     case 'user_registered':
       return typeof params.userId === 'string' ? adminUserUrl(params.userId) : ADMIN_USERS_PATH;
     default:

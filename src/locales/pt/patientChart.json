@@ -1,0 +1,58 @@
+{
+  "page": {
+    "title": "Paciente",
+    "loading": "Carregando o histórico do paciente",
+    "back": "Voltar para a agenda"
+  },
+  "header": {
+    "label": "Dados do paciente",
+    "age_one": "{{count}} ano",
+    "age_other": "{{count}} anos",
+    "noAge": "Idade não informada",
+    "call": "Ligar",
+    "email": "E-mail",
+    "counts": "Consultas na clínica",
+    "completed_one": "concluída",
+    "completed_other": "concluídas",
+    "noShow_one": "falta",
+    "noShow_other": "faltas",
+    "upcoming_one": "próxima",
+    "upcoming_other": "próximas"
+  },
+  "trends": {
+    "bloodPressure": "Pressão",
+    "weight": "Peso",
+    "noRecord": "Sem registro",
+    "recorded": "Medida {{when}}",
+    "trend": "Evolução de {{metric}}: {{values}}"
+  },
+  "tabs": {
+    "label": "Prontuário",
+    "timeline": "Linha do tempo",
+    "exams": "Exames"
+  },
+  "timeline": {
+    "label": "Linha do tempo do paciente",
+    "pages": "Páginas da linha do tempo",
+    "pageAnnouncement": "Página {{page}} da linha do tempo",
+    "emptyTitle": "Nada no histórico ainda",
+    "emptyText": "Consultas, exames e medidas do paciente aparecem aqui.",
+    "you": "Com você",
+    "result": "Resultado de {{exam}}",
+    "resultArrived": "Resultado recebido",
+    "amended": "Retificação, versão {{version}}",
+    "metric": "Medidas registradas",
+    "cancelReason": "Motivo: {{reason}}",
+    "types": {
+      "appointment": "Consulta",
+      "exam": "Exame",
+      "result": "Resultado",
+      "metric": "Medidas"
+    }
+  },
+  "denied": {
+    "title": "Histórico indisponível",
+    "text": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias."
+  },
+  "link": "Histórico do paciente"
+}

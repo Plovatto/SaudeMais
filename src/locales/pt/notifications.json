@@ -10,6 +10,12 @@
     "system": "pelo sistema"
   },
   "someone": "Uma pessoa",
+  "documentKinds": {
+    "prescription": "uma receita",
+    "certificate": "um atestado",
+    "attendance_declaration": "uma declaração de comparecimento",
+    "default": "um documento"
+  },
   "types": {
     "appointment_requested": {
       "title": "Novo pedido de consulta",
@@ -42,6 +48,10 @@
     "user_registered": {
       "title": "Novo usuário cadastrado",
       "body": "{{name}} criou uma conta no Saúde+."
+    },
+    "document_issued": {
+      "title": "Novo documento da consulta",
+      "body": "O médico emitiu {{document}} da sua consulta{{at}}. Baixe o PDF no detalhe do agendamento."
     }
   },
   "default": {

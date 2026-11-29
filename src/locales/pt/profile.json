@@ -80,6 +80,10 @@
       "user_registration": {
         "title": "Novos cadastros",
         "description": "Quando uma conta nova for criada."
+      },
+      "clinical_document": {
+        "title": "Documentos da consulta",
+        "description": "Quando o médico emitir uma receita, um atestado ou uma declaração."
       }
     }
   },

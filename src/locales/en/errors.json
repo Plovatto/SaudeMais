@@ -19,6 +19,7 @@
     "NO_CAPACITY": "There are no more openings at this time. Choose another one.",
     "PATIENT_CONFLICT": "You already have a booking at this time. Choose another one.",
     "OUTSIDE_AVAILABILITY": "This time slot is no longer available. Choose another one from the list.",
+    "UNIT_CLOSED": "The location will be closed on this day. Choose another date.",
     "SAME_SLOT": "Choose a time different from the current one.",
     "RESCHEDULE_WINDOW_CLOSED": "It is too close to the booked time to reschedule this booking. You can still cancel it.",
     "RESCHEDULE_LIMIT": "This booking has already been rescheduled the maximum number of times.",

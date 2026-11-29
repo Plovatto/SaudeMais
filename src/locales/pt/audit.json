@@ -48,7 +48,10 @@
     "integrations": "Integrações",
     "examResults": "Resultados de exames",
     "announcements": "Comunicados",
-    "glossary": "Glossário médico"
+    "glossary": "Glossário médico",
+    "patientCharts": "Prontuários",
+    "closures": "Fechamentos de unidades",
+    "clinicalDocuments": "Documentos clínicos"
   },
   "actions": {
     "user": {
@@ -114,6 +117,19 @@
       "created": "Termo do glossário criado",
       "updated": "Termo do glossário alterado",
       "deleted": "Termo do glossário apagado"
+    },
+    "patient_chart": {
+      "read": "Histórico do paciente visto"
+    },
+    "unit_closure": {
+      "created": "Fechamento de unidade criado",
+      "deleted": "Fechamento de unidade apagado",
+      "bookings_cancelled": "Agendamentos cancelados por fechamento"
+    },
+    "clinical_document": {
+      "issued": "Documento clínico emitido",
+      "revoked": "Documento clínico revogado",
+      "read": "Documento clínico baixado"
     }
   },
   "entities": {
@@ -126,7 +142,9 @@
     "integration_client": "Chave de integração",
     "exam_result": "Resultado de exame",
     "announcement": "Comunicado",
-    "translation_glossary": "Termo do glossário"
+    "translation_glossary": "Termo do glossário",
+    "unit_closure": "Fechamento de unidade",
+    "clinical_document": "Documento clínico"
   },
   "fields": {
     "fields": "Campos alterados",
@@ -162,6 +180,8 @@
     "body": "Texto",
     "severity": "Importância",
     "audienceRoles": "Para quem",
+    "audienceUnitIds": "Unidades",
+    "audienceSpecialtyIds": "Especialidades",
     "startsAt": "Início",
     "endsAt": "Fim",
     "minLeadMinutes": "Antecedência mínima",
@@ -178,7 +198,12 @@
     "auditRetentionDays": "Auditoria guardada",
     "term": "Termo",
     "builtInKey": "Termo padrão",
-    "active": "Ativo"
+    "active": "Ativo",
+    "section": "Parte lida",
+    "startsOn": "Primeiro dia",
+    "endsOn": "Último dia",
+    "cancelledBookings": "Agendamentos cancelados",
+    "units": "Unidades"
   },
   "values": {
     "yes": "Sim",
@@ -189,7 +214,10 @@
     },
     "kind": {
       "lab": "Laboratório",
-      "imaging": "Imagem"
+      "imaging": "Imagem",
+      "prescription": "Receita",
+      "certificate": "Atestado",
+      "attendance_declaration": "Declaração de comparecimento"
     }
   },
   "units": {

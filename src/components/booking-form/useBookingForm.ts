@@ -25,7 +25,7 @@ import {
 
 type SlotValues = { date: string; startsAt: string; notes: string };
 
-const STALE_SLOT_CODES = new Set(['SLOT_TAKEN', 'NO_CAPACITY', 'OUTSIDE_AVAILABILITY']);
+const STALE_SLOT_CODES = new Set(['SLOT_TAKEN', 'NO_CAPACITY', 'OUTSIDE_AVAILABILITY', 'UNIT_CLOSED']);
 
 const SLOT_CODES = new Set([...STALE_SLOT_CODES, 'PATIENT_CONFLICT']);
 

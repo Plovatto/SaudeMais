@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { unit } from '@/test/patient-fixtures';
+import { chartRoutes } from '@/test/patient-chart-fixtures';
 import { renderApp, serveApi, testUser } from '@/test/render-app';
 import type { ExamResult } from '@lib/api/models';
 import { i18n } from '@lib/i18n';
@@ -29,7 +30,11 @@ const result: ExamResult = {
 };
 
 const serve = (status: number, body: unknown) =>
-  serveApi(['doctor'], { [PATH]: () => ({ status, body }) }, { ...testUser(['doctor']), locale: 'en' });
+  serveApi(
+    ['doctor'],
+    { ...chartRoutes(), [PATH]: () => ({ status, body }) },
+    { ...testUser(['doctor']), locale: 'en' },
+  );
 
 beforeEach(async () => {
   await i18n.changeLanguage('en');
@@ -45,7 +50,7 @@ describe('patient results in English', { timeout: 15_000 }, () => {
     renderApp(PAGE);
 
     expect(await screen.findByText('1 result')).toBeVisible();
-    expect(screen.getByRole('heading', { level: 1, name: 'Patient exams' })).toBeVisible();
+    expect(screen.getByRole('tab', { name: 'Tests' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('shows the empty state', async () => {

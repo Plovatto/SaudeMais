@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { LuCalendar, LuClock, LuFileText, LuHash, LuMapPin, LuPhone } from 'react-icons/lu';
 import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
 import { CancellationNote, PhoneLink } from '@components/bookings/BookingDetails';
+import { PatientDocuments } from '@components/clinical-documents/PatientDocuments';
 import { bookingStatus, bookingTitle, hasStarted, isMuted } from '@components/bookings/booking-display';
 import { ConfirmAttendanceButton } from '@components/bookings/ConfirmAttendanceButton';
 import { DateTile } from '@components/bookings/DateTile';
@@ -191,6 +192,9 @@ export function BookingDetail({
             </div>
           )}
         </Reveal>
+        {booking.kind === 'appointment' && hasStarted(booking.startsAt) && (
+          <PatientDocuments key={booking.id} bookingId={booking.id} />
+        )}
         <Reveal value={tips || null} className="[--reveal-gap:--spacing(4.5)]">
           {() => <Tips id={tipsId} {...tipsFor(booking, t)} />}
         </Reveal>

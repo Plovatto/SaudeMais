@@ -1,7 +1,7 @@
-import { cleanup, screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '@lib/i18n';
-import { renderApp, serveApi, testUser } from '@/test/render-app';
+import { renderApp, serveApi, testUser, type ApiRoute } from '@/test/render-app';
 
 const PATH = '/api/announcements';
 
@@ -15,28 +15,48 @@ const visible = (id: string, overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-const serve = (items: unknown[], locale: 'pt' | 'en' = 'pt') =>
-  serveApi(
+const serve = (
+  items: { id: string }[],
+  locale: 'pt' | 'en' = 'pt',
+  routes: Record<string, ApiRoute> = {},
+) => {
+  const dismissed = new Set<string>();
+  const dismissals = Object.fromEntries(
+    items.map(({ id }): [string, ApiRoute] => [
+      `${PATH}/${id}/dismissal`,
+      () => {
+        dismissed.add(id);
+        return { status: 204 };
+      },
+    ]),
+  );
+  return serveApi(
     ['patient', 'doctor'],
-    { [PATH]: () => ({ status: 200, body: { items } }) },
+    {
+      [PATH]: () => ({ status: 200, body: { items: items.filter(({ id }) => !dismissed.has(id)) } }),
+      ...dismissals,
+      ...routes,
+    },
     {
       ...testUser(['patient', 'doctor']),
       locale,
     },
   );
+};
 
 const announcementCalls = (calls: ReturnType<typeof serve>['calls']) =>
   calls.filter((call) => call.url.pathname === PATH).map((call) => call.url.searchParams.get('role'));
 
-const liveRegion = () => {
-  const region = document.querySelector<HTMLElement>('[aria-live][aria-atomic="true"][data-announcements]');
+const liveRegion = (role: 'alert' | 'status') => {
+  const region = document.querySelector<HTMLElement>(
+    `[role="${role}"][aria-atomic="true"][data-announcements]`,
+  );
   if (!region) throw new Error('Live region not found');
   return region;
 };
 
 afterEach(() => {
   vi.restoreAllMocks();
-  localStorage.clear();
 });
 
 describe('announcement banner', { timeout: 15_000 }, () => {
@@ -51,10 +71,11 @@ describe('announcement banner', { timeout: 15_000 }, () => {
     const region = within(await screen.findByRole('region', { name: 'Comunicados' }));
     expect(region.getAllByRole('article')).toHaveLength(1);
     expect(region.getByRole('article', { name: 'Crítico: Instabilidade' })).toBeInTheDocument();
-    const live = liveRegion();
-    expect(live).toHaveAttribute('aria-live', 'assertive');
-    expect(live).toHaveTextContent('Crítico: Instabilidade. O sistema ficará fora do ar no sábado.');
-    expect(within(live).queryByRole('button')).not.toBeInTheDocument();
+    const alert = liveRegion('alert');
+    const status = liveRegion('status');
+    expect(alert).toHaveTextContent('Crítico: Instabilidade. O sistema ficará fora do ar no sábado.');
+    expect(status).toBeEmptyDOMElement();
+    expect(within(alert).queryByRole('button')).not.toBeInTheDocument();
     expect(
       region.getByRole('article', { name: 'Crítico: Instabilidade' }).closest('[aria-live], [role]'),
     ).toBeNull();
@@ -62,9 +83,9 @@ describe('announcement banner', { timeout: 15_000 }, () => {
 
     await user.click(region.getByRole('button', { name: 'Próximo comunicado' }));
     expect(region.getByRole('article', { name: 'Atenção: Manutenção' })).toBeInTheDocument();
-    expect(liveRegion()).toBe(live);
-    expect(live).toHaveAttribute('aria-live', 'polite');
-    expect(live).toHaveTextContent('Atenção: Manutenção.');
+    expect(liveRegion('status')).toBe(status);
+    expect(alert).toBeEmptyDOMElement();
+    expect(status).toHaveTextContent('Atenção: Manutenção.');
     await user.click(region.getByRole('button', { name: 'Próximo comunicado' }));
 
     expect(region.getByRole('article', { name: 'Informativo: Aviso B' })).toHaveTextContent(
@@ -88,8 +109,8 @@ describe('announcement banner', { timeout: 15_000 }, () => {
     expect(screen.queryByRole('button', { name: 'Próximo comunicado' })).not.toBeInTheDocument();
   });
 
-  it('remembers a dismissed announcement for this account', async () => {
-    serve([visible('A'), visible('B')]);
+  it('dismisses through the API right away, for every device of the account', async () => {
+    const { calls } = serve([visible('A'), visible('B')]);
     const { user } = renderApp('/paciente');
 
     await user.click(await screen.findByRole('button', { name: 'Dispensar o comunicado Aviso A' }));
@@ -97,13 +118,26 @@ describe('announcement banner', { timeout: 15_000 }, () => {
     expect(screen.queryByRole('article', { name: /Aviso A/ })).not.toBeInTheDocument();
     expect(screen.getByRole('article', { name: /Aviso B/ })).toBeInTheDocument();
     expect(screen.queryByText(/de 2/)).not.toBeInTheDocument();
-    cleanup();
+    await waitFor(() =>
+      expect(calls.some((call) => call.method === 'PUT' && call.url.pathname === `${PATH}/A/dismissal`)).toBe(
+        true,
+      ),
+    );
+  });
 
-    serve([visible('A'), visible('B')]);
-    renderApp('/paciente');
-    expect(await screen.findByRole('article', { name: /Aviso B/ })).toBeInTheDocument();
-    expect(screen.queryByRole('article', { name: /Aviso A/ })).not.toBeInTheDocument();
-    expect(localStorage.getItem(`saudemais:v1:announcements-dismissed:${testUser().id}`)).toBe('["A"]');
+  it('brings the announcement back and explains when the dismissal fails', async () => {
+    serve([visible('A')], 'pt', {
+      [`${PATH}/A/dismissal`]: () => ({
+        status: 500,
+        body: { code: 'INTERNAL_ERROR', message: 'Erro interno do servidor.' },
+      }),
+    });
+    const { user } = renderApp('/paciente');
+
+    await user.click(await screen.findByRole('button', { name: 'Dispensar o comunicado Aviso A' }));
+
+    expect(await screen.findByRole('article', { name: /Aviso A/ })).toBeInTheDocument();
+    expect(await screen.findAllByText('Algo deu errado. Tente de novo em instantes.')).not.toHaveLength(0);
   });
 
   it('keeps the focus on the dismiss button and hands it to the page after the last one', async () => {
@@ -115,16 +149,6 @@ describe('announcement banner', { timeout: 15_000 }, () => {
 
     await user.click(screen.getByRole('button', { name: 'Dispensar o comunicado Aviso B' }));
     expect(screen.getByRole('main')).toHaveFocus();
-  });
-
-  it('still shows announcements when the storage is blocked', async () => {
-    vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
-      throw new Error('blocked');
-    });
-    serve([visible('A')]);
-    renderApp('/paciente');
-
-    expect(await screen.findByRole('article', { name: /Aviso A/ })).toBeInTheDocument();
   });
 });
 
