@@ -1,0 +1,27 @@
+{
+  "title": "Seus indicadores",
+  "period": "Período dos indicadores",
+  "last90": "90 dias",
+  "versus": {
+    "7": "Comparado com os 7 dias anteriores",
+    "30": "Comparado com os 30 dias anteriores",
+    "90": "Comparado com os 90 dias anteriores"
+  },
+  "tiles": {
+    "completed": "Consultas concluídas",
+    "noShow": "Taxa de faltas",
+    "cancellation": "Taxa de cancelamento",
+    "confirm": "Tempo para confirmar",
+    "occupancy": "Ocupação da agenda",
+    "newPatients": "Pacientes novos"
+  },
+  "feet": {
+    "cancelledBy": "Paciente {{patient}} · Você {{doctor}}",
+    "returning_one": "{{value}} de retorno",
+    "returning_other": "{{value}} de retorno",
+    "occupancy": "{{booked}} de {{offered}} horários",
+    "confirm": "Mediana entre pedido e confirmação",
+    "noShow_one": "{{value}} falta",
+    "noShow_other": "{{value}} faltas"
+  }
+}

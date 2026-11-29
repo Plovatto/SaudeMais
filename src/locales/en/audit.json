@@ -48,7 +48,8 @@
     "integrations": "Integrations",
     "examResults": "Exam results",
     "announcements": "Announcements",
-    "glossary": "Medical glossary"
+    "glossary": "Medical glossary",
+    "patientCharts": "Patient charts"
   },
   "actions": {
     "user": {
@@ -114,6 +115,9 @@
       "created": "Glossary entry created",
       "updated": "Glossary entry changed",
       "deleted": "Glossary entry deleted"
+    },
+    "patient_chart": {
+      "read": "Patient history viewed"
     }
   },
   "entities": {
@@ -178,7 +182,8 @@
     "auditRetentionDays": "Audit log kept",
     "term": "Term",
     "builtInKey": "Built-in entry",
-    "active": "Active"
+    "active": "Active",
+    "section": "Section read"
   },
   "values": {
     "yes": "Yes",

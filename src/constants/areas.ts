@@ -140,7 +140,7 @@ export const areas: Record<Role, Area> = {
         nav: { label: 'pages.availability', short: 'pages.availabilityShort', icon: LuClock },
       },
       profilePage,
-      { path: 'pacientes/:id/exames', title: 'pages.patientExams', parent: 'agenda' },
+      { path: 'pacientes/:id/*', title: 'pages.patientChart', parent: 'agenda' },
     ],
     tabs: ['', 'agenda'],
     fab: { path: 'disponibilidade', label: 'pages.availability', icon: LuClock },

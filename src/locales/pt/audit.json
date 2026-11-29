@@ -48,7 +48,8 @@
     "integrations": "Integrações",
     "examResults": "Resultados de exames",
     "announcements": "Comunicados",
-    "glossary": "Glossário médico"
+    "glossary": "Glossário médico",
+    "patientCharts": "Prontuários"
   },
   "actions": {
     "user": {
@@ -114,6 +115,9 @@
       "created": "Termo do glossário criado",
       "updated": "Termo do glossário alterado",
       "deleted": "Termo do glossário apagado"
+    },
+    "patient_chart": {
+      "read": "Histórico do paciente visto"
     }
   },
   "entities": {
@@ -178,7 +182,8 @@
     "auditRetentionDays": "Auditoria guardada",
     "term": "Termo",
     "builtInKey": "Termo padrão",
-    "active": "Ativo"
+    "active": "Ativo",
+    "section": "Parte lida"
   },
   "values": {
     "yes": "Sim",
