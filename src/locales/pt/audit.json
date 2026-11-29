@@ -50,7 +50,8 @@
     "announcements": "Comunicados",
     "glossary": "Glossário médico",
     "patientCharts": "Prontuários",
-    "closures": "Fechamentos de unidades"
+    "closures": "Fechamentos de unidades",
+    "clinicalDocuments": "Documentos clínicos"
   },
   "actions": {
     "user": {
@@ -124,6 +125,11 @@
       "created": "Fechamento de unidade criado",
       "deleted": "Fechamento de unidade apagado",
       "bookings_cancelled": "Agendamentos cancelados por fechamento"
+    },
+    "clinical_document": {
+      "issued": "Documento clínico emitido",
+      "revoked": "Documento clínico revogado",
+      "read": "Documento clínico baixado"
     }
   },
   "entities": {
@@ -137,7 +143,8 @@
     "exam_result": "Resultado de exame",
     "announcement": "Comunicado",
     "translation_glossary": "Termo do glossário",
-    "unit_closure": "Fechamento de unidade"
+    "unit_closure": "Fechamento de unidade",
+    "clinical_document": "Documento clínico"
   },
   "fields": {
     "fields": "Campos alterados",
@@ -207,7 +214,10 @@
     },
     "kind": {
       "lab": "Laboratório",
-      "imaging": "Imagem"
+      "imaging": "Imagem",
+      "prescription": "Receita",
+      "certificate": "Atestado",
+      "attendance_declaration": "Declaração de comparecimento"
     }
   },
   "units": {

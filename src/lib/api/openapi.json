@@ -63,6 +63,10 @@
     {
       "name": "Presença",
       "description": "Confirmação de presença pelo paciente: pelo link do lembrete por e-mail, sem login, autorizada pelo token do link, e pelo app, com o perfil de paciente."
+    },
+    {
+      "name": "Documentos",
+      "description": "Conferência pública de receitas, atestados e declarações pelo código de verificação impresso no PDF. Não exige login nem devolve dados do paciente."
     }
   ],
   "externalDocs": {
@@ -1825,7 +1829,8 @@
               "appointment_cancelled",
               "appointment_expired",
               "exam_result_available",
-              "user_registered"
+              "user_registered",
+              "document_issued"
             ],
             "description": "Tipo do aviso; o cliente monta o texto a partir dele."
           },
@@ -5059,9 +5064,10 @@
               "exam_result",
               "appointment_request",
               "appointment_cancellation",
-              "user_registration"
+              "user_registration",
+              "clinical_document"
             ],
-            "description": "Assunto do aviso: `booking_reminder` (lembrete com a antecedência definida na política em `reminderLeadHours`), `booking_decision` (confirmação, cancelamento ou pedido não confirmado), `exam_result` (resultado disponível), `appointment_request` (pedido novo ou reagendado), `appointment_cancellation` (consulta cancelada pelo paciente ou pela administração) e `user_registration` (conta nova).",
+            "description": "Assunto do aviso: `booking_reminder` (lembrete com a antecedência definida na política em `reminderLeadHours`), `booking_decision` (confirmação, cancelamento ou pedido não confirmado), `exam_result` (resultado disponível), `appointment_request` (pedido novo ou reagendado), `appointment_cancellation` (consulta cancelada pelo paciente ou pela administração), `user_registration` (conta nova) e `clinical_document` (receita, atestado ou declaração emitidos pelo médico).",
             "example": "booking_reminder"
           },
           "role": {
@@ -5101,9 +5107,10 @@
                     "exam_result",
                     "appointment_request",
                     "appointment_cancellation",
-                    "user_registration"
+                    "user_registration",
+                    "clinical_document"
                   ],
-                  "description": "Assunto do aviso: `booking_reminder` (lembrete com a antecedência definida na política em `reminderLeadHours`), `booking_decision` (confirmação, cancelamento ou pedido não confirmado), `exam_result` (resultado disponível), `appointment_request` (pedido novo ou reagendado), `appointment_cancellation` (consulta cancelada pelo paciente ou pela administração) e `user_registration` (conta nova).",
+                  "description": "Assunto do aviso: `booking_reminder` (lembrete com a antecedência definida na política em `reminderLeadHours`), `booking_decision` (confirmação, cancelamento ou pedido não confirmado), `exam_result` (resultado disponível), `appointment_request` (pedido novo ou reagendado), `appointment_cancellation` (consulta cancelada pelo paciente ou pela administração), `user_registration` (conta nova) e `clinical_document` (receita, atestado ou declaração emitidos pelo médico).",
                   "example": "booking_reminder"
                 },
                 "enabled": {
@@ -5117,7 +5124,7 @@
               "additionalProperties": false
             },
             "minItems": 1,
-            "maxItems": 6,
+            "maxItems": 7,
             "example": [
               {
                 "topic": "booking_reminder",
@@ -8729,6 +8736,686 @@
         "required": [
           "items"
         ]
+      },
+      "IssueClinicalDocumentRequest": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "prescription"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "medication": {
+                          "type": "string",
+                          "maxLength": 120,
+                          "example": "Amoxicilina 500 mg"
+                        },
+                        "dosage": {
+                          "type": "string",
+                          "maxLength": 120,
+                          "example": "1 cápsula de 8 em 8 horas"
+                        },
+                        "instructions": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 300,
+                          "example": "Tomar por 7 dias, mesmo se os sintomas melhorarem."
+                        },
+                        "quantity": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 60,
+                          "example": "1 caixa com 21 cápsulas"
+                        }
+                      },
+                      "required": [
+                        "medication",
+                        "dosage"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "description": "De 1 a 20 medicamentos, na ordem da receita."
+                  }
+                },
+                "required": [
+                  "items"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "content"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "certificate"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "startDate": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Primeiro dia do afastamento, no fuso de São Paulo: o dia da consulta ou até 30 dias depois.",
+                    "example": "2026-11-20"
+                  },
+                  "days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 90,
+                    "description": "Dias de afastamento, contando o primeiro.",
+                    "example": 3
+                  },
+                  "includeCid": {
+                    "type": "boolean",
+                    "description": "Se o paciente autorizou o CID no atestado. Sem autorização, o CID não é gravado, não aparece no PDF e não pode ser enviado.",
+                    "example": false
+                  },
+                  "cid": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[A-Z][0-9]{2}(\\.[0-9A-Z]{1,2})?$",
+                    "description": "Código CID-10. Obrigatório com `includeCid`; proibido sem ele.",
+                    "example": "J11"
+                  },
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500,
+                    "example": "Repouso domiciliar."
+                  }
+                },
+                "required": [
+                  "startDate",
+                  "days",
+                  "includeCid"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "content"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "attendance_declaration"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Chegada do paciente. Sem `startsAt` e `endsAt`, vale o horário da consulta.",
+                    "example": "2026-11-20T12:00:00.000Z"
+                  },
+                  "endsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Saída do paciente; depois da chegada e no mesmo dia da consulta.",
+                    "example": "2026-11-20T12:30:00.000Z"
+                  },
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 300,
+                    "example": "Acompanhado da mãe."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "example": {
+          "kind": "prescription",
+          "content": {
+            "items": [
+              {
+                "medication": "Amoxicilina 500 mg",
+                "dosage": "1 cápsula de 8 em 8 horas",
+                "instructions": "Tomar por 7 dias.",
+                "quantity": "1 caixa com 21 cápsulas"
+              }
+            ]
+          }
+        }
+      },
+      "RevokeClinicalDocumentRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Motivo da revogação, guardado como escrito e mostrado ao paciente.",
+            "example": "Dose prescrita com erro de digitação."
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "ClinicalDocument": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "bookingId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "verificationCode": {
+                "type": "string",
+                "example": "DOC-7F3K2Q"
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "pt",
+                  "en"
+                ],
+                "description": "Idioma da tela de quem emitiu; o texto fica como foi escrito."
+              },
+              "issuedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revokedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "revokeReason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Motivo da revogação, como o médico escreveu."
+              },
+              "appointmentStartsAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Início da consulta."
+              },
+              "doctor": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string",
+                    "example": "Dra. Helena Duarte"
+                  },
+                  "council": {
+                    "type": "string",
+                    "description": "Conselho profissional.",
+                    "example": "CRM"
+                  },
+                  "registryNumber": {
+                    "type": "string",
+                    "example": "123456"
+                  },
+                  "registryUf": {
+                    "type": "string",
+                    "example": "SP"
+                  }
+                },
+                "required": [
+                  "fullName",
+                  "council",
+                  "registryNumber",
+                  "registryUf"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "prescription"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "medication": {
+                          "type": "string"
+                        },
+                        "dosage": {
+                          "type": "string"
+                        },
+                        "instructions": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "quantity": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "medication",
+                        "dosage",
+                        "instructions",
+                        "quantity"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "bookingId",
+              "verificationCode",
+              "locale",
+              "issuedAt",
+              "revokedAt",
+              "revokeReason",
+              "appointmentStartsAt",
+              "doctor",
+              "kind",
+              "content"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "bookingId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "verificationCode": {
+                "type": "string",
+                "example": "DOC-7F3K2Q"
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "pt",
+                  "en"
+                ],
+                "description": "Idioma da tela de quem emitiu; o texto fica como foi escrito."
+              },
+              "issuedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revokedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "revokeReason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Motivo da revogação, como o médico escreveu."
+              },
+              "appointmentStartsAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Início da consulta."
+              },
+              "doctor": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string",
+                    "example": "Dra. Helena Duarte"
+                  },
+                  "council": {
+                    "type": "string",
+                    "description": "Conselho profissional.",
+                    "example": "CRM"
+                  },
+                  "registryNumber": {
+                    "type": "string",
+                    "example": "123456"
+                  },
+                  "registryUf": {
+                    "type": "string",
+                    "example": "SP"
+                  }
+                },
+                "required": [
+                  "fullName",
+                  "council",
+                  "registryNumber",
+                  "registryUf"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "certificate"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "startDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "days": {
+                    "type": "integer"
+                  },
+                  "includeCid": {
+                    "type": "boolean"
+                  },
+                  "cid": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Só presente quando o paciente autorizou."
+                  },
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "startDate",
+                  "days",
+                  "includeCid",
+                  "cid",
+                  "note"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "bookingId",
+              "verificationCode",
+              "locale",
+              "issuedAt",
+              "revokedAt",
+              "revokeReason",
+              "appointmentStartsAt",
+              "doctor",
+              "kind",
+              "content"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "bookingId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "verificationCode": {
+                "type": "string",
+                "example": "DOC-7F3K2Q"
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "pt",
+                  "en"
+                ],
+                "description": "Idioma da tela de quem emitiu; o texto fica como foi escrito."
+              },
+              "issuedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revokedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "revokeReason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Motivo da revogação, como o médico escreveu."
+              },
+              "appointmentStartsAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Início da consulta."
+              },
+              "doctor": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string",
+                    "example": "Dra. Helena Duarte"
+                  },
+                  "council": {
+                    "type": "string",
+                    "description": "Conselho profissional.",
+                    "example": "CRM"
+                  },
+                  "registryNumber": {
+                    "type": "string",
+                    "example": "123456"
+                  },
+                  "registryUf": {
+                    "type": "string",
+                    "example": "SP"
+                  }
+                },
+                "required": [
+                  "fullName",
+                  "council",
+                  "registryNumber",
+                  "registryUf"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "attendance_declaration"
+                ]
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "endsAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "startsAt",
+                  "endsAt",
+                  "note"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "bookingId",
+              "verificationCode",
+              "locale",
+              "issuedAt",
+              "revokedAt",
+              "revokeReason",
+              "appointmentStartsAt",
+              "doctor",
+              "kind",
+              "content"
+            ]
+          }
+        ]
+      },
+      "ClinicalDocumentPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClinicalDocument"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ]
+      },
+      "ClinicalDocumentVerification": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "revoked"
+            ],
+            "description": "Válido ou revogado pelo médico.",
+            "example": "valid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "prescription",
+              "certificate",
+              "attendance_declaration"
+            ],
+            "example": "certificate"
+          },
+          "issuedOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Dia da emissão, no fuso de São Paulo.",
+            "example": "2026-11-20"
+          },
+          "doctor": {
+            "type": "object",
+            "properties": {
+              "fullName": {
+                "type": "string",
+                "example": "Dra. Helena Duarte"
+              },
+              "council": {
+                "type": "string",
+                "description": "Conselho profissional.",
+                "example": "CRM"
+              },
+              "registryNumber": {
+                "type": "string",
+                "example": "123456"
+              },
+              "registryUf": {
+                "type": "string",
+                "example": "SP"
+              }
+            },
+            "required": [
+              "fullName",
+              "council",
+              "registryNumber",
+              "registryUf"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "kind",
+          "issuedOn",
+          "doctor"
+        ]
       }
     },
     "parameters": {
@@ -8869,7 +9556,10 @@
                 "patient_chart.read",
                 "unit_closure.created",
                 "unit_closure.deleted",
-                "unit_closure.bookings_cancelled"
+                "unit_closure.bookings_cancelled",
+                "clinical_document.issued",
+                "clinical_document.revoked",
+                "clinical_document.read"
               ],
               "description": "Só registros desta ação, entre as do catálogo.",
               "example": "user.deactivated"
@@ -23349,6 +24039,979 @@
               "application/json": {
                 "example": {
                   "message": "Esta conta ainda não tem perfil médico.",
+                  "code": "NOT_FOUND"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctor/appointments/{id}/documents": {
+      "post": {
+        "operationId": "issueClinicalDocument",
+        "summary": "Emitir um documento da consulta",
+        "description": "Emite uma receita (`prescription`), um atestado (`certificate`) ou uma declaração de comparecimento (`attendance_declaration`) para a consulta `id`. Só o médico que atende a consulta emite, e só com a consulta confirmada e já iniciada ou concluída (`INVALID_STATE`). Cada consulta aceita até 20 documentos (`DOCUMENT_LIMIT`). O atestado começa no dia da consulta ou em até 30 dias e só grava o CID com `includeCid`, que registra a autorização do paciente. Na declaração, sem `startsAt` e `endsAt` vale o horário da consulta; com eles, os dois precisam cair no dia da consulta. Cada documento ganha um código de verificação único `DOC-XXXXXX`, fica na auditoria como `clinical_document.issued` (sem o conteúdo) e, depois do commit, o paciente recebe a notificação `document_issued`. Os textos do médico ficam exatamente como foram escritos, sem tradução automática; só os rótulos do PDF seguem o idioma da requisição. Emissões simultâneas na mesma consulta são feitas uma de cada vez. Para outros médicos, a consulta responde como inexistente. Limite: 60 requisições por minuto por IP.",
+        "tags": [
+          "Médico"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueClinicalDocumentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Documento emitido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro inexistente (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Consulta não encontrada.",
+                  "code": "NOT_FOUND"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A consulta não está confirmada e iniciada nem concluída (`INVALID_STATE`) ou já tem o máximo de documentos (`DOCUMENT_LIMIT`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Só dá para emitir documentos de uma consulta confirmada que já começou ou de uma consulta concluída.",
+                  "code": "INVALID_STATE",
+                  "fields": {
+                    "_root": "Só dá para emitir documentos de uma consulta confirmada que já começou ou de uma consulta concluída."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listAppointmentClinicalDocuments",
+        "summary": "Listar os documentos da consulta",
+        "description": "Documentos emitidos na consulta `id`, do mais recente para o mais antigo, com o conteúdo, o código de verificação e a revogação, se houver. Só o médico que atende a consulta lista; para os demais, responde como inexistente. Limite: 120 requisições por minuto por IP.",
+        "tags": [
+          "Médico"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de documentos da consulta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalDocumentPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro inexistente (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Consulta não encontrada.",
+                  "code": "NOT_FOUND"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctor/documents/{id}/revoke": {
+      "post": {
+        "operationId": "revokeClinicalDocument",
+        "summary": "Revogar um documento",
+        "description": "Revoga um documento emitido pelo médico logado, com o motivo escrito por ele. Documentos não são editados nem apagados: para corrigir, revogue e emita outro. A revogação vale uma vez só (`ALREADY_REVOKED`), aparece para o paciente e na verificação pública e fica na auditoria como `clinical_document.revoked`. Documento de outro médico responde como inexistente. Limite: 30 requisições por minuto por IP.",
+        "tags": [
+          "Médico"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeClinicalDocumentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Documento revogado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro inexistente (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Documento não encontrado.",
+                  "code": "NOT_FOUND"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O documento já foi revogado (`ALREADY_REVOKED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Este documento já foi revogado.",
+                  "code": "ALREADY_REVOKED",
+                  "fields": {
+                    "_root": "Este documento já foi revogado."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctor/documents/{id}/pdf": {
+      "get": {
+        "operationId": "downloadDoctorClinicalDocumentPdf",
+        "summary": "Baixar um documento emitido em PDF",
+        "description": "Gera o PDF de um documento emitido pelo médico logado. O PDF traz o cabeçalho da unidade, o médico com conselho, registro e UF, o nome do paciente, o conteúdo do documento, a data de emissão, o código de verificação com o endereço público de conferência e o aviso de que não há assinatura digital ICP-Brasil. O CID do atestado só aparece quando o paciente autorizou. Documento revogado sai com o aviso de revogação e o motivo. Os textos do médico ficam exatamente como foram escritos, sem tradução automática; só os rótulos do PDF seguem o idioma da requisição. Cada PDF gerado fica na auditoria como `clinical_document.read`. Documento de outro médico responde como inexistente. Limite: 20 PDFs por minuto por IP.",
+        "tags": [
+          "Médico"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Documento em PDF.",
+            "headers": {
+              "Content-Disposition": {
+                "description": "Sempre `attachment`, com o nome `<tipo>-<código>.pdf`: `receita`, `atestado` ou `declaracao` (em inglês, `prescription`, `certificate` ou `declaration`).",
+                "schema": {
+                  "type": "string",
+                  "example": "attachment; filename=receita-DOC-7F3K2Q.pdf"
+                }
+              }
+            },
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro inexistente (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Documento não encontrado.",
+                  "code": "NOT_FOUND"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/patient/documents": {
+      "get": {
+        "operationId": "listPatientClinicalDocuments",
+        "summary": "Listar os documentos médicos",
+        "description": "Receitas, atestados e declarações emitidos para o paciente logado, do mais recente para o mais antigo, com o médico, a consulta e a revogação, se houver. Com `bookingId`, só os da consulta. Limite: 120 requisições por minuto por IP.",
+        "tags": [
+          "Paciente"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30",
+              "description": "Só os documentos desta consulta."
+            },
+            "required": false,
+            "description": "Só os documentos desta consulta.",
+            "name": "bookingId",
+            "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de documentos do paciente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalDocumentPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/patient/documents/{id}/pdf": {
+      "get": {
+        "operationId": "downloadPatientClinicalDocumentPdf",
+        "summary": "Baixar um documento médico em PDF",
+        "description": "Gera o PDF de um documento emitido para o paciente logado. O PDF traz o cabeçalho da unidade, o médico com conselho, registro e UF, o nome do paciente, o conteúdo do documento, a data de emissão, o código de verificação com o endereço público de conferência e o aviso de que não há assinatura digital ICP-Brasil. O CID do atestado só aparece quando o paciente autorizou. Documento revogado sai com o aviso de revogação e o motivo. Os textos do médico ficam exatamente como foram escritos, sem tradução automática; só os rótulos do PDF seguem o idioma da requisição. Cada PDF gerado fica na auditoria como `clinical_document.read`. Documento de outra pessoa responde como inexistente. Limite: 20 PDFs por minuto por IP.",
+        "tags": [
+          "Paciente"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Documento em PDF.",
+            "headers": {
+              "Content-Disposition": {
+                "description": "Sempre `attachment`, com o nome `<tipo>-<código>.pdf`: `receita`, `atestado` ou `declaracao` (em inglês, `prescription`, `certificate` ou `declaration`).",
+                "schema": {
+                  "type": "string",
+                  "example": "attachment; filename=receita-DOC-7F3K2Q.pdf"
+                }
+              }
+            },
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro inexistente (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Documento não encontrado.",
+                  "code": "NOT_FOUND"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/verify/{code}": {
+      "get": {
+        "operationId": "verifyClinicalDocument",
+        "summary": "Conferir um documento pelo código",
+        "description": "Confere o código de verificação impresso em uma receita, atestado ou declaração. Não exige login e responde só se o documento é válido ou foi revogado, o tipo, o dia da emissão e o médico com conselho, registro e UF; nunca traz dados do paciente nem o conteúdo. Código inexistente responde 404. O código aceita letras minúsculas. Limite: 10 consultas por minuto e 100 por dia por IP.",
+        "tags": [
+          "Documentos"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^DOC-[0-9A-HJKMNP-TV-Z]{6}$",
+              "description": "Código de verificação impresso no documento.",
+              "example": "DOC-7F3K2Q"
+            },
+            "required": true,
+            "description": "Código de verificação impresso no documento.",
+            "name": "code",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Situação do documento.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalDocumentVerification"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro inexistente (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Documento não encontrado.",
                   "code": "NOT_FOUND"
                 },
                 "schema": {

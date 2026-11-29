@@ -50,7 +50,8 @@
     "announcements": "Announcements",
     "glossary": "Medical glossary",
     "patientCharts": "Patient charts",
-    "closures": "Location closures"
+    "closures": "Location closures",
+    "clinicalDocuments": "Clinical documents"
   },
   "actions": {
     "user": {
@@ -124,6 +125,11 @@
       "created": "Location closure created",
       "deleted": "Location closure deleted",
       "bookings_cancelled": "Bookings cancelled by a closure"
+    },
+    "clinical_document": {
+      "issued": "Clinical document issued",
+      "revoked": "Clinical document revoked",
+      "read": "Clinical document downloaded"
     }
   },
   "entities": {
@@ -137,7 +143,8 @@
     "exam_result": "Exam result",
     "announcement": "Announcement",
     "translation_glossary": "Glossary entry",
-    "unit_closure": "Location closure"
+    "unit_closure": "Location closure",
+    "clinical_document": "Clinical document"
   },
   "fields": {
     "fields": "Changed fields",
@@ -207,7 +214,10 @@
     },
     "kind": {
       "lab": "Laboratory",
-      "imaging": "Imaging"
+      "imaging": "Imaging",
+      "prescription": "Prescription",
+      "certificate": "Medical certificate",
+      "attendance_declaration": "Attendance declaration"
     }
   },
   "units": {

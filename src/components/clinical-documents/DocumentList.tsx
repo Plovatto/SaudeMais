@@ -1,0 +1,143 @@
+import type { UseQueryResult } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { LuDownload } from 'react-icons/lu';
+import {
+  AnimatedList,
+  IconButton,
+  IconSlot,
+  ListMessage,
+  ListSkeleton,
+  Loaded,
+  Pagination,
+  QueryError,
+  Reveal,
+  Spinner,
+  StatusChip,
+} from '@components/ui';
+import { softTones } from '@components/ui/styles';
+import type { Page } from '@lib/api/page';
+import { cx } from '@lib/cx';
+import { formatCivilDate, formatDateTime } from '@lib/date';
+import { DOCUMENT_ICONS } from './document-display';
+import { DOCUMENTS_PAGE_SIZE, type ClinicalDocument } from './documents-api';
+import { useDocumentDownload, type DocumentViewer } from './useDocumentDownload';
+
+interface DocumentRowProps {
+  document: ClinicalDocument;
+  viewer: DocumentViewer;
+  downloading: boolean;
+  onDownload: () => void;
+  actions?: ReactNode;
+}
+
+function DocumentRow({ document, viewer, downloading, onDownload, actions }: DocumentRowProps) {
+  const { t } = useTranslation('documents');
+  const { kind, verificationCode, issuedAt, revokedAt, revokeReason, doctor } = document;
+  const kindName = t(`kinds.${kind}`);
+  const date = formatDateTime(issuedAt);
+  const revoked = revokedAt && revokeReason ? { at: revokedAt, reason: revokeReason } : null;
+
+  return (
+    <div className="flex items-start gap-3 py-3">
+      <IconSlot
+        className={cx(
+          revoked ? softTones.neutral : softTones.info,
+          'size-9 shrink-0 justify-center rounded-full text-base transition-colors duration-(--duration-base)',
+        )}
+      >
+        {DOCUMENT_ICONS[kind]}
+      </IconSlot>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span
+            className={cx(
+              'text-sm font-semibold',
+              revoked ? 'text-text-secondary line-through' : 'text-text',
+            )}
+          >
+            {kindName}
+          </span>
+          {revoked && <StatusChip tone="danger">{t('row.revoked')}</StatusChip>}
+        </p>
+        <p className="text-text-secondary text-[0.8125rem] tabular-nums">
+          {viewer === 'patient' ? (
+            t('row.issuedBy', { doctor: doctor.fullName, date })
+          ) : (
+            <>
+              {t('row.issued', { date })} · <span className="whitespace-nowrap">{verificationCode}</span>
+            </>
+          )}
+        </p>
+        <Reveal value={revoked} className="[--reveal-gap:--spacing(1)]">
+          {({ at, reason }) => (
+            <p className="text-danger-text text-[0.8125rem] break-words whitespace-pre-line">
+              {t('row.revokedReason', { date: formatCivilDate(at), reason })}
+            </p>
+          )}
+        </Reveal>
+      </div>
+      <div className="-me-2 flex shrink-0 items-center">
+        <IconButton
+          label={t('row.download', { kind: kindName })}
+          icon={downloading ? <Spinner /> : <LuDownload />}
+          aria-busy={downloading || undefined}
+          onClick={() => {
+            if (!downloading) onDownload();
+          }}
+        />
+        {actions}
+      </div>
+    </div>
+  );
+}
+
+export interface DocumentListProps {
+  query: UseQueryResult<Page<ClinicalDocument>>;
+  viewer: DocumentViewer;
+  page: number;
+  onPageChange: (page: number) => void;
+  empty: string;
+  actions?: (document: ClinicalDocument) => ReactNode;
+}
+
+export function DocumentList({ query, viewer, page, onPageChange, empty, actions }: DocumentListProps) {
+  const { t } = useTranslation('documents');
+  const { download, pendingId } = useDocumentDownload(viewer);
+  const data = query.data;
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / DOCUMENTS_PAGE_SIZE)) : 1;
+
+  return (
+    <Loaded when={!query.isPending} fallback={<ListSkeleton />}>
+      {query.isError && !data && <QueryError error={query.error} onRetry={() => void query.refetch()} />}
+      {data?.items.length === 0 && <ListMessage>{empty}</ListMessage>}
+      {data && data.items.length > 0 && (
+        <div className="flex flex-col">
+          <AnimatedList
+            aria-label={t('section.listLabel')}
+            className="divide-border flex flex-col divide-y"
+            items={data.items}
+            getKey={(document) => document.id}
+            renderItem={(document) => (
+              <DocumentRow
+                document={document}
+                viewer={viewer}
+                downloading={pendingId === document.id}
+                onDownload={() => download(document)}
+                actions={actions?.(document)}
+              />
+            )}
+          />
+          <div className="border-border flex justify-end border-t pt-2">
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={onPageChange}
+              label={t('section.pagesLabel')}
+            />
+          </div>
+        </div>
+      )}
+    </Loaded>
+  );
+}
