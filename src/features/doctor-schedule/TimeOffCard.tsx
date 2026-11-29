@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuCalendarOff, LuPlus } from 'react-icons/lu';
 import { DateTile } from '@components/bookings/DateTile';
 import {
@@ -29,16 +30,13 @@ interface TimeOffCardProps {
   onRemoved: (date: string) => void;
 }
 
-const removalMessages = {
-  PAST_DATE: 'Esta data já passou e não pode mais ser desbloqueada.',
-} as const;
-
 const dayOf = (date: string) => formatLongDay(middayOf(date));
 
 const isClientError = (error: unknown) =>
   error instanceof ApiError && error.status >= 400 && error.status < 500;
 
 export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardProps) {
+  const { t } = useTranslation('doctorSchedule');
   const queryClient = useQueryClient();
   const { show } = useToast();
   const list = useQuery(timeOffQuery);
@@ -49,10 +47,10 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
     onSuccess: async (_result, date) => {
       await refresh();
       onRemoved(date);
-      show({ message: 'Bloqueio removido.', tone: 'success' });
+      show({ message: t('timeOff.removed'), tone: 'success' });
     },
     onError: async (error) => {
-      show({ message: errorMessage(error, removalMessages), tone: 'danger' });
+      show({ message: errorMessage(error, { PAST_DATE: t('timeOff.pastDate') }), tone: 'danger' });
       if (isClientError(error)) await refresh();
     },
     onSettled: () => setPending(null),
@@ -60,8 +58,8 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
 
   return (
     <SectionCard
-      title="Folgas e bloqueios"
-      description="Dias sem horários livres para os pacientes."
+      title={t('timeOff.title')}
+      description={t('timeOff.description')}
       flush
       className="lg:flex-[1_0_auto]"
       action={
@@ -70,17 +68,16 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
           variant="secondary"
           size="sm"
           icon={<LuPlus />}
-          aria-label="Bloquear uma data"
+          aria-label={t('timeOff.addLabel')}
           onClick={onAdd}
         >
-          Bloquear
+          {t('timeOff.add')}
         </Button>
       }
     >
       <WarningAlert
         warnings={warnings}
-        one="consulta já estava marcada nesta data"
-        many="consultas já estavam marcadas nesta data"
+        summary={(count) => t('warnings.timeOff', { count })}
         className={sectionPad}
       />
       <Swap
@@ -98,7 +95,7 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
           <QueryError error={list.error} onRetry={() => void list.refetch()} padded />
         ) : list.data && list.data.length > 0 ? (
           <AnimatedList
-            aria-label="Datas bloqueadas"
+            aria-label={t('timeOff.listLabel')}
             className="divide-border divide-y"
             items={list.data}
             getKey={(item) => item.date}
@@ -109,10 +106,14 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
                   className="gap-3.5 px-4 py-3 lg:px-5"
                   leading={<DateTile startsAt={middayOf(item.date)} />}
                   title={day}
-                  meta={item.reason ?? 'Sem motivo informado'}
+                  meta={item.reason ?? t('timeOff.noReason')}
                   trailing={
                     <CloseButton
-                      label={`Remover bloqueio de ${day}${item.reason ? ` (${item.reason})` : ''}`}
+                      label={
+                        item.reason
+                          ? t('timeOff.removeWithReason', { day, reason: item.reason })
+                          : t('timeOff.remove', { day })
+                      }
                       onClick={() => setPending(item)}
                     />
                   }
@@ -125,8 +126,8 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
         ) : (
           <EmptyState
             icon={<LuCalendarOff />}
-            title="Nenhuma data bloqueada"
-            description="Bloqueie dias de férias, congressos ou feriados."
+            title={t('timeOff.empty')}
+            description={t('timeOff.emptyHint')}
             className="py-8"
           />
         )}
@@ -134,9 +135,13 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
       <ConfirmDialog
         open={pending !== null}
         onClose={() => setPending(null)}
-        title={pending ? `Desbloquear ${dayOf(pending.date).toLowerCase()}?` : 'Desbloquear a data?'}
-        description="Os pacientes voltam a ver os horários livres deste dia."
-        confirmLabel="Desbloquear"
+        title={
+          pending
+            ? t('timeOff.unblockDay', { day: formatLongDay(middayOf(pending.date), { inline: true }) })
+            : t('timeOff.unblockFallback')
+        }
+        description={t('timeOff.unblockDescription')}
+        confirmLabel={t('timeOff.unblock')}
         loading={removal.isPending}
         fallbackFocus={addRef}
         onConfirm={() => pending && removal.mutate(pending.date)}

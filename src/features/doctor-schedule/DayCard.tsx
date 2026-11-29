@@ -1,10 +1,11 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef } from 'react';
 import { Controller, useFieldArray, useWatch, type UseFormReturn } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { LuCalendar, LuChevronDown } from 'react-icons/lu';
 import { AnimatedList, Card, Collapse, IconButton, Reveal, Switch } from '@components/ui';
 import { softTones, tile } from '@components/ui/styles';
-import { WEEKDAYS } from '@constants/weekdays';
 import { cx } from '@lib/cx';
+import { weekdayName } from '@lib/date';
 import { formatHours } from '@lib/number';
 import { formatTimeRange } from '@lib/time-of-day';
 import { AddButton } from './AddButton';
@@ -30,19 +31,12 @@ interface DayCardProps {
   onExpandedChange: (expanded: boolean) => void;
 }
 
-const WEEKEND = new Set([0, 6]);
-
-function servingLabel(weekday: number, lowerName: string): string {
-  const days = lowerName
-    .split('-')
-    .map((word) => `${word}s`)
-    .join('-');
-  return `Atender ${WEEKEND.has(weekday) ? 'aos' : 'às'} ${days}`;
-}
+const WEEKDAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
 
 function Subline({ day }: { day: ScheduleValues['days'][number] }) {
-  if (!day.isActive) return 'Sem atendimento';
-  if (day.ranges.length === 0) return 'Nenhum período configurado';
+  const { t } = useTranslation('doctorSchedule');
+  if (!day.isActive) return t('day.off');
+  if (day.ranges.length === 0) return t('day.noRanges');
   const ranges = [...day.ranges].sort((a, b) => a.startMin - b.startMin);
   return (
     <>
@@ -55,6 +49,7 @@ function Subline({ day }: { day: ScheduleValues['days'][number] }) {
 }
 
 export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: DayCardProps) {
+  const { t } = useTranslation('doctorSchedule');
   const titleId = useId();
   const bodyId = useId();
   const addHintId = useId();
@@ -71,8 +66,8 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
     () => ({ start: timeOptions(open, close - STEP), end: timeOptions(open + STEP, close) }),
     [open, close],
   );
-  const name = WEEKDAYS[weekday] ?? '';
-  const lowerName = name.toLowerCase();
+  const name = weekdayName(weekday);
+  const inlineName = weekdayName(weekday, { inline: true });
   const full = fields.length >= MAX_RANGES;
   const next = full ? null : nextRange(day.ranges, unit);
   const errors = fields.map((_field, index) => rangeError(formState.errors, weekday, index));
@@ -129,7 +124,7 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
             </p>
           </div>
           <span aria-hidden className="text-text-secondary text-xs font-semibold max-[35rem]:hidden">
-            {day.isActive ? 'Ativo' : 'Inativo'}
+            {day.isActive ? t('day.active') : t('day.inactive')}
           </span>
           <Controller
             control={control}
@@ -144,7 +139,7 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
                   if (first) append(first, { shouldFocus: false });
                   onExpandedChange(true);
                 }}
-                label={servingLabel(weekday, lowerName)}
+                label={t(`day.serve.${WEEKDAY_KEYS[weekday] ?? 'sunday'}`)}
                 labelHidden
                 className="min-w-11 cursor-pointer justify-center"
               />
@@ -152,7 +147,7 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
           />
           {canExpand ? (
             <IconButton
-              label={`Horários de ${lowerName}`}
+              label={t('day.hours', { day: inlineName })}
               icon={
                 <LuChevronDown
                   className={cx(
@@ -173,13 +168,13 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
         <Collapse open={isOpen} id={bodyId} className="flex flex-col gap-2.5 px-4 pb-4 lg:px-5 lg:pb-5">
           <p className="text-text-muted text-xs">
             {unit
-              ? `Unidade aberta ${formatTimeRange(unit.openMin, unit.closeMin)}`
-              : 'A unidade não abre neste dia.'}
+              ? t('day.unitOpen', { hours: formatTimeRange(unit.openMin, unit.closeMin) })
+              : t('day.unitClosed')}
           </p>
           <Reveal value={fields.length > 0 || null} className="[--reveal-gap:--spacing(2.5)]">
             {() => (
               <AnimatedList
-                aria-label={`Períodos de ${lowerName}`}
+                aria-label={t('day.ranges', { day: inlineName })}
                 className="flex flex-col gap-2.5"
                 items={rows}
                 getKey={(row) => row.id}
@@ -213,14 +208,12 @@ export function DayCard({ form, weekday, unit, expanded, onExpandedChange }: Day
                     append(next, { focusName: `${rangePath(weekday, fields.length)}.startMin` });
                   }}
                 >
-                  Adicionar período
+                  {t('day.add')}
                 </AddButton>
                 <Reveal value={!next || null} className="[--reveal-gap:--spacing(2.5)]">
                   {() => (
                     <p id={addHintId} className="text-text-muted text-center text-xs">
-                      {full
-                        ? `Máximo de ${MAX_RANGES} períodos.`
-                        : 'Não cabe outro período no horário da unidade.'}
+                      {full ? t('day.full', { max: MAX_RANGES }) : t('day.noRoom')}
                     </p>
                   )}
                 </Reveal>

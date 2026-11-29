@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { WEEKDAYS } from '@constants/weekdays';
+import { i18n } from '@lib/i18n';
 import { formatTimeRange } from '@lib/time-of-day';
 import type { DoctorSchedule, DurationMin, ScheduleBody, UnitHours } from './schedule-api';
 
@@ -15,13 +16,7 @@ export type ScheduleValues = { days: Day[]; appointmentDurationMin: number };
 type Day = z.infer<typeof day>;
 type Range = z.infer<typeof range>;
 
-export const DURATIONS: readonly { value: DurationMin; hint: string }[] = [
-  { value: 15, hint: '4 consultas por hora' },
-  { value: 20, hint: '3 consultas por hora' },
-  { value: 30, hint: '2 consultas por hora' },
-  { value: 45, hint: 'Para consultas longas' },
-  { value: 60, hint: '1 consulta por hora' },
-];
+export const DURATIONS: readonly DurationMin[] = [15, 20, 30, 45, 60];
 
 type UnitHour = UnitHours[number];
 
@@ -44,9 +39,11 @@ function overlapping(ranges: Range[]): Set<number> {
 }
 
 function unitMessage(item: Range, unit: UnitHour | undefined): string | null {
-  if (!unit) return 'A unidade não abre neste dia.';
+  if (!unit) return i18n.t('doctorSchedule:day.unitClosed');
   if (item.startMin < unit.openMin || item.endMin > unit.closeMin) {
-    return `Fora do horário da unidade (${formatTimeRange(unit.openMin, unit.closeMin)}).`;
+    return i18n.t('doctorSchedule:errors.outsideUnit', {
+      hours: formatTimeRange(unit.openMin, unit.closeMin),
+    });
   }
   return null;
 }
@@ -60,9 +57,9 @@ export function scheduleSchema(unitHours: UnitHours) {
       ranges.forEach((item, index) => {
         const message =
           item.startMin >= item.endMin
-            ? 'O fim precisa ser depois do início.'
+            ? i18n.t('doctorSchedule:errors.endBeforeStart')
             : overlaps.has(index)
-              ? 'Este período se sobrepõe a outro do mesmo dia.'
+              ? i18n.t('doctorSchedule:errors.overlap')
               : unitMessage(item, unit);
         if (message) context.addIssue({ code: 'custom', path: ['days', weekday, 'ranges', index], message });
       });
@@ -83,7 +80,8 @@ export function toValues({ days, appointmentDurationMin }: DoctorSchedule): Sche
   };
 }
 
-const durationOf = (value: number) => DURATIONS.find((option) => option.value === value)?.value;
+export const isDuration = (value: number): value is DurationMin =>
+  DURATIONS.some((option) => option === value);
 
 export function toBody(
   { days, appointmentDurationMin }: ScheduleValues,
@@ -93,8 +91,7 @@ export function toBody(
   if (appointmentDurationMin === loaded.appointmentDurationMin) return body;
   if (appointmentDurationMin === loaded.specialtyDurationMin)
     return { ...body, appointmentDurationMin: null };
-  const duration = durationOf(appointmentDurationMin);
-  return duration === undefined ? body : { ...body, appointmentDurationMin: duration };
+  return isDuration(appointmentDurationMin) ? { ...body, appointmentDurationMin } : body;
 }
 
 function coveredRanges({ isActive, ranges }: Day): Range[] {

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useId, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuCalendarX, LuSearchX } from 'react-icons/lu';
 import { DetailPane } from '@components/bookings/DetailPane';
 import { PagedResults } from '@components/bookings/PagedResults';
@@ -37,7 +38,6 @@ import {
 } from '@lib/date';
 import { dayPeriodOf } from '@lib/day-periods';
 import { groupBy } from '@lib/group';
-import { plural } from '@lib/plural';
 import { cx } from '@lib/cx';
 import { queryKeys } from '@lib/query-keys';
 import { AgendaRow, AgendaRows } from './AgendaRows';
@@ -54,11 +54,11 @@ const SEARCH_PARAM = 'busca';
 const RESET_SELECTION = [SELECTED_PARAM];
 
 const STATUS_TABS = [
-  { value: AGENDA_TABS.all, label: 'Todas', tab: 'all' },
-  { value: AGENDA_TABS.pending, label: 'A confirmar', tab: 'pending' },
-  { value: AGENDA_TABS.confirmed, label: 'Confirmadas', tab: 'confirmed' },
-  { value: AGENDA_TABS.awaiting, label: 'Aguardando registro', tab: 'awaiting' },
-  { value: AGENDA_TABS.history, label: 'Histórico', tab: 'history' },
+  { value: AGENDA_TABS.all, tab: 'all' },
+  { value: AGENDA_TABS.pending, tab: 'pending' },
+  { value: AGENDA_TABS.confirmed, tab: 'confirmed' },
+  { value: AGENDA_TABS.awaiting, tab: 'awaiting' },
+  { value: AGENDA_TABS.history, tab: 'history' },
 ] as const;
 
 type View = (typeof AGENDA_VIEWS)[keyof typeof AGENDA_VIEWS];
@@ -66,12 +66,7 @@ type StatusValue = (typeof STATUS_TABS)[number]['value'];
 
 const agendaLimits = (today: string) => ({ min: addYears(today, -1), max: addDays(today, 365) });
 
-const consultas = (total: number) => plural(total, 'consulta', 'consultas');
 const civilDay = (appointment: DoctorAppointment) => civilDateInSaoPaulo(new Date(appointment.startsAt));
-const periodLabel = (appointment: DoctorAppointment) => dayPeriodOf(appointment.startsAt).label;
-
-const dayHeading = (day: string, today: string) =>
-  `${day === today ? 'Hoje · ' : ''}${formatLongDay(middayOf(day))}`;
 
 interface SelectionProps {
   selectedId: string | undefined;
@@ -93,6 +88,7 @@ function rowFor({ selectedId, desktop, now, onView }: SelectionProps) {
 }
 
 export function DoctorAgendaPage() {
+  const { t } = useTranslation('doctorAgenda');
   const now = useNow();
   const today = civilDateInSaoPaulo(now);
   const detailId = useId();
@@ -149,6 +145,12 @@ export function DoctorAgendaPage() {
   const row = rowFor({ selectedId: selected?.id, desktop, now, onView: select });
   const pickDay = (next: string) => setDay(next, { reset: RESET_SELECTION });
   const weekCount = week.data?.length;
+  const periodLabel = (appointment: DoctorAppointment) =>
+    t(`periods.${dayPeriodOf(appointment.startsAt).id}`);
+  const dayHeading = (date: string) => {
+    const longDay = formatLongDay(middayOf(date));
+    return date === today ? t('agenda.todayHeading', { day: longDay }) : longDay;
+  };
   const detailState = {
     pending: selected ? actions.pendingFor(selected.id) : null,
     busy: actions.busy,
@@ -159,22 +161,22 @@ export function DoctorAgendaPage() {
   return (
     <>
       <PageHeader
-        title="Agenda"
+        title={t('agenda.title')}
         subtitle={
           current === AGENDA_VIEWS.week
             ? weekCount === undefined
-              ? 'Consultas da semana.'
-              : `${consultas(weekCount)} nesta semana`
-            : 'Todas as consultas marcadas com você.'
+              ? t('agenda.weekSubtitle')
+              : t('agenda.thisWeek', { count: weekCount })
+            : t('agenda.listSubtitle')
         }
       />
       <Tabs<View>
         id={VIEWS_ID}
-        label="Agenda"
+        label={t('agenda.views')}
         variant="line"
         items={[
-          { value: AGENDA_VIEWS.week, label: 'Agenda' },
-          { value: AGENDA_VIEWS.list, label: 'Consultas', count: allCount },
+          { value: AGENDA_VIEWS.week, label: t('agenda.weekView') },
+          { value: AGENDA_VIEWS.list, label: t('agenda.listView'), count: allCount },
         ]}
         value={current}
         onValueChange={(next) => setView(next, { reset: [...RESET_SELECTION, DAY_PARAM] })}
@@ -200,19 +202,19 @@ export function DoctorAgendaPage() {
           {() => (
             <Card className="flex flex-col gap-3 p-3 lg:p-4">
               <SearchInput
-                label="Buscar paciente"
-                placeholder="Buscar paciente"
+                label={t('agenda.search')}
+                placeholder={t('agenda.search')}
                 value={search}
                 maxLength={120}
                 onChange={(event) => setSearch(event.target.value)}
               />
               <Tabs<StatusValue>
                 id={STATUS_ID}
-                label="Situação"
+                label={t('agenda.status.label')}
                 variant="chip"
-                items={STATUS_TABS.map(({ value, label, tab }) => ({
+                items={STATUS_TABS.map(({ value, tab }) => ({
                   value,
-                  label,
+                  label: t(`agenda.status.${tab}`),
                   count: counts && tab !== 'all' ? counts[tab] : undefined,
                 }))}
                 value={list.tab.value}
@@ -229,7 +231,7 @@ export function DoctorAgendaPage() {
                 variant="plain"
                 ref={dayList}
                 tabIndex={-1}
-                aria-label={`Consultas de ${formatLongDay(middayOf(day))}`}
+                aria-label={t('agenda.dayLabel', { day: formatLongDay(middayOf(day)) })}
                 aria-busy={week.isPending}
                 className="overflow-hidden"
               >
@@ -245,8 +247,8 @@ export function DoctorAgendaPage() {
                         <EmptyState
                           still={dayChanged}
                           icon={<LuCalendarX />}
-                          title="Nenhuma consulta neste dia"
-                          description="Escolha outro dia na semana acima."
+                          title={t('agenda.emptyDay')}
+                          description={t('agenda.emptyDayHint')}
                         />
                       )}
                       {dayItems && dayItems.length > 0 && (
@@ -268,18 +270,16 @@ export function DoctorAgendaPage() {
                 <TabPanel tabsId={STATUS_ID} value={list.tab.value} className="flex flex-col gap-3">
                   <PagedResults<DoctorAppointment>
                     bare
-                    listLabel="Consultas"
+                    listLabel={t('agenda.listLabel')}
                     list={list}
-                    found={consultas}
+                    found={(count) => t('appointments', { count })}
                     resultsRef={results}
                     empty={
                       <Card variant="plain">
                         <EmptyState
                           icon={searchParam ? <LuSearchX /> : <LuCalendarX />}
-                          title="Nenhuma consulta encontrada"
-                          description={
-                            searchParam ? 'Tente outro nome.' : 'Não há consultas com essa situação.'
-                          }
+                          title={t('agenda.notFound')}
+                          description={searchParam ? t('agenda.notFoundSearch') : t('agenda.notFoundStatus')}
                         />
                       </Card>
                     }
@@ -289,7 +289,7 @@ export function DoctorAgendaPage() {
                         items={items}
                         now={now}
                         showNow={false}
-                        groupOf={(appointment) => dayHeading(civilDay(appointment), today)}
+                        groupOf={(appointment) => dayHeading(civilDay(appointment))}
                         row={row}
                       />
                     )}
@@ -300,7 +300,7 @@ export function DoctorAgendaPage() {
           </Swap>
           <DetailPane
             desktop={desktop}
-            label="Detalhes da consulta"
+            label={t('detail.title')}
             open={selected !== undefined}
             paneKey={selected?.id}
             desktopVisible={visible !== undefined}
@@ -319,8 +319,8 @@ export function DoctorAgendaPage() {
                 ) : (
                   <EmptyState
                     icon={<LuCalendarX />}
-                    title="Nenhuma consulta selecionada"
-                    description="Os detalhes aparecem aqui."
+                    title={t('agenda.noSelection')}
+                    description={t('agenda.noSelectionHint')}
                   />
                 )}
               </Swap>

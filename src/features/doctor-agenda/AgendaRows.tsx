@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { bookingStatus, hasStarted } from '@components/bookings/booking-display';
 import { DateTile } from '@components/bookings/DateTile';
 import { AnimatedList, ListRow, StatusChip } from '@components/ui';
@@ -15,9 +16,10 @@ type Entry =
   | { key: string; kind: 'row'; appointment: DoctorAppointment };
 
 function NowLine({ now }: { now: Date }) {
+  const { t } = useTranslation('doctorAgenda');
   return (
     <div className="text-danger-text after:bg-danger flex items-center gap-2.5 px-4 py-1 text-[0.6875rem] font-bold tracking-[0.05em] uppercase after:h-px after:flex-1 after:opacity-45 lg:px-5">
-      Agora · {formatTime(now.toISOString())}
+      {t('now', { time: formatTime(now.toISOString()) })}
     </div>
   );
 }

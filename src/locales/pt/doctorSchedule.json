@@ -1,0 +1,105 @@
+{
+  "title": "Horários de atendimento",
+  "subtitle": "Os pacientes só veem horários livres dentro destes períodos.",
+  "notFound": "Esta conta ainda não tem perfil médico. Peça a um administrador para concluir o cadastro.",
+  "saved": "Horários salvos.",
+  "savedOutside_one": "Horários salvos. {{count}} consulta ficou fora dos períodos.",
+  "savedOutside_other": "Horários salvos. {{count}} consultas ficaram fora dos períodos.",
+  "saving": "Salvando",
+  "save": "Salvar horários",
+  "saveShort": "Salvar",
+  "formLabel": "Horários de atendimento",
+  "daysLegend": "Dias e consultas",
+  "loading": "Carregando horários",
+  "ctaTitle": "Seus horários",
+  "slotsPerWeek_zero": "{{count}} horários por semana",
+  "slotsPerWeek_one": "{{count}} horário por semana",
+  "slotsPerWeek_other": "{{count}} horários por semana",
+  "warnings": {
+    "alert": "{{summary}}: {{dates}}. Nada foi cancelado; confira cada uma na sua agenda.",
+    "schedule_one": "{{count}} consulta futura ficou fora dos novos períodos",
+    "schedule_other": "{{count}} consultas futuras ficaram fora dos novos períodos",
+    "timeOff_one": "{{count}} consulta já estava marcada nesta data",
+    "timeOff_other": "{{count}} consultas já estavam marcadas nesta data"
+  },
+  "day": {
+    "off": "Sem atendimento",
+    "noRanges": "Nenhum período configurado",
+    "active": "Ativo",
+    "inactive": "Inativo",
+    "serve": {
+      "sunday": "Atender aos domingos",
+      "monday": "Atender às segundas-feiras",
+      "tuesday": "Atender às terças-feiras",
+      "wednesday": "Atender às quartas-feiras",
+      "thursday": "Atender às quintas-feiras",
+      "friday": "Atender às sextas-feiras",
+      "saturday": "Atender aos sábados"
+    },
+    "hours": "Horários de {{day}}",
+    "ranges": "Períodos de {{day}}",
+    "unitOpen": "Unidade aberta {{hours}}",
+    "unitClosed": "A unidade não abre neste dia.",
+    "add": "Adicionar período",
+    "full": "Máximo de {{max}} períodos.",
+    "noRoom": "Não cabe outro período no horário da unidade."
+  },
+  "range": {
+    "start": "{{day}}, início do período {{number}}",
+    "end": "{{day}}, fim do período {{number}}",
+    "to": "às",
+    "remove": "Remover período de {{start}} às {{end}}"
+  },
+  "errors": {
+    "endBeforeStart": "O fim precisa ser depois do início.",
+    "overlap": "Este período se sobrepõe a outro do mesmo dia.",
+    "outsideUnit": "Fora do horário da unidade ({{hours}})."
+  },
+  "duration": {
+    "title": "Consultas",
+    "label": "Duração de cada consulta",
+    "placeholder": "Escolha a duração",
+    "specialty": "Padrão da especialidade",
+    "hints": {
+      "15": "4 consultas por hora",
+      "20": "3 consultas por hora",
+      "30": "2 consultas por hora",
+      "45": "Para consultas longas",
+      "60": "1 consulta por hora"
+    },
+    "offer_zero": "Com essa duração, você oferece <strong>{{count}} horários</strong> por semana.",
+    "offer_one": "Com essa duração, você oferece <strong>{{count}} horário</strong> por semana.",
+    "offer_other": "Com essa duração, você oferece <strong>{{count}} horários</strong> por semana."
+  },
+  "timeOff": {
+    "title": "Folgas e bloqueios",
+    "description": "Dias sem horários livres para os pacientes.",
+    "add": "Bloquear",
+    "addLabel": "Bloquear uma data",
+    "listLabel": "Datas bloqueadas",
+    "noReason": "Sem motivo informado",
+    "remove": "Remover bloqueio de {{day}}",
+    "removeWithReason": "Remover bloqueio de {{day}} ({{reason}})",
+    "empty": "Nenhuma data bloqueada",
+    "emptyHint": "Bloqueie dias de férias, congressos ou feriados.",
+    "unblockDay": "Desbloquear {{day}}?",
+    "unblockFallback": "Desbloquear a data?",
+    "unblockDescription": "Os pacientes voltam a ver os horários livres deste dia.",
+    "unblock": "Desbloquear",
+    "removed": "Bloqueio removido.",
+    "pastDate": "Esta data já passou e não pode mais ser desbloqueada.",
+    "drawerTitle": "Bloquear uma data",
+    "submit": "Bloquear data",
+    "intro": "Os pacientes deixam de ver horários livres no dia. Consultas já marcadas continuam na sua agenda.",
+    "date": "Data",
+    "reason": "Motivo",
+    "reasonHint": "Opcional. Só você vê.",
+    "reasonPlaceholder": "Ex.: Congresso, férias",
+    "created": "Data bloqueada.",
+    "errors": {
+      "dateRequired": "Escolha a data.",
+      "dateRange": "Escolha hoje ou uma data em até {{days}} dias.",
+      "reasonMax": "Use até {{max}} caracteres."
+    }
+  }
+}

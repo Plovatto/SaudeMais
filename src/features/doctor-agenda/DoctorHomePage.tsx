@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuCalendarDays, LuCheck, LuClock } from 'react-icons/lu';
 import { NextCard, type NextItem } from '@components/bookings/NextCard';
 import { PageTitle } from '@components/layout/PageTitle';
@@ -32,31 +34,33 @@ import { useAppointmentActions } from './useAppointmentActions';
 
 const DOCTOR = areas.doctor.base;
 
-const ACTIONS: readonly QuickAction[] = [
+const quickActions = (t: TFunction<'doctorAgenda'>): readonly QuickAction[] => [
   {
     to: doctorAgendaUrl(),
-    title: 'Abrir agenda',
-    hint: 'Consultas de hoje e da semana',
+    title: t('home.openAgenda'),
+    hint: t('home.openAgendaHint'),
     icon: LuCalendarDays,
     primary: true,
   },
   {
     to: `${DOCTOR}/disponibilidade`,
-    title: 'Horários de atendimento',
-    hint: 'Dias, intervalos e folgas',
+    title: t('home.schedule'),
+    hint: t('home.scheduleHint'),
     icon: LuClock,
   },
 ];
 
-const untilText = (minutes: number) => {
-  if (minutes < 60) return `em ${minutes} min`;
+const untilText = (t: TFunction<'doctorAgenda'>, minutes: number) => {
+  if (minutes < 60) return t('home.inMinutes', { minutes });
+  const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return `em ${Math.floor(minutes / 60)} h${rest ? ` ${rest} min` : ''}`;
+  return rest ? t('home.inHoursMinutes', { hours, minutes: rest }) : t('home.inHours', { hours });
 };
 
 const dayOf = (iso: string) => civilDateInSaoPaulo(new Date(iso));
 
 export function DoctorHomePage() {
+  const { t } = useTranslation('doctorAgenda');
   const now = useNow();
   const today = civilDateInSaoPaulo(now);
   const home = useQuery({ ...doctorHomeQuery, refetchInterval: MINUTE_MS });
@@ -72,7 +76,8 @@ export function DoctorHomePage() {
     appointment,
     size: 'sm' as const,
   });
-  const when = (iso: string) => (dayOf(iso) === today ? `hoje às ${formatTime(iso)}` : whenText(iso));
+  const when = (iso: string) =>
+    dayOf(iso) === today ? t('home.todayAt', { time: formatTime(iso) }) : whenText(iso);
   const meta = ({ visitType, startsAt }: DoctorAppointment) =>
     `${visitTypeLabels[visitType]} · ${when(startsAt)}`;
 
@@ -85,12 +90,12 @@ export function DoctorHomePage() {
     return {
       onOpen: () => actions.view(appointment),
       startsAt: appointment.startsAt,
-      when: `${isToday ? 'Hoje' : formatShortDay(appointment.startsAt)} · ${formatTime(appointment.startsAt)}`,
+      when: `${isToday ? t('home.today') : formatShortDay(appointment.startsAt)} · ${formatTime(appointment.startsAt)}`,
       detail: `${appointment.patient.fullName} · ${visitTypeLabels[appointment.visitType]}`,
       tag: isToday && (
         <span className="bg-role-soft text-role-text inline-flex items-center gap-[5px] rounded-full px-2.5 py-[3px] text-xs font-semibold whitespace-nowrap tabular-nums">
           <LuClock aria-hidden className="size-3" />
-          {untilText(minutes)}
+          {untilText(t, minutes)}
         </span>
       ),
     };
@@ -98,24 +103,24 @@ export function DoctorHomePage() {
 
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
-      <PageTitle className="sr-only">Início</PageTitle>
+      <PageTitle className="sr-only">{t('home.title')}</PageTitle>
       <HomeNotice notification={data?.lastNotification} pending={home.isPending} role="doctor" />
       <div className="@container">
         <div className="grid grid-cols-1 items-start gap-4 lg:gap-5 @min-[880px]:grid-cols-[minmax(0,1fr)_360px] @min-[880px]:items-stretch">
           <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
             <div className={stagger(0)}>
               <NextCard
-                label="Próxima consulta"
+                label={t('home.next')}
                 query={next}
                 next={next.data ? nextItem(next.data) : undefined}
                 empty={{
-                  title: 'Nenhuma consulta confirmada por vir',
-                  text: 'Veja a agenda dos próximos dias.',
+                  title: t('home.nextEmptyTitle'),
+                  text: t('home.nextEmptyText'),
                 }}
               />
             </div>
             <div className={stagger(1)}>
-              <QuickActions label="Atalhos" actions={ACTIONS} />
+              <QuickActions label={t('home.shortcuts')} actions={quickActions(t)} />
             </div>
             <Reveal
               value={data && data.awaitingRecord.length > 0 ? data.awaitingRecord : null}
@@ -124,7 +129,7 @@ export function DoctorHomePage() {
               {(awaiting) => (
                 <div className={stagger(2)}>
                   <AppointmentQueue
-                    title="Aguardando registro"
+                    title={t('home.awaiting')}
                     total={data?.counts.awaiting}
                     items={awaiting}
                     more={doctorAgendaUrl(AGENDA_TABS.awaiting)}
@@ -155,7 +160,7 @@ export function DoctorHomePage() {
             <div className={cx(stagger(3), 'flex flex-1 flex-col *:flex-1')}>
               <AppointmentQueue
                 sectionRef={requests}
-                title="Pedidos a confirmar"
+                title={t('home.requests')}
                 total={data?.counts.pending}
                 items={data?.pending}
                 more={doctorAgendaUrl(AGENDA_TABS.pending)}
@@ -169,8 +174,8 @@ export function DoctorHomePage() {
                     ) : data ? (
                       <EmptyState
                         icon={<LuCheck />}
-                        title="Tudo confirmado"
-                        description="Novos pedidos de consulta aparecem aqui."
+                        title={t('home.allConfirmed')}
+                        description={t('home.allConfirmedHint')}
                         className="gap-5 py-[60px]"
                       />
                     ) : (
@@ -186,7 +191,7 @@ export function DoctorHomePage() {
                         size="sm"
                         onClick={() => actions.cancel(appointment)}
                       >
-                        Recusar
+                        {t('detail.decline')}
                         <ActionTarget appointment={appointment} />
                       </Button>
                     )}

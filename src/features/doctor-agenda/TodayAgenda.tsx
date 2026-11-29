@@ -1,4 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import {
   ListMessage,
   ListSkeleton,
@@ -10,7 +11,6 @@ import {
 } from '@components/ui';
 import { doctorAgendaUrl } from '@constants/doctor-agenda';
 import type { DoctorAppointment } from '@lib/api/models';
-import { plural } from '@lib/plural';
 import { AgendaRow, AgendaRows } from './AgendaRows';
 
 export interface TodayAgendaProps {
@@ -20,21 +20,22 @@ export interface TodayAgendaProps {
 }
 
 export function TodayAgenda({ query, now, onView }: TodayAgendaProps) {
+  const { t } = useTranslation('doctorAgenda');
   const items = query.data;
 
   return (
     <SectionCard
-      title="Agenda de hoje"
+      title={t('today.title')}
       flush
       aria-busy={query.isPending}
       action={
         <>
           {items && (
             <span className="text-text-muted text-[0.8125rem] whitespace-nowrap tabular-nums">
-              {plural(items.length, 'consulta', 'consultas')}
+              {t('appointments', { count: items.length })}
             </span>
           )}
-          <SectionLink to={doctorAgendaUrl()}>Ver tudo</SectionLink>
+          <SectionLink to={doctorAgendaUrl()}>{t('today.seeAll')}</SectionLink>
         </>
       }
     >
@@ -43,7 +44,7 @@ export function TodayAgenda({ query, now, onView }: TodayAgendaProps) {
           {query.isError && !items && (
             <QueryError padded error={query.error} onRetry={() => void query.refetch()} />
           )}
-          {items?.length === 0 && <ListMessage>Sem consultas hoje.</ListMessage>}
+          {items?.length === 0 && <ListMessage>{t('today.empty')}</ListMessage>}
           {items && items.length > 0 && (
             <AgendaRows
               items={items}

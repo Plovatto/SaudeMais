@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AnimatedList, Avatar, CountBadge, RowText, SectionCard, SectionLink, Swap } from '@components/ui';
 import type { DoctorAppointment } from '@lib/api/models';
 
@@ -27,6 +28,7 @@ export function AppointmentQueue({
   placeholder,
   sectionRef,
 }: AppointmentQueueProps) {
+  const { t } = useTranslation('doctorAgenda');
   return (
     <SectionCard
       ref={sectionRef}
@@ -41,8 +43,8 @@ export function AppointmentQueue({
             <CountBadge inline className={badge}>
               {total}
             </CountBadge>
-            <span className="sr-only">{total} no total</span>
-            {items && total > items.length && <SectionLink to={more}>Ver todos</SectionLink>}
+            <span className="sr-only">{t('queue.total', { total })}</span>
+            {items && total > items.length && <SectionLink to={more}>{t('queue.seeAll')}</SectionLink>}
           </>
         )
       }
@@ -67,7 +69,7 @@ export function AppointmentQueue({
                     title={
                       <>
                         {appointment.patient.fullName}
-                        <span className="sr-only">, ver detalhes</span>
+                        <span className="sr-only">{t('queue.viewDetails')}</span>
                       </>
                     }
                     meta={meta(appointment)}

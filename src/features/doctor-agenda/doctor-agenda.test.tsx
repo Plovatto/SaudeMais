@@ -1,9 +1,10 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubMatchMedia } from '@/test/match-media';
 import { renderApp, serveApi, type ApiCall } from '@/test/render-app';
 import { SEARCH_DELAY_MS } from '@hooks/useDebouncedValue';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
+import { i18n } from '@lib/i18n';
 import { genericErrorMessage } from '@lib/messages/errors';
 import { todayInSaoPaulo } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
@@ -931,5 +932,81 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     expect(screen.getByText('Não há consultas com essa situação.')).toBeVisible();
     await user.click(screen.getByRole('tab', { name: /^Confirmadas/ }));
     expect(await screen.findByText('Não há consultas com essa situação.')).toBeVisible();
+  });
+});
+
+describe('doctor agenda in English', { timeout: 15_000 }, () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  afterEach(async () => {
+    vi.useRealTimers();
+    await i18n.changeLanguage('pt');
+  });
+
+  it('shows the week, the periods and the detail in English', async () => {
+    nearDay();
+    serve({
+      lists: {
+        all: [appointment('a1'), confirmed('a2', { startsAt: AFTERNOON, ...patient('p2', 'Jair Oliveira') })],
+      },
+      locale: 'en',
+    });
+    const { user } = renderApp(`/medico/agenda?dia=${DAY}`);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Agenda' })).toBeVisible();
+    expect(await screen.findByText('2 appointments this week')).toBeVisible();
+    expect(screen.getByRole('tab', { name: /^Appointments/ })).toBeVisible();
+    const week = screen.getByRole('region', { name: 'Week' });
+    expect(within(week).getByRole('button', { name: /January 10, 2 appointments$/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(within(week).getByRole('button', { name: /January 11, 0 appointments$/ })).toBeVisible();
+    expect(within(week).getByRole('button', { name: 'Previous week' })).toBeVisible();
+    const day = screen.getByRole('region', { name: /^Appointments on Thursday, January 10/ });
+    expect(
+      within(day)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent?.split('·')[0]),
+    ).toEqual([
+      'Morning',
+      expect.stringContaining('Andreia Soares'),
+      'Afternoon',
+      expect.stringContaining('Jair Oliveira'),
+    ]);
+
+    await user.click(within(day).getByRole('button', { name: /^Andreia Soares/ }));
+    const detail = within(screen.getByRole('dialog', { name: 'Appointment details' }));
+    expect(detail.getByText('Routine')).toBeVisible();
+    expect(detail.getByText("Patient's phone")).toBeVisible();
+    expect(detail.getByRole('button', { name: /^Confirm: Andreia Soares/ })).toBeVisible();
+    expect(detail.getByRole('button', { name: /^Decline: Andreia Soares/ })).toBeVisible();
+  });
+
+  it('validates the completion form in English', async () => {
+    serve({
+      lists: { awaiting: [unrecorded('a1')] },
+      action: () => ({ status: 200, body: {} }),
+      locale: 'en',
+    });
+    const { user } = renderApp(AWAITING_URL);
+
+    expect(await screen.findByRole('tab', { name: /^Awaiting record/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await user.click(await screen.findByRole('button', { name: /^Andreia Soares/ }));
+    const detail = within(screen.getByRole('dialog', { name: 'Appointment details' }));
+    await user.click(detail.getByRole('button', { name: /^Complete/ }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Complete appointment' }));
+    expect(dialog.getByRole('group', { name: 'Blood pressure' })).toBeVisible();
+    await user.type(dialog.getByRole('textbox', { name: 'Diastolic (mmHg)' }), '80');
+    await user.type(dialog.getByRole('textbox', { name: 'Weight (kg)' }), '900');
+    await user.click(dialog.getByRole('button', { name: 'Complete appointment' }));
+
+    expect(await dialog.findByText('Enter the systolic pressure along with the diastolic.')).toBeVisible();
+    expect(dialog.getByText('Weight ranges from 1 to 500 kg.')).toBeVisible();
   });
 });

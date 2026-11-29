@@ -1,0 +1,14 @@
+{
+  "labels": {
+    "first_visit": "First visit",
+    "routine": "Routine",
+    "follow_up": "Follow-up",
+    "exam_review": "Test results review"
+  },
+  "hints": {
+    "first_visit": "First time with this doctor",
+    "routine": "Regular checkup",
+    "follow_up": "Back after a recent visit",
+    "exam_review": "Show your results to the doctor"
+  }
+}

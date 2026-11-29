@@ -1,8 +1,10 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState, type RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { isStale, staleMessages } from '@components/bookings/stale-appointment';
 import { ConfirmDialog, useToast } from '@components/ui';
 import type { DoctorAppointment, HealthMetricsInput } from '@lib/api/models';
+import { formatDateTime } from '@lib/date';
 import { canTakeFocus } from '@lib/focus';
 import { errorMessage } from '@lib/messages/errors';
 import { CompleteDialog } from './CompleteDialog';
@@ -17,6 +19,7 @@ interface Request {
 }
 
 export function useDecisions(refresh: () => Promise<unknown>, fallbackFocus: RefObject<HTMLElement | null>) {
+  const { t } = useTranslation('doctorAgenda');
   const { show } = useToast();
   const [asking, setAsking] = useState<Request | null>(null);
   const close = () => setAsking(null);
@@ -29,7 +32,7 @@ export function useDecisions(refresh: () => Promise<unknown>, fallbackFocus: Ref
     mutationFn: ({ decision, appointment, metrics }: Request) => decision.send(appointment, metrics),
     onMutate: () => document.activeElement,
     onSuccess: async (_data, { decision }, trigger) => {
-      show({ message: decision.success, tone: 'success' });
+      show({ message: t(`decisions.${decision.key}.success`), tone: 'success' });
       await settle(trigger);
     },
     onError: async (error, { decision }, trigger) => {
@@ -58,9 +61,16 @@ export function useDecisions(refresh: () => Promise<unknown>, fallbackFocus: Ref
       <>
         <ConfirmDialog
           open={confirmation !== undefined}
-          title={confirmation?.title ?? ''}
-          description={asking && confirmation?.description(asking.appointment)}
-          confirmLabel={confirmation?.confirmLabel ?? ''}
+          title={confirmation ? t(`decisions.${confirmation}.title`) : ''}
+          description={
+            asking &&
+            confirmation &&
+            t(`decisions.${confirmation}.description`, {
+              patient: asking.appointment.patient.fullName,
+              date: formatDateTime(asking.appointment.startsAt),
+            })
+          }
+          confirmLabel={confirmation ? t(`decisions.${confirmation}.confirm`) : ''}
           loading={mutation.isPending}
           onConfirm={() => asking && run(asking)}
           onClose={close}

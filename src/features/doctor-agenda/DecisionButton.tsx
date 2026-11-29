@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button, type ButtonProps } from '@components/ui';
 import type { DoctorAppointment } from '@lib/api/models';
 import { formatDateTime } from '@lib/date';
@@ -34,6 +35,7 @@ export function DecisionButton({
   size,
   icon = decision.icon,
 }: DecisionButtonProps) {
+  const { t } = useTranslation('doctorAgenda');
   if (!appointment.actions[decision.flag]) return null;
   return (
     <Button
@@ -42,10 +44,10 @@ export function DecisionButton({
       icon={icon}
       loading={pending === decision}
       disabled={busy && pending !== decision}
-      loadingLabel={decision.loadingLabel}
+      loadingLabel={t(`decisions.${decision.key}.loading`)}
       onClick={() => onDecide(decision, appointment)}
     >
-      {decision.label}
+      {t(`decisions.${decision.key}.label`)}
       <ActionTarget appointment={appointment} />
     </Button>
   );

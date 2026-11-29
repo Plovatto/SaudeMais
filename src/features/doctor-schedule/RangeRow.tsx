@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { LuClock } from 'react-icons/lu';
 import { FormDropdown } from '@components/forms/FormFields';
 import { CloseButton, Dropdown, FieldError, IconSlot } from '@components/ui';
@@ -30,18 +31,14 @@ export function RangeRow({
   onRemove,
   snapshot,
 }: RangeRowProps) {
+  const { t } = useTranslation('doctorSchedule');
   const errorId = useId();
   const path = rangePath(weekday, index);
   const live = useWatch({ control: form.control, name: path });
   const { startMin, endMin } = snapshot ?? live;
-  const time = (
-    key: 'startMin' | 'endMin',
-    label: string,
-    { values, options }: TimeOptions,
-    current: number,
-  ) => {
+  const time = (key: 'startMin' | 'endMin', { values, options }: TimeOptions, current: number) => {
     const shared = {
-      label: `${dayName}, ${label} do período ${index + 1}`,
+      label: t(key === 'startMin' ? 'range.start' : 'range.end', { day: dayName, number: index + 1 }),
       labelHidden: true,
       compact: true,
       placeholder: '',
@@ -63,15 +60,15 @@ export function RangeRow({
           <LuClock />
         </IconSlot>
         <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 lg:max-w-80">
-          {time('startMin', 'início', options.start, startMin)}
+          {time('startMin', options.start, startMin)}
           <span aria-hidden className="text-text-muted text-[0.8125rem]">
-            às
+            {t('range.to')}
           </span>
-          {time('endMin', 'fim', options.end, endMin)}
+          {time('endMin', options.end, endMin)}
         </div>
         <CloseButton
           data-remove-range
-          label={`Remover período de ${fromMinutes(startMin)} às ${fromMinutes(endMin)}`}
+          label={t('range.remove', { start: fromMinutes(startMin), end: fromMinutes(endMin) })}
           onClick={onRemove}
           className="text-danger-text can-hover:bg-danger-soft can-hover:text-danger-text ms-auto"
         />

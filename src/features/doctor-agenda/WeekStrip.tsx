@@ -1,8 +1,8 @@
+import { useTranslation } from 'react-i18next';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { Button, Card, IconButton, SlidingIndicator } from '@components/ui';
 import { cx } from '@lib/cx';
 import { dayTile, formatLongDay, formatMonth, middayOf } from '@lib/date';
-import { plural } from '@lib/plural';
 
 const stepButton = 'border-border-strong can-hover:bg-surface-muted border';
 
@@ -31,23 +31,29 @@ export function WeekStrip({
   canStepBack = true,
   canStepForward = true,
 }: WeekStripProps) {
+  const { t } = useTranslation('doctorAgenda');
   return (
-    <Card as="section" variant="plain" aria-label="Semana" className="flex flex-col gap-3 p-3 lg:p-4">
+    <Card
+      as="section"
+      variant="plain"
+      aria-label={t('week.label')}
+      className="flex flex-col gap-3 p-3 lg:p-4"
+    >
       <div className="flex items-center gap-3">
         <p className="text-text flex-1 font-semibold">{formatMonth(middayOf(selected))}</p>
-        <div role="group" aria-label="Navegar na agenda" className="flex items-center gap-1.5">
+        <div role="group" aria-label={t('week.navigate')} className="flex items-center gap-1.5">
           <IconButton
-            label="Semana anterior"
+            label={t('week.previous')}
             icon={<LuChevronLeft />}
             className={stepButton}
             disabled={!canStepBack}
             onClick={() => onStep(-1)}
           />
           <Button variant="secondary" size="sm" className="lg:min-h-9" onClick={onToday}>
-            Hoje
+            {t('week.today')}
           </Button>
           <IconButton
-            label="Próxima semana"
+            label={t('week.next')}
             icon={<LuChevronRight />}
             className={stepButton}
             disabled={!canStepForward}
@@ -103,7 +109,7 @@ export function WeekStrip({
                 </span>{' '}
                 <b className="text-lg/none font-semibold tabular-nums">{number}</b>
                 <span className="sr-only">
-                  {`, ${formatLongDay(middayOf(day))}${count === undefined ? '' : `, ${plural(count, 'consulta', 'consultas')}`}`}
+                  {`, ${formatLongDay(middayOf(day))}${count === undefined ? '' : `, ${t('appointments', { count })}`}`}
                 </span>
                 <i
                   aria-hidden

@@ -1,0 +1,14 @@
+{
+  "labels": {
+    "first_visit": "Primeira consulta",
+    "routine": "Rotina",
+    "follow_up": "Retorno",
+    "exam_review": "Avaliação de exames"
+  },
+  "hints": {
+    "first_visit": "Primeira vez com este médico",
+    "routine": "Acompanhamento periódico",
+    "follow_up": "Volta depois de uma consulta recente",
+    "exam_review": "Mostrar resultados ao médico"
+  }
+}

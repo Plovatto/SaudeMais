@@ -1,0 +1,105 @@
+{
+  "title": "Office hours",
+  "subtitle": "Patients only see open slots within these time ranges.",
+  "notFound": "This account doesn't have a doctor profile yet. Ask an administrator to finish the setup.",
+  "saved": "Hours saved.",
+  "savedOutside_one": "Hours saved. {{count}} appointment fell outside the time ranges.",
+  "savedOutside_other": "Hours saved. {{count}} appointments fell outside the time ranges.",
+  "saving": "Saving",
+  "save": "Save hours",
+  "saveShort": "Save",
+  "formLabel": "Office hours",
+  "daysLegend": "Days and appointments",
+  "loading": "Loading hours",
+  "ctaTitle": "Your hours",
+  "slotsPerWeek_zero": "{{count}} slots per week",
+  "slotsPerWeek_one": "{{count}} slot per week",
+  "slotsPerWeek_other": "{{count}} slots per week",
+  "warnings": {
+    "alert": "{{summary}}: {{dates}}. Nothing was canceled; check each one in your agenda.",
+    "schedule_one": "{{count}} upcoming appointment fell outside the new time ranges",
+    "schedule_other": "{{count}} upcoming appointments fell outside the new time ranges",
+    "timeOff_one": "{{count}} appointment was already booked on this date",
+    "timeOff_other": "{{count}} appointments were already booked on this date"
+  },
+  "day": {
+    "off": "Not working",
+    "noRanges": "No time ranges set",
+    "active": "On",
+    "inactive": "Off",
+    "serve": {
+      "sunday": "Work on Sundays",
+      "monday": "Work on Mondays",
+      "tuesday": "Work on Tuesdays",
+      "wednesday": "Work on Wednesdays",
+      "thursday": "Work on Thursdays",
+      "friday": "Work on Fridays",
+      "saturday": "Work on Saturdays"
+    },
+    "hours": "{{day}} hours",
+    "ranges": "{{day}} time ranges",
+    "unitOpen": "Unit open {{hours}}",
+    "unitClosed": "The unit is closed on this day.",
+    "add": "Add time range",
+    "full": "Up to {{max}} time ranges.",
+    "noRoom": "No room for another time range within the unit's hours."
+  },
+  "range": {
+    "start": "{{day}}, start of time range {{number}}",
+    "end": "{{day}}, end of time range {{number}}",
+    "to": "to",
+    "remove": "Remove time range from {{start}} to {{end}}"
+  },
+  "errors": {
+    "endBeforeStart": "The end must be after the start.",
+    "overlap": "This time range overlaps another one on the same day.",
+    "outsideUnit": "Outside the unit's hours ({{hours}})."
+  },
+  "duration": {
+    "title": "Appointments",
+    "label": "Length of each appointment",
+    "placeholder": "Choose the length",
+    "specialty": "Specialty default",
+    "hints": {
+      "15": "4 appointments per hour",
+      "20": "3 appointments per hour",
+      "30": "2 appointments per hour",
+      "45": "For longer appointments",
+      "60": "1 appointment per hour"
+    },
+    "offer_zero": "With this length, you offer <strong>{{count}} slots</strong> per week.",
+    "offer_one": "With this length, you offer <strong>{{count}} slot</strong> per week.",
+    "offer_other": "With this length, you offer <strong>{{count}} slots</strong> per week."
+  },
+  "timeOff": {
+    "title": "Time off and blocks",
+    "description": "Days with no open slots for patients.",
+    "add": "Block",
+    "addLabel": "Block a date",
+    "listLabel": "Blocked dates",
+    "noReason": "No reason given",
+    "remove": "Remove block on {{day}}",
+    "removeWithReason": "Remove block on {{day}} ({{reason}})",
+    "empty": "No blocked dates",
+    "emptyHint": "Block vacation days, conferences or holidays.",
+    "unblockDay": "Unblock {{day}}?",
+    "unblockFallback": "Unblock the date?",
+    "unblockDescription": "Patients will see this day's open slots again.",
+    "unblock": "Unblock",
+    "removed": "Block removed.",
+    "pastDate": "This date has already passed and can no longer be unblocked.",
+    "drawerTitle": "Block a date",
+    "submit": "Block date",
+    "intro": "Patients stop seeing open slots on this day. Appointments already booked stay on your agenda.",
+    "date": "Date",
+    "reason": "Reason",
+    "reasonHint": "Optional. Only you can see it.",
+    "reasonPlaceholder": "E.g., conference, vacation",
+    "created": "Date blocked.",
+    "errors": {
+      "dateRequired": "Choose the date.",
+      "dateRange": "Choose today or a date within {{days}} days.",
+      "reasonMax": "Use up to {{max}} characters."
+    }
+  }
+}
