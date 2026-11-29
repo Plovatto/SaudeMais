@@ -72,7 +72,7 @@
     "offer_other": "With this length, you offer <strong>{{count}} slots</strong> per week."
   },
   "timeOff": {
-    "title": "Days off and blocks",
+    "title": "Time off and blocks",
     "description": "Days with no open slots for patients.",
     "add": "Block",
     "addLabel": "Block a date",

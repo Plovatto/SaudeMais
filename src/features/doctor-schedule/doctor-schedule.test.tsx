@@ -917,7 +917,7 @@ describe('doctor schedule in English', { timeout: 15_000 }, () => {
     await user.click(screen.getByRole('option', { name: /^20 minutes/ }));
     expect(screen.getByText('36 slots per week')).toBeInTheDocument();
 
-    const card = await sectionOf('Days off and blocks');
+    const card = await sectionOf('Time off and blocks');
     const rows = within(await card.findByRole('list', { name: 'Blocked dates' })).getAllByRole('listitem');
     expect(rows[1]).toHaveTextContent('No reason given');
     await user.click(
@@ -930,7 +930,7 @@ describe('doctor schedule in English', { timeout: 15_000 }, () => {
     serve({ locale: 'en' });
     const { user } = renderApp(PAGE);
 
-    await user.click((await sectionOf('Days off and blocks')).getByRole('button', { name: 'Block a date' }));
+    await user.click((await sectionOf('Time off and blocks')).getByRole('button', { name: 'Block a date' }));
     const drawer = within(await screen.findByRole('dialog', { name: 'Block a date' }));
     await user.click(drawer.getByRole('button', { name: 'Block date' }));
 
