@@ -2,8 +2,10 @@ import type { TFunction } from 'i18next';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCalendar, LuClock, LuFileText, LuHash, LuMapPin, LuPhone } from 'react-icons/lu';
+import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
 import { CancellationNote, PhoneLink } from '@components/bookings/BookingDetails';
 import { bookingStatus, bookingTitle, hasStarted, isMuted } from '@components/bookings/booking-display';
+import { ConfirmAttendanceButton } from '@components/bookings/ConfirmAttendanceButton';
 import { DateTile } from '@components/bookings/DateTile';
 import { rescheduleBlockedNotes, reschedulesLeftText } from '@components/bookings/reschedule-text';
 import {
@@ -148,6 +150,7 @@ export function BookingDetail({
     <article aria-labelledby={titleId} className="flex flex-col">
       <header className={cx(headerBar, 'py-3.5')}>
         <StatusChip tone={status.tone}>{status.label}</StatusChip>
+        {booking.attendanceConfirmedAt && <AttendanceBadge confirmedAt={booking.attendanceConfirmedAt} />}
         <span className="flex-1" />
         {onClose && <CloseButton onClick={onClose} />}
       </header>
@@ -192,9 +195,20 @@ export function BookingDetail({
           {() => <Tips id={tipsId} {...tipsFor(booking, t)} />}
         </Reveal>
       </div>
-      <Reveal value={actions.canCancel || actions.canReschedule || booking.hasResult || null}>
+      <Reveal
+        value={
+          actions.canCancel ||
+          actions.canReschedule ||
+          actions.canConfirmAttendance ||
+          booking.hasResult ||
+          null
+        }
+      >
         {() => (
           <footer className={cx(footerBar, 'flex flex-wrap gap-x-2.5 gap-y-2 px-4 pt-[22px] pb-4 lg:px-5')}>
+            {actions.canConfirmAttendance && (
+              <ConfirmAttendanceButton booking={booking} className={cx(footerButton, 'basis-full')} />
+            )}
             {actions.canCancel && (
               <Button
                 variant="danger-soft-outline"

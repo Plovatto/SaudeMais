@@ -47,6 +47,7 @@ type AuthScreenName =
   | 'ForgotPasswordPage'
   | 'ResetPasswordPage'
   | 'ConfirmEmailPage'
+  | 'AttendancePage'
   | 'TermsPage'
   | 'PrivacyPage'
   | 'RoleSelectPage';
@@ -186,6 +187,7 @@ export const routes: RouteObject[] = [
             lazy: authScreen('ConfirmEmailPage'),
             surface: 'brand',
           }),
+          page('presenca', 'pages.attendance', { lazy: authScreen('AttendancePage'), surface: 'brand' }),
           { path: '403', handle: { title: 'pages.forbidden' }, Component: ForbiddenPage },
           notFound,
         ],

@@ -213,6 +213,32 @@ describe('patient home', { timeout: 15_000 }, () => {
     expect(region.getByRole('link', { name: label })).toHaveAttribute('href', '/paciente/agendamentos');
   });
 
+  it('lets the patient confirm attendance from the next booking and then shows the badge', async () => {
+    const pendingAttendance = booking('b1', {
+      actions: { ...booking('b1').actions, canConfirmAttendance: true },
+    });
+    let upcoming = [pendingAttendance];
+    const { calls } = serveApi(['patient'], {
+      '/api/patient/home': () => ({ status: 200, body: homeBody({ upcoming }) }),
+      '/api/patient/exam-results': () => ({ status: 200, body: resultsBody() }),
+      '/api/patient/bookings/b1/attendance': () => {
+        upcoming = [booking('b1', { attendanceConfirmedAt: '2030-07-18T12:00:00.000Z' })];
+        return { status: 200, body: { attendanceConfirmedAt: '2030-07-18T12:00:00.000Z' } };
+      },
+    });
+    const { user } = renderApp('/paciente');
+
+    await user.click(await screen.findByRole('button', { name: 'Confirmar presença' }));
+
+    expect(await screen.findByText('Presença confirmada. Até lá!')).toBeVisible();
+    expect(calls.find((call) => call.method === 'POST')?.body).toEqual({ startsAt: FUTURE });
+    const next = await screen.findByRole('link', { name: /Presença confirmada/ });
+    expect(next).toHaveAttribute('href', '/paciente/agendamentos?id=b1');
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Confirmar presença' })).not.toBeInTheDocument(),
+    );
+  });
+
   it('invites to book when nothing is booked', async () => {
     serveHome({ upcoming: [] });
     renderApp('/paciente');

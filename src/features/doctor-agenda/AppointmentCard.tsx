@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LuCircleX, LuClock, LuFileText, LuMapPin, LuPhone } from 'react-icons/lu';
+import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
 import { CancellationNote, Note, PhoneLink } from '@components/bookings/BookingDetails';
 import { bookingStatus, hasStarted } from '@components/bookings/booking-display';
 import { DateTile } from '@components/bookings/DateTile';
@@ -29,9 +30,14 @@ export function AppointmentStatus({
 }) {
   const status = bookingStatus(appointment, 'doctor');
   return (
-    <StatusChip tone={status.tone} icon={status.icon} className={className}>
-      {status.label}
-    </StatusChip>
+    <span className={cx('flex flex-wrap items-center gap-1.5', className)}>
+      <StatusChip tone={status.tone} icon={status.icon}>
+        {status.label}
+      </StatusChip>
+      {appointment.attendanceConfirmedAt && (
+        <AttendanceBadge confirmedAt={appointment.attendanceConfirmedAt} />
+      )}
+    </span>
   );
 }
 
