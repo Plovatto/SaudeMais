@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { PageColumn } from '@components/layout/PageColumn';
 import { PageHeader } from '@components/layout/PageHeader';
 import { useAreaRole } from '@components/layout/route-handle';
-import { Card, Pagination, Skeleton, Swap } from '@components/ui';
+import { Card, CardFooter, Pagination, Skeleton, Swap } from '@components/ui';
 import { headerBar } from '@components/ui/styles';
 import { areas, type Role } from '@constants/areas';
 import { useClampedPage, usePageParam } from '@hooks/usePageParam';
@@ -59,8 +59,12 @@ export function NotificationsPage() {
         >
           <UnreadSummary role={role} />
           <NotificationList query={query} role={role} variant="page" placeholders={4} />
+          {query.data?.total ? (
+            <CardFooter>
+              <Pagination page={page} totalPages={lastPage} onPageChange={(next) => setPage(next)} />
+            </CardFooter>
+          ) : null}
         </Card>
-        <Pagination page={page} totalPages={lastPage} onPageChange={(next) => setPage(next)} />
       </div>
     </PageColumn>
   );

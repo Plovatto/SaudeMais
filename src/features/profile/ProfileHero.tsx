@@ -38,7 +38,7 @@ export function ProfileHero({ user, role, onEdit }: ProfileHeroProps) {
         <Button
           icon={<LuPencil />}
           onClick={onEdit}
-          className="mt-1.5 w-full max-sm:min-h-[50px] max-sm:text-[0.9375rem] sm:mt-[42px] sm:mb-1 sm:w-auto"
+          className="mt-1.5 w-full max-sm:min-h-11 max-sm:text-[0.9375rem] sm:mt-5 sm:w-auto sm:self-start lg:mt-[22px]"
         >
           Editar perfil
         </Button>

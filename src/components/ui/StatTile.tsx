@@ -56,35 +56,37 @@ function Sparkline({ values }: { values: readonly number[] }) {
     .join(' ');
   const last = values.at(-1) ?? 0;
   return (
-    <div aria-hidden className="relative mt-2.5 h-10 max-[560px]:mt-2 max-[560px]:h-[34px]">
-      <svg
-        key={`line-${values.join()}`}
-        viewBox="0 0 100 36"
-        preserveAspectRatio="none"
-        className="motion-safe:animate-wipe-x block size-full"
-      >
-        <defs>
-          <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="var(--chart-1)" stopOpacity="0.22" />
-            <stop offset="1" stopColor="var(--chart-1)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path d={`${path} L100,36 L0,36 Z`} fill={`url(#${gradient})`} />
-        <path
-          d={path}
-          fill="none"
-          stroke="var(--chart-1)"
-          strokeWidth="2"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
+    <div aria-hidden className="mt-auto pt-2.5 max-[560px]:pt-2">
+      <div className="relative h-10 max-[560px]:h-[34px]">
+        <svg
+          key={`line-${values.join()}`}
+          viewBox="0 0 100 36"
+          preserveAspectRatio="none"
+          className="motion-safe:animate-wipe-x block size-full"
+        >
+          <defs>
+            <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stopColor="var(--chart-1)" stopOpacity="0.22" />
+              <stop offset="1" stopColor="var(--chart-1)" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d={`${path} L100,36 L0,36 Z`} fill={`url(#${gradient})`} />
+          <path
+            d={path}
+            fill="none"
+            stroke="var(--chart-1)"
+            strokeWidth="2"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        <span
+          key={`dot-${values.join()}`}
+          className="bg-chart-1 motion-safe:animate-badge absolute end-0 -mt-[5px] size-2.5 translate-x-1/2 rounded-full shadow-[0_0_0_2px_var(--surface)] motion-safe:[animation-delay:500ms]"
+          style={{ top: `${((y(last) / 36) * 100).toFixed(1)}%` }}
         />
-      </svg>
-      <span
-        key={`dot-${values.join()}`}
-        className="bg-chart-1 motion-safe:animate-badge absolute end-0 -mt-[5px] size-2.5 translate-x-1/2 rounded-full shadow-[0_0_0_2px_var(--surface)] motion-safe:[animation-delay:500ms]"
-        style={{ top: `${((y(last) / 36) * 100).toFixed(1)}%` }}
-      />
+      </div>
     </div>
   );
 }
@@ -100,6 +102,7 @@ export function StatTile({
   compact = false,
   className,
 }: StatTileProps) {
+  const sparkline = !compact && trend !== undefined && trend.length > 1;
   return (
     <Card
       as="section"
@@ -130,6 +133,7 @@ export function StatTile({
           className={cx(
             'text-text leading-[1.15] font-[650] tracking-[-0.02em] tabular-nums',
             compact ? 'text-[1.375rem]' : 'text-[1.75rem] max-[560px]:text-[1.375rem]',
+            !sparkline && 'mt-auto',
           )}
         >
           {typeof value === 'number' ? <AnimatedNumber value={value} format={format} /> : value}
@@ -141,7 +145,7 @@ export function StatTile({
           {foot && <span className="text-text-muted text-xs">{foot}</span>}
         </p>
       )}
-      {!compact && trend && trend.length > 1 && <Sparkline values={trend} />}
+      {sparkline && <Sparkline values={trend} />}
     </Card>
   );
 }

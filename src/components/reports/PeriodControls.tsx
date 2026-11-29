@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { LuArrowRight } from 'react-icons/lu';
 import { Button, Card, Input, RadioChips } from '@components/ui';
+import { overline } from '@components/ui/styles';
+import { cx } from '@lib/cx';
 import type { FieldErrors } from '@lib/api/api-error';
 import { daysBetween, isDateWithin } from '@lib/date';
 import type { PeriodConfig } from './report-periods';
@@ -49,7 +52,7 @@ function CustomPeriodForm({ config, period, errors, onApply }: CustomPeriodProps
     <form
       noValidate
       aria-label="Período personalizado"
-      className="flex flex-col gap-3 sm:flex-row sm:items-start"
+      className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-x-2 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] xl:w-auto xl:grid-cols-[10.5rem_auto_10.5rem_auto]"
       onSubmit={(event) => {
         event.preventDefault();
         const found = validate(draft, config);
@@ -57,8 +60,12 @@ function CustomPeriodForm({ config, period, errors, onApply }: CustomPeriodProps
         if (!found.from && !found.to) onApply(draft);
       }}
     >
+      <p aria-hidden className={cx(overline, 'col-span-full -mb-1')}>
+        Personalizado
+      </p>
       <Input
         ref={fromRef}
+        labelHidden
         type="date"
         label="De"
         value={draft.from}
@@ -68,10 +75,11 @@ function CustomPeriodForm({ config, period, errors, onApply }: CustomPeriodProps
           setIssues({});
           setDraft({ ...draft, from: event.target.value });
         }}
-        className="sm:flex-1"
       />
+      <LuArrowRight aria-hidden className="text-text-muted mt-[14px] size-4 lg:mt-[13px]" />
       <Input
         ref={toRef}
+        labelHidden
         type="date"
         label="Até"
         value={draft.to}
@@ -81,12 +89,11 @@ function CustomPeriodForm({ config, period, errors, onApply }: CustomPeriodProps
           setIssues({});
           setDraft({ ...draft, to: event.target.value });
         }}
-        className="sm:flex-1"
       />
       <Button
         type="submit"
-        variant="secondary"
-        className="sm:mt-[1.59375rem] sm:min-h-[50px] lg:min-h-[42px]"
+        variant="soft"
+        className="max-sm:col-span-full sm:ms-1 sm:min-h-11 lg:min-h-[42px]"
       >
         Aplicar
       </Button>
@@ -102,15 +109,24 @@ interface PeriodControlsProps<T extends string> {
 export function PeriodControls<T extends string>({ errors, config }: PeriodControlsProps<T>) {
   const { period, preset, setPreset, setPeriod } = usePeriod(config);
   return (
-    <Card className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
-      <RadioChips legend="Período" options={config.presets} value={preset} onValueChange={setPreset} />
-      <CustomPeriodForm
-        key={`${period.from}|${period.to}`}
-        config={config}
-        period={period}
-        errors={errors}
-        onApply={(next) => setPeriod(next)}
+    <Card className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between xl:gap-6">
+      <RadioChips
+        scroll
+        variant="segment"
+        legend="Período"
+        options={config.presets}
+        value={preset}
+        onValueChange={setPreset}
       />
+      <div className="border-border border-t pt-4 xl:border-0 xl:pt-0">
+        <CustomPeriodForm
+          key={`${period.from}|${period.to}`}
+          config={config}
+          period={period}
+          errors={errors}
+          onApply={(next) => setPeriod(next)}
+        />
+      </div>
     </Card>
   );
 }

@@ -100,10 +100,10 @@ describe('admin audit log', () => {
     expect(yesterday.getByRole('button', { name: /Regras da clínica alteradas/ })).toHaveTextContent(
       'Rotina automática',
     );
-    expect(screen.queryByRole('button', { name: 'Carregar mais' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Página 1' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('loads older entries with the cursor of the last page', async () => {
+  it('pages through older entries with the cursor of the previous page', async () => {
     const { calls } = serve((_method, _body, url) =>
       url.searchParams.get('cursor') === 'c1'
         ? {
@@ -119,14 +119,16 @@ describe('admin audit log', () => {
     );
     const { user } = renderApp('/admin/auditoria');
 
-    await user.click(await screen.findByRole('button', { name: 'Carregar mais' }));
+    await user.click(await screen.findByRole('button', { name: 'Página 2' }));
 
     expect(await screen.findByRole('button', { name: /Unidade criada/ })).toHaveTextContent('Centro');
-    expect(screen.getByRole('button', { name: /Conta alterada/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Carregar mais' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Conta alterada/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Próxima página' })).toHaveAttribute('aria-disabled', 'true');
+    await user.click(screen.getByRole('button', { name: 'Página 1' }));
+    expect(await screen.findByRole('button', { name: /Conta alterada/ })).toBeInTheDocument();
     const cursors = auditCalls(calls).map((params) => params.get('cursor'));
-    expect(cursors.at(-1)).toBe('c1');
     expect(cursors.filter((cursor) => cursor !== null)).toEqual(['c1']);
+    expect(auditCalls(calls).every((params) => params.get('limit') === '10')).toBe(true);
   });
 
   it('filters by period, action and kind of item', async () => {

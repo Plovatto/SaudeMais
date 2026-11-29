@@ -173,6 +173,7 @@ export function PatientBookingsPage() {
         <div className="flex min-w-0 flex-col gap-3">
           <PagedResults<PatientBooking>
             bare
+            listLabel="Lista de agendamentos"
             list={list}
             found={found}
             resultsRef={results}
@@ -202,12 +203,7 @@ export function PatientBookingsPage() {
             }
           >
             {(items) => (
-              <Card
-                as="section"
-                variant="plain"
-                aria-label="Lista de agendamentos"
-                className="overflow-hidden"
-              >
+              <>
                 <AnimatedList
                   key={`${list.tab.value}|${valid.tipo}|${valid.status}`}
                   items={monthRows(items)}
@@ -226,7 +222,7 @@ export function PatientBookingsPage() {
                     )
                   }
                 />
-              </Card>
+              </>
             )}
           </PagedResults>
         </div>

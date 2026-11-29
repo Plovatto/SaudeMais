@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { LuCalendarDays, LuCheck, LuClock } from 'react-icons/lu';
 import { NextCard, type NextItem } from '@components/bookings/NextCard';
 import { PageTitle } from '@components/layout/PageTitle';
-import { LastNotification } from '@components/notifications/LastNotification';
+import { HomeNotice } from '@components/notifications/LastNotification';
 import {
   Button,
   EmptyState,
@@ -99,9 +99,7 @@ export function DoctorHomePage() {
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
       <PageTitle className="sr-only">Início</PageTitle>
-      <Reveal value={data?.lastNotification} className="[--reveal-gap:--spacing(4)]">
-        {(notification) => <LastNotification notification={notification} role="doctor" />}
-      </Reveal>
+      <HomeNotice notification={data?.lastNotification} pending={home.isPending} role="doctor" />
       <div className="@container">
         <div className="grid grid-cols-1 items-start gap-4 lg:gap-5 @min-[880px]:grid-cols-[minmax(0,1fr)_360px] @min-[880px]:items-stretch">
           <div className="flex min-w-0 flex-col gap-4 lg:gap-5">

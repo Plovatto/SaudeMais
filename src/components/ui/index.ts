@@ -3,6 +3,7 @@ export { Avatar, type AvatarProps } from './Avatar';
 export { Button, type ButtonProps } from './Button';
 export { ButtonLink, SectionLink, type ButtonLinkProps } from './ButtonLink';
 export { Card, type CardProps } from './Card';
+export { CardFooter } from './CardFooter';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { CloseButton } from './CloseButton';
 export { Collapse, detailsReveal, revealDown, type CollapseProps } from './Collapse';

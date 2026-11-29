@@ -39,11 +39,12 @@ export function Switch({
       }}
       className={cx(
         'rounded-field text-text inline-flex min-h-11 min-w-11 items-center gap-3 text-sm font-medium',
-        labelHidden && 'justify-end',
+        labelHidden ? 'justify-end' : 'justify-between text-start',
         disabledState,
         className,
       )}
     >
+      {!labelHidden && <span>{label}</span>}
       <span
         aria-hidden
         className={cx(
@@ -58,7 +59,6 @@ export function Switch({
           )}
         />
       </span>
-      {!labelHidden && <span>{label}</span>}
     </button>
   );
 }

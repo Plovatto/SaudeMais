@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { cx } from '@lib/cx';
 import { SlidingIndicator } from './SlidingIndicator';
+import { segment } from './styles';
 
 export interface SegmentedProps<T extends string> {
   label: string;
@@ -23,17 +24,14 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cx(
-        'bg-surface-strong relative flex min-w-0 gap-0.5 overflow-hidden rounded-[10px] p-[3px]',
-        className,
-      )}
+      className={cx(segment.track, 'relative flex min-w-0 gap-0.5 overflow-hidden', className)}
     >
       <SlidingIndicator
         index={selected}
         count={options.length}
         gap={2}
         inset={3}
-        className="bg-surface rounded-lg shadow-[0_1px_2px_rgb(16_42_41/0.08),0_0_0_1px_var(--border)] forced-color-adjust-none forced-colors:bg-[Highlight]"
+        className={cx(segment.thumb, 'forced-color-adjust-none forced-colors:bg-[Highlight]')}
       />
       {options.map((option) => {
         const checked = option.value === value;
@@ -41,10 +39,11 @@ export function Segmented<T extends string>({
           <label
             key={option.value}
             className={cx(
-              'has-[:focus-visible]:outline-focus pressable:scale-97 relative flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-lg px-2 text-[0.8125rem] font-semibold whitespace-nowrap transition-[color,scale] duration-(--duration-fast) ease-out has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 sm:px-3 lg:min-h-8',
+              segment.item,
+              'min-w-0 flex-1 px-2 sm:px-3',
               checked
                 ? 'text-text forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none'
-                : 'text-text-secondary can-hover:text-text',
+                : segment.idle,
             )}
           >
             <input

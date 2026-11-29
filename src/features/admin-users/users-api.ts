@@ -1,7 +1,7 @@
 import type { Role } from '@constants/areas';
 import { apiFetch, type BodyOf, type ResponseOf } from '@lib/api/api-fetch';
 
-const USERS_PAGE_SIZE = 20;
+const USERS_PAGE_SIZE = 10;
 
 export type AdminUser = ResponseOf<'/api/admin/users', 'get'>['items'][number];
 export type AdminUserDetail = ResponseOf<'/api/admin/users/{id}', 'get'>;

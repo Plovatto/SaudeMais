@@ -5,12 +5,14 @@ export const TOP_LISTS = [
   {
     key: 'topSpecialties',
     title: 'Especialidades mais procuradas',
+    tab: 'Especialidades',
     rowHeader: 'Especialidade',
     empty: 'Nenhuma consulta no período.',
   },
   {
     key: 'topExamTypes',
     title: 'Exames mais procurados',
+    tab: 'Exames',
     rowHeader: 'Exame',
     empty: 'Nenhum exame no período.',
   },

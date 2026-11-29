@@ -160,7 +160,10 @@ export function Dropdown({
     <div ref={rootRef} className={cx('relative', className)}>
       <FieldControl
         {...field}
-        boxClassName="has-[button:focus-visible]:border-role-strong has-[button:focus-visible]:outline-focus has-[button:disabled]:bg-surface-muted p-0 has-[button:disabled]:cursor-not-allowed has-[button:disabled]:opacity-60 has-[button:disabled]:shadow-none has-[button:focus-visible]:shadow-[0_0_0_3px_var(--role-soft-strong)] has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-offset-2"
+        boxClassName={cx(
+          'has-[button:focus-visible]:border-role-strong has-[button:focus-visible]:outline-focus has-[button:disabled]:bg-surface-muted p-0 has-[button:disabled]:cursor-not-allowed has-[button:disabled]:opacity-60 has-[button:disabled]:shadow-none has-[button:focus-visible]:shadow-[0_0_0_3px_var(--role-soft-strong)] has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-offset-2',
+          compact && 'min-h-10 lg:min-h-8',
+        )}
       >
         {(control) => (
           <button
@@ -215,8 +218,8 @@ export function Dropdown({
           inert={presence.leaving}
           style={placement.style}
           className={cx(
-            floatingPanel('start', placement.side, presence.leaving),
-            'max-h-[min(20rem,var(--floating-room,20rem))] w-full p-1.5',
+            floatingPanel(compact ? 'end' : 'start', placement.side, presence.leaving),
+            'max-h-[min(20rem,var(--floating-room,20rem))] w-full min-w-48 p-1.5',
           )}
         >
           {list}

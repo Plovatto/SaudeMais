@@ -1,10 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
-import { LuBuilding2, LuFlaskConical, LuPlus } from 'react-icons/lu';
+import { LuBuilding2, LuFlaskConical } from 'react-icons/lu';
 import { ActiveField, FormDropdown } from '@components/forms/FormFields';
 import { FormShell } from '@components/forms/FormShell';
-import { Button, Dropdown, Input, ListMessage, ListSkeleton, QueryError, Reveal, Swap } from '@components/ui';
+import {
+  CardFooter,
+  Dropdown,
+  Input,
+  ListMessage,
+  ListSkeleton,
+  Pagination,
+  QueryError,
+  Reveal,
+  Swap,
+} from '@components/ui';
 import { sectionPad } from '@components/ui/styles';
+import { usePagedItems } from '@hooks/usePageParam';
 import { useSearchParam } from '@hooks/useSearchParam';
 import { fetchAllPages } from '@lib/api/page';
 import { cx } from '@lib/cx';
@@ -16,16 +27,18 @@ import {
   examTypesApi,
   MAX_PAGE_SIZE,
   offersApi,
+  PAGE_SIZE,
   unitsApi,
   type ExamOffer,
   type ExamType,
 } from './settings-api';
 import { offerSchema } from './settings-schemas';
-import { SettingsCard, SettingsFooter } from './SettingsCard';
+import { CardAddButton, SettingsCard } from './SettingsCard';
 import { useCatalogEditor } from './useCatalogEditor';
 import { useCatalogForm } from './useCatalogForm';
 
 const OFFER_LABEL = 'Oferecer exame';
+const PAGE_PARAM = 'pagina-ofertas';
 
 interface OfferFormProps {
   unitId: string;
@@ -79,6 +92,7 @@ function OfferForm({ unitId, offer, choices, onDone }: OfferFormProps) {
         label="Exames ao mesmo tempo"
         type="number"
         inputMode="numeric"
+        placeholder="Ex.: 5"
         hint="Quantos exames iguais a unidade faz no mesmo horário, de 1 a 50."
         error={errors.capacityPerSlot?.message}
         {...form.register('capacityPerSlot', { valueAsNumber: true })}
@@ -111,13 +125,19 @@ export function OffersSection() {
     queryFn: ({ signal }) => offersApi.list(unitId, signal),
     enabled: unitId !== '',
   });
+  const { page, setPage, lastPage, shown } = usePagedItems(offers.data, PAGE_PARAM, PAGE_SIZE);
   const editor = useCatalogEditor<ExamOffer>(cardRef);
   const failed = [units, examTypes, offers].find((query) => query.isError);
   const offered = new Set((offers.data ?? []).map(offerKey));
   const choices = (examTypes.data ?? []).filter((examType) => examType.isActive && !offered.has(examType.id));
 
   return (
-    <SettingsCard id="ofertas" ref={cardRef} title="Exames por unidade">
+    <SettingsCard
+      id="ofertas"
+      ref={cardRef}
+      title="Exames por unidade"
+      action={unitId !== '' && <CardAddButton label={OFFER_LABEL} onClick={editor.create} />}
+    >
       <div className={cx(sectionPad, 'border-border border-b')}>
         <Dropdown
           label="Unidade"
@@ -125,7 +145,7 @@ export function OffersSection() {
           placeholder={units.isPending ? 'Carregando unidades…' : 'Escolha a unidade'}
           icon={<LuBuilding2 />}
           value={unitId}
-          onChange={setUnitId}
+          onChange={(value) => setUnitId(value, { reset: [PAGE_PARAM] })}
           options={(units.data ?? []).map((unit) => ({
             value: unit.id,
             label: unit.name,
@@ -146,9 +166,10 @@ export function OffersSection() {
       <Swap state={unitId === '' ? 'choose' : offers.data ? 'list' : offers.isFetching ? 'loading' : 'none'}>
         {unitId === '' ? (
           <ListMessage>Escolha uma unidade para ver os exames que ela faz.</ListMessage>
-        ) : offers.data ? (
+        ) : shown ? (
           <ItemList
-            items={offers.data}
+            key={page}
+            items={shown}
             keyOf={offerKey}
             empty="Nenhum exame oferecido nesta unidade."
             renderItem={(offer) => (
@@ -166,15 +187,16 @@ export function OffersSection() {
           offers.isFetching && <ListSkeleton />
         )}
       </Swap>
-      <Reveal value={unitId !== '' || null}>
-        {() => (
-          <SettingsFooter>
-            <Button variant="secondary" size="sm" icon={<LuPlus />} onClick={editor.create}>
-              {OFFER_LABEL}
-            </Button>
-          </SettingsFooter>
-        )}
-      </Reveal>
+      {shown && shown.length > 0 && (
+        <CardFooter>
+          <Pagination
+            label="Páginas de exames da unidade"
+            page={page}
+            totalPages={lastPage}
+            onPageChange={(next) => setPage(next)}
+          />
+        </CardFooter>
+      )}
       {editor.panel(
         (offer) => (offer ? `Editar ${offer.examTypeName}` : OFFER_LABEL),
         (offer, close) => (

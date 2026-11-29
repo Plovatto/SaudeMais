@@ -170,7 +170,7 @@ describe('Tabs', () => {
     expect(screen.getByRole('tab', { name: 'Confirmadas' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('slides the line indicator under the selected tab', async () => {
+  it('centers a fixed-width line indicator under the selected tab', async () => {
     const offsets: Record<string, [number, number]> = { Hoje: [0, 60], Semana: [64, 80] };
     const box = (element: HTMLElement) => offsets[element.textContent] ?? [0, 0];
     vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (this: HTMLElement) {
@@ -199,12 +199,12 @@ describe('Tabs', () => {
     const { container } = render(<Line />);
     const indicator = () => container.querySelector('[data-tab-indicator]');
 
-    expect(indicator()).toHaveStyle({ transform: 'translateX(0px) scaleX(60)' });
-    expect(indicator()).not.toHaveClass('transition-transform');
+    expect(indicator()).toHaveStyle({ left: '14px', width: '32px' });
+    expect(indicator()).not.toHaveClass('transition-[left]');
 
     await user.click(screen.getByRole('tab', { name: 'Semana' }));
-    expect(indicator()).toHaveStyle({ transform: 'translateX(64px) scaleX(80)' });
-    expect(indicator()).toHaveClass('transition-transform');
+    expect(indicator()).toHaveStyle({ left: '88px', width: '32px' });
+    expect(indicator()).toHaveClass('transition-[left]');
     vi.restoreAllMocks();
   });
 });
@@ -245,8 +245,16 @@ describe('Pagination', () => {
     expect(onPageChange).toHaveBeenCalledWith(1);
   });
 
-  it('renders nothing for a single page', () => {
-    const { container } = render(<Pagination page={1} totalPages={1} onPageChange={() => undefined} />);
+  it('keeps a single page visible with both arrows unavailable', () => {
+    render(<Pagination page={1} totalPages={1} onPageChange={() => undefined} />);
+
+    expect(screen.getByRole('button', { name: 'Página 1' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('button', { name: 'Página anterior' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Próxima página' })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('renders nothing without pages', () => {
+    const { container } = render(<Pagination page={1} totalPages={0} onPageChange={() => undefined} />);
 
     expect(container).toBeEmptyDOMElement();
   });

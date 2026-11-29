@@ -1,7 +1,7 @@
 import { apiFetch, type BodyOf, type ResponseOf } from '@lib/api/api-fetch';
 import type { Page } from '@lib/api/page';
 
-export const PAGE_SIZE = 20;
+export const PAGE_SIZE = 10;
 export const MAX_PAGE_SIZE = 50;
 
 export type Specialty = ResponseOf<'/api/admin/specialties/{id}', 'patch'>;

@@ -195,24 +195,29 @@ describe('patient home', { timeout: 15_000 }, () => {
   });
 
   it.each([
-    [
-      'one pending request',
-      [booking('b1', { status: 'pending' })],
-      '1 pedido aguarda a confirmação do médico.',
-    ],
+    ['one pending request', [booking('b1', { status: 'pending' })], '1 pedido aguardando confirmação'],
     [
       'two pending requests',
       [booking('b1', { status: 'pending' }), booking('b2', { status: 'pending' })],
-      '2 pedidos aguardam a confirmação do médico.',
+      '2 pedidos aguardando confirmação',
     ],
-    ['nothing booked', [], 'Agende uma consulta ou um exame.'],
-  ])('explains the next booking with %s', async (_case, items, text) => {
+  ])('links the waiting requests when there is %s', async (_case, items, label) => {
     serveHome({ upcoming: items });
     renderApp('/paciente');
 
     const region = within(await screen.findByRole('region', { name: 'Próximo compromisso' }));
     expect(region.getByText('Nenhum compromisso confirmado')).toBeVisible();
-    expect(region.getByText(text)).toBeVisible();
+    expect(region.getByText('Aparece aqui quando o médico confirmar.')).toBeVisible();
+    expect(region.getByRole('link', { name: label })).toHaveAttribute('href', '/paciente/agendamentos');
+  });
+
+  it('invites to book when nothing is booked', async () => {
+    serveHome({ upcoming: [] });
+    renderApp('/paciente');
+
+    const region = within(await screen.findByRole('region', { name: 'Próximo compromisso' }));
+    expect(region.getByText('Agende uma consulta ou um exame.')).toBeVisible();
+    expect(region.queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('finds the next confirmed booking and the real pending total beyond the first upcoming ones', async () => {
@@ -231,7 +236,7 @@ describe('patient home', { timeout: 15_000 }, () => {
     renderApp('/paciente');
 
     const region = within(await screen.findByRole('region', { name: 'Próximo compromisso' }));
-    expect(await region.findByText('5 pedidos aguardam a confirmação do médico.')).toBeVisible();
+    expect(await region.findByText('5 pedidos aguardando confirmação')).toBeVisible();
     expect(region.getByText('Nenhum compromisso confirmado')).toBeVisible();
   });
 
@@ -245,11 +250,11 @@ describe('patient home', { timeout: 15_000 }, () => {
     const { user } = renderApp('/paciente');
 
     const retry = await screen.findByRole('button', { name: 'Tentar de novo' }, { timeout: 8000 });
-    expect(screen.queryByText(/pedidos aguardam/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/pedidos aguardando/)).not.toBeInTheDocument();
     fail = false;
     await user.click(retry);
 
-    expect(await screen.findByText('5 pedidos aguardam a confirmação do médico.')).toBeVisible();
+    expect(await screen.findByText('5 pedidos aguardando confirmação')).toBeVisible();
   });
 
   it('lists what comes after the next booking with a link to everything', async () => {

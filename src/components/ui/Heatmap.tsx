@@ -91,7 +91,7 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-1 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div
           aria-hidden
@@ -101,7 +101,7 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
           {[0, ...SHADES.map((_, index) => index + 1)].map((level) => (
             <span
               key={level}
-              className={cx('size-3 rounded-[3px]', level === 0 && 'bg-surface-strong')}
+              className={cx('size-3 rounded-[4px]', level === 0 && 'bg-surface-strong')}
               style={{ background: fill(level) }}
             />
           ))}
@@ -118,7 +118,7 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
         </Button>
       </div>
       <p className="text-text-secondary min-h-5 text-[0.8125rem] tabular-nums">{readout}</p>
-      <div className="-mx-1 overflow-x-auto px-1 pb-1">
+      <div className="-mx-1 flex-1 overflow-x-auto px-1 pb-1">
         <table
           ref={tableRef}
           role="grid"
@@ -126,7 +126,7 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
           onPointerLeave={(event) => {
             if (event.pointerType === 'mouse') setActive(null);
           }}
-          className="w-full min-w-[18rem] table-fixed border-separate border-spacing-0.5 text-xs"
+          className="h-full w-full min-w-[18rem] table-fixed border-separate border-spacing-1 text-xs"
         >
           <caption className="sr-only">{label}</caption>
           <thead>
@@ -177,13 +177,13 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
                       }}
                       onPointerEnter={() => setActive(cell)}
                       onPointerDown={() => setActive(cell)}
-                      className="focus-visible:outline-focus motion-safe:animate-cell rounded-[4px] p-0 focus-visible:outline-2 focus-visible:outline-offset-1"
+                      className="focus-visible:outline-focus motion-safe:animate-cell relative h-6 rounded-[8px] p-0 focus-visible:outline-2 focus-visible:outline-offset-1 sm:h-7"
                     >
                       <span className="sr-only">{describe(value)}</span>
                       <span
                         aria-hidden
                         className={cx(
-                          'grid h-6 place-items-center rounded-[4px] font-semibold tabular-nums transition-[background-color,color,box-shadow] [transition-duration:var(--duration-base),var(--duration-base),var(--duration-fast)] sm:h-7',
+                          'absolute inset-0 grid place-items-center rounded-[8px] font-semibold tabular-nums transition-[background-color,color,box-shadow] [transition-duration:var(--duration-base),var(--duration-base),var(--duration-fast)]',
                           level === 0 && 'bg-surface-strong',
                           level >= 4 ? 'text-surface' : 'text-text',
                           lit && 'shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--text-muted)]',

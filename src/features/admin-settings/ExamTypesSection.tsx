@@ -74,12 +74,14 @@ function ExamTypeForm({ examType, onDone }: { examType: ExamType | null; onDone:
         type="number"
         inputMode="numeric"
         step={5}
+        placeholder="Ex.: 30"
         hint="Múltiplos de 5, de 5 a 240."
         error={errors.durationMin?.message}
         {...form.register('durationMin', { valueAsNumber: true })}
       />
       <Textarea
         label="Preparo (opcional)"
+        placeholder="Ex.: Jejum de 8 horas antes do exame"
         hint="Orientações exibidas a quem agenda, como jejum."
         error={errors.preparationNotes?.message}
         {...form.register('preparationNotes')}

@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 import { LuHistory, LuSearchX } from 'react-icons/lu';
 import { PageHeader } from '@components/layout/PageHeader';
@@ -6,13 +6,14 @@ import { PeriodControls } from '@components/reports/PeriodControls';
 import type { PeriodConfig } from '@components/reports/report-periods';
 import { usePeriod } from '@components/reports/usePeriod';
 import {
-  Button,
   Card,
+  CardFooter,
   EmptyState,
   FormAlert,
   ListRow,
   ListSkeleton,
   Loaded,
+  Pagination,
   QueryError,
   Reveal,
   Dropdown,
@@ -27,7 +28,6 @@ import { cx } from '@lib/cx';
 import { addDays, civilDateInSaoPaulo, formatLongDay, formatTime, todayInSaoPaulo } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors.pt-BR';
 import { groupConsecutive } from '@lib/group';
-import { plural } from '@lib/plural';
 import { queryKeys } from '@lib/query-keys';
 import { fetchAuditLogs, type AuditFilters, type AuditLog } from './audit-api';
 import {
@@ -95,12 +95,10 @@ function AuditRow({ entry, onOpen }: { entry: AuditLog; onOpen: (entry: AuditLog
 function AuditDay({
   day,
   entries,
-  arrivals,
   onOpen,
 }: {
   day: string;
   entries: AuditLog[];
-  arrivals: ReadonlyMap<string, number>;
   onOpen: (entry: AuditLog) => void;
 }) {
   const headingId = useId();
@@ -110,14 +108,11 @@ function AuditDay({
         {dayLabel(day)}
       </h2>
       <ul aria-labelledby={headingId} className="divide-border divide-y">
-        {entries.map((entry) => {
-          const arrival = arrivals.get(entry.id);
-          return (
-            <li key={entry.id} className={arrival === undefined ? undefined : stagger(arrival, 'row')}>
-              <AuditRow entry={entry} onOpen={onOpen} />
-            </li>
-          );
-        })}
+        {entries.map((entry, index) => (
+          <li key={entry.id} className={stagger(index, 'row')}>
+            <AuditRow entry={entry} onOpen={onOpen} />
+          </li>
+        ))}
       </ul>
     </div>
   );
@@ -175,18 +170,23 @@ export function AuditLogPage() {
   const filters = useAuditFilters();
   const listRef = useRef<HTMLElement>(null);
   const [openId, setOpenId] = useState<string>();
-  const query = useInfiniteQuery({
-    queryKey: queryKeys.adminAudit(filters),
-    queryFn: ({ pageParam, signal }) => fetchAuditLogs(filters, pageParam, signal),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  const filterKey = JSON.stringify(filters);
+  const [cursors, setCursors] = useState<{ key: string; list: (string | undefined)[]; page: number }>({
+    key: filterKey,
+    list: [undefined],
+    page: 1,
+  });
+  if (cursors.key !== filterKey) setCursors({ key: filterKey, list: [undefined], page: 1 });
+  const { page } = cursors;
+  const query = useQuery({
+    queryKey: [...queryKeys.adminAudit(filters), page, cursors.list[page - 1] ?? ''],
+    queryFn: ({ signal }) => fetchAuditLogs(filters, cursors.list[page - 1], signal),
     placeholderData: keepPreviousData,
   });
-  const pages = query.data?.pages ?? [];
-  const entries = pages.flatMap((page) => page.items);
-  const arrivals = new Map(
-    pages.slice(1).flatMap((page) => page.items.map((entry, index) => [entry.id, index] as const)),
-  );
+  const nextCursor = query.isPlaceholderData ? undefined : query.data?.nextCursor;
+  if (nextCursor && cursors.list.length === page)
+    setCursors({ ...cursors, list: [...cursors.list, nextCursor] });
+  const entries = query.data?.items ?? [];
   const open = entries.find((entry) => entry.id === openId);
   const { error } = query;
   const fieldErrors =
@@ -245,33 +245,23 @@ export function AuditLogPage() {
                       key={group.key}
                       day={group.key}
                       entries={group.items}
-                      arrivals={arrivals}
                       onOpen={(entry) => setOpenId(entry.id)}
                     />
                   ))}
+                  <CardFooter>
+                    <Pagination
+                      label="Páginas da auditoria"
+                      page={page}
+                      totalPages={cursors.list.length}
+                      onPageChange={(next) => setCursors({ ...cursors, page: next })}
+                    />
+                  </CardFooter>
                 </Card>
-                <p aria-live="polite" className="sr-only">
-                  {plural(entries.length, 'registro carregado', 'registros carregados')}
-                </p>
                 <Reveal
-                  value={query.isFetchNextPageError && errorMessage(error)}
+                  value={query.isError && query.data !== undefined && errorMessage(error)}
                   className="[--reveal-gap:--spacing(4)]"
                 >
                   {(message) => <FormAlert>{message}</FormAlert>}
-                </Reveal>
-                <Reveal value={query.hasNextPage || null} className="[--reveal-gap:--spacing(4)]">
-                  {() => (
-                    <div className="flex justify-center">
-                      <Button
-                        variant="secondary"
-                        loading={query.isFetchingNextPage}
-                        loadingLabel="Carregando"
-                        onClick={() => void query.fetchNextPage()}
-                      >
-                        Carregar mais
-                      </Button>
-                    </div>
-                  )}
                 </Reveal>
               </>
             )}

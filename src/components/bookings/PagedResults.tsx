@@ -1,6 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { Fragment, type ReactNode, type RefObject } from 'react';
-import { Card, Loaded, Pagination, QueryError, Skeleton } from '@components/ui';
+import { Card, CardFooter, Loaded, Pagination, QueryError, Skeleton } from '@components/ui';
 import type { PageMeta } from '@hooks/usePageParam';
 import { cx } from '@lib/cx';
 
@@ -20,6 +20,7 @@ export interface PagedResultsProps<Item> {
   children: (items: Item[]) => ReactNode;
   footer?: ReactNode;
   bare?: boolean;
+  listLabel?: string;
 }
 
 export function PagedResults<Item>({
@@ -30,8 +31,10 @@ export function PagedResults<Item>({
   children,
   footer,
   bare = false,
+  listLabel,
 }: PagedResultsProps<Item>) {
   const total = items && query.data ? query.data.total : 0;
+  const pagination = <Pagination page={page} totalPages={lastPage} onPageChange={(next) => setPage(next)} />;
 
   return (
     <>
@@ -58,10 +61,21 @@ export function PagedResults<Item>({
         {items?.length === 0 && (bare ? empty : <Card>{empty}</Card>)}
         {items && items.length > 0 && (
           <>
-            <Fragment key={page}>
-              {bare ? children(items) : <Card className="p-4 sm:p-6">{children(items)}</Card>}
-            </Fragment>
-            <Pagination page={page} totalPages={lastPage} onPageChange={(next) => setPage(next)} />
+            {listLabel ? (
+              <Card variant="plain" className="overflow-hidden">
+                <section aria-label={listLabel}>
+                  <Fragment key={page}>{children(items)}</Fragment>
+                </section>
+                <CardFooter>{pagination}</CardFooter>
+              </Card>
+            ) : (
+              <Card className="overflow-hidden p-0">
+                <div className={bare ? undefined : 'p-4 sm:p-6'}>
+                  <Fragment key={page}>{children(items)}</Fragment>
+                </div>
+                <CardFooter>{pagination}</CardFooter>
+              </Card>
+            )}
             {footer}
           </>
         )}

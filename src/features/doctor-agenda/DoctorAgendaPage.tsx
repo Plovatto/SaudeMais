@@ -268,6 +268,7 @@ export function DoctorAgendaPage() {
                 <TabPanel tabsId={STATUS_ID} value={list.tab.value} className="flex flex-col gap-3">
                   <PagedResults<DoctorAppointment>
                     bare
+                    listLabel="Consultas"
                     list={list}
                     found={consultas}
                     resultsRef={results}
@@ -284,7 +285,7 @@ export function DoctorAgendaPage() {
                     }
                   >
                     {(items) => (
-                      <Card as="section" variant="plain" aria-label="Consultas" className="overflow-hidden">
+                      <>
                         <AgendaRows
                           items={items}
                           now={now}
@@ -292,7 +293,7 @@ export function DoctorAgendaPage() {
                           groupOf={(appointment) => dayHeading(civilDay(appointment), today)}
                           row={row}
                         />
-                      </Card>
+                      </>
                     )}
                   </PagedResults>
                 </TabPanel>

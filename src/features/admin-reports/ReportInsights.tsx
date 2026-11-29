@@ -1,48 +1,11 @@
-import { LuCalendarClock, LuUserPlus } from 'react-icons/lu';
 import type { AdminInsights } from '@components/reports/reports-api';
-import { SectionCard, Skeleton, StatTile, stagger, Swap } from '@components/ui';
+import { SectionCard, Skeleton, Swap } from '@components/ui';
 import { formatCount } from '@lib/number';
-import { plural } from '@lib/plural';
 import { ReportTable } from './ReportTable';
 
 const OUTCOME_COLUMNS = ['Realizados', 'Faltas', 'Cancelados'];
 
 const counts = (values: readonly number[]) => values.map(formatCount);
-
-export const INSIGHT_TILE_GRID = 'grid grid-cols-2 gap-3 lg:gap-4';
-
-export function InsightTiles({ insights }: { insights: AdminInsights | undefined }) {
-  return (
-    <Swap state={insights ? 'ready' : 'loading'}>
-      <div className={INSIGHT_TILE_GRID}>
-        {insights ? (
-          <>
-            <StatTile
-              label="Novas contas"
-              icon={<LuUserPlus />}
-              value={insights.signups.total}
-              foot="cadastradas no período"
-              trend={insights.signups.series.map(({ total }) => total)}
-              className={stagger(0)}
-            />
-            <StatTile
-              label="Reagendamentos"
-              icon={<LuCalendarClock />}
-              value={insights.reschedules.total}
-              foot={`em ${plural(insights.reschedules.bookings, 'agendamento', 'agendamentos')}`}
-              className={stagger(1)}
-            />
-          </>
-        ) : (
-          <>
-            <Skeleton className="h-36" />
-            <Skeleton className="h-36" />
-          </>
-        )}
-      </div>
-    </Swap>
-  );
-}
 
 interface ListCardProps {
   title: string;

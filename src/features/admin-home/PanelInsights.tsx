@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { fetchAdminInsights, type AdminInsights, type Period } from '@components/reports/reports-api';
+import { PANEL_GRID, panelSpan } from '@components/reports/panel-grid';
 import {
   Card,
   Heatmap,
@@ -117,7 +118,7 @@ function LeadTimeCard({ leadTime, className }: { leadTime: AdminInsights['leadTi
   );
 }
 
-export function PanelInsights({ period, grid }: { period: Period; grid: string }) {
+export function PanelInsights({ period }: { period: Period }) {
   const query = useQuery({
     queryKey: queryKeys.adminInsights(period),
     queryFn: ({ signal }) => fetchAdminInsights(period, signal),
@@ -131,22 +132,16 @@ export function PanelInsights({ period, grid }: { period: Period; grid: string }
           <QueryError error={query.error} onRetry={() => void query.refetch()} />
         </Card>
       ) : (
-        <div aria-busy={query.isPending} className={grid}>
+        <div aria-busy={query.isPending} className={PANEL_GRID}>
           {query.data ? (
             <>
-              <DemandCard
-                heatmap={query.data.heatmap}
-                className={cx('min-[1281px]:col-span-8', stagger(5))}
-              />
-              <LeadTimeCard
-                leadTime={query.data.leadTime}
-                className={cx('min-[1281px]:col-span-4', stagger(5))}
-              />
+              <DemandCard heatmap={query.data.heatmap} className={cx(panelSpan.wide, stagger(5))} />
+              <LeadTimeCard leadTime={query.data.leadTime} className={cx(panelSpan.side, stagger(5))} />
             </>
           ) : (
             <>
-              <Skeleton className="h-80 min-[1281px]:col-span-8" />
-              <Skeleton className="h-80 min-[1281px]:col-span-4" />
+              <Skeleton className={cx('h-80', panelSpan.wide)} />
+              <Skeleton className={cx('h-80', panelSpan.side)} />
             </>
           )}
         </div>

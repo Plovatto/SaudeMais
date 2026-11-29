@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { stubMatchMedia } from '@/test/match-media';
-import { renderApp } from '@/test/render-app';
+import { openTab, renderApp } from '@/test/render-app';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
 import { MOTION_QUERY } from '@lib/motion';
 import { page, policy, serveSettings as serve } from '@/test/settings-fixtures';
@@ -271,6 +271,7 @@ describe('admin settings', () => {
     await user.type(within(form).getByLabelText('Nome'), 'Unidade Central');
     await user.type(within(form).getByLabelText('Endereço'), 'Rua das Flores, 123');
     await user.type(within(form).getByLabelText('Telefone'), '(11) 3333-4444');
+    await openTab(user, 'Horários');
     await user.click(within(form).getByRole('switch', { name: 'Segunda-feira' }));
     const opens = within(form).getByLabelText('Abre (Segunda-feira)');
     const closes = within(form).getByLabelText('Fecha (Segunda-feira)');
@@ -314,6 +315,10 @@ describe('admin settings', () => {
     const form = await findForm('Editar unidade');
 
     expect(within(form).getByLabelText('Telefone')).toHaveValue('(11) 3333-4444');
+    await openTab(user, 'Horários');
+    expect(within(form).getByText('08:00 – 24:00')).toBeInTheDocument();
+    expect(within(form).queryByLabelText('Abre (Segunda-feira)')).not.toBeInTheDocument();
+    await user.click(within(form).getByRole('button', { name: 'Horário de segunda-feira' }));
     expect(within(form).getByLabelText('Abre (Segunda-feira)')).toHaveValue('08:00');
     expect(within(form).getByLabelText('Fecha (Segunda-feira)')).toHaveValue('24:00');
     expect(within(form).getByRole('switch', { name: 'Terça-feira' })).not.toBeChecked();

@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 import { LuDownload, LuFileText } from 'react-icons/lu';
 import { PageHeader } from '@components/layout/PageHeader';
 import { NoBookings } from '@components/reports/NoBookings';
+import { PANEL, PANEL_GRID, panelSpan } from '@components/reports/panel-grid';
 import { PeriodControls } from '@components/reports/PeriodControls';
 import { REPORT_PERIODS } from '@components/reports/report-periods';
-import { attendanceRate, reportOutcomes } from '@components/reports/report-outcomes';
 import {
   downloadAdminReport,
   fetchAdminInsights,
@@ -14,26 +14,16 @@ import {
   type ReportFormat,
 } from '@components/reports/reports-api';
 import { usePeriod } from '@components/reports/usePeriod';
-import {
-  Button,
-  Card,
-  QueryError,
-  Reveal,
-  Skeleton,
-  StatTile,
-  stagger,
-  Swap,
-  useToast,
-} from '@components/ui';
+import { Button, Card, QueryError, Reveal, Skeleton, stagger, Swap, useToast } from '@components/ui';
 import { useLeaveSignal } from '@hooks/useLeaveSignal';
 import { ApiError } from '@lib/api/api-error';
 import { cx } from '@lib/cx';
 import { errorMessage } from '@lib/messages/errors.pt-BR';
-import { formatPercent } from '@lib/number';
 import { queryKeys } from '@lib/query-keys';
 import { saveFile } from '@lib/save-file';
-import { InsightTables, InsightTiles } from './ReportInsights';
-import { ReportTables } from './ReportTables';
+import { InsightTables } from './ReportInsights';
+import { ReportSummary } from './ReportSummary';
+import { ReportTables, SeriesCard } from './ReportTables';
 
 const NO_ERRORS = {};
 
@@ -42,52 +32,13 @@ const EXPORTS: readonly { format: ReportFormat; label: string; icon: ReactNode; 
   { format: 'pdf', label: 'PDF', icon: <LuFileText />, primary: true },
 ];
 
-const TILE_GRID = 'grid grid-cols-2 gap-3 min-[1281px]:grid-cols-5 sm:grid-cols-6 lg:gap-4';
-
-const TILE_COUNT = 5;
-
-const tileSpan = (index: number) =>
-  cx(
-    index < 3 ? 'sm:col-span-2' : 'sm:col-span-3',
-    index === TILE_COUNT - 1 && 'max-sm:col-span-2',
-    'min-[1281px]:col-span-1',
-  );
-
-function SummaryTiles({ report }: { report: AdminReport }) {
-  const outcomes = reportOutcomes(report);
-  const attendance = attendanceRate(outcomes);
-  const tiles = [
-    { label: 'Agendamentos', value: outcomes.total },
-    { label: 'Realizados', value: outcomes.completed },
-    { label: 'Cancelados', value: outcomes.cancelled },
-    { label: 'Faltas', value: outcomes.noShow },
-    { label: 'Comparecimento', value: attendance ?? '—', format: formatPercent },
-  ];
-  return (
-    <div className={TILE_GRID}>
-      {tiles.map(({ label, value, format }, index) => (
-        <StatTile
-          key={label}
-          compact
-          label={label}
-          value={value}
-          format={format}
-          className={cx(stagger(index), tileSpan(index))}
-        />
-      ))}
-    </div>
-  );
-}
-
 function ReportSkeleton() {
   return (
     <div aria-busy="true" className="flex flex-col gap-4 lg:gap-5">
-      <div className={TILE_GRID}>
-        {Array.from({ length: TILE_COUNT }, (_, index) => (
-          <Skeleton key={index} className={cx('h-[88px]', tileSpan(index))} />
-        ))}
+      <div className={PANEL_GRID}>
+        <Skeleton className={cx('h-40', panelSpan.full)} />
+        <Skeleton className={cx('h-96', panelSpan.full)} />
       </div>
-      <Skeleton className="h-72" />
     </div>
   );
 }
@@ -158,7 +109,7 @@ export function AdminReportsPage() {
           );
         })}
       />
-      <div className="flex flex-col gap-4 lg:gap-5">
+      <div className={cx(PANEL, 'flex flex-col gap-4 lg:gap-5')}>
         <PeriodControls config={REPORT_PERIODS} errors={fieldErrors ?? NO_ERRORS} />
         <Swap state={reportState}>
           {query.isPending && <ReportSkeleton />}
@@ -179,17 +130,20 @@ export function AdminReportsPage() {
                 <NoBookings />
               ) : (
                 <>
-                  <SummaryTiles report={data} />
-                  <Swap state={insights.isError ? 'error' : 'tiles'}>
-                    {insights.isError ? (
-                      <Card>
-                        <QueryError error={insights.error} onRetry={() => void insights.refetch()} />
-                      </Card>
-                    ) : (
-                      <InsightTiles insights={insights.data} />
-                    )}
-                  </Swap>
-                  <ReportTables report={data} />
+                  <div className={PANEL_GRID}>
+                    <ReportSummary
+                      report={data}
+                      insights={insights.data}
+                      insightsError={
+                        insights.isError ? (
+                          <QueryError error={insights.error} onRetry={() => void insights.refetch()} />
+                        ) : undefined
+                      }
+                      className={cx(panelSpan.full, stagger(0))}
+                    />
+                    <SeriesCard report={data} className={cx(panelSpan.full, stagger(1))} />
+                    <ReportTables report={data} />
+                  </div>
                   <Reveal value={!insights.isError || null} className="[--reveal-gap:--spacing(4)]">
                     {() => <InsightTables insights={insights.data} />}
                   </Reveal>
