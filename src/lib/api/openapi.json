@@ -6621,10 +6621,10 @@
                 "doctor",
                 "admin"
               ],
-              "description": "Só contas com este perfil."
+              "description": "Só contas com este perfil. `patient` traz só quem é apenas paciente, sem perfil de médico nem de administrador."
             },
             "required": false,
-            "description": "Só contas com este perfil.",
+            "description": "Só contas com este perfil. `patient` traz só quem é apenas paciente, sem perfil de médico nem de administrador.",
             "name": "role",
             "in": "query"
           },
