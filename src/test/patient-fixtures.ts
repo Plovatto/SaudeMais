@@ -35,6 +35,9 @@ export const booking = (id: string, overrides: Partial<PatientBooking> = {}): Pa
   actions: actions(),
   cancellation: null,
   hasResult: false,
+  rating: null,
+  canRate: false,
+  rateUntil: null,
   ...overrides,
 });
 

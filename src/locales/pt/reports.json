@@ -120,5 +120,33 @@
     "pdf": "PDF",
     "downloaded": "Relatório em {{format}} baixado.",
     "fileName": "relatorio_{{from}}_a_{{to}}"
+  },
+  "operations": {
+    "occupancyTitle": "Ocupação da grade e faltas",
+    "occupancyDescription": "Consultas marcadas sobre as vagas da grade semanal, sem os dias de folga.",
+    "satisfactionTitle": "Satisfação",
+    "satisfactionDescription": "Notas que os pacientes deram aos atendimentos do período.",
+    "leadTimeTitle": "Antecedência média",
+    "commentsTitle": "Comentários recentes",
+    "commentsDescription": "Os comentários mais novos das avaliações, sem identificar o paciente.",
+    "doctors": "Médicos",
+    "units": "Unidades",
+    "offered": "Vagas",
+    "booked": "Marcadas",
+    "occupancy": "Ocupação",
+    "noShowRate": "Taxa de faltas",
+    "lateCancellations": "Canc. tardios",
+    "ratings": "Avaliações",
+    "average": "Média",
+    "stars_one": "{{count}} estrela",
+    "stars_other": "{{count}} estrelas",
+    "topTags": "Destaques",
+    "kind": "Tipo",
+    "averageLead": "Antecedência média",
+    "visitDay": "Atendimento",
+    "score": "Nota",
+    "comment": "Comentário",
+    "noRatings": "Nenhuma avaliação no período.",
+    "noComments": "Nenhum comentário no período."
   }
 }

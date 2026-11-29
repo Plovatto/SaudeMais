@@ -4,6 +4,8 @@ import type { PatientBooking } from '@lib/api/models';
 
 const PAGE_SIZE = 10;
 
+const NOT_RATED = { rating: null, canRate: false, rateUntil: null } as const;
+
 export interface BookingListParams {
   scope: 'upcoming' | 'past';
   page: number;
@@ -36,6 +38,7 @@ async function getAppointment(id: string, signal: AbortSignal): Promise<PatientB
     unit: appointment.unit,
     cancellation: appointment.cancellation,
     actions: appointment.patientActions,
+    ...NOT_RATED,
   };
 }
 
@@ -57,6 +60,7 @@ async function getExamBooking(id: string, signal: AbortSignal): Promise<PatientB
     unit: exam.unit,
     cancellation: exam.cancellation,
     actions: exam.actions,
+    ...NOT_RATED,
   };
 }
 

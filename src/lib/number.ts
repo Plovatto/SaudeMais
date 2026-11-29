@@ -24,5 +24,7 @@ export const formatDays = (hours: number) => {
   return intlText(pluralWord(days, 'units.day', 'units.days'), { value: oneDecimal().format(days) });
 };
 
+export const formatLeadTime = (hours: number) => (hours < 48 ? formatHours(hours * 60) : formatDays(hours));
+
 export const formatPoints = (value: number) =>
   intlText('units.points', { value: oneDecimal().format(value) });

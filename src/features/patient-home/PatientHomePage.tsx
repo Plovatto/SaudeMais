@@ -11,6 +11,7 @@ import { areas, bookingUrl, PATIENT_BOOKINGS_PATH } from '@constants/areas';
 import type { PatientBooking } from '@lib/api/models';
 import { cx } from '@lib/cx';
 import { formatShortDay, formatTime } from '@lib/date';
+import { PendingRatings } from '@features/visit-ratings';
 import { HealthSummary } from './HealthSummary';
 import { LaterBookings } from './LaterBookings';
 import { nextConfirmedQuery, patientHomeQuery, pendingBookingsQuery } from './patient-home-api';
@@ -90,6 +91,7 @@ export function PatientHomePage() {
                 empty={emptyNext(t, pendingCount)}
               />
             </div>
+            <PendingRatings items={query.data?.pendingRatings} />
             <div className={stagger(1)}>
               <QuickActions label={t('quickLabel')} actions={quickActions(t)} />
             </div>

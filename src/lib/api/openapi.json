@@ -147,7 +147,8 @@
               },
               "name": {
                 "type": "string",
-                "example": "Nutrição"
+                "example": "Nutrição",
+                "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
               },
               "council": {
                 "type": "string",
@@ -169,7 +170,8 @@
               },
               "name": {
                 "type": "string",
-                "example": "Unidade Central"
+                "example": "Unidade Central",
+                "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
               },
               "address": {
                 "type": "string",
@@ -780,7 +782,8 @@
                 },
                 "name": {
                   "type": "string",
-                  "example": "Cardiologia"
+                  "example": "Cardiologia",
+                  "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
                 },
                 "total": {
                   "type": "integer",
@@ -808,7 +811,8 @@
                 },
                 "name": {
                   "type": "string",
-                  "example": "Cardiologia"
+                  "example": "Cardiologia",
+                  "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
                 },
                 "total": {
                   "type": "integer",
@@ -1023,7 +1027,8 @@
                 },
                 "name": {
                   "type": "string",
-                  "example": "Unidade Centro"
+                  "example": "Unidade Centro",
+                  "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
                 },
                 "total": {
                   "type": "integer",
@@ -1137,6 +1142,101 @@
               "total"
             ],
             "description": "Remarcações dos agendamentos do período."
+          },
+          "occupancy": {
+            "type": "object",
+            "properties": {
+              "offered": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Vagas oferecidas no período pela grade semanal atual, dentro do horário da unidade, sem os dias de folga.",
+                "example": 120
+              },
+              "booked": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas do período pendentes, confirmadas, concluídas ou com falta.",
+                "example": 90
+              },
+              "occupancy": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Consultas marcadas sobre vagas oferecidas, com três casas; passa de 1 quando a grade encolheu depois das marcações e é nula sem vagas.",
+                "example": 0.75
+              }
+            },
+            "required": [
+              "offered",
+              "booked",
+              "occupancy"
+            ],
+            "description": "Ocupação da grade de todos os médicos no período."
+          },
+          "satisfaction": {
+            "type": "object",
+            "properties": {
+              "average": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 5,
+                "description": "Média das notas, com uma casa; nula sem avaliações.",
+                "example": 4.6
+              },
+              "ratings": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Avaliações dos agendamentos do período.",
+                "example": 12
+              },
+              "series": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "start": {
+                      "type": "string",
+                      "format": "date",
+                      "description": "Primeiro dia do intervalo.",
+                      "example": "2026-10-22"
+                    },
+                    "average": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 1,
+                      "maximum": 5,
+                      "description": "Média das notas dos agendamentos do intervalo; nula sem avaliações.",
+                      "example": 4.5
+                    },
+                    "ratings": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Avaliações dos agendamentos do intervalo.",
+                      "example": 3
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "average",
+                    "ratings"
+                  ]
+                },
+                "description": "Satisfação por intervalo, com os mesmos intervalos da série do relatório."
+              }
+            },
+            "required": [
+              "average",
+              "ratings",
+              "series"
+            ],
+            "description": "Satisfação das consultas e exames do período, pelo início do agendamento."
           }
         },
         "required": [
@@ -1146,7 +1246,9 @@
           "doctors",
           "units",
           "signups",
-          "reschedules"
+          "reschedules",
+          "occupancy",
+          "satisfaction"
         ]
       },
       "RegisterRequest": {
@@ -1605,7 +1707,8 @@
           },
           "specialtyName": {
             "type": "string",
-            "example": "Cardiologia"
+            "example": "Cardiologia",
+            "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
           },
           "council": {
             "type": "string",
@@ -1617,7 +1720,8 @@
           },
           "unitName": {
             "type": "string",
-            "example": "Unidade Central"
+            "example": "Unidade Central",
+            "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
           },
           "registryNumber": {
             "type": "string",
@@ -2806,7 +2910,8 @@
               },
               "name": {
                 "type": "string",
-                "example": "Nutrição"
+                "example": "Nutrição",
+                "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
               },
               "council": {
                 "type": "string",
@@ -2828,7 +2933,8 @@
               },
               "name": {
                 "type": "string",
-                "example": "Unidade Central"
+                "example": "Unidade Central",
+                "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
               },
               "address": {
                 "type": "string",
@@ -4268,7 +4374,8 @@
               },
               "name": {
                 "type": "string",
-                "example": "Nutrição"
+                "example": "Nutrição",
+                "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
               },
               "council": {
                 "type": "string",
@@ -4290,7 +4397,8 @@
               },
               "name": {
                 "type": "string",
-                "example": "Unidade Central"
+                "example": "Unidade Central",
+                "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
               },
               "address": {
                 "type": "string",
@@ -5149,8 +5257,8 @@
               },
               "name": {
                 "type": "string",
-                "maxLength": 80,
-                "example": "Hemograma"
+                "example": "Hemograma",
+                "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
               },
               "kind": {
                 "type": "string",
@@ -5166,13 +5274,14 @@
                   "null"
                 ],
                 "maxLength": 1000,
-                "example": "Jejum de 8 horas."
+                "example": "Jejum de 8 horas.",
+                "description": "Orientações de preparo no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
               }
             },
             "required": [
               "id",
-              "name",
               "kind",
+              "name",
               "preparationNotes"
             ]
           },
@@ -5185,7 +5294,8 @@
               },
               "name": {
                 "type": "string",
-                "example": "Unidade Central"
+                "example": "Unidade Central",
+                "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
               },
               "address": {
                 "type": "string",
@@ -5638,8 +5748,8 @@
                   },
                   "name": {
                     "type": "string",
-                    "maxLength": 80,
-                    "example": "Hemograma"
+                    "example": "Hemograma",
+                    "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
                   },
                   "kind": {
                     "type": "string",
@@ -5652,8 +5762,8 @@
                 },
                 "required": [
                   "id",
-                  "name",
-                  "kind"
+                  "kind",
+                  "name"
                 ]
               },
               "unit": {
@@ -5665,7 +5775,8 @@
                   },
                   "name": {
                     "type": "string",
-                    "example": "Unidade Central"
+                    "example": "Unidade Central",
+                    "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
                   },
                   "address": {
                     "type": "string",
@@ -6033,8 +6144,8 @@
               },
               "name": {
                 "type": "string",
-                "maxLength": 80,
-                "example": "Hemograma"
+                "example": "Hemograma",
+                "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
               },
               "kind": {
                 "type": "string",
@@ -6047,8 +6158,8 @@
             },
             "required": [
               "id",
-              "name",
-              "kind"
+              "kind",
+              "name"
             ]
           },
           "startsAt": {
@@ -6271,7 +6382,8 @@
               },
               "name": {
                 "type": "string",
-                "example": "Nutrição"
+                "example": "Nutrição",
+                "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
               },
               "council": {
                 "type": "string",
@@ -6297,7 +6409,8 @@
               },
               "name": {
                 "type": "string",
-                "example": "Hemograma completo"
+                "example": "Hemograma completo",
+                "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
               }
             },
             "required": [
@@ -6327,7 +6440,8 @@
               },
               "name": {
                 "type": "string",
-                "example": "Unidade Central"
+                "example": "Unidade Central",
+                "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
               },
               "address": {
                 "type": "string",
@@ -6388,6 +6502,31 @@
           },
           "actions": {
             "$ref": "#/components/schemas/BookingActions"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitRating"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Avaliação que o paciente deu a este agendamento; nula enquanto não avaliou."
+          },
+          "canRate": {
+            "type": "boolean",
+            "description": "Se o paciente ainda pode avaliar: agendamento concluído, sem avaliação e há até 30 dias da conclusão.",
+            "example": false
+          },
+          "rateUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Até quando dá para avaliar (30 dias depois da conclusão); nulo quando `canRate` é falso.",
+            "example": null
           }
         },
         "required": [
@@ -6405,7 +6544,10 @@
           "hasResult",
           "unit",
           "cancellation",
-          "actions"
+          "actions",
+          "rating",
+          "canRate",
+          "rateUntil"
         ]
       },
       "PatientBookingPage": {
@@ -6579,11 +6721,19 @@
               "weight"
             ],
             "description": "Cartões de pressão e peso, cada um com a medida mais recente do paciente."
+          },
+          "pendingRatings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientBooking"
+            },
+            "description": "Até 3 consultas ou exames concluídos nos últimos 30 dias que o paciente ainda pode avaliar, do mais recente para o mais antigo."
           }
         },
         "required": [
           "upcoming",
           "counts",
+          "pendingRatings",
           "lastNotification",
           "metrics"
         ]
@@ -6839,6 +6989,596 @@
       "AcceptLanguage": {
         "type": "string",
         "example": "en-US,en;q=0.9"
+      },
+      "AdminOperations": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date",
+                "description": "Primeiro dia, no fuso de São Paulo.",
+                "example": "2026-10-22"
+              },
+              "to": {
+                "type": "string",
+                "format": "date",
+                "description": "Último dia, incluído.",
+                "example": "2026-11-20"
+              },
+              "granularity": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "week"
+                ],
+                "description": "Tamanho dos intervalos das séries: dia até 62 dias de período, semana acima disso.",
+                "example": "day"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "granularity"
+            ]
+          },
+          "doctors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string",
+                  "example": "Dra. Ana Ferreira"
+                },
+                "offered": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Vagas oferecidas no período pela grade semanal atual, dentro do horário da unidade, sem os dias de folga.",
+                  "example": 120
+                },
+                "booked": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Consultas do período pendentes, confirmadas, concluídas ou com falta.",
+                  "example": 90
+                },
+                "occupancy": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Consultas marcadas sobre vagas oferecidas, com três casas; passa de 1 quando a grade encolheu depois das marcações e é nula sem vagas.",
+                  "example": 0.75
+                },
+                "completed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Consultas concluídas.",
+                  "example": 70
+                },
+                "noShow": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Faltas registradas.",
+                  "example": 5
+                },
+                "noShowRate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Faltas sobre concluídas mais faltas, com três casas; nula sem nenhuma das duas.",
+                  "example": 0.067
+                },
+                "lateCancellations": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Cancelamentos tardios do paciente.",
+                  "example": 3
+                },
+                "average": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "maximum": 5,
+                  "description": "Média das notas, com uma casa; nula sem avaliações.",
+                  "example": 4.6
+                },
+                "ratings": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Avaliações dos agendamentos do período.",
+                  "example": 12
+                },
+                "distribution": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "Avaliações por nota, de 1 a 5 estrelas, nessa ordem.",
+                  "example": [
+                    0,
+                    0,
+                    1,
+                    3,
+                    8
+                  ]
+                },
+                "topTags": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "tag": {
+                        "type": "string",
+                        "enum": [
+                          "punctuality",
+                          "attention",
+                          "clarity",
+                          "facility",
+                          "booking_ease"
+                        ],
+                        "example": "punctuality"
+                      },
+                      "total": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Avaliações com essa etiqueta.",
+                        "example": 7
+                      }
+                    },
+                    "required": [
+                      "tag",
+                      "total"
+                    ]
+                  },
+                  "description": "As 3 etiquetas mais marcadas, da mais para a menos; empates pela ordem fixa das etiquetas."
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "offered",
+                "booked",
+                "occupancy",
+                "completed",
+                "noShow",
+                "noShowRate",
+                "lateCancellations",
+                "average",
+                "ratings",
+                "distribution",
+                "topTags"
+              ]
+            },
+            "description": "Médicos com vagas ou consultas no período, com ocupação da grade, faltas, cancelamentos tardios e satisfação das consultas, da maior para a menor ocupação; empates pelo nome."
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
+                  "example": "Unidade Centro"
+                },
+                "offered": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Vagas oferecidas no período pela grade semanal atual, dentro do horário da unidade, sem os dias de folga.",
+                  "example": 120
+                },
+                "booked": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Consultas do período pendentes, confirmadas, concluídas ou com falta.",
+                  "example": 90
+                },
+                "occupancy": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Consultas marcadas sobre vagas oferecidas, com três casas; passa de 1 quando a grade encolheu depois das marcações e é nula sem vagas.",
+                  "example": 0.75
+                },
+                "completed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Consultas concluídas.",
+                  "example": 70
+                },
+                "noShow": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Faltas registradas.",
+                  "example": 5
+                },
+                "noShowRate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Faltas sobre concluídas mais faltas, com três casas; nula sem nenhuma das duas.",
+                  "example": 0.067
+                },
+                "lateCancellations": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Cancelamentos tardios do paciente.",
+                  "example": 3
+                },
+                "average": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "maximum": 5,
+                  "description": "Média das notas, com uma casa; nula sem avaliações.",
+                  "example": 4.6
+                },
+                "ratings": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Avaliações dos agendamentos do período.",
+                  "example": 12
+                },
+                "distribution": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "Avaliações por nota, de 1 a 5 estrelas, nessa ordem.",
+                  "example": [
+                    0,
+                    0,
+                    1,
+                    3,
+                    8
+                  ]
+                },
+                "topTags": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "tag": {
+                        "type": "string",
+                        "enum": [
+                          "punctuality",
+                          "attention",
+                          "clarity",
+                          "facility",
+                          "booking_ease"
+                        ],
+                        "example": "punctuality"
+                      },
+                      "total": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Avaliações com essa etiqueta.",
+                        "example": 7
+                      }
+                    },
+                    "required": [
+                      "tag",
+                      "total"
+                    ]
+                  },
+                  "description": "As 3 etiquetas mais marcadas, da mais para a menos; empates pela ordem fixa das etiquetas."
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "offered",
+                "booked",
+                "occupancy",
+                "completed",
+                "noShow",
+                "noShowRate",
+                "lateCancellations",
+                "average",
+                "ratings",
+                "distribution",
+                "topTags"
+              ]
+            },
+            "description": "Unidades com vagas ou agendamentos no período. Ocupação e faltas contam as consultas dos médicos da unidade; cancelamentos tardios e satisfação contam consultas e exames. Da maior para a menor ocupação; empates pelo nome."
+          },
+          "leadTime": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "appointment",
+                    "exam"
+                  ],
+                  "example": "appointment"
+                },
+                "bookings": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Agendamentos do período desse tipo, em qualquer situação.",
+                  "example": 80
+                },
+                "averageHours": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Antecedência média entre o pedido e o início, em horas, com uma casa; nula sem agendamentos.",
+                  "example": 101.5
+                }
+              },
+              "required": [
+                "kind",
+                "bookings",
+                "averageHours"
+              ]
+            },
+            "description": "Antecedência média por tipo, consultas primeiro."
+          },
+          "satisfaction": {
+            "type": "object",
+            "properties": {
+              "average": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 5,
+                "description": "Média das notas, com uma casa; nula sem avaliações.",
+                "example": 4.6
+              },
+              "ratings": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Avaliações dos agendamentos do período.",
+                "example": 12
+              },
+              "distribution": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Avaliações por nota, de 1 a 5 estrelas, nessa ordem.",
+                "example": [
+                  0,
+                  0,
+                  1,
+                  3,
+                  8
+                ]
+              },
+              "topTags": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "tag": {
+                      "type": "string",
+                      "enum": [
+                        "punctuality",
+                        "attention",
+                        "clarity",
+                        "facility",
+                        "booking_ease"
+                      ],
+                      "example": "punctuality"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Avaliações com essa etiqueta.",
+                      "example": 7
+                    }
+                  },
+                  "required": [
+                    "tag",
+                    "total"
+                  ]
+                },
+                "description": "As 3 etiquetas mais marcadas, da mais para a menos; empates pela ordem fixa das etiquetas."
+              }
+            },
+            "required": [
+              "average",
+              "ratings",
+              "distribution",
+              "topTags"
+            ],
+            "description": "Satisfação geral das consultas e exames do período."
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "appointment",
+                    "exam"
+                  ],
+                  "example": "appointment"
+                },
+                "doctor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Médico da consulta; nulo em exames.",
+                  "example": "Dra. Ana Ferreira"
+                },
+                "unit": {
+                  "type": "string",
+                  "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
+                  "example": "Unidade Centro"
+                },
+                "visitedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "Dia do atendimento, no fuso de São Paulo.",
+                  "example": "2026-11-12"
+                },
+                "score": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5,
+                  "example": 5
+                },
+                "comment": {
+                  "type": "string",
+                  "description": "Comentário, traduzido para o idioma da requisição quando preciso.",
+                  "example": "Fui muito bem atendida."
+                },
+                "ratedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "Dia da avaliação, no fuso de São Paulo.",
+                  "example": "2026-11-13"
+                }
+              },
+              "required": [
+                "kind",
+                "doctor",
+                "unit",
+                "visitedOn",
+                "score",
+                "comment",
+                "ratedOn"
+              ]
+            },
+            "description": "Os 50 comentários mais recentes das avaliações dos agendamentos do período, do mais novo para o mais antigo. Nunca identificam o paciente."
+          }
+        },
+        "required": [
+          "period",
+          "doctors",
+          "units",
+          "leadTime",
+          "satisfaction",
+          "comments"
+        ]
+      },
+      "RateVisitRequest": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Nota de 1 a 5 estrelas.",
+            "example": 5
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "punctuality",
+                "attention",
+                "clarity",
+                "facility",
+                "booking_ease"
+              ]
+            },
+            "maxItems": 5,
+            "default": [],
+            "description": "Etiquetas do que se destacou: pontualidade (`punctuality`), atenção (`attention`), clareza nas explicações (`clarity`), estrutura da unidade (`facility`) e facilidade para agendar (`booking_ease`). Cada uma no máximo uma vez.",
+            "example": [
+              "punctuality",
+              "clarity"
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Comentário livre e opcional. Espaços nas pontas são removidos; vazio vale como sem comentário.",
+            "example": "Fui muito bem atendida."
+          }
+        },
+        "required": [
+          "score"
+        ],
+        "additionalProperties": false
+      },
+      "VisitRating": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Nota de 1 a 5 estrelas.",
+            "example": 5
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "punctuality",
+                "attention",
+                "clarity",
+                "facility",
+                "booking_ease"
+              ]
+            },
+            "description": "Etiquetas do que se destacou: pontualidade (`punctuality`), atenção (`attention`), clareza nas explicações (`clarity`), estrutura da unidade (`facility`) e facilidade para agendar (`booking_ease`).",
+            "example": [
+              "punctuality"
+            ]
+          },
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Comentário do paciente; nulo sem comentário. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.",
+            "example": null
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Quando a avaliação foi enviada.",
+            "example": "2026-11-24T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "score",
+          "tags",
+          "comment",
+          "createdAt"
+        ]
       }
     },
     "parameters": {
@@ -7361,7 +8101,7 @@
       "get": {
         "operationId": "getAdminReportInsights",
         "summary": "Ver os indicadores de uso",
-        "description": "Complementa `GET /api/admin/reports` com os mesmos períodos e regras: mapa de calor de horários de maior procura (dia da semana ISO e hora de início no fuso de São Paulo, sem cancelados nem expirados), antecedência dos agendamentos em faixas com a mediana, os 10 médicos com mais consultas, todas as unidades com agendamentos, contas novas por intervalo e remarcações. Tudo lido no mesmo instante do banco. Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 30 requisições por minuto por IP.",
+        "description": "Complementa `GET /api/admin/reports` com os mesmos períodos e regras: mapa de calor de horários de maior procura (dia da semana ISO e hora de início no fuso de São Paulo, sem cancelados nem expirados), antecedência dos agendamentos em faixas com a mediana, os 10 médicos com mais consultas, todas as unidades com agendamentos, contas novas por intervalo, remarcações, a ocupação geral da grade e a tendência de satisfação por intervalo. Tudo lido no mesmo instante do banco. Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 30 requisições por minuto por IP.",
         "tags": [
           "Administração"
         ],
@@ -7490,7 +8230,7 @@
       "get": {
         "operationId": "exportAdminReport",
         "summary": "Exportar os relatórios",
-        "description": "Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados, médicos e unidades) ou `xlsx` para abrir em planilha (seções Resumo, Série, Especialidades, Exames, Médicos e Unidades, com números, datas e percentuais de verdade). Títulos, rótulos, nome do arquivo e formato de datas e números seguem o idioma da requisição (`Accept-Language`); nomes de médicos, unidades, especialidades e exames saem como cadastrados. Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`, ou `report_<início>_to_<fim>.<formato>` em inglês). Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 20 arquivos por minuto por IP.",
+        "description": "Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados, médicos e unidades, ocupação e faltas por médico e por unidade, antecedência média por tipo, satisfação por médico e por unidade e comentários mais recentes) ou `xlsx` para abrir em planilha (as mesmas seções, com números, datas e percentuais de verdade). Títulos, rótulos, nome do arquivo e formato de datas e números seguem o idioma da requisição (`Accept-Language`); nomes de unidades, especialidades e exames vêm na tradução revisada desse idioma quando existe, e os de médicos saem como cadastrados. Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`, ou `report_<início>_to_<fim>.<formato>` em inglês). Só números, nomes de médicos e unidades e comentários das avaliações, sem identificar pacientes. Limite: 20 arquivos por minuto por IP.",
         "tags": [
           "Administração"
         ],
@@ -17661,7 +18401,7 @@
       "get": {
         "operationId": "getPatientHome",
         "summary": "Ver o início do paciente",
-        "description": "Os 3 próximos agendamentos, os totais das abas agendados e realizados, o aviso mais recente do perfil de paciente e os cartões de pressão e peso, cada um com a medida mais recente registrada pelo médico ao concluir uma consulta (nulo enquanto não houver). Cada agendamento traz as ações permitidas, como na lista. Limite: 120 requisições por minuto por IP.",
+        "description": "Os 3 próximos agendamentos, os totais das abas agendados e realizados, até 3 atendimentos concluídos que ainda podem ser avaliados (`pendingRatings`), o aviso mais recente do perfil de paciente e os cartões de pressão e peso, cada um com a medida mais recente registrada pelo médico ao concluir uma consulta (nulo enquanto não houver). Cada agendamento traz as ações permitidas e a avaliação (`rating`, `canRate`, `rateUntil`), como na lista. Limite: 120 requisições por minuto por IP.",
         "tags": [
           "Paciente"
         ],
@@ -19462,6 +20202,290 @@
                 "example": {
                   "message": "Esta é a sessão em uso. Para encerrá-la, saia da conta.",
                   "code": "CURRENT_SESSION"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/operations": {
+      "get": {
+        "operationId": "getAdminReportOperations",
+        "summary": "Ver os indicadores operacionais",
+        "description": "Complementa `GET /api/admin/reports` com os mesmos períodos e regras: por médico e por unidade, a ocupação da grade (consultas marcadas sobre vagas oferecidas pela grade semanal atual, dentro do horário da unidade e sem os dias de folga), faltas e taxa de faltas, cancelamentos tardios e a satisfação das avaliações (média, total, distribuição de 1 a 5 e etiquetas mais marcadas); a antecedência média por tipo; a satisfação geral; e os 50 comentários mais recentes com médico, unidade, dia e nota, traduzidos para o idioma da requisição quando preciso. Tudo lido no mesmo instante do banco. Nunca identifica o paciente. Limite: 30 requisições por minuto por IP.",
+        "tags": [
+          "Administração"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Primeiro dia, no fuso de São Paulo. Sem ele, 29 dias antes do último, que por padrão é hoje.",
+              "example": "2026-10-22"
+            },
+            "required": false,
+            "description": "Primeiro dia, no fuso de São Paulo. Sem ele, 29 dias antes do último, que por padrão é hoje.",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Último dia, incluído, no fuso de São Paulo. Sem ele, hoje.",
+              "example": "2026-11-20"
+            },
+            "required": false,
+            "description": "Último dia, incluído, no fuso de São Paulo. Sem ele, hoje.",
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Indicadores operacionais do período.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOperations"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/patient/bookings/{id}/rating": {
+      "post": {
+        "operationId": "rateVisit",
+        "summary": "Avaliar um atendimento",
+        "description": "Guarda a avaliação do paciente para uma consulta ou exame concluído: nota de 1 a 5, etiquetas fixas e comentário opcional, que é traduzido na leitura para quem lê em outro idioma. Só o paciente do agendamento avalia, só depois de concluído (`NOT_COMPLETED`) e até 30 dias da conclusão (`RATING_WINDOW_CLOSED`). Cada agendamento aceita uma avaliação, que não muda depois de enviada; a segunda tentativa, mesmo simultânea, recebe `ALREADY_RATED`. Os relatórios do administrador mostram as notas por médico e unidade e os comentários sem identificar o paciente. Para os demais usuários, o agendamento responde como inexistente. Limite: 60 requisições por minuto por IP.",
+        "tags": [
+          "Paciente"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RateVisitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Avaliação guardada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitRating"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro inexistente (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Agendamento não encontrado.",
+                  "code": "NOT_FOUND"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O agendamento já foi avaliado (`ALREADY_RATED`), ainda não foi concluído (`NOT_COMPLETED`) ou a conclusão foi há mais de 30 dias (`RATING_WINDOW_CLOSED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você já avaliou este atendimento.",
+                  "code": "ALREADY_RATED",
+                  "fields": {
+                    "score": "Você já avaliou este atendimento."
+                  }
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"

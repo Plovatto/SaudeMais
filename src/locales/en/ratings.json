@@ -1,0 +1,47 @@
+{
+  "card": {
+    "title": "How was your visit?",
+    "description": "Your rating helps the clinic take better care of you.",
+    "rate": "Rate"
+  },
+  "stars": {
+    "legend": "Your score",
+    "label_one": "{{count}} star",
+    "label_other": "{{count}} stars",
+    "rated": "Score {{score}} out of 5",
+    "levels": {
+      "1": "Very poor",
+      "2": "Poor",
+      "3": "Fair",
+      "4": "Good",
+      "5": "Excellent"
+    },
+    "pick": "Tap a star to give your score."
+  },
+  "tags": {
+    "legend": "What stood out?",
+    "punctuality": "Punctuality",
+    "attention": "Attention",
+    "clarity": "Clarity",
+    "facility": "Facility",
+    "booking_ease": "Easy booking"
+  },
+  "sheet": {
+    "title": "Rate visit",
+    "comment": "Comment",
+    "commentNote": "optional",
+    "commentPlaceholder": "Tell us how it went, if you like.",
+    "commentHint": "Do not include personal data. The clinic sees the comment without your name.",
+    "submit": "Send rating",
+    "scoreRequired": "Choose from 1 to 5 stars.",
+    "thanks": "Thank you for your rating!",
+    "thanksText": "Your feedback reaches the clinic team without identifying you.",
+    "done": "Done"
+  },
+  "detail": {
+    "title": "Your rating",
+    "prompt": "Tell us how this visit went.",
+    "until": "You can rate it until {{date}}.",
+    "rate": "Rate visit"
+  }
+}

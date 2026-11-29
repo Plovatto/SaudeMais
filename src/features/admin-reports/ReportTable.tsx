@@ -16,7 +16,13 @@ export interface ReportTableProps {
   columns: readonly string[];
   rows: readonly ReportRow[];
   total?: readonly ReactNode[] | undefined;
+  align?: readonly ColumnAlign[] | undefined;
 }
+
+export type ColumnAlign = 'start' | 'end';
+
+const alignClass = (align: ColumnAlign | undefined) =>
+  align === 'start' ? 'min-w-40 text-start' : 'text-end tabular-nums';
 
 const sticky = 'max-lg:sticky max-lg:start-0 max-lg:z-[1]';
 
@@ -30,7 +36,7 @@ const signatureOf = (rows: readonly ReportRow[], total: readonly ReactNode[] | u
     (total ?? []).map(plain).join(),
   ].join('|');
 
-export function ReportTable({ label, rowHeader, columns, rows, total }: ReportTableProps) {
+export function ReportTable({ label, rowHeader, columns, rows, total, align }: ReportTableProps) {
   const { t } = useTranslation(['reports', 'common']);
   const signature = signatureOf(rows, total);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -56,8 +62,16 @@ export function ReportTable({ label, rowHeader, columns, rows, total }: ReportTa
             <th scope="col" className={cx(dataTable.cell, dataTable.head, sticky, 'bg-surface text-start')}>
               {rowHeader}
             </th>
-            {columns.map((column) => (
-              <th key={column} scope="col" className={cx(dataTable.cell, dataTable.head, 'text-end')}>
+            {columns.map((column, index) => (
+              <th
+                key={column}
+                scope="col"
+                className={cx(
+                  dataTable.cell,
+                  dataTable.head,
+                  align?.[index] === 'start' ? 'text-start' : 'text-end',
+                )}
+              >
                 {column}
               </th>
             ))}
@@ -83,7 +97,7 @@ export function ReportTable({ label, rowHeader, columns, rows, total }: ReportTa
                   className={cx(
                     dataTable.cell,
                     dataTable.body,
-                    'text-end tabular-nums',
+                    alignClass(align?.[index]),
                     empty(value) && dataTable.zero,
                   )}
                 >

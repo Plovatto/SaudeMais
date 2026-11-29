@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   adminInsights,
+  adminOperations,
   adminReport as report,
   emptyReport,
   reportCounts as counts,
@@ -16,6 +17,7 @@ const serve = (
   serveApi(['admin'], {
     '/api/admin/reports': (_method, _body, url) => respond(url),
     '/api/admin/reports/insights': (_method, _body, url) => insights(url),
+    '/api/admin/reports/operations': () => ({ status: 200, body: adminOperations() }),
     '/api/admin/reports/export': (_method, _body, url) => exportFile?.(url),
   });
 
@@ -464,5 +466,30 @@ describe('admin reports', () => {
     await user.click(retry);
 
     expect(await section('Médicos com mais agendamentos')).toBeTruthy();
+  });
+
+  it('lists occupancy, satisfaction, lead time and recent comments in paged tables', async () => {
+    serve(() => ({ status: 200, body: report() }));
+    renderApp('/admin/relatorios');
+
+    const occupancy = within(
+      await screen.findByRole('region', { name: 'Ocupação da grade e faltas' }, { timeout: 10_000 }),
+    );
+    const doctors = within(occupancy.getByRole('table', { name: /Médicos/ }));
+    expect(doctors.getByRole('rowheader', { name: 'Dra. Ana Ferreira' })).toBeVisible();
+    expect(
+      doctors
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent)
+        .slice(0, 6),
+    ).toEqual(['40', '30', '75%', '2', '7,7%', '1']);
+    const satisfaction = await section('Satisfação');
+    expect(within(satisfaction.getByRole('table', { name: /Médicos/ })).getAllByRole('row')).toHaveLength(2);
+    expect(satisfaction.getAllByText('Pontualidade, Clareza')[0]).toBeVisible();
+    const lead = await section('Antecedência média');
+    expect(lead.getByText('Exames')).toBeVisible();
+    const comments = await section('Comentários recentes');
+    expect(comments.getByText('Atendimento excelente.')).toBeVisible();
+    expect(comments.getByRole('img', { name: 'Nota 5 de 5' })).toBeVisible();
   });
 });

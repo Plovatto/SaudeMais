@@ -367,6 +367,16 @@ describe('admin panel', () => {
     ]);
   });
 
+  it('shows the satisfaction trend and the schedule occupancy', async () => {
+    serve();
+    renderApp('/admin');
+
+    expect(await screen.findByText('6 avaliações no período')).toBeInTheDocument();
+    expect(screen.getByText('Satisfação')).toBeInTheDocument();
+    expect(screen.getByText('90 de 120 vagas marcadas')).toBeInTheDocument();
+    expect(screen.getByText('Ocupação da grade')).toBeInTheDocument();
+  });
+
   it('keeps the panel when the insights fail and loads them again on retry', async () => {
     let available = false;
     serve({ insights: () => (available ? { status: 200, body: adminInsights() } : { status: 500 }) });

@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
+import { LuCalendarCheck, LuStar } from 'react-icons/lu';
 import { fetchAdminInsights, type AdminInsights, type Period } from '@components/reports/reports-api';
 import { PANEL_GRID, panelSpan } from '@components/reports/panel-grid';
 import {
@@ -11,13 +12,14 @@ import {
   Reveal,
   SectionCard,
   Skeleton,
+  StatTile,
   stagger,
   Swap,
   type HeatmapAxis,
 } from '@components/ui';
 import { cx } from '@lib/cx';
 import { weekdayName } from '@lib/date';
-import { formatCount, formatDays, formatHours } from '@lib/number';
+import { formatAverage, formatCount, formatLeadTime, formatPercent } from '@lib/number';
 import { queryKeys } from '@lib/query-keys';
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -68,8 +70,6 @@ function demandGrid(heatmap: AdminInsights['heatmap'], t: TFunction<'adminHome'>
   return { rows, columns, values };
 }
 
-const formatLead = (hours: number) => (hours < 48 ? formatHours(hours * 60) : formatDays(hours));
-
 function DemandCard({ heatmap, className }: { heatmap: AdminInsights['heatmap']; className: string }) {
   const { t } = useTranslation(['adminHome', 'reports']);
   return (
@@ -102,7 +102,7 @@ function LeadTimeCard({ leadTime, className }: { leadTime: AdminInsights['leadTi
         {(median) => (
           <div className="flex flex-col gap-1">
             <span className="text-text text-[1.875rem]/[1.1] font-[650] tracking-[-0.02em] tabular-nums">
-              {formatLead(median)}
+              {formatLeadTime(median)}
             </span>
             <p className="text-text-secondary text-[0.8125rem]">{t('leadTime.median')}</p>
           </div>
@@ -114,6 +114,45 @@ function LeadTimeCard({ leadTime, className }: { leadTime: AdminInsights['leadTi
         items={items}
       />
     </SectionCard>
+  );
+}
+
+function ExperienceTiles({ insights }: { insights: AdminInsights }) {
+  const { t } = useTranslation('adminHome');
+  const { satisfaction, occupancy } = insights;
+  const averages = satisfaction.series.flatMap(({ average }) => (average === null ? [] : [average]));
+  return (
+    <div className={cx('grid grid-cols-2 gap-3 lg:gap-4', panelSpan.full, stagger(6))}>
+      <StatTile
+        label={t('experience.satisfaction')}
+        icon={<LuStar />}
+        value={satisfaction.average ?? '—'}
+        format={formatAverage}
+        trend={averages.length > 1 ? averages : undefined}
+        foot={
+          satisfaction.ratings === 0
+            ? t('experience.noRatings')
+            : t('experience.satisfactionFoot', {
+                count: satisfaction.ratings,
+                value: formatCount(satisfaction.ratings),
+              })
+        }
+      />
+      <StatTile
+        label={t('experience.occupancy')}
+        icon={<LuCalendarCheck />}
+        value={occupancy.occupancy ?? '—'}
+        format={formatPercent}
+        foot={
+          occupancy.offered === 0
+            ? t('experience.noSlots')
+            : t('experience.occupancyFoot', {
+                booked: formatCount(occupancy.booked),
+                offered: formatCount(occupancy.offered),
+              })
+        }
+      />
+    </div>
   );
 }
 
@@ -136,11 +175,13 @@ export function PanelInsights({ period }: { period: Period }) {
             <>
               <DemandCard heatmap={query.data.heatmap} className={cx(panelSpan.wide, stagger(5))} />
               <LeadTimeCard leadTime={query.data.leadTime} className={cx(panelSpan.side, stagger(5))} />
+              <ExperienceTiles insights={query.data} />
             </>
           ) : (
             <>
               <Skeleton className={cx('h-80', panelSpan.wide)} />
               <Skeleton className={cx('h-80', panelSpan.side)} />
+              <Skeleton className={cx('h-32', panelSpan.full)} />
             </>
           )}
         </div>
