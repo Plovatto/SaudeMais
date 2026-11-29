@@ -37,7 +37,10 @@
     "accept": "Aceitar",
     "decline": "Recusar",
     "showPassword": "Mostrar senha",
-    "viewTable": "Ver tabela"
+    "viewTable": "Ver tabela",
+    "backToBookings": "Voltar para meus agendamentos",
+    "seeAll": "Ver todos",
+    "seeDetails": ", ver detalhes"
   },
   "status": {
     "loading": "Carregando",
@@ -85,7 +88,9 @@
     "otherFullNamePlaceholder": "Nome e sobrenome",
     "phone": "Telefone",
     "phonePlaceholder": "(99) 99999-9999",
-    "phoneHint": "Opcional, com DDD. Deixe em branco para remover."
+    "phoneHint": "Opcional, com DDD. Deixe em branco para remover.",
+    "unit": "Local",
+    "examCode": "Código do exame"
   },
   "newPassword": {
     "create": {
@@ -156,5 +161,15 @@
     "days": "{{value}} dias",
     "points": "{{value}} p.p.",
     "hours": "{{value}} h"
+  },
+  "bookingStatus": {
+    "confirmed": "Confirmado",
+    "awaiting": "Aguardando registro",
+    "completed": "Concluída",
+    "cancelled": "Cancelada",
+    "no_show": "Não compareceu",
+    "expired": "Não confirmada",
+    "pending": "Pendente",
+    "pendingDoctor": "A confirmar"
   }
 }

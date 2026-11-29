@@ -26,7 +26,7 @@
   },
   "page": {
     "subtitle": {
-      "patient": "Updates about your appointments and results.",
+      "patient": "Updates about your bookings and results.",
       "doctor": "Updates about requests and changes to your schedule.",
       "admin": "Updates about sign-ups and clinic operations."
     },

@@ -34,7 +34,7 @@ const visitOptions = () =>
   }));
 
 export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointment) => void }) {
-  const { t } = useTranslation('booking');
+  const { t } = useTranslation(['booking', 'common']);
   const queryClient = useQueryClient();
   const form = useForm({ resolver: zodResolver(bookingSchema), defaultValues: emptyBooking });
   const { control, setValue, clearErrors } = form;
@@ -112,7 +112,7 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
               {
                 key: 'unit',
                 icon: <LuMapPin />,
-                label: t('shared.unit'),
+                label: t('common:fields.unit'),
                 value: doctor?.unit.name ?? '—',
                 hint: doctor?.unit.address,
               },

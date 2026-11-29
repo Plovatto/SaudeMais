@@ -20,7 +20,7 @@
     "PATIENT_CONFLICT": "You already have a booking at this time. Choose another one.",
     "OUTSIDE_AVAILABILITY": "This time slot is no longer available. Choose another one from the list.",
     "SAME_SLOT": "Choose a time different from the current one.",
-    "RESCHEDULE_WINDOW_CLOSED": "It is too close to the appointment time to reschedule this booking. You can still cancel it.",
+    "RESCHEDULE_WINDOW_CLOSED": "It is too close to the booked time to reschedule this booking. You can still cancel it.",
     "RESCHEDULE_LIMIT": "This booking has already been rescheduled the maximum number of times.",
     "ACTIVE_LIMIT": "You reached the limit of active bookings. Cancel one or wait for one to be completed before requesting another.",
     "SPECIALTY_MISMATCH": "This doctor does not see patients in the chosen specialty.",

@@ -10,7 +10,6 @@ import { PersonalDataFields, ReadOnlyEmailField } from '@components/forms/Person
 import { Drawer, Input, useToast } from '@components/ui';
 import { areas, type Role } from '@constants/areas';
 import { useFormSubmit } from '@hooks/useFormSubmit';
-import { useLocalizedErrors } from '@hooks/useLocalizedErrors';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import type { CurrentUser } from '@lib/auth/useSession';
 import { queryKeys } from '@lib/query-keys';
@@ -45,12 +44,14 @@ function EditProfileForm({ user, role, withBirthDate, onClose, onSubmittingChang
     handleSubmit,
     setError,
     getErrors,
-    getFieldState,
     trigger,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<ProfileValues>({ resolver: zodResolver(profileSchema), defaultValues: profileValues(user) });
-  const setLocalizedError = useLocalizedErrors({ getFieldState, setError });
-  const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, ['fullName', 'phone', 'birthDate']);
+  const { alert, run, setLocalError } = useFormSubmit({ getErrors, setError, trigger }, [
+    'fullName',
+    'phone',
+    'birthDate',
+  ]);
   useReportSubmitting(isSubmitting, onSubmittingChange);
 
   const submit = handleSubmit((values) =>
@@ -67,7 +68,7 @@ function EditProfileForm({ user, role, withBirthDate, onClose, onSubmittingChang
       onSubmit={async (event) => {
         if (hasIncompleteBirthDate(event.currentTarget)) {
           event.preventDefault();
-          setLocalizedError('birthDate', () => t('validation.incompleteBirthDate'), { shouldFocus: true });
+          setLocalError('birthDate', 'profile:validation.incompleteBirthDate', { shouldFocus: true });
           return;
         }
         await submit(event);

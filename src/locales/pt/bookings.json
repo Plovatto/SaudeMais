@@ -1,14 +1,4 @@
 {
-  "status": {
-    "confirmed": "Confirmado",
-    "awaiting": "Aguardando registro",
-    "completed": "Concluída",
-    "cancelled": "Cancelada",
-    "no_show": "Não compareceu",
-    "expired": "Não confirmada",
-    "pending": "Pendente",
-    "pendingDoctor": "A confirmar"
-  },
   "kind": {
     "exam": "Exame",
     "appointment": "Consulta"
@@ -42,9 +32,6 @@
     "confirm": "Cancelar agendamento",
     "success": "Agendamento cancelado."
   },
-  "next": {
-    "seeDetails": ", ver detalhes"
-  },
   "filters": {
     "all": "Todos",
     "kinds": {
@@ -65,11 +52,9 @@
     "when": "Quando",
     "where": "Onde",
     "unitPhone": "Telefone da unidade",
-    "examCode": "Código do exame",
     "showCode": "Apresente este código na unidade.",
     "notes": "Observações",
     "done": "Concluído",
-    "cancel": "Cancelar",
     "reschedule": "Reagendar",
     "viewResult": "Ver resultado",
     "tips": {

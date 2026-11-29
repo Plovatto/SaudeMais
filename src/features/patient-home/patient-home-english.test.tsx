@@ -39,7 +39,7 @@ describe('patient home in English', { timeout: 15_000 }, () => {
     renderApp('/paciente');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Home' })).toBeInTheDocument();
-    expect(await screen.findByText('No confirmed appointments')).toBeVisible();
+    expect(await screen.findByText('No confirmed bookings')).toBeVisible();
     expect(screen.getByText('Book an appointment or an exam.')).toBeVisible();
     expect(screen.getByRole('link', { name: /Book an appointment/ })).toBeVisible();
     expect(screen.getByRole('link', { name: /Book an exam/ })).toBeVisible();

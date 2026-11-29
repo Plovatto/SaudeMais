@@ -2,7 +2,6 @@
   "shared": {
     "whenTitle": "Data e horário",
     "chooseDayTime": "Escolha dia e horário",
-    "unit": "Local",
     "pickDayHint": "Escolha um dia com horários livres no calendário.",
     "sending": "Enviando pedido",
     "missing": "Preencha todas as informações.",
@@ -134,7 +133,6 @@
     "title": "Reagendar",
     "subtitle": "Escolha uma nova data e horário. O restante continua igual.",
     "gone": "Este agendamento não pode mais ser reagendado. Confira a lista atualizada.",
-    "backToBookings": "Voltar para meus agendamentos",
     "current": "Atual",
     "next": "Novo",
     "chooseOther": "Escolha outro horário",

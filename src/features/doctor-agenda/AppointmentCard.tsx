@@ -69,7 +69,7 @@ export function AppointmentHeading({
 }
 
 export function AppointmentInfo({ appointment }: { appointment: DoctorAppointment }) {
-  const { t } = useTranslation('doctorAgenda');
+  const { t } = useTranslation(['doctorAgenda', 'common']);
   const { patient, unit, notes, cancellation, startsAt, endsAt } = appointment;
   return (
     <>
@@ -99,7 +99,7 @@ export function AppointmentInfo({ appointment }: { appointment: DoctorAppointmen
           {
             key: 'unit',
             icon: <LuMapPin />,
-            label: t('detail.place'),
+            label: t('common:fields.unit'),
             boxed: false,
             value: unit.name,
             hint: unit.address,

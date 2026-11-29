@@ -1,6 +1,6 @@
 {
   "title": "Home",
-  "nextLabel": "Next appointment",
+  "nextLabel": "Next booking",
   "quickLabel": "Book",
   "actions": {
     "book": {
@@ -13,7 +13,7 @@
     }
   },
   "emptyNext": {
-    "title": "No confirmed appointments",
+    "title": "No confirmed bookings",
     "bookText": "Book an appointment or an exam.",
     "pendingText": "Shows up here once the doctor confirms.",
     "pending_zero": "{{count}} requests awaiting confirmation",
@@ -29,9 +29,8 @@
   },
   "later": {
     "title": "After that",
-    "all": "See all",
     "empty": "Nothing else scheduled.",
-    "error": "Couldn't load your appointments."
+    "error": "Couldn't load your bookings."
   },
   "recent": {
     "title": "Recent results",

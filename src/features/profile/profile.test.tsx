@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SESSION_STORAGE_KEY } from '@lib/auth/token-store';
 import { i18n } from '@lib/i18n';
@@ -223,6 +223,29 @@ describe('profile page', () => {
       await drawer.findByText('Complete a data de nascimento ou deixe o campo em branco.'),
     ).toBeInTheDocument();
     expect(patch).not.toHaveBeenCalledWith('PATCH', expect.anything());
+  });
+
+  it('translates the incomplete birth date error when the language changes', async () => {
+    serve({ ...testUser(), birthDate: '1986-03-12' });
+    const { user } = openProfile();
+
+    const drawer = await openDrawer(user, 'Editar perfil');
+    Object.defineProperty(drawer.getByLabelText('Data de nascimento'), 'validity', {
+      value: { badInput: true },
+    });
+    await user.type(drawer.getByLabelText('Nome completo'), ' Souza');
+    await user.click(drawer.getByRole('button', { name: 'Salvar alterações' }));
+    const portuguese = 'Complete a data de nascimento ou deixe o campo em branco.';
+    expect(await drawer.findByText(portuguese)).toBeInTheDocument();
+
+    await act(() => i18n.changeLanguage('en'));
+    expect(
+      await drawer.findByText('Complete the date of birth or leave the field blank.'),
+    ).toBeInTheDocument();
+    expect(drawer.queryByText(portuguese)).not.toBeInTheDocument();
+
+    await act(() => i18n.changeLanguage('pt'));
+    expect(await drawer.findByText(portuguese)).toBeInTheDocument();
   });
 
   it('sends null to remove the phone', async () => {

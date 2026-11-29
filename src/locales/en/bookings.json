@@ -1,14 +1,4 @@
 {
-  "status": {
-    "confirmed": "Confirmed",
-    "awaiting": "Awaiting record",
-    "completed": "Completed",
-    "cancelled": "Cancelled",
-    "no_show": "No-show",
-    "expired": "Not confirmed",
-    "pending": "Pending",
-    "pendingDoctor": "To confirm"
-  },
   "kind": {
     "exam": "Exam",
     "appointment": "Appointment"
@@ -21,7 +11,7 @@
     "late": "Late cancellation"
   },
   "reschedule": {
-    "windowClosed": "It is too close to the appointment time: this booking can no longer be rescheduled, only cancelled.",
+    "windowClosed": "It is too close to the booked time: this booking can no longer be rescheduled, only cancelled.",
     "limit": "You have used all the reschedules for this booking. You can still cancel it.",
     "closed": "This booking can no longer be rescheduled.",
     "left_zero": "{{count}} reschedules left",
@@ -42,9 +32,6 @@
     "confirm": "Cancel booking",
     "success": "Booking cancelled."
   },
-  "next": {
-    "seeDetails": ", view details"
-  },
   "filters": {
     "all": "All",
     "kinds": {
@@ -64,12 +51,10 @@
   "detail": {
     "when": "When",
     "where": "Where",
-    "unitPhone": "Location phone",
-    "examCode": "Exam code",
-    "showCode": "Show this code at the location.",
+    "unitPhone": "Unit phone",
+    "showCode": "Show this code at the unit.",
     "notes": "Notes",
     "done": "Done",
-    "cancel": "Cancel",
     "reschedule": "Reschedule",
     "viewResult": "View result",
     "tips": {
@@ -77,7 +62,7 @@
         "title": "Before you go",
         "arrive": "Arrive 15 minutes early.",
         "bringId": "Bring a photo ID.",
-        "bringIdExam": "Bring a photo ID and your medical order.",
+        "bringIdExam": "Bring a photo ID and the doctor's order.",
         "cancelEarly": "If you can't make it, cancel or reschedule in advance."
       },
       "result": {

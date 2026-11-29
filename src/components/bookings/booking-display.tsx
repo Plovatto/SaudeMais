@@ -35,9 +35,11 @@ const statuses: Record<Exclude<StatusKey, 'pending'>, Omit<StatusDisplay, 'label
 };
 
 export function statusDisplay(key: StatusKey, viewer: Role): StatusDisplay {
-  if (key !== 'pending') return { ...statuses[key], label: i18n.t(`bookings:status.${key}`) };
+  if (key !== 'pending') return { ...statuses[key], label: i18n.t(`common:bookingStatus.${key}`) };
   return {
-    label: i18n.t(viewer === 'doctor' ? 'bookings:status.pendingDoctor' : 'bookings:status.pending'),
+    label: i18n.t(
+      viewer === 'doctor' ? 'common:bookingStatus.pendingDoctor' : 'common:bookingStatus.pending',
+    ),
     tone: 'warning',
     icon: <LuHourglass />,
   };

@@ -29,7 +29,6 @@
   },
   "later": {
     "title": "Depois disso",
-    "all": "Ver todos",
     "empty": "Nada mais agendado.",
     "error": "Não foi possível carregar os agendamentos."
   },

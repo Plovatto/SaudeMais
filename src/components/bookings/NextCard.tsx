@@ -32,7 +32,7 @@ export interface NextCardProps {
 }
 
 function NextBody({ label, query, next, empty }: NextCardProps) {
-  const { t } = useTranslation('bookings');
+  const { t } = useTranslation(['bookings', 'common']);
   if (query.isPending)
     return (
       <div aria-hidden className={cx(cardClass, 'shadow-card')}>
@@ -94,7 +94,7 @@ function NextBody({ label, query, next, empty }: NextCardProps) {
           <span className={cx(whenClass, 'tabular-nums')}>{next.when}</span>
           <span className="text-text-secondary truncate text-sm">{next.detail}</span>
         </span>
-        <span className="sr-only">{t('next.seeDetails')}</span>
+        <span className="sr-only">{t('common:actions.seeDetails')}</span>
         <Chevron />
       </span>
     </>

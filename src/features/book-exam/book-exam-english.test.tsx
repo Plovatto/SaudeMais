@@ -67,14 +67,14 @@ describe('book exam in English', { timeout: 20_000 }, () => {
       await screen.findByRole('heading', { level: 1, name: 'Book an exam' }, { timeout: 10_000 }),
     ).toBeVisible();
     await waitFor(() => expect(dropdown('Exam')).toBeEnabled());
-    expect(dropdown('Location')).toHaveTextContent('Choose the exam first');
+    expect(dropdown('Unit')).toHaveTextContent('Choose the exam first');
 
     await pick(user, 'Exam', 'Hemograma');
     expect(
-      await screen.findByText(/no special preparation\. Bring a photo ID and the doctor's exam order\./),
+      await screen.findByText(/no special preparation\. Bring a photo ID and the doctor's order\./),
     ).toBeVisible();
-    await waitFor(() => expect(dropdown('Location')).toBeEnabled());
-    await pick(user, 'Location', 'Unidade Central');
+    await waitFor(() => expect(dropdown('Unit')).toBeEnabled());
+    await pick(user, 'Unit', 'Unidade Central');
 
     const calendar = await screen.findByRole('group', { name: 'Calendar' });
     const open = within(calendar)
@@ -84,7 +84,7 @@ describe('book exam in English', { timeout: 20_000 }, () => {
     await user.click(open as HTMLElement);
     expect(await screen.findByRole('group', { name: 'Period' })).toBeVisible();
     expect(screen.getByRole('button', { name: /^Morning/ })).toBeVisible();
-    expect(screen.getByText('2 open times')).toBeVisible();
+    expect(screen.getByText('2 open slots')).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Book' }));
     expect(await screen.findByText('Choose the time.')).toBeVisible();

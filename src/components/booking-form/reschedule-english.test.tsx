@@ -53,7 +53,7 @@ describe('reschedule in English', { timeout: 20_000 }, () => {
       await screen.findByRole('heading', { level: 1, name: 'Reschedule' }, { timeout: 10_000 }),
     ).toBeVisible();
     const locked = await screen.findByRole('region', { name: 'Your booking' });
-    expect(locked).toHaveTextContent("Can't change");
+    expect(locked).toHaveTextContent('Unchanged');
     expect(within(locked).getByText('Appointment')).toBeVisible();
     expect(screen.getByRole('region', { name: 'New date and time' })).toBeVisible();
     expect(screen.getByRole('note')).toHaveTextContent(

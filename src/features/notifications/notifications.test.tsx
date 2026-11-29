@@ -483,6 +483,6 @@ describe('notifications in English', { timeout: 15_000 }, () => {
     const page = within(await screen.findByRole('region', { name: 'Notifications for the Patient profile' }));
     expect(await page.findByText('All caught up')).toBeVisible();
     expect(await page.findByText('No notifications')).toBeVisible();
-    expect(screen.getByText('Updates about your appointments and results.')).toBeVisible();
+    expect(screen.getByText('Updates about your bookings and results.')).toBeVisible();
   });
 });

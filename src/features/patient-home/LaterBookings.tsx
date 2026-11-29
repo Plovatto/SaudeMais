@@ -12,14 +12,14 @@ export interface LaterBookingsProps {
 }
 
 export function LaterBookings({ items, pending }: LaterBookingsProps) {
-  const { t } = useTranslation('patientHome');
+  const { t } = useTranslation(['patientHome', 'common']);
   const waited = useWaited(!pending);
   return (
     <SectionCard
       title={t('later.title')}
       flush
       aria-busy={pending}
-      action={<SectionLink to={PATIENT_BOOKINGS_PATH}>{t('later.all')}</SectionLink>}
+      action={<SectionLink to={PATIENT_BOOKINGS_PATH}>{t('common:actions.seeAll')}</SectionLink>}
     >
       <Swap state={items?.length ? 'list' : pending ? 'loading' : items ? 'empty' : 'error'}>
         {items?.length ? (

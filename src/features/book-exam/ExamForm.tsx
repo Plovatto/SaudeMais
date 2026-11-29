@@ -12,7 +12,6 @@ import { toBody } from '@components/booking-form/slot-schema';
 import { useBookingForm } from '@components/booking-form/useBookingForm';
 import { Dropdown, FormAlert, InfoList, QueryError, Reveal as Presence, SectionCard } from '@components/ui';
 import { useActiveExamTypes, useActiveUnits } from '@hooks/useActiveCatalog';
-import { useLocalizedErrors } from '@hooks/useLocalizedErrors';
 import { whenText } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
 import { examApi, type ExamBooking } from './exam-api';
@@ -32,11 +31,10 @@ function unitsPlaceholder(
 }
 
 export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }) {
-  const { t } = useTranslation('booking');
+  const { t } = useTranslation(['booking', 'common']);
   const queryClient = useQueryClient();
   const form = useForm({ resolver: zodResolver(examSchema), defaultValues: emptyExam });
   const { control, getValues, setValue } = form;
-  const setLocalizedError = useLocalizedErrors(form);
   const [examTypeId, unitId] = useWatch({ control, name: ['examTypeId', 'unitId'] });
   const examTypes = useActiveExamTypes();
   const units = useActiveUnits(examTypeId);
@@ -58,7 +56,7 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
     if (!chosen || available.some((item) => item.id === chosen)) return;
     setValue('unitId', '');
     booking.clearDay();
-    setLocalizedError('unitId', () => t('exam.unitGone'));
+    booking.setFieldError('unitId', 'booking:exam.unitGone');
   });
 
   useEffect(() => {
@@ -95,7 +93,7 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
               {
                 key: 'unit',
                 icon: <LuMapPin />,
-                label: t('shared.unit'),
+                label: t('common:fields.unit'),
                 value: unit?.name ?? '—',
                 hint: unit?.address,
               },

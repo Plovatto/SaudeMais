@@ -16,7 +16,7 @@ export function ExamResultView({
   result: { booking, current, previous },
   headingLevel = 2,
 }: ExamResultViewProps) {
-  const { t } = useTranslation('results');
+  const { t } = useTranslation(['results', 'common']);
   const titleId = useId();
   const Heading = `h${headingLevel}` as const;
   const inner = (headingLevel + 1) as HeadingLevel;
@@ -35,9 +35,9 @@ export function ExamResultView({
           )}
         </div>
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
-          <Note label={t('view.code')}>{booking.publicCode}</Note>
+          <Note label={t('common:fields.examCode')}>{booking.publicCode}</Note>
           <Note label={t('view.date')}>{formatDateTime(booking.startsAt)}</Note>
-          <Note label={t('view.place')}>
+          <Note label={t('common:fields.unit')}>
             <span className="block font-medium">{booking.unit.name}</span>
             <span className="text-text-secondary">{booking.unit.address}</span>
           </Note>

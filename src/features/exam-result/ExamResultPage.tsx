@@ -37,7 +37,7 @@ const GONE_CODES = new Set(['NOT_FOUND', 'VALIDATION_ERROR']);
 const PDF_TIMEOUT_MS = 60_000;
 
 export function ExamResultPage() {
-  const { t } = useTranslation('results');
+  const { t } = useTranslation(['results', 'common']);
   const bookingId = useParams().id ?? '';
   const { show } = useToast();
   const result = useQuery({
@@ -82,7 +82,7 @@ export function ExamResultPage() {
               description={t('page.missingText')}
               action={
                 <ButtonLink to={PATIENT_PAST_PATH} variant="secondary">
-                  {t('page.backToBookings')}
+                  {t('common:actions.backToBookings')}
                 </ButtonLink>
               }
             />

@@ -34,9 +34,7 @@
   "amendedVersion": "Retificado · versão {{version}}",
   "issuedOn": "Emitido em {{date}}",
   "view": {
-    "code": "Código do exame",
     "date": "Data do exame",
-    "place": "Local",
     "issuedAt": "Emitido em",
     "previousTitle": "Versões anteriores ({{total}})",
     "versionIssued": "Emitida em {{date}}",
@@ -57,7 +55,6 @@
     "title": "Resultado do exame",
     "missingTitle": "Resultado não encontrado",
     "missingText": "Este exame ainda não tem resultado ou não está mais disponível.",
-    "backToBookings": "Voltar para meus agendamentos",
     "subtitle": "Coletado em {{date}} · {{unit}}",
     "download": "Baixar laudo em PDF",
     "downloading": "Gerando PDF…",

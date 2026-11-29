@@ -42,13 +42,13 @@ const useGoneMessages = () => {
 };
 
 function ClosedNote({ message, alert = false }: { message: string; alert?: boolean }) {
-  const { t } = useTranslation('booking', { keyPrefix: 'reschedule' });
+  const { t } = useTranslation();
   return (
     <FormAlert {...(!alert && ({ tone: 'warning', role: 'note' } as const))}>
       <span>
         {message}{' '}
         <TextLink to={PATIENT_BOOKINGS_PATH} className="text-current">
-          {t('backToBookings')}
+          {t('actions.backToBookings')}
         </TextLink>
       </span>
     </FormAlert>
@@ -271,7 +271,7 @@ function RescheduleForm<B extends Reschedulable>({
                 {
                   key: 'unit',
                   icon: <LuMapPin />,
-                  label: i18n.t('booking:shared.unit'),
+                  label: i18n.t('common:fields.unit'),
                   value: locked.unitName,
                   hint: locked.unitAddress,
                 },

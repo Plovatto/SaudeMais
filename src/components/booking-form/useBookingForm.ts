@@ -8,12 +8,11 @@ import {
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWatch, type FieldValues, type Path, type UseFormReturn } from 'react-hook-form';
-import { useFormSubmit } from '@hooks/useFormSubmit';
-import { useLocalizedErrors } from '@hooks/useLocalizedErrors';
+import { useFormSubmit, type SetLocalError } from '@hooks/useFormSubmit';
 import { useToday } from '@hooks/useToday';
 import { ApiError } from '@lib/api/api-error';
 import type { FieldAliases } from '@lib/form-errors';
-import { errorMessage, genericErrorMessage, messageFor, type MessageOverrides } from '@lib/messages/errors';
+import { errorCodeKey, type MessageOverrides } from '@lib/messages/errors';
 import { refreshPatientBookings } from '@lib/refresh-patient-bookings';
 import {
   firstWindowPage,
@@ -30,7 +29,10 @@ const STALE_SLOT_CODES = new Set(['SLOT_TAKEN', 'NO_CAPACITY', 'OUTSIDE_AVAILABI
 
 const SLOT_CODES = new Set([...STALE_SLOT_CODES, 'PATIENT_CONFLICT']);
 
-const slotGoneMessage = () => messageFor('SLOT_TAKEN') ?? genericErrorMessage();
+const SLOT_GONE = 'errors:codes.SLOT_TAKEN';
+
+const asSlotError = <T extends FieldValues>(setLocalError: SetLocalError<T>) =>
+  setLocalError as unknown as SetLocalError<SlotValues>;
 
 interface BookingFormOptions<TIn extends FieldValues, TOut, R> {
   fields: readonly Path<TIn>[];
@@ -66,8 +68,6 @@ export function useBookingForm<TIn extends SlotValues, TOut, R>(
   const [missing, setMissing] = useState(false);
   const slotForm = form as unknown as UseFormReturn<SlotValues>;
   const { control, register, getValues, setValue, clearErrors, formState } = slotForm;
-  const setSlotError = useLocalizedErrors(slotForm);
-  const setFieldError = useLocalizedErrors(form);
   const [date, startsAt] = useWatch({ control, name: ['date', 'startsAt'] });
   const availability = useInfiniteQuery<
     AvailableDay[],
@@ -104,21 +104,6 @@ export function useBookingForm<TIn extends SlotValues, TOut, R>(
     });
   }, [wanted, through, searching, hasNextPage, isFetching, fetchNextPage]);
 
-  useEffect(() => {
-    if (!loaded) return;
-    const current = getValues();
-    const day = loaded.find((item) => item.date === current.date);
-    if (current.date && !day) {
-      setValue('date', '');
-      setValue('startsAt', '');
-      clearErrors('startsAt');
-      setSlotError('date', slotGoneMessage, { shouldFocus: true });
-    } else if (current.startsAt && !day?.slots.some((slot) => slot.startsAt === current.startsAt)) {
-      setValue('startsAt', '');
-      setSlotError('startsAt', slotGoneMessage, { shouldFocus: true });
-    }
-  }, [loaded, getValues, setValue, setSlotError, clearErrors]);
-
   const notFound = useEffectEvent(onNotFound);
 
   useEffect(() => {
@@ -144,28 +129,46 @@ export function useBookingForm<TIn extends SlotValues, TOut, R>(
     clearErrors('startsAt');
   };
 
-  const { alert, run } = useFormSubmit(
+  const { alert, run, setLocalError } = useFormSubmit(
     form,
     fields,
-    (error) => {
+    (error, setFieldError) => {
       if (!(error instanceof ApiError)) return false;
       if (error.code === 'NOT_FOUND') onNotFound();
+      const key = errorCodeKey(error.code);
+      if (!key) return false;
       if (SLOT_CODES.has(error.code)) {
         if (STALE_SLOT_CODES.has(error.code)) {
           clearSlot();
           void reset();
         }
-        setSlotError('startsAt', () => errorMessage(error), { shouldFocus: true });
+        asSlotError(setFieldError)('startsAt', key, { shouldFocus: true });
         return true;
       }
       const field = fieldByCode[error.code];
       if (!field) return false;
-      setFieldError(field, () => errorMessage(error), { shouldFocus: true });
+      setFieldError(field, key, { shouldFocus: true });
       return true;
     },
     messages,
     fieldAliases,
   );
+  const setSlotError = asSlotError(setLocalError);
+
+  useEffect(() => {
+    if (!loaded) return;
+    const current = getValues();
+    const day = loaded.find((item) => item.date === current.date);
+    if (current.date && !day) {
+      setValue('date', '');
+      setValue('startsAt', '');
+      clearErrors('startsAt');
+      setSlotError('date', SLOT_GONE, { shouldFocus: true });
+    } else if (current.startsAt && !day?.slots.some((slot) => slot.startsAt === current.startsAt)) {
+      setValue('startsAt', '');
+      setSlotError('startsAt', SLOT_GONE, { shouldFocus: true });
+    }
+  }, [loaded, getValues, setValue, setSlotError, clearErrors]);
 
   const onSubmit = form.handleSubmit(
     (values) => {
@@ -191,6 +194,7 @@ export function useBookingForm<TIn extends SlotValues, TOut, R>(
     focusRef: (name: 'date' | 'startsAt') => register(name).ref,
     errors: { date: errors.date?.message, startsAt: errors.startsAt?.message },
     clearDay,
+    setFieldError: setLocalError,
     onSubmit,
     field,
     submitting: isSubmitting,

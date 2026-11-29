@@ -34,9 +34,7 @@
   "amendedVersion": "Amended · version {{version}}",
   "issuedOn": "Issued on {{date}}",
   "view": {
-    "code": "Exam code",
     "date": "Exam date",
-    "place": "Location",
     "issuedAt": "Issued on",
     "previousTitle": "Previous versions ({{total}})",
     "versionIssued": "Issued on {{date}}",
@@ -57,7 +55,6 @@
     "title": "Exam result",
     "missingTitle": "Result not found",
     "missingText": "This exam has no result yet or it is no longer available.",
-    "backToBookings": "Back to my bookings",
     "subtitle": "Collected on {{date}} · {{unit}}",
     "download": "Download report as PDF",
     "downloading": "Generating PDF…",

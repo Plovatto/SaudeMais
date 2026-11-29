@@ -29,7 +29,7 @@ import { blockedNotes } from './booking-text';
 const rescheduleUrl = ({ kind, id }: PatientBooking) =>
   `${areas.patient.base}/${kind === 'exam' ? 'exames' : 'consultas'}/${id}/reagendar`;
 
-type Translate = TFunction<'bookings'>;
+type Translate = TFunction<['bookings', 'common']>;
 
 function tipsFor(booking: PatientBooking, t: Translate): { title: string; items: string[] } {
   if (!hasStarted(booking.startsAt) && (booking.status === 'pending' || booking.status === 'confirmed')) {
@@ -90,7 +90,7 @@ function detailItems(booking: PatientBooking, t: Translate): InfoItem[] {
     items.push({
       key: 'code',
       icon: <LuHash />,
-      label: t('detail.examCode'),
+      label: t('common:fields.examCode'),
       boxed: false,
       value: <span className="tabular-nums">{publicCode}</span>,
       hint: t('detail.showCode'),
@@ -127,7 +127,7 @@ export function BookingDetail({
   tips = false,
   confirmation,
 }: BookingDetailProps) {
-  const { t } = useTranslation('bookings');
+  const { t } = useTranslation(['bookings', 'common']);
   const leftId = useId();
   const tipsId = useId();
   const status = bookingStatus(booking, 'patient');
@@ -197,7 +197,7 @@ export function BookingDetail({
                 onClick={() => onCancel(booking)}
                 className={footerButton}
               >
-                {t('detail.cancel')}
+                {t('common:actions.cancel')}
               </Button>
             )}
             {actions.canReschedule && (
