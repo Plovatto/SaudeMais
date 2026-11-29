@@ -1,5 +1,5 @@
 import { hasStarted } from '@components/bookings/booking-display';
-import { RESULTS_WINDOW_DAYS } from '@constants/patient-results';
+import { CHART_WINDOW_DAYS, RESULTS_WINDOW_DAYS } from '@constants/patient-results';
 import type { DoctorAppointment } from '@lib/api/models';
 import { DAY_MS } from '@lib/date';
 import { DECISIONS } from './decisions';
@@ -14,8 +14,21 @@ const canReviewResults = ({ visitType, status, startsAt }: DoctorAppointment, no
   hasStarted(startsAt, now) &&
   now - new Date(startsAt).getTime() <= WINDOW_MS;
 
+const CHART_WINDOW_MS = CHART_WINDOW_DAYS * DAY_MS;
+
+export const canOpenChart = ({ status, startsAt }: DoctorAppointment, now = Date.now()) =>
+  status === 'pending'
+    ? !hasStarted(startsAt, now)
+    : REVIEWABLE.has(status) && now - new Date(startsAt).getTime() <= CHART_WINDOW_MS;
+
 export const availableActions = (appointment: DoctorAppointment) => {
   const decisions = DECISIONS.filter(({ flag }) => appointment.actions[flag]);
   const reviewable = canReviewResults(appointment);
-  return { decisions, reviewable, any: decisions.length > 0 || appointment.actions.canCancel || reviewable };
+  const chartable = canOpenChart(appointment);
+  return {
+    decisions,
+    reviewable,
+    chartable,
+    any: decisions.length > 0 || appointment.actions.canCancel || reviewable || chartable,
+  };
 };

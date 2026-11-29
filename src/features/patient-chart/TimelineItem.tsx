@@ -1,0 +1,99 @@
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { IconType } from 'react-icons';
+import { LuFileCheck2, LuFlaskConical, LuHeartPulse, LuStethoscope } from 'react-icons/lu';
+import { bookingStatus } from '@components/bookings/booking-display';
+import { StatusChip } from '@components/ui';
+import { softTones, type SoftTone } from '@components/ui/styles';
+import { visitTypeLabels } from '@constants/visit-types';
+import { cx } from '@lib/cx';
+import { formatDateTime } from '@lib/date';
+import { formatMeasurement, formatPressure } from '@lib/number';
+import type { EntryOf, TimelineEntry } from './chart-api';
+
+const LOOKS: Record<TimelineEntry['type'], { icon: IconType; tone: SoftTone }> = {
+  appointment: { icon: LuStethoscope, tone: 'info' },
+  exam: { icon: LuFlaskConical, tone: 'accent' },
+  result: { icon: LuFileCheck2, tone: 'success' },
+  metric: { icon: LuHeartPulse, tone: 'warning' },
+};
+
+interface Described {
+  title: string;
+  meta: string;
+  note?: string | undefined;
+  chip?: ReactNode;
+}
+
+function Status({ entry }: { entry: EntryOf<'appointment'> | EntryOf<'exam'> }) {
+  const status = bookingStatus({ status: entry.status, startsAt: entry.at }, 'doctor');
+  return <StatusChip tone={status.tone}>{status.label}</StatusChip>;
+}
+
+function useDescribe() {
+  const { t } = useTranslation('patientChart');
+  return (entry: TimelineEntry): Described => {
+    switch (entry.type) {
+      case 'appointment':
+        return {
+          title: `${entry.specialty.name} · ${visitTypeLabels[entry.visitType]}`,
+          meta: entry.own ? t('timeline.you') : entry.doctor.fullName,
+          note: entry.cancellation?.reason
+            ? t('timeline.cancelReason', { reason: entry.cancellation.reason })
+            : undefined,
+          chip: <Status entry={entry} />,
+        };
+      case 'exam':
+        return { title: entry.examType.name, meta: entry.unit.name, chip: <Status entry={entry} /> };
+      case 'result':
+        return {
+          title: t('timeline.result', { exam: entry.examType.name }),
+          meta: entry.amended
+            ? t('timeline.amended', { version: entry.version })
+            : t('timeline.resultArrived'),
+        };
+      case 'metric':
+        return {
+          title: t('timeline.metric'),
+          meta: [
+            entry.systolic !== null &&
+              entry.diastolic !== null &&
+              `${formatPressure(entry.systolic, entry.diastolic)} mmHg`,
+            entry.weightKg !== null && `${formatMeasurement(entry.weightKg)} kg`,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        };
+    }
+  };
+}
+
+export function TimelineItem({ entry }: { entry: TimelineEntry }) {
+  const { t } = useTranslation('patientChart');
+  const describe = useDescribe();
+  const { title, meta, note, chip } = describe(entry);
+  const { icon: Icon, tone } = LOOKS[entry.type];
+  return (
+    <article className="flex items-start gap-3 px-4 py-3.5 lg:px-5">
+      <span
+        aria-hidden
+        className={cx(
+          softTones[tone],
+          'inline-grid size-9 shrink-0 place-items-center rounded-full [&_svg]:size-[18px]',
+        )}
+      >
+        <Icon />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="text-text-muted text-xs">
+          <span className="sr-only">{t(`timeline.types.${entry.type}`)} · </span>
+          <time dateTime={entry.at}>{formatDateTime(entry.at)}</time>
+        </p>
+        <p className="text-text text-sm font-semibold break-words">{title}</p>
+        {meta && <p className="text-text-secondary text-sm break-words">{meta}</p>}
+        {note && <p className="text-text-muted text-xs break-words">{note}</p>}
+      </div>
+      {chip && <div className="shrink-0">{chip}</div>}
+    </article>
+  );
+}

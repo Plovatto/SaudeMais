@@ -487,6 +487,9 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     const jair = await linkIn('Jair Oliveira');
     expect(jair).toHaveAttribute('href', '/medico/pacientes/p2/exames');
     expect(jair).toHaveAccessibleName(/^Ver exames do paciente: Jair Oliveira/);
+    expect(
+      (await detailOf('Jair Oliveira')).getByRole('link', { name: /^Histórico do paciente/ }),
+    ).toHaveAttribute('href', '/medico/pacientes/p2');
     const andreia = await linkIn('Andreia Soares');
     expect(andreia).toHaveAttribute('href', '/medico/pacientes/p-a1/exames');
 
@@ -497,7 +500,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
       }),
     });
     await user.click(andreia);
-    expect(await screen.findByRole('heading', { level: 1, name: 'Exames de Andreia Soares' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Andreia Soares' })).toBeVisible();
   });
 
   it('completes with the start time it showed and refreshes the doctor data', async () => {
