@@ -58,9 +58,9 @@ describe('privacy and data', () => {
     });
     openPrivacy();
 
-    expect(
-      await screen.findAllByText('Versão de 13/11/2026 em vigor · sem aceite registrado'),
-    ).toHaveLength(2);
+    expect(await screen.findAllByText('Versão de 13/11/2026 em vigor · sem aceite registrado')).toHaveLength(
+      2,
+    );
   });
 
   it('downloads the personal data file and announces it', async () => {
@@ -73,7 +73,9 @@ describe('privacy and data', () => {
     await user.click(await screen.findByRole('button', { name: 'Baixar meus dados' }));
 
     await waitFor(() => expect(click).toHaveBeenCalledOnce());
-    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe(`meus-dados-${todayInSaoPaulo()}.json`);
+    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe(
+      `meus-dados-${todayInSaoPaulo()}.json`,
+    );
     expect(await screen.findByText('Seus dados foram baixados.')).toBeInTheDocument();
     expect(calls.filter((call) => call.url.pathname === '/api/me/data-export')).toHaveLength(1);
   });

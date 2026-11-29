@@ -41,7 +41,9 @@ export function DangerZoneSection({ roles }: { roles: readonly Role[] }) {
           )
         }
       />
-      {deletable && <DeleteAccountDialog open={open} onClose={() => setOpen(false)} fallbackFocus={trigger} />}
+      {deletable && (
+        <DeleteAccountDialog open={open} onClose={() => setOpen(false)} fallbackFocus={trigger} />
+      )}
     </SectionCard>
   );
 }

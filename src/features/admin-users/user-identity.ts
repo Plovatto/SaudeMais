@@ -8,7 +8,9 @@ interface Identity {
 }
 
 export function deletedOn({ anonymizedAt }: Pick<Identity, 'anonymizedAt'>): string | null {
-  return anonymizedAt === null ? null : i18n.t('adminUsers:deletedOn', { date: formatCivilDate(anonymizedAt) });
+  return anonymizedAt === null
+    ? null
+    : i18n.t('adminUsers:deletedOn', { date: formatCivilDate(anonymizedAt) });
 }
 
 export const shownName = (user: Identity) =>

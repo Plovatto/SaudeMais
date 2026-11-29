@@ -14,11 +14,7 @@ const STATUS_TONES = { active: 'success', inactive: 'neutral', deleted: 'danger'
 export function StatusBadge({ inactive, deleted = false }: { inactive: boolean; deleted?: boolean }) {
   const { t } = useTranslation('adminUsers');
   const status: Status = deleted ? 'deleted' : inactive ? 'inactive' : 'active';
-  return (
-    <StatusChip tone={STATUS_TONES[status]}>
-      {t(`status.${status}`)}
-    </StatusChip>
-  );
+  return <StatusChip tone={STATUS_TONES[status]}>{t(`status.${status}`)}</StatusChip>;
 }
 
 export function RoleSummary({ roles, className }: { roles: readonly Role[]; className?: string }) {

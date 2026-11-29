@@ -65,7 +65,7 @@ function DeletionForm({ onClose, onSubmittingChange, firstFieldRef }: DeletionFo
         <h3 id={consequencesId} className="text-text text-sm font-semibold">
           {t('dialog.consequencesLabel')}
         </h3>
-        <ul className="text-text-secondary flex list-disc flex-col gap-1.5 ps-5 text-[0.8125rem]/[1.5] marker:text-danger-text">
+        <ul className="text-text-secondary marker:text-danger-text flex list-disc flex-col gap-1.5 ps-5 text-[0.8125rem]/[1.5]">
           {CONSEQUENCES.map((key) => (
             <li key={key}>{t(`dialog.consequences.${key}`)}</li>
           ))}
@@ -138,7 +138,9 @@ export function DeleteAccountDialog({ open, onClose, fallbackFocus }: DeleteAcco
       fallbackFocus={fallbackFocus}
       initialFocus={firstFieldRef}
     >
-      {open && <DeletionForm onClose={onClose} onSubmittingChange={setSubmitting} firstFieldRef={firstFieldRef} />}
+      {open && (
+        <DeletionForm onClose={onClose} onSubmittingChange={setSubmitting} firstFieldRef={firstFieldRef} />
+      )}
     </Dialog>
   );
 }
