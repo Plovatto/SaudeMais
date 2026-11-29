@@ -62,6 +62,7 @@ export const queryKeys = {
     insights: (days: string) => ['doctor', 'insights', days] as const,
     visitRecord: (appointmentId: string) => ['doctor', 'visit-record', appointmentId] as const,
     noteHistory: (appointmentId: string) => ['doctor', 'note-history', appointmentId] as const,
+    patientTimelines: ['doctor', 'patient-timeline'] as const,
   },
   documents: {
     all: ['documents'] as const,

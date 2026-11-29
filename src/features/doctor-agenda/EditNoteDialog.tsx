@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, type RefObject } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +7,7 @@ import { Button, Dialog, FormAlert, Reveal, useToast } from '@components/ui';
 import { NOTE_KEYS, type NoteKey } from '@constants/visit-record';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { formatDateTime } from '@lib/date';
-import { queryKeys } from '@lib/query-keys';
+import { useVisitRecordCache } from './useVisitRecordCache';
 import { doctorApi, type VisitRecord } from './doctor-api';
 import { filledNote, noteShape } from './record-schema';
 import { NoteFields } from './RecordSteps';
@@ -37,7 +36,6 @@ interface EditNoteFormProps {
 
 function EditNoteForm({ appointmentId, record, onClose }: EditNoteFormProps) {
   const { t } = useTranslation('visitRecord');
-  const queryClient = useQueryClient();
   const { show } = useToast();
   const schema = useMemo(() => editSchema(t('errors.noteRequired')), [t]);
   const {
@@ -51,7 +49,8 @@ function EditNoteForm({ appointmentId, record, onClose }: EditNoteFormProps) {
     resolver: zodResolver(schema),
     defaultValues: valuesOf(record),
   });
-  const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, FIELDS);
+  const cache = useVisitRecordCache(appointmentId);
+  const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, FIELDS, cache.failed);
   const submit = handleSubmit(({ note }) =>
     run(async () => {
       const changed = NOTE_KEYS.filter((key) => dirtyFields.note?.[key]);
@@ -60,8 +59,7 @@ function EditNoteForm({ appointmentId, record, onClose }: EditNoteFormProps) {
         appointmentId,
         Object.fromEntries(changed.map((key) => [key, note[key]])),
       );
-      queryClient.setQueryData(queryKeys.doctor.visitRecord(appointmentId), saved);
-      void queryClient.invalidateQueries({ queryKey: queryKeys.doctor.noteHistory(appointmentId) });
+      cache.saved(saved);
       show({ message: t('edit.saved'), tone: 'success' });
       onClose();
     }),

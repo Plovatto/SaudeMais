@@ -1,13 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useRef, type RefObject } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { Button, Dialog, FormAlert, Reveal, Textarea, useToast } from '@components/ui';
 import { useFormSubmit } from '@hooks/useFormSubmit';
-import { queryKeys } from '@lib/query-keys';
 import { freeText } from '@lib/validation/text';
+import { useVisitRecordCache } from './useVisitRecordCache';
 import { doctorApi } from './doctor-api';
 import { ADDENDUM_MAX } from './record-schema';
 
@@ -28,7 +27,6 @@ interface AddendumFormProps {
 
 function AddendumForm({ appointmentId, onClose, fieldRef }: AddendumFormProps) {
   const { t } = useTranslation('visitAssessment');
-  const queryClient = useQueryClient();
   const { show } = useToast();
   const schema = useMemo(() => addendumSchema(t('addendum.required')), [t]);
   const {
@@ -39,12 +37,12 @@ function AddendumForm({ appointmentId, onClose, fieldRef }: AddendumFormProps) {
     trigger,
     formState: { errors, isSubmitting },
   } = useForm<AddendumValues>({ resolver: zodResolver(schema), defaultValues: { text: '' } });
-  const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, FIELDS);
+  const cache = useVisitRecordCache(appointmentId);
+  const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, FIELDS, cache.failed);
   const submit = handleSubmit(({ text }) =>
     run(async () => {
       const saved = await doctorApi.addAddendum(appointmentId, text);
-      queryClient.setQueryData(queryKeys.doctor.visitRecord(appointmentId), saved);
-      void queryClient.invalidateQueries({ queryKey: queryKeys.doctor.noteHistory(appointmentId) });
+      cache.saved(saved);
       show({ message: t('addendum.saved'), tone: 'success' });
       onClose();
     }),

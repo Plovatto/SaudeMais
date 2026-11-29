@@ -11,7 +11,7 @@ import { formatCivilDate } from '@lib/date';
 import { formatMeasurement, formatPressure } from '@lib/number';
 import { queryKeys } from '@lib/query-keys';
 
-export function ContextSection({ title, children }: { title: string; children: ReactNode }) {
+function ContextSection({ title, children }: { title: string; children: ReactNode }) {
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-2">
@@ -172,9 +172,7 @@ export function PatientContextToggle({ asideId, open, onToggle, patientId }: Pat
         title={t('context.title')}
         fallbackFocus={buttonRef}
       >
-        <DrawerBody>
-          <PatientContextPanel patientId={patientId} />
-        </DrawerBody>
+        <DrawerBody>{sheet && !desktop && <PatientContextPanel patientId={patientId} />}</DrawerBody>
       </Drawer>
     </>
   );

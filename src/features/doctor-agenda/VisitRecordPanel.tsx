@@ -172,7 +172,7 @@ export function VisitRecordPanel({ appointment }: { appointment: DoctorAppointme
         appointmentId={appointment.id}
         open={panel === 'addendum'}
         onClose={() => setPanel(null)}
-        fallbackFocus={addendumRef}
+        fallbackFocus={historyRef}
       />
       <NoteHistoryDrawer
         appointmentId={appointment.id}
