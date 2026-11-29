@@ -9,29 +9,15 @@ import { useActiveSpecialties, useActiveUnits } from '@hooks/useActiveCatalog';
 import { SEARCH_DELAY_MS, useDebouncedValue } from '@hooks/useDebouncedValue';
 import { cx } from '@lib/cx';
 import { queryKeys } from '@lib/query-keys';
+import {
+  MIN_REPORTED_PATIENTS,
+  reachesPeople,
+  TARGET_FIELDS,
+  useTargetNames,
+  type TargetKind,
+} from './announcement-targets';
 import { announcementsApi } from './settings-api';
 import type { AnnouncementValues } from './settings-schemas';
-
-type Role = AnnouncementValues['audienceRoles'][number];
-
-export const MIN_REPORTED_PATIENTS = 5;
-
-export const reachesPeople = (roles: readonly Role[]) => roles.some((role) => role !== 'admin');
-
-type TargetKind = 'units' | 'specialties';
-
-const TARGET_FIELDS = { units: 'audienceUnitIds', specialties: 'audienceSpecialtyIds' } as const;
-
-export function useTargetNames() {
-  const { t } = useTranslation('adminSettings');
-  const units = useActiveUnits();
-  const specialties = useActiveSpecialties();
-  const catalogs = { units: units.data ?? [], specialties: specialties.data ?? [] };
-  return (kind: TargetKind, ids: readonly string[]) =>
-    ids.map(
-      (id) => catalogs[kind].find((item) => item.id === id)?.name ?? t(`announcements.inactive.${kind}`),
-    );
-}
 
 function TargetChips({ control, kind }: { control: Control<AnnouncementValues>; kind: TargetKind }) {
   const { t } = useTranslation('adminSettings');

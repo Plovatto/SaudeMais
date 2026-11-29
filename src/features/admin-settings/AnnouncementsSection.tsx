@@ -29,13 +29,8 @@ import { i18n } from '@lib/i18n';
 import { formatCount } from '@lib/number';
 import { liveLabels } from '@lib/live-labels';
 import { queryKeys } from '@lib/query-keys';
-import {
-  AnnouncementAudience,
-  AnnouncementPreview,
-  MIN_REPORTED_PATIENTS,
-  reachesPeople,
-  useTargetNames,
-} from './AnnouncementAudience';
+import { AnnouncementAudience, AnnouncementPreview } from './AnnouncementAudience';
+import { MIN_REPORTED_PATIENTS, reachesPeople, useTargetNames } from './announcement-targets';
 import { announcementMessages } from './catalog-messages';
 import { changedOnly, type DirtyFlags } from './dirty-values';
 import { ItemList } from './ItemList';
