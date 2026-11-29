@@ -99,6 +99,45 @@ export const timelineEntries: TimelineEntry[] = [
   }),
 ];
 
+const author = { appointmentId: 'a2', doctor: { id: 'd2', fullName: 'Dra. Helena Prado' }, own: false };
+
+export const careRecordEntries: TimelineEntry[] = [
+  {
+    type: 'follow_up',
+    id: 'a2',
+    at: '2026-11-10T13:42:00.000Z',
+    ...author,
+    own: true,
+    specialty: { id: 's1', name: 'Cardiologia' },
+    dueOn: '2026-12-20',
+    note: 'Trazer os exames',
+    status: 'requested',
+    fulfilledAppointmentId: null,
+  },
+  {
+    type: 'exam_request',
+    id: 'q1',
+    at: '2026-11-10T13:41:00.000Z',
+    ...author,
+    examType: { id: 't1', name: 'Hemograma', kind: 'lab' },
+    note: 'Jejum de 8 horas',
+    status: 'scheduled',
+    fulfilledExamId: 'e1',
+  },
+  {
+    type: 'clinical_note',
+    id: 'a2',
+    at: '2026-11-10T13:40:00.000Z',
+    ...author,
+    specialty: { id: 's1', name: 'Cardiologia' },
+    chiefComplaint: 'Dor no peito ao subir escadas',
+    findings: null,
+    plan: 'Pedir hemograma e retorno em 40 dias',
+    patientInstructions: 'Caminhar 30 minutos por dia',
+    updatedAt: '2026-11-10T13:40:00.000Z',
+  },
+];
+
 export const timelinePage = (items = timelineEntries, nextCursor: string | null = null): TimelinePage => ({
   items,
   nextCursor,

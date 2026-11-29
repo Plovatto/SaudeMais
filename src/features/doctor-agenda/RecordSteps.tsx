@@ -9,6 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { AnimatedList, CheckChips, Input, Reveal, RadioChips, Textarea } from '@components/ui';
 import { overline } from '@components/ui/styles';
+import type { NoteKey } from '@constants/visit-record';
 import { useActiveExamTypes } from '@hooks/useActiveCatalog';
 import { addDays, formatDate, todayInSaoPaulo } from '@lib/date';
 import { cx } from '@lib/cx';
@@ -23,7 +24,6 @@ import {
   type CompleteOutput,
   type CompleteValues,
   type FollowUpChoice,
-  type NoteKey,
 } from './record-schema';
 
 interface StepFields {

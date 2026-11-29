@@ -8358,6 +8358,359 @@
               "diastolic",
               "weightKg"
             ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "clinical_note"
+                ],
+                "description": "Evolução clínica registrada na consulta, com os campos privados que só médicos com vínculo veem."
+              },
+              "id": {
+                "type": "string",
+                "description": "Identificador do registro, único dentro do tipo.",
+                "example": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Momento que ordena a linha do tempo."
+              },
+              "appointmentId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "A consulta em que o registro foi feito."
+              },
+              "doctor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "fullName": {
+                    "type": "string",
+                    "example": "Ana Maria Silva"
+                  }
+                },
+                "required": [
+                  "id",
+                  "fullName"
+                ],
+                "description": "Médico que atendeu e fez o registro.",
+                "example": {
+                  "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+                  "fullName": "Dr. Carlos Mendes"
+                }
+              },
+              "own": {
+                "type": "boolean",
+                "description": "Se o registro é do médico logado.",
+                "example": false
+              },
+              "specialty": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
+                    "example": "Cardiologia"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              },
+              "chiefComplaint": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Queixa principal. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+              },
+              "findings": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Achados. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+              },
+              "plan": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Conduta. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+              },
+              "patientInstructions": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Orientações ao paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Última edição da evolução."
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "at",
+              "appointmentId",
+              "doctor",
+              "own",
+              "specialty",
+              "chiefComplaint",
+              "findings",
+              "plan",
+              "patientInstructions",
+              "updatedAt"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "exam_request"
+                ],
+                "description": "Exame pedido ao paciente numa consulta."
+              },
+              "id": {
+                "type": "string",
+                "description": "Identificador do registro, único dentro do tipo.",
+                "example": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Momento que ordena a linha do tempo."
+              },
+              "appointmentId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "A consulta em que o registro foi feito."
+              },
+              "doctor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "fullName": {
+                    "type": "string",
+                    "example": "Ana Maria Silva"
+                  }
+                },
+                "required": [
+                  "id",
+                  "fullName"
+                ],
+                "description": "Médico que atendeu e fez o registro.",
+                "example": {
+                  "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+                  "fullName": "Dr. Carlos Mendes"
+                }
+              },
+              "own": {
+                "type": "boolean",
+                "description": "Se o registro é do médico logado.",
+                "example": false
+              },
+              "examType": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "lab",
+                      "imaging"
+                    ],
+                    "description": "`lab` para exames laboratoriais, `imaging` para imagem."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
+                    "example": "Hemograma"
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "name"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "requested",
+                  "scheduled",
+                  "done"
+                ],
+                "description": "Situação, calculada pelo agendamento ligado: em aberto (`requested`, também quando o agendamento foi cancelado, expirou ou teve falta), agendado (`scheduled`) ou realizado (`done`).",
+                "example": "requested"
+              },
+              "fulfilledExamId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "O exame agendado que atende o pedido; nulo enquanto está em aberto."
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "at",
+              "appointmentId",
+              "doctor",
+              "own",
+              "examType",
+              "note",
+              "status",
+              "fulfilledExamId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "follow_up"
+                ],
+                "description": "Retorno sugerido ao paciente numa consulta."
+              },
+              "id": {
+                "type": "string",
+                "description": "Identificador do registro, único dentro do tipo.",
+                "example": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Momento que ordena a linha do tempo."
+              },
+              "appointmentId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "A consulta em que o registro foi feito."
+              },
+              "doctor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "fullName": {
+                    "type": "string",
+                    "example": "Ana Maria Silva"
+                  }
+                },
+                "required": [
+                  "id",
+                  "fullName"
+                ],
+                "description": "Médico que atendeu e fez o registro.",
+                "example": {
+                  "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+                  "fullName": "Dr. Carlos Mendes"
+                }
+              },
+              "own": {
+                "type": "boolean",
+                "description": "Se o registro é do médico logado.",
+                "example": false
+              },
+              "specialty": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
+                    "example": "Cardiologia"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              },
+              "dueOn": {
+                "type": "string",
+                "format": "date",
+                "description": "Data limite sugerida para o retorno.",
+                "example": "2026-12-20"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "requested",
+                  "scheduled",
+                  "done"
+                ],
+                "description": "Situação, calculada pelo agendamento ligado: em aberto (`requested`, também quando o agendamento foi cancelado, expirou ou teve falta), agendado (`scheduled`) ou realizado (`done`).",
+                "example": "requested"
+              },
+              "fulfilledAppointmentId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "A consulta de retorno agendada; nula enquanto está em aberto."
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "at",
+              "appointmentId",
+              "doctor",
+              "own",
+              "specialty",
+              "dueOn",
+              "note",
+              "status",
+              "fulfilledAppointmentId"
+            ]
           }
         ]
       },
@@ -24237,7 +24590,7 @@
       "get": {
         "operationId": "listDoctorPatientTimeline",
         "summary": "Ver a linha do tempo de um paciente",
-        "description": "Histórico do paciente `patientId`, do mais recente para o mais antigo, juntando consultas com qualquer médico da clínica (data, especialidade, médico, tipo e situação), exames agendados, chegadas de resultados (sem os valores, que seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`) e medidas registradas nas consultas. Cada item traz `type` e os campos do tipo. Os dados de cancelamento só aparecem nas consultas do médico logado. A paginação é por cursor, estável mesmo com novos registros: envie em `cursor` o `nextCursor` da resposta anterior até ele vir nulo; cursor alterado responde 400. Até 10 itens por resposta. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.",
+        "description": "Histórico do paciente `patientId`, do mais recente para o mais antigo, juntando consultas com qualquer médico da clínica (data, especialidade, médico, tipo e situação), exames agendados, chegadas de resultados (sem os valores, que seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`) medidas registradas nas consultas, registros de atendimento (queixa, achados, plano e orientações, com o médico autor), pedidos de exame (tipo, situação `requested`, `scheduled` ou `done` e o exame que os atendeu) e recomendações de retorno (data prevista e situação). Os textos livres vêm traduzidos para o idioma pedido. Registros, pedidos e retornos de outros médicos só aparecem para quem atendeu o paciente nos últimos 30 dias (a mesma regra de `GET /api/appointments/{id}/record`); os do próprio médico aparecem sempre. Cada registro mostrado fica na auditoria como `clinical_note.read`. Cada item traz `type` e os campos do tipo. Os dados de cancelamento só aparecem nas consultas do médico logado. A paginação é por cursor, estável mesmo com novos registros: envie em `cursor` o `nextCursor` da resposta anterior até ele vir nulo; cursor alterado responde 400. Até 10 itens por resposta. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.",
         "tags": [
           "Médico"
         ],
