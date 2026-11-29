@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { i18n } from '@lib/i18n';
 import { renderApp } from '@/test/render-app';
 
 import {
@@ -394,5 +395,56 @@ describe('doctor home', { timeout: 15_000 }, () => {
 
     const notice = await screen.findByRole('link', { name: /Consulta cancelada pelo paciente/ });
     expect(notice).toHaveAttribute('href', '/medico/agenda?aba=consultas&situacao=historico');
+  });
+});
+
+describe('doctor home in English', { timeout: 15_000 }, () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  afterEach(async () => {
+    await i18n.changeLanguage('pt');
+  });
+
+  it('shows the next appointment, the shortcuts and the queues in English', async () => {
+    serve({
+      homeData: home({
+        pending: [appointment('a1', { startsAt: TOMORROW })],
+        awaitingRecord: [unrecorded('a2', { patient: patient('p2', 'Beatriz Neves') })],
+        counts: { ...counts, pending: 5, awaiting: 1 },
+      }),
+      lists: {
+        confirmed: [confirmed('a3', { patient: patient('p3', 'Carlos Pereira'), visitType: 'follow_up' })],
+      },
+      locale: 'en',
+    });
+    renderApp('/medico');
+
+    const next = await screen.findByRole('button', { name: /^Next appointment/ });
+    expect(next).toHaveTextContent('Today · 10:00 AM');
+    expect(next).toHaveTextContent('Carlos Pereira · Follow-up');
+    expect(next).toHaveTextContent('in 18 min');
+
+    const shortcuts = screen.getByRole('navigation', { name: 'Shortcuts' });
+    expect(within(shortcuts).getByRole('link', { name: /Open agenda/ })).toBeVisible();
+    expect(within(shortcuts).getByRole('link', { name: /Office hours/ })).toBeVisible();
+
+    const awaiting = await region('Awaiting record');
+    expect(within(awaiting).getByText('1 in total')).toBeInTheDocument();
+    expect(within(awaiting).getByRole('button', { name: /^Beatriz Neves, view details/ })).toHaveTextContent(
+      'Routine · Fri, 01/10 at 10:00 AM',
+    );
+    expect(within(awaiting).getByRole('button', { name: /^No-show: Beatriz Neves/ })).toBeVisible();
+    expect(within(awaiting).getByRole('button', { name: /^Complete: Beatriz Neves/ })).toBeVisible();
+
+    const requests = await region('Requests to confirm');
+    expect(within(requests).getByText('5 in total')).toBeInTheDocument();
+    expect(within(requests).getByRole('button', { name: /^Decline: Andreia Soares/ })).toBeVisible();
+    expect(within(requests).getByRole('button', { name: /^Confirm: Andreia Soares/ })).toBeVisible();
+    expect(within(requests).getByRole('link', { name: 'See all' })).toBeVisible();
+
+    const today = await region("Today's agenda");
+    expect(within(today).getByRole('link', { name: 'See all' })).toHaveAttribute('href', '/medico/agenda');
   });
 });

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { addDays, isDateWithin, todayInSaoPaulo, type DateLimits } from '@lib/date';
+import { i18n } from '@lib/i18n';
 import type { TimeOffBody } from './schedule-api';
 
 export const REASON_MAX = 80;
@@ -13,14 +14,13 @@ export function timeOffLimits(today = todayInSaoPaulo()): DateLimits {
 export const timeOffSchema = z.object({
   date: z
     .string()
-    .min(1, 'Escolha a data.')
-    .refine(
-      (value) => isDateWithin(value, timeOffLimits()),
-      `Escolha hoje ou uma data em até ${DAYS_AHEAD} dias.`,
-    ),
-  reason: z
-    .string()
-    .refine((value) => value.trim().length <= REASON_MAX, `Use até ${REASON_MAX} caracteres.`),
+    .min(1, { error: () => i18n.t('doctorSchedule:timeOff.errors.dateRequired') })
+    .refine((value) => isDateWithin(value, timeOffLimits()), {
+      error: () => i18n.t('doctorSchedule:timeOff.errors.dateRange', { days: DAYS_AHEAD }),
+    }),
+  reason: z.string().refine((value) => value.trim().length <= REASON_MAX, {
+    error: () => i18n.t('doctorSchedule:timeOff.errors.reasonMax', { max: REASON_MAX }),
+  }),
 });
 
 export type TimeOffValues = z.infer<typeof timeOffSchema>;

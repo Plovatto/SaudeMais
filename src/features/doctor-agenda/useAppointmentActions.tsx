@@ -1,5 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 import { useState, type RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CancelBookingDialog } from '@components/bookings/CancelBookingDialog';
 import { Drawer, DrawerBody } from '@components/ui';
 import { visitTypeLabels } from '@constants/visit-types';
@@ -10,12 +12,17 @@ import { queryKeys } from '@lib/query-keys';
 import { AppointmentActions, AppointmentHeading, AppointmentInfo } from './AppointmentCard';
 import { nextTask, useDecisions } from './useDecisions';
 
-const cancelCopy = (appointment: DoctorAppointment | null) =>
+const cancelCopy = (t: TFunction<'doctorAgenda'>, appointment: DoctorAppointment | null) =>
   appointment?.status === 'pending'
-    ? { title: 'Recusar pedido?', confirmLabel: 'Recusar pedido', success: 'Pedido recusado.' }
-    : { title: 'Cancelar consulta?' };
+    ? {
+        title: t('cancel.declineTitle'),
+        confirmLabel: t('cancel.declineConfirm'),
+        success: t('cancel.declined'),
+      }
+    : { title: t('cancel.title') };
 
 export function useAppointmentActions(fallbackFocus: RefObject<HTMLElement | null>) {
+  const { t } = useTranslation('doctorAgenda');
   const queryClient = useQueryClient();
   const [cancelling, setCancelling] = useState<DoctorAppointment | null>(null);
   const [viewing, setViewing] = useState<DoctorAppointment | null>(null);
@@ -34,7 +41,7 @@ export function useAppointmentActions(fallbackFocus: RefObject<HTMLElement | nul
         <Drawer
           open={viewing !== null}
           onClose={closeView}
-          title="Detalhes da consulta"
+          title={t('detail.title')}
           fallbackFocus={fallbackFocus}
         >
           {viewing && (
@@ -60,10 +67,14 @@ export function useAppointmentActions(fallbackFocus: RefObject<HTMLElement | nul
         </Drawer>
         <CancelBookingDialog
           target={cancelling}
-          {...cancelCopy(cancelling)}
+          {...cancelCopy(t, cancelling)}
           summary={
             cancelling
-              ? `${visitTypeLabels[cancelling.visitType]} com ${cancelling.patient.fullName} em ${formatDateTime(cancelling.startsAt)}.`
+              ? t('cancel.summary', {
+                  visitType: visitTypeLabels[cancelling.visitType],
+                  patient: cancelling.patient.fullName,
+                  date: formatDateTime(cancelling.startsAt),
+                })
               : undefined
           }
           reason="required"

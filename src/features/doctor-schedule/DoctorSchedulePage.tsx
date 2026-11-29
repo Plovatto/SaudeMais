@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { usePrefetchQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { LuCheck, LuClock } from 'react-icons/lu';
 import { PageHeader } from '@components/layout/PageHeader';
 import {
@@ -20,7 +21,6 @@ import { areas } from '@constants/areas';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
 import { cx } from '@lib/cx';
-import { plural } from '@lib/plural';
 import { queryKeys } from '@lib/query-keys';
 import { DayCard } from './DayCard';
 import { DurationCard } from './DurationCard';
@@ -33,24 +33,16 @@ import { WarningAlert } from './WarningAlert';
 
 const SCHEDULE_FORM_ID = 'doctor-schedule-form';
 
-const scheduleMessages = {
-  NOT_FOUND: 'Esta conta ainda não tem perfil médico. Peça a um administrador para concluir o cadastro.',
-} as const;
-
 const layout = 'grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-5';
-
-const savedMessage = (outside: number) =>
-  outside === 0
-    ? 'Horários salvos.'
-    : `Horários salvos. ${plural(outside, 'consulta ficou', 'consultas ficaram')} fora dos períodos.`;
 
 const column = 'flex min-w-0 flex-col gap-3.5';
 
 function ScheduleHeader({ action }: { action?: ReactNode }) {
+  const { t } = useTranslation('doctorSchedule');
   return (
     <PageHeader
-      title="Horários de atendimento"
-      subtitle="Os pacientes só veem horários livres dentro destes períodos."
+      title={t('title')}
+      subtitle={t('subtitle')}
       action={action}
       back
       backFallback={areas.doctor.base}
@@ -59,6 +51,7 @@ function ScheduleHeader({ action }: { action?: ReactNode }) {
 }
 
 function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
+  const { t } = useTranslation('doctorSchedule');
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const queryClient = useQueryClient();
   const { show } = useToast();
@@ -105,7 +98,10 @@ function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
         setBase(saved);
         reset(toValues(saved));
         setWarnings(outside);
-        show({ message: savedMessage(outside.length), tone: outside.length > 0 ? 'info' : 'success' });
+        show({
+          message: outside.length > 0 ? t('savedOutside', { count: outside.length }) : t('saved'),
+          tone: outside.length > 0 ? 'info' : 'success',
+        });
       }),
     (errors) => focusRanges(rangeErrorPaths(errors)),
   );
@@ -135,7 +131,7 @@ function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
       form={SCHEDULE_FORM_ID}
       icon={<LuCheck />}
       loading={isSubmitting}
-      loadingLabel="Salvando"
+      loadingLabel={t('saving')}
       className={className}
     >
       {label}
@@ -144,11 +140,11 @@ function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
 
   return (
     <>
-      <ScheduleHeader action={desktop && isDirty && save('Salvar horários')} />
+      <ScheduleHeader action={desktop && isDirty && save(t('save'))} />
       <form
         id={SCHEDULE_FORM_ID}
         tabIndex={-1}
-        aria-label="Horários de atendimento"
+        aria-label={t('formLabel')}
         noValidate
         onSubmit={(event) => {
           setFocusTarget(undefined);
@@ -159,14 +155,13 @@ function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
         <WarningAlert
           ref={warningRef}
           warnings={warnings}
-          one="consulta futura ficou fora dos novos períodos"
-          many="consultas futuras ficaram fora dos novos períodos"
+          summary={(count) => t('warnings.schedule', { count })}
         />
         <Reveal value={alert} className="[--reveal-gap:--spacing(4)]">
           {(message) => <FormAlert>{message}</FormAlert>}
         </Reveal>
         <fieldset disabled={isSubmitting} className={cx(layout, 'min-w-0 lg:items-stretch')}>
-          <legend className="sr-only">Dias e consultas</legend>
+          <legend className="sr-only">{t('daysLegend')}</legend>
           <div className={cx(column, stagger(0))}>
             {DAY_ORDER.map((weekday) => (
               <DayCard
@@ -190,16 +185,17 @@ function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
         aboveNav
         open={!desktop && isDirty}
         icon={<LuClock />}
-        title="Seus horários"
-        sub={`${plural(slots, 'horário', 'horários')} por semana`}
+        title={t('ctaTitle')}
+        sub={t('slotsPerWeek', { count: slots })}
       >
-        {save('Salvar', ctaButton)}
+        {save(t('saveShort'), ctaButton)}
       </CtaBar>
     </>
   );
 }
 
 export function DoctorSchedulePage() {
+  const { t } = useTranslation('doctorSchedule');
   usePrefetchQuery(timeOffQuery);
   const schedule = useQuery({
     queryKey: queryKeys.doctorSchedule,
@@ -216,7 +212,7 @@ export function DoctorSchedulePage() {
           <ScheduleHeader />
           {schedule.isPending && (
             <div className={layout} aria-busy>
-              <span className="sr-only">Carregando horários</span>
+              <span className="sr-only">{t('loading')}</span>
               <Skeleton className="rounded-card h-48 lg:order-last" />
               <div className={column}>
                 {DAY_ORDER.map((weekday) => (
@@ -228,7 +224,7 @@ export function DoctorSchedulePage() {
           {schedule.isError && (
             <QueryError
               error={schedule.error}
-              messages={scheduleMessages}
+              messages={{ NOT_FOUND: t('notFound') }}
               onRetry={() => void schedule.refetch()}
             />
           )}

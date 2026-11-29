@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type RefObject } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { LuCalendar, LuPencilLine } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
 import { Drawer, Input, useToast } from '@components/ui';
@@ -22,6 +23,7 @@ interface TimeOffFormProps {
 }
 
 function TimeOffForm({ loading, onSubmit, onClose }: TimeOffFormProps) {
+  const { t } = useTranslation('doctorSchedule');
   const {
     register,
     handleSubmit,
@@ -40,13 +42,11 @@ function TimeOffForm({ loading, onSubmit, onClose }: TimeOffFormProps) {
       alert={alert}
       submitting={loading || isSubmitting}
       onCancel={onClose}
-      submitLabel="Bloquear data"
+      submitLabel={t('timeOff.submit')}
     >
-      <p className="text-text-secondary text-[0.8125rem]">
-        Os pacientes deixam de ver horários livres no dia. Consultas já marcadas continuam na sua agenda.
-      </p>
+      <p className="text-text-secondary text-[0.8125rem]">{t('timeOff.intro')}</p>
       <Input
-        label="Data"
+        label={t('timeOff.date')}
         type="date"
         icon={<LuCalendar />}
         {...timeOffLimits()}
@@ -54,10 +54,10 @@ function TimeOffForm({ loading, onSubmit, onClose }: TimeOffFormProps) {
         {...register('date')}
       />
       <Input
-        label="Motivo"
+        label={t('timeOff.reason')}
         icon={<LuPencilLine />}
-        hint="Opcional. Só você vê."
-        placeholder="Ex.: Congresso, férias"
+        hint={t('timeOff.reasonHint')}
+        placeholder={t('timeOff.reasonPlaceholder')}
         maxLength={REASON_MAX}
         error={errors.reason?.message}
         {...register('reason')}
@@ -74,6 +74,7 @@ export interface TimeOffDrawerProps {
 }
 
 export function TimeOffDrawer({ open, fallbackFocus, onClose, onCreated }: TimeOffDrawerProps) {
+  const { t } = useTranslation('doctorSchedule');
   const queryClient = useQueryClient();
   const { show } = useToast();
   const [submitting, setSubmitting] = useState(false);
@@ -85,7 +86,7 @@ export function TimeOffDrawer({ open, fallbackFocus, onClose, onCreated }: TimeO
       await queryClient.invalidateQueries({ queryKey: timeOffQuery.queryKey });
       onCreated(body.date, warnings);
       onClose();
-      show({ message: 'Data bloqueada.', tone: 'success' });
+      show({ message: t('timeOff.created'), tone: 'success' });
     } finally {
       setSubmitting(false);
     }
@@ -95,7 +96,7 @@ export function TimeOffDrawer({ open, fallbackFocus, onClose, onCreated }: TimeO
     <Drawer
       open={open}
       onClose={onClose}
-      title="Bloquear uma data"
+      title={t('timeOff.drawerTitle')}
       dismissible={!submitting}
       fallbackFocus={fallbackFocus}
     >

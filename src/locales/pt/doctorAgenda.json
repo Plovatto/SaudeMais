@@ -1,0 +1,140 @@
+{
+  "appointments_zero": "{{count}} consultas",
+  "appointments_one": "{{count}} consulta",
+  "appointments_other": "{{count}} consultas",
+  "now": "Agora · {{time}}",
+  "periods": {
+    "manha": "Manhã",
+    "tarde": "Tarde",
+    "noite": "Noite"
+  },
+  "home": {
+    "title": "Início",
+    "shortcuts": "Atalhos",
+    "openAgenda": "Abrir agenda",
+    "openAgendaHint": "Consultas de hoje e da semana",
+    "schedule": "Horários de atendimento",
+    "scheduleHint": "Dias, intervalos e folgas",
+    "next": "Próxima consulta",
+    "today": "Hoje",
+    "nextEmptyTitle": "Nenhuma consulta confirmada por vir",
+    "nextEmptyText": "Veja a agenda dos próximos dias.",
+    "todayAt": "hoje às {{time}}",
+    "inMinutes": "em {{minutes}} min",
+    "inHours": "em {{hours}} h",
+    "inHoursMinutes": "em {{hours}} h {{minutes}} min",
+    "awaiting": "Aguardando registro",
+    "requests": "Pedidos a confirmar",
+    "allConfirmed": "Tudo confirmado",
+    "allConfirmedHint": "Novos pedidos de consulta aparecem aqui."
+  },
+  "queue": {
+    "total": "{{total}} no total",
+    "seeAll": "Ver todos",
+    "viewDetails": ", ver detalhes"
+  },
+  "today": {
+    "title": "Agenda de hoje",
+    "seeAll": "Ver tudo",
+    "empty": "Sem consultas hoje."
+  },
+  "agenda": {
+    "title": "Agenda",
+    "weekSubtitle": "Consultas da semana.",
+    "thisWeek_zero": "{{count}} consultas nesta semana",
+    "thisWeek_one": "{{count}} consulta nesta semana",
+    "thisWeek_other": "{{count}} consultas nesta semana",
+    "listSubtitle": "Todas as consultas marcadas com você.",
+    "views": "Agenda",
+    "weekView": "Agenda",
+    "listView": "Consultas",
+    "search": "Buscar paciente",
+    "status": {
+      "label": "Situação",
+      "all": "Todas",
+      "pending": "A confirmar",
+      "confirmed": "Confirmadas",
+      "awaiting": "Aguardando registro",
+      "history": "Histórico"
+    },
+    "dayLabel": "Consultas de {{day}}",
+    "todayHeading": "Hoje · {{day}}",
+    "emptyDay": "Nenhuma consulta neste dia",
+    "emptyDayHint": "Escolha outro dia na semana acima.",
+    "listLabel": "Consultas",
+    "notFound": "Nenhuma consulta encontrada",
+    "notFoundSearch": "Tente outro nome.",
+    "notFoundStatus": "Não há consultas com essa situação.",
+    "noSelection": "Nenhuma consulta selecionada",
+    "noSelectionHint": "Os detalhes aparecem aqui."
+  },
+  "week": {
+    "label": "Semana",
+    "navigate": "Navegar na agenda",
+    "previous": "Semana anterior",
+    "today": "Hoje",
+    "next": "Próxima semana"
+  },
+  "detail": {
+    "title": "Detalhes da consulta",
+    "when": "Quando",
+    "phone": "Telefone do paciente",
+    "noPhone": "Não informado",
+    "place": "Local",
+    "notes": "Observações do paciente",
+    "decline": "Recusar",
+    "cancel": "Cancelar consulta",
+    "results": "Ver exames do paciente"
+  },
+  "cancel": {
+    "declineTitle": "Recusar pedido?",
+    "declineConfirm": "Recusar pedido",
+    "declined": "Pedido recusado.",
+    "title": "Cancelar consulta?",
+    "summary": "{{visitType}} com {{patient}} em {{date}}."
+  },
+  "decisions": {
+    "confirm": {
+      "label": "Confirmar",
+      "loading": "Confirmando",
+      "success": "Consulta confirmada."
+    },
+    "complete": {
+      "label": "Concluir",
+      "loading": "Concluindo",
+      "success": "Consulta concluída."
+    },
+    "noShow": {
+      "label": "Não compareceu",
+      "loading": "Registrando falta",
+      "success": "Falta registrada.",
+      "title": "Registrar falta?",
+      "confirm": "Registrar falta",
+      "description": "{{patient}} não compareceu à consulta de {{date}}. Esse registro não pode ser desfeito."
+    }
+  },
+  "complete": {
+    "title": "Concluir consulta",
+    "description": "{{patient}}, {{date}}. Registre a pressão e o peso medidos na consulta, se houver; os campos são opcionais.",
+    "pressure": "Pressão arterial",
+    "systolic": "Sistólica (mmHg)",
+    "diastolic": "Diastólica (mmHg)",
+    "weight": "Peso (kg)",
+    "weightPlaceholder": "72,4",
+    "weightHint": "Use vírgula para os decimais, como em 72,4.",
+    "back": "Voltar",
+    "submitting": "Concluindo",
+    "errors": {
+      "systolicFormat": "Informe a sistólica em mmHg, sem casas decimais.",
+      "systolicRange": "A sistólica vai de {{min}} a {{max}} mmHg.",
+      "diastolicFormat": "Informe a diastólica em mmHg, sem casas decimais.",
+      "diastolicRange": "A diastólica vai de {{min}} a {{max}} mmHg.",
+      "weightFormat": "Informe o peso em kg.",
+      "weightPrecision": "Informe o peso com no máximo duas casas decimais.",
+      "weightRange": "O peso vai de {{min}} a {{max}} kg.",
+      "systolicMissing": "Informe a sistólica junto com a diastólica.",
+      "diastolicMissing": "Informe a diastólica junto com a sistólica.",
+      "pressureOrder": "A sistólica precisa ser maior que a diastólica."
+    }
+  }
+}

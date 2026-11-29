@@ -1,0 +1,140 @@
+{
+  "appointments_zero": "{{count}} appointments",
+  "appointments_one": "{{count}} appointment",
+  "appointments_other": "{{count}} appointments",
+  "now": "Now · {{time}}",
+  "periods": {
+    "manha": "Morning",
+    "tarde": "Afternoon",
+    "noite": "Evening"
+  },
+  "home": {
+    "title": "Home",
+    "shortcuts": "Shortcuts",
+    "openAgenda": "Open agenda",
+    "openAgendaHint": "Today's and this week's appointments",
+    "schedule": "Office hours",
+    "scheduleHint": "Days, time ranges and days off",
+    "next": "Next appointment",
+    "today": "Today",
+    "nextEmptyTitle": "No upcoming confirmed appointments",
+    "nextEmptyText": "Check the agenda for the coming days.",
+    "todayAt": "today at {{time}}",
+    "inMinutes": "in {{minutes}} min",
+    "inHours": "in {{hours}} h",
+    "inHoursMinutes": "in {{hours}} h {{minutes}} min",
+    "awaiting": "Awaiting record",
+    "requests": "Requests to confirm",
+    "allConfirmed": "All confirmed",
+    "allConfirmedHint": "New appointment requests show up here."
+  },
+  "queue": {
+    "total": "{{total}} in total",
+    "seeAll": "See all",
+    "viewDetails": ", view details"
+  },
+  "today": {
+    "title": "Today's agenda",
+    "seeAll": "See all",
+    "empty": "No appointments today."
+  },
+  "agenda": {
+    "title": "Agenda",
+    "weekSubtitle": "This week's appointments.",
+    "thisWeek_zero": "{{count}} appointments this week",
+    "thisWeek_one": "{{count}} appointment this week",
+    "thisWeek_other": "{{count}} appointments this week",
+    "listSubtitle": "All appointments booked with you.",
+    "views": "Agenda",
+    "weekView": "Agenda",
+    "listView": "Appointments",
+    "search": "Search patient",
+    "status": {
+      "label": "Status",
+      "all": "All",
+      "pending": "To confirm",
+      "confirmed": "Confirmed",
+      "awaiting": "Awaiting record",
+      "history": "History"
+    },
+    "dayLabel": "Appointments on {{day}}",
+    "todayHeading": "Today · {{day}}",
+    "emptyDay": "No appointments on this day",
+    "emptyDayHint": "Pick another day in the week above.",
+    "listLabel": "Appointments",
+    "notFound": "No appointments found",
+    "notFoundSearch": "Try another name.",
+    "notFoundStatus": "There are no appointments with this status.",
+    "noSelection": "No appointment selected",
+    "noSelectionHint": "Details show up here."
+  },
+  "week": {
+    "label": "Week",
+    "navigate": "Browse the agenda",
+    "previous": "Previous week",
+    "today": "Today",
+    "next": "Next week"
+  },
+  "detail": {
+    "title": "Appointment details",
+    "when": "When",
+    "phone": "Patient's phone",
+    "noPhone": "Not provided",
+    "place": "Location",
+    "notes": "Patient's notes",
+    "decline": "Decline",
+    "cancel": "Cancel appointment",
+    "results": "View patient's test results"
+  },
+  "cancel": {
+    "declineTitle": "Decline request?",
+    "declineConfirm": "Decline request",
+    "declined": "Request declined.",
+    "title": "Cancel appointment?",
+    "summary": "{{visitType}} with {{patient}} on {{date}}."
+  },
+  "decisions": {
+    "confirm": {
+      "label": "Confirm",
+      "loading": "Confirming",
+      "success": "Appointment confirmed."
+    },
+    "complete": {
+      "label": "Complete",
+      "loading": "Completing",
+      "success": "Appointment completed."
+    },
+    "noShow": {
+      "label": "No-show",
+      "loading": "Recording no-show",
+      "success": "No-show recorded.",
+      "title": "Record no-show?",
+      "confirm": "Record no-show",
+      "description": "{{patient}} missed the appointment on {{date}}. This can't be undone."
+    }
+  },
+  "complete": {
+    "title": "Complete appointment",
+    "description": "{{patient}}, {{date}}. Record the blood pressure and weight measured during the visit, if any; all fields are optional.",
+    "pressure": "Blood pressure",
+    "systolic": "Systolic (mmHg)",
+    "diastolic": "Diastolic (mmHg)",
+    "weight": "Weight (kg)",
+    "weightPlaceholder": "72.4",
+    "weightHint": "Use a decimal point, as in 72.4.",
+    "back": "Back",
+    "submitting": "Completing",
+    "errors": {
+      "systolicFormat": "Enter the systolic pressure in mmHg, with no decimals.",
+      "systolicRange": "Systolic pressure ranges from {{min}} to {{max}} mmHg.",
+      "diastolicFormat": "Enter the diastolic pressure in mmHg, with no decimals.",
+      "diastolicRange": "Diastolic pressure ranges from {{min}} to {{max}} mmHg.",
+      "weightFormat": "Enter the weight in kg.",
+      "weightPrecision": "Enter the weight with at most two decimal places.",
+      "weightRange": "Weight ranges from {{min}} to {{max}} kg.",
+      "systolicMissing": "Enter the systolic pressure along with the diastolic.",
+      "diastolicMissing": "Enter the diastolic pressure along with the systolic.",
+      "pressureOrder": "Systolic pressure must be higher than diastolic."
+    }
+  }
+}

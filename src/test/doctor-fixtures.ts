@@ -1,8 +1,9 @@
 import { screen, within } from '@testing-library/react';
 import type { renderApp } from './render-app';
-import { serveApi, type ApiCall, type MockResponse } from './render-app';
+import { serveApi, testUser, type ApiCall, type MockResponse } from './render-app';
 import type { DoctorAppointment } from '@lib/api/models';
 import { civilDateInSaoPaulo } from '@lib/date';
+import type { Language } from '@lib/i18n';
 import type { AgendaTab, DoctorHome } from '@features/doctor-agenda/doctor-api';
 
 export const FUTURE = '2030-01-10T13:00:00.000Z';
@@ -75,43 +76,50 @@ interface Serve {
   homeData?: DoctorHome;
   action?: (path: string) => MockResponse;
   totals?: Partial<Record<AgendaTab, number>>;
+  locale?: Language;
 }
 
-export const serve = ({ lists = {}, homeData = home(), action, totals = {} }: Serve) =>
-  serveApi(['doctor'], {
-    [HOME]: () => ({ status: 200, body: homeData }),
-    [LIST]: (_method, _body, url) => {
-      const tab = (url.searchParams.get('tab') ?? 'pending') as AgendaTab | 'all';
-      const count = (key: AgendaTab) => totals[key] ?? lists[key]?.length ?? 0;
-      const items =
-        tab === 'all'
-          ? (lists.all ?? Object.values(lists).flat())
-              .filter(({ startsAt }) => withinDays(url.searchParams, civilDateInSaoPaulo(new Date(startsAt))))
-              .toSorted((a, b) => a.startsAt.localeCompare(b.startsAt))
-          : (lists[tab] ?? []);
-      return {
-        status: 200,
-        body: {
-          items,
-          page: Number(url.searchParams.get('page')),
-          pageSize: 10,
-          total: tab === 'all' ? items.length : count(tab),
-          counts: {
-            pending: count('pending'),
-            confirmed: count('confirmed'),
-            awaiting: count('awaiting'),
-            history: count('history'),
+export const serve = ({ lists = {}, homeData = home(), action, totals = {}, locale = 'pt' }: Serve) =>
+  serveApi(
+    ['doctor'],
+    {
+      [HOME]: () => ({ status: 200, body: homeData }),
+      [LIST]: (_method, _body, url) => {
+        const tab = (url.searchParams.get('tab') ?? 'pending') as AgendaTab | 'all';
+        const count = (key: AgendaTab) => totals[key] ?? lists[key]?.length ?? 0;
+        const items =
+          tab === 'all'
+            ? (lists.all ?? Object.values(lists).flat())
+                .filter(({ startsAt }) =>
+                  withinDays(url.searchParams, civilDateInSaoPaulo(new Date(startsAt))),
+                )
+                .toSorted((a, b) => a.startsAt.localeCompare(b.startsAt))
+            : (lists[tab] ?? []);
+        return {
+          status: 200,
+          body: {
+            items,
+            page: Number(url.searchParams.get('page')),
+            pageSize: 10,
+            total: tab === 'all' ? items.length : count(tab),
+            counts: {
+              pending: count('pending'),
+              confirmed: count('confirmed'),
+              awaiting: count('awaiting'),
+              history: count('history'),
+            },
           },
-        },
-      };
+        };
+      },
+      ...(action && {
+        '/api/appointments/a1/confirm': () => action('confirm'),
+        '/api/appointments/a1/cancel': () => action('cancel'),
+        '/api/appointments/a1/complete': () => action('complete'),
+        '/api/appointments/a1/no-show': () => action('no-show'),
+      }),
     },
-    ...(action && {
-      '/api/appointments/a1/confirm': () => action('confirm'),
-      '/api/appointments/a1/cancel': () => action('cancel'),
-      '/api/appointments/a1/complete': () => action('complete'),
-      '/api/appointments/a1/no-show': () => action('no-show'),
-    }),
-  });
+    { ...testUser(['doctor']), locale },
+  );
 
 export const posts = (calls: ApiCall[]) => calls.filter((call) => call.method === 'POST');
 

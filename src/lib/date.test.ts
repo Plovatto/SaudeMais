@@ -21,6 +21,7 @@ import {
   isCivilDate,
   todayInSaoPaulo,
   toSaoPauloLocal,
+  weekdayName,
   weekdayOf,
   weekOf,
   whenText,
@@ -160,6 +161,22 @@ describe('day labels in São Paulo', () => {
     expect(formatShortDay(instant)).toBe(short);
     expect(formatLongDay(instant)).toBe(long);
   });
+
+  it('writes the long day and weekday names inside a sentence', () => {
+    expect(formatLongDay(lateNight, { inline: true })).toBe('segunda, 23 de novembro');
+    expect([0, 1, 2, 3, 4, 5, 6].map((weekday) => weekdayName(weekday))).toEqual([
+      'Domingo',
+      'Segunda-feira',
+      'Terça-feira',
+      'Quarta-feira',
+      'Quinta-feira',
+      'Sexta-feira',
+      'Sábado',
+    ]);
+    expect(weekdayName(3, { inline: true })).toBe('quarta-feira');
+    expect(weekdayName(6, { inline: true, bare: true })).toBe('sábado');
+    expect(weekdayName(1, { inline: true, bare: true })).toBe('segunda');
+  });
 });
 
 describe('month and duration', () => {
@@ -240,6 +257,9 @@ describe('dates in English', () => {
     expect(formatShortDay('2026-11-20T02:30:00.000Z')).toBe('Thu, 11/19');
     expect(formatLongDay('2026-11-05T15:00:00.000Z')).toBe('Thursday, November 5');
     expect(formatLongDay('2026-11-24T01:30:00.000Z')).toBe('Monday, November 23');
+    expect(formatLongDay('2026-11-24T01:30:00.000Z', { inline: true })).toBe('Monday, November 23');
+    expect(weekdayName(0)).toBe('Sunday');
+    expect(weekdayName(6, { inline: true })).toBe('Saturday');
     expect(whenText('2026-11-23T17:30:00.000Z')).toBe('Mon, 11/23 at 2:30 PM');
     expect(formatMonth('2026-12-01T01:00:00.000Z')).toBe('November 2026');
     expect(formatDuration('2026-11-23T13:00:00.000Z', '2026-11-23T13:30:00.000Z')).toBe('30 minutes');

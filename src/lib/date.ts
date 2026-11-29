@@ -216,10 +216,18 @@ const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 
 const bareWeekday = (weekday: string) => weekday.replace('.', '').replace('-feira', '');
 
-function dayText(format: Intl.DateTimeFormat, instant: Date): string {
+interface InlineOption {
+  inline?: boolean;
+}
+
+const sentenceCase = (text: string, { inline = false }: InlineOption = {}) =>
+  inline ? text : capitalize(text);
+
+function dayText(format: Intl.DateTimeFormat, instant: Date, options?: InlineOption): string {
   const parts = format.formatToParts(instant);
-  return capitalize(
+  return sentenceCase(
     parts.map((part) => (part.type === 'weekday' ? bareWeekday(part.value) : part.value)).join(''),
+    options,
   );
 }
 
@@ -237,7 +245,21 @@ export const whenText = (iso: string) =>
 
 export const middayOf = (date: string) => `${date}T15:00:00.000Z`;
 
-export const formatLongDay = (iso: string) => dayText(zonedParts(), new Date(iso));
+export const formatLongDay = (iso: string, options?: InlineOption) =>
+  dayText(zonedParts(), new Date(iso), options);
+
+const weekdayFormat = dateTimeFormat({ timeZone: 'UTC', weekday: 'long' });
+
+const A_SUNDAY = '2023-01-01';
+
+interface WeekdayOptions extends InlineOption {
+  bare?: boolean;
+}
+
+export function weekdayName(weekday: number, { bare = false, ...options }: WeekdayOptions = {}): string {
+  const name = weekdayFormat().format(utcDay(addDays(A_SUNDAY, weekday)));
+  return sentenceCase(bare ? bareWeekday(name) : name, options);
+}
 
 const monthYear = dateTimeFormat({ timeZone: TIME_ZONE, month: 'long', year: 'numeric' });
 

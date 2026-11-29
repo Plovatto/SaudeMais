@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { LuCircleX, LuClock, LuFileText, LuMapPin, LuPhone } from 'react-icons/lu';
 import { CancellationNote, Note, PhoneLink } from '@components/bookings/BookingDetails';
 import { bookingStatus, hasStarted } from '@components/bookings/booking-display';
@@ -68,6 +69,7 @@ export function AppointmentHeading({
 }
 
 export function AppointmentInfo({ appointment }: { appointment: DoctorAppointment }) {
+  const { t } = useTranslation('doctorAgenda');
   const { patient, unit, notes, cancellation, startsAt, endsAt } = appointment;
   return (
     <>
@@ -76,7 +78,7 @@ export function AppointmentInfo({ appointment }: { appointment: DoctorAppointmen
           {
             key: 'when',
             icon: <LuClock />,
-            label: 'Quando',
+            label: t('detail.when'),
             boxed: false,
             value: formatLongDay(startsAt),
             hint: (
@@ -86,18 +88,18 @@ export function AppointmentInfo({ appointment }: { appointment: DoctorAppointmen
           {
             key: 'phone',
             icon: <LuPhone />,
-            label: 'Telefone do paciente',
+            label: t('detail.phone'),
             boxed: false,
             value: patient.phone ? (
               <PhoneLink phone={patient.phone} />
             ) : (
-              <span className="text-text-muted font-normal">Não informado</span>
+              <span className="text-text-muted font-normal">{t('detail.noPhone')}</span>
             ),
           },
           {
             key: 'unit',
             icon: <LuMapPin />,
-            label: 'Local',
+            label: t('detail.place'),
             boxed: false,
             value: unit.name,
             hint: unit.address,
@@ -107,7 +109,7 @@ export function AppointmentInfo({ appointment }: { appointment: DoctorAppointmen
       <Reveal value={notes || cancellation ? appointment : null} className="[--reveal-gap:18px]">
         {() => (
           <dl className="flex flex-col gap-3 text-sm">
-            {notes && <Note label="Observações do paciente">{notes}</Note>}
+            {notes && <Note label={t('detail.notes')}>{notes}</Note>}
             {cancellation && <CancellationNote cancellation={cancellation} viewer="doctor" />}
           </dl>
         )}
@@ -123,6 +125,7 @@ export function AppointmentActions({
   morphFrom,
   ...state
 }: AppointmentActionsProps) {
+  const { t } = useTranslation('doctorAgenda');
   const { actions, patient } = appointment;
   const { decisions, reviewable, any } = availableActions(appointment);
 
@@ -141,7 +144,7 @@ export function AppointmentActions({
           ))}
           {actions.canCancel && (
             <Button variant="danger-outline" icon={<LuCircleX />} onClick={() => onCancel(appointment)}>
-              {appointment.status === 'pending' ? 'Recusar' : 'Cancelar consulta'}
+              {appointment.status === 'pending' ? t('detail.decline') : t('detail.cancel')}
               <ActionTarget appointment={appointment} />
             </Button>
           )}
@@ -151,7 +154,7 @@ export function AppointmentActions({
               variant="secondary"
             >
               <LuFileText aria-hidden />
-              Ver exames do paciente
+              {t('detail.results')}
               <ActionTarget appointment={appointment} />
             </ButtonLink>
           )}

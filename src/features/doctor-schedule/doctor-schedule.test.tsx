@@ -1,11 +1,19 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
 import { addDays, todayInSaoPaulo } from '@lib/date';
+import { i18n, type Language } from '@lib/i18n';
 import { queryKeys } from '@lib/query-keys';
 import { stubMatchMedia } from '@/test/match-media';
 import { chooseOption } from '@/test/dropdown';
-import { holdRequests, renderApp, serveApi, type ApiRoute, type MockResponse } from '@/test/render-app';
+import {
+  holdRequests,
+  renderApp,
+  serveApi,
+  testUser,
+  type ApiRoute,
+  type MockResponse,
+} from '@/test/render-app';
 
 const PATH = '/api/doctor/schedule';
 const TIME_OFF = '/api/doctor/time-off';
@@ -65,6 +73,7 @@ interface ServeOptions {
   loaded?: Schedule;
   timeOff?: ApiRoute;
   extra?: Record<string, ApiRoute>;
+  locale?: Language;
 }
 
 const serve = ({
@@ -72,12 +81,17 @@ const serve = ({
   loaded = schedule,
   timeOff,
   extra = {},
+  locale = 'pt',
 }: ServeOptions = {}) =>
-  serveApi(['doctor'], {
-    [PATH]: (method, body) => (method === 'PUT' ? save(body) : { status: 200, body: loaded }),
-    [TIME_OFF]: timeOff ?? (() => ({ status: 200, body: [] })),
-    ...extra,
-  });
+  serveApi(
+    ['doctor'],
+    {
+      [PATH]: (method, body) => (method === 'PUT' ? save(body) : { status: 200, body: loaded }),
+      [TIME_OFF]: timeOff ?? (() => ({ status: 200, body: [] })),
+      ...extra,
+    },
+    { ...testUser(['doctor']), locale },
+  );
 
 const sectionOf = async (name: string) =>
   within((await screen.findByRole('heading', { level: 2, name })).closest('section') as HTMLElement);
@@ -858,5 +872,68 @@ describe('doctor time off', { timeout: 15_000 }, () => {
 
     await confirmRemoval(new RegExp(`^Remover bloqueio de .* ${Number(soon.slice(8))} de `));
     expect(card.queryByText(warning)).not.toBeInTheDocument();
+  });
+});
+
+describe('doctor schedule in English', { timeout: 15_000 }, () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  afterEach(async () => {
+    await i18n.changeLanguage('pt');
+  });
+
+  it('shows the days, the duration and the time off in English', async () => {
+    serve({ timeOff: () => ({ status: 200, body: blocked }), locale: 'en' });
+    const { user } = renderApp(PAGE);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Office hours' })).toBeInTheDocument();
+    const monday = await sectionOf('Monday');
+    expect(monday.getByRole('switch', { name: 'Work on Mondays' })).toHaveAttribute('aria-checked', 'true');
+    expect(monday.getByText('On')).toBeInTheDocument();
+    await user.click(monday.getByRole('button', { name: 'Monday hours' }));
+    expect(monday.getByRole('button', { name: /^Monday, start of time range 1/ })).toHaveTextContent('08:00');
+    expect(monday.getByRole('button', { name: 'Remove time range from 08:00 to 12:00' })).toBeInTheDocument();
+    expect(monday.getByText('Unit open 07:00–19:00')).toBeInTheDocument();
+    expect(monday.getByRole('button', { name: 'Add time range' })).toBeInTheDocument();
+    const saturday = await sectionOf('Saturday');
+    expect(saturday.getByRole('switch', { name: 'Work on Saturdays' })).toBeInTheDocument();
+    expect(saturday.getByText('Not working')).toBeInTheDocument();
+
+    const appointments = await sectionOf('Appointments');
+    expect(appointments.getByText('24 slots')).toBeInTheDocument();
+    await user.click(appointments.getByRole('button', { name: /^Length of each appointment/ }));
+    const options = within(screen.getByRole('listbox', { name: 'Length of each appointment' })).getAllByRole(
+      'option',
+    );
+    expect(options.map((option) => option.textContent)).toEqual([
+      '15 minutes4 appointments per hour',
+      '20 minutes3 appointments per hour',
+      '30 minutes2 appointments per hour · Specialty default',
+      '45 minutesFor longer appointments',
+      '60 minutes1 appointment per hour',
+    ]);
+    await user.click(screen.getByRole('option', { name: /^20 minutes/ }));
+    expect(screen.getByText('36 slots per week')).toBeInTheDocument();
+
+    const card = await sectionOf('Days off and blocks');
+    const rows = within(await card.findByRole('list', { name: 'Blocked dates' })).getAllByRole('listitem');
+    expect(rows[1]).toHaveTextContent('No reason given');
+    await user.click(
+      card.getByRole('button', { name: 'Remove block on Thursday, December 24 (Véspera de Natal)' }),
+    );
+    expect(await screen.findByRole('dialog', { name: 'Unblock Thursday, December 24?' })).toBeInTheDocument();
+  });
+
+  it('validates the time off form in English', async () => {
+    serve({ locale: 'en' });
+    const { user } = renderApp(PAGE);
+
+    await user.click((await sectionOf('Days off and blocks')).getByRole('button', { name: 'Block a date' }));
+    const drawer = within(await screen.findByRole('dialog', { name: 'Block a date' }));
+    await user.click(drawer.getByRole('button', { name: 'Block date' }));
+
+    expect(await drawer.findByText('Choose the date.')).toBeInTheDocument();
   });
 });
