@@ -113,7 +113,7 @@ export interface paths {
         };
         /**
          * Exportar os relatórios
-         * @description Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados, médicos e unidades) ou `xlsx` para abrir em planilha (seções Resumo, Série, Especialidades, Exames, Médicos e Unidades, com números, datas e percentuais de verdade). Títulos, rótulos, nome do arquivo e formato de datas e números seguem o idioma da requisição (`Accept-Language`); nomes de médicos, unidades, especialidades e exames saem como cadastrados. Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`, ou `report_<início>_to_<fim>.<formato>` em inglês). Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 20 arquivos por minuto por IP.
+         * @description Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados, médicos e unidades) ou `xlsx` para abrir em planilha (seções Resumo, Série, Especialidades, Exames, Médicos e Unidades, com números, datas e percentuais de verdade). Títulos, rótulos, nome do arquivo e formato de datas e números seguem o idioma da requisição (`Accept-Language`); nomes de unidades, especialidades e exames vêm na tradução revisada desse idioma quando existe, e os de médicos saem como cadastrados. Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`, ou `report_<início>_to_<fim>.<formato>` em inglês). Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 20 arquivos por minuto por IP.
          */
         get: operations["exportAdminReport"];
         put?: never;
@@ -1620,6 +1620,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/attendance/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ver o resumo do agendamento pelo link de presença
+         * @description Devolve só o necessário para a tela de presença: tipo, horário, médico e especialidade ou exame, unidade e endereço, se a presença já foi confirmada e se cancelar agora seria tardio. Não muda nada; usa POST para o token não ir para a URL nem para os logs. Sem login. O token vem do link do lembrete por e-mail (`/presenca#token=...`), criado quando o lembrete é enviado; só o hash fica guardado. Ele vale enquanto o agendamento está confirmado, no horário do lembrete, e até o horário começar. Se o agendamento passou, mudou de horário ou foi cancelado, ou se o link já foi usado para cancelar, a resposta é `ATTENDANCE_LINK_EXPIRED`, sem dados do agendamento. Limite: 30 requisições por IP a cada 15 minutos na prévia e 10 a cada 15 minutos para confirmar ou cancelar.
+         */
+        post: operations["previewAttendance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/attendance/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirmar presença pelo link do lembrete
+         * @description Marca que o paciente vai comparecer, registra o evento `attendance_confirmed` e devolve o resumo atualizado. Repetir é seguro: a primeira confirmação vale e nada muda. O link continua valendo para cancelar depois. Sem login. O token vem do link do lembrete por e-mail (`/presenca#token=...`), criado quando o lembrete é enviado; só o hash fica guardado. Ele vale enquanto o agendamento está confirmado, no horário do lembrete, e até o horário começar. Se o agendamento passou, mudou de horário ou foi cancelado, ou se o link já foi usado para cancelar, a resposta é `ATTENDANCE_LINK_EXPIRED`, sem dados do agendamento. Limite: 30 requisições por IP a cada 15 minutos na prévia e 10 a cada 15 minutos para confirmar ou cancelar.
+         */
+        post: operations["confirmAttendance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/attendance/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancelar o agendamento pelo link do lembrete
+         * @description Cancela o agendamento com as mesmas regras e efeitos do cancelamento pelo paciente no app: dentro da janela da política fica marcado como tardio, o evento `cancelled` é registrado, a vaga volta a ficar livre e, depois do commit, o médico recebe `appointment_cancelled_by_patient`. O motivo é opcional. O link vale uma vez só para cancelar. Sem login. O token vem do link do lembrete por e-mail (`/presenca#token=...`), criado quando o lembrete é enviado; só o hash fica guardado. Ele vale enquanto o agendamento está confirmado, no horário do lembrete, e até o horário começar. Se o agendamento passou, mudou de horário ou foi cancelado, ou se o link já foi usado para cancelar, a resposta é `ATTENDANCE_LINK_EXPIRED`, sem dados do agendamento. Limite: 30 requisições por IP a cada 15 minutos na prévia e 10 a cada 15 minutos para confirmar ou cancelar.
+         */
+        post: operations["cancelAttendance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patient/bookings/{id}/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirmar presença pelo app
+         * @description O paciente logado confirma que vai comparecer a uma consulta ou exame dele que está confirmado e ainda não começou, e o evento `attendance_confirmed` é registrado. Envie em `startsAt` o início que a tela mostrava: se o agendamento mudou, foi cancelado ou já começou, a resposta é `INVALID_STATE` e nada muda. Repetir é seguro e devolve a primeira confirmação. Para os demais usuários, responde como inexistente. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["confirmOwnAttendance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1663,7 +1743,10 @@ export interface components {
             specialty: {
                 /** Format: uuid */
                 id: string;
-                /** @example Nutrição */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Nutrição
+                 */
                 name: string;
                 /** @example CRN */
                 council: string;
@@ -1671,7 +1754,10 @@ export interface components {
             unit: {
                 /** Format: uuid */
                 id: string;
-                /** @example Unidade Central */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Central
+                 */
                 name: string;
                 /** @example Rua das Flores, 123 - Centro, São Paulo - SP */
                 address: string;
@@ -1996,7 +2082,10 @@ export interface components {
             topSpecialties: {
                 /** Format: uuid */
                 id: string;
-                /** @example Cardiologia */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Cardiologia
+                 */
                 name: string;
                 /**
                  * @description Agendamentos do período em qualquer situação, inclusive cancelados e não confirmados a tempo.
@@ -2008,7 +2097,10 @@ export interface components {
             topExamTypes: {
                 /** Format: uuid */
                 id: string;
-                /** @example Cardiologia */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Cardiologia
+                 */
                 name: string;
                 /**
                  * @description Agendamentos do período em qualquer situação, inclusive cancelados e não confirmados a tempo.
@@ -2125,7 +2217,10 @@ export interface components {
             units: {
                 /** Format: uuid */
                 id: string;
-                /** @example Unidade Centro */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Centro
+                 */
                 name: string;
                 /**
                  * @description Agendamentos do período em qualquer situação.
@@ -2389,13 +2484,19 @@ export interface components {
         DoctorProfile: {
             /** Format: uuid */
             specialtyId: string;
-            /** @example Cardiologia */
+            /**
+             * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+             * @example Cardiologia
+             */
             specialtyName: string;
             /** @example CRM */
             council: string;
             /** Format: uuid */
             unitId: string;
-            /** @example Unidade Central */
+            /**
+             * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+             * @example Unidade Central
+             */
             unitName: string;
             /** @example 123456 */
             registryNumber: string;
@@ -2862,6 +2963,11 @@ export interface components {
              * @example 2
              */
             reschedulesLeft: number;
+            /**
+             * @description Se o paciente pode confirmar presença: agendamento confirmado que ainda não começou e cuja presença ainda não foi confirmada.
+             * @example true
+             */
+            canConfirmAttendance: boolean;
         };
         /** @description O que o médico que atende a consulta pode fazer com ela. */
         DoctorActions: {
@@ -2957,7 +3063,10 @@ export interface components {
             specialty: {
                 /** Format: uuid */
                 id: string;
-                /** @example Nutrição */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Nutrição
+                 */
                 name: string;
                 /** @example CRN */
                 council: string;
@@ -2965,7 +3074,10 @@ export interface components {
             unit: {
                 /** Format: uuid */
                 id: string;
-                /** @example Unidade Central */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Central
+                 */
                 name: string;
                 /** @example Rua das Flores, 123 - Centro, São Paulo - SP */
                 address: string;
@@ -3001,7 +3113,7 @@ export interface components {
                  * @example created
                  * @enum {string}
                  */
-                type: "created" | "rescheduled" | "confirmed" | "cancelled" | "completed" | "no_show" | "expired" | "result_received";
+                type: "created" | "rescheduled" | "confirmed" | "cancelled" | "completed" | "no_show" | "expired" | "result_received" | "attendance_confirmed";
                 /**
                  * @example patient
                  * @enum {string}
@@ -3027,6 +3139,12 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
             }[];
+            /**
+             * Format: date-time
+             * @description Quando o paciente confirmou que vai comparecer, pelo link do lembrete ou pelo app; nulo enquanto não confirmou. Volta a nulo se o agendamento for reagendado ou cancelado.
+             * @example null
+             */
+            attendanceConfirmedAt: string | null;
         };
         CreateSpecialtyRequest: {
             /** @example Cardiologia */
@@ -3599,7 +3717,10 @@ export interface components {
             specialty: {
                 /** Format: uuid */
                 id: string;
-                /** @example Nutrição */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Nutrição
+                 */
                 name: string;
                 /** @example CRN */
                 council: string;
@@ -3607,7 +3728,10 @@ export interface components {
             unit: {
                 /** Format: uuid */
                 id: string;
-                /** @example Unidade Central */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Central
+                 */
                 name: string;
                 /** @example Rua das Flores, 123 - Centro, São Paulo - SP */
                 address: string;
@@ -3647,6 +3771,12 @@ export interface components {
                 phone: string | null;
             };
             actions: components["schemas"]["DoctorActions"];
+            /**
+             * Format: date-time
+             * @description Quando o paciente confirmou que vai comparecer, pelo link do lembrete ou pelo app; nulo enquanto não confirmou. Volta a nulo se o agendamento for reagendado ou cancelado.
+             * @example null
+             */
+            attendanceConfirmedAt: string | null;
         };
         DoctorAppointmentPage: {
             items: components["schemas"]["DoctorAppointment"][];
@@ -4013,20 +4143,29 @@ export interface components {
             examType: {
                 /** Format: uuid */
                 id: string;
-                /** @example Hemograma */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Hemograma
+                 */
                 name: string;
                 /**
                  * @description `lab` para exames laboratoriais, `imaging` para imagem.
                  * @enum {string}
                  */
                 kind: "lab" | "imaging";
-                /** @example Jejum de 8 horas. */
+                /**
+                 * @description Orientações de preparo no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Jejum de 8 horas.
+                 */
                 preparationNotes: string | null;
             };
             unit: {
                 /** Format: uuid */
                 id: string;
-                /** @example Unidade Central */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Central
+                 */
                 name: string;
                 /** @example Rua das Flores, 123 - Centro, São Paulo - SP */
                 address: string;
@@ -4059,7 +4198,7 @@ export interface components {
                  * @example created
                  * @enum {string}
                  */
-                type: "created" | "rescheduled" | "confirmed" | "cancelled" | "completed" | "no_show" | "expired" | "result_received";
+                type: "created" | "rescheduled" | "confirmed" | "cancelled" | "completed" | "no_show" | "expired" | "result_received" | "attendance_confirmed";
                 /**
                  * @example patient
                  * @enum {string}
@@ -4085,6 +4224,12 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
             }[];
+            /**
+             * Format: date-time
+             * @description Quando o paciente confirmou que vai comparecer, pelo link do lembrete ou pelo app; nulo enquanto não confirmou. Volta a nulo se o agendamento for reagendado ou cancelado.
+             * @example null
+             */
+            attendanceConfirmedAt: string | null;
         };
         CreateIntegrationClientRequest: {
             /** @example Laboratório Central */
@@ -4218,7 +4363,10 @@ export interface components {
                 examType: {
                     /** Format: uuid */
                     id: string;
-                    /** @example Hemograma */
+                    /**
+                     * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                     * @example Hemograma
+                     */
                     name: string;
                     /**
                      * @description `lab` para exames laboratoriais, `imaging` para imagem.
@@ -4229,7 +4377,10 @@ export interface components {
                 unit: {
                     /** Format: uuid */
                     id: string;
-                    /** @example Unidade Central */
+                    /**
+                     * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                     * @example Unidade Central
+                     */
                     name: string;
                     /** @example Rua das Flores, 123 - Centro, São Paulo - SP */
                     address: string;
@@ -4393,7 +4544,10 @@ export interface components {
             examType: {
                 /** Format: uuid */
                 id: string;
-                /** @example Hemograma */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Hemograma
+                 */
                 name: string;
                 /**
                  * @description `lab` para exames laboratoriais, `imaging` para imagem.
@@ -4497,7 +4651,10 @@ export interface components {
             specialty: {
                 /** Format: uuid */
                 id: string;
-                /** @example Nutrição */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Nutrição
+                 */
                 name: string;
                 /** @example CRN */
                 council: string;
@@ -4506,7 +4663,10 @@ export interface components {
             examType: {
                 /** Format: uuid */
                 id: string;
-                /** @example Hemograma completo */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Hemograma completo
+                 */
                 name: string;
             } | null;
             /**
@@ -4519,7 +4679,10 @@ export interface components {
             unit: {
                 /** Format: uuid */
                 id: string;
-                /** @example Unidade Central */
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Central
+                 */
                 name: string;
                 /** @example Rua das Flores, 123 - Centro, São Paulo - SP */
                 address: string;
@@ -4542,6 +4705,12 @@ export interface components {
                 cancelledAt: string;
             } | null;
             actions: components["schemas"]["BookingActions"];
+            /**
+             * Format: date-time
+             * @description Quando o paciente confirmou que vai comparecer, pelo link do lembrete ou pelo app; nulo enquanto não confirmou. Volta a nulo se o agendamento for reagendado ou cancelado.
+             * @example null
+             */
+            attendanceConfirmedAt: string | null;
         };
         PatientBookingPage: {
             items: components["schemas"]["PatientBooking"][];
@@ -4705,6 +4874,96 @@ export interface components {
         };
         /** @example en-US,en;q=0.9 */
         AcceptLanguage: string;
+        AttendanceTokenRequest: {
+            /**
+             * @description Token recebido no link do e-mail, depois de `#token=`.
+             * @example q8Zr3VtYw1mN0pLk7sXc2bHf9dGj4uEa6oIi5nRy_-T
+             */
+            token: string;
+        };
+        AttendanceCancelRequest: {
+            /**
+             * @description Token recebido no link do e-mail, depois de `#token=`.
+             * @example q8Zr3VtYw1mN0pLk7sXc2bHf9dGj4uEa6oIi5nRy_-T
+             */
+            token: string;
+            /**
+             * @description Motivo do cancelamento, opcional.
+             * @example Imprevisto de trabalho.
+             */
+            reason?: string;
+        };
+        ConfirmAttendanceRequest: {
+            /**
+             * Format: date-time
+             * @description Início do agendamento como o cliente o exibiu. Se ele mudou desde então, a resposta é `INVALID_STATE`.
+             * @example 2026-11-23T11:00:00.000Z
+             */
+            startsAt: string;
+        };
+        AttendancePreview: {
+            /**
+             * @example appointment
+             * @enum {string}
+             */
+            kind: "appointment" | "exam";
+            /**
+             * Format: date-time
+             * @example 2026-11-23T11:00:00.000Z
+             */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @example 2026-11-23T11:30:00.000Z
+             */
+            endsAt: string;
+            /** @description Médico e especialidade da consulta; nulo em exames. */
+            doctor: {
+                /** @example Dr. Carlos Mendes */
+                fullName: string;
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Cardiologia
+                 */
+                specialty: string;
+            } | null;
+            /** @description Tipo de exame; nulo em consultas. */
+            examType: {
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Hemograma completo
+                 */
+                name: string;
+            } | null;
+            unit: {
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Unidade Central
+                 */
+                name: string;
+                /** @example Rua das Flores, 123 - Centro, São Paulo - SP */
+                address: string;
+            };
+            /**
+             * Format: date-time
+             * @description Quando o paciente confirmou que vai comparecer, pelo link do lembrete ou pelo app; nulo enquanto não confirmou. Volta a nulo se o agendamento for reagendado ou cancelado.
+             * @example null
+             */
+            attendanceConfirmedAt: string | null;
+            /**
+             * @description Se cancelar agora fica marcado como tardio, pela janela da política. O cliente avisa antes de cancelar.
+             * @example false
+             */
+            lateCancellation: boolean;
+        };
+        OwnAttendance: {
+            /**
+             * Format: date-time
+             * @description Quando o paciente confirmou presença; a primeira confirmação vale e repetir não muda.
+             * @example 2026-11-22T14:05:00.000Z
+             */
+            attendanceConfirmedAt: string;
+        };
     };
     responses: never;
     parameters: {
@@ -15693,6 +15952,468 @@ export interface operations {
                      * @example {
                      *       "message": "Esta é a sessão em uso. Para encerrá-la, saia da conta.",
                      *       "code": "CURRENT_SESSION"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    previewAttendance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AttendanceTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Resumo do agendamento. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendancePreview"];
+                };
+            };
+            /** @description Dados inválidos, ou token que não corresponde a nenhum link de presença (`INVALID_ATTENDANCE_TOKEN`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este link de presença é inválido. Confira o endereço recebido por e-mail.",
+                     *       "code": "INVALID_ATTENDANCE_TOKEN",
+                     *       "fields": {
+                     *         "token": "Este link de presença é inválido. Confira o endereço recebido por e-mail."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ATTENDANCE_LINK_EXPIRED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este link não vale mais: o agendamento já passou, mudou ou foi cancelado. Entre no app para ver seus agendamentos.",
+                     *       "code": "ATTENDANCE_LINK_EXPIRED",
+                     *       "fields": {
+                     *         "token": "Este link não vale mais: o agendamento já passou, mudou ou foi cancelado. Entre no app para ver seus agendamentos."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Servidor ocupado conferindo outras senhas (`SERVER_BUSY`). Tente de novo em instantes. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O servidor está ocupado. Tente de novo em instantes.",
+                     *       "code": "SERVER_BUSY"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    confirmAttendance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AttendanceTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Presença confirmada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendancePreview"];
+                };
+            };
+            /** @description Dados inválidos, ou token que não corresponde a nenhum link de presença (`INVALID_ATTENDANCE_TOKEN`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este link de presença é inválido. Confira o endereço recebido por e-mail.",
+                     *       "code": "INVALID_ATTENDANCE_TOKEN",
+                     *       "fields": {
+                     *         "token": "Este link de presença é inválido. Confira o endereço recebido por e-mail."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ATTENDANCE_LINK_EXPIRED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este link não vale mais: o agendamento já passou, mudou ou foi cancelado. Entre no app para ver seus agendamentos.",
+                     *       "code": "ATTENDANCE_LINK_EXPIRED",
+                     *       "fields": {
+                     *         "token": "Este link não vale mais: o agendamento já passou, mudou ou foi cancelado. Entre no app para ver seus agendamentos."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Servidor ocupado conferindo outras senhas (`SERVER_BUSY`). Tente de novo em instantes. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O servidor está ocupado. Tente de novo em instantes.",
+                     *       "code": "SERVER_BUSY"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancelAttendance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AttendanceCancelRequest"];
+            };
+        };
+        responses: {
+            /** @description Agendamento cancelado. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dados inválidos, ou token que não corresponde a nenhum link de presença (`INVALID_ATTENDANCE_TOKEN`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este link de presença é inválido. Confira o endereço recebido por e-mail.",
+                     *       "code": "INVALID_ATTENDANCE_TOKEN",
+                     *       "fields": {
+                     *         "token": "Este link de presença é inválido. Confira o endereço recebido por e-mail."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ATTENDANCE_LINK_EXPIRED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este link não vale mais: o agendamento já passou, mudou ou foi cancelado. Entre no app para ver seus agendamentos.",
+                     *       "code": "ATTENDANCE_LINK_EXPIRED",
+                     *       "fields": {
+                     *         "token": "Este link não vale mais: o agendamento já passou, mudou ou foi cancelado. Entre no app para ver seus agendamentos."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Servidor ocupado conferindo outras senhas (`SERVER_BUSY`). Tente de novo em instantes. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O servidor está ocupado. Tente de novo em instantes.",
+                     *       "code": "SERVER_BUSY"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    confirmOwnAttendance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConfirmAttendanceRequest"];
+            };
+        };
+        responses: {
+            /** @description Presença confirmada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnAttendance"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Agendamento não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`INVALID_STATE`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este agendamento mudou ou não aceita mais confirmação de presença. Atualize a página.",
+                     *       "code": "INVALID_STATE",
+                     *       "fields": {
+                     *         "_root": "Este agendamento mudou ou não aceita mais confirmação de presença. Atualize a página."
+                     *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
