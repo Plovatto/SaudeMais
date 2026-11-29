@@ -11,7 +11,15 @@ const STAR_STAGGER_MS = 40;
 
 const levelKey = (score: number) => `stars.levels.${score}` as `stars.levels.${1 | 2 | 3 | 4 | 5}`;
 
-function Star({ filled, delay, className }: { filled: boolean; delay?: number | undefined; className?: string }) {
+function Star({
+  filled,
+  delay,
+  className,
+}: {
+  filled: boolean;
+  delay?: number | undefined;
+  className?: string;
+}) {
   return (
     <LuStar
       aria-hidden
@@ -50,7 +58,7 @@ export function StarRating({ value, onChange, error, ref }: StarRatingProps) {
           <label
             key={score}
             onPointerEnter={(event) => event.pointerType === 'mouse' && setPreview(score)}
-            className="has-[:focus-visible]:outline-focus grid size-12 cursor-pointer place-items-center rounded-full transition-transform duration-(--duration-fast) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 active:scale-90"
+            className="has-[:focus-visible]:outline-focus grid size-12 cursor-pointer place-items-center rounded-full transition-transform duration-(--duration-fast) active:scale-90 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
           >
             <input
               ref={score === 1 ? ref : undefined}
@@ -75,8 +83,11 @@ export function StarRating({ value, onChange, error, ref }: StarRatingProps) {
           </label>
         ))}
       </div>
-      <p id={levelId} aria-live="polite" className="text-text-secondary min-h-5 text-sm font-medium">
+      <p aria-hidden className="text-text-secondary min-h-5 text-sm font-medium">
         {shown > 0 ? t(levelKey(shown)) : t('stars.pick')}
+      </p>
+      <p id={levelId} aria-live="polite" className="sr-only">
+        {value ? t(levelKey(value)) : t('stars.pick')}
       </p>
       <FieldError id={errorId}>{error}</FieldError>
     </fieldset>
@@ -86,7 +97,11 @@ export function StarRating({ value, onChange, error, ref }: StarRatingProps) {
 export function Stars({ score, className }: { score: number; className?: string }) {
   const { t } = useTranslation('ratings');
   return (
-    <span role="img" aria-label={t('stars.rated', { score })} className={cx('inline-flex gap-0.5', className)}>
+    <span
+      role="img"
+      aria-label={t('stars.rated', { score })}
+      className={cx('inline-flex gap-0.5', className)}
+    >
       {SCORES.map((star) => (
         <Star key={star} filled={star <= score} className="size-4" />
       ))}

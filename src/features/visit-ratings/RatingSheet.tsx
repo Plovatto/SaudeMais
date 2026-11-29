@@ -64,7 +64,10 @@ function RatingForm({ booking, onClose }: { booking: PatientBooking; onClose: ()
     getErrors,
     trigger,
     formState: { errors, isSubmitting },
-  } = useForm<RatingValues>({ resolver: zodResolver(ratingSchema), defaultValues: { tags: [], comment: '' } });
+  } = useForm<RatingValues>({
+    resolver: zodResolver(ratingSchema),
+    defaultValues: { tags: [], comment: '' },
+  });
   const refresh = () => refreshPatientBookings(queryClient);
   const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, FIELDS, (error) => {
     if (error instanceof ApiError && error.status === 409) void refresh();

@@ -9,7 +9,10 @@ import { Stars } from './StarRating';
 function GivenRating({ rating }: { rating: NonNullable<PatientBooking['rating']> }) {
   const { t } = useTranslation('ratings');
   return (
-    <section aria-label={t('detail.title')} className="border-border flex flex-col gap-2.5 border-t pt-[18px]">
+    <section
+      aria-label={t('detail.title')}
+      className="border-border flex flex-col gap-2.5 border-t pt-[18px]"
+    >
       <p className={overline}>{t('detail.title')}</p>
       <Stars score={rating.score} />
       {rating.tags.length > 0 && (
@@ -24,7 +27,7 @@ function GivenRating({ rating }: { rating: NonNullable<PatientBooking['rating']>
         </ul>
       )}
       {rating.comment && (
-        <p className="text-text-secondary text-sm whitespace-pre-line break-words">{rating.comment}</p>
+        <p className="text-text-secondary text-sm break-words whitespace-pre-line">{rating.comment}</p>
       )}
     </section>
   );
@@ -40,17 +43,31 @@ function RatePrompt({ booking, onRate }: { booking: PatientBooking; onRate: () =
       <div className="flex flex-col gap-0.5">
         <p className="text-text text-[0.9375rem] font-semibold">{t('card.title')}</p>
         <p className="text-text-secondary text-[0.8125rem]">
-          {booking.rateUntil ? t('detail.until', { date: formatLongDay(booking.rateUntil) }) : t('detail.prompt')}
+          {booking.rateUntil
+            ? t('detail.until', { date: formatLongDay(booking.rateUntil) })
+            : t('detail.prompt')}
         </p>
       </div>
-      <Button variant="secondary" icon={<LuStar />} onClick={onRate} aria-haspopup="dialog" className="self-start">
+      <Button
+        variant="secondary"
+        icon={<LuStar />}
+        onClick={onRate}
+        aria-haspopup="dialog"
+        className="self-start"
+      >
         {t('detail.rate')}
       </Button>
     </section>
   );
 }
 
-export function RatingSummary({ booking, onRate }: { booking: PatientBooking; onRate?: (() => void) | undefined }) {
+export function RatingSummary({
+  booking,
+  onRate,
+}: {
+  booking: PatientBooking;
+  onRate?: (() => void) | undefined;
+}) {
   const prompt = booking.canRate && onRate ? onRate : null;
   return (
     <>

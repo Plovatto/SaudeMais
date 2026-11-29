@@ -3,9 +3,9 @@ import { outcomeLabel } from '@components/reports/report-chart';
 import type { AdminOperations } from '@components/reports/reports-api';
 import { CardFooter, Pagination, SectionCard, Skeleton, Swap } from '@components/ui';
 import { usePagedItems } from '@hooks/usePageParam';
-import { formatDate } from '@lib/date';
+import { formatMonth } from '@lib/date';
 import { formatAverage, formatCount, formatLeadTime, formatPercent } from '@lib/number';
-import { Stars } from '@features/visit-ratings/StarRating';
+import { Stars } from '@features/visit-ratings';
 import { ReportTable, type ColumnAlign, type ReportRow } from './ReportTable';
 import { TabbedCard } from './ReportTables';
 
@@ -190,12 +190,12 @@ function CommentsCard({ operations }: { operations: AdminOperations }) {
     >
       <PagedTable
         title={title}
-        rowHeader={t('operations.visitDay')}
+        rowHeader={t('operations.visitMonth')}
         columns={[t('insights.doctor'), t('insights.unit'), t('operations.score'), t('operations.comment')]}
         align={['start', 'start', 'end', 'start']}
         rows={operations.comments.map((comment, index) => ({
-          key: `comment-${index}-${comment.ratedOn}`,
-          header: formatDate(comment.visitedOn),
+          key: `comment-${index}-${comment.visitedIn}`,
+          header: formatMonth(`${comment.visitedIn}-15T12:00:00Z`),
           cells: [
             comment.doctor ?? '—',
             comment.unit,

@@ -1709,7 +1709,7 @@ export interface paths {
         };
         /**
          * Ver os indicadores operacionais
-         * @description Complementa `GET /api/admin/reports` com os mesmos períodos e regras: por médico e por unidade, a ocupação da grade (consultas marcadas sobre vagas oferecidas pela grade semanal atual, dentro do horário da unidade e sem os dias de folga), faltas e taxa de faltas, cancelamentos tardios e a satisfação das avaliações (média, total, distribuição de 1 a 5 e etiquetas mais marcadas); a antecedência média por tipo; a satisfação geral; e os 50 comentários mais recentes com médico, unidade, dia e nota, traduzidos para o idioma da requisição quando preciso. Tudo lido no mesmo instante do banco. Nunca identifica o paciente. Limite: 30 requisições por minuto por IP.
+         * @description Complementa `GET /api/admin/reports` com os mesmos períodos e regras: por médico e por unidade, a ocupação da grade (consultas marcadas sobre vagas oferecidas pela grade semanal atual, dentro do horário da unidade e sem os dias de folga), faltas e taxa de faltas, cancelamentos tardios e a satisfação das avaliações (média, total, distribuição de 1 a 5 e etiquetas mais marcadas); a antecedência média por tipo; a satisfação geral; e os 50 comentários mais recentes com médico, unidade, mês e nota, traduzidos para o idioma da requisição quando preciso. Tudo lido no mesmo instante do banco. Nunca identifica o paciente. Limite: 30 requisições por minuto por IP.
          */
         get: operations["getAdminReportOperations"];
         put?: never;
@@ -5317,12 +5317,6 @@ export interface components {
                  * @example Unidade Centro
                  */
                 unit: string;
-                /**
-                 * Format: date
-                 * @description Dia do atendimento, no fuso de São Paulo.
-                 * @example 2026-11-12
-                 */
-                visitedOn: string;
                 /** @example 5 */
                 score: number;
                 /**
@@ -5331,11 +5325,10 @@ export interface components {
                  */
                 comment: string;
                 /**
-                 * Format: date
-                 * @description Dia da avaliação, no fuso de São Paulo.
-                 * @example 2026-11-13
+                 * @description Mês do atendimento, no fuso de São Paulo; o dia fica de fora para não identificar o paciente.
+                 * @example 2026-11
                  */
-                ratedOn: string;
+                visitedIn: string;
             }[];
         };
         RateVisitRequest: {

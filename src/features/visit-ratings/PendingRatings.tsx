@@ -11,7 +11,10 @@ export function PendingRatings({ items }: { items: PatientBooking[] | undefined 
   const [rating, setRating] = useState<PatientBooking | null>(null);
   return (
     <>
-      <Reveal value={items?.length ? items : null} className="[--reveal-gap:--spacing(4)] lg:[--reveal-gap:--spacing(5)]">
+      <Reveal
+        value={items?.length ? items : null}
+        className="[--reveal-gap:--spacing(4)] lg:[--reveal-gap:--spacing(5)]"
+      >
         {(pending) => (
           <SectionCard title={t('card.title')} description={t('card.description')} flush>
             <AnimatedList

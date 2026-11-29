@@ -68,7 +68,7 @@ describe('visit ratings', { timeout: 15_000 }, () => {
     await userEvent.click(first);
     await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
     expect(sheet.getByRole('radio', { name: '4 estrelas' })).toBeChecked();
-    expect(sheet.getByText('Bom')).toBeVisible();
+    expect(sheet.getAllByText('Bom')[0]).toBeVisible();
     await userEvent.click(sheet.getByRole('checkbox', { name: 'Pontualidade' }));
     await userEvent.type(sheet.getByRole('textbox', { name: /Comentário/ }), '  Muito atenciosa.  ');
     await userEvent.click(sheet.getByRole('button', { name: 'Enviar avaliação' }));
@@ -80,7 +80,9 @@ describe('visit ratings', { timeout: 15_000 }, () => {
       comment: 'Muito atenciosa.',
     });
     await userEvent.click(sheet.getByRole('button', { name: 'Pronto' }));
-    await waitFor(() => expect(screen.queryByRole('region', { name: 'Como foi seu atendimento?' })).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'Como foi seu atendimento?' })).toBeNull(),
+    );
   });
 
   it('shows the server reason when the visit can no longer be rated', async () => {
@@ -99,7 +101,12 @@ describe('visit ratings', { timeout: 15_000 }, () => {
     const rated = completed('b2', {
       canRate: false,
       rateUntil: null,
-      rating: { score: 5, tags: ['clarity'], comment: 'Explicou tudo.', createdAt: '2026-11-19T12:00:00.000Z' },
+      rating: {
+        score: 5,
+        tags: ['clarity'],
+        comment: 'Explicou tudo.',
+        createdAt: '2026-11-19T12:00:00.000Z',
+      },
     });
     serveApi(['patient'], {
       '/api/patient/bookings': () => ({
