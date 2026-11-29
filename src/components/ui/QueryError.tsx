@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { cx } from '@lib/cx';
 import { errorMessage, type MessageOverrides } from '@lib/messages/errors';
 import { Button } from './Button';
@@ -12,11 +13,12 @@ export interface QueryErrorProps {
 }
 
 export function QueryError({ error, onRetry, messages, padded = false }: QueryErrorProps) {
+  const { t } = useTranslation();
   return (
     <div className={cx('flex flex-col items-start gap-3', padded && sectionPad)}>
       <FormAlert>{errorMessage(error, messages)}</FormAlert>
       <Button variant="secondary" onClick={onRetry}>
-        Tentar de novo
+        {t('actions.retry')}
       </Button>
     </div>
   );

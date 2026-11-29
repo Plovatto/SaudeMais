@@ -1,5 +1,6 @@
 import { useMatches, useSearchParams } from 'react-router';
-import { AREA_PARAM, DEFAULT_ROLE, roleFromSlug, type Role } from '@constants/areas';
+import { SITE_NAME } from '@config/site';
+import { AREA_PARAM, DEFAULT_ROLE, roleFromSlug, type NavKey, type Role } from '@constants/areas';
 import { useCurrentUser } from '@lib/auth/useSession';
 
 export interface RouteSeo {
@@ -9,14 +10,14 @@ export interface RouteSeo {
 }
 
 export interface RouteHandle {
-  title?: string;
+  title?: NavKey;
   seo?: RouteSeo;
-  crumb?: string;
+  crumb?: NavKey;
   role?: Role;
   surface?: 'brand';
 }
 
-export const APP_NAME = 'Saúde+';
+export const APP_NAME = SITE_NAME;
 
 export function pageTitle(title: string | undefined): string {
   return title && title !== APP_NAME ? `${title} · ${APP_NAME}` : APP_NAME;

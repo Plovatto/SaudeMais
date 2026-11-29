@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { LuChevronRight } from 'react-icons/lu';
 import { Link, useLocation } from 'react-router';
 import { NOTIFICATIONS_PATH, parentLink, profileUrl, type Area } from '@constants/areas';
@@ -8,18 +9,23 @@ import { ThemeToggle } from './ThemeToggle';
 
 function useCrumb(area: Area): { label: string; to: string } | undefined {
   const { pathname } = useLocation();
+  const { t } = useTranslation(['nav', 'common']);
   const profile = profileUrl(area.role);
-  return pathname === NOTIFICATIONS_PATH || pathname === profile
-    ? { label: 'Conta', to: profile }
-    : parentLink(area, pathname);
+  if (pathname === NOTIFICATIONS_PATH || pathname === profile) {
+    return { label: t('common:account.group'), to: profile };
+  }
+  const parent = parentLink(area, pathname);
+  return parent && { label: t(parent.label), to: parent.to };
 }
 
 function Crumbs({ area }: { area: Area }) {
   const { title, crumb: current } = useRouteHandle();
+  const { t } = useTranslation('nav');
   const crumb = useCrumb(area);
+  const label = current ?? title;
   return (
     <nav
-      aria-label="Você está em"
+      aria-label={t('breadcrumb')}
       className="text-text-secondary hidden min-w-0 flex-1 items-center gap-2 text-[0.8125rem] font-medium lg:flex"
     >
       {crumb && (
@@ -34,7 +40,7 @@ function Crumbs({ area }: { area: Area }) {
         </>
       )}
       <span aria-current="page" className="text-text truncate font-semibold">
-        {current ?? title}
+        {label && t(label)}
       </span>
     </nav>
   );

@@ -1,12 +1,13 @@
 import { z } from 'zod';
+import type { ValidationMessage } from './text';
 
 interface NumberRules {
   min: number;
   max: number;
   decimals?: number;
-  format: string;
-  precision?: string;
-  range: string;
+  format: ValidationMessage;
+  precision?: ValidationMessage;
+  range: ValidationMessage;
 }
 
 const NUMBER = /^\d+(?:[.,](\d+))?$/;
@@ -20,8 +21,10 @@ export function optionalNumber({ min, max, decimals = 0, format, precision = for
   return z
     .string()
     .trim()
-    .refine((value) => value === '' || NUMBER.test(value), format)
-    .refine((value) => !numeric(value) || decimalsOf(value) <= decimals, precision)
-    .refine((value) => !numeric(value) || (parseDecimal(value) >= min && parseDecimal(value) <= max), range)
+    .refine((value) => value === '' || NUMBER.test(value), { error: format })
+    .refine((value) => !numeric(value) || decimalsOf(value) <= decimals, { error: precision })
+    .refine((value) => !numeric(value) || (parseDecimal(value) >= min && parseDecimal(value) <= max), {
+      error: range,
+    })
     .transform((value) => (value === '' ? undefined : parseDecimal(value)));
 }

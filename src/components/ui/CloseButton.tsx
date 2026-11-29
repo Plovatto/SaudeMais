@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import { LuX } from 'react-icons/lu';
 import { IconButton, type IconButtonProps } from './IconButton';
 
 export function CloseButton({
-  label = 'Fechar',
+  label,
   ...props
 }: Omit<IconButtonProps, 'label' | 'icon'> & { label?: string }) {
-  return <IconButton label={label} icon={<LuX />} {...props} />;
+  const { t } = useTranslation();
+  return <IconButton label={label ?? t('actions.close')} icon={<LuX />} {...props} />;
 }

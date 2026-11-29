@@ -1,0 +1,70 @@
+{
+  "roles": {
+    "patient": {
+      "label": "Paciente",
+      "title": "Área do paciente",
+      "description": "Agende consultas e exames e veja seus resultados."
+    },
+    "doctor": {
+      "label": "Médico",
+      "title": "Área do médico",
+      "description": "Confirme pedidos e organize sua agenda."
+    },
+    "admin": {
+      "label": "Administrador",
+      "title": "Administração",
+      "description": "Cuide de usuários, relatórios e configurações."
+    }
+  },
+  "pages": {
+    "home": "Início",
+    "bookings": "Meus agendamentos",
+    "bookingsShort": "Agenda",
+    "bookAppointment": "Agendar consulta",
+    "bookExam": "Agendar exame",
+    "profile": "Meu perfil",
+    "profileShort": "Perfil",
+    "notifications": "Notificações",
+    "notificationsShort": "Avisos",
+    "rescheduleAppointment": "Reagendar consulta",
+    "rescheduleExam": "Reagendar exame",
+    "reschedule": "Reagendar",
+    "examResult": "Resultado do exame",
+    "agenda": "Agenda",
+    "availability": "Horários de atendimento",
+    "availabilityShort": "Horários",
+    "patientExams": "Exames do paciente",
+    "dashboard": "Painel",
+    "users": "Usuários",
+    "reports": "Relatórios",
+    "settings": "Configurações",
+    "settingsShort": "Ajustes",
+    "audit": "Auditoria",
+    "login": "Entrar",
+    "register": "Criar conta",
+    "forgotPassword": "Esqueci a senha",
+    "roleSelect": "Escolha seu perfil",
+    "terms": "Termos de uso",
+    "privacy": "Política de privacidade",
+    "resetPassword": "Criar nova senha",
+    "confirmEmail": "Confirmar e-mail",
+    "notFound": "Página não encontrada",
+    "forbidden": "Acesso negado"
+  },
+  "menu": "Menu",
+  "sidebar": "Menu lateral",
+  "main": "Principal",
+  "breadcrumb": "Você está em",
+  "skipToContent": "Pular para o conteúdo",
+  "badges": {
+    "scheduled_one": "{{count}} agendado",
+    "scheduled_other": "{{count}} agendados",
+    "pending_one": "{{count}} pendente",
+    "pending_other": "{{count}} pendentes"
+  },
+  "placeholder": {
+    "title": "Em construção",
+    "description": "Esta tela chega nas próximas etapas do projeto."
+  },
+  "tagline": "Sua saúde, seus horários."
+}

@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from 'react';
 import { closeAnimated } from '@lib/close-animated';
+import { i18n } from '@lib/i18n';
 
 export const SHEET_QUERY = '(width < 40rem)';
 
@@ -206,7 +207,7 @@ export function useSheetDrag({ dialogRef, active, dismissible }: SheetDragOption
       : {},
     grabProps: {
       'aria-valuenow': full ? 100 : 0,
-      'aria-valuetext': full ? 'Expandido' : 'Recolhido',
+      'aria-valuetext': i18n.t(full ? 'common:sheet.expanded' : 'common:sheet.collapsed'),
       onPointerDown,
       onPointerMove,
       onPointerUp,

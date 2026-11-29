@@ -1,13 +1,14 @@
+import { useTranslation } from 'react-i18next';
 import { LuCheck } from 'react-icons/lu';
 import { cx } from '@lib/cx';
 import { hasLettersAndNumbers, PASSWORD_MIN } from '@lib/validation/account-fields';
 
 const levels = [
-  { label: 'Escolha uma senha forte', bar: '' },
-  { label: 'Senha fraca', bar: 'bg-danger' },
-  { label: 'Senha média', bar: 'bg-warning' },
-  { label: 'Senha forte', bar: 'bg-success' },
-];
+  { label: 'empty', bar: '' },
+  { label: 'weak', bar: 'bg-danger' },
+  { label: 'medium', bar: 'bg-warning' },
+  { label: 'strong', bar: 'bg-success' },
+] as const;
 
 function scoreOf(password: string): number {
   if (!password) return 0;
@@ -20,12 +21,13 @@ function scoreOf(password: string): number {
 }
 
 export function PasswordStrength({ password, current }: { password: string; current: string }) {
+  const { t } = useTranslation();
   const score = scoreOf(password);
   const level = levels[score] ?? levels[0];
   const rules = [
-    { label: `Pelo menos ${PASSWORD_MIN} caracteres`, ok: password.length >= PASSWORD_MIN },
-    { label: 'Letras e números', ok: hasLettersAndNumbers(password) },
-    { label: 'Diferente da senha atual', ok: password !== '' && password !== current },
+    { label: t('newPassword.rules.length', { min: PASSWORD_MIN }), ok: password.length >= PASSWORD_MIN },
+    { label: t('newPassword.rules.lettersAndNumbers'), ok: hasLettersAndNumbers(password) },
+    { label: t('newPassword.rules.differs'), ok: password !== '' && password !== current },
   ];
   return (
     <div className="flex flex-col gap-3">
@@ -36,12 +38,14 @@ export function PasswordStrength({ password, current }: { password: string; curr
               key={step}
               className={cx(
                 'bg-surface-strong h-[5px] flex-1 rounded-full transition-colors duration-(--duration-base)',
-                score >= step && level?.bar,
+                score >= step && level.bar,
               )}
             />
           ))}
         </div>
-        <span className="text-text-muted min-w-24 text-end text-xs lg:min-w-28">{level?.label}</span>
+        <span className="text-text-muted min-w-24 text-end text-xs lg:min-w-28">
+          {t(`newPassword.strength.${level.label}`)}
+        </span>
       </div>
       <ul className="flex flex-col gap-2">
         {rules.map((rule) => (
@@ -64,7 +68,7 @@ export function PasswordStrength({ password, current }: { password: string; curr
               <LuCheck strokeWidth={3} />
             </span>
             {rule.label}
-            <span className="sr-only">{rule.ok ? ', atendido' : ', pendente'}</span>
+            <span className="sr-only">{t(rule.ok ? 'newPassword.met' : 'newPassword.pending')}</span>
           </li>
         ))}
       </ul>

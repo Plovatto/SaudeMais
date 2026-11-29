@@ -19,7 +19,7 @@ const extraPages = (area: Area) =>
 function useAccountItems(area: Area, placement: Placement, onSignOut: () => void): MenuItem[] {
   const user = useCurrentUser();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t } = useTranslation(['common', 'nav']);
   const languages = useLanguageItems(t('language.label'));
   const accountGroup = t('account.group');
   const owned = Object.values(areas).filter((item) => user.roles.includes(item.role));
@@ -47,7 +47,7 @@ function useAccountItems(area: Area, placement: Placement, onSignOut: () => void
           nav
             ? [
                 {
-                  label: nav.label,
+                  label: t(`nav:${nav.label}`),
                   group: t('account.morePages'),
                   icon: <nav.icon />,
                   onSelect: () => void navigate(pageUrl(area, { path })),

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { i18n } from '@lib/i18n';
 import { formatPhone } from '@lib/phone';
 import { boundedText } from './text';
 
@@ -13,17 +14,23 @@ function normalizePhone(value: string): string {
 export const emailField = z
   .string()
   .trim()
-  .min(1, 'Informe seu e-mail.')
-  .pipe(z.email('Informe um e-mail válido.').max(254, 'O e-mail pode ter até 254 caracteres.'));
+  .min(1, { error: () => i18n.t('common:validation.emailRequired') })
+  .pipe(
+    z
+      .email({ error: () => i18n.t('common:validation.emailInvalid') })
+      .max(254, { error: () => i18n.t('common:validation.emailMax') }),
+  );
 
-export const fullNameField = boundedText(2, 120, 'Informe seu nome completo (2 a 120 caracteres).', {
-  controlMessage: 'O nome não pode ter caracteres de controle.',
+export const fullNameField = boundedText(2, 120, () => i18n.t('common:validation.fullName'), {
+  controlMessage: () => i18n.t('common:validation.nameControl'),
 });
 
 export const phoneField = z
   .string()
   .trim()
-  .refine((value) => value === '' || E164.test(normalizePhone(value)), 'Informe um telefone válido com DDD.');
+  .refine((value) => value === '' || E164.test(normalizePhone(value)), {
+    error: () => i18n.t('common:validation.phoneInvalid'),
+  });
 
 export const personalDataSchema = z.object({ fullName: fullNameField, phone: phoneField });
 
@@ -45,19 +52,22 @@ export const PASSWORD_MIN = 8;
 
 export const PASSWORD_MAX = 128;
 
-export const PASSWORD_MAX_MESSAGE = `A senha pode ter até ${PASSWORD_MAX} caracteres.`;
+export const PASSWORD_MAX_MESSAGE = {
+  error: () => i18n.t('common:validation.passwordMax', { max: PASSWORD_MAX }),
+};
 
 export const newPasswordFields = {
   password: z
     .string()
-    .min(PASSWORD_MIN, `A senha precisa ter pelo menos ${PASSWORD_MIN} caracteres.`)
+    .min(PASSWORD_MIN, { error: () => i18n.t('common:validation.passwordMin', { min: PASSWORD_MIN }) })
     .max(PASSWORD_MAX, PASSWORD_MAX_MESSAGE),
-  passwordConfirmation: z.string().min(1, 'Confirme a senha.'),
+  passwordConfirmation: z.string().min(1, { error: () => i18n.t('common:validation.confirmationRequired') }),
 };
 
 type Confirmation = { password: string; passwordConfirmation: string };
 
-export const confirmationMatches: [(data: Confirmation) => boolean, { path: string[]; message: string }] = [
-  (data) => data.password === data.passwordConfirmation,
-  { path: ['passwordConfirmation'], message: 'As senhas não conferem.' },
-];
+export const confirmationMatches: [(data: Confirmation) => boolean, { path: string[]; error: () => string }] =
+  [
+    (data) => data.password === data.passwordConfirmation,
+    { path: ['passwordConfirmation'], error: () => i18n.t('common:validation.confirmationMismatch') },
+  ];

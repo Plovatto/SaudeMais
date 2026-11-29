@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
-import { ConnectionErrorPage } from './ErrorPages';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { i18n } from '@lib/i18n';
+import { ConnectionErrorPage, UnexpectedErrorPage } from './ErrorPages';
 
 describe('ConnectionErrorPage', () => {
   it('explains the problem and retries on request', async () => {
@@ -12,5 +13,20 @@ describe('ConnectionErrorPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Não foi possível conectar' })).toBeInTheDocument();
     expect(onRetry).toHaveBeenCalledOnce();
+  });
+});
+
+describe('error pages in English', () => {
+  afterEach(async () => {
+    await act(() => i18n.changeLanguage('pt'));
+  });
+
+  it('explains the problem in English', async () => {
+    await act(() => i18n.changeLanguage('en'));
+    render(<UnexpectedErrorPage onRetry={vi.fn()} />);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Something went wrong' })).toBeInTheDocument();
+    expect(screen.getByText('Try again. If it keeps happening, come back later.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 });

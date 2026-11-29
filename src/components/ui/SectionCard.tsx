@@ -1,4 +1,5 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cx } from '@lib/cx';
 import { headerBar } from './styles';
 
@@ -22,6 +23,7 @@ export function SectionCard({
   children,
   ...props
 }: SectionCardProps) {
+  const { t } = useTranslation();
   const titleId = useId();
   const hasAction = Boolean(action);
   return (
@@ -49,7 +51,7 @@ export function SectionCard({
           {optional && (
             <>
               {' '}
-              <span className="text-text-muted text-[0.8125rem] font-normal">(opcional)</span>
+              <span className="text-text-muted text-[0.8125rem] font-normal">{t('status.optionalNote')}</span>
             </>
           )}
         </h2>

@@ -15,6 +15,8 @@ import { pill } from './styles';
 import { Swap } from './Swap';
 import { TileButton } from './TileButton';
 
+const TAB_ROLE = 'tab';
+
 export interface TabItem<T extends string> {
   value: T;
   label: string;
@@ -152,7 +154,7 @@ export function Tabs<T extends string>({
         const selected = item.value === value;
         const tab = {
           id: tabId(id, item.value),
-          role: 'tab',
+          role: TAB_ROLE,
           'aria-selected': selected,
           'aria-controls': selected ? panelId(id, item.value) : undefined,
           tabIndex: selected ? 0 : -1,

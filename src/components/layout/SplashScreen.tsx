@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { DEFAULT_ROLE } from '@constants/areas';
 import { Logo } from './Logo';
 import { APP_NAME } from './route-handle';
@@ -67,10 +68,11 @@ function ProgressRing() {
 }
 
 export function SplashScreen() {
+  const { t } = useTranslation(['nav', 'common']);
   return (
     <div
       role="status"
-      aria-label="Carregando"
+      aria-label={t('common:status.loading')}
       data-role={DEFAULT_ROLE}
       className={`${backdrop} relative isolate grid min-h-dvh place-items-center overflow-hidden text-white`}
     >
@@ -105,7 +107,7 @@ export function SplashScreen() {
             style={{ animationDelay: '950ms' }}
             className="motion-safe:animate-reveal text-base text-white/75"
           >
-            Sua saúde, seus horários.
+            {t('tagline')}
           </p>
         </div>
       </div>

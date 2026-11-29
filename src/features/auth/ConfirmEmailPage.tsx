@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FormAlert, Spinner, SuccessCheck, useToast } from '@components/ui';
 import { ApiError } from '@lib/api/api-error';
 import { errorMessage, messageFor } from '@lib/messages/errors';
@@ -13,13 +14,8 @@ const INVALID_CODE = 'INVALID_VERIFICATION_TOKEN';
 
 type Status = { kind: 'verifying' } | { kind: 'invalid' } | { kind: 'failed'; message: string };
 
-const titles: Record<Status['kind'], string> = {
-  verifying: 'Confirmando seu e-mail',
-  invalid: 'Confirmar e-mail',
-  failed: 'Não foi possível confirmar',
-};
-
 export function ConfirmEmailPage() {
+  const { t } = useTranslation(['auth', 'common', 'nav']);
   const token = useHashToken();
   const { show } = useToast();
   const { done, signIn } = useSignIn();
@@ -30,7 +26,7 @@ export function ConfirmEmailPage() {
     if (!token) return;
     try {
       await signIn(await verifyEmail(token), false);
-      show({ message: 'E-mail confirmado. Boas-vindas!', tone: 'success' });
+      show({ message: t('confirm.welcome'), tone: 'success' });
     } catch (error) {
       setStatus(
         error instanceof ApiError && error.code === INVALID_CODE
@@ -38,7 +34,7 @@ export function ConfirmEmailPage() {
           : { kind: 'failed', message: errorMessage(error) },
       );
     }
-  }, [token, signIn, show]);
+  }, [token, signIn, show, t]);
 
   useEffect(() => {
     if (started.current) return;
@@ -53,25 +49,18 @@ export function ConfirmEmailPage() {
 
   return (
     <AuthScreen
-      art={{
-        title: 'Falta pouco para a sua conta ficar pronta.',
-        text: 'Confirmando o e-mail, você já pode agendar consultas e exames.',
-      }}
-      title={titles[status.kind]}
-      subtitle={
-        status.kind === 'invalid'
-          ? 'Se você já confirmou, é só entrar. Se não, crie a conta de novo para receber outro link.'
-          : 'Assim que o e-mail for confirmado, você entra na sua conta.'
-      }
+      art="confirm"
+      title={t(`confirm.titles.${status.kind}`)}
+      subtitle={t(status.kind === 'invalid' ? 'confirm.invalidSubtitle' : 'confirm.subtitle')}
     >
       {status.kind === 'verifying' && (
         <div role="status" className="text-text-secondary flex items-center gap-3 text-sm">
           {done ? (
-            <SuccessCheck label="E-mail confirmado" className="size-14" />
+            <SuccessCheck label={t('confirm.confirmed')} className="size-14" />
           ) : (
             <>
               <Spinner className="text-role-text size-5" />
-              Confirmando seu e-mail…
+              {t('confirm.verifying')}
             </>
           )}
         </div>
@@ -86,17 +75,17 @@ export function ConfirmEmailPage() {
           className="flex flex-col gap-5"
         >
           <FormAlert>{status.message}</FormAlert>
-          <AuthSubmit>Tentar de novo</AuthSubmit>
+          <AuthSubmit>{t('common:actions.retry')}</AuthSubmit>
         </form>
       )}
       {status.kind === 'invalid' && (
         <>
           <FormAlert>
             <span>
-              {messageFor(INVALID_CODE)} <AuthLink to="/cadastro">Criar conta de novo</AuthLink>
+              {messageFor(INVALID_CODE)} <AuthLink to="/cadastro">{t('confirm.createAgain')}</AuthLink>
             </span>
           </FormAlert>
-          <AuthFooterLink question="Já confirmou o e-mail?" label="Entrar" to="/login" />
+          <AuthFooterLink question={t('confirm.alreadyConfirmed')} label={t('signIn')} to="/login" />
         </>
       )}
     </AuthScreen>

@@ -1,4 +1,5 @@
 import { memo, useEffect, useEffectEvent, useId, useRef, type ReactNode, type RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from '@hooks/useMediaQuery';
 import { usePresence } from '@hooks/usePresence';
 import { SHEET_QUERY, useSheetDrag } from '@hooks/useSheetDrag';
@@ -48,12 +49,13 @@ export function Dialog({
   centered = false,
   placement = 'center',
   wide = false,
-  closeLabel = 'Fechar',
+  closeLabel,
   dismissible = true,
   fallbackFocus,
   initialFocus,
   children,
 }: DialogProps) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const pressedBackdrop = useRef(false);
@@ -148,7 +150,7 @@ export function Dialog({
             >
               {dismissible && (
                 <CloseButton
-                  label={closeLabel}
+                  label={closeLabel ?? t('actions.close')}
                   onClick={() => void closeAnimated(ref.current)}
                   className="absolute end-2 top-2"
                 />

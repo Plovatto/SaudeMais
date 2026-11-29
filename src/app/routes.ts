@@ -4,7 +4,7 @@ import { RootFallback, RootRoute } from '@components/layout/RootRoute';
 import type { RouteSeo } from '@components/layout/route-handle';
 import { PUBLIC_PAGES } from '@config/site';
 import { adminUserUrl, DOCTOR_SECTION } from '@constants/admin-users';
-import { areas, NOTIFICATIONS_PATH, type Area } from '@constants/areas';
+import { areas, NOTIFICATIONS_PATH, type Area, type NavKey } from '@constants/areas';
 import { ForbiddenPage, NotFoundPage, RouteError, RouteErrorBoundary } from '@features/errors';
 import { PublicOnly, RequireRole, RequireSession } from './guards';
 
@@ -21,20 +21,20 @@ const indexable = (path: string): RouteSeo => {
 
 const notFound: RouteObject = {
   path: '*',
-  handle: { title: 'Página não encontrada' },
+  handle: { title: 'pages.notFound' },
   Component: NotFoundPage,
 };
 
 interface PageOptions {
   lazy?: typeof placeholder;
   surface?: 'brand';
-  crumb?: string | undefined;
+  crumb?: NavKey | undefined;
   seo?: RouteSeo;
 }
 
 const page = (
   path: string,
-  title: string,
+  title: NavKey,
   { lazy = placeholder, surface, crumb, seo }: PageOptions = {},
 ): RouteObject => ({
   ...(path === '' ? { index: true } : { path }),
@@ -124,7 +124,7 @@ const areaRoute = (area: Area): RouteObject =>
   );
 
 const notificationsRoute = roleRoute(NOTIFICATIONS_PATH, [
-  page('', 'Notificações', {
+  page('', 'pages.notifications', {
     lazy: lazyComponent(async () => (await import('@features/notifications')).NotificationsPage),
   }),
 ]);
@@ -142,17 +142,17 @@ export const routes: RouteObject[] = [
           {
             Component: PublicOnly,
             children: [
-              page('login', 'Entrar', {
+              page('login', 'pages.login', {
                 lazy: authScreen('LoginPage'),
                 surface: 'brand',
                 seo: indexable('/login'),
               }),
-              page('cadastro', 'Criar conta', {
+              page('cadastro', 'pages.register', {
                 lazy: authScreen('RegisterPage'),
                 surface: 'brand',
                 seo: indexable('/cadastro'),
               }),
-              page('esqueci-senha', 'Esqueci a senha', {
+              page('esqueci-senha', 'pages.forgotPassword', {
                 lazy: authScreen('ForgotPasswordPage'),
                 surface: 'brand',
               }),
@@ -161,23 +161,23 @@ export const routes: RouteObject[] = [
           {
             Component: RequireSession,
             children: [
-              page('perfis', 'Escolha seu perfil', { lazy: authScreen('RoleSelectPage'), surface: 'brand' }),
+              page('perfis', 'pages.roleSelect', { lazy: authScreen('RoleSelectPage'), surface: 'brand' }),
             ],
           },
-          page('termos', 'Termos de uso', { lazy: authScreen('TermsPage'), seo: indexable('/termos') }),
-          page('privacidade', 'Política de privacidade', {
+          page('termos', 'pages.terms', { lazy: authScreen('TermsPage'), seo: indexable('/termos') }),
+          page('privacidade', 'pages.privacy', {
             lazy: authScreen('PrivacyPage'),
             seo: indexable('/privacidade'),
           }),
-          page('redefinir-senha', 'Criar nova senha', {
+          page('redefinir-senha', 'pages.resetPassword', {
             lazy: authScreen('ResetPasswordPage'),
             surface: 'brand',
           }),
-          page('confirmar-email', 'Confirmar e-mail', {
+          page('confirmar-email', 'pages.confirmEmail', {
             lazy: authScreen('ConfirmEmailPage'),
             surface: 'brand',
           }),
-          { path: '403', handle: { title: 'Acesso negado' }, Component: ForbiddenPage },
+          { path: '403', handle: { title: 'pages.forbidden' }, Component: ForbiddenPage },
           notFound,
         ],
       },

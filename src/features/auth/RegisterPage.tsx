@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { Trans, useTranslation } from 'react-i18next';
 import { LuPencil, LuPhone, LuUser } from 'react-icons/lu';
 import { NewPasswordFields } from '@components/forms/NewPasswordFields';
 import { Button, Checkbox, FormAlert, Input, Reveal, TextLink } from '@components/ui';
@@ -16,11 +17,12 @@ import { useShake } from './useShake';
 import { AuthScreen } from './AuthScreen';
 import { EmailInput } from './EmailInput';
 import { EmailSent } from './EmailSent';
-import { CHECK_EMAIL_TITLE, useEmailLink } from './useEmailLink';
+import { useEmailLink } from './useEmailLink';
 
 const apiFields = ['fullName', 'email', 'phone', 'password', 'passwordConfirmation', 'acceptTerms'] as const;
 
 export function RegisterPage() {
+  const { t } = useTranslation(['auth', 'common', 'nav']);
   const [submitRef, shake] = useShake();
   const link = useEmailLink();
   const {
@@ -59,16 +61,9 @@ export function RegisterPage() {
 
   return (
     <AuthScreen
-      art={{
-        title: 'Sua conta pronta em poucos minutos.',
-        text: 'Cadastre-se para agendar consultas e exames e acompanhar seus resultados.',
-      }}
-      title={link.confirmed ? CHECK_EMAIL_TITLE : 'Criar conta'}
-      subtitle={
-        link.confirmed
-          ? 'Falta só confirmar o e-mail para ativar a conta.'
-          : 'Preencha os dados para se cadastrar.'
-      }
+      art="register"
+      title={link.confirmed ? t('checkEmail') : t('nav:pages.register')}
+      subtitle={t(link.confirmed ? 'register.confirmSubtitle' : 'register.subtitle')}
       wide
     >
       <EmailSent
@@ -76,12 +71,11 @@ export function RegisterPage() {
         send={() => createAccount(getValues())}
         actions={
           <Button variant="ghost" size="lg" fullWidth icon={<LuPencil />} onClick={link.edit}>
-            Corrigir e-mail
+            {t('register.fixEmail')}
           </Button>
         }
       >
-        Enviamos um link para este e-mail. Abra o link para ativar sua conta. Não chegou em alguns minutos?
-        Confira a caixa de spam.
+        {t('register.sent')}
       </EmailSent>
       {link.form.mounted && (
         <form
@@ -94,22 +88,22 @@ export function RegisterPage() {
           )}
         >
           <Input
-            label="Nome completo"
+            label={t('common:fields.fullName')}
             className="xl:col-span-2"
             autoComplete="name"
-            placeholder="Seu nome completo"
+            placeholder={t('common:fields.fullNamePlaceholder')}
             icon={<LuUser />}
             error={errors.fullName?.message}
             {...register('fullName')}
           />
           <EmailInput error={errors.email?.message} {...register('email')} />
           <Input
-            label="Telefone"
+            label={t('common:fields.phone')}
             type="tel"
             autoComplete="tel"
             inputMode="tel"
-            placeholder="(99) 99999-9999"
-            labelNote="Opcional"
+            placeholder={t('common:fields.phonePlaceholder')}
+            labelNote={t('common:status.optional')}
             icon={<LuPhone />}
             error={errors.phone?.message}
             {...register('phone')}
@@ -126,25 +120,23 @@ export function RegisterPage() {
           <div className="flex flex-col gap-5 [--reveal-gap:--spacing(5)] xl:col-span-2">
             <Checkbox
               label={
-                <>
-                  Aceito os{' '}
-                  <TextLink to="/termos" newTab>
-                    termos de uso
-                  </TextLink>{' '}
-                  e a{' '}
-                  <TextLink to="/privacidade" newTab>
-                    política de privacidade
-                  </TextLink>
-                </>
+                <Trans
+                  t={t}
+                  i18nKey="register.acceptTerms"
+                  components={{
+                    terms: <TextLink to="/termos" newTab />,
+                    privacy: <TextLink to="/privacidade" newTab />,
+                  }}
+                />
               }
               error={errors.acceptTerms?.message}
               {...register('acceptTerms')}
             />
             <Reveal value={alert}>{(message) => <FormAlert>{message}</FormAlert>}</Reveal>
             <AuthSubmit ref={submitRef} loading={isSubmitting} done={link.sentTo !== null} className="mt-3">
-              Cadastrar-se
+              {t('register.submit')}
             </AuthSubmit>
-            <AuthFooterLink question="Já tem conta?" label="Entrar" to="/login" />
+            <AuthFooterLink question={t('register.haveAccount')} label={t('signIn')} to="/login" />
           </div>
         </form>
       )}

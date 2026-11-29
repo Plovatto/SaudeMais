@@ -7,6 +7,7 @@ export type IntlTextKey =
   | 'units.minutes'
   | 'units.day'
   | 'units.days'
+  | 'units.hours'
   | 'units.points';
 
 export type IntlTextValues = Record<string, string>;
