@@ -1,0 +1,92 @@
+{
+  "steps": {
+    "done": "(done)",
+    "label": "Record steps",
+    "progress": "Step {{current}} of {{total}}: {{name}}",
+    "metrics": "Measurements",
+    "note": "Clinical note",
+    "exams": "Exams",
+    "followUp": "Follow-up"
+  },
+  "nav": {
+    "next": "Next",
+    "previous": "Previous"
+  },
+  "note": {
+    "chiefComplaint": "Chief complaint",
+    "findings": "Exam findings",
+    "plan": "Plan",
+    "patientInstructions": "Instructions for the patient",
+    "privateHint": "Complaint, findings and plan are visible only to doctors.",
+    "instructionsHint": "The patient sees this text on the booking."
+  },
+  "exams": {
+    "legend": "Catalog exams",
+    "loading": "Loading the catalog exams.",
+    "noteLabel": "Note for {{exam}}",
+    "notePlaceholder": "E.g. fast for 8 hours",
+    "selected_zero": "No exams requested.",
+    "selected_one": "{{count}} exam requested.",
+    "selected_other": "{{count}} exams requested.",
+    "limit": "Limit of {{max}} exams per visit."
+  },
+  "followUp": {
+    "legend": "Follow-up in",
+    "none": "No follow-up",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "custom": "Other",
+    "customLabel": "Time frame in days",
+    "customHint": "From 7 to 365 days.",
+    "due": "Follow-up by {{date}}.",
+    "note": "Note for the patient"
+  },
+  "errors": {
+    "daysFormat": "Enter the time frame in whole days.",
+    "daysRange": "The follow-up is {{min}} to {{max}} days away.",
+    "noteRequired": "Fill in at least one field of the clinical note."
+  },
+  "record": {
+    "title": "Visit record",
+    "loading": "Loading the record.",
+    "empty": "No record was made for this appointment.",
+    "editableUntil": "Editable until {{date}}",
+    "readOnly": "Read-only",
+    "exams": "Requested exams",
+    "followUp": "Suggested follow-up",
+    "followUpDue": "By {{date}} · {{specialty}}",
+    "status": {
+      "requested": "Open",
+      "scheduled": "Scheduled",
+      "done": "Done"
+    }
+  },
+  "edit": {
+    "action": "Edit clinical note",
+    "title": "Edit clinical note",
+    "description": "You can edit it until {{date}}.",
+    "save": "Save clinical note",
+    "saving": "Saving",
+    "saved": "Clinical note saved.",
+    "cancel": "Cancel"
+  },
+  "pending": {
+    "title": "Pending care",
+    "exam": "Requested exam",
+    "followUp": "Suggested follow-up",
+    "requestedBy": "Requested by {{doctor}} on {{date}}",
+    "suggestedBy": "{{specialty}} · {{doctor}}",
+    "due": "By {{date}}",
+    "overdue": "Due date passed on {{date}}",
+    "bookExam": "Book exam",
+    "bookFollowUp": "Book follow-up",
+    "pagination": "Pending care pages"
+  },
+  "instructions": {
+    "title": "Doctor's instructions"
+  },
+  "linked": {
+    "exam": "This exam fulfills your doctor's request.",
+    "followUp": "This appointment fulfills the follow-up your doctor suggested."
+  }
+}

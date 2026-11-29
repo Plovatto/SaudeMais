@@ -16,6 +16,7 @@ import { formatShortDay, formatTime } from '@lib/date';
 import { PendingRatings } from '@features/visit-ratings';
 import { HealthSummary } from './HealthSummary';
 import { LaterBookings } from './LaterBookings';
+import { PendingCare } from './PendingCare';
 import { nextConfirmedQuery, patientHomeQuery, pendingBookingsQuery } from './patient-home-api';
 import { RecentResults } from './RecentResults';
 
@@ -105,6 +106,7 @@ export function PatientHomePage() {
             <div className={stagger(1)}>
               <QuickActions label={t('quickLabel')} actions={quickActions(t)} />
             </div>
+            <PendingCare className="[--reveal-gap:--spacing(4)] lg:[--reveal-gap:--spacing(5)]" />
             <div className={stagger(2)}>
               <LaterBookings items={query.data ? later : undefined} pending={query.isPending} />
             </div>

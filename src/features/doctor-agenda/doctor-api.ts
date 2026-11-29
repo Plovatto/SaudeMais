@@ -4,12 +4,20 @@ import { fetchAllPages } from '@lib/api/page';
 import type { DoctorAppointment, HealthMetricsInput } from '@lib/api/models';
 import { MINUTE_MS } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
+import type { ClinicalNoteInput, VisitRecordInput } from './record-schema';
 
 const PAGE_SIZE = 10;
 
 const RANGE_LIMIT = 50;
 
 export type DoctorHome = ResponseOf<'/api/doctor/home', 'get'>;
+
+export type VisitRecord = ResponseOf<'/api/appointments/{id}/record', 'get'>;
+
+export interface CompletionInput {
+  metrics?: HealthMetricsInput | undefined;
+  record?: VisitRecordInput | undefined;
+}
 
 export type AgendaTab = keyof DoctorHome['counts'];
 
@@ -36,11 +44,13 @@ export const doctorApi = {
       signal,
     }),
   confirm: decide('/api/appointments/{id}/confirm'),
-  complete: ({ id, startsAt }: DoctorAppointment, metrics?: HealthMetricsInput) =>
+  complete: ({ id, startsAt }: DoctorAppointment, { metrics, record }: CompletionInput) =>
     apiFetch('post', '/api/appointments/{id}/complete', {
       params: { id },
-      body: { startsAt, ...(metrics && { metrics }) },
+      body: { startsAt, ...(metrics && { metrics }), ...(record && { record }) },
     }),
+  updateNote: (appointmentId: string, body: ClinicalNoteInput) =>
+    apiFetch('patch', '/api/appointments/{id}/record/note', { params: { id: appointmentId }, body }),
   noShow: decide('/api/appointments/{id}/no-show'),
 };
 
@@ -73,4 +83,11 @@ export const agendaRangeQuery = (from: string, to = from) =>
     queryKey: queryKeys.doctor.range(from, to),
     refetchInterval: MINUTE_MS,
     queryFn: ({ signal }) => listRange(from, to, signal),
+  });
+
+export const visitRecordQuery = (appointmentId: string) =>
+  queryOptions({
+    queryKey: queryKeys.doctor.visitRecord(appointmentId),
+    queryFn: ({ signal }) =>
+      apiFetch('get', '/api/appointments/{id}/record', { params: { id: appointmentId }, signal }),
   });

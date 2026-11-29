@@ -140,6 +140,28 @@ afterEach(() => {
 });
 
 describe('book exam', { timeout: 20_000 }, () => {
+  it('books the exam the doctor requested with the request id from the pending care link', async () => {
+    const { calls } = serve();
+    const { user } = renderApp('/paciente/exames/novo?pedido=r1&exame=e1');
+    await waitFor(() => expect(dropdown('Exame')).toBeEnabled());
+    expect(dropdown('Exame')).toHaveTextContent('Hemograma');
+    expect(screen.getByText('Este exame atende o pedido do seu médico.')).toBeVisible();
+    await waitFor(() => expect(dropdown('Unidade')).toBeEnabled());
+    await pick(user, 'Unidade', 'Unidade Sul');
+    await pickDay(user, MONDAY);
+    await pickTime(user, '08:00');
+    await submit(user);
+
+    await waitFor(() =>
+      expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
+        examTypeId: 'e1',
+        unitId: 'u2',
+        startsAt: '2026-11-23T11:00:00.000Z',
+        examRequestId: 'r1',
+      }),
+    );
+  });
+
   it('lists the units of the chosen exam and shows the free days after both', async () => {
     const { calls } = serve();
     const { user } = await start();

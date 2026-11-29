@@ -1,6 +1,8 @@
+import { queryOptions } from '@tanstack/react-query';
 import { apiFetch } from '@lib/api/api-fetch';
 import { ApiError } from '@lib/api/api-error';
 import type { PatientBooking } from '@lib/api/models';
+import { queryKeys } from '@lib/query-keys';
 
 const PAGE_SIZE = 10;
 
@@ -27,8 +29,18 @@ export const listBookings = ({ scope, page, kind, status }: BookingListParams, s
     signal,
   });
 
+const appointmentDetail = (id: string, signal: AbortSignal) =>
+  apiFetch('get', '/api/appointments/{id}', { params: { id }, signal });
+
+export const instructionsQuery = (id: string) =>
+  queryOptions({
+    queryKey: queryKeys.patient.booking('appointment', id),
+    queryFn: ({ signal }) => appointmentDetail(id, signal),
+    select: (appointment) => appointment.patientInstructions,
+  });
+
 async function getAppointment(id: string, signal: AbortSignal): Promise<PatientBooking> {
-  const appointment = await apiFetch('get', '/api/appointments/{id}', { params: { id }, signal });
+  const appointment = await appointmentDetail(id, signal);
   if (!appointment.patientActions) throw new ApiError(404, 'NOT_FOUND', '');
   return {
     id: appointment.id,

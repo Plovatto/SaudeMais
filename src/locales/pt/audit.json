@@ -51,7 +51,8 @@
     "glossary": "Glossário médico",
     "patientCharts": "Prontuários",
     "closures": "Fechamentos de unidades",
-    "clinicalDocuments": "Documentos clínicos"
+    "clinicalDocuments": "Documentos clínicos",
+    "clinicalNotes": "Prontuário"
   },
   "actions": {
     "user": {
@@ -132,6 +133,11 @@
       "issued": "Documento clínico emitido",
       "revoked": "Documento clínico revogado",
       "read": "Documento clínico baixado"
+    },
+    "clinical_note": {
+      "created": "Evolução registrada",
+      "updated": "Evolução alterada",
+      "read": "Evolução vista"
     }
   },
   "entities": {
@@ -146,7 +152,8 @@
     "announcement": "Comunicado",
     "translation_glossary": "Termo do glossário",
     "unit_closure": "Fechamento de unidade",
-    "clinical_document": "Documento clínico"
+    "clinical_document": "Documento clínico",
+    "clinical_note": "Evolução clínica"
   },
   "fields": {
     "fields": "Campos alterados",

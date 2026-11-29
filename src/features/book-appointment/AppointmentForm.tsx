@@ -3,13 +3,23 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import { LuFileText, LuMapPin, LuStethoscope, LuUserRound } from 'react-icons/lu';
 import { BookingForm, fieldGrid, NotesCard, WhenCard } from '@components/booking-form/BookingForm';
 import { Reveal } from '@components/booking-form/Reveal';
 import { whenItem } from '@components/booking-form/when';
 import { toBody } from '@components/booking-form/slot-schema';
 import { useBookingForm } from '@components/booking-form/useBookingForm';
-import { Avatar, Dropdown, InfoList, QueryError, Reveal as Presence, SectionCard } from '@components/ui';
+import {
+  Avatar,
+  Dropdown,
+  FormAlert,
+  InfoList,
+  QueryError,
+  Reveal as Presence,
+  SectionCard,
+} from '@components/ui';
+import { CARE_PARAMS } from '@constants/care-plan';
 import { VISIT_TYPES, visitTypeHints, visitTypeLabels } from '@constants/visit-types';
 import { useActiveSpecialties } from '@hooks/useActiveCatalog';
 import { SEARCH_DELAY_MS, useDebouncedValue } from '@hooks/useDebouncedValue';
@@ -34,9 +44,22 @@ const visitOptions = () =>
   }));
 
 export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointment) => void }) {
-  const { t } = useTranslation(['booking', 'common']);
+  const { t } = useTranslation(['booking', 'common', 'visitRecord']);
   const queryClient = useQueryClient();
-  const form = useForm({ resolver: zodResolver(bookingSchema), defaultValues: emptyBooking });
+  const [params] = useSearchParams();
+  const followUpId = params.get(CARE_PARAMS.followUp) ?? '';
+  const followUpSpecialty = params.get(CARE_PARAMS.specialty) ?? '';
+  const form = useForm({
+    resolver: zodResolver(bookingSchema),
+    defaultValues: followUpId
+      ? {
+          ...emptyBooking,
+          doctorId: params.get(CARE_PARAMS.doctor) ?? '',
+          specialtyId: followUpSpecialty,
+          visitType: 'follow_up',
+        }
+      : emptyBooking,
+  });
   const { control, setValue, clearErrors } = form;
   const [doctorId, specialtyId, visitType] = useWatch({
     control,
@@ -60,13 +83,23 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
     fieldByCode,
     messages: { NOT_FOUND: t('appointment.doctorGone') },
     onNotFound: () => void queryClient.invalidateQueries({ queryKey: queryKeys.booking.doctorLists }),
-    book: (values) => bookingApi.book(toBody(values)),
+    book: (values) =>
+      bookingApi.book({
+        ...toBody(values),
+        ...(followUpId && values.specialtyId === followUpSpecialty && { followUpId }),
+      }),
     onBooked,
   });
   const [chosen, setChosen] = useState<Doctor | null>(null);
-  const doctor =
+  const listed =
     doctors.data?.items.find((item) => item.id === doctorId) ??
     (chosen?.id === doctorId ? chosen : undefined);
+  const prefilled = useQuery({
+    queryKey: queryKeys.booking.doctor(doctorId),
+    queryFn: ({ signal }) => bookingApi.doctor(doctorId, signal),
+    enabled: doctorId !== '' && !listed && doctors.isSuccess,
+  });
+  const doctor = listed ?? prefilled.data ?? undefined;
   const specialty = specialties.data?.find((item) => item.id === specialtyId);
   const catalogError = specialties.error ?? doctors.error;
   const pickDoctor = (next: Doctor) => {
@@ -134,6 +167,16 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
         )}
       </Presence>
       <SectionCard title={t('appointment.care.title')}>
+        <Presence
+          value={followUpId && specialtyId === followUpSpecialty && visitType === 'follow_up'}
+          className="[--reveal-gap:--spacing(4)]"
+        >
+          {() => (
+            <FormAlert tone="info" role="note">
+              {t('visitRecord:linked.followUp')}
+            </FormAlert>
+          )}
+        </Presence>
         <div className={fieldGrid}>
           <Controller
             control={control}

@@ -51,7 +51,8 @@
     "glossary": "Medical glossary",
     "patientCharts": "Patient charts",
     "closures": "Location closures",
-    "clinicalDocuments": "Clinical documents"
+    "clinicalDocuments": "Clinical documents",
+    "clinicalNotes": "Medical records"
   },
   "actions": {
     "user": {
@@ -132,6 +133,11 @@
       "issued": "Clinical document issued",
       "revoked": "Clinical document revoked",
       "read": "Clinical document downloaded"
+    },
+    "clinical_note": {
+      "created": "Clinical note recorded",
+      "updated": "Clinical note changed",
+      "read": "Clinical note viewed"
     }
   },
   "entities": {
@@ -146,7 +152,8 @@
     "announcement": "Announcement",
     "translation_glossary": "Glossary entry",
     "unit_closure": "Location closure",
-    "clinical_document": "Clinical document"
+    "clinical_document": "Clinical document",
+    "clinical_note": "Clinical note"
   },
   "fields": {
     "fields": "Changed fields",

@@ -109,7 +109,7 @@
   },
   "complete": {
     "title": "Concluir consulta",
-    "description": "{{patient}}, {{date}}. Registre a pressão e o peso medidos na consulta, se houver; os campos são opcionais.",
+    "description": "{{patient}}, {{date}}. Registre as medidas, a evolução, os exames e o retorno, se houver; todos os campos são opcionais.",
     "pressure": "Pressão arterial",
     "systolic": "Sistólica (mmHg)",
     "diastolic": "Diastólica (mmHg)",

@@ -85,6 +85,10 @@
       "clinical_document": {
         "title": "Documentos da consulta",
         "description": "Quando o médico emitir uma receita, um atestado ou uma declaração."
+      },
+      "care_plan": {
+        "title": "Cuidados pendentes",
+        "description": "Quando o médico pedir exames ou sugerir um retorno."
       }
     }
   },

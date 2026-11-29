@@ -28,6 +28,7 @@ import type ratings from '@/locales/pt/ratings.json';
 import type reports from '@/locales/pt/reports.json';
 import type results from '@/locales/pt/results.json';
 import type seo from '@/locales/pt/seo.json';
+import type visitRecord from '@/locales/pt/visitRecord.json';
 import type visitTypes from '@/locales/pt/visitTypes.json';
 
 declare module 'i18next' {
@@ -63,6 +64,7 @@ declare module 'i18next' {
       reports: typeof reports;
       results: typeof results;
       seo: typeof seo;
+      visitRecord: typeof visitRecord;
       visitTypes: typeof visitTypes;
     };
   }

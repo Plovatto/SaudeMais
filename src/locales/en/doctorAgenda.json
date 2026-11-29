@@ -109,7 +109,7 @@
   },
   "complete": {
     "title": "Complete appointment",
-    "description": "{{patient}}, {{date}}. Record the blood pressure and weight measured during the visit, if any; all fields are optional.",
+    "description": "{{patient}}, {{date}}. Record the measurements, the clinical note, the exams and the follow-up, if any; every field is optional.",
     "pressure": "Blood pressure",
     "systolic": "Systolic (mmHg)",
     "diastolic": "Diastolic (mmHg)",

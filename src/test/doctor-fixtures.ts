@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import type { renderApp } from './render-app';
 import { doctorInsights, INSIGHTS } from './patient-chart-fixtures';
-import { serveApi, testUser, type ApiCall, type MockResponse } from './render-app';
+import { serveApi, testUser, type ApiCall, type ApiRoute, type MockResponse } from './render-app';
 import type { DoctorAppointment } from '@lib/api/models';
 import { civilDateInSaoPaulo } from '@lib/date';
 import { DOCUMENTS_PAGE_SIZE } from '@components/clinical-documents/documents-api';
@@ -80,9 +80,17 @@ interface Serve {
   action?: (path: string) => MockResponse;
   totals?: Partial<Record<AgendaTab, number>>;
   locale?: Language;
+  routes?: Record<string, ApiRoute>;
 }
 
-export const serve = ({ lists = {}, homeData = home(), action, totals = {}, locale = 'pt' }: Serve) =>
+export const serve = ({
+  lists = {},
+  homeData = home(),
+  action,
+  totals = {},
+  locale = 'pt',
+  routes = {},
+}: Serve) =>
   serveApi(
     ['doctor'],
     {
@@ -129,6 +137,7 @@ export const serve = ({ lists = {}, homeData = home(), action, totals = {}, loca
         '/api/appointments/a1/complete': () => action('complete'),
         '/api/appointments/a1/no-show': () => action('no-show'),
       }),
+      ...routes,
     },
     { ...testUser(['doctor']), locale },
   );

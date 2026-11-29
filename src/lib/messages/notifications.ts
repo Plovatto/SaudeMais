@@ -10,7 +10,7 @@ import {
 import { AGENDA_TABS, doctorAgendaUrl } from '@constants/doctor-agenda';
 import { isDocumentKind } from '@constants/documents';
 import type { PatientBooking, UserNotification } from '@lib/api/models';
-import { formatCivilDate, formatTime } from '@lib/date';
+import { formatCivilDate, formatDate, formatTime, isCivilDate } from '@lib/date';
 import { i18n } from '@lib/i18n';
 
 type Params = UserNotification['params'];
@@ -33,6 +33,11 @@ const at = (params: Params, { time = true } = {}) => {
   return time
     ? i18n.t('notifications:at.dateTime', { day, time: formatTime(startsAt) })
     : i18n.t('notifications:at.date', { day });
+};
+
+const dueDate = (params: Params) => {
+  const due = textParam(params, 'dueOn');
+  return due && isCivilDate(due) ? formatDate(due) : '';
 };
 
 const documentKind = (params: Params) => {
@@ -62,6 +67,8 @@ export function notificationText({
     by: cancelledBy(params),
     name: textParam(params, 'fullName') ?? i18n.t('notifications:someone'),
     document: documentKind(params),
+    count: typeof params.count === 'number' ? params.count : 1,
+    due: dueDate(params),
   };
   return {
     title: i18n.t(`notifications:types.${type}.title`, values),
@@ -88,6 +95,9 @@ export function notificationTarget({ type, bookingId, params }: UserNotification
       return bookingId ? examResultUrl(bookingId) : PATIENT_PAST_PATH;
     case 'document_issued':
       return bookingId ? bookingUrl(bookingId, true) : PATIENT_PAST_PATH;
+    case 'exam_requested':
+    case 'follow_up_suggested':
+      return areas.patient.base;
     case 'user_registered':
       return typeof params.userId === 'string' ? adminUserUrl(params.userId) : ADMIN_USERS_PATH;
     default:

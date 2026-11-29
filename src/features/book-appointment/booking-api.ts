@@ -15,6 +15,8 @@ export const bookingApi = {
       },
       signal,
     }),
+  doctor: async (id: string, signal: AbortSignal) =>
+    (await apiFetch('get', '/api/doctors', { query: { id, pageSize: 1 }, signal })).items[0] ?? null,
   availability: (doctorId: string, page: WindowPage, signal: AbortSignal, rescheduling?: string) =>
     inWindows(
       (from, to) =>

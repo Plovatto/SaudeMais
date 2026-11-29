@@ -52,6 +52,15 @@
     "document_issued": {
       "title": "New appointment document",
       "body": "The doctor issued {{document}} for your appointment{{at}}. Download the PDF from the booking details."
+    },
+    "exam_requested": {
+      "title": "Exams requested",
+      "body_one": "At your appointment{{at}}, the doctor requested an exam. Book it when you can.",
+      "body_other": "At your appointment{{at}}, the doctor requested {{count}} exams. Book them when you can."
+    },
+    "follow_up_suggested": {
+      "title": "Follow-up suggested",
+      "body": "At your appointment{{at}}, the doctor suggested a follow-up by {{due}}."
     }
   },
   "default": {

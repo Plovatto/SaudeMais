@@ -38,6 +38,13 @@ const doctors = [
   },
 ];
 
+const laterDoctor = {
+  ...doctors[0]!,
+  id: 'd3',
+  fullName: 'Helena Rocha',
+  registry: { number: '777777', uf: 'SP' },
+};
+
 const days = [
   {
     date: '2026-11-23',
@@ -65,6 +72,11 @@ function serve(
   const served = serveApi(['patient'], {
     '/api/specialties': () => ({ status: 200, body: specialties }),
     '/api/doctors': (_method, _body, url) => {
+      const id = url.searchParams.get('id');
+      if (id) {
+        const items = [...doctors, laterDoctor].filter((item) => item.id === id);
+        return { status: 200, body: { items, page: 1, pageSize: 1, total: items.length } };
+      }
       const specialtyId = url.searchParams.get('specialtyId');
       const search = url.searchParams.get('search')?.toLowerCase() ?? '';
       const items = doctors.filter(
@@ -125,6 +137,36 @@ afterEach(() => {
 });
 
 describe('book appointment', { timeout: 20_000 }, () => {
+  it('books the suggested follow-up with the doctor, specialty and visit type already filled', async () => {
+    const { calls } = serve();
+    const { user } = renderApp('/paciente/consultas/nova?retorno=a0&medico=d1&especialidade=s1');
+    await screen.findByRole('radio', { name: /Carlos Mendes/ }, { timeout: 10_000 });
+    expect(screen.getByRole('radio', { name: /Carlos Mendes/ })).toHaveAttribute('aria-checked', 'true');
+    expect(dropdown('Tipo de consulta')).toHaveTextContent('Retorno');
+    expect(screen.getByText('Esta consulta atende o retorno sugerido pelo seu médico.')).toBeVisible();
+    await pickDay(user, MONDAY);
+    await pickTime(user, '14:30');
+    await submit(user);
+
+    await waitFor(() =>
+      expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
+        doctorId: 'd1',
+        specialtyId: 's1',
+        visitType: 'follow_up',
+        startsAt: '2026-11-23T17:30:00.000Z',
+        followUpId: 'a0',
+      }),
+    );
+  });
+
+  it('shows the suggested doctor in the summary when the doctor is not on the first page of the list', async () => {
+    serve();
+    renderApp('/paciente/consultas/nova?retorno=a0&medico=d3&especialidade=s1');
+
+    expect((await screen.findAllByText(/Helena Rocha/, {}, { timeout: 10_000 }))[0]).toBeVisible();
+    expect(screen.queryByRole('radio', { name: /Helena Rocha/ })).not.toBeInTheDocument();
+  });
+
   it('fills the specialty from the doctor and narrows the doctors by specialty', async () => {
     const { calls } = serve();
     const { user } = await start();

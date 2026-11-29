@@ -6,6 +6,8 @@ export type PatientHome = ResponseOf<'/api/patient/home', 'get'>;
 
 export type ResultSummary = ResponseOf<'/api/patient/exam-results', 'get'>['items'][number];
 
+export type CarePlan = ResponseOf<'/api/patient/care-plan', 'get'>;
+
 const RECENT_RESULTS = 3;
 
 export { patientHomeQuery } from '@lib/api/home-api';
@@ -28,4 +30,9 @@ export const recentResultsQuery = queryOptions({
   queryKey: queryKeys.patient.examResults({ page: 1, pageSize: RECENT_RESULTS }),
   queryFn: ({ signal }) =>
     apiFetch('get', '/api/patient/exam-results', { query: { page: 1, pageSize: RECENT_RESULTS }, signal }),
+});
+
+export const carePlanQuery = queryOptions({
+  queryKey: queryKeys.patient.carePlan,
+  queryFn: ({ signal }) => apiFetch('get', '/api/patient/care-plan', { signal }),
 });

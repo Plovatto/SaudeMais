@@ -6,11 +6,13 @@ import {
   LuBell,
   LuBellOff,
   LuCalendarClock,
+  LuCalendarHeart,
   LuCalendarPlus,
   LuCheck,
   LuClock,
   LuFileHeart,
   LuFileText,
+  LuFlaskConical,
   LuUserPlus,
   LuX,
 } from 'react-icons/lu';
@@ -43,6 +45,8 @@ const visuals: Record<UserNotification['type'], Visual> = {
   exam_result_available: { icon: LuFileText, tone: 'accent' },
   user_registered: { icon: LuUserPlus, tone: 'accent' },
   document_issued: { icon: LuFileHeart, tone: 'success' },
+  exam_requested: { icon: LuFlaskConical, tone: 'info' },
+  follow_up_suggested: { icon: LuCalendarHeart, tone: 'info' },
 };
 
 const fallbackVisual: Visual = { icon: LuBell, tone: 'info' };

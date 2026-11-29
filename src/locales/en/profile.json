@@ -85,6 +85,10 @@
       "clinical_document": {
         "title": "Appointment documents",
         "description": "When the doctor issues a prescription, a certificate or a declaration."
+      },
+      "care_plan": {
+        "title": "Pending care",
+        "description": "When the doctor requests exams or suggests a follow-up."
       }
     }
   },

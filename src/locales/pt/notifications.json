@@ -52,6 +52,15 @@
     "document_issued": {
       "title": "Novo documento da consulta",
       "body": "O médico emitiu {{document}} da sua consulta{{at}}. Baixe o PDF no detalhe do agendamento."
+    },
+    "exam_requested": {
+      "title": "Exames pedidos",
+      "body_one": "Na consulta{{at}}, o médico pediu um exame. Agende quando puder.",
+      "body_other": "Na consulta{{at}}, o médico pediu {{count}} exames. Agende quando puder."
+    },
+    "follow_up_suggested": {
+      "title": "Retorno sugerido",
+      "body": "Na consulta{{at}}, o médico sugeriu um retorno até {{due}}."
     }
   },
   "default": {

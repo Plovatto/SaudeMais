@@ -3,19 +3,20 @@ import { useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isStale, staleMessages } from '@components/bookings/stale-appointment';
 import { ConfirmDialog, useToast } from '@components/ui';
-import type { DoctorAppointment, HealthMetricsInput } from '@lib/api/models';
+import type { DoctorAppointment } from '@lib/api/models';
 import { formatDateTime } from '@lib/date';
 import { canTakeFocus } from '@lib/focus';
 import { errorMessage } from '@lib/messages/errors';
 import { CompleteDialog } from './CompleteDialog';
 import type { Decision } from './decisions';
+import type { CompletionInput } from './doctor-api';
 
 export const nextTask = () => new Promise((resolve) => setTimeout(resolve));
 
 interface Request {
   decision: Decision;
   appointment: DoctorAppointment;
-  metrics?: HealthMetricsInput | undefined;
+  completion?: CompletionInput;
 }
 
 export function useDecisions(refresh: () => Promise<unknown>, fallbackFocus: RefObject<HTMLElement | null>) {
@@ -29,7 +30,8 @@ export function useDecisions(refresh: () => Promise<unknown>, fallbackFocus: Ref
     if (trigger && !canTakeFocus(trigger)) fallbackFocus.current?.focus();
   };
   const mutation = useMutation({
-    mutationFn: ({ decision, appointment, metrics }: Request) => decision.send(appointment, metrics),
+    mutationFn: ({ decision, appointment, completion = {} }: Request) =>
+      decision.send(appointment, completion),
     onMutate: () => document.activeElement,
     onSuccess: async (_data, { decision }, trigger) => {
       show({ message: t(`decisions.${decision.key}.success`), tone: 'success' });
@@ -43,9 +45,9 @@ export function useDecisions(refresh: () => Promise<unknown>, fallbackFocus: Ref
     },
   });
   const run = (request: Request) => mutation.mutate(request, { onSettled: close });
-  const complete = async (metrics: HealthMetricsInput | undefined) => {
+  const complete = async (completion: CompletionInput) => {
     if (!asking) return;
-    await mutation.mutateAsync({ ...asking, metrics });
+    await mutation.mutateAsync({ ...asking, completion });
     close();
   };
   const confirmation = asking?.decision.confirmation;

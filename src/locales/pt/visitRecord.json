@@ -1,0 +1,92 @@
+{
+  "steps": {
+    "done": "(concluída)",
+    "label": "Etapas do registro",
+    "progress": "Etapa {{current}} de {{total}}: {{name}}",
+    "metrics": "Medidas",
+    "note": "Evolução",
+    "exams": "Exames",
+    "followUp": "Retorno"
+  },
+  "nav": {
+    "next": "Próximo",
+    "previous": "Anterior"
+  },
+  "note": {
+    "chiefComplaint": "Queixa principal",
+    "findings": "Achados do exame",
+    "plan": "Conduta",
+    "patientInstructions": "Orientações ao paciente",
+    "privateHint": "Queixa, achados e conduta ficam só para médicos.",
+    "instructionsHint": "O paciente vê este texto no agendamento."
+  },
+  "exams": {
+    "legend": "Exames do catálogo",
+    "loading": "Carregando os exames do catálogo.",
+    "noteLabel": "Observação para {{exam}}",
+    "notePlaceholder": "Ex.: em jejum de 8 horas",
+    "selected_zero": "Nenhum exame pedido.",
+    "selected_one": "{{count}} exame pedido.",
+    "selected_other": "{{count}} exames pedidos.",
+    "limit": "Limite de {{max}} exames por consulta."
+  },
+  "followUp": {
+    "legend": "Retorno em",
+    "none": "Sem retorno",
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "custom": "Outro prazo",
+    "customLabel": "Prazo em dias",
+    "customHint": "De 7 a 365 dias.",
+    "due": "Retorno até {{date}}.",
+    "note": "Observação para o paciente"
+  },
+  "errors": {
+    "daysFormat": "Informe o prazo em dias inteiros.",
+    "daysRange": "O retorno é de {{min}} a {{max}} dias.",
+    "noteRequired": "Preencha pelo menos um campo da evolução."
+  },
+  "record": {
+    "title": "Registro do atendimento",
+    "loading": "Carregando o registro.",
+    "empty": "Nenhum registro feito nesta consulta.",
+    "editableUntil": "Editável até {{date}}",
+    "readOnly": "Somente leitura",
+    "exams": "Exames pedidos",
+    "followUp": "Retorno sugerido",
+    "followUpDue": "Até {{date}} · {{specialty}}",
+    "status": {
+      "requested": "Em aberto",
+      "scheduled": "Agendado",
+      "done": "Realizado"
+    }
+  },
+  "edit": {
+    "action": "Editar evolução",
+    "title": "Editar evolução",
+    "description": "Você pode editar até {{date}}.",
+    "save": "Salvar evolução",
+    "saving": "Salvando",
+    "saved": "Evolução salva.",
+    "cancel": "Cancelar"
+  },
+  "pending": {
+    "title": "Cuidados pendentes",
+    "exam": "Exame pedido",
+    "followUp": "Retorno sugerido",
+    "requestedBy": "Pedido por {{doctor}} em {{date}}",
+    "suggestedBy": "{{specialty}} · {{doctor}}",
+    "due": "Até {{date}}",
+    "overdue": "Prazo venceu em {{date}}",
+    "bookExam": "Agendar exame",
+    "bookFollowUp": "Agendar retorno",
+    "pagination": "Páginas dos cuidados pendentes"
+  },
+  "instructions": {
+    "title": "Orientações do médico"
+  },
+  "linked": {
+    "exam": "Este exame atende o pedido do seu médico.",
+    "followUp": "Esta consulta atende o retorno sugerido pelo seu médico."
+  }
+}

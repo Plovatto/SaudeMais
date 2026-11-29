@@ -29,6 +29,7 @@ import type { PatientBooking } from '@lib/api/models';
 import { formatDuration, formatLongDay, formatTime } from '@lib/date';
 import { RatingSummary } from '@features/visit-ratings';
 import { blockedNotes } from './booking-text';
+import { DoctorInstructions } from './DoctorInstructions';
 
 const rescheduleUrl = ({ kind, id }: PatientBooking) =>
   `${areas.patient.base}/${kind === 'exam' ? 'exames' : 'consultas'}/${id}/reagendar`;
@@ -173,6 +174,9 @@ export function BookingDetail({
           </div>
         </div>
         <InfoList items={detailItems(booking, t)} />
+        {booking.kind === 'appointment' && booking.status === 'completed' && (
+          <DoctorInstructions appointmentId={booking.id} />
+        )}
         <Reveal value={cancellation} className="[--reveal-gap:--spacing(4.5)]">
           {(reason) => (
             <dl>

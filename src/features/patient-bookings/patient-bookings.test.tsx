@@ -169,6 +169,26 @@ describe('patient bookings', { timeout: 15_000 }, () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/paciente/exames/b1/resultado'));
   });
 
+  it('shows the instructions the doctor wrote on a completed appointment', async () => {
+    const done = booking('b1', { status: 'completed', startsAt: PAST, actions: closed });
+    serveApi(['patient'], {
+      [LIST]: () => ({
+        status: 200,
+        body: { items: [done], page: 1, pageSize: 10, total: 1, counts: { upcoming: 0, past: 1 } },
+      }),
+      '/api/appointments/b1': () => ({
+        status: 200,
+        body: { ...done, patientInstructions: 'Beber bastante água.', patientActions: closed },
+      }),
+    });
+    const { user } = renderApp('/paciente/agendamentos?aba=realizados');
+
+    const detail = await openDetail(user, /Dr\. João Silveira/);
+
+    expect(await detail.findByText('Beber bastante água.')).toBeVisible();
+    expect(detail.getByText('Orientações do médico')).toBeVisible();
+  });
+
   it('shows the patient label for each effective status', async () => {
     const statuses: [Partial<PatientBooking>, string][] = [
       [{ status: 'pending' }, 'Pendente'],
