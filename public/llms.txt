@@ -1,20 +1,30 @@
 # Saúde+
 
-> Saúde+ é uma aplicação web de agendamento de consultas e exames para pacientes, médicos e administradores. O paciente agenda, reagenda e cancela consultas e exames e vê os resultados; o médico confirma pedidos e organiza a agenda e os horários de atendimento; o administrador cuida de usuários, relatórios e configurações. Em português do Brasil, com tema claro e escuro.
+> Saúde+ é uma aplicação web de agendamento de consultas e exames para pacientes, médicos e administradores. O paciente agenda, reagenda e cancela consultas e exames e vê os resultados; o médico confirma pedidos e organiza a agenda e os horários de atendimento; o administrador cuida de usuários, relatórios e configurações. Disponível em português do Brasil e em inglês, com tema claro e escuro.
 
-Saúde+ is a Portuguese-language web app for booking medical appointments and exams, with separate areas for patients, doctors and administrators.
+Saúde+ is a web app for booking medical appointments and exams, with separate areas for patients, doctors and administrators. The interface is available in Brazilian Portuguese and English; the public pages have English versions under /en.
 
 ## Stack
 
-- Interface: React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query
+- Interface: React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query, i18next
 - API: Node.js, Express, TypeScript, Drizzle ORM, PostgreSQL, documented with OpenAPI
 
-## Links
+## Páginas em português
 
 - [App](https://saudemais.plovatto.dev/login)
 - [Criar conta](https://saudemais.plovatto.dev/cadastro)
 - [Termos de uso](https://saudemais.plovatto.dev/termos)
 - [Política de privacidade](https://saudemais.plovatto.dev/privacidade)
-- [API (documentação)](https://saudemais-api.plovatto.dev/docs/)
-- [Código do app](https://github.com/Plovatto/SaudeMais)
-- [Código da API](https://github.com/Plovatto/API-SaudeMais)
+
+## Pages in English
+
+- [App](https://saudemais.plovatto.dev/en/login)
+- [Create account](https://saudemais.plovatto.dev/en/sign-up)
+- [Terms of use](https://saudemais.plovatto.dev/en/terms)
+- [Privacy policy](https://saudemais.plovatto.dev/en/privacy)
+
+## Links
+
+- [API (documentação / docs)](https://saudemais-api.plovatto.dev/docs/)
+- [Código do app / App source](https://github.com/Plovatto/SaudeMais)
+- [Código da API / API source](https://github.com/Plovatto/API-SaudeMais)

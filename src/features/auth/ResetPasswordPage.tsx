@@ -6,6 +6,7 @@ import { NewPasswordFields } from '@components/forms/NewPasswordFields';
 import { FormAlert, Reveal, staggerChildren, useToast } from '@components/ui';
 import { cx } from '@lib/cx';
 import { useFormSubmit } from '@hooks/useFormSubmit';
+import { useLocalizedPath } from '@hooks/useLocalizedPath';
 import { ApiError } from '@lib/api/api-error';
 import { endSession, sessionToken } from '@lib/auth/session';
 import { confirmPasswordReset } from './auth-api';
@@ -20,6 +21,7 @@ import { useHashToken } from './useHashToken';
 export function ResetPasswordPage() {
   const { t } = useTranslation(['auth', 'common', 'nav']);
   const go = useAuthNavigate();
+  const localize = useLocalizedPath();
   const [submitRef, shake] = useShake();
   const { show } = useToast();
   const token = useHashToken();
@@ -59,7 +61,7 @@ export function ResetPasswordPage() {
         await confirmPasswordReset(token, values);
         if (sessionToken()) endSession('signed-out');
         show({ message: t('reset.done'), tone: 'success' });
-        await go('/login', { replace: true });
+        await go(localize('/login'), { replace: true });
       }),
     shake,
   );

@@ -1,9 +1,10 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { unit } from '@/test/patient-fixtures';
-import { renderApp, serveApi, testUser } from '@/test/render-app';
+import { renderApp, serveApi, signIn, testUser } from '@/test/render-app';
 import type { ExamResult } from '@lib/api/models';
 import { i18n } from '@lib/i18n';
+import { refetchOnLanguageChange } from '@lib/query-client';
 
 type Item = NonNullable<ExamResult['current']['items']>[number];
 
@@ -11,7 +12,7 @@ const item = (name: string, flag: Item['flag'], overrides: Partial<Item> = {}): 
   name,
   value: 10,
   unit: 'mg/dL',
-  referenceRange: '5 a 9',
+  referenceRange: '5 to 9',
   flag,
   range: null,
   about: null,
@@ -98,5 +99,31 @@ describe('exam result in English', { timeout: 15_000 }, () => {
 
     expect(await screen.findByText('Result not found')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Back to my bookings' })).toBeVisible();
+  });
+  it('refetches the free texts in the new language when the language changes', async () => {
+    await i18n.changeLanguage('pt');
+    const texts = {
+      pt: { name: 'Hemoglobina', referenceRange: '12,0 a 16,0', about: 'Proteína que carrega o oxigênio.' },
+      en: { name: 'Hemoglobin', referenceRange: '12.0 to 16.0', about: 'Protein that carries oxygen.' },
+    };
+    signIn(['patient'], (path, init) => {
+      if (path !== '/api/patient/exam-results/b1') return undefined;
+      const language = new Headers(init?.headers).get('Accept-Language') === 'en' ? 'en' : 'pt';
+      const items = [item('', 'normal', { value: 13.8, range: { low: 12, high: 16 }, ...texts[language] })];
+      return { status: 200, body: { ...result, current: version({ items }) } };
+    });
+    const { queryClient, user } = renderApp('/paciente/exames/b1/resultado');
+    const stop = refetchOnLanguageChange(queryClient);
+
+    expect(await screen.findByRole('img', { name: 'Referência de 12,0 a 16,0, valor normal' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'O que é Hemoglobina?' })).toBeVisible();
+
+    await act(() => i18n.changeLanguage('en'));
+
+    expect(await screen.findByRole('img', { name: 'Reference 12.0 to 16.0, normal value' })).toBeVisible();
+    expect(screen.getByText('12.0')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'What is Hemoglobin?' }));
+    expect(await screen.findByText('Protein that carries oxygen.')).toBeVisible();
+    stop();
   });
 });
