@@ -37,6 +37,8 @@ export function DoctorProfileForm({
     control,
     handleSubmit,
     setError,
+    getErrors,
+    trigger,
     formState: { errors, isSubmitting, isDirty, dirtyFields },
   } = useForm<DoctorProfileValues>({
     resolver: zodResolver(doctorProfileSchema),
@@ -47,7 +49,12 @@ export function DoctorProfileForm({
       unitId: profile?.unitId ?? '',
     },
   });
-  const { alert, run } = useFormSubmit(setError, DOCTOR_FIELDS, undefined, userMessages);
+  const { alert, run } = useFormSubmit(
+    { getErrors, setError, trigger },
+    DOCTOR_FIELDS,
+    undefined,
+    userMessages,
+  );
   useReportSubmitting(isSubmitting, onSubmittingChange);
   const catalog = useDoctorCatalog(profile, useWatch({ control, name: 'specialtyId' }));
 

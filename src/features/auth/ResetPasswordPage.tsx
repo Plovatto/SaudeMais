@@ -30,17 +30,23 @@ export function ResetPasswordPage() {
     register,
     handleSubmit,
     setError,
+    getErrors,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordValues>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { password: '', passwordConfirmation: '' },
   });
-  const { alert, run } = useFormSubmit(setError, ['password', 'passwordConfirmation'], (error) => {
-    if (!(error instanceof ApiError) || error.code !== 'INVALID_RESET_TOKEN') return false;
-    setInvalid(true);
-    setFocusInvalid(true);
-    return true;
-  });
+  const { alert, run } = useFormSubmit(
+    { getErrors, setError, trigger },
+    ['password', 'passwordConfirmation'],
+    (error) => {
+      if (!(error instanceof ApiError) || error.code !== 'INVALID_RESET_TOKEN') return false;
+      setInvalid(true);
+      setFocusInvalid(true);
+      return true;
+    },
+  );
 
   useEffect(() => {
     if (focusInvalid) invalidAlert.current?.focus();

@@ -142,7 +142,7 @@ export function useBookingForm<TIn extends SlotValues, TOut, R>(
   };
 
   const { alert, run } = useFormSubmit(
-    form.setError,
+    form,
     fields,
     (error) => {
       if (!(error instanceof ApiError)) return false;

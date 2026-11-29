@@ -29,6 +29,8 @@ export function RegisterPage() {
     register,
     handleSubmit,
     setError,
+    getErrors,
+    trigger,
     setFocus,
     getValues,
     formState: { errors, isSubmitting },
@@ -43,7 +45,7 @@ export function RegisterPage() {
       acceptTerms: false,
     },
   });
-  const { alert, run } = useFormSubmit(setError, apiFields);
+  const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, apiFields);
 
   useEffect(() => {
     if (link.edited) setFocus('email');

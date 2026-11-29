@@ -28,12 +28,14 @@ function TimeOffForm({ loading, onSubmit, onClose }: TimeOffFormProps) {
     register,
     handleSubmit,
     setError,
+    getErrors,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<TimeOffValues>({
     resolver: zodResolver(timeOffSchema),
     defaultValues: { date: '', reason: '' },
   });
-  const { alert, run } = useFormSubmit(setError, ['date', 'reason']);
+  const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, ['date', 'reason']);
   const submit = handleSubmit((values) => run(() => onSubmit(toTimeOffBody(values))));
 
   return (

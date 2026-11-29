@@ -7,8 +7,8 @@ import { PAGE_TITLE_ID } from '@components/layout/PageTitle';
 import { Checkbox, FormAlert, PasswordInput, Reveal, staggerChildren } from '@components/ui';
 import { acknowledgeSessionEnd } from '@lib/auth/session';
 import { cx } from '@lib/cx';
+import { useFormSubmit } from '@hooks/useFormSubmit';
 import { motionAllowed } from '@lib/motion';
-import { applyApiErrors } from '@lib/form-errors';
 import { login } from './auth-api';
 import { loginSchema, type LoginValues } from './auth-schemas';
 import { AuthFooterLink } from './AuthFooterLink';
@@ -25,7 +25,7 @@ export function LoginPage() {
   const { t } = useTranslation(['auth', 'common', 'nav']);
   const navigate = useNavigate();
   const { state } = useLocation() as { state: { email?: string; expired?: boolean } | null };
-  const [alert, setAlert] = useState<string | null>(state?.expired ? t('login.expired') : null);
+  const [expired, setExpired] = useState(Boolean(state?.expired));
   const { pathname, search } = useLocation();
   useEffect(() => {
     acknowledgeSessionEnd();
@@ -35,6 +35,8 @@ export function LoginPage() {
     register,
     handleSubmit,
     setError,
+    getErrors,
+    trigger,
     setValue,
     control,
     formState: { errors, isSubmitting },
@@ -48,13 +50,12 @@ export function LoginPage() {
   const [submitRef, shake] = useShake();
   const { fill, filling } = useTypeFill();
 
+  const { alert: submitAlert, run } = useFormSubmit({ getErrors, setError, trigger }, ['email', 'password']);
+  const alert = submitAlert ?? (expired ? t('login.expired') : null);
+
   const onSubmit = handleSubmit(async (values) => {
-    setAlert(null);
-    try {
-      await signIn(await login(values), values.remember);
-    } catch (error) {
-      setAlert(applyApiErrors(error, setError, ['email', 'password']));
-    }
+    setExpired(false);
+    await run(async () => signIn(await login(values), values.remember));
   }, shake);
 
   return (

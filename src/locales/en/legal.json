@@ -1,5 +1,5 @@
 {
-  "version": "Version of {{date}}",
+  "version": "Version dated {{date}}",
   "prevails": "This is a translation of the Portuguese version, which prevails in case of any divergence.",
   "changeConsent": "Change my choice about usage measurement",
   "terms": [

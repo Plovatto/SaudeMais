@@ -95,12 +95,14 @@ function CompleteForm({
     register,
     handleSubmit,
     setError,
+    getErrors,
+    trigger,
     formState: { errors },
   } = useForm<MetricsValues, unknown, z.output<MetricsSchema>>({
     resolver: zodResolver(schema),
     defaultValues: { metrics: { systolic: '', diastolic: '', weightKg: '' } },
   });
-  const { alert, run } = useFormSubmit(setError, FIELDS, (error) => {
+  const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, FIELDS, (error) => {
     if (!isStale(error)) return false;
     onClose();
     return true;

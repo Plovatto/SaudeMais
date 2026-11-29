@@ -51,12 +51,20 @@ export function CreateUserForm({ onClose, onSubmittingChange }: CreateUserFormPr
     control,
     handleSubmit,
     setError,
+    getErrors,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<CreateUserValues>({
     resolver: zodResolver(createUserSchema),
     defaultValues: emptyCreateUser,
   });
-  const { alert, run } = useFormSubmit(setError, FIELDS, undefined, userMessages, ALIASES);
+  const { alert, run } = useFormSubmit(
+    { getErrors, setError, trigger },
+    FIELDS,
+    undefined,
+    userMessages,
+    ALIASES,
+  );
   const role = useWatch({ control, name: 'role' });
   const catalog = useDoctorCatalog(null, useWatch({ control, name: 'doctorProfile.specialtyId' }));
   const doctorErrors = errors.doctorProfile;

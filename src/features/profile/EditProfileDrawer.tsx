@@ -43,9 +43,11 @@ function EditProfileForm({ user, role, withBirthDate, onClose, onSubmittingChang
     register,
     handleSubmit,
     setError,
+    getErrors,
+    trigger,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<ProfileValues>({ resolver: zodResolver(profileSchema), defaultValues: profileValues(user) });
-  const { alert, run } = useFormSubmit(setError, ['fullName', 'phone', 'birthDate']);
+  const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, ['fullName', 'phone', 'birthDate']);
   useReportSubmitting(isSubmitting, onSubmittingChange);
 
   const submit = handleSubmit((values) =>

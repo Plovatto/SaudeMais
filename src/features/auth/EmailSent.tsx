@@ -18,20 +18,20 @@ export function EmailSent({ link, send, children, actions }: EmailSentProps) {
   const { t } = useTranslation('auth');
   const { show } = useToast();
   const [resending, setResending] = useState(false);
-  const [alert, setAlert] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ error: unknown } | null>(null);
   const shown = link.confirmed ? link.sentTo : null;
 
   const resend = async () => {
     if (!shown) return;
     setResending(true);
-    setAlert(null);
+    setFailure(null);
     try {
       await send({ email: shown });
       link.startWait();
       show({ message: t('emailSent.resent'), tone: 'success' });
     } catch (error) {
       if (error instanceof ApiError && error.status === 429) link.startWait();
-      setAlert(errorMessage(error));
+      setFailure({ error });
     } finally {
       setResending(false);
     }
@@ -61,7 +61,9 @@ export function EmailSent({ link, send, children, actions }: EmailSentProps) {
       </div>
       {shown && (
         <div className={cx('flex flex-col gap-4 [--reveal-gap:--spacing(4)]', staggerChildren('enter', 2))}>
-          <Reveal value={alert}>{(message) => <FormAlert>{message}</FormAlert>}</Reveal>
+          <Reveal value={failure && errorMessage(failure.error)}>
+            {(message) => <FormAlert>{message}</FormAlert>}
+          </Reveal>
           <Button
             variant="secondary"
             size="lg"

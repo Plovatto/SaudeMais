@@ -11,7 +11,6 @@ import {
   type Area,
 } from '@constants/areas';
 import { unreadText, useUnreadCount } from '@lib/api/notifications-api';
-import { i18n } from '@lib/i18n';
 import { useNavBadges } from './useNavBadges';
 
 export interface NavItem {
@@ -27,10 +26,13 @@ export interface NavItem {
 
 export const countLabel = (count: number) => (count > 99 ? '99+' : String(count));
 
-export const badgeText = ({ key, badge = 0 }: NavItem) => {
-  if (key === 'notificacoes') return unreadText(badge);
-  return i18n.t(key === 'agendamentos' ? 'nav:badges.scheduled' : 'nav:badges.pending', { count: badge });
-};
+export function useBadgeText() {
+  const { t } = useTranslation('nav');
+  return ({ key, badge = 0 }: NavItem) => {
+    if (key === 'notificacoes') return unreadText(badge);
+    return t(key === 'agendamentos' ? 'badges.scheduled' : 'badges.pending', { count: badge });
+  };
+}
 
 export const ariaCurrent = ({ active }: Pick<NavItem, 'active'>) => (active === 'section' ? 'true' : active);
 

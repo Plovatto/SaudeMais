@@ -7,10 +7,11 @@ import { cx } from '@lib/cx';
 import { brandSurface } from '@components/ui/styles';
 import { AccountMenu } from './AccountMenu';
 import { Brand } from './Brand';
-import { ariaCurrent, badgeText, countLabel, type NavItem } from './useNavItems';
+import { ariaCurrent, countLabel, useBadgeText, type NavItem } from './useNavItems';
 
 function SideLink({ item }: { item: NavItem }) {
   const increases = useIncreaseCount(item.badge ?? 0);
+  const badgeText = useBadgeText();
   return (
     <Link
       to={item.to}

@@ -236,12 +236,19 @@ export function UserEditor({
     register,
     handleSubmit,
     setError,
+    getErrors,
+    trigger,
     formState: { errors, isSubmitting, isDirty, submitCount },
   } = useForm<PersonalDataValues>({
     resolver: zodResolver(personalDataSchema),
     defaultValues: personalDataValues(user),
   });
-  const { alert, run } = useFormSubmit(setError, ['fullName', 'phone'], undefined, userMessages);
+  const { alert, run } = useFormSubmit(
+    { getErrors, setError, trigger },
+    ['fullName', 'phone'],
+    undefined,
+    userMessages,
+  );
   useReportSubmitting(isSubmitting, onSubmittingChange);
 
   const onSubmit = handleSubmit((values) =>

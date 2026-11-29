@@ -53,13 +53,15 @@ function CancelForm({
     register,
     handleSubmit,
     setError,
+    getErrors,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<CancelValues>({
     resolver: zodResolver(mode === 'required' ? schemas.required : schemas.optional),
     defaultValues: { reason: '' },
   });
   const { alert, run } = useFormSubmit(
-    setError,
+    { getErrors, setError, trigger },
     ['reason'],
     (error) => {
       if (isStale(error)) {

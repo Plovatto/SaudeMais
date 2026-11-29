@@ -34,7 +34,7 @@ export function useCatalogForm<T extends FieldValues>({
     resolver: zodResolver(schema) as Resolver<T>,
     ...(defaultValues && { defaultValues }),
   });
-  const { alert, run } = useFormSubmit(form.setError, fields, undefined, messages);
+  const { alert, run } = useFormSubmit(form, fields, undefined, messages);
   const onSubmit = form.handleSubmit((values) =>
     run(async () => {
       await save(values);

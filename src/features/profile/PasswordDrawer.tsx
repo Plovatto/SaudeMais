@@ -26,12 +26,18 @@ function PasswordForm({ onClose, onSubmittingChange }: PasswordFormProps) {
     register,
     handleSubmit,
     setError,
+    getErrors,
+    trigger,
     control,
     formState: { errors, isSubmitting },
   } = useForm<PasswordValues>({ resolver: zodResolver(passwordSchema), defaultValues: emptyPassword });
   const values = useWatch({ control });
   const canSubmit = passwordSchema.safeParse(values).success;
-  const { alert, run } = useFormSubmit(setError, ['currentPassword', 'password', 'passwordConfirmation']);
+  const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, [
+    'currentPassword',
+    'password',
+    'passwordConfirmation',
+  ]);
   useReportSubmitting(isSubmitting, onSubmittingChange);
 
   const onSubmit = handleSubmit((values) =>
