@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuCalendarClock, LuUserPlus } from 'react-icons/lu';
 import { outcomeSeries } from '@components/reports/report-chart';
 import { attendanceRate, reportOutcomes } from '@components/reports/report-outcomes';
@@ -6,7 +7,6 @@ import type { AdminInsights, AdminReport } from '@components/reports/reports-api
 import { AnimatedNumber, CardFooter, SectionCard, Skeleton, Swap } from '@components/ui';
 import { cx } from '@lib/cx';
 import { formatPercent } from '@lib/number';
-import { plural } from '@lib/plural';
 
 const GROUPS = outcomeSeries(['completed', 'open', 'cancelled', 'noShow']);
 
@@ -66,21 +66,22 @@ function Extra({
 }
 
 function Extras({ insights }: { insights: AdminInsights | undefined }) {
+  const { t } = useTranslation('reports');
   return (
     <Swap state={insights ? 'ready' : 'loading'}>
       {insights ? (
         <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Extra
             icon={<LuUserPlus />}
-            label="Novas contas"
+            label={t('summary.newAccounts')}
             value={insights.signups.total}
-            hint="cadastradas no período"
+            hint={t('summary.signedUp')}
           />
           <Extra
             icon={<LuCalendarClock />}
-            label="Reagendamentos"
+            label={t('summary.reschedules')}
             value={insights.reschedules.total}
-            hint={`em ${plural(insights.reschedules.bookings, 'agendamento', 'agendamentos')}`}
+            hint={t('summary.reschedulesIn', { count: insights.reschedules.bookings })}
           />
         </ul>
       ) : (
@@ -98,28 +99,31 @@ export interface ReportSummaryProps {
 }
 
 export function ReportSummary({ report, insights, insightsError, className }: ReportSummaryProps) {
+  const { t } = useTranslation('reports');
   const outcomes = reportOutcomes(report);
   const attendance = attendanceRate(outcomes);
   return (
-    <SectionCard flush title="Resumo do período" className={className}>
+    <SectionCard flush title={t('summary.title')} className={className}>
       <div className={STRIP}>
         <Metric
-          label="Agendamentos"
+          label={t('words.bookings')}
           value={outcomes.total}
           foot={
-            <span role="group" aria-label="Comparecimento" className="text-success-text font-semibold">
-              {attendance === null ? '—' : formatPercent(attendance)} de comparecimento
+            <span role="group" aria-label={t('words.attendance')} className="text-success-text font-semibold">
+              {t('summary.attendanceOf', { percent: attendance === null ? '—' : formatPercent(attendance) })}
             </span>
           }
         />
-        <ul aria-label="Situação dos agendamentos" className="contents">
+        <ul aria-label={t('status.title')} className="contents">
           {GROUPS.map(({ key, label, swatch }) => (
             <li key={key} className="bg-surface">
               <Metric
                 label={label}
                 marker={<span aria-hidden className={cx(swatch, 'size-2 rounded-full')} />}
                 value={outcomes[key]}
-                foot={`${formatPercent(share(outcomes[key], outcomes.total))} do total`}
+                foot={t('summary.shareOfTotal', {
+                  percent: formatPercent(share(outcomes[key], outcomes.total)),
+                })}
               />
             </li>
           ))}

@@ -1,5 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { i18n } from '@lib/i18n';
 import { chooseOption } from '@/test/dropdown';
 import { renderApp } from '@/test/render-app';
 import { page, serveSettings as serve } from '@/test/settings-fixtures';
@@ -188,5 +189,46 @@ describe('admin announcements', () => {
     expect(await screen.findByText('Comunicado apagado.')).toBeInTheDocument();
     expect(await screen.findByText('Nenhum comunicado por aqui.')).toBeInTheDocument();
     expect(calls.some((call) => call.method === 'DELETE')).toBe(true);
+  });
+});
+
+describe('admin announcements in English', () => {
+  afterEach(async () => {
+    await act(() => i18n.changeLanguage('pt'));
+  });
+
+  it('lists, validates and confirms deletion in English', async () => {
+    serve({
+      [API]: () => ({
+        status: 200,
+        body: page([
+          announcement('A'),
+          announcement('B', { status: 'scheduled', severity: 'critical', endsAt: null }),
+        ]),
+      }),
+    });
+    const { user } = renderApp(PATH);
+    await screen.findByText('Comunicado A');
+    await act(() => i18n.changeLanguage('en'));
+
+    const row = screen.getByText('Comunicado A').closest('li') as HTMLElement;
+    expect(within(row).getByText('Live')).toBeInTheDocument();
+    expect(within(row).getByText(/^Informational · Patients and doctors · until /)).toBeInTheDocument();
+    const scheduled = screen.getByText('Comunicado B').closest('li') as HTMLElement;
+    expect(within(scheduled).getByText('Scheduled')).toBeInTheDocument();
+    expect(within(scheduled).getByText(/· starting /)).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Announcements' })).toHaveAttribute('aria-selected', 'true');
+
+    await user.click(screen.getByRole('button', { name: 'New announcement' }));
+    const panel = within(await screen.findByRole('dialog', { name: 'New announcement' }));
+    await user.click(panel.getByRole('button', { name: 'Publish' }));
+    expect(await panel.findByText('Enter the title (up to 80 characters).')).toBeInTheDocument();
+    expect(panel.getByText('Choose at least one role.')).toBeInTheDocument();
+    await user.click(panel.getByRole('button', { name: 'Cancel' }));
+
+    await user.click(within(row).getByRole('button', { name: 'Delete Comunicado A' }));
+    const confirm = within(await screen.findByRole('dialog', { name: 'Delete “Comunicado A”?' }));
+    expect(confirm.getByText(/This can't be undone/)).toBeInTheDocument();
+    expect(confirm.getByRole('button', { name: 'Delete announcement' })).toBeInTheDocument();
   });
 });

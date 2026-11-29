@@ -1,5 +1,9 @@
 import 'i18next';
+import type adminHome from '@/locales/pt/adminHome.json';
+import type adminSettings from '@/locales/pt/adminSettings.json';
+import type adminUsers from '@/locales/pt/adminUsers.json';
 import type announcements from '@/locales/pt/announcements.json';
+import type audit from '@/locales/pt/audit.json';
 import type auth from '@/locales/pt/auth.json';
 import type booking from '@/locales/pt/booking.json';
 import type bookings from '@/locales/pt/bookings.json';
@@ -14,6 +18,7 @@ import type notifications from '@/locales/pt/notifications.json';
 import type notificationsPage from '@/locales/pt/notificationsPage.json';
 import type patientHome from '@/locales/pt/patientHome.json';
 import type profile from '@/locales/pt/profile.json';
+import type reports from '@/locales/pt/reports.json';
 import type results from '@/locales/pt/results.json';
 import type visitTypes from '@/locales/pt/visitTypes.json';
 
@@ -21,7 +26,11 @@ declare module 'i18next' {
   interface CustomTypeOptions {
     defaultNS: 'common';
     resources: {
+      adminHome: typeof adminHome;
+      adminSettings: typeof adminSettings;
+      adminUsers: typeof adminUsers;
       announcements: typeof announcements;
+      audit: typeof audit;
       auth: typeof auth;
       booking: typeof booking;
       bookings: typeof bookings;
@@ -36,6 +45,7 @@ declare module 'i18next' {
       notificationsPage: typeof notificationsPage;
       patientHome: typeof patientHome;
       profile: typeof profile;
+      reports: typeof reports;
       results: typeof results;
       visitTypes: typeof visitTypes;
     };

@@ -17,7 +17,7 @@ const AVAILABILITY_DAYS = 30;
 const EMPTY_STATUSES = new Set([202, 204]);
 
 async function call<T>(
-  method: 'GET' | 'POST' | 'PUT',
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH',
   path: string,
   { token, data, params }: CallOptions = {},
 ) {
@@ -82,6 +82,9 @@ export const api = {
         params: { role },
       })
     ).count,
+  me: (token: string) => call<Schemas['Profile']>('GET', '/api/me', { token }),
+  setLocale: (token: string, locale: NonNullable<Schemas['UpdateProfileRequest']['locale']>) =>
+    call<Schemas['Profile']>('PATCH', '/api/me', { token, data: { locale } }),
   saveSchedule: (token: string, data: Schemas['SaveDoctorScheduleRequest']) =>
     call<Schemas['SavedDoctorSchedule']>('PUT', '/api/doctor/schedule', { token, data }),
   raiseActiveLimits: async (token: string) => {

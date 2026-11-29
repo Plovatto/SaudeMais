@@ -1,11 +1,12 @@
+import { useTranslation } from 'react-i18next';
 import { LuBuilding2, LuMapPin, LuPhone } from 'react-icons/lu';
 import { ActiveField } from '@components/forms/FormFields';
 import { FormTabs } from '@components/forms/FormTabs';
 import { FormShell } from '@components/forms/FormShell';
 import { Input } from '@components/ui';
 import { WEEKDAYS } from '@constants/weekdays';
+import { i18n } from '@lib/i18n';
 import { formatPhone } from '@lib/phone';
-import { plural } from '@lib/plural';
 import { queryKeys } from '@lib/query-keys';
 import { fromMinutes, toMinutes } from '@lib/time-of-day';
 import { CatalogCard } from './CatalogCard';
@@ -39,6 +40,7 @@ function toBody({ hours, ...values }: UnitValues) {
 }
 
 function UnitForm({ unit, onDone }: { unit: Unit | null; onDone: () => void }) {
+  const { t } = useTranslation(['adminSettings', 'common']);
   const form = useCatalogForm({
     schema: unitSchema,
     defaultValues: valuesOf(unit),
@@ -50,7 +52,7 @@ function UnitForm({ unit, onDone }: { unit: Unit | null; onDone: () => void }) {
       queryKeys.adminUsers.all,
       queryKeys.doctorSchedule,
     ],
-    success: unit ? 'Unidade atualizada.' : 'Unidade criada.',
+    success: unit ? t('units.updated') : t('units.created'),
     onDone,
   });
   const { errors, isSubmitting, submitCount } = form.formState;
@@ -58,35 +60,35 @@ function UnitForm({ unit, onDone }: { unit: Unit | null; onDone: () => void }) {
     <FormShell onSubmit={form.onSubmit} alert={form.alert} submitting={isSubmitting} onCancel={onDone}>
       <FormTabs
         id="unit-form"
-        label="Seções da unidade"
+        label={t('units.formTabs')}
         attempt={submitCount}
         tabs={[
           {
             value: 'dados',
-            label: 'Dados',
+            label: t('units.tabData'),
             invalid: Boolean(errors.name ?? errors.address ?? errors.phone),
             content: (
               <>
                 <Input
-                  label="Nome"
-                  placeholder="Ex.: Unidade Central"
+                  label={t('catalog.name')}
+                  placeholder={t('units.namePlaceholder')}
                   autoComplete="off"
                   error={errors.name?.message}
                   {...form.register('name')}
                 />
                 <Input
-                  label="Endereço"
-                  placeholder="Rua, número, bairro e cidade"
+                  label={t('units.addressLabel')}
+                  placeholder={t('units.addressPlaceholder')}
                   autoComplete="off"
                   icon={<LuMapPin />}
                   error={errors.address?.message}
                   {...form.register('address')}
                 />
                 <Input
-                  label="Telefone"
+                  label={t('common:fields.phone')}
                   type="tel"
                   inputMode="tel"
-                  placeholder="(11) 3333-4444"
+                  placeholder={t('units.phonePlaceholder')}
                   icon={<LuPhone />}
                   error={errors.phone?.message}
                   {...form.register('phone')}
@@ -95,8 +97,8 @@ function UnitForm({ unit, onDone }: { unit: Unit | null; onDone: () => void }) {
                   <ActiveField
                     control={form.control}
                     name="isActive"
-                    label="Unidade ativa"
-                    hint="Desativada, deixa de aparecer para quem agenda."
+                    label={t('units.activeLabel')}
+                    hint={t('catalog.inactiveHint.feminine')}
                   />
                 )}
               </>
@@ -104,7 +106,7 @@ function UnitForm({ unit, onDone }: { unit: Unit | null; onDone: () => void }) {
           },
           {
             value: 'horarios',
-            label: 'Horários',
+            label: t('units.tabHours'),
             invalid: Boolean(errors.hours),
             content: <HoursEditor control={form.control} register={form.register} errors={errors} />,
           },
@@ -116,23 +118,30 @@ function UnitForm({ unit, onDone }: { unit: Unit | null; onDone: () => void }) {
 
 const openDays = (unit: Unit) => {
   const count = unit.hours.length;
-  return count === 0 ? 'sem horário definido' : `aberta ${plural(count, 'dia', 'dias')} por semana`;
+  return count === 0
+    ? i18n.t('adminSettings:units.noHours')
+    : i18n.t('adminSettings:units.openDays', { count });
 };
 
 export function UnitsSection() {
+  const { t } = useTranslation('adminSettings');
   return (
     <CatalogCard<Unit>
       id="unidades"
-      title="Unidades"
+      title={t('units.title')}
       icon={<LuBuilding2 />}
-      addLabel="Adicionar unidade"
-      createLabel="Nova unidade"
-      editLabel="Editar unidade"
-      empty="Nenhuma unidade cadastrada."
-      statusLabels={['Ativa', 'Inativa']}
+      addLabel={t('units.add')}
+      createLabel={t('units.create')}
+      pagesLabel={t('units.pages')}
+      editLabel={t('units.edit')}
+      empty={t('units.empty')}
+      statusLabels={[t('catalog.status.activeFeminine'), t('catalog.status.inactiveFeminine')]}
       queryKey={queryKeys.catalog.units}
       load={unitsApi.list}
-      describe={(item) => ({ name: item.name, details: `${item.address} · ${openDays(item)}` })}
+      describe={(item) => ({
+        name: item.name,
+        details: t('units.details', { address: item.address, days: openDays(item) }),
+      })}
       renderForm={(item, close) => <UnitForm unit={item} onDone={close} />}
     />
   );

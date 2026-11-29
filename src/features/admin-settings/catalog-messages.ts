@@ -1,12 +1,14 @@
-export const catalogMessages = {
-  NOT_FOUND: 'Este item não existe mais. Atualize a lista.',
-} as const;
+import { i18n } from '@lib/i18n';
+import { liveLabels } from '@lib/live-labels';
 
-export const integrationMessages = {
-  NOT_FOUND: 'Esta integração não existe mais. Atualize a lista.',
-  NAME_TAKEN: 'Já existe uma integração com esse nome.',
-} as const;
+export const catalogMessages = liveLabels({}, ['NOT_FOUND'] as const, (code) =>
+  i18n.t(`adminSettings:messages.catalog.${code}`),
+);
 
-export const announcementMessages = {
-  NOT_FOUND: 'Este comunicado não existe mais. Atualize a lista.',
-} as const;
+export const integrationMessages = liveLabels({}, ['NOT_FOUND', 'NAME_TAKEN'] as const, (code) =>
+  i18n.t(`adminSettings:messages.integration.${code}`),
+);
+
+export const announcementMessages = liveLabels({}, ['NOT_FOUND'] as const, (code) =>
+  i18n.t(`adminSettings:messages.announcement.${code}`),
+);

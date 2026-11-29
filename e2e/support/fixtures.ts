@@ -39,11 +39,21 @@ export async function expectAccessible(page: Page) {
   expect(blocking).toEqual([]);
 }
 
-export async function signIn(page: Page, { email, password }: Pick<Person, 'email' | 'password'>) {
-  const form = page.getByRole('form', { name: 'Entrar' });
-  await form.getByRole('textbox', { name: 'E-mail' }).fill(email);
-  await form.getByLabel('Senha', { exact: true }).fill(password);
-  await form.getByRole('button', { name: 'Entrar' }).click();
+const SIGN_IN_LABELS = {
+  pt: { submit: 'Entrar', email: 'E-mail', password: 'Senha' },
+  en: { submit: 'Sign in', email: 'Email', password: 'Password' },
+};
+
+export async function signIn(
+  page: Page,
+  { email, password }: Pick<Person, 'email' | 'password'>,
+  language: keyof typeof SIGN_IN_LABELS = 'pt',
+) {
+  const labels = SIGN_IN_LABELS[language];
+  const form = page.getByRole('form', { name: labels.submit });
+  await form.getByRole('textbox', { name: labels.email }).fill(email);
+  await form.getByLabel(labels.password, { exact: true }).fill(password);
+  await form.getByRole('button', { name: labels.submit }).click();
 }
 
 export const openFromNav = (page: Page, label: string) =>

@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next';
+import { outcomeLabel } from '@components/reports/report-chart';
 import type { AdminInsights } from '@components/reports/reports-api';
 import { SectionCard, Skeleton, Swap } from '@components/ui';
 import { formatCount } from '@lib/number';
 import { ReportTable } from './ReportTable';
 
-const OUTCOME_COLUMNS = ['Realizados', 'Faltas', 'Cancelados'];
+const outcomeColumns = () => [outcomeLabel('completed'), outcomeLabel('noShow'), outcomeLabel('cancelled')];
 
 const counts = (values: readonly number[]) => values.map(formatCount);
 
@@ -41,13 +43,14 @@ export function InsightTables({ insights }: { insights: AdminInsights | undefine
 }
 
 function InsightLists({ insights }: { insights: AdminInsights }) {
+  const { t } = useTranslation(['reports', 'common']);
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
       <ListCard
-        title="Médicos com mais agendamentos"
-        empty="Nenhuma consulta no período."
-        rowHeader="Médico"
-        columns={['Agendamentos', ...OUTCOME_COLUMNS]}
+        title={t('insights.doctorsTitle')}
+        empty={t('empty.appointments')}
+        rowHeader={t('insights.doctor')}
+        columns={[t('words.bookings'), ...outcomeColumns()]}
         rows={insights.doctors.map(({ id, name, total, completed, noShow, cancelled }) => ({
           id,
           name,
@@ -55,10 +58,10 @@ function InsightLists({ insights }: { insights: AdminInsights }) {
         }))}
       />
       <ListCard
-        title="Agendamentos por unidade"
-        empty="Nenhum agendamento no período."
-        rowHeader="Unidade"
-        columns={['Total', 'Consultas', 'Exames', ...OUTCOME_COLUMNS]}
+        title={t('insights.unitsTitle')}
+        empty={t('empty.bookings')}
+        rowHeader={t('insights.unit')}
+        columns={[t('common:chart.total'), t('kinds.appointments'), t('kinds.exams'), ...outcomeColumns()]}
         rows={insights.units.map(
           ({ id, name, total, appointments, exams, completed, noShow, cancelled }) => ({
             id,

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { FormDropdown } from '@components/forms/FormFields';
 import { FormAlert, Input, Reveal, Skeleton, Swap } from '@components/ui';
@@ -30,6 +31,7 @@ export function DoctorProfileFields<T extends FieldValues>({
   disabled = false,
   autoFocus = false,
 }: DoctorProfileFieldsProps<T>) {
+  const { t } = useTranslation('adminUsers');
   const loading = catalog.loading && !catalog.error;
   const locked = disabled || catalog.error !== null;
   const specialtyOptions = toOptions(catalog.specialties);
@@ -45,19 +47,23 @@ export function DoctorProfileFields<T extends FieldValues>({
           <FormDropdown
             control={form.control}
             name={names.specialtyId}
-            label="Especialidade"
-            placeholder="Escolha a especialidade"
+            label={t('doctor.fields.specialty')}
+            placeholder={t('doctor.fields.specialtyPlaceholder')}
             options={specialtyOptions}
             disabled={locked}
             autoFocus={autoFocus}
           />
           <div className="grid gap-5 sm:grid-cols-[1fr_8rem]">
             <Input
-              label={catalog.council ? `Número do ${catalog.council}` : 'Número do registro profissional'}
+              label={
+                catalog.council
+                  ? t('doctor.fields.councilNumber', { council: catalog.council })
+                  : t('doctor.fields.registryNumber')
+              }
               inputMode="numeric"
               autoComplete="off"
-              placeholder="Ex.: 123456"
-              hint={catalog.council ? undefined : 'O conselho depende da especialidade escolhida.'}
+              placeholder={t('doctor.fields.registryPlaceholder')}
+              hint={catalog.council ? undefined : t('doctor.fields.registryHint')}
               disabled={locked}
               error={registryNumberError}
               {...form.register(names.registryNumber)}
@@ -65,8 +71,8 @@ export function DoctorProfileFields<T extends FieldValues>({
             <FormDropdown
               control={form.control}
               name={names.registryUf}
-              label="UF"
-              placeholder="UF"
+              label={t('doctor.fields.uf')}
+              placeholder={t('doctor.fields.ufPlaceholder')}
               options={UF_OPTIONS}
               disabled={locked}
             />
@@ -74,8 +80,8 @@ export function DoctorProfileFields<T extends FieldValues>({
           <FormDropdown
             control={form.control}
             name={names.unitId}
-            label="Unidade"
-            placeholder="Escolha a unidade"
+            label={t('doctor.fields.unit')}
+            placeholder={t('doctor.fields.unitPlaceholder')}
             options={unitOptions}
             disabled={locked}
           />

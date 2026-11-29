@@ -19,6 +19,7 @@ export interface CatalogCardProps<T extends CatalogItem> {
   icon: ReactNode;
   addLabel: string;
   createLabel: string;
+  pagesLabel: string;
   editLabel: string;
   empty: string;
   statusLabels: readonly [active: string, inactive: string];
@@ -36,6 +37,7 @@ export function CatalogCard<T extends CatalogItem>({
   icon,
   addLabel,
   createLabel,
+  pagesLabel,
   editLabel,
   empty,
   statusLabels,
@@ -56,7 +58,7 @@ export function CatalogCard<T extends CatalogItem>({
     >
       <PagedList
         param={`pagina-${id}`}
-        label={`Páginas de ${title.toLowerCase()}`}
+        label={pagesLabel}
         queryKey={queryKey}
         load={load}
         messages={catalogMessages}

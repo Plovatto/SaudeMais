@@ -1,0 +1,362 @@
+{
+  "page": {
+    "title": "Configurações",
+    "subtitle": "Regras que valem para toda a clínica.",
+    "save": "Salvar configurações",
+    "saving": "Salvando",
+    "tabsLabel": "Seções das configurações",
+    "ctaSub": "Valem para toda a clínica",
+    "tabs": {
+      "agendamento": "Agendamento",
+      "unidades": "Unidades",
+      "catalogo": "Catálogo",
+      "integracoes": "Integrações",
+      "comunicados": "Comunicados"
+    }
+  },
+  "messages": {
+    "catalog": {
+      "NOT_FOUND": "Este item não existe mais. Atualize a lista."
+    },
+    "integration": {
+      "NOT_FOUND": "Esta integração não existe mais. Atualize a lista.",
+      "NAME_TAKEN": "Já existe uma integração com esse nome."
+    },
+    "announcement": {
+      "NOT_FOUND": "Este comunicado não existe mais. Atualize a lista."
+    }
+  },
+  "validation": {
+    "range": "Use de {{min}} a {{max}}.",
+    "hoursRange": "Use de {{min}} a {{max}} horas.",
+    "daysRange": "Use de {{min}} a {{max}} dias.",
+    "minutesRange": "Use de {{min}} a {{max}} minutos.",
+    "multipleOfFive": "Use múltiplos de 5 minutos.",
+    "name": "Informe o nome (2 a 80 caracteres).",
+    "council": "Use a sigla do conselho, com 3 a 10 letras (ex.: CRM).",
+    "timeStart": "Use o formato 08:00.",
+    "timeEnd": "Use o formato 18:00.",
+    "closeAfterOpen": "O fechamento precisa ser depois da abertura.",
+    "address": "Informe o endereço (5 a 200 caracteres).",
+    "phone": "Informe o telefone com DDD.",
+    "examCode": "Use letras minúsculas, números e _, começando por letra (ex.: hemograma).",
+    "examKind": "Escolha o tipo.",
+    "examType": "Escolha o exame.",
+    "capacity": "Use de 1 a 50 exames ao mesmo tempo.",
+    "announcementTitle": "Informe o título (até 80 caracteres).",
+    "announcementBody": "Escreva a mensagem (até 500 caracteres).",
+    "audience": "Escolha ao menos um perfil.",
+    "endAfterNow": "O fim precisa ser depois de agora.",
+    "endAfterStart": "O fim precisa ser depois do início."
+  },
+  "catalog": {
+    "name": "Nome",
+    "exampleDuration": "Ex.: 30",
+    "minutesShort": "{{minutes}} min",
+    "status": {
+      "active": "Ativo",
+      "inactive": "Inativo",
+      "activeFeminine": "Ativa",
+      "inactiveFeminine": "Inativa"
+    },
+    "inactiveHint": {
+      "masculine": "Desativado, deixa de aparecer para quem agenda.",
+      "feminine": "Desativada, deixa de aparecer para quem agenda."
+    }
+  },
+  "specialties": {
+    "title": "Especialidades",
+    "add": "Adicionar especialidade",
+    "create": "Nova especialidade",
+    "edit": "Editar especialidade",
+    "empty": "Nenhuma especialidade cadastrada.",
+    "pages": "Páginas de especialidades",
+    "details": "{{council}} · consultas de {{minutes}} min",
+    "namePlaceholder": "Ex.: Cardiologia",
+    "councilLabel": "Conselho profissional",
+    "councilPlaceholder": "Ex.: CRM",
+    "councilHint": "Sigla do conselho que registra quem atende (ex.: CRM, CRN, CRP).",
+    "durationLabel": "Duração da consulta (minutos)",
+    "durationHint": "Múltiplos de 5, de 10 a 240. Vale para novos agendamentos.",
+    "activeLabel": "Especialidade ativa",
+    "created": "Especialidade criada.",
+    "updated": "Especialidade atualizada."
+  },
+  "units": {
+    "title": "Unidades",
+    "add": "Adicionar unidade",
+    "create": "Nova unidade",
+    "edit": "Editar unidade",
+    "empty": "Nenhuma unidade cadastrada.",
+    "pages": "Páginas de unidades",
+    "details": "{{address}} · {{days}}",
+    "noHours": "sem horário definido",
+    "openDays_one": "aberta {{count}} dia por semana",
+    "openDays_other": "aberta {{count}} dias por semana",
+    "formTabs": "Seções da unidade",
+    "tabData": "Dados",
+    "tabHours": "Horários",
+    "namePlaceholder": "Ex.: Unidade Central",
+    "addressLabel": "Endereço",
+    "addressPlaceholder": "Rua, número, bairro e cidade",
+    "phonePlaceholder": "(11) 3333-4444",
+    "activeLabel": "Unidade ativa",
+    "created": "Unidade criada.",
+    "updated": "Unidade atualizada."
+  },
+  "hours": {
+    "legend": "Horário de funcionamento",
+    "opens": "Abre",
+    "closes": "Fecha",
+    "closed": "Fechada",
+    "toDefine": "Horário a definir",
+    "dayHours": "Horário de {{day}}",
+    "field": "{{label}} ({{day}})"
+  },
+  "examTypes": {
+    "title": "Tipos de exame",
+    "add": "Adicionar tipo de exame",
+    "create": "Novo tipo de exame",
+    "edit": "Editar tipo de exame",
+    "empty": "Nenhum tipo de exame cadastrado.",
+    "pages": "Páginas de tipos de exame",
+    "details": "{{kind}} · {{minutes}} min · código {{code}}",
+    "kind": {
+      "lab": "Laboratorial",
+      "imaging": "Imagem"
+    },
+    "kindHint": {
+      "lab": "Coleta e análise de amostras",
+      "imaging": "Raio-X, ultrassom e tomografia"
+    },
+    "namePlaceholder": "Ex.: Hemograma completo",
+    "codeLabel": "Código",
+    "codePlaceholder": "Ex.: hemograma_completo",
+    "codeHint": "Usado na integração com o laboratório. Letras minúsculas, números e _.",
+    "kindLabel": "Tipo",
+    "kindPlaceholder": "Escolha o tipo",
+    "durationLabel": "Duração (minutos)",
+    "durationHint": "Múltiplos de 5, de 5 a 240.",
+    "notesLabel": "Preparo (opcional)",
+    "notesPlaceholder": "Ex.: Jejum de 8 horas antes do exame",
+    "notesHint": "Orientações exibidas a quem agenda, como jejum.",
+    "activeLabel": "Tipo de exame ativo",
+    "created": "Tipo de exame criado.",
+    "updated": "Tipo de exame atualizado."
+  },
+  "offers": {
+    "title": "Exames por unidade",
+    "offer": "Oferecer exame",
+    "edit": "Editar {{name}}",
+    "unitLabel": "Unidade",
+    "unitsLoading": "Carregando unidades…",
+    "unitPlaceholder": "Escolha a unidade",
+    "chooseUnit": "Escolha uma unidade para ver os exames que ela faz.",
+    "empty": "Nenhum exame oferecido nesta unidade.",
+    "pages": "Páginas de exames da unidade",
+    "capacityDetails": "{{count}} ao mesmo tempo",
+    "allOffered": "Todos os tipos de exame ativos já são oferecidos nesta unidade.",
+    "examLabel": "Exame",
+    "examPlaceholder": "Escolha o exame",
+    "capacityLabel": "Exames ao mesmo tempo",
+    "capacityPlaceholder": "Ex.: 5",
+    "capacityHint": "Quantos exames iguais a unidade faz no mesmo horário, de 1 a 50.",
+    "activeLabel": "Oferta ativa",
+    "activeHint": "Desativada, a unidade deixa de receber agendamentos deste exame.",
+    "saved": "Oferta salva."
+  },
+  "policy": {
+    "formLabel": "Regras da clínica",
+    "saved": "Configurações salvas.",
+    "before": "{{time}} antes",
+    "after": "{{time}} depois",
+    "noDeadline": "Sem prazo",
+    "noLead": "Sem antecedência",
+    "notAllowed": "Não permitir",
+    "groups": {
+      "booking": "Agendamento",
+      "routines": "Lembretes e rotinas",
+      "retention": "Retenção de dados"
+    },
+    "units": {
+      "minute_one": "{{count}} minuto",
+      "minute_other": "{{count}} minutos",
+      "hour_one": "{{count}} hora",
+      "hour_other": "{{count}} horas",
+      "day_one": "{{count}} dia",
+      "day_other": "{{count}} dias",
+      "week_one": "{{count}} semana",
+      "week_other": "{{count}} semanas",
+      "year_one": "{{count}} ano",
+      "year_other": "{{count}} anos",
+      "time_one": "{{count}} vez",
+      "time_other": "{{count}} vezes",
+      "booking_one": "{{count}} agendamento",
+      "booking_other": "{{count}} agendamentos",
+      "appointment_one": "{{count}} consulta",
+      "appointment_other": "{{count}} consultas",
+      "exam_one": "{{count}} exame",
+      "exam_other": "{{count}} exames"
+    },
+    "hints": {
+      "recommended": "Recomendado",
+      "max": "Máximo",
+      "min": "Mínimo",
+      "stricter": "Mais rígido",
+      "flexible": "Mais flexível",
+      "untilLastSlot": "Até o último horário livre",
+      "halfHourBefore": "Meia hora antes",
+      "hourBefore": "Uma hora antes",
+      "sameDayFits": "Para encaixes do mesmo dia",
+      "halfDayBefore": "Meio dia antes",
+      "dayBefore": "Um dia antes",
+      "twoDaysBefore": "Dois dias antes",
+      "oneMonth": "Um mês",
+      "twoMonths": "Dois meses",
+      "threeMonths": "Três meses",
+      "sixMonths": "Seis meses",
+      "oneYear": "Um ano",
+      "untilScheduled": "Até o horário marcado",
+      "cancelAndRebook": "Só cancelando e agendando de novo",
+      "weekBefore": "Uma semana antes"
+    },
+    "rows": {
+      "minLeadMinutes": {
+        "title": "Antecedência mínima",
+        "description": "Quanto tempo antes o paciente precisa agendar."
+      },
+      "bookingHorizonDays": {
+        "title": "Agenda aberta",
+        "description": "Até quantos dias à frente o paciente consegue agendar."
+      },
+      "appointmentLateWindowHours": {
+        "title": "Prazo para cancelar consultas",
+        "description": "Depois disso, o cancelamento fica registrado como tardio e a consulta não pode ser reagendada."
+      },
+      "examLateWindowHours": {
+        "title": "Prazo para cancelar exames",
+        "description": "Depois disso, o cancelamento fica registrado como tardio e o exame não pode ser reagendado."
+      },
+      "maxReschedules": {
+        "title": "Reagendamentos",
+        "description": "Quantas vezes o paciente pode trocar o horário de um mesmo agendamento."
+      },
+      "maxActiveBookings": {
+        "title": "Agendamentos ativos por paciente",
+        "description": "Quantas consultas e exames futuros, somados, cada paciente pode ter ao mesmo tempo."
+      },
+      "maxActiveAppointments": {
+        "title": "Consultas ativas por paciente",
+        "description": "Quantas consultas futuras cada paciente pode ter ao mesmo tempo."
+      },
+      "maxActiveExams": {
+        "title": "Exames ativos por paciente",
+        "description": "Quantos exames futuros cada paciente pode ter ao mesmo tempo."
+      },
+      "reminderLeadHours": {
+        "title": "Lembrete por e-mail",
+        "description": "Quanto tempo antes do horário o paciente recebe o lembrete de um agendamento confirmado."
+      },
+      "autoCompleteAfterHours": {
+        "title": "Conclusão automática",
+        "description": "Quanto tempo depois do início uma consulta confirmada sem registro do médico passa a concluída."
+      },
+      "notificationRetentionDays": {
+        "title": "Notificações",
+        "description": "Por quanto tempo as notificações ficam guardadas antes da limpeza automática."
+      },
+      "auditRetentionDays": {
+        "title": "Registros de auditoria",
+        "description": "Por quanto tempo o histórico de ações administrativas fica guardado."
+      }
+    }
+  },
+  "announcements": {
+    "title": "Comunicados",
+    "description": "Avisos que aparecem no topo do app para os perfis escolhidos.",
+    "all": "Todos",
+    "statusLabel": "Situação dos comunicados",
+    "create": "Novo comunicado",
+    "edit": "Editar comunicado",
+    "pages": "Páginas de comunicados",
+    "empty": "Nenhum comunicado por aqui.",
+    "status": {
+      "active": { "label": "No ar", "filter": "No ar" },
+      "scheduled": { "label": "Agendado", "filter": "Agendados" },
+      "ended": { "label": "Encerrado", "filter": "Encerrados" }
+    },
+    "schedule": {
+      "range": "de {{start}} até {{end}}",
+      "from": "a partir de {{start}}",
+      "endedAt": "encerrado em {{end}}",
+      "ended": "encerrado",
+      "until": "até {{end}}",
+      "noEnd": "sem data para sair"
+    },
+    "meta": "{{severity}} · {{audience}} · {{schedule}}",
+    "editRow": "Editar",
+    "editRowLabel": "Editar {{title}}",
+    "deleteRow": "Apagar",
+    "deleteRowLabel": "Apagar {{title}}",
+    "titleLabel": "Título",
+    "titlePlaceholder": "Ex.: Manutenção programada",
+    "bodyLabel": "Mensagem",
+    "bodyPlaceholder": "Ex.: O sistema ficará fora do ar no sábado, das 2h às 4h.",
+    "bodyHint": "Texto simples, até 500 caracteres. Aparece como foi escrito.",
+    "severityLegend": "Importância",
+    "audienceLegend": "Para quem",
+    "startsLabel": "Início",
+    "startsHint": "Em branco, entra no ar ao publicar.",
+    "endsLabel": "Fim",
+    "endsHint": "Em branco, fica no ar até ser apagado.",
+    "publish": "Publicar",
+    "published": "Comunicado publicado.",
+    "updated": "Comunicado atualizado.",
+    "deleted": "Comunicado apagado.",
+    "confirm": {
+      "title": "Apagar “{{title}}”?",
+      "titleFallback": "Apagar o comunicado?",
+      "description": "Ele some na hora para quem o via. Não é possível desfazer.",
+      "confirm": "Apagar comunicado"
+    }
+  },
+  "integrations": {
+    "title": "Integrações",
+    "description": "Chaves de API para o laboratório enviar resultados de exame.",
+    "add": "Adicionar integração",
+    "create": "Nova integração",
+    "pages": "Páginas de integrações",
+    "empty": "Nenhuma integração criada.",
+    "namePlaceholder": "Ex.: Laboratório Central",
+    "nameHint": "Nome do laboratório ou sistema que vai usar a chave.",
+    "submit": "Criar integração",
+    "created": "Integração criada.",
+    "createdAt": "Criada em {{date}}",
+    "revokedAt": "Revogada em {{date}}",
+    "lastUse": "Último uso:",
+    "neverUsed": "Nunca usada",
+    "statusRevoked": "Revogada",
+    "statusActive": "Ativa",
+    "revoke": "Revogar",
+    "revokeLabel": "Revogar {{name}}",
+    "revoked": "Chave de {{name}} revogada.",
+    "confirm": {
+      "title": "Revogar a chave de {{name}}?",
+      "titleFallback": "Revogar a chave?",
+      "description": "O laboratório perde o acesso na hora: as próximas chamadas com esta chave serão recusadas. Não é possível desfazer; para integrar de novo, crie outra integração. Os resultados já recebidos continuam guardados.",
+      "confirm": "Revogar chave"
+    }
+  },
+  "apiKey": {
+    "title": "Chave da integração",
+    "description": "Use esta chave no cabeçalho X-Api-Key das chamadas do laboratório.",
+    "warning": "Esta chave não será exibida de novo. Copie e guarde em local seguro antes de fechar.",
+    "label": "Chave de API",
+    "copy": "Copiar",
+    "done": "Já copiei",
+    "status": {
+      "copied": "Chave copiada.",
+      "manual": "Não foi possível copiar automaticamente. A chave está selecionada para você copiar."
+    }
+  }
+}

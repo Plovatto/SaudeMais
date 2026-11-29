@@ -1,5 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { i18n } from '@lib/i18n';
 import { renderApp } from '@/test/render-app';
 import { page, serveSettings as serve } from '@/test/settings-fixtures';
 
@@ -232,5 +233,53 @@ describe('admin integrations', () => {
     expect(await screen.findByText('Esta integração não existe mais. Atualize a lista.')).toBeInTheDocument();
     expect(await screen.findByText('Nenhuma integração criada.')).toBeInTheDocument();
     expect(listCalls(calls).length).toBeGreaterThan(1);
+  });
+});
+
+describe('admin integrations in English', () => {
+  afterEach(async () => {
+    await act(() => i18n.changeLanguage('pt'));
+  });
+
+  it('lists clients and shows the key dialog in English', async () => {
+    serve({
+      '/api/admin/integration-clients': (method) =>
+        method === 'POST'
+          ? { status: 201, body: { ...client('N'), apiKey: API_KEY } }
+          : {
+              status: 200,
+              body: page([client('A'), client('B', { revokedAt: '2026-11-12T12:00:00.000Z' })]),
+            },
+    });
+    const { user } = renderApp(PATH);
+    await screen.findByText('Laboratório A');
+    await act(() => i18n.changeLanguage('en'));
+
+    const active = screen.getByText('Laboratório A').closest('li') as HTMLElement;
+    const revoked = screen.getByText('Laboratório B').closest('li') as HTMLElement;
+    expect(within(active).getByText('Active')).toBeInTheDocument();
+    expect(within(active).getByText('Never used')).toBeInTheDocument();
+    expect(within(active).getByText(/^Created /)).toBeInTheDocument();
+    expect(within(active).getByRole('button', { name: 'Revoke Laboratório A' })).toBeInTheDocument();
+    expect(within(revoked).getByText('Revoked')).toBeInTheDocument();
+    expect(within(revoked).getByText(/^Revoked /)).toBeInTheDocument();
+
+    await user.click(within(active).getByRole('button', { name: 'Revoke Laboratório A' }));
+    const confirm = within(await screen.findByRole('dialog', { name: 'Revoke the Laboratório A key?' }));
+    expect(confirm.getByText(/further calls with this key will be rejected/)).toBeInTheDocument();
+    await user.click(confirm.getByRole('button', { name: 'Cancel' }));
+
+    await user.click(screen.getByRole('button', { name: 'Add integration' }));
+    const panel = await screen.findByRole('dialog', { name: 'New integration' });
+    await user.type(within(panel).getByLabelText('Name'), 'Central Lab');
+    await user.click(within(panel).getByRole('button', { name: 'Create integration' }));
+
+    const keyDialog = await screen.findByRole('dialog', { name: 'Integration key' });
+    expect(within(keyDialog).getByLabelText('API key')).toHaveValue(API_KEY);
+    expect(within(keyDialog).getByText(/won't be shown again/)).toBeInTheDocument();
+    await user.click(within(keyDialog).getByRole('button', { name: 'Copy' }));
+    expect(within(keyDialog).getByRole('status')).toHaveTextContent('Key copied.');
+    await user.click(within(keyDialog).getByRole('button', { name: "I've copied it" }));
+    expect(screen.queryByRole('dialog', { name: 'Integration key' })).not.toBeInTheDocument();
   });
 });

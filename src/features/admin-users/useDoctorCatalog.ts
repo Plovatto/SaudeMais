@@ -1,3 +1,4 @@
+import { i18n } from '@lib/i18n';
 import { useActiveSpecialties, useActiveUnits } from '@hooks/useActiveCatalog';
 import type { AdminUserDetail } from './users-api';
 
@@ -8,7 +9,10 @@ interface Choice {
 
 const withCurrent = (active: Choice[], current: Choice | undefined): Choice[] =>
   current && !active.some((item) => item.id === current.id)
-    ? [...active, { id: current.id, name: `${current.name} (desativada)` }]
+    ? [
+        ...active,
+        { id: current.id, name: i18n.t('adminUsers:doctor.inactiveOption', { name: current.name }) },
+      ]
     : active;
 
 export function useDoctorCatalog(profile: AdminUserDetail['doctorProfile'], specialtyId: string) {

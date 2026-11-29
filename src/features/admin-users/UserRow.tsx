@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Avatar, ListRow } from '@components/ui';
 import { RoleSummary, StatusBadge } from './UserBadges';
 import type { AdminUser } from './users-api';
@@ -9,6 +10,7 @@ export interface UserRowProps {
 }
 
 export function UserRow({ user, isSelf, onOpen }: UserRowProps) {
+  const { t } = useTranslation('adminUsers');
   const inactive = user.deactivatedAt !== null;
   const [local = '', domain = ''] = user.email.split('@');
   return (
@@ -20,7 +22,7 @@ export function UserRow({ user, isSelf, onOpen }: UserRowProps) {
       title={user.fullName}
       meta={
         <>
-          {isSelf && 'Você · '}
+          {isSelf && `${t('self')} · `}
           {local}@<wbr />
           {domain}
         </>

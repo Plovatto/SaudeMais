@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { LuStethoscope } from 'react-icons/lu';
 import { ActiveField } from '@components/forms/FormFields';
 import { FormShell } from '@components/forms/FormShell';
@@ -16,6 +17,7 @@ const valuesOf = (specialty: Specialty | null) => ({
 });
 
 function SpecialtyForm({ specialty, onDone }: { specialty: Specialty | null; onDone: () => void }) {
+  const { t } = useTranslation('adminSettings');
   const form = useCatalogForm({
     schema: specialtySchema,
     defaultValues: valuesOf(specialty),
@@ -27,34 +29,34 @@ function SpecialtyForm({ specialty, onDone }: { specialty: Specialty | null; onD
       queryKeys.adminUsers.all,
       queryKeys.doctorSchedule,
     ],
-    success: specialty ? 'Especialidade atualizada.' : 'Especialidade criada.',
+    success: specialty ? t('specialties.updated') : t('specialties.created'),
     onDone,
   });
   const { errors, isSubmitting } = form.formState;
   return (
     <FormShell onSubmit={form.onSubmit} alert={form.alert} submitting={isSubmitting} onCancel={onDone}>
       <Input
-        label="Nome"
-        placeholder="Ex.: Cardiologia"
+        label={t('catalog.name')}
+        placeholder={t('specialties.namePlaceholder')}
         autoComplete="off"
         error={errors.name?.message}
         {...form.register('name')}
       />
       <Input
-        label="Conselho profissional"
-        placeholder="Ex.: CRM"
-        hint="Sigla do conselho que registra quem atende (ex.: CRM, CRN, CRP)."
+        label={t('specialties.councilLabel')}
+        placeholder={t('specialties.councilPlaceholder')}
+        hint={t('specialties.councilHint')}
         autoComplete="off"
         error={errors.council?.message}
         {...form.register('council')}
       />
       <Input
-        label="Duração da consulta (minutos)"
-        placeholder="Ex.: 30"
+        label={t('specialties.durationLabel')}
+        placeholder={t('catalog.exampleDuration')}
         type="number"
         inputMode="numeric"
         step={5}
-        hint="Múltiplos de 5, de 10 a 240. Vale para novos agendamentos."
+        hint={t('specialties.durationHint')}
         error={errors.appointmentDurationMin?.message}
         {...form.register('appointmentDurationMin', { valueAsNumber: true })}
       />
@@ -62,8 +64,8 @@ function SpecialtyForm({ specialty, onDone }: { specialty: Specialty | null; onD
         <ActiveField
           control={form.control}
           name="isActive"
-          label="Especialidade ativa"
-          hint="Desativada, deixa de aparecer para quem agenda."
+          label={t('specialties.activeLabel')}
+          hint={t('catalog.inactiveHint.feminine')}
         />
       )}
     </FormShell>
@@ -71,21 +73,26 @@ function SpecialtyForm({ specialty, onDone }: { specialty: Specialty | null; onD
 }
 
 export function SpecialtiesSection() {
+  const { t } = useTranslation('adminSettings');
   return (
     <CatalogCard<Specialty>
       id="especialidades"
-      title="Especialidades"
+      title={t('specialties.title')}
       icon={<LuStethoscope />}
-      addLabel="Adicionar especialidade"
-      createLabel="Nova especialidade"
-      editLabel="Editar especialidade"
-      empty="Nenhuma especialidade cadastrada."
-      statusLabels={['Ativa', 'Inativa']}
+      addLabel={t('specialties.add')}
+      createLabel={t('specialties.create')}
+      pagesLabel={t('specialties.pages')}
+      editLabel={t('specialties.edit')}
+      empty={t('specialties.empty')}
+      statusLabels={[t('catalog.status.activeFeminine'), t('catalog.status.inactiveFeminine')]}
       queryKey={queryKeys.catalog.specialties}
       load={specialtiesApi.list}
       describe={(item) => ({
         name: item.name,
-        details: `${item.council} · consultas de ${item.appointmentDurationMin} min`,
+        details: t('specialties.details', {
+          council: item.council,
+          minutes: item.appointmentDurationMin,
+        }),
       })}
       renderForm={(item, close) => <SpecialtyForm specialty={item} onDone={close} />}
     />

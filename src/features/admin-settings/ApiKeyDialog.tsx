@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { LuCheck, LuCopy } from 'react-icons/lu';
 import { Button, Dialog, FormAlert, Input } from '@components/ui';
 
@@ -9,18 +10,15 @@ export interface ApiKeyDialogProps {
   fallbackFocus: RefObject<HTMLElement | null>;
 }
 
-const copyStatus = {
-  idle: '',
-  copied: 'Chave copiada.',
-  manual: 'Não foi possível copiar automaticamente. A chave está selecionada para você copiar.',
-};
+type CopyStatus = 'idle' | 'copied' | 'manual';
 
 const COPIED_ICON_MS = 1500;
 
 export function ApiKeyDialog({ apiKey, onClose, fallbackFocus }: ApiKeyDialogProps) {
+  const { t } = useTranslation('adminSettings');
   const inputRef = useRef<HTMLInputElement>(null);
   const copyRef = useRef<HTMLButtonElement>(null);
-  const [status, setStatus] = useState<keyof typeof copyStatus>('idle');
+  const [status, setStatus] = useState<CopyStatus>('idle');
   const [confirmed, setConfirmed] = useState(false);
   const [restored, setRestored] = useState(false);
 
@@ -60,8 +58,8 @@ export function ApiKeyDialog({ apiKey, onClose, fallbackFocus }: ApiKeyDialogPro
     <Dialog
       open={apiKey !== null}
       onClose={close}
-      title="Chave da integração"
-      description="Use esta chave no cabeçalho X-Api-Key das chamadas do laboratório."
+      title={t('apiKey.title')}
+      description={t('apiKey.description')}
       dismissible={false}
       initialFocus={copyRef}
       fallbackFocus={fallbackFocus}
@@ -69,11 +67,11 @@ export function ApiKeyDialog({ apiKey, onClose, fallbackFocus }: ApiKeyDialogPro
       {apiKey !== null && (
         <>
           <FormAlert tone="warning" role="note">
-            Esta chave não será exibida de novo. Copie e guarde em local seguro antes de fechar.
+            {t('apiKey.warning')}
           </FormAlert>
           <Input
             ref={inputRef}
-            label="Chave de API"
+            label={t('apiKey.label')}
             value={apiKey}
             readOnly
             spellCheck={false}
@@ -83,7 +81,7 @@ export function ApiKeyDialog({ apiKey, onClose, fallbackFocus }: ApiKeyDialogPro
           />
           <div className="flex flex-wrap items-center justify-end gap-3">
             <p role="status" className="text-text-secondary min-w-0 flex-1 basis-48 text-sm">
-              {copyStatus[status]}
+              {status === 'idle' ? '' : t(`apiKey.status.${status}`)}
             </p>
             <Button
               ref={copyRef}
@@ -97,9 +95,9 @@ export function ApiKeyDialog({ apiKey, onClose, fallbackFocus }: ApiKeyDialogPro
               }
               onClick={() => void copy(apiKey)}
             >
-              Copiar
+              {t('apiKey.copy')}
             </Button>
-            <Button onClick={close}>Já copiei</Button>
+            <Button onClick={close}>{t('apiKey.done')}</Button>
           </div>
         </>
       )}

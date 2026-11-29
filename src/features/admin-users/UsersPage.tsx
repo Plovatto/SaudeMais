@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuPlus, LuSearchX, LuUsers } from 'react-icons/lu';
 import { PagedResults } from '@components/bookings/PagedResults';
 import { PageHeader } from '@components/layout/PageHeader';
@@ -20,7 +21,8 @@ import { useSearchParam } from '@hooks/useSearchParam';
 import { useSettledKey } from '@hooks/useSettledKey';
 import { useTabbedList } from '@hooks/useTabbedList';
 import { useCurrentUser } from '@lib/auth/useSession';
-import { plural } from '@lib/plural';
+import { i18n } from '@lib/i18n';
+import { liveLabels } from '@lib/live-labels';
 import { queryKeys } from '@lib/query-keys';
 import { UserPanel } from './UserPanel';
 import { UserRow } from './UserRow';
@@ -32,26 +34,41 @@ import {
   type UserStatusFilter,
 } from './users-api';
 
+type FilterKey =
+  | 'tabs.all'
+  | 'tabs.patients'
+  | 'tabs.doctors'
+  | 'tabs.admins'
+  | `situations.${'all' | 'active' | 'inactive'}`;
+
+const filterOption = <
+  Value extends string,
+  const Extra extends { role: UserRoleFilter } | { status: UserStatusFilter },
+>(
+  value: Value,
+  key: FilterKey,
+  extra: Extra,
+) => liveLabels({ value, ...extra }, ['label'], () => i18n.t(`adminUsers:list.filters.${key}`));
+
 const ROLE_TABS = [
-  { value: 'todos', label: 'Todos', role: '' },
-  { value: 'pacientes', label: 'Pacientes', role: 'patient' },
-  { value: 'medicos', label: 'Médicos', role: 'doctor' },
-  { value: 'administradores', label: 'Administradores', role: 'admin' },
-] as const satisfies readonly { value: string; label: string; role: UserRoleFilter }[];
+  filterOption('todos', 'tabs.all', { role: '' }),
+  filterOption('pacientes', 'tabs.patients', { role: 'patient' }),
+  filterOption('medicos', 'tabs.doctors', { role: 'doctor' }),
+  filterOption('administradores', 'tabs.admins', { role: 'admin' }),
+] as const;
 
 const STATUS_OPTIONS = [
-  { value: 'todos', label: 'Todas as situações', status: '' },
-  { value: 'ativos', label: 'Ativos', status: 'active' },
-  { value: 'inativos', label: 'Inativos', status: 'inactive' },
-] as const satisfies readonly { value: string; label: string; status: UserStatusFilter }[];
+  filterOption('todos', 'situations.all', { status: '' }),
+  filterOption('ativos', 'situations.active', { status: 'active' }),
+  filterOption('inativos', 'situations.inactive', { status: 'inactive' }),
+] as const;
 
 type RoleTab = (typeof ROLE_TABS)[number]['value'];
 
 const TABS_ID = 'admin-users';
 
-const found = (total: number) => plural(total, 'usuário encontrado', 'usuários encontrados');
-
 export function UsersPage() {
+  const { t } = useTranslation('adminUsers');
   const currentUser = useCurrentUser();
   const results = useRef<HTMLParagraphElement>(null);
   const tabsScroller = useRef<HTMLDivElement>(null);
@@ -82,18 +99,18 @@ export function UsersPage() {
   return (
     <>
       <PageHeader
-        title="Usuários"
-        subtitle="Pessoas com acesso ao Saúde+ e o que cada uma pode fazer."
+        title={t('list.title')}
+        subtitle={t('list.subtitle')}
         action={
           <Button icon={<LuPlus />} aria-haspopup="dialog" onClick={() => setUserParam(NEW_USER)}>
-            Novo usuário
+            {t('list.newUser')}
           </Button>
         }
       />
       <div ref={tabsScroller} data-fade={tabsFade} className={`overflow-x-auto ${scrollFadeClass}`}>
         <Tabs<RoleTab>
           id={TABS_ID}
-          label="Filtrar por perfil"
+          label={t('list.filters.roleLabel')}
           variant="line"
           items={ROLE_TABS}
           value={list.tab.value}
@@ -104,17 +121,17 @@ export function UsersPage() {
       <TabPanel tabsId={TABS_ID} value={list.tab.value} className="mt-4 flex flex-col gap-3">
         <Card className="flex flex-col gap-3 p-3 sm:flex-row lg:p-4">
           <SearchInput
-            label="Buscar usuários"
-            placeholder="Buscar por nome ou e-mail"
+            label={t('list.search.label')}
+            placeholder={t('list.search.placeholder')}
             value={search}
             maxLength={120}
             onChange={(event) => setSearch(event.target.value)}
             className="sm:flex-1"
           />
           <Dropdown
-            label="Situação"
+            label={t('list.filters.situationLabel')}
             labelHidden
-            placeholder="Todas as situações"
+            placeholder={t('list.filters.situations.all')}
             options={STATUS_OPTIONS}
             value={statusOption.value}
             onChange={(value) => setStatusParam(value, RESET_PAGE)}
@@ -123,18 +140,16 @@ export function UsersPage() {
         </Card>
         <PagedResults<AdminUser>
           bare
-          listLabel="Lista de usuários"
+          listLabel={t('list.listLabel')}
           list={list}
-          found={found}
+          found={(total) => t('list.found', { count: total })}
           resultsRef={results}
           empty={
             <Card>
               <EmptyState
                 icon={filtered ? <LuSearchX /> : <LuUsers />}
-                title={filtered ? 'Ninguém encontrado' : 'Nenhum usuário cadastrado'}
-                description={
-                  filtered ? 'Tente outro nome, e-mail ou filtro.' : 'As contas criadas aparecem aqui.'
-                }
+                title={t(filtered ? 'list.empty.filteredTitle' : 'list.empty.title')}
+                description={t(filtered ? 'list.empty.filteredDescription' : 'list.empty.description')}
               />
             </Card>
           }

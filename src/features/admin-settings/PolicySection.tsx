@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FormDropdown } from '@components/forms/FormFields';
 import {
   FormAlert,
@@ -9,176 +10,152 @@ import {
   Swap,
   type DropdownOption,
 } from '@components/ui';
-import { plural } from '@lib/plural';
+import { i18n } from '@lib/i18n';
+import type adminSettings from '@/locales/pt/adminSettings.json';
 import { catalogMessages } from './catalog-messages';
 import type { PolicyValues } from './settings-schemas';
 import { SettingsCard } from './SettingsCard';
 import { POLICY_CARD_ID, POLICY_FORM_ID, type PolicySettings } from './usePolicySettings';
 
+type HintKey = keyof typeof adminSettings.policy.hints;
+
+type CountUnit = 'minute' | 'hour' | 'day' | 'week' | 'year' | 'time' | 'booking' | 'appointment' | 'exam';
+
 interface PolicyRow {
   name: keyof PolicyValues;
-  title: string;
-  description: string;
   label: (value: number) => string;
-  presets: readonly (readonly [value: number, hint?: string])[];
+  presets: readonly (readonly [value: number, hint?: HintKey])[];
 }
 
+const count = (unit: CountUnit, value: number) =>
+  i18n.t(`adminSettings:policy.units.${unit}`, { count: value });
+
 const hoursBefore = (hours: number) =>
-  hours === 0 ? 'Sem prazo' : `${plural(hours, 'hora', 'horas')} antes`;
+  hours === 0
+    ? i18n.t('adminSettings:policy.noDeadline')
+    : i18n.t('adminSettings:policy.before', { time: count('hour', hours) });
 
 const leadTime = (minutes: number) => {
-  if (minutes === 0) return 'Sem antecedência';
-  if (minutes % 60 !== 0) return plural(minutes, 'minuto', 'minutos');
-  return plural(minutes / 60, 'hora', 'horas');
+  if (minutes === 0) return i18n.t('adminSettings:policy.noLead');
+  if (minutes % 60 !== 0) return count('minute', minutes);
+  return count('hour', minutes / 60);
 };
 
 const hoursAfter = (hours: number) => {
-  if (hours % 168 === 0) return `${plural(hours / 168, 'semana', 'semanas')} depois`;
-  if (hours % 24 === 0) return `${plural(hours / 24, 'dia', 'dias')} depois`;
-  return `${plural(hours, 'hora', 'horas')} depois`;
+  if (hours % 168 === 0) return i18n.t('adminSettings:policy.after', { time: count('week', hours / 168) });
+  if (hours % 24 === 0) return i18n.t('adminSettings:policy.after', { time: count('day', hours / 24) });
+  return i18n.t('adminSettings:policy.after', { time: count('hour', hours) });
 };
 
-const keptFor = (days: number) =>
-  days % 365 === 0 ? plural(days / 365, 'ano', 'anos') : plural(days, 'dia', 'dias');
+const keptFor = (days: number) => (days % 365 === 0 ? count('year', days / 365) : count('day', days));
 
-const activeLimit = (one: string, many: string) => ({
-  label: (count: number) => plural(count, one, many),
-  presets: [[1], [2], [3], [5, 'Recomendado'], [10], [20], [50, 'Máximo']] as const,
+const activeLimit = (unit: CountUnit) => ({
+  label: (value: number) => count(unit, value),
+  presets: [[1], [2], [3], [5, 'recommended'], [10], [20], [50, 'max']] as const,
 });
 
 const BOOKING_ROWS: readonly PolicyRow[] = [
   {
     name: 'minLeadMinutes',
-    title: 'Antecedência mínima',
-    description: 'Quanto tempo antes o paciente precisa agendar.',
     label: leadTime,
     presets: [
-      [0, 'Até o último horário livre'],
-      [30, 'Meia hora antes'],
-      [60, 'Uma hora antes'],
-      [120, 'Para encaixes do mesmo dia'],
-      [720, 'Meio dia antes'],
-      [1440, 'Um dia antes'],
-      [2880, 'Dois dias antes'],
+      [0, 'untilLastSlot'],
+      [30, 'halfHourBefore'],
+      [60, 'hourBefore'],
+      [120, 'sameDayFits'],
+      [720, 'halfDayBefore'],
+      [1440, 'dayBefore'],
+      [2880, 'twoDaysBefore'],
     ],
   },
   {
     name: 'bookingHorizonDays',
-    title: 'Agenda aberta',
-    description: 'Até quantos dias à frente o paciente consegue agendar.',
-    label: (days) => plural(days, 'dia', 'dias'),
+    label: (days) => count('day', days),
     presets: [
-      [30, 'Um mês'],
-      [60, 'Dois meses'],
-      [90, 'Três meses'],
-      [180, 'Seis meses'],
-      [365, 'Um ano'],
+      [30, 'oneMonth'],
+      [60, 'twoMonths'],
+      [90, 'threeMonths'],
+      [180, 'sixMonths'],
+      [365, 'oneYear'],
     ],
   },
   {
     name: 'appointmentLateWindowHours',
-    title: 'Prazo para cancelar consultas',
-    description:
-      'Depois disso, o cancelamento fica registrado como tardio e a consulta não pode ser reagendada.',
     label: hoursBefore,
     presets: [
-      [0, 'Até o horário marcado'],
-      [12, 'Mais flexível'],
-      [24, 'Recomendado'],
-      [48, 'Mais rígido'],
+      [0, 'untilScheduled'],
+      [12, 'flexible'],
+      [24, 'recommended'],
+      [48, 'stricter'],
     ],
   },
   {
     name: 'examLateWindowHours',
-    title: 'Prazo para cancelar exames',
-    description:
-      'Depois disso, o cancelamento fica registrado como tardio e o exame não pode ser reagendado.',
     label: hoursBefore,
-    presets: [[0, 'Até o horário marcado'], [2, 'Recomendado'], [12], [24], [48, 'Mais rígido']],
+    presets: [[0, 'untilScheduled'], [2, 'recommended'], [12], [24], [48, 'stricter']],
   },
   {
     name: 'maxReschedules',
-    title: 'Reagendamentos',
-    description: 'Quantas vezes o paciente pode trocar o horário de um mesmo agendamento.',
-    label: (times) => (times === 0 ? 'Não permitir' : plural(times, 'vez', 'vezes')),
-    presets: [[0, 'Só cancelando e agendando de novo'], [1], [2], [3], [5]],
+    label: (times) => (times === 0 ? i18n.t('adminSettings:policy.notAllowed') : count('time', times)),
+    presets: [[0, 'cancelAndRebook'], [1], [2], [3], [5]],
   },
-  {
-    name: 'maxActiveBookings',
-    title: 'Agendamentos ativos por paciente',
-    description: 'Quantas consultas e exames futuros, somados, cada paciente pode ter ao mesmo tempo.',
-    ...activeLimit('agendamento', 'agendamentos'),
-  },
-  {
-    name: 'maxActiveAppointments',
-    title: 'Consultas ativas por paciente',
-    description: 'Quantas consultas futuras cada paciente pode ter ao mesmo tempo.',
-    ...activeLimit('consulta', 'consultas'),
-  },
-  {
-    name: 'maxActiveExams',
-    title: 'Exames ativos por paciente',
-    description: 'Quantos exames futuros cada paciente pode ter ao mesmo tempo.',
-    ...activeLimit('exame', 'exames'),
-  },
+  { name: 'maxActiveBookings', ...activeLimit('booking') },
+  { name: 'maxActiveAppointments', ...activeLimit('appointment') },
+  { name: 'maxActiveExams', ...activeLimit('exam') },
 ];
 
 const ROUTINE_ROWS: readonly PolicyRow[] = [
   {
     name: 'reminderLeadHours',
-    title: 'Lembrete por e-mail',
-    description: 'Quanto tempo antes do horário o paciente recebe o lembrete de um agendamento confirmado.',
     label: hoursBefore,
-    presets: [[1], [2], [6], [12], [24, 'Recomendado'], [48], [72], [168, 'Uma semana antes']],
+    presets: [[1], [2], [6], [12], [24, 'recommended'], [48], [72], [168, 'weekBefore']],
   },
   {
     name: 'autoCompleteAfterHours',
-    title: 'Conclusão automática',
-    description:
-      'Quanto tempo depois do início uma consulta confirmada sem registro do médico passa a concluída.',
     label: hoursAfter,
-    presets: [[24], [48], [72, 'Recomendado'], [168], [336], [720, 'Máximo']],
+    presets: [[24], [48], [72, 'recommended'], [168], [336], [720, 'max']],
   },
 ];
 
 const RETENTION_ROWS: readonly PolicyRow[] = [
   {
     name: 'notificationRetentionDays',
-    title: 'Notificações',
-    description: 'Por quanto tempo as notificações ficam guardadas antes da limpeza automática.',
     label: keptFor,
-    presets: [[7, 'Mínimo'], [30], [90, 'Recomendado'], [180], [365], [730, 'Máximo']],
+    presets: [[7, 'min'], [30], [90, 'recommended'], [180], [365], [730, 'max']],
   },
   {
     name: 'auditRetentionDays',
-    title: 'Registros de auditoria',
-    description: 'Por quanto tempo o histórico de ações administrativas fica guardado.',
     label: keptFor,
-    presets: [[30, 'Mínimo'], [90], [180, 'Recomendado'], [365], [730], [1825, 'Máximo']],
+    presets: [[30, 'min'], [90], [180, 'recommended'], [365], [730], [1825, 'max']],
   },
 ];
 
 const GROUPS = [
-  { id: POLICY_CARD_ID, title: 'Agendamento', rows: BOOKING_ROWS },
-  { id: 'rotinas', title: 'Lembretes e rotinas', rows: ROUTINE_ROWS },
-  { id: 'retencao', title: 'Retenção de dados', rows: RETENTION_ROWS },
+  { id: POLICY_CARD_ID, key: 'booking', rows: BOOKING_ROWS },
+  { id: 'rotinas', key: 'routines', rows: ROUTINE_ROWS },
+  { id: 'retencao', key: 'retention', rows: RETENTION_ROWS },
 ] as const;
 
 function optionsOf({ label, presets }: PolicyRow, current: number): DropdownOption[] {
   const values = presets.some(([value]) => value === current) ? presets : [...presets, [current] as const];
   return [...values]
     .sort(([a], [b]) => a - b)
-    .map(([value, hint]) => ({ value: String(value), label: label(value), hint }));
+    .map(([value, hint]) => ({
+      value: String(value),
+      label: label(value),
+      hint: hint && i18n.t(`adminSettings:policy.hints.${hint}`),
+    }));
 }
 
 export function PolicySection({ policy: { query, form } }: { policy: PolicySettings }) {
+  const { t } = useTranslation('adminSettings');
   const alertRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (form.alert) alertRef.current?.scrollIntoView({ block: 'center' });
   }, [form.alert, form.formState.submitCount]);
   const saved = query.data;
   const content = !saved ? (
-    <SettingsCard id={POLICY_CARD_ID} title="Agendamento" flush={false}>
+    <SettingsCard id={POLICY_CARD_ID} title={t('policy.groups.booking')} flush={false}>
       {query.isPending && <Skeleton className="h-80" />}
       {query.isError && (
         <QueryError error={query.error} messages={catalogMessages} onRetry={() => void query.refetch()} />
@@ -187,29 +164,29 @@ export function PolicySection({ policy: { query, form } }: { policy: PolicySetti
   ) : (
     <form
       id={POLICY_FORM_ID}
-      aria-label="Regras da clínica"
+      aria-label={t('policy.formLabel')}
       noValidate
       onSubmit={(event) => void form.onSubmit(event)}
       className="flex flex-col gap-4 lg:gap-5"
     >
       {GROUPS.map((group, index) => (
-        <SettingsCard key={group.id} id={group.id} title={group.title} flush={false}>
+        <SettingsCard key={group.id} id={group.id} title={t(`policy.groups.${group.key}`)} flush={false}>
           <div className="-mt-1 -mb-1.5 flex flex-col">
             {group.rows.map((row) => (
               <SettingRow
                 key={row.name}
                 className="border-border flex-wrap gap-x-4 gap-y-2.5 py-3.5 not-first:border-t lg:flex-nowrap"
-                title={row.title}
-                meta={row.description}
+                title={t(`policy.rows.${row.name}.title`)}
+                meta={t(`policy.rows.${row.name}.description`)}
                 trailing={
                   <div className="w-full shrink-0 lg:w-[210px]">
                     <FormDropdown
                       control={form.control}
                       name={row.name}
                       numeric
-                      label={row.title}
+                      label={t(`policy.rows.${row.name}.title`)}
                       labelHidden
-                      placeholder={row.title}
+                      placeholder={t(`policy.rows.${row.name}.title`)}
                       disabled={form.formState.isSubmitting}
                       options={optionsOf(row, saved[row.name])}
                     />

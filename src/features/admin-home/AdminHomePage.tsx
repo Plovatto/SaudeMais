@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { Trans, useTranslation } from 'react-i18next';
 import { LuCalendarDays, LuCheck, LuUsers, LuX } from 'react-icons/lu';
 import { PageHeader } from '@components/layout/PageHeader';
 import { countDelta, rateDelta } from '@components/reports/report-deltas';
@@ -18,8 +19,8 @@ import {
   type PanelPreset,
 } from '@components/reports/report-periods';
 import { NoBookings } from '@components/reports/NoBookings';
-import { seriesCopy, TOP_LISTS } from '@components/reports/report-copy';
-import { outcomeRows, outcomeSeries } from '@components/reports/report-chart';
+import { seriesCopy, TOP_LISTS, topListCopy } from '@components/reports/report-copy';
+import { outcomeLabel, outcomeRows, outcomeSeries } from '@components/reports/report-chart';
 import { fetchAdminReport, type AdminReport } from '@components/reports/reports-api';
 import { PANEL, PANEL_GRID, panelSpan } from '@components/reports/panel-grid';
 import {
@@ -40,7 +41,6 @@ import { useSearchParam } from '@hooks/useSearchParam';
 import { cx } from '@lib/cx';
 import { formatDate } from '@lib/date';
 import { formatAverage, formatCount, formatPercent } from '@lib/number';
-import { pluralWord } from '@lib/plural';
 import { queryKeys } from '@lib/query-keys';
 import { fetchAdminHome } from './admin-home-api';
 import { PanelInsights } from './PanelInsights';
@@ -57,20 +57,24 @@ const present = (values: readonly (number | null)[]) =>
   values.filter((value): value is number => value !== null);
 
 function TodayTile() {
+  const { t } = useTranslation('adminHome');
   const { data, isError } = useQuery({
     queryKey: queryKeys.adminHome,
     queryFn: ({ signal }) => fetchAdminHome(signal),
   });
   return (
     <StatTile
-      label="Consultas hoje"
+      label={t('today.label')}
       icon={<LuCalendarDays />}
       value={isError ? '—' : data?.appointmentsToday}
       foot={
         isError
-          ? 'Não foi possível carregar.'
+          ? t('today.error')
           : data &&
-            `${formatCount(data.patients)} ${pluralWord(data.patients, 'paciente', 'pacientes')} e ${formatCount(data.doctors)} ${pluralWord(data.doctors, 'médico', 'médicos')} ativos`
+            t('today.foot', {
+              patients: t('today.patients', { count: data.patients, value: formatCount(data.patients) }),
+              doctors: t('today.doctors', { count: data.doctors, value: formatCount(data.doctors) }),
+            })
       }
       className={stagger(3)}
     />
@@ -85,6 +89,7 @@ interface StatsProps {
 }
 
 function PanelStats({ outcomes, previous, report, versus }: StatsProps) {
+  const { t } = useTranslation(['adminHome', 'reports']);
   const points = report?.series.map(outcomesOf) ?? [];
   const done = outcomes && countDelta(outcomes.completed, previous?.completed);
   const attendance = outcomes && previous && rateDelta(attendanceRate(outcomes), attendanceRate(previous));
@@ -95,7 +100,7 @@ function PanelStats({ outcomes, previous, report, versus }: StatsProps) {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
       <StatTile
-        label="Realizados"
+        label={outcomeLabel('completed')}
         icon={<LuCheck />}
         value={outcomes?.completed}
         delta={done}
@@ -104,7 +109,7 @@ function PanelStats({ outcomes, previous, report, versus }: StatsProps) {
         className={stagger(0)}
       />
       <StatTile
-        label="Comparecimento"
+        label={t('reports:words.attendance')}
         icon={<LuUsers />}
         value={outcomes && (attendanceRate(outcomes) ?? '—')}
         format={formatPercent}
@@ -114,7 +119,7 @@ function PanelStats({ outcomes, previous, report, versus }: StatsProps) {
         className={stagger(1)}
       />
       <StatTile
-        label="Cancelamentos"
+        label={t('stats.cancellations')}
         icon={<LuX />}
         value={outcomes && (cancellationRate(outcomes) ?? '—')}
         format={formatPercent}
@@ -148,14 +153,15 @@ function PanelCharts({
   outcomes: Outcomes;
   previous?: Outcomes | undefined;
 }) {
+  const { t } = useTranslation(['adminHome', 'reports']);
   const copy = seriesCopy(report.period.granularity);
   const delta = countDelta(outcomes.total, previous?.total);
   const average = outcomes.total / Math.max(report.series.length, 1);
   return (
     <div className={PANEL_GRID}>
       <SectionCard
-        title="Volume de agendamentos"
-        description="Consultas e exames marcados no período, pela situação atual."
+        title={t('volume.title')}
+        description={t('volume.description')}
         className={cx(panelSpan.wide, stagger(1))}
       >
         <div className="flex flex-col gap-1">
@@ -166,7 +172,12 @@ function PanelCharts({
             {delta && <DeltaBadge delta={delta} />}
           </div>
           <p className="text-text-secondary text-[0.8125rem]">
-            média de <b className="text-text tabular-nums">{formatAverage(average)}</b> por {copy.unit}
+            <Trans
+              t={t}
+              i18nKey="volume.average"
+              values={{ value: formatAverage(average), unit: copy.unit }}
+              components={{ b: <b className="text-text tabular-nums" /> }}
+            />
           </p>
         </div>
         <StackedColumns
@@ -177,45 +188,47 @@ function PanelCharts({
         />
       </SectionCard>
       <SectionCard
-        title="Situação dos agendamentos"
-        description="Cancelados inclui os pedidos não confirmados a tempo."
+        title={t('reports:status.title')}
+        description={t('status.description')}
         className={cx(panelSpan.side, stagger(2))}
       >
         <StatusDonut
           total={outcomes.total}
-          center="realizados"
+          center={t('status.center')}
           parts={[
             {
               key: 'completed',
-              label: 'Realizados',
+              label: outcomeLabel('completed'),
               value: outcomes.completed,
               swatch: 'bg-chart-1',
               stroke: 'var(--chart-1)',
             },
             {
               key: 'cancelled',
-              label: 'Cancelados',
+              label: outcomeLabel('cancelled'),
               value: outcomes.cancelled,
               swatch: 'bg-chart-2',
               stroke: 'var(--chart-2)',
             },
             {
               key: 'noShow',
-              label: 'Faltas',
+              label: outcomeLabel('noShow'),
               value: outcomes.noShow,
               swatch: 'bg-chart-4',
               stroke: 'var(--chart-4)',
             },
             {
               key: 'open',
-              label: 'Em aberto',
+              label: outcomeLabel('open'),
               value: outcomes.open,
               swatch: 'border-border-field bg-surface-strong border',
             },
           ]}
         />
       </SectionCard>
-      {TOP_LISTS.map(({ key, title, empty }, index) => {
+      {TOP_LISTS.map((list, index) => {
+        const { key } = list;
+        const { title, empty } = topListCopy(list);
         const items = report[key];
         return (
           <SectionCard key={key} title={title} className={cx(panelSpan.half, stagger(3 + index))}>
@@ -236,6 +249,7 @@ function PanelCharts({
 }
 
 export function AdminHomePage() {
+  const { t } = useTranslation(['adminHome', 'reports']);
   const [presetParam, setPreset] = useSearchParam('periodo', DEFAULT_PRESET);
   const preset = isPanelPreset(presetParam) ? presetParam : DEFAULT_PRESET;
   const period = panelPeriod(preset);
@@ -257,12 +271,12 @@ export function AdminHomePage() {
   return (
     <>
       <PageHeader
-        title="Painel"
-        subtitle={`Visão geral da clínica · ${formatDate(period.from)} a ${formatDate(period.to)}`}
+        title={t('page.title')}
+        subtitle={t('page.subtitle', { from: formatDate(period.from), to: formatDate(period.to) })}
         action={
           <div className="flex">
             <Segmented
-              label="Período"
+              label={t('reports:period.legend')}
               options={PERIOD_OPTIONS}
               value={preset}
               onValueChange={(value) => setPreset(value, { replace: true })}

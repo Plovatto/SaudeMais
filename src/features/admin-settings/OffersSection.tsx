@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuBuilding2, LuFlaskConical } from 'react-icons/lu';
 import { ActiveField, FormDropdown } from '@components/forms/FormFields';
 import { FormShell } from '@components/forms/FormShell';
@@ -37,7 +38,6 @@ import { CardAddButton, SettingsCard } from './SettingsCard';
 import { useCatalogEditor } from './useCatalogEditor';
 import { useCatalogForm } from './useCatalogForm';
 
-const OFFER_LABEL = 'Oferecer exame';
 const PAGE_PARAM = 'pagina-ofertas';
 
 interface OfferFormProps {
@@ -48,6 +48,7 @@ interface OfferFormProps {
 }
 
 function OfferForm({ unitId, offer, choices, onDone }: OfferFormProps) {
+  const { t } = useTranslation('adminSettings');
   const form = useCatalogForm({
     schema: offerSchema,
     defaultValues: offer
@@ -56,7 +57,7 @@ function OfferForm({ unitId, offer, choices, onDone }: OfferFormProps) {
     fields: ['examTypeId', 'capacityPerSlot'],
     save: ({ examTypeId, ...body }) => offersApi.save(unitId, examTypeId, body),
     invalidate: [[...queryKeys.catalog.offers, unitId], queryKeys.catalog.activeUnits],
-    success: 'Oferta salva.',
+    success: t('offers.saved'),
     onDone,
   });
   const { errors, isSubmitting } = form.formState;
@@ -69,39 +70,37 @@ function OfferForm({ unitId, offer, choices, onDone }: OfferFormProps) {
       onCancel={onDone}
     >
       {offer ? (
-        <Input label="Exame" value={offer.examTypeName} readOnly />
+        <Input label={t('offers.examLabel')} value={offer.examTypeName} readOnly />
       ) : choices.length === 0 ? (
-        <p className="text-text-secondary text-sm">
-          Todos os tipos de exame ativos já são oferecidos nesta unidade.
-        </p>
+        <p className="text-text-secondary text-sm">{t('offers.allOffered')}</p>
       ) : (
         <FormDropdown
           control={form.control}
           name="examTypeId"
-          label="Exame"
-          placeholder="Escolha o exame"
+          label={t('offers.examLabel')}
+          placeholder={t('offers.examPlaceholder')}
           icon={<LuFlaskConical />}
           options={choices.map((examType) => ({
             value: examType.id,
             label: examType.name,
-            hint: `${examType.durationMin} min`,
+            hint: t('catalog.minutesShort', { minutes: examType.durationMin }),
           }))}
         />
       )}
       <Input
-        label="Exames ao mesmo tempo"
+        label={t('offers.capacityLabel')}
         type="number"
         inputMode="numeric"
-        placeholder="Ex.: 5"
-        hint="Quantos exames iguais a unidade faz no mesmo horário, de 1 a 50."
+        placeholder={t('offers.capacityPlaceholder')}
+        hint={t('offers.capacityHint')}
         error={errors.capacityPerSlot?.message}
         {...form.register('capacityPerSlot', { valueAsNumber: true })}
       />
       <ActiveField
         control={form.control}
         name="isActive"
-        label="Oferta ativa"
-        hint="Desativada, a unidade deixa de receber agendamentos deste exame."
+        label={t('offers.activeLabel')}
+        hint={t('offers.activeHint')}
       />
     </FormShell>
   );
@@ -110,6 +109,7 @@ function OfferForm({ unitId, offer, choices, onDone }: OfferFormProps) {
 const offerKey = (offer: ExamOffer) => offer.examTypeId;
 
 export function OffersSection() {
+  const { t } = useTranslation('adminSettings');
   const cardRef = useRef<HTMLElement>(null);
   const [unitId, setUnitId] = useSearchParam('unidade');
   const units = useQuery({
@@ -135,14 +135,14 @@ export function OffersSection() {
     <SettingsCard
       id="ofertas"
       ref={cardRef}
-      title="Exames por unidade"
-      action={unitId !== '' && <CardAddButton label={OFFER_LABEL} onClick={editor.create} />}
+      title={t('offers.title')}
+      action={unitId !== '' && <CardAddButton label={t('offers.offer')} onClick={editor.create} />}
     >
       <div className={cx(sectionPad, 'border-border border-b')}>
         <Dropdown
-          label="Unidade"
+          label={t('offers.unitLabel')}
           labelHidden
-          placeholder={units.isPending ? 'Carregando unidades…' : 'Escolha a unidade'}
+          placeholder={units.isPending ? t('offers.unitsLoading') : t('offers.unitPlaceholder')}
           icon={<LuBuilding2 />}
           value={unitId}
           onChange={(value) => setUnitId(value, { reset: [PAGE_PARAM] })}
@@ -165,20 +165,20 @@ export function OffersSection() {
       </Reveal>
       <Swap state={unitId === '' ? 'choose' : offers.data ? 'list' : offers.isFetching ? 'loading' : 'none'}>
         {unitId === '' ? (
-          <ListMessage>Escolha uma unidade para ver os exames que ela faz.</ListMessage>
+          <ListMessage>{t('offers.chooseUnit')}</ListMessage>
         ) : shown ? (
           <ItemList
             key={page}
             items={shown}
             keyOf={offerKey}
-            empty="Nenhum exame oferecido nesta unidade."
+            empty={t('offers.empty')}
             renderItem={(offer) => (
               <CatalogRow
                 icon={<LuFlaskConical />}
                 name={offer.examTypeName}
-                details={`${offer.capacityPerSlot} ao mesmo tempo`}
+                details={t('offers.capacityDetails', { count: offer.capacityPerSlot })}
                 isActive={offer.isActive}
-                status={offer.isActive ? 'Ativo' : 'Inativo'}
+                status={offer.isActive ? t('catalog.status.active') : t('catalog.status.inactive')}
                 onEdit={() => editor.edit(offer)}
               />
             )}
@@ -190,7 +190,7 @@ export function OffersSection() {
       {shown && shown.length > 0 && (
         <CardFooter>
           <Pagination
-            label="Páginas de exames da unidade"
+            label={t('offers.pages')}
             page={page}
             totalPages={lastPage}
             onPageChange={(next) => setPage(next)}
@@ -198,7 +198,7 @@ export function OffersSection() {
         </CardFooter>
       )}
       {editor.panel(
-        (offer) => (offer ? `Editar ${offer.examTypeName}` : OFFER_LABEL),
+        (offer) => (offer ? t('offers.edit', { name: offer.examTypeName }) : t('offers.offer')),
         (offer, close) => (
           <OfferForm unitId={unitId} offer={offer} choices={choices} onDone={close} />
         ),

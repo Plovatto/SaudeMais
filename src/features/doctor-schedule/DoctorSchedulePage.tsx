@@ -51,7 +51,7 @@ function ScheduleHeader({ action }: { action?: ReactNode }) {
 }
 
 function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
-  const { t } = useTranslation('doctorSchedule');
+  const { t } = useTranslation(['doctorSchedule', 'common']);
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const queryClient = useQueryClient();
   const { show } = useToast();
@@ -186,7 +186,7 @@ function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
         title={t('ctaTitle')}
         sub={t('slotsPerWeek', { count: slots })}
       >
-        {save(t('saveShort'), ctaButton)}
+        {save(t('common:actions.save'), ctaButton)}
       </CtaBar>
     </>
   );

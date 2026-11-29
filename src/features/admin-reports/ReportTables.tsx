@@ -1,14 +1,15 @@
+import { useTranslation } from 'react-i18next';
 import { statusDisplay, type StatusKey } from '@components/bookings/booking-display';
 import { FormTabs, type FormTab } from '@components/forms/FormTabs';
 import { panelSpan } from '@components/reports/panel-grid';
-import { seriesCopy, TOP_LISTS } from '@components/reports/report-copy';
+import { outcomeLabel } from '@components/reports/report-chart';
+import { seriesCopy, TOP_LISTS, topListCopy } from '@components/reports/report-copy';
 import { outcomesOf } from '@components/reports/report-outcomes';
 import type { AdminReport } from '@components/reports/reports-api';
 import { CardFooter, Pagination, SectionCard, StatusChip } from '@components/ui';
 import { usePagedItems } from '@hooks/usePageParam';
 import { formatDate } from '@lib/date';
 import { formatCount } from '@lib/number';
-import { plural } from '@lib/plural';
 import { ReportTable } from './ReportTable';
 
 type Kind = AdminReport['appointments'];
@@ -26,16 +27,12 @@ const STATUSES: readonly { field: StatusField; status: StatusKey; exams: boolean
   { field: 'expired', status: 'expired', exams: false },
 ];
 
-const CANCELLED_BY: readonly { key: keyof Kind['cancelledBy']; label: string }[] = [
-  { key: 'patient', label: 'Paciente' },
-  { key: 'doctor', label: 'Médico' },
-  { key: 'admin', label: 'Administrador' },
-  { key: 'system', label: 'Sistema' },
-];
-
-const KIND_COLUMNS = ['Consultas', 'Exames'];
-
-const SERIES_COLUMNS = ['Total', 'Realizados', 'Em aberto', 'Cancelados', 'Faltas'];
+const CANCELLED_BY = [
+  'patient',
+  'doctor',
+  'admin',
+  'system',
+] as const satisfies readonly (keyof Kind['cancelledBy'])[];
 
 const SERIES_PAGE_PARAM = 'pagina-serie';
 
@@ -44,6 +41,7 @@ const SERIES_PAGE_SIZE = 10;
 const counts = (values: readonly number[]) => values.map(formatCount);
 
 export function SeriesCard({ report, className }: { report: AdminReport; className?: string }) {
+  const { t } = useTranslation(['reports', 'common']);
   const { title, rowHeader, rowLabel } = seriesCopy(report.period.granularity);
   const values = (point: Parameters<typeof outcomesOf>[0]) => {
     const { total, completed, open, cancelled, noShow } = outcomesOf(point);
@@ -60,10 +58,10 @@ export function SeriesCard({ report, className }: { report: AdminReport; classNa
   return (
     <SectionCard
       title={title}
-      description="Consultas e exames pela situação atual. Cancelados inclui os não confirmados a tempo."
+      description={t('series.description')}
       action={
         <span className="text-text-muted text-xs tabular-nums">
-          {formatDate(report.period.from)} a {formatDate(report.period.to)}
+          {t('series.range', { from: formatDate(report.period.from), to: formatDate(report.period.to) })}
         </span>
       }
       flush
@@ -72,7 +70,13 @@ export function SeriesCard({ report, className }: { report: AdminReport; classNa
       <ReportTable
         label={title}
         rowHeader={rowHeader}
-        columns={SERIES_COLUMNS}
+        columns={[
+          t('common:chart.total'),
+          outcomeLabel('completed'),
+          outcomeLabel('open'),
+          outcomeLabel('cancelled'),
+          outcomeLabel('noShow'),
+        ]}
         rows={(shown ?? []).map((point) => ({
           key: point.start,
           header: rowLabel(point.start),
@@ -82,7 +86,7 @@ export function SeriesCard({ report, className }: { report: AdminReport; classNa
       />
       <CardFooter>
         <Pagination
-          label={`Páginas de ${title.toLowerCase()}`}
+          label={t('series.pages', { title: title.toLowerCase() })}
           page={page}
           totalPages={lastPage}
           onPageChange={(next) => setPage(next)}
@@ -93,11 +97,12 @@ export function SeriesCard({ report, className }: { report: AdminReport; classNa
 }
 
 function StatusTable({ report }: { report: AdminReport }) {
+  const { t } = useTranslation('reports');
   return (
     <ReportTable
-      label="Agendamentos por situação"
-      rowHeader="Situação"
-      columns={KIND_COLUMNS}
+      label={t('status.tableLabel')}
+      rowHeader={t('status.rowHeader')}
+      columns={[t('kinds.appointments'), t('kinds.exams')]}
       rows={STATUSES.map(({ field, status, exams }) => {
         const display = statusDisplay(status, 'admin');
         return {
@@ -116,25 +121,33 @@ function StatusTable({ report }: { report: AdminReport }) {
 }
 
 function CancelledByTable({ report }: { report: AdminReport }) {
+  const { t } = useTranslation('reports');
   const { appointments, exams } = report;
   return (
     <>
       <ReportTable
-        label="Cancelamentos por autor"
-        rowHeader="Autor"
-        columns={KIND_COLUMNS}
+        label={t('status.cancelledByTitle')}
+        rowHeader={t('status.cancelledByHeader')}
+        columns={[t('kinds.appointments'), t('kinds.exams')]}
         rows={[
-          ...CANCELLED_BY.map(({ key, label }) => ({
+          ...CANCELLED_BY.map((key) => ({
             key,
-            header: label,
+            header: t(`status.${key}`),
             cells: counts([appointments.cancelledBy[key], exams.cancelledBy[key]]),
           })),
-          { key: 'expired', header: 'Não confirmada', cells: [formatCount(appointments.expired), '—'] },
+          {
+            key: 'expired',
+            header: t('status.notConfirmed'),
+            cells: [formatCount(appointments.expired), '—'],
+          },
         ]}
         total={counts([outcomesOf(appointments).cancelled, outcomesOf(exams).cancelled])}
       />
       <p className="text-text-muted px-3 text-[0.8125rem] lg:px-4">
-        {`Cancelamentos tardios: ${plural(appointments.lateCancellations, 'consulta', 'consultas')} e ${plural(exams.lateCancellations, 'exame', 'exames')}.`}
+        {t('status.late', {
+          appointments: t('status.lateAppointments', { count: appointments.lateCancellations }),
+          exams: t('status.lateExams', { count: exams.lateCancellations }),
+        })}
       </p>
     </>
   );
@@ -151,24 +164,27 @@ function TabbedCard({ id, title, tabs }: { id: string; title: string; tabs: read
 }
 
 export function ReportTables({ report }: { report: AdminReport }) {
+  const { t } = useTranslation('reports');
   return (
     <>
       <TabbedCard
         id="report-status"
-        title="Situação dos agendamentos"
+        title={t('status.title')}
         tabs={[
-          { value: 'situacao', label: 'Por situação', content: <StatusTable report={report} /> },
+          { value: 'situacao', label: t('status.tab'), content: <StatusTable report={report} /> },
           {
             value: 'cancelamentos',
-            label: 'Cancelamentos por autor',
+            label: t('status.cancelledByTitle'),
             content: <CancelledByTable report={report} />,
           },
         ]}
       />
       <TabbedCard
         id="report-top"
-        title="Mais procurados"
-        tabs={TOP_LISTS.map(({ key, title, tab, rowHeader, empty }) => {
+        title={t('topLists.title')}
+        tabs={TOP_LISTS.map((list) => {
+          const { key } = list;
+          const { title, tab, rowHeader, empty } = topListCopy(list);
           const items = report[key];
           return {
             value: key,
@@ -180,7 +196,7 @@ export function ReportTables({ report }: { report: AdminReport }) {
                 <ReportTable
                   label={title}
                   rowHeader={rowHeader}
-                  columns={['Agendamentos']}
+                  columns={[t('words.bookings')]}
                   rows={items.map(({ id, name, total }) => ({
                     key: id,
                     header: name,

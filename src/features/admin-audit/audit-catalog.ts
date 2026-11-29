@@ -16,89 +16,89 @@ import type { SoftTone } from '@components/ui/styles';
 import { areas, type Role } from '@constants/areas';
 import { WEEKDAYS } from '@constants/weekdays';
 import { formatDate, formatDateTime, isCivilDate } from '@lib/date';
-import { plural } from '@lib/plural';
+import { i18n } from '@lib/i18n';
+import { liveLabels } from '@lib/live-labels';
 import type { AuditAction, AuditLog } from './audit-api';
 
 type Subject = AuditAction extends `${infer S}.${string}` ? S : never;
 
-interface AuditArea {
-  label: string;
-  icon: IconType;
-  tone: SoftTone;
-  subjects: readonly Subject[];
-}
+type AreaKey =
+  'accounts' | 'doctors' | 'catalog' | 'policy' | 'integrations' | 'examResults' | 'announcements';
+
+const auditArea = <const Subjects extends readonly Subject[]>(
+  key: AreaKey,
+  icon: IconType,
+  tone: SoftTone,
+  subjects: Subjects,
+) => liveLabels({ icon, tone, subjects }, ['label'], () => i18n.t(`audit:areas.${key}`));
 
 export const AUDIT_AREAS = [
-  { label: 'Contas', icon: LuUserRound, tone: 'info', subjects: ['user'] },
-  {
-    label: 'Médicos',
-    icon: LuStethoscope,
-    tone: 'accent',
-    subjects: ['doctor_profile', 'doctor_schedule', 'doctor_time_off'],
-  },
-  {
-    label: 'Catálogo e unidades',
-    icon: LuBuilding2,
-    tone: 'neutral',
-    subjects: ['specialty', 'unit', 'exam_type', 'unit_exam_offer'],
-  },
-  { label: 'Regras da clínica', icon: LuSlidersHorizontal, tone: 'warning', subjects: ['policy'] },
-  { label: 'Integrações', icon: LuKeyRound, tone: 'danger', subjects: ['integration_client'] },
-  { label: 'Resultados de exames', icon: LuFlaskConical, tone: 'success', subjects: ['exam_result'] },
-  { label: 'Comunicados', icon: LuMegaphone, tone: 'accent', subjects: ['announcement'] },
-] as const satisfies readonly AuditArea[];
+  auditArea('accounts', LuUserRound, 'info', ['user']),
+  auditArea('doctors', LuStethoscope, 'accent', ['doctor_profile', 'doctor_schedule', 'doctor_time_off']),
+  auditArea('catalog', LuBuilding2, 'neutral', ['specialty', 'unit', 'exam_type', 'unit_exam_offer']),
+  auditArea('policy', LuSlidersHorizontal, 'warning', ['policy']),
+  auditArea('integrations', LuKeyRound, 'danger', ['integration_client']),
+  auditArea('examResults', LuFlaskConical, 'success', ['exam_result']),
+  auditArea('announcements', LuMegaphone, 'accent', ['announcement']),
+] as const;
 
-export const ACTION_LABELS: Record<AuditAction, string> = {
-  'user.created': 'Conta criada',
-  'user.updated': 'Conta alterada',
-  'user.deactivated': 'Conta desativada',
-  'user.reactivated': 'Conta reativada',
-  'user.password_reset_sent': 'Link para nova senha enviado',
-  'user.role_granted': 'Perfil concedido',
-  'user.role_revoked': 'Perfil retirado',
-  'doctor_profile.created': 'Perfil de médico criado',
-  'doctor_profile.updated': 'Perfil de médico alterado',
-  'doctor_profile.deleted': 'Perfil de médico removido',
-  'doctor_schedule.saved': 'Horários de atendimento salvos',
-  'doctor_time_off.created': 'Dia bloqueado na agenda',
-  'doctor_time_off.deleted': 'Dia desbloqueado na agenda',
-  'specialty.created': 'Especialidade criada',
-  'specialty.updated': 'Especialidade alterada',
-  'specialty.activated': 'Especialidade ativada',
-  'specialty.deactivated': 'Especialidade desativada',
-  'unit.created': 'Unidade criada',
-  'unit.updated': 'Unidade alterada',
-  'unit.activated': 'Unidade ativada',
-  'unit.deactivated': 'Unidade desativada',
-  'exam_type.created': 'Tipo de exame criado',
-  'exam_type.updated': 'Tipo de exame alterado',
-  'exam_type.activated': 'Tipo de exame ativado',
-  'exam_type.deactivated': 'Tipo de exame desativado',
-  'unit_exam_offer.saved': 'Exame da unidade salvo',
-  'policy.updated': 'Regras da clínica alteradas',
-  'integration_client.created': 'Chave de integração criada',
-  'integration_client.revoked': 'Chave de integração revogada',
-  'exam_result.created': 'Resultado de exame publicado',
-  'exam_result.amended': 'Resultado de exame corrigido',
-  'exam_result.read': 'Resultado de exame visto',
-  'announcement.created': 'Comunicado criado',
-  'announcement.updated': 'Comunicado alterado',
-  'announcement.deleted': 'Comunicado apagado',
-};
+const ACTIONS = Object.keys({
+  'user.created': true,
+  'user.updated': true,
+  'user.deactivated': true,
+  'user.reactivated': true,
+  'user.password_reset_sent': true,
+  'user.role_granted': true,
+  'user.role_revoked': true,
+  'doctor_profile.created': true,
+  'doctor_profile.updated': true,
+  'doctor_profile.deleted': true,
+  'doctor_schedule.saved': true,
+  'doctor_time_off.created': true,
+  'doctor_time_off.deleted': true,
+  'specialty.created': true,
+  'specialty.updated': true,
+  'specialty.activated': true,
+  'specialty.deactivated': true,
+  'unit.created': true,
+  'unit.updated': true,
+  'unit.activated': true,
+  'unit.deactivated': true,
+  'exam_type.created': true,
+  'exam_type.updated': true,
+  'exam_type.activated': true,
+  'exam_type.deactivated': true,
+  'unit_exam_offer.saved': true,
+  'policy.updated': true,
+  'integration_client.created': true,
+  'integration_client.revoked': true,
+  'exam_result.created': true,
+  'exam_result.amended': true,
+  'exam_result.read': true,
+  'announcement.created': true,
+  'announcement.updated': true,
+  'announcement.deleted': true,
+} satisfies Record<AuditAction, true>) as AuditAction[];
 
-export const ENTITY_LABELS: Record<string, string> = {
-  user: 'Conta',
-  doctor_profile: 'Perfil de médico',
-  specialty: 'Especialidade',
-  unit: 'Unidade',
-  exam_type: 'Tipo de exame',
-  settings: 'Regras da clínica',
-  integration_client: 'Chave de integração',
-  exam_result: 'Resultado de exame',
-  announcement: 'Comunicado',
-};
+export const ACTION_LABELS: Readonly<Record<AuditAction, string>> = liveLabels({}, ACTIONS, (action) =>
+  i18n.t(`audit:actions.${action}`),
+);
 
-const ACTIONS = Object.keys(ACTION_LABELS) as AuditAction[];
+const ENTITIES = [
+  'user',
+  'doctor_profile',
+  'specialty',
+  'unit',
+  'exam_type',
+  'settings',
+  'integration_client',
+  'exam_result',
+  'announcement',
+] as const;
+
+export const ENTITY_LABELS: Readonly<Record<string, string>> = liveLabels({}, ENTITIES, (entity) =>
+  i18n.t(`audit:entities.${entity}`),
+);
 
 export const isAuditAction = (value: string): value is AuditAction => Object.hasOwn(ACTION_LABELS, value);
 
@@ -117,87 +117,95 @@ export const actionLabel = (action: string) => (isAuditAction(action) ? ACTION_L
 
 export function actorName({ actorType, actor }: Pick<AuditLog, 'actorType' | 'actor'>): string {
   if (actor) return actor.fullName;
-  if (actorType === 'system') return 'Rotina automática';
-  if (actorType === 'integration') return 'Integração do laboratório';
-  return 'Conta removida';
+  if (actorType === 'system') return i18n.t('audit:actors.system');
+  if (actorType === 'integration') return i18n.t('audit:actors.integration');
+  return i18n.t('audit:actors.removed');
 }
 
-const LABELS: Record<string, string> = {
-  fields: 'Campos alterados',
-  fullName: 'Nome',
-  name: 'Nome',
-  email: 'E-mail',
-  phone: 'Telefone',
-  role: 'Perfil',
-  roles: 'Perfis',
-  council: 'Conselho',
-  address: 'Endereço',
-  hours: 'Dias com horário',
-  code: 'Código',
-  kind: 'Tipo',
-  durationMin: 'Duração',
-  appointmentDurationMin: 'Duração da consulta',
-  preparationNotes: 'Preparo',
-  isActive: 'Ativo',
-  registryNumber: 'Registro profissional',
-  registryUf: 'UF do registro',
-  specialtyId: 'Especialidade',
-  unitId: 'Unidade',
-  examTypeId: 'Tipo de exame',
-  capacityPerSlot: 'Exames ao mesmo tempo',
-  activeDays: 'Dias de atendimento',
-  ranges: 'Faixas de horário',
-  date: 'Dia',
-  bookingId: 'Agendamento',
-  version: 'Versão',
-  status: 'Situação',
-  keyPrefix: 'Início da chave',
-  title: 'Título',
-  body: 'Texto',
-  severity: 'Importância',
-  audienceRoles: 'Para quem',
-  startsAt: 'Início',
-  endsAt: 'Fim',
-  minLeadMinutes: 'Antecedência mínima',
-  bookingHorizonDays: 'Agenda aberta',
-  appointmentLateWindowHours: 'Prazo para cancelar consultas',
-  examLateWindowHours: 'Prazo para cancelar exames',
-  maxReschedules: 'Reagendamentos',
-  maxActiveBookings: 'Agendamentos ativos por paciente',
-  maxActiveAppointments: 'Consultas ativas por paciente',
-  maxActiveExams: 'Exames ativos por paciente',
-  reminderLeadHours: 'Lembrete por e-mail',
-  autoCompleteAfterHours: 'Conclusão automática',
-  notificationRetentionDays: 'Notificações guardadas',
-  auditRetentionDays: 'Auditoria guardada',
-};
+const FIELDS = [
+  'fields',
+  'fullName',
+  'name',
+  'email',
+  'phone',
+  'role',
+  'roles',
+  'council',
+  'address',
+  'hours',
+  'code',
+  'kind',
+  'durationMin',
+  'appointmentDurationMin',
+  'preparationNotes',
+  'isActive',
+  'registryNumber',
+  'registryUf',
+  'specialtyId',
+  'unitId',
+  'examTypeId',
+  'capacityPerSlot',
+  'activeDays',
+  'ranges',
+  'date',
+  'bookingId',
+  'version',
+  'status',
+  'keyPrefix',
+  'title',
+  'body',
+  'severity',
+  'audienceRoles',
+  'startsAt',
+  'endsAt',
+  'minLeadMinutes',
+  'bookingHorizonDays',
+  'appointmentLateWindowHours',
+  'examLateWindowHours',
+  'maxReschedules',
+  'maxActiveBookings',
+  'maxActiveAppointments',
+  'maxActiveExams',
+  'reminderLeadHours',
+  'autoCompleteAfterHours',
+  'notificationRetentionDays',
+  'auditRetentionDays',
+] as const;
 
-const STATUSES: Record<string, string> = { final: 'Final', amended: 'Corrigido' };
+const LABELS: Readonly<Record<string, string>> = liveLabels({}, FIELDS, (field) =>
+  i18n.t(`audit:fields.${field}`),
+);
 
-const KINDS: Record<string, string> = { lab: 'Laboratório', imaging: 'Imagem' };
+const STATUSES: Readonly<Record<string, string>> = liveLabels({}, ['final', 'amended'] as const, (status) =>
+  i18n.t(`audit:values.status.${status}`),
+);
+
+const KINDS: Readonly<Record<string, string>> = liveLabels({}, ['lab', 'imaging'] as const, (kind) =>
+  i18n.t(`audit:values.kind.${kind}`),
+);
 
 const roleLabel = (role: string) => (Object.hasOwn(areas, role) ? areas[role as Role].label : role);
 
 const fieldLabel = (key: string) => LABELS[key] ?? key;
 
-const UNITS: readonly (readonly [suffix: string, one: string, many: string])[] = [
-  ['Hours', 'hora', 'horas'],
-  ['Days', 'dia', 'dias'],
-  ['Minutes', 'minuto', 'minutos'],
-  ['Min', 'minuto', 'minutos'],
+const UNITS: readonly (readonly [suffix: string, unit: 'hours' | 'days' | 'minutes'])[] = [
+  ['Hours', 'hours'],
+  ['Days', 'days'],
+  ['Minutes', 'minutes'],
+  ['Min', 'minutes'],
 ];
 
 function numberText(key: string, value: number): string {
   if (key === 'activeDays') return WEEKDAYS[value % 7] ?? String(value);
   const unit = UNITS.find(([suffix]) => key.endsWith(suffix));
-  return unit ? plural(value, unit[1], unit[2]) : String(value);
+  return unit ? i18n.t(`audit:units.${unit[1]}`, { count: value }) : String(value);
 }
 
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T/;
 
 function scalarText(key: string, value: unknown): string {
   if (value === null || value === undefined || value === '') return '—';
-  if (typeof value === 'boolean') return value ? 'Sim' : 'Não';
+  if (typeof value === 'boolean') return i18n.t(value ? 'audit:values.yes' : 'audit:values.no');
   if (typeof value === 'number') return numberText(key, value);
   if (typeof value !== 'string') return JSON.stringify(value);
   if (key === 'role' || key === 'roles' || key === 'audienceRoles')

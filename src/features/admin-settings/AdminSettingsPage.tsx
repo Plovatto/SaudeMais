@@ -1,6 +1,7 @@
 import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { LuCheck, LuSlidersHorizontal } from 'react-icons/lu';
+import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { PageColumn } from '@components/layout/PageColumn';
 import { PageHeader } from '@components/layout/PageHeader';
@@ -22,15 +23,9 @@ import { UnitsSection } from './UnitsSection';
 const BASE = '/admin/configuracoes';
 const TABS_ID = 'admin-settings';
 
-const TABS = [
-  { value: 'agendamento', label: 'Agendamento' },
-  { value: 'unidades', label: 'Unidades' },
-  { value: 'catalogo', label: 'Catálogo' },
-  { value: 'integracoes', label: 'Integrações' },
-  { value: 'comunicados', label: 'Comunicados' },
-] as const;
+const TABS = ['agendamento', 'unidades', 'catalogo', 'integracoes', 'comunicados'] as const;
 
-type TabValue = (typeof TABS)[number]['value'];
+type TabValue = (typeof TABS)[number];
 
 const TAB_OF: Record<string, TabValue> = {
   '': 'agendamento',
@@ -48,6 +43,7 @@ const TAB_OF: Record<string, TabValue> = {
 };
 
 export function AdminSettingsPage() {
+  const { t } = useTranslation(['adminSettings', 'common']);
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const policy = usePolicySettings();
   const saveBar = usePresence(policy.dirty, MOTION_MS.baseExit);
@@ -88,7 +84,7 @@ export function AdminSettingsPage() {
       form={POLICY_FORM_ID}
       icon={<LuCheck />}
       loading={policy.submitting}
-      loadingLabel="Salvando"
+      loadingLabel={t('page.saving')}
       inert={leaving}
       className={className}
     >
@@ -110,13 +106,13 @@ export function AdminSettingsPage() {
     <>
       <PageColumn>
         <PageHeader
-          title="Configurações"
-          subtitle="Regras que valem para toda a clínica."
+          title={t('page.title')}
+          subtitle={t('page.subtitle')}
           action={
             desktop &&
             saveBar.mounted &&
             save(
-              'Salvar configurações',
+              t('page.save'),
               saveBar.leaving ? 'motion-safe:animate-fade-out' : 'motion-safe:animate-pop',
               saveBar.leaving,
             )
@@ -125,9 +121,9 @@ export function AdminSettingsPage() {
         <div className={cx('flex flex-col gap-4 lg:gap-5', stagger(0))}>
           <Tabs<TabValue>
             id={TABS_ID}
-            label="Seções das configurações"
+            label={t('page.tabsLabel')}
             variant="line"
-            items={[...TABS]}
+            items={TABS.map((value) => ({ value, label: t(`page.tabs.${value}`) }))}
             value={tab}
             onValueChange={(next) =>
               void navigate(next === 'agendamento' ? BASE : `${BASE}/${next}`, {
@@ -159,10 +155,10 @@ export function AdminSettingsPage() {
         aboveNav
         open={!desktop && policy.dirty}
         icon={<LuSlidersHorizontal />}
-        title="Configurações"
-        sub="Valem para toda a clínica"
+        title={t('page.title')}
+        sub={t('page.ctaSub')}
       >
-        {save('Salvar', ctaButton)}
+        {save(t('common:actions.save'), ctaButton)}
       </CtaBar>
     </>
   );

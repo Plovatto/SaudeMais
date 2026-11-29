@@ -1,0 +1,362 @@
+{
+  "page": {
+    "title": "Settings",
+    "subtitle": "Rules that apply to the whole clinic.",
+    "save": "Save settings",
+    "saving": "Saving",
+    "tabsLabel": "Settings sections",
+    "ctaSub": "Apply to the whole clinic",
+    "tabs": {
+      "agendamento": "Scheduling",
+      "unidades": "Locations",
+      "catalogo": "Catalog",
+      "integracoes": "Integrations",
+      "comunicados": "Announcements"
+    }
+  },
+  "messages": {
+    "catalog": {
+      "NOT_FOUND": "This item no longer exists. Refresh the list."
+    },
+    "integration": {
+      "NOT_FOUND": "This integration no longer exists. Refresh the list.",
+      "NAME_TAKEN": "An integration with this name already exists."
+    },
+    "announcement": {
+      "NOT_FOUND": "This announcement no longer exists. Refresh the list."
+    }
+  },
+  "validation": {
+    "range": "Use {{min}} to {{max}}.",
+    "hoursRange": "Use {{min}} to {{max}} hours.",
+    "daysRange": "Use {{min}} to {{max}} days.",
+    "minutesRange": "Use {{min}} to {{max}} minutes.",
+    "multipleOfFive": "Use multiples of 5 minutes.",
+    "name": "Enter the name (2 to 80 characters).",
+    "council": "Use the council acronym, with 3 to 10 letters (e.g., CRM).",
+    "timeStart": "Use the format 08:00.",
+    "timeEnd": "Use the format 18:00.",
+    "closeAfterOpen": "Closing time must be after opening time.",
+    "address": "Enter the address (5 to 200 characters).",
+    "phone": "Enter the phone number with area code.",
+    "examCode": "Use lowercase letters, numbers and _, starting with a letter (e.g., blood_count).",
+    "examKind": "Choose the type.",
+    "examType": "Choose the exam.",
+    "capacity": "Use 1 to 50 exams at the same time.",
+    "announcementTitle": "Enter the title (up to 80 characters).",
+    "announcementBody": "Write the message (up to 500 characters).",
+    "audience": "Choose at least one role.",
+    "endAfterNow": "The end must be after now.",
+    "endAfterStart": "The end must be after the start."
+  },
+  "catalog": {
+    "name": "Name",
+    "exampleDuration": "E.g., 30",
+    "minutesShort": "{{minutes}} min",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "activeFeminine": "Active",
+      "inactiveFeminine": "Inactive"
+    },
+    "inactiveHint": {
+      "masculine": "When inactive, it no longer shows up for people booking.",
+      "feminine": "When inactive, it no longer shows up for people booking."
+    }
+  },
+  "specialties": {
+    "title": "Specialties",
+    "add": "Add specialty",
+    "create": "New specialty",
+    "edit": "Edit specialty",
+    "empty": "No specialties yet.",
+    "pages": "Specialty pages",
+    "details": "{{council}} · {{minutes}}-min appointments",
+    "namePlaceholder": "E.g., Cardiology",
+    "councilLabel": "Professional council",
+    "councilPlaceholder": "E.g., CRM",
+    "councilHint": "Acronym of the council that registers the providers (e.g., CRM, CRN, CRP).",
+    "durationLabel": "Appointment length (minutes)",
+    "durationHint": "Multiples of 5, from 10 to 240. Applies to new bookings.",
+    "activeLabel": "Specialty active",
+    "created": "Specialty created.",
+    "updated": "Specialty updated."
+  },
+  "units": {
+    "title": "Locations",
+    "add": "Add location",
+    "create": "New location",
+    "edit": "Edit location",
+    "empty": "No locations yet.",
+    "pages": "Location pages",
+    "details": "{{address}} · {{days}}",
+    "noHours": "no hours set",
+    "openDays_one": "open {{count}} day a week",
+    "openDays_other": "open {{count}} days a week",
+    "formTabs": "Location sections",
+    "tabData": "Details",
+    "tabHours": "Hours",
+    "namePlaceholder": "E.g., Central Location",
+    "addressLabel": "Address",
+    "addressPlaceholder": "Street, number, neighborhood and city",
+    "phonePlaceholder": "(11) 3333-4444",
+    "activeLabel": "Location active",
+    "created": "Location created.",
+    "updated": "Location updated."
+  },
+  "hours": {
+    "legend": "Opening hours",
+    "opens": "Opens",
+    "closes": "Closes",
+    "closed": "Closed",
+    "toDefine": "Hours to be set",
+    "dayHours": "{{day}} hours",
+    "field": "{{label}} ({{day}})"
+  },
+  "examTypes": {
+    "title": "Exam types",
+    "add": "Add exam type",
+    "create": "New exam type",
+    "edit": "Edit exam type",
+    "empty": "No exam types yet.",
+    "pages": "Exam type pages",
+    "details": "{{kind}} · {{minutes}} min · code {{code}}",
+    "kind": {
+      "lab": "Laboratory",
+      "imaging": "Imaging"
+    },
+    "kindHint": {
+      "lab": "Sample collection and analysis",
+      "imaging": "X-ray, ultrasound and tomography"
+    },
+    "namePlaceholder": "E.g., Complete blood count",
+    "codeLabel": "Code",
+    "codePlaceholder": "E.g., complete_blood_count",
+    "codeHint": "Used in the lab integration. Lowercase letters, numbers and _.",
+    "kindLabel": "Type",
+    "kindPlaceholder": "Choose the type",
+    "durationLabel": "Length (minutes)",
+    "durationHint": "Multiples of 5, from 5 to 240.",
+    "notesLabel": "Preparation (optional)",
+    "notesPlaceholder": "E.g., Fast for 8 hours before the exam",
+    "notesHint": "Instructions shown to people booking, such as fasting.",
+    "activeLabel": "Exam type active",
+    "created": "Exam type created.",
+    "updated": "Exam type updated."
+  },
+  "offers": {
+    "title": "Exams by location",
+    "offer": "Offer exam",
+    "edit": "Edit {{name}}",
+    "unitLabel": "Location",
+    "unitsLoading": "Loading locations…",
+    "unitPlaceholder": "Choose the location",
+    "chooseUnit": "Choose a location to see the exams it offers.",
+    "empty": "No exams offered at this location.",
+    "pages": "Location exam pages",
+    "capacityDetails": "{{count}} at the same time",
+    "allOffered": "All active exam types are already offered at this location.",
+    "examLabel": "Exam",
+    "examPlaceholder": "Choose the exam",
+    "capacityLabel": "Exams at the same time",
+    "capacityPlaceholder": "E.g., 5",
+    "capacityHint": "How many of the same exam the location performs at the same time, from 1 to 50.",
+    "activeLabel": "Offer active",
+    "activeHint": "When inactive, the location stops receiving bookings for this exam.",
+    "saved": "Offer saved."
+  },
+  "policy": {
+    "formLabel": "Clinic rules",
+    "saved": "Settings saved.",
+    "before": "{{time}} before",
+    "after": "{{time}} after",
+    "noDeadline": "No deadline",
+    "noLead": "No lead time",
+    "notAllowed": "Don't allow",
+    "groups": {
+      "booking": "Scheduling",
+      "routines": "Reminders and routines",
+      "retention": "Data retention"
+    },
+    "units": {
+      "minute_one": "{{count}} minute",
+      "minute_other": "{{count}} minutes",
+      "hour_one": "{{count}} hour",
+      "hour_other": "{{count}} hours",
+      "day_one": "{{count}} day",
+      "day_other": "{{count}} days",
+      "week_one": "{{count}} week",
+      "week_other": "{{count}} weeks",
+      "year_one": "{{count}} year",
+      "year_other": "{{count}} years",
+      "time_one": "{{count}} time",
+      "time_other": "{{count}} times",
+      "booking_one": "{{count}} booking",
+      "booking_other": "{{count}} bookings",
+      "appointment_one": "{{count}} appointment",
+      "appointment_other": "{{count}} appointments",
+      "exam_one": "{{count}} exam",
+      "exam_other": "{{count}} exams"
+    },
+    "hints": {
+      "recommended": "Recommended",
+      "max": "Maximum",
+      "min": "Minimum",
+      "stricter": "Stricter",
+      "flexible": "More flexible",
+      "untilLastSlot": "Up to the last open slot",
+      "halfHourBefore": "Half an hour before",
+      "hourBefore": "One hour before",
+      "sameDayFits": "For same-day add-ons",
+      "halfDayBefore": "Half a day before",
+      "dayBefore": "One day before",
+      "twoDaysBefore": "Two days before",
+      "oneMonth": "One month",
+      "twoMonths": "Two months",
+      "threeMonths": "Three months",
+      "sixMonths": "Six months",
+      "oneYear": "One year",
+      "untilScheduled": "Up to the scheduled time",
+      "cancelAndRebook": "Only by canceling and booking again",
+      "weekBefore": "One week before"
+    },
+    "rows": {
+      "minLeadMinutes": {
+        "title": "Minimum lead time",
+        "description": "How far ahead the patient must book."
+      },
+      "bookingHorizonDays": {
+        "title": "Open schedule",
+        "description": "How many days ahead the patient can book."
+      },
+      "appointmentLateWindowHours": {
+        "title": "Appointment cancellation deadline",
+        "description": "After this, the cancellation is recorded as late and the appointment can't be rescheduled."
+      },
+      "examLateWindowHours": {
+        "title": "Exam cancellation deadline",
+        "description": "After this, the cancellation is recorded as late and the exam can't be rescheduled."
+      },
+      "maxReschedules": {
+        "title": "Rescheduling",
+        "description": "How many times the patient can change the time of the same booking."
+      },
+      "maxActiveBookings": {
+        "title": "Active bookings per patient",
+        "description": "How many upcoming appointments and exams, combined, each patient can have at once."
+      },
+      "maxActiveAppointments": {
+        "title": "Active appointments per patient",
+        "description": "How many upcoming appointments each patient can have at once."
+      },
+      "maxActiveExams": {
+        "title": "Active exams per patient",
+        "description": "How many upcoming exams each patient can have at once."
+      },
+      "reminderLeadHours": {
+        "title": "Email reminder",
+        "description": "How long before the time the patient gets a reminder about a confirmed booking."
+      },
+      "autoCompleteAfterHours": {
+        "title": "Automatic completion",
+        "description": "How long after the start a confirmed appointment with no doctor record is marked as completed."
+      },
+      "notificationRetentionDays": {
+        "title": "Notifications",
+        "description": "How long notifications are kept before automatic cleanup."
+      },
+      "auditRetentionDays": {
+        "title": "Audit logs",
+        "description": "How long the history of administrative actions is kept."
+      }
+    }
+  },
+  "announcements": {
+    "title": "Announcements",
+    "description": "Notices shown at the top of the app for the chosen roles.",
+    "all": "All",
+    "statusLabel": "Announcement status",
+    "create": "New announcement",
+    "edit": "Edit announcement",
+    "pages": "Announcement pages",
+    "empty": "No announcements here.",
+    "status": {
+      "active": { "label": "Live", "filter": "Live" },
+      "scheduled": { "label": "Scheduled", "filter": "Scheduled" },
+      "ended": { "label": "Ended", "filter": "Ended" }
+    },
+    "schedule": {
+      "range": "from {{start}} to {{end}}",
+      "from": "starting {{start}}",
+      "endedAt": "ended {{end}}",
+      "ended": "ended",
+      "until": "until {{end}}",
+      "noEnd": "no end date"
+    },
+    "meta": "{{severity}} · {{audience}} · {{schedule}}",
+    "editRow": "Edit",
+    "editRowLabel": "Edit {{title}}",
+    "deleteRow": "Delete",
+    "deleteRowLabel": "Delete {{title}}",
+    "titleLabel": "Title",
+    "titlePlaceholder": "E.g., Scheduled maintenance",
+    "bodyLabel": "Message",
+    "bodyPlaceholder": "E.g., The system will be offline on Saturday, from 2 to 4 AM.",
+    "bodyHint": "Plain text, up to 500 characters. Shown exactly as written.",
+    "severityLegend": "Importance",
+    "audienceLegend": "Who it's for",
+    "startsLabel": "Start",
+    "startsHint": "If empty, it goes live when published.",
+    "endsLabel": "End",
+    "endsHint": "If empty, it stays live until deleted.",
+    "publish": "Publish",
+    "published": "Announcement published.",
+    "updated": "Announcement updated.",
+    "deleted": "Announcement deleted.",
+    "confirm": {
+      "title": "Delete “{{title}}”?",
+      "titleFallback": "Delete the announcement?",
+      "description": "It disappears immediately for anyone seeing it. This can't be undone.",
+      "confirm": "Delete announcement"
+    }
+  },
+  "integrations": {
+    "title": "Integrations",
+    "description": "API keys for the lab to send exam results.",
+    "add": "Add integration",
+    "create": "New integration",
+    "pages": "Integration pages",
+    "empty": "No integrations yet.",
+    "namePlaceholder": "E.g., Central Laboratory",
+    "nameHint": "Name of the lab or system that will use the key.",
+    "submit": "Create integration",
+    "created": "Integration created.",
+    "createdAt": "Created {{date}}",
+    "revokedAt": "Revoked {{date}}",
+    "lastUse": "Last used:",
+    "neverUsed": "Never used",
+    "statusRevoked": "Revoked",
+    "statusActive": "Active",
+    "revoke": "Revoke",
+    "revokeLabel": "Revoke {{name}}",
+    "revoked": "{{name}} key revoked.",
+    "confirm": {
+      "title": "Revoke the {{name}} key?",
+      "titleFallback": "Revoke the key?",
+      "description": "The lab loses access immediately: further calls with this key will be rejected. This can't be undone; to integrate again, create a new integration. Results already received stay stored.",
+      "confirm": "Revoke key"
+    }
+  },
+  "apiKey": {
+    "title": "Integration key",
+    "description": "Use this key in the X-Api-Key header of the lab's calls.",
+    "warning": "This key won't be shown again. Copy it and store it somewhere safe before closing.",
+    "label": "API key",
+    "copy": "Copy",
+    "done": "I've copied it",
+    "status": {
+      "copied": "Key copied.",
+      "manual": "Couldn't copy automatically. The key is selected so you can copy it."
+    }
+  }
+}

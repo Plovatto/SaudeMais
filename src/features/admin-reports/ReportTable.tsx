@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { scrollFadeClass, useScrollFade } from '@hooks/useScrollFade';
 import { dataTable } from '@components/ui/styles';
 import { cx } from '@lib/cx';
@@ -30,6 +31,7 @@ const signatureOf = (rows: readonly ReportRow[], total: readonly ReactNode[] | u
   ].join('|');
 
 export function ReportTable({ label, rowHeader, columns, rows, total }: ReportTableProps) {
+  const { t } = useTranslation(['reports', 'common']);
   const signature = signatureOf(rows, total);
   const frameRef = useRef<HTMLDivElement>(null);
   const fade = useScrollFade(frameRef, true, signature);
@@ -39,7 +41,7 @@ export function ReportTable({ label, rowHeader, columns, rows, total }: ReportTa
       data-fade={fade}
       tabIndex={0}
       role="region"
-      aria-label={`Tabela: ${label}`}
+      aria-label={t('table.label', { label })}
       className={cx(
         dataTable.frame,
         dataTable.scroll,
@@ -95,7 +97,7 @@ export function ReportTable({ label, rowHeader, columns, rows, total }: ReportTa
           <tfoot key={`total-${signature}`} className="motion-safe:animate-fade-quick">
             <tr className={dataTable.total}>
               <th scope="row" className={cx(dataTable.cell, sticky, 'text-start')}>
-                Total
+                {t('common:chart.total')}
               </th>
               {total.map((value, index) => (
                 <td key={columns[index]} className={cx(dataTable.cell, 'text-end tabular-nums')}>

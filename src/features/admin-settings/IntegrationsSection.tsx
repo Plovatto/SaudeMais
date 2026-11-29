@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuKeyRound } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
 import { Button, Input, SettingRow, StatusChip } from '@components/ui';
@@ -18,8 +19,6 @@ import { useCatalogEditor } from './useCatalogEditor';
 import { useCatalogForm } from './useCatalogForm';
 import { useConfirmedAction } from './useConfirmedAction';
 
-const CREATE_LABEL = 'Nova integração';
-
 const idOf = (client: IntegrationClient) => client.id;
 
 function IntegrationForm({
@@ -31,13 +30,14 @@ function IntegrationForm({
   onCancel: () => void;
   onSubmittingChange: (submitting: boolean) => void;
 }) {
+  const { t } = useTranslation('adminSettings');
   const form = useCatalogForm({
     schema: integrationSchema,
     defaultValues: { name: '' },
     fields: ['name'],
     save: async (values) => onCreated((await integrationsApi.create(values)).apiKey),
     invalidate: [queryKeys.catalog.integrations],
-    success: 'Integração criada.',
+    success: t('integrations.created'),
     messages: integrationMessages,
   });
   const { errors, isSubmitting } = form.formState;
@@ -48,12 +48,12 @@ function IntegrationForm({
       alert={form.alert}
       submitting={isSubmitting}
       onCancel={onCancel}
-      submitLabel="Criar integração"
+      submitLabel={t('integrations.submit')}
     >
       <Input
-        label="Nome"
-        placeholder="Ex.: Laboratório Central"
-        hint="Nome do laboratório ou sistema que vai usar a chave."
+        label={t('catalog.name')}
+        placeholder={t('integrations.namePlaceholder')}
+        hint={t('integrations.nameHint')}
         autoComplete="off"
         error={errors.name?.message}
         {...form.register('name')}
@@ -65,15 +65,21 @@ function IntegrationForm({
 const separated = "not-last:after:text-text-muted not-last:after:ms-1.5 not-last:after:content-['·']";
 
 function ClientDetails({ client }: { client: IntegrationClient }) {
+  const { t } = useTranslation('adminSettings');
   return (
     <span className="flex flex-wrap gap-x-1.5">
       <span className="text-text basis-full font-mono">{`slab_${client.keyPrefix}_…`}</span>
-      <span className={separated}>Criada em {formatDateTime(client.createdAt)}</span>
+      <span className={separated}>
+        {t('integrations.createdAt', { date: formatDateTime(client.createdAt) })}
+      </span>
       {client.revokedAt ? (
-        <span className={separated}>Revogada em {formatDateTime(client.revokedAt)}</span>
+        <span className={separated}>
+          {t('integrations.revokedAt', { date: formatDateTime(client.revokedAt) })}
+        </span>
       ) : (
         <span className={separated}>
-          Último uso: <span>{client.lastUsedAt ? formatRelative(client.lastUsedAt) : 'Nunca usada'}</span>
+          {t('integrations.lastUse')}{' '}
+          <span>{client.lastUsedAt ? formatRelative(client.lastUsedAt) : t('integrations.neverUsed')}</span>
         </span>
       )}
     </span>
@@ -81,6 +87,7 @@ function ClientDetails({ client }: { client: IntegrationClient }) {
 }
 
 export function IntegrationsSection() {
+  const { t } = useTranslation('adminSettings');
   const cardRef = useRef<HTMLElement>(null);
   const editor = useCatalogEditor<null>(cardRef);
   const [apiKey, setApiKey] = useState<string | null>(null);
@@ -89,12 +96,13 @@ export function IntegrationsSection() {
     keyOf: idOf,
     run: (client) => integrationsApi.revoke(client.id),
     invalidate: [queryKeys.catalog.integrations],
-    success: (client) => `Chave de ${client.name} revogada.`,
+    success: (client) => t('integrations.revoked', { name: client.name }),
     confirm: (client) => ({
-      title: client ? `Revogar a chave de ${client.name}?` : 'Revogar a chave?',
-      description:
-        'O laboratório perde o acesso na hora: as próximas chamadas com esta chave serão recusadas. Não é possível desfazer; para integrar de novo, crie outra integração. Os resultados já recebidos continuam guardados.',
-      confirmLabel: 'Revogar chave',
+      title: client
+        ? t('integrations.confirm.title', { name: client.name })
+        : t('integrations.confirm.titleFallback'),
+      description: t('integrations.confirm.description'),
+      confirmLabel: t('integrations.confirm.confirm'),
     }),
     messages: integrationMessages,
   });
@@ -103,13 +111,13 @@ export function IntegrationsSection() {
     <SettingsCard
       id="integracoes"
       ref={cardRef}
-      title="Integrações"
-      description="Chaves de API para o laboratório enviar resultados de exame."
-      action={<CardAddButton label="Adicionar integração" onClick={editor.create} />}
+      title={t('integrations.title')}
+      description={t('integrations.description')}
+      action={<CardAddButton label={t('integrations.add')} onClick={editor.create} />}
     >
       <PagedList
         param="pagina-integracoes"
-        label="Páginas de integrações"
+        label={t('integrations.pages')}
         queryKey={queryKeys.catalog.integrations}
         load={integrationsApi.list}
         messages={integrationMessages}
@@ -118,7 +126,7 @@ export function IntegrationsSection() {
           <ItemList
             items={items}
             keyOf={idOf}
-            empty="Nenhuma integração criada."
+            empty={t('integrations.empty')}
             renderItem={(client) => (
               <SettingRow
                 className="flex-wrap gap-x-3.5 gap-y-2 px-4 py-3.5 lg:px-5"
@@ -131,7 +139,7 @@ export function IntegrationsSection() {
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="min-w-0 break-words">{client.name}</span>
                     <StatusChip tone={client.revokedAt ? 'neutral' : 'success'}>
-                      {client.revokedAt ? 'Revogada' : 'Ativa'}
+                      {client.revokedAt ? t('integrations.statusRevoked') : t('integrations.statusActive')}
                     </StatusChip>
                   </span>
                 }
@@ -143,11 +151,11 @@ export function IntegrationsSection() {
                       variant="danger-outline"
                       size="sm"
                       className="max-sm:ms-[50px] max-sm:w-[calc(100%-50px)]"
-                      aria-label={`Revogar ${client.name}`}
+                      aria-label={t('integrations.revokeLabel', { name: client.name })}
                       loading={revoke.isBusy(client)}
                       onClick={() => revoke.ask(client)}
                     >
-                      Revogar
+                      {t('integrations.revoke')}
                     </Button>
                   )
                 }
@@ -157,7 +165,7 @@ export function IntegrationsSection() {
         )}
       </PagedList>
       {editor.panel(
-        () => CREATE_LABEL,
+        () => t('integrations.create'),
         (_item, close) => (
           <IntegrationForm
             onCreated={(key) => {

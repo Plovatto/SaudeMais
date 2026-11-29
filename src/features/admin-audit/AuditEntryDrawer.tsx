@@ -1,8 +1,10 @@
 import { useId, type RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuClock, LuGlobe, LuShapes, LuUserRound } from 'react-icons/lu';
 import { Drawer, DrawerBody, InfoList, staggerChildren, type InfoItem } from '@components/ui';
 import { cx } from '@lib/cx';
 import { formatDateTime } from '@lib/date';
+import { i18n } from '@lib/i18n';
 import type { AuditLog } from './audit-api';
 import { actionLabel, actorName, areaOf, ENTITY_LABELS, metadataRows } from './audit-catalog';
 import { AuditAreaIcon } from './AuditAreaIcon';
@@ -14,22 +16,41 @@ export interface AuditEntryDrawerProps {
 }
 
 function summaryOf(entry: AuditLog): InfoItem[] {
-  const entity = entry.entityType ? (ENTITY_LABELS[entry.entityType] ?? entry.entityType) : 'Sem item ligado';
+  const entity = entry.entityType
+    ? (ENTITY_LABELS[entry.entityType] ?? entry.entityType)
+    : i18n.t('audit:entry.noItem');
   return [
-    { key: 'when', icon: <LuClock />, label: 'Quando', value: formatDateTime(entry.createdAt) },
+    {
+      key: 'when',
+      icon: <LuClock />,
+      label: i18n.t('audit:entry.when'),
+      value: formatDateTime(entry.createdAt),
+    },
     {
       key: 'who',
       icon: <LuUserRound />,
-      label: 'Quem',
+      label: i18n.t('audit:entry.who'),
       value: actorName(entry),
       hint: entry.actor?.email,
     },
-    { key: 'what', icon: <LuShapes />, label: 'Item', value: entity, hint: entry.entityId ?? undefined },
-    { key: 'ip', icon: <LuGlobe />, label: 'Endereço IP', value: entry.ip ?? 'Não registrado' },
+    {
+      key: 'what',
+      icon: <LuShapes />,
+      label: i18n.t('audit:entry.item'),
+      value: entity,
+      hint: entry.entityId ?? undefined,
+    },
+    {
+      key: 'ip',
+      icon: <LuGlobe />,
+      label: i18n.t('audit:entry.ip'),
+      value: entry.ip ?? i18n.t('audit:entry.noIp'),
+    },
   ];
 }
 
 export function AuditEntryDrawer({ entry, onClose, fallbackFocus }: AuditEntryDrawerProps) {
+  const { t } = useTranslation('audit');
   const detailsId = useId();
   const area = entry && areaOf(entry.action);
   const rows = entry ? metadataRows(entry.metadata) : [];
@@ -38,7 +59,7 @@ export function AuditEntryDrawer({ entry, onClose, fallbackFocus }: AuditEntryDr
       side
       open={entry !== undefined}
       onClose={onClose}
-      title={entry ? actionLabel(entry.action) : 'Registro'}
+      title={entry ? actionLabel(entry.action) : t('entry.fallbackTitle')}
       fallbackFocus={fallbackFocus}
     >
       {entry && area && (
@@ -51,10 +72,10 @@ export function AuditEntryDrawer({ entry, onClose, fallbackFocus }: AuditEntryDr
             <InfoList items={summaryOf(entry)} />
             <section aria-labelledby={detailsId} className="border-border flex flex-col gap-2 border-t pt-4">
               <h2 id={detailsId} className="text-text text-sm font-semibold">
-                Detalhes
+                {t('entry.details')}
               </h2>
               {rows.length === 0 ? (
-                <p className="text-text-muted text-[0.8125rem]">Nenhum detalhe além da ação.</p>
+                <p className="text-text-muted text-[0.8125rem]">{t('entry.noDetails')}</p>
               ) : (
                 <dl className="divide-border flex flex-col divide-y">
                   {rows.map((row) => (

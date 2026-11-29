@@ -1,0 +1,172 @@
+{
+  "self": "Você",
+  "status": {
+    "active": "Ativo",
+    "inactive": "Inativo"
+  },
+  "actions": {
+    "makeDoctor": "Tornar médico",
+    "saveChanges": "Salvar alterações",
+    "remove": "Remover",
+    "makeAdmin": "Tornar admin",
+    "removeAdmin": "Remover admin"
+  },
+  "list": {
+    "title": "Usuários",
+    "subtitle": "Pessoas com acesso ao Saúde+ e o que cada uma pode fazer.",
+    "newUser": "Novo usuário",
+    "listLabel": "Lista de usuários",
+    "found_zero": "{{count}} usuários encontrados",
+    "found_one": "{{count}} usuário encontrado",
+    "found_other": "{{count}} usuários encontrados",
+    "filters": {
+      "roleLabel": "Filtrar por perfil",
+      "tabs": {
+        "all": "Todos",
+        "patients": "Pacientes",
+        "doctors": "Médicos",
+        "admins": "Administradores"
+      },
+      "situationLabel": "Situação",
+      "situations": {
+        "all": "Todas as situações",
+        "active": "Ativos",
+        "inactive": "Inativos"
+      }
+    },
+    "search": {
+      "label": "Buscar usuários",
+      "placeholder": "Buscar por nome ou e-mail"
+    },
+    "empty": {
+      "filteredTitle": "Ninguém encontrado",
+      "filteredDescription": "Tente outro nome, e-mail ou filtro.",
+      "title": "Nenhum usuário cadastrado",
+      "description": "As contas criadas aparecem aqui."
+    }
+  },
+  "panel": {
+    "titles": {
+      "create": "Novo usuário",
+      "doctorProfile": "Perfil de médico",
+      "edit": "Editar usuário"
+    }
+  },
+  "editor": {
+    "registered": "Cadastro em {{date}}",
+    "inactiveNote": "Esta conta está desativada. Reative-a para alterar dados e perfis.",
+    "updated": "Usuário atualizado.",
+    "tabsLabel": "Seções do usuário",
+    "tabs": {
+      "personal": "Dados pessoais",
+      "roles": "Perfis",
+      "security": "Segurança"
+    },
+    "roles": {
+      "noDoctor": "Ainda não atende pela agenda.",
+      "doctorSummary": "{{specialty}} · {{council}} {{number}}/{{uf}} · {{unit}}",
+      "edit": "Editar",
+      "editLabel": "Editar perfil de médico",
+      "adminOn": "Gerencia usuários, relatórios e configurações.",
+      "adminOff": "Sem acesso à administração.",
+      "patient": "Agenda consultas e exames e vê os próprios resultados.",
+      "ownAdminHint": "Você não pode remover o perfil de administrador da própria conta."
+    },
+    "security": {
+      "resetTitle": "Redefinir senha",
+      "resetMeta": "Envia por e-mail um link para criar uma nova senha. Vale por 30 minutos.",
+      "sendLink": "Enviar link",
+      "sendLinkLabel": "Enviar link de redefinição",
+      "resetSent": "Link de redefinição enviado para {{email}}.",
+      "accessTitle": "Acesso ativo",
+      "accessInactive": "Usuários inativos não conseguem entrar.",
+      "accessActive": "Ao desativar, a conta deixa de entrar e os agendamentos futuros são cancelados.",
+      "selfHint": "Você não pode desativar a própria conta."
+    }
+  },
+  "create": {
+    "submit": "Criar usuário",
+    "created": "Usuário criado. Ele recebe um e-mail para criar a senha.",
+    "emailPlaceholder": "nome@email.com",
+    "emailHint": "A pessoa recebe neste e-mail o link para criar a senha.",
+    "phoneHint": "Opcional, com DDD.",
+    "roleLabel": "Perfil",
+    "rolePlaceholder": "Escolha o perfil",
+    "roleHints": {
+      "patient": "Agenda consultas e exames",
+      "doctor": "Atende e cuida da própria agenda",
+      "admin": "Cuida de usuários e configurações"
+    }
+  },
+  "doctor": {
+    "sectionTitle": "Dados profissionais",
+    "hintEdit": "Mudar a especialidade ou a unidade só é possível sem consultas futuras.",
+    "hintCreate": "Preencha os dados profissionais para dar o perfil de médico a esta conta.",
+    "updated": "Perfil de médico atualizado.",
+    "created": "{{name}} agora tem perfil de médico.",
+    "removeTitle": "Remover perfil de médico",
+    "removeMeta": "A conta continua ativa como paciente.",
+    "fields": {
+      "specialty": "Especialidade",
+      "specialtyPlaceholder": "Escolha a especialidade",
+      "councilNumber": "Número do {{council}}",
+      "registryNumber": "Número do registro profissional",
+      "registryPlaceholder": "Ex.: 123456",
+      "registryHint": "O conselho depende da especialidade escolhida.",
+      "uf": "UF",
+      "ufPlaceholder": "UF",
+      "unit": "Unidade",
+      "unitPlaceholder": "Escolha a unidade"
+    },
+    "inactiveOption": "{{name}} (desativada)"
+  },
+  "validation": {
+    "specialty": "Escolha a especialidade.",
+    "registryNumber": "Informe só os números do registro, sem zeros à esquerda (até 10 dígitos).",
+    "registryUf": "Escolha a UF do registro.",
+    "unit": "Escolha a unidade."
+  },
+  "dialogs": {
+    "impact": {
+      "loading": "Conferindo os agendamentos futuros…",
+      "error": "Não foi possível conferir os agendamentos futuros. Os que existirem serão cancelados."
+    },
+    "deactivate": {
+      "title": "Desativar a conta de {{name}}?",
+      "confirm": "Desativar",
+      "description": "A conta não poderá mais entrar no Saúde+. {{bookings}} Você pode reativá-la depois.",
+      "willCancel": "Serão cancelados: {{items}}.",
+      "none": "Não há agendamentos futuros para cancelar.",
+      "asPatient_one": "{{count}} agendamento futuro como paciente",
+      "asPatient_other": "{{count}} agendamentos futuros como paciente",
+      "asDoctor_one": "{{count}} consulta futura como médico",
+      "asDoctor_other": "{{count}} consultas futuras como médico"
+    },
+    "grantAdmin": {
+      "title": "Dar perfil de administrador a {{name}}?",
+      "description": "A conta passa a gerenciar usuários e configurações do sistema."
+    },
+    "revokeAdmin": {
+      "title": "Remover o perfil de administrador de {{name}}?",
+      "description": "A conta deixa de acessar a área de administração."
+    },
+    "removeDoctor": {
+      "title": "Remover o perfil de médico de {{name}}?",
+      "confirm": "Remover perfil",
+      "none": "Não há consultas futuras para cancelar. A conta continua como paciente.",
+      "cancelled_one": "{{count}} consulta futura será cancelada. A conta continua como paciente.",
+      "cancelled_other": "{{count}} consultas futuras serão canceladas. A conta continua como paciente."
+    }
+  },
+  "toasts": {
+    "deactivated": "Conta de {{name}} desativada.",
+    "reactivated": "Conta de {{name}} reativada.",
+    "grantedAdmin": "{{name}} agora tem perfil de administrador.",
+    "revokedAdmin": "{{name}} não tem mais perfil de administrador.",
+    "doctorRemoved": "Perfil de médico removido."
+  },
+  "messages": {
+    "notFound": "Este usuário não existe mais. Volte para a lista.",
+    "inactive": "A conta está desativada. Reative-a antes de fazer essa alteração."
+  }
+}

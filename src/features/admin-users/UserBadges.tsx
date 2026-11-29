@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StatusChip } from '@components/ui';
 import type { Role } from '@constants/areas';
 import { cx } from '@lib/cx';
@@ -7,10 +8,16 @@ import { ROLE_META } from './role-meta';
 const ROLE_ORDER: readonly Role[] = ['doctor', 'admin', 'patient'];
 
 export function StatusBadge({ inactive }: { inactive: boolean }) {
-  return <StatusChip tone={inactive ? 'neutral' : 'success'}>{inactive ? 'Inativo' : 'Ativo'}</StatusChip>;
+  const { t } = useTranslation('adminUsers');
+  return (
+    <StatusChip tone={inactive ? 'neutral' : 'success'}>
+      {t(inactive ? 'status.inactive' : 'status.active')}
+    </StatusChip>
+  );
 }
 
 export function RoleSummary({ roles, className }: { roles: readonly Role[]; className?: string }) {
+  useTranslation();
   const [initialRoles] = useState(roles);
   const main = ROLE_ORDER.filter((role) => role !== 'patient' && roles.includes(role));
   const shown = main.length > 0 ? main : (['patient'] as const);

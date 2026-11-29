@@ -1,9 +1,12 @@
 import { useId, useState, type ChangeEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Controller, useWatch, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
 import { LuChevronDown } from 'react-icons/lu';
 import { Collapse, IconButton, Input, Switch } from '@components/ui';
 import { WEEKDAYS } from '@constants/weekdays';
 import { cx } from '@lib/cx';
+import { weekdayName } from '@lib/date';
+import { i18n } from '@lib/i18n';
 import { formatTimeInput } from '@lib/time-of-day';
 import type { UnitValues } from './settings-schemas';
 
@@ -14,17 +17,18 @@ export interface HoursEditorProps {
 }
 
 const TIME_FIELDS = [
-  { key: 'start', label: 'Abre', placeholder: '08:00' },
-  { key: 'end', label: 'Fecha', placeholder: '18:00' },
+  { key: 'start', label: 'opens', placeholder: '08:00' },
+  { key: 'end', label: 'closes', placeholder: '18:00' },
 ] as const;
 
 function summaryOf(day: UnitValues['hours'][number] | undefined) {
-  if (!day?.open) return 'Fechada';
-  if (day.start === '' || day.end === '') return 'Horário a definir';
+  if (!day?.open) return i18n.t('adminSettings:hours.closed');
+  if (day.start === '' || day.end === '') return i18n.t('adminSettings:hours.toDefine');
   return `${day.start} – ${day.end}`;
 }
 
 export function HoursEditor({ control, register, errors }: HoursEditorProps) {
+  const { t } = useTranslation('adminSettings');
   const hours = useWatch({ control, name: 'hours' });
   const baseId = useId();
   const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set());
@@ -45,7 +49,7 @@ export function HoursEditor({ control, register, errors }: HoursEditorProps) {
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="text-text mb-1 text-[0.9375rem] font-semibold">Horário de funcionamento</legend>
+      <legend className="text-text mb-1 text-[0.9375rem] font-semibold">{t('hours.legend')}</legend>
       <ul className="border-border divide-border rounded-tile divide-y border">
         {WEEKDAYS.map((weekday, index) => {
           const day = hours[index];
@@ -85,7 +89,7 @@ export function HoursEditor({ control, register, errors }: HoursEditorProps) {
                 />
                 {open ? (
                   <IconButton
-                    label={`Horário de ${weekday.toLowerCase()}`}
+                    label={t('hours.dayHours', { day: weekdayName(index, { inline: true }) })}
                     icon={
                       <LuChevronDown
                         className={cx(
@@ -106,12 +110,13 @@ export function HoursEditor({ control, register, errors }: HoursEditorProps) {
               <Collapse open={isOpen} id={bodyId} className="grid grid-cols-2 gap-3 px-3.5 pb-3.5">
                 {TIME_FIELDS.map(({ key, label, placeholder }) => {
                   const field = register(`hours.${index}.${key}`);
+                  const text = t(`hours.${label}`);
                   return (
                     <Input
                       key={key}
                       {...field}
-                      label={label}
-                      aria-label={`${label} (${weekday})`}
+                      label={text}
+                      aria-label={t('hours.field', { label: text, day: weekday })}
                       placeholder={placeholder}
                       inputMode="numeric"
                       maxLength={5}

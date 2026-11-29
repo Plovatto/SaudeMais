@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { queryKeys } from '@lib/query-keys';
 import { policyApi, type Policy } from './settings-api';
 import { policySchema, type PolicyValues } from './settings-schemas';
@@ -11,6 +12,7 @@ export const POLICY_CARD_ID = 'politica';
 const valuesOf = ({ updatedAt: _updatedAt, ...values }: Policy): PolicyValues => values;
 
 export function usePolicySettings() {
+  const { t } = useTranslation('adminSettings');
   const query = useQuery({
     queryKey: queryKeys.catalog.policy,
     queryFn: ({ signal }) => policyApi.get(signal),
@@ -21,7 +23,7 @@ export function usePolicySettings() {
     fields: policySchema.keyof().options,
     save: policyApi.update,
     invalidate: [queryKeys.catalog.policy],
-    success: 'Configurações salvas.',
+    success: t('policy.saved'),
     onDone: () => {
       form.reset(form.getValues());
       document.getElementById(POLICY_CARD_ID)?.focus({ preventScroll: true });

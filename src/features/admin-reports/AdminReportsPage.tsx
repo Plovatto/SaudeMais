@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuDownload, LuFileText } from 'react-icons/lu';
 import { PageHeader } from '@components/layout/PageHeader';
 import { NoBookings } from '@components/reports/NoBookings';
@@ -27,10 +28,15 @@ import { ReportTables, SeriesCard } from './ReportTables';
 
 const NO_ERRORS = {};
 
-const EXPORTS: readonly { format: ReportFormat; label: string; icon: ReactNode; primary: boolean }[] = [
-  { format: 'xlsx', label: 'Excel', icon: <LuDownload />, primary: false },
-  { format: 'pdf', label: 'PDF', icon: <LuFileText />, primary: true },
-];
+const EXPORTS = [
+  { format: 'xlsx', label: 'excel', icon: <LuDownload />, primary: false },
+  { format: 'pdf', label: 'pdf', icon: <LuFileText />, primary: true },
+] as const satisfies readonly {
+  format: ReportFormat;
+  label: 'excel' | 'pdf';
+  icon: ReactNode;
+  primary: boolean;
+}[];
 
 function ReportSkeleton() {
   return (
@@ -44,6 +50,7 @@ function ReportSkeleton() {
 }
 
 export function AdminReportsPage() {
+  const { t } = useTranslation('reports');
   const { period } = usePeriod(REPORT_PERIODS);
   const { show } = useToast();
   const leaving = useLeaveSignal();
@@ -76,10 +83,12 @@ export function AdminReportsPage() {
     mutationFn: ({ format, report }: { format: ReportFormat; report: AdminReport }) =>
       downloadAdminReport(report.period, format, leaving.current.signal),
     onSuccess: (file, { format, report }) => {
-      saveFile(file, `relatorio_${report.period.from}_a_${report.period.to}.${format}`);
+      saveFile(file, `${t('page.fileName', { from: report.period.from, to: report.period.to })}.${format}`);
       show({
         tone: 'success',
-        message: `Relatório em ${EXPORTS.find((item) => item.format === format)?.label ?? format} baixado.`,
+        message: t('page.downloaded', {
+          format: t(`page.${EXPORTS.find((item) => item.format === format)?.label ?? 'excel'}`),
+        }),
       });
     },
     onError: (exportError) => {
@@ -90,9 +99,10 @@ export function AdminReportsPage() {
   return (
     <>
       <PageHeader
-        title="Relatórios"
-        subtitle="Escolha o período, confira na tela e exporte."
-        action={EXPORTS.map(({ format, label, icon, primary }) => {
+        title={t('page.title')}
+        subtitle={t('page.subtitle')}
+        action={EXPORTS.map(({ format, label: labelKey, icon, primary }) => {
+          const label = t(`page.${labelKey}`);
           const busy = exporting.isPending && exporting.variables.format === format;
           return (
             <Button
@@ -104,7 +114,7 @@ export function AdminReportsPage() {
               loadingLabel={label}
               onClick={() => data && exporting.mutate({ format, report: data })}
             >
-              {busy ? 'Gerando…' : label}
+              {busy ? t('page.generating') : label}
             </Button>
           );
         })}

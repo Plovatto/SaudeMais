@@ -1,0 +1,56 @@
+{
+  "page": {
+    "title": "Painel",
+    "subtitle": "Visão geral da clínica · {{from}} a {{to}}"
+  },
+  "today": {
+    "label": "Consultas hoje",
+    "error": "Não foi possível carregar.",
+    "foot": "{{patients}} e {{doctors}} ativos",
+    "patients_zero": "{{value}} pacientes",
+    "patients_one": "{{value}} paciente",
+    "patients_other": "{{value}} pacientes",
+    "doctors_zero": "{{value}} médicos",
+    "doctors_one": "{{value}} médico",
+    "doctors_other": "{{value}} médicos"
+  },
+  "stats": {
+    "cancellations": "Cancelamentos"
+  },
+  "volume": {
+    "title": "Volume de agendamentos",
+    "description": "Consultas e exames marcados no período, pela situação atual.",
+    "average": "média de <b>{{value}}</b> por {{unit}}"
+  },
+  "status": {
+    "description": "Cancelados inclui os pedidos não confirmados a tempo.",
+    "center": "realizados"
+  },
+  "demand": {
+    "title": "Horários de maior procura",
+    "description": "Consultas e exames ativos do período, pelo dia e pela hora de início.",
+    "empty": "Nenhum agendamento ativo no período.",
+    "label": "Agendamentos por dia da semana e hora de início",
+    "peak": "Maior procura",
+    "none": "Nenhum agendamento",
+    "bookings_zero": "{{value}} agendamentos",
+    "bookings_one": "{{value}} agendamento",
+    "bookings_other": "{{value}} agendamentos",
+    "hourShort": "{{hour}}h",
+    "hourRange": "{{from}}h às {{to}}h"
+  },
+  "leadTime": {
+    "title": "Antecedência dos agendamentos",
+    "description": "Tempo entre o pedido e o horário marcado.",
+    "median": "de antecedência na mediana",
+    "label": "Agendamentos por antecedência",
+    "buckets": {
+      "sameDay": "Menos de 24 horas",
+      "upTo3Days": "1 a 3 dias",
+      "upTo7Days": "3 a 7 dias",
+      "upTo14Days": "7 a 14 dias",
+      "upTo30Days": "14 a 30 dias",
+      "over30Days": "30 dias ou mais"
+    }
+  }
+}
