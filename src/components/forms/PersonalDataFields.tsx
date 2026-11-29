@@ -1,4 +1,5 @@
 import type { UseFormRegisterReturn } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { LuPhone, LuUser } from 'react-icons/lu';
 import { Input, type InputProps } from '@components/ui';
 
@@ -17,26 +18,27 @@ export function PersonalDataFields({
   errors,
   locked,
   ownAccount,
-  phoneHint = 'Opcional, com DDD. Deixe em branco para remover.',
+  phoneHint,
 }: PersonalDataFieldsProps) {
+  const { t } = useTranslation();
   return (
     <>
       <Input
-        label="Nome completo"
+        label={t('fields.fullName')}
         autoComplete={ownAccount ? 'name' : 'off'}
-        placeholder={ownAccount ? 'Seu nome completo' : 'Nome e sobrenome'}
+        placeholder={t(ownAccount ? 'fields.fullNamePlaceholder' : 'fields.otherFullNamePlaceholder')}
         icon={<LuUser />}
         disabled={locked}
         error={errors.fullName}
         {...fullName}
       />
       <Input
-        label="Telefone"
+        label={t('fields.phone')}
         type="tel"
         autoComplete={ownAccount ? 'tel' : 'off'}
         inputMode="tel"
-        placeholder="(99) 99999-9999"
-        hint={phoneHint}
+        placeholder={t('fields.phonePlaceholder')}
+        hint={phoneHint ?? t('fields.phoneHint')}
         icon={<LuPhone />}
         disabled={locked}
         error={errors.phone}
@@ -52,5 +54,6 @@ export interface ReadOnlyEmailFieldProps extends Pick<InputProps, 'icon' | 'end'
 }
 
 export function ReadOnlyEmailField({ email, ...props }: ReadOnlyEmailFieldProps) {
-  return <Input label="E-mail" type="email" value={email} readOnly {...props} />;
+  const { t } = useTranslation();
+  return <Input label={t('fields.email')} type="email" value={email} readOnly {...props} />;
 }

@@ -1,0 +1,56 @@
+{
+  "version": "Version dated {{date}}",
+  "prevails": "This is a translation of the Portuguese version, which prevails in case of any divergence.",
+  "changeConsent": "Change my choice about usage measurement",
+  "terms": [
+    {
+      "heading": "About Saúde+",
+      "paragraphs": [
+        "Saúde+ lets you book appointments and exams and follow your results, with areas for patients, doctors and administrators.",
+        "Saúde+ organizes bookings and notices. It does not replace medical care and must not be used for emergencies."
+      ]
+    },
+    {
+      "heading": "Using your account",
+      "paragraphs": [
+        "You are responsible for the information you provide and for keeping your password safe.",
+        "You can end your sessions and change your details in your profile at any time."
+      ]
+    },
+    {
+      "heading": "Availability",
+      "paragraphs": ["The service may be temporarily unavailable for maintenance or updates."]
+    }
+  ],
+  "privacy": [
+    {
+      "heading": "Data we collect",
+      "paragraphs": [
+        "We store your name, email, phone number (optional), your password protected by a hash and the bookings you make.",
+        "To keep your session, we record when it was created and used, the browser and the IP address."
+      ]
+    },
+    {
+      "heading": "How we use the data",
+      "paragraphs": [
+        "The data is used only to run the service: signing in, booking and receiving notices within the app.",
+        "Booking notes, cancellation reasons and exam results never appear in technical logs."
+      ]
+    },
+    {
+      "heading": "Your rights",
+      "paragraphs": [
+        "You can view and change your data in your profile and end your sessions at any time, as provided by the Brazilian General Data Protection Law (LGPD)."
+      ]
+    }
+  ],
+  "analytics": [
+    {
+      "heading": "Usage measurement",
+      "paragraphs": [
+        "If you accept, we use Google Analytics and Microsoft Clarity to understand how Saúde+ is used and to improve the service. They use cookies and collect browsing data, such as pages visited, device type and on-screen interactions.",
+        "Without your permission, none of these tools is loaded. You can decline or change your choice at any time, and declining deletes the measurement cookies."
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { CountBadge } from '@components/ui';
 import type { Area } from '@constants/areas';
@@ -6,10 +7,11 @@ import { cx } from '@lib/cx';
 import { brandSurface } from '@components/ui/styles';
 import { AccountMenu } from './AccountMenu';
 import { Brand } from './Brand';
-import { ariaCurrent, badgeText, countLabel, type NavItem } from './useNavItems';
+import { ariaCurrent, countLabel, useBadgeText, type NavItem } from './useNavItems';
 
 function SideLink({ item }: { item: NavItem }) {
   const increases = useIncreaseCount(item.badge ?? 0);
+  const badgeText = useBadgeText();
   return (
     <Link
       to={item.to}
@@ -71,17 +73,18 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
 }
 
 export function Sidebar({ area, menu, account }: { area: Area; menu: NavItem[]; account: NavItem[] }) {
+  const { t } = useTranslation(['nav', 'common']);
   return (
     <aside
-      aria-label="Menu lateral"
+      aria-label={t('sidebar')}
       className={cx(
         brandSurface,
         'sticky top-0 hidden h-dvh w-[272px] shrink-0 [scrollbar-width:none] flex-col gap-7 overflow-y-auto px-4 pt-[22px] pb-4 shadow-[inset_-1px_0_0_rgb(0_0_0/0.2)] lg:flex dark:shadow-[inset_-1px_0_0_var(--border)] print:hidden',
       )}
     >
       <Brand icon={area.icon} subtitle={area.title} />
-      <NavGroup label="Menu" items={menu} />
-      <NavGroup label="Conta" items={account} />
+      <NavGroup label={t('menu')} items={menu} />
+      <NavGroup label={t('common:account.group')} items={account} />
       <div className="mt-auto border-t border-white/10 pt-2">
         <AccountMenu area={area} placement="sidebar" />
       </div>

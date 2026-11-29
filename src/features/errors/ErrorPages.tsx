@@ -1,55 +1,66 @@
+import { useTranslation } from 'react-i18next';
 import { LuSearchX, LuShieldAlert, LuTriangleAlert, LuWifiOff } from 'react-icons/lu';
 import { Button, ButtonLink } from '@components/ui';
 import { ErrorScreen } from './ErrorScreen';
-
-const homeLink = <ButtonLink to="/">Voltar ao início</ButtonLink>;
 
 interface RetryProps {
   onRetry: () => void;
 }
 
-const retryButton = (onRetry: () => void) => <Button onClick={onRetry}>Tentar de novo</Button>;
+function HomeLink() {
+  const { t } = useTranslation('errorsPage');
+  return <ButtonLink to="/">{t('home')}</ButtonLink>;
+}
+
+function RetryButton({ onRetry }: RetryProps) {
+  const { t } = useTranslation();
+  return <Button onClick={onRetry}>{t('actions.retry')}</Button>;
+}
 
 export function NotFoundPage() {
+  const { t } = useTranslation(['errorsPage', 'nav']);
   return (
     <ErrorScreen
       icon={<LuSearchX />}
-      title="Página não encontrada"
-      description="O endereço pode estar errado ou a página mudou de lugar."
-      action={homeLink}
+      title={t('nav:pages.notFound')}
+      description={t('notFound.description')}
+      action={<HomeLink />}
     />
   );
 }
 
 export function ForbiddenPage() {
+  const { t } = useTranslation(['errorsPage', 'nav']);
   return (
     <ErrorScreen
       icon={<LuShieldAlert />}
-      title="Acesso negado"
-      description="Sua conta não tem permissão para abrir esta página."
-      action={homeLink}
+      title={t('nav:pages.forbidden')}
+      description={t('forbidden.description')}
+      action={<HomeLink />}
     />
   );
 }
 
 export function ConnectionErrorPage({ onRetry }: RetryProps) {
+  const { t } = useTranslation('errorsPage');
   return (
     <ErrorScreen
       icon={<LuWifiOff />}
-      title="Não foi possível conectar"
-      description="Verifique sua internet e tente de novo."
-      action={retryButton(onRetry)}
+      title={t('connection.title')}
+      description={t('connection.description')}
+      action={<RetryButton onRetry={onRetry} />}
     />
   );
 }
 
 export function UnexpectedErrorPage({ onRetry }: RetryProps) {
+  const { t } = useTranslation('errorsPage');
   return (
     <ErrorScreen
       icon={<LuTriangleAlert />}
-      title="Algo deu errado"
-      description="Tente de novo. Se continuar, volte mais tarde."
-      action={retryButton(onRetry)}
+      title={t('unexpected.title')}
+      description={t('unexpected.description')}
+      action={<RetryButton onRetry={onRetry} />}
     />
   );
 }

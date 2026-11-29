@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuSend } from 'react-icons/lu';
 import { Button, FormAlert, Reveal, staggerChildren, SuccessCheck, useToast } from '@components/ui';
 import { ApiError } from '@lib/api/api-error';
@@ -14,22 +15,23 @@ export interface EmailSentProps {
 }
 
 export function EmailSent({ link, send, children, actions }: EmailSentProps) {
+  const { t } = useTranslation('auth');
   const { show } = useToast();
   const [resending, setResending] = useState(false);
-  const [alert, setAlert] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ error: unknown } | null>(null);
   const shown = link.confirmed ? link.sentTo : null;
 
   const resend = async () => {
     if (!shown) return;
     setResending(true);
-    setAlert(null);
+    setFailure(null);
     try {
       await send({ email: shown });
       link.startWait();
-      show({ message: 'Link reenviado.', tone: 'success' });
+      show({ message: t('emailSent.resent'), tone: 'success' });
     } catch (error) {
       if (error instanceof ApiError && error.status === 429) link.startWait();
-      setAlert(errorMessage(error));
+      setFailure({ error });
     } finally {
       setResending(false);
     }
@@ -47,7 +49,7 @@ export function EmailSent({ link, send, children, actions }: EmailSentProps) {
               aria-hidden
               className="border-success motion-safe:animate-ring-once absolute inset-0 -z-10 rounded-full border-2 opacity-0"
             />
-            <SuccessCheck label="E-mail enviado" className="size-14" />
+            <SuccessCheck label={t('emailSent.label')} className="size-14" />
           </span>
         )}
         {shown && (
@@ -59,7 +61,9 @@ export function EmailSent({ link, send, children, actions }: EmailSentProps) {
       </div>
       {shown && (
         <div className={cx('flex flex-col gap-4 [--reveal-gap:--spacing(4)]', staggerChildren('enter', 2))}>
-          <Reveal value={alert}>{(message) => <FormAlert>{message}</FormAlert>}</Reveal>
+          <Reveal value={failure && errorMessage(failure.error)}>
+            {(message) => <FormAlert>{message}</FormAlert>}
+          </Reveal>
           <Button
             variant="secondary"
             size="lg"
@@ -69,7 +73,7 @@ export function EmailSent({ link, send, children, actions }: EmailSentProps) {
             disabled={link.wait > 0}
             onClick={() => void resend()}
           >
-            {link.wait > 0 ? `Reenviar link em ${link.wait}s` : 'Reenviar link'}
+            {link.wait > 0 ? t('emailSent.resendIn', { seconds: link.wait }) : t('emailSent.resend')}
           </Button>
           {actions}
         </div>

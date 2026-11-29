@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import { authBackdrop } from '@components/layout/auth-backdrop';
 import { Logo } from '@components/layout/Logo';
@@ -12,10 +13,7 @@ import { cx } from '@lib/cx';
 import { useAuthLeaving } from './auth-leave';
 import { authFieldMotion, authStagger } from './auth-motion';
 
-export interface AuthArt {
-  title: string;
-  text: string;
-}
+export type AuthArt = 'login' | 'register' | 'forgot' | 'reset' | 'confirm' | 'roleSelect';
 
 export interface AuthScreenProps {
   art: AuthArt;
@@ -41,12 +39,15 @@ export function AuthScreen({ art, title, subtitle, children, wide = false, foote
     };
   }, []);
   const leaving = useAuthLeaving(useLocation().pathname);
-  const shownTitle = useRef(title);
+  const { t, i18n } = useTranslation('auth');
+  const language = i18n.resolvedLanguage;
+  const shown = useRef({ title, language });
   useEffect(() => {
-    if (shownTitle.current === title) return;
-    shownTitle.current = title;
+    const previous = shown.current;
+    shown.current = { title, language };
+    if (previous.title === title || previous.language !== language) return;
     document.getElementById(PAGE_TITLE_ID)?.focus();
-  }, [title]);
+  }, [title, language]);
 
   return (
     <div
@@ -83,7 +84,7 @@ export function AuthScreen({ art, title, subtitle, children, wide = false, foote
               fresh && staggerDelay(2),
             )}
           >
-            {art.title}
+            {t(`${art}.artTitle`)}
           </p>
           <p
             className={cx(
@@ -91,7 +92,7 @@ export function AuthScreen({ art, title, subtitle, children, wide = false, foote
               fresh && stagger(3, 'enter'),
             )}
           >
-            {art.text}
+            {t(`${art}.artText`)}
           </p>
         </div>
       </aside>

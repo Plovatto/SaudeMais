@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { Trans, useTranslation } from 'react-i18next';
 import { NewPasswordFields } from '@components/forms/NewPasswordFields';
 import { FormAlert, Reveal, staggerChildren, useToast } from '@components/ui';
 import { cx } from '@lib/cx';
@@ -17,6 +18,7 @@ import { AuthScreen } from './AuthScreen';
 import { useHashToken } from './useHashToken';
 
 export function ResetPasswordPage() {
+  const { t } = useTranslation(['auth', 'common', 'nav']);
   const go = useAuthNavigate();
   const [submitRef, shake] = useShake();
   const { show } = useToast();
@@ -28,17 +30,23 @@ export function ResetPasswordPage() {
     register,
     handleSubmit,
     setError,
+    getErrors,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordValues>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { password: '', passwordConfirmation: '' },
   });
-  const { alert, run } = useFormSubmit(setError, ['password', 'passwordConfirmation'], (error) => {
-    if (!(error instanceof ApiError) || error.code !== 'INVALID_RESET_TOKEN') return false;
-    setInvalid(true);
-    setFocusInvalid(true);
-    return true;
-  });
+  const { alert, run } = useFormSubmit(
+    { getErrors, setError, trigger },
+    ['password', 'passwordConfirmation'],
+    (error) => {
+      if (!(error instanceof ApiError) || error.code !== 'INVALID_RESET_TOKEN') return false;
+      setInvalid(true);
+      setFocusInvalid(true);
+      return true;
+    },
+  );
 
   useEffect(() => {
     if (focusInvalid) invalidAlert.current?.focus();
@@ -50,26 +58,23 @@ export function ResetPasswordPage() {
         if (!token) return;
         await confirmPasswordReset(token, values);
         if (sessionToken()) endSession('signed-out');
-        show({ message: 'Senha redefinida. Entre com a nova senha.', tone: 'success' });
+        show({ message: t('reset.done'), tone: 'success' });
         await go('/login', { replace: true });
       }),
     shake,
   );
 
   return (
-    <AuthScreen
-      art={{
-        title: 'Uma senha nova, um acesso seguro.',
-        text: 'Escolha uma senha que você não use em outros sites.',
-      }}
-      title="Criar nova senha"
-      subtitle="Escolha uma senha nova para a sua conta."
-    >
+    <AuthScreen art="reset" title={t('nav:pages.resetPassword')} subtitle={t('reset.subtitle')}>
       {invalid ? (
         <div ref={invalidAlert} tabIndex={-1} className="focus-visible:outline-none">
           <FormAlert>
             <span>
-              Este link é inválido ou já venceu. <AuthLink to="/esqueci-senha">Peça um novo link</AuthLink>.
+              <Trans
+                t={t}
+                i18nKey="reset.invalid"
+                components={{ request: <AuthLink to="/esqueci-senha" /> }}
+              />
             </span>
           </FormAlert>
         </div>
@@ -89,7 +94,7 @@ export function ResetPasswordPage() {
           />
           <Reveal value={alert}>{(message) => <FormAlert>{message}</FormAlert>}</Reveal>
           <AuthSubmit ref={submitRef} loading={isSubmitting}>
-            Salvar nova senha
+            {t('reset.submit')}
           </AuthSubmit>
         </form>
       )}

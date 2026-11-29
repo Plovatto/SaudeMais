@@ -1,9 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import type userEvent from '@testing-library/user-event';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Role } from '@constants/areas';
 import { holdRequests, mockApi, renderApp, requestBody, TEST_TOKEN, testUser } from '@/test/render-app';
 import { EXAMPLE_ALL_PROFILES } from '@constants/example-accounts';
+import { i18n } from '@lib/i18n';
 import { RESEND_SECONDS } from './useEmailLink';
 
 const renderAt = (path: string) => renderApp(path);
@@ -103,6 +104,30 @@ describe('login', () => {
         'E-mail ou senha incorretos.',
       ),
     );
+  });
+
+  it('translates the field errors and the alert already shown when the language changes', async () => {
+    mockApi({ status: 401, body: { message: 'E-mail ou senha incorretos.', code: 'INVALID_CREDENTIALS' } });
+    onTestFinished(async () => {
+      await i18n.changeLanguage('pt');
+    });
+    const { user } = renderAt('/login');
+
+    await user.type(await screen.findByLabelText('E-mail'), 'ana@email.com');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByText('Informe sua senha.')).toBeInTheDocument();
+
+    await act(() => i18n.changeLanguage('en'));
+    expect(await screen.findByText('Enter your password.')).toBeInTheDocument();
+    expect(screen.queryByText('Informe sua senha.')).not.toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Password'), 'errada');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByText('Incorrect e-mail or password.')).toBeInTheDocument();
+
+    await act(() => i18n.changeLanguage('pt'));
+    expect(await screen.findByText('E-mail ou senha incorretos.')).toBeInTheDocument();
+    expect(screen.queryByText('Incorrect e-mail or password.')).not.toBeInTheDocument();
   });
 
   it('shakes the error alert once so the failure is noticed', async () => {

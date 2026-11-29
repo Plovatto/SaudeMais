@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { cx } from '@lib/cx';
 import { paginationRange } from './pagination-range';
@@ -45,23 +46,18 @@ function PageButton({ variant, target, unavailable, onPageChange, ...props }: Pa
   );
 }
 
-export function Pagination({
-  page,
-  totalPages,
-  onPageChange,
-  label = 'Paginação',
-  className,
-}: PaginationProps) {
+export function Pagination({ page, totalPages, onPageChange, label, className }: PaginationProps) {
+  const { t } = useTranslation();
   if (totalPages < 1) return null;
   const current = Math.min(Math.max(1, Math.trunc(page) || 1), totalPages);
   const arrows = [
     {
-      label: 'Página anterior',
+      label: t('pagination.previous'),
       icon: <LuChevronLeft aria-hidden className="size-4" />,
       target: current - 1,
     },
     {
-      label: 'Próxima página',
+      label: t('pagination.next'),
       icon: <LuChevronRight aria-hidden className="size-4" />,
       target: current + 1,
     },
@@ -80,7 +76,7 @@ export function Pagination({
   );
 
   return (
-    <nav aria-label={label} className={className}>
+    <nav aria-label={label ?? t('pagination.label')} className={className}>
       <ul className="flex items-center justify-end gap-1">
         {arrow(arrows[0])}
         {paginationRange(current, totalPages).map((entry, index) =>
@@ -94,7 +90,7 @@ export function Pagination({
               variant={entry === current ? 'current' : 'idle'}
               target={entry}
               onPageChange={onPageChange}
-              aria-label={`Página ${entry}`}
+              aria-label={t('pagination.page', { page: entry })}
               aria-current={entry === current ? 'page' : undefined}
             >
               {entry}

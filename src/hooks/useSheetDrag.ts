@@ -7,6 +7,7 @@ import {
   type PointerEvent,
   type RefObject,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 import { closeAnimated } from '@lib/close-animated';
 
 export const SHEET_QUERY = '(width < 40rem)';
@@ -64,6 +65,7 @@ interface SheetDragOptions {
 }
 
 export function useSheetDrag({ dialogRef, active, dismissible }: SheetDragOptions) {
+  const { t } = useTranslation('common');
   const [full, setFull] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [wasActive, setWasActive] = useState(active);
@@ -206,7 +208,7 @@ export function useSheetDrag({ dialogRef, active, dismissible }: SheetDragOption
       : {},
     grabProps: {
       'aria-valuenow': full ? 100 : 0,
-      'aria-valuetext': full ? 'Expandido' : 'Recolhido',
+      'aria-valuetext': t(full ? 'sheet.expanded' : 'sheet.collapsed'),
       onPointerDown,
       onPointerMove,
       onPointerUp,

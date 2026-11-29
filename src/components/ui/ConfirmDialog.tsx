@@ -1,4 +1,5 @@
 import type { ReactNode, RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
 import { cx } from '@lib/cx';
@@ -24,7 +25,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
-  cancelLabel = 'Cancelar',
+  cancelLabel,
   icon,
   centered = false,
   onConfirm,
@@ -34,6 +35,7 @@ export function ConfirmDialog({
   tone = 'danger',
   fallbackFocus,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation();
   return (
     <Dialog
       open={open}
@@ -47,7 +49,7 @@ export function ConfirmDialog({
     >
       <div className={cx(centered ? 'grid w-full grid-cols-2 gap-3' : 'flex flex-wrap justify-end gap-3')}>
         <Button variant="secondary" disabled={loading} onClick={onClose}>
-          {cancelLabel}
+          {cancelLabel ?? t('actions.cancel')}
         </Button>
         <Button variant={tone} loading={loading} disabled={disabled} onClick={onConfirm}>
           {confirmLabel}

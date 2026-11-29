@@ -21,12 +21,14 @@ export function EmailLinkForm({ link, send, submitLabel }: EmailLinkFormProps) {
     register,
     handleSubmit,
     setError,
+    getErrors,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<EmailLinkValues>({
     resolver: zodResolver(emailLinkSchema),
     defaultValues: { email: '' },
   });
-  const { alert, run } = useFormSubmit(setError, ['email']);
+  const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, ['email']);
   const [submitRef, shake] = useShake();
 
   const onSubmit = handleSubmit(

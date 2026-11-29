@@ -1,0 +1,17 @@
+{
+  "home": "Voltar ao início",
+  "notFound": {
+    "description": "O endereço pode estar errado ou a página mudou de lugar."
+  },
+  "forbidden": {
+    "description": "Sua conta não tem permissão para abrir esta página."
+  },
+  "connection": {
+    "title": "Não foi possível conectar",
+    "description": "Verifique sua internet e tente de novo."
+  },
+  "unexpected": {
+    "title": "Algo deu errado",
+    "description": "Tente de novo. Se continuar, volte mais tarde."
+  }
+}

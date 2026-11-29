@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { LuUserX } from 'react-icons/lu';
 import { Link, Navigate } from 'react-router';
 import { RoleLogo } from '@components/layout/RoleLogo';
@@ -8,38 +9,31 @@ import { useCurrentUser } from '@lib/auth/useSession';
 import { useSignOut } from '@lib/auth/useSignOut';
 import { cx } from '@lib/cx';
 import { firstName } from '@lib/initials';
-import { plural } from '@lib/plural';
 import { isPlainClick, useAuthNavigate } from './auth-leave';
 import { AuthFooter } from './AuthFooterLink';
 import { AuthScreen } from './AuthScreen';
 
 export function RoleSelectPage() {
+  const { t } = useTranslation(['auth', 'common', 'nav']);
   const user = useCurrentUser();
   const signOut = useSignOut();
   const go = useAuthNavigate();
   const choices = Object.values(areas).filter((area) => user.roles.includes(area.role));
   const [only] = choices;
   if (choices.length === 1 && only) return <Navigate to={only.base} replace />;
-  const count = choices.length ? ` Sua conta tem ${plural(choices.length, 'perfil', 'perfis')}.` : '';
-  const greeting = `Olá, ${firstName(user.fullName)}!${count}`;
+  const count = choices.length ? t('roleSelect.count', { count: choices.length }) : '';
+  const greeting = `${t('roleSelect.greeting', { name: firstName(user.fullName) })}${count}`;
 
   return (
-    <AuthScreen
-      art={{
-        title: 'Um acesso, vários perfis.',
-        text: 'Escolha como quer usar o Saúde+. Você pode trocar de perfil quando quiser.',
-      }}
-      title="Escolha seu perfil"
-      subtitle={greeting}
-    >
+    <AuthScreen art="roleSelect" title={t('nav:pages.roleSelect')} subtitle={greeting}>
       {choices.length === 0 ? (
         <EmptyState
           icon={<LuUserX />}
-          title="Nenhum perfil ativo"
-          description="Sua conta ainda não tem um perfil liberado. Fale com a administração da clínica."
+          title={t('roleSelect.emptyTitle')}
+          description={t('roleSelect.emptyDescription')}
         />
       ) : (
-        <ul aria-label="Perfis da conta" className="flex flex-col gap-3">
+        <ul aria-label={t('roleSelect.list')} className="flex flex-col gap-3">
           {choices.map((area, index) => (
             <li key={area.role} data-role={area.role} className={stagger(index)}>
               <Link
@@ -72,10 +66,10 @@ export function RoleSelectPage() {
           aria-describedby="role-select-back-hint"
           className={cx(hitArea, textLink)}
         >
-          Entrar com outra conta
+          {t('roleSelect.otherAccount')}
         </button>
         <span id="role-select-back-hint" className="sr-only">
-          Encerra a sessão e volta para o login.
+          {t('roleSelect.otherAccountHint')}
         </span>
       </AuthFooter>
     </AuthScreen>

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button, TextLink } from '@components/ui';
 import { useConsent } from '@hooks/useConsent';
 import { usePresence } from '@hooks/usePresence';
@@ -8,6 +9,7 @@ import { cx } from '@lib/cx';
 import { MOTION_MS } from '@lib/motion';
 
 export function ConsentBanner() {
+  const { t } = useTranslation(['common', 'nav']);
   const { asking, requests } = useConsent();
   const ref = useRef<HTMLElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
@@ -45,19 +47,17 @@ export function ConsentBanner() {
     >
       <div className="flex flex-col gap-1.5">
         <p id="consent-title" className="text-[0.9375rem] font-semibold">
-          Posso medir como o site é usado?
+          {t('consent.title')}
         </p>
         <p className="text-text-secondary text-sm leading-relaxed">
-          Usamos o Google Analytics e o Microsoft Clarity para entender o uso e melhorar o Saúde+. Eles só
-          funcionam se você aceitar, e você pode mudar de ideia quando quiser.{' '}
-          <TextLink to="/privacidade">Política de privacidade</TextLink>
+          {t('consent.text')} <TextLink to="/privacidade">{t('nav:pages.privacy')}</TextLink>
         </p>
       </div>
       <div className="flex flex-wrap justify-end gap-2.5">
         <Button variant="secondary" onClick={() => decide('denied')}>
-          Recusar
+          {t('actions.decline')}
         </Button>
-        <Button onClick={() => decide('granted')}>Aceitar</Button>
+        <Button onClick={() => decide('granted')}>{t('actions.accept')}</Button>
       </div>
     </section>
   );

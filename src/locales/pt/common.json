@@ -20,7 +20,119 @@
     "switchProfile": "Trocar de perfil",
     "morePages": "Mais páginas",
     "profile": "Meu perfil",
-    "signOut": "Sair da conta"
+    "signOut": "Sair da conta",
+    "signOutConfirm": {
+      "title": "Sair da conta?",
+      "description": "Você vai precisar entrar de novo com seu e-mail e senha.",
+      "cancel": "Continuar aqui",
+      "confirm": "Sair"
+    }
+  },
+  "actions": {
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "save": "Salvar",
+    "retry": "Tentar de novo",
+    "back": "Voltar",
+    "accept": "Aceitar",
+    "decline": "Recusar",
+    "showPassword": "Mostrar senha",
+    "viewTable": "Ver tabela"
+  },
+  "status": {
+    "loading": "Carregando",
+    "optional": "Opcional",
+    "optionalNote": "(opcional)",
+    "opensInNewTab": " (abre em nova aba)"
+  },
+  "pagination": {
+    "label": "Paginação",
+    "previous": "Página anterior",
+    "next": "Próxima página",
+    "page": "Página {{page}}"
+  },
+  "toast": {
+    "dismiss": "Fechar aviso",
+    "success": {
+      "prefix": "Sucesso: ",
+      "title": "Tudo certo"
+    },
+    "danger": {
+      "prefix": "Erro: ",
+      "title": "Algo deu errado"
+    },
+    "info": {
+      "prefix": "Aviso: ",
+      "title": "Aviso"
+    }
+  },
+  "sheet": {
+    "resize": "Arraste para ajustar a altura",
+    "expanded": "Expandido",
+    "collapsed": "Recolhido"
+  },
+  "consent": {
+    "title": "Posso medir como o site é usado?",
+    "text": "Usamos o Google Analytics e o Microsoft Clarity para entender o uso e melhorar o Saúde+. Eles só funcionam se você aceitar, e você pode mudar de ideia quando quiser."
+  },
+  "fields": {
+    "email": "E-mail",
+    "emailPlaceholder": "seu@email.com",
+    "password": "Senha",
+    "passwordPlaceholder": "Digite sua senha",
+    "fullName": "Nome completo",
+    "fullNamePlaceholder": "Seu nome completo",
+    "otherFullNamePlaceholder": "Nome e sobrenome",
+    "phone": "Telefone",
+    "phonePlaceholder": "(99) 99999-9999",
+    "phoneHint": "Opcional, com DDD. Deixe em branco para remover."
+  },
+  "newPassword": {
+    "create": {
+      "password": "Senha",
+      "confirmation": "Confirmar senha",
+      "passwordPlaceholder": "Crie uma senha",
+      "confirmationPlaceholder": "Repita a senha"
+    },
+    "change": {
+      "password": "Nova senha",
+      "confirmation": "Confirmar nova senha",
+      "passwordPlaceholder": "Digite a nova senha",
+      "confirmationPlaceholder": "Repita a nova senha"
+    },
+    "hint": "Pelo menos {{min}} caracteres.",
+    "strength": {
+      "empty": "Escolha uma senha forte",
+      "weak": "Senha fraca",
+      "medium": "Senha média",
+      "strong": "Senha forte"
+    },
+    "rules": {
+      "length": "Pelo menos {{min}} caracteres",
+      "lettersAndNumbers": "Letras e números",
+      "differs": "Diferente da senha atual"
+    },
+    "met": ", atendido",
+    "pending": ", pendente"
+  },
+  "validation": {
+    "emailRequired": "Informe seu e-mail.",
+    "emailInvalid": "Informe um e-mail válido.",
+    "emailMax": "O e-mail pode ter até 254 caracteres.",
+    "fullName": "Informe seu nome completo (2 a 120 caracteres).",
+    "nameControl": "O nome não pode ter caracteres de controle.",
+    "phoneInvalid": "Informe um telefone válido com DDD.",
+    "passwordMin": "A senha precisa ter pelo menos {{min}} caracteres.",
+    "passwordMax": "A senha pode ter até {{max}} caracteres.",
+    "confirmationRequired": "Confirme a senha.",
+    "confirmationMismatch": "As senhas não conferem.",
+    "textControl": "O texto não pode ter caracteres de controle.",
+    "maxLength": "Use até {{max}} caracteres."
+  },
+  "dayPeriods": {
+    "morning": "Manhã",
+    "afternoon": "Tarde",
+    "evening": "Noite"
   },
   "chart": {
     "less": "Menos",
@@ -28,7 +140,10 @@
     "showValues": "Mostrar números",
     "hideValues": "Ocultar números",
     "readout": "{{place}}: {{value}}.",
-    "peak": "{{label}}: {{place}}, com {{value}}."
+    "peak": "{{label}}: {{place}}, com {{value}}.",
+    "total": "Total",
+    "summary_one": "{{label}}. {{count}} intervalos; {{series}}; maior total: {{peak}} em {{place}}.",
+    "summary_other": "{{label}}. {{count}} intervalos; {{series}}; maior total: {{peak}} em {{place}}."
   },
   "date": {
     "unavailable": "data indisponível",
@@ -39,6 +154,7 @@
     "minutes": "{{value}} minutos",
     "day": "{{value}} dia",
     "days": "{{value}} dias",
-    "points": "{{value}} p.p."
+    "points": "{{value}} p.p.",
+    "hours": "{{value}} h"
   }
 }

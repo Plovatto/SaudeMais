@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { i18n } from '@lib/i18n';
+
+export type ValidationMessage = string | (() => string);
 
 export const FREE_TEXT_MAX = 500;
 
@@ -14,23 +17,23 @@ const hasControlCharacter = (value: string, allowed: ReadonlySet<string>) =>
   });
 
 interface TextRules {
-  controlMessage?: string;
+  controlMessage?: ValidationMessage;
   multiline?: boolean;
 }
 
 export function boundedText(
   min: number,
   max: number,
-  message: string,
-  { controlMessage = 'O texto não pode ter caracteres de controle.', multiline = false }: TextRules = {},
+  message: ValidationMessage,
+  { controlMessage = () => i18n.t('common:validation.textControl'), multiline = false }: TextRules = {},
 ) {
   const allowed = multiline ? LINE_BREAKS : NO_CONTROL_ALLOWED;
   return z
     .string()
     .trim()
-    .refine((value) => !hasControlCharacter(value, allowed), controlMessage)
-    .refine((value) => codePoints(value) >= min && codePoints(value) <= max, message);
+    .refine((value) => !hasControlCharacter(value, allowed), { error: controlMessage })
+    .refine((value) => codePoints(value) >= min && codePoints(value) <= max, { error: message });
 }
 
 export const freeText = (max = FREE_TEXT_MAX) =>
-  boundedText(0, max, `Use até ${max} caracteres.`, { multiline: true });
+  boundedText(0, max, () => i18n.t('common:validation.maxLength', { max }), { multiline: true });

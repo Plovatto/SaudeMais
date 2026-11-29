@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cx } from '@lib/cx';
 import { IconSlot } from './IconSlot';
 import { Spinner } from './Spinner';
@@ -20,7 +21,7 @@ export function Button({
   size = 'md',
   icon,
   loading = false,
-  loadingLabel = 'Carregando',
+  loadingLabel,
   swap = false,
   done = false,
   fullWidth = false,
@@ -30,6 +31,7 @@ export function Button({
   onClick,
   ...props
 }: ButtonProps) {
+  const { t } = useTranslation();
   const busy = loading || done;
   const iconSlot = icon && <IconSlot>{icon}</IconSlot>;
   return (
@@ -74,7 +76,7 @@ export function Button({
           {children}
         </>
       )}
-      {loading && <span className="sr-only">, {loadingLabel}</span>}
+      {loading && <span className="sr-only">, {loadingLabel ?? t('status.loading')}</span>}
     </button>
   );
 }

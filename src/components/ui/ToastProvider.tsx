@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuCircleAlert, LuCircleCheck, LuInfo } from 'react-icons/lu';
 import { cx } from '@lib/cx';
 import { focusMain } from '@lib/focus';
@@ -22,8 +23,6 @@ interface ToastItem {
 const tones = {
   success: {
     icon: <LuCircleCheck />,
-    prefix: 'Sucesso: ',
-    title: 'Tudo certo',
     card: 'border-success/35',
     accent: 'bg-success',
     badge: 'bg-success dark:bg-success-strong text-on-success shadow-[0_10px_18px_-8px_var(--success-glow)]',
@@ -31,8 +30,6 @@ const tones = {
   },
   danger: {
     icon: <LuCircleAlert />,
-    prefix: 'Erro: ',
-    title: 'Algo deu errado',
     card: 'border-danger/40',
     accent: 'bg-danger',
     badge: 'bg-danger dark:bg-danger-strong text-on-danger shadow-[0_10px_18px_-8px_var(--danger-glow)]',
@@ -40,8 +37,6 @@ const tones = {
   },
   info: {
     icon: <LuInfo />,
-    prefix: 'Aviso: ',
-    title: 'Aviso',
     card: 'border-role-strong/35',
     accent: 'bg-role-strong',
     badge: 'bg-role-strong text-on-role shadow-[0_10px_18px_-8px_var(--role-glow)]',
@@ -56,6 +51,7 @@ interface ToastProps {
 }
 
 function Toast({ toast, leaving, onDismiss }: ToastProps) {
+  const { t } = useTranslation();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const remaining = useRef(TOAST_DURATION_MS);
@@ -112,14 +108,14 @@ function Toast({ toast, leaving, onDismiss }: ToastProps) {
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span aria-hidden className="text-[0.9375rem] leading-tight font-bold tracking-[-0.01em]">
-          {look.title}
+          {t(`toast.${toast.tone}.title`)}
         </span>
         <span className="text-text-secondary text-sm leading-snug font-medium">
-          <span className="sr-only">{look.prefix}</span>
+          <span className="sr-only">{t(`toast.${toast.tone}.prefix`)}</span>
           {toast.message}
         </span>
       </span>
-      <CloseButton label="Fechar aviso" onClick={close} className="shrink-0" />
+      <CloseButton label={t('toast.dismiss')} onClick={close} className="shrink-0" />
       {toast.tone !== 'danger' && (
         <span aria-hidden className={cx('absolute inset-x-0 bottom-0 h-1', look.track)}>
           <span

@@ -1,3 +1,4 @@
+import type { ParseKeys } from 'i18next';
 import type { IconType } from 'react-icons';
 import {
   LuCalendarCheck,
@@ -16,149 +17,157 @@ import {
   LuUsers,
 } from 'react-icons/lu';
 import { generatePath, matchPath } from 'react-router';
+import { i18n } from '@lib/i18n';
+import type { Role } from './roles';
 
-export type Role = 'patient' | 'doctor' | 'admin';
-
-export const DEFAULT_ROLE: Role = 'patient';
+export { DEFAULT_ROLE, type Role } from './roles';
 
 export type NavBadge = 'patient-upcoming' | 'doctor-pending';
 
+export type NavKey = ParseKeys<'nav'>;
+
 interface AreaPage {
   path: string;
-  title: string;
-  crumb?: string;
+  title: NavKey;
+  crumb?: NavKey;
   parent?: string;
   flow?: boolean;
-  nav?: { label: string; short?: string; icon: IconType; badge?: NavBadge };
+  nav?: { label: NavKey; short?: NavKey; icon: IconType; badge?: NavBadge };
 }
 
 export interface Area {
   role: Role;
   base: string;
-  label: string;
-  title: string;
-  description: string;
+  readonly label: string;
+  readonly title: string;
+  readonly description: string;
   icon: IconType;
   pages: readonly AreaPage[];
   tabs: readonly string[];
-  fab?: { path: string; label: string; icon: IconType };
+  fab?: { path: string; label: NavKey; icon: IconType };
+}
+
+type AreaFields = Omit<Area, 'role' | 'label' | 'title' | 'description'>;
+
+function defineArea(role: Role, fields: AreaFields): Area {
+  return {
+    role,
+    ...fields,
+    get label() {
+      return i18n.t(`nav:roles.${role}.label`);
+    },
+    get title() {
+      return i18n.t(`nav:roles.${role}.title`);
+    },
+    get description() {
+      return i18n.t(`nav:roles.${role}.description`);
+    },
+  };
 }
 
 const PROFILE = 'perfil';
 export const BOOK_APPOINTMENT_PATH = 'consultas/nova';
 export const BOOK_EXAM_PATH = 'exames/novo';
 
-const profilePage: AreaPage = { path: PROFILE, title: 'Meu perfil' };
+const profilePage: AreaPage = { path: PROFILE, title: 'pages.profile' };
 
 export const areas: Record<Role, Area> = {
-  patient: {
-    role: 'patient',
+  patient: defineArea('patient', {
     base: '/paciente',
-    label: 'Paciente',
-    title: 'Área do paciente',
-    description: 'Agende consultas e exames e veja seus resultados.',
     icon: LuHeartPulse,
     pages: [
-      { path: '', title: 'Início', nav: { label: 'Início', icon: LuHeart } },
+      { path: '', title: 'pages.home', nav: { label: 'pages.home', icon: LuHeart } },
       {
         path: 'agendamentos',
-        title: 'Meus agendamentos',
+        title: 'pages.bookings',
         parent: '',
         nav: {
-          label: 'Meus agendamentos',
-          short: 'Agenda',
+          label: 'pages.bookings',
+          short: 'pages.bookingsShort',
           icon: LuCalendarCheck,
           badge: 'patient-upcoming',
         },
       },
       {
         path: BOOK_APPOINTMENT_PATH,
-        title: 'Agendar consulta',
+        title: 'pages.bookAppointment',
         parent: '',
         flow: true,
-        nav: { label: 'Agendar consulta', icon: LuStethoscope },
+        nav: { label: 'pages.bookAppointment', icon: LuStethoscope },
       },
       {
         path: BOOK_EXAM_PATH,
-        title: 'Agendar exame',
+        title: 'pages.bookExam',
         parent: '',
         flow: true,
-        nav: { label: 'Agendar exame', icon: LuFlaskConical },
+        nav: { label: 'pages.bookExam', icon: LuFlaskConical },
       },
       profilePage,
       {
         path: 'consultas/:id/reagendar',
-        title: 'Reagendar consulta',
-        crumb: 'Reagendar',
+        title: 'pages.rescheduleAppointment',
+        crumb: 'pages.reschedule',
         parent: 'agendamentos',
         flow: true,
       },
       {
         path: 'exames/:id/reagendar',
-        title: 'Reagendar exame',
-        crumb: 'Reagendar',
+        title: 'pages.rescheduleExam',
+        crumb: 'pages.reschedule',
         parent: 'agendamentos',
         flow: true,
       },
-      { path: 'exames/:id/resultado', title: 'Resultado do exame', parent: 'agendamentos' },
+      { path: 'exames/:id/resultado', title: 'pages.examResult', parent: 'agendamentos' },
     ],
     tabs: ['', 'agendamentos'],
-    fab: { path: BOOK_APPOINTMENT_PATH, label: 'Agendar consulta', icon: LuPlus },
-  },
-  doctor: {
-    role: 'doctor',
+    fab: { path: BOOK_APPOINTMENT_PATH, label: 'pages.bookAppointment', icon: LuPlus },
+  }),
+  doctor: defineArea('doctor', {
     base: '/medico',
-    label: 'Médico',
-    title: 'Área do médico',
-    description: 'Confirme pedidos e organize sua agenda.',
     icon: LuStethoscope,
     pages: [
-      { path: '', title: 'Início', nav: { label: 'Início', icon: LuHeart } },
+      { path: '', title: 'pages.home', nav: { label: 'pages.home', icon: LuHeart } },
       {
         path: 'agenda',
-        title: 'Agenda',
+        title: 'pages.agenda',
         parent: '',
-        nav: { label: 'Agenda', icon: LuCalendarDays, badge: 'doctor-pending' },
+        nav: { label: 'pages.agenda', icon: LuCalendarDays, badge: 'doctor-pending' },
       },
       {
         path: 'disponibilidade',
-        title: 'Horários de atendimento',
+        title: 'pages.availability',
         parent: '',
-        nav: { label: 'Horários de atendimento', short: 'Horários', icon: LuClock },
+        nav: { label: 'pages.availability', short: 'pages.availabilityShort', icon: LuClock },
       },
       profilePage,
-      { path: 'pacientes/:id/exames', title: 'Exames do paciente', parent: 'agenda' },
+      { path: 'pacientes/:id/exames', title: 'pages.patientExams', parent: 'agenda' },
     ],
     tabs: ['', 'agenda'],
-    fab: { path: 'disponibilidade', label: 'Horários de atendimento', icon: LuClock },
-  },
-  admin: {
-    role: 'admin',
+    fab: { path: 'disponibilidade', label: 'pages.availability', icon: LuClock },
+  }),
+  admin: defineArea('admin', {
     base: '/admin',
-    label: 'Administrador',
-    title: 'Administração',
-    description: 'Cuide de usuários, relatórios e configurações.',
     icon: LuShieldCheck,
     pages: [
-      { path: '', title: 'Painel', nav: { label: 'Painel', icon: LuLayoutDashboard } },
-      { path: 'usuarios', title: 'Usuários', parent: '', nav: { label: 'Usuários', icon: LuUsers } },
+      { path: '', title: 'pages.dashboard', nav: { label: 'pages.dashboard', icon: LuLayoutDashboard } },
+      { path: 'usuarios', title: 'pages.users', parent: '', nav: { label: 'pages.users', icon: LuUsers } },
       {
         path: 'relatorios',
-        title: 'Relatórios',
+        title: 'pages.reports',
         parent: '',
-        nav: { label: 'Relatórios', icon: LuTrendingUp },
+        nav: { label: 'pages.reports', icon: LuTrendingUp },
       },
       {
         path: 'configuracoes/*',
-        title: 'Configurações',
+        title: 'pages.settings',
         parent: '',
-        nav: { label: 'Configurações', short: 'Ajustes', icon: LuSlidersHorizontal },
+        nav: { label: 'pages.settings', short: 'pages.settingsShort', icon: LuSlidersHorizontal },
       },
-      { path: 'auditoria', title: 'Auditoria', parent: '', nav: { label: 'Auditoria', icon: LuHistory } },
+      { path: 'auditoria', title: 'pages.audit', parent: '', nav: { label: 'pages.audit', icon: LuHistory } },
       profilePage,
     ],
     tabs: ['', 'usuarios', 'relatorios', 'configuracoes/*'],
-  },
+  }),
 };
 
 export function pageUrl(area: Area, page: Pick<AreaPage, 'path'>): string {
@@ -187,7 +196,7 @@ export function pageDepth(area: Area, pathname: string): number {
   return depth;
 }
 
-export function parentLink(area: Area, pathname: string): { label: string; to: string } | undefined {
+export function parentLink(area: Area, pathname: string): { label: NavKey; to: string } | undefined {
   const page = currentPage(area, pathname);
   const parent = page?.parent === undefined ? undefined : findPage(area, page.parent);
   if (!page || !parent) return undefined;

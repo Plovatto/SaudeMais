@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuArrowLeft } from 'react-icons/lu';
 import { Link, useLocation } from 'react-router';
 import { parentUrl } from '@constants/areas';
@@ -25,6 +26,7 @@ export function PageHeader({
   className,
   morph,
 }: PageHeaderProps) {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const target = (back ? backFallback : undefined) ?? parentUrl(pathname);
   return (
@@ -38,7 +40,7 @@ export function PageHeader({
       {target && (
         <Link
           to={target}
-          aria-label="Voltar"
+          aria-label={t('actions.back')}
           className="text-text-secondary can-hover:bg-surface-strong rounded-field relative -my-1 -ms-2 grid size-[34px] shrink-0 place-items-center transition-colors duration-(--duration-fast) after:absolute after:-inset-[5px] lg:-mt-px lg:-mb-1 lg:self-start lg:in-data-shell:hidden print:hidden"
         >
           <LuArrowLeft aria-hidden className="size-[18px]" />

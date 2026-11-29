@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { LuCheck, LuMousePointerClick, LuUsers } from 'react-icons/lu';
 import { areas } from '@constants/areas';
 import { EXAMPLE_ACCOUNTS, type ExampleAccount } from '@constants/example-accounts';
@@ -19,17 +20,18 @@ export interface ExampleAccountsProps {
 }
 
 export function ExampleAccounts({ selected, onFill }: ExampleAccountsProps) {
+  const { t } = useTranslation('auth');
   return (
     <section aria-labelledby="example-accounts-title" className="flex flex-col gap-4">
       <div className="text-text-muted flex items-center gap-3">
         <span aria-hidden className="bg-border h-px flex-1" />
         <h2 id="example-accounts-title" className="text-xs font-medium">
-          Contas de exemplo
+          {t('exampleAccounts.title')}
         </h2>
         <span aria-hidden className="bg-border h-px flex-1" />
       </div>
       <p id="example-accounts-hint" className="sr-only">
-        Preenche o e-mail e a senha da conta.
+        {t('exampleAccounts.hint')}
       </p>
       <div className="flex flex-col gap-2.5">
         {EXAMPLE_ACCOUNTS.map((account) => {
@@ -59,7 +61,7 @@ export function ExampleAccounts({ selected, onFill }: ExampleAccountsProps) {
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="text-text text-[0.9375rem] leading-tight font-semibold">
-                  {account.label}
+                  {t(account.label)}
                 </span>
                 <span className="text-text-secondary text-[0.8125rem] leading-snug">
                   {profilesOf(account)}
@@ -73,11 +75,11 @@ export function ExampleAccounts({ selected, onFill }: ExampleAccountsProps) {
                 )}
               >
                 {active ? (
-                  <span className="motion-safe:animate-pop">Preenchido</span>
+                  <span className="motion-safe:animate-pop">{t('exampleAccounts.filled')}</span>
                 ) : (
                   <>
                     <LuMousePointerClick className="text-base" />
-                    Usar
+                    {t('exampleAccounts.use')}
                   </>
                 )}
               </span>

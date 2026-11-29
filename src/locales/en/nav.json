@@ -1,0 +1,70 @@
+{
+  "roles": {
+    "patient": {
+      "label": "Patient",
+      "title": "Patient area",
+      "description": "Book appointments and exams and see your results."
+    },
+    "doctor": {
+      "label": "Doctor",
+      "title": "Doctor area",
+      "description": "Confirm requests and organize your schedule."
+    },
+    "admin": {
+      "label": "Administrator",
+      "title": "Administration",
+      "description": "Manage users, reports and settings."
+    }
+  },
+  "pages": {
+    "home": "Home",
+    "bookings": "My bookings",
+    "bookingsShort": "Bookings",
+    "bookAppointment": "Book appointment",
+    "bookExam": "Book exam",
+    "profile": "My profile",
+    "profileShort": "Profile",
+    "notifications": "Notifications",
+    "notificationsShort": "Alerts",
+    "rescheduleAppointment": "Reschedule appointment",
+    "rescheduleExam": "Reschedule exam",
+    "reschedule": "Reschedule",
+    "examResult": "Exam result",
+    "agenda": "Schedule",
+    "availability": "Office hours",
+    "availabilityShort": "Hours",
+    "patientExams": "Patient exams",
+    "dashboard": "Dashboard",
+    "users": "Users",
+    "reports": "Reports",
+    "settings": "Settings",
+    "settingsShort": "Settings",
+    "audit": "Audit log",
+    "login": "Sign in",
+    "register": "Create account",
+    "forgotPassword": "Forgot password",
+    "roleSelect": "Choose your profile",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "resetPassword": "Create new password",
+    "confirmEmail": "Confirm email",
+    "notFound": "Page not found",
+    "forbidden": "Access denied"
+  },
+  "menu": "Menu",
+  "sidebar": "Side menu",
+  "main": "Main",
+  "breadcrumb": "You are here",
+  "skipToContent": "Skip to content",
+  "badges": {
+    "scheduled_one": "{{count}} scheduled",
+    "scheduled_other": "{{count}} scheduled",
+    "pending_one": "{{count}} pending",
+    "pending_other": "{{count}} pending"
+  },
+  "placeholder": {
+    "title": "Under construction",
+    "description": "This screen is coming in a later stage of the project."
+  },
+  "tagline": "Your health, your schedule."
+}

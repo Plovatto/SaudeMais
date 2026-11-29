@@ -83,9 +83,7 @@ function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
     return paths.length > 0;
   };
 
-  const { alert, run } = useFormSubmit(setError, [], (error) =>
-    focusRanges(applyRangeErrors(error, setError)),
-  );
+  const { alert, run } = useFormSubmit(form, [], (error) => focusRanges(applyRangeErrors(error, setError)));
 
   const onSubmit = form.handleSubmit(
     (values) =>

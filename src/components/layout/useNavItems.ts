@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { IconType } from 'react-icons';
 import { LuBell, LuUser } from 'react-icons/lu';
 import { useLocation } from 'react-router';
@@ -11,7 +12,6 @@ import {
 } from '@constants/areas';
 import { unreadText, useUnreadCount } from '@lib/api/notifications-api';
 import { useNavBadges } from './useNavBadges';
-import { plural } from '@lib/plural';
 
 export interface NavItem {
   key: string;
@@ -26,16 +26,18 @@ export interface NavItem {
 
 export const countLabel = (count: number) => (count > 99 ? '99+' : String(count));
 
-export const badgeText = ({ key, badge = 0 }: NavItem) => {
-  if (key === 'notificacoes') return unreadText(badge);
-  return key === 'agendamentos'
-    ? plural(badge, 'agendado', 'agendados')
-    : plural(badge, 'pendente', 'pendentes');
-};
+export function useBadgeText() {
+  const { t } = useTranslation('nav');
+  return ({ key, badge = 0 }: NavItem) => {
+    if (key === 'notificacoes') return unreadText(badge);
+    return t(key === 'agendamentos' ? 'badges.scheduled' : 'badges.pending', { count: badge });
+  };
+}
 
 export const ariaCurrent = ({ active }: Pick<NavItem, 'active'>) => (active === 'section' ? 'true' : active);
 
 export function useNavItems(area: Area) {
+  const { t } = useTranslation('nav');
   const { pathname } = useLocation();
   const badges = useNavBadges(area.role);
   const unread = useUnreadCount(area.role) ?? 0;
@@ -45,8 +47,8 @@ export function useNavItems(area: Area) {
           {
             key: page.path,
             to: pageUrl(area, page),
-            label: page.nav.label,
-            short: page.nav.short ?? page.nav.label,
+            label: t(page.nav.label),
+            short: t(page.nav.short ?? page.nav.label),
             icon: page.nav.icon,
             active: navState(area, page.path, pathname),
             badge: page.nav.badge && badges[page.nav.badge],
@@ -59,8 +61,8 @@ export function useNavItems(area: Area) {
     {
       key: 'notificacoes',
       to: notificationsUrl(area.role),
-      label: 'Notificações',
-      short: 'Avisos',
+      label: t('pages.notifications'),
+      short: t('pages.notificationsShort'),
       icon: LuBell,
       active: pathname === NOTIFICATIONS_PATH ? 'page' : undefined,
       badge: unread,
@@ -68,8 +70,8 @@ export function useNavItems(area: Area) {
     {
       key: 'perfil',
       to: profileUrl(area.role),
-      label: 'Meu perfil',
-      short: 'Perfil',
+      label: t('pages.profile'),
+      short: t('pages.profileShort'),
       icon: LuUser,
       active: pathname === profileUrl(area.role) ? 'page' : undefined,
     },
@@ -78,8 +80,8 @@ export function useNavItems(area: Area) {
   const fab: NavItem | undefined = area.fab && {
     key: area.fab.path,
     to: pageUrl(area, area.fab),
-    label: area.fab.label,
-    short: area.fab.label,
+    label: t(area.fab.label),
+    short: t(area.fab.label),
     icon: area.fab.icon,
     active: navState(area, area.fab.path, pathname),
   };

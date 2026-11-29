@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cx } from '@lib/cx';
 import { formatCount } from '@lib/number';
 import { Button } from './Button';
@@ -48,6 +49,7 @@ export function StackedColumns<K extends string>({
   rows,
   table,
 }: StackedColumnsProps<K>) {
+  const { t } = useTranslation();
   const [showTable, setShowTable] = useState(false);
   const [active, setActive] = useState<number | null>(null);
   const totalOf = (row: ChartRow<K>) => series.reduce((sum, { key }) => sum + row.values[key], 0);
@@ -63,7 +65,13 @@ export function StackedColumns<K extends string>({
     })
     .join('; ');
   const summary = peakRow
-    ? `${label}. ${rows.length} intervalos; ${seriesTotals}; maior total: ${formatCount(peak)} em ${peakRow.label}.`
+    ? t('chart.summary', {
+        label,
+        count: rows.length,
+        series: seriesTotals,
+        peak: formatCount(peak),
+        place: peakRow.label,
+      })
     : label;
   const activeRow = active === null ? undefined : rows[active];
   const axisLabels = new Set([0, Math.floor((rows.length - 1) / 2), rows.length - 1]);
@@ -178,7 +186,7 @@ export function StackedColumns<K extends string>({
         onClick={() => setShowTable(true)}
         className="-ms-3 self-start"
       >
-        Ver tabela
+        {t('actions.viewTable')}
       </Button>
       <Drawer side wide open={showTable} onClose={() => setShowTable(false)} title={label}>
         <DrawerBody>
@@ -197,7 +205,7 @@ export function StackedColumns<K extends string>({
                       </th>
                     ))}
                     <th scope="col" className={cx(dataTable.cell, dataTable.head, 'text-end')}>
-                      Total
+                      {t('chart.total')}
                     </th>
                   </tr>
                 </thead>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { cx } from '@lib/cx';
 import { ariaCurrent, type NavItem } from './useNavItems';
@@ -31,10 +32,11 @@ export function BottomNav({
   fab: NavItem | undefined;
   leaving?: boolean;
 }) {
+  const { t } = useTranslation('nav');
   const middle = Math.ceil(tabs.length / 2);
   return (
     <nav
-      aria-label="Principal"
+      aria-label={t('main')}
       data-vt="nav"
       inert={leaving}
       className={cx(

@@ -1,4 +1,5 @@
 import type { FormEvent, ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button, DrawerBody, DrawerFooter, FormAlert, useDialogTitleId } from '@components/ui';
 
 export interface FormShellProps {
@@ -16,10 +17,11 @@ export function FormShell({
   alert,
   submitting,
   onCancel,
-  submitLabel = 'Salvar',
+  submitLabel,
   submitDisabled = false,
   children,
 }: FormShellProps) {
+  const { t } = useTranslation();
   const titleId = useDialogTitleId();
   return (
     <form
@@ -34,10 +36,10 @@ export function FormShell({
       </DrawerBody>
       <DrawerFooter>
         <Button variant="secondary" disabled={submitting} onClick={onCancel}>
-          Cancelar
+          {t('actions.cancel')}
         </Button>
         <Button type="submit" loading={submitting} disabled={submitDisabled}>
-          {submitLabel}
+          {submitLabel ?? t('actions.save')}
         </Button>
       </DrawerFooter>
     </form>

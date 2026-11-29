@@ -1,11 +1,13 @@
 import type { ComponentProps } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export function SheetGrab(props: ComponentProps<'div'>) {
+  const { t } = useTranslation();
   return (
     <div
       role="separator"
       aria-orientation="horizontal"
-      aria-label="Arraste para ajustar a altura"
+      aria-label={t('sheet.resize')}
       aria-valuemin={0}
       aria-valuemax={100}
       tabIndex={0}

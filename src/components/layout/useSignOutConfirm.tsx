@@ -1,9 +1,11 @@
 import { useState, type RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuLogOut } from 'react-icons/lu';
 import { ConfirmDialog } from '@components/ui';
 import { useSignOut } from '@lib/auth/useSignOut';
 
 export function useSignOutConfirm(fallbackFocus?: RefObject<HTMLElement | null>) {
+  const { t } = useTranslation();
   const signOut = useSignOut();
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -12,13 +14,13 @@ export function useSignOutConfirm(fallbackFocus?: RefObject<HTMLElement | null>)
     <ConfirmDialog
       open={open}
       onClose={() => setOpen(false)}
-      title="Sair da conta?"
-      description="Você vai precisar entrar de novo com seu e-mail e senha."
+      title={t('account.signOutConfirm.title')}
+      description={t('account.signOutConfirm.description')}
       icon={<LuLogOut />}
       centered
       tone="primary"
-      cancelLabel="Continuar aqui"
-      confirmLabel="Sair"
+      cancelLabel={t('account.signOutConfirm.cancel')}
+      confirmLabel={t('account.signOutConfirm.confirm')}
       loading={leaving}
       fallbackFocus={fallbackFocus}
       onConfirm={() => {

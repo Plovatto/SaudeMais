@@ -1,13 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { PAGE_TITLE_ID } from '@components/layout/PageTitle';
 import { Checkbox, FormAlert, PasswordInput, Reveal, staggerChildren } from '@components/ui';
 import { acknowledgeSessionEnd } from '@lib/auth/session';
 import { cx } from '@lib/cx';
+import { useFormSubmit } from '@hooks/useFormSubmit';
 import { motionAllowed } from '@lib/motion';
-import { applyApiErrors } from '@lib/form-errors';
 import { login } from './auth-api';
 import { loginSchema, type LoginValues } from './auth-schemas';
 import { AuthFooterLink } from './AuthFooterLink';
@@ -21,11 +22,10 @@ import { useSignIn } from './useSignIn';
 import { useTypeFill } from './useTypeFill';
 
 export function LoginPage() {
+  const { t } = useTranslation(['auth', 'common', 'nav']);
   const navigate = useNavigate();
   const { state } = useLocation() as { state: { email?: string; expired?: boolean } | null };
-  const [alert, setAlert] = useState<string | null>(
-    state?.expired ? 'Sua sessão expirou. Entre novamente.' : null,
-  );
+  const [expired, setExpired] = useState(Boolean(state?.expired));
   const { pathname, search } = useLocation();
   useEffect(() => {
     acknowledgeSessionEnd();
@@ -35,6 +35,8 @@ export function LoginPage() {
     register,
     handleSubmit,
     setError,
+    getErrors,
+    trigger,
     setValue,
     control,
     formState: { errors, isSubmitting },
@@ -48,23 +50,19 @@ export function LoginPage() {
   const [submitRef, shake] = useShake();
   const { fill, filling } = useTypeFill();
 
+  const { alert: submitAlert, run } = useFormSubmit({ getErrors, setError, trigger }, ['email', 'password']);
+  const alert = submitAlert ?? (expired ? t('login.expired') : null);
+
   const onSubmit = handleSubmit(async (values) => {
-    setAlert(null);
-    try {
-      await signIn(await login(values), values.remember);
-    } catch (error) {
-      setAlert(applyApiErrors(error, setError, ['email', 'password']));
-    }
+    setExpired(false);
+    await run(async () => signIn(await login(values), values.remember));
   }, shake);
 
   return (
     <AuthScreen
-      art={{
-        title: 'Sua saúde, seus horários, em um só lugar.',
-        text: 'Agende consultas, acompanhe exames e receba os resultados sem sair de casa.',
-      }}
-      title="Entrar"
-      subtitle="Use seu e-mail e senha da clínica."
+      art="login"
+      title={t('nav:pages.login')}
+      subtitle={t('login.subtitle')}
       footer={
         <ExampleAccounts
           selected={email}
@@ -99,19 +97,23 @@ export function LoginPage() {
       >
         <EmailInput autoComplete="username" error={errors.email?.message} {...register('email')} />
         <div className="flex flex-col gap-1">
-          <PasswordInput label="Senha" error={errors.password?.message} {...register('password')} />
+          <PasswordInput
+            label={t('common:fields.password')}
+            error={errors.password?.message}
+            {...register('password')}
+          />
           <div className="flex flex-wrap items-center justify-between gap-x-4">
-            <Checkbox label="Lembrar de mim" {...register('remember')} />
+            <Checkbox label={t('login.remember')} {...register('remember')} />
             <AuthLink to="/esqueci-senha" className="text-[0.8125rem]">
-              Esqueci a senha
+              {t('login.forgot')}
             </AuthLink>
           </div>
         </div>
         <Reveal value={alert}>{(message) => <FormAlert>{message}</FormAlert>}</Reveal>
         <AuthSubmit ref={submitRef} loading={isSubmitting} done={done} className="mt-3">
-          Entrar
+          {t('signIn')}
         </AuthSubmit>
-        <AuthFooterLink question="Não tem conta?" label="Cadastre-se" to="/cadastro" />
+        <AuthFooterLink question={t('login.noAccount')} label={t('login.signUp')} to="/cadastro" />
       </form>
     </AuthScreen>
   );

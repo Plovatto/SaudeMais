@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { i18n } from '@lib/i18n';
 import {
   confirmationMatches,
   emailField,
@@ -9,7 +10,7 @@ import {
 
 export const loginSchema = z.object({
   email: emailField,
-  password: z.string().min(1, 'Informe sua senha.'),
+  password: z.string().min(1, { error: () => i18n.t('auth:validation.passwordRequired') }),
   remember: z.boolean(),
 });
 
@@ -19,9 +20,7 @@ export const registerSchema = z
     email: emailField,
     phone: phoneField,
     ...newPasswordFields,
-    acceptTerms: z
-      .boolean()
-      .refine(Boolean, 'É preciso aceitar os termos de uso e a política de privacidade.'),
+    acceptTerms: z.boolean().refine(Boolean, { error: () => i18n.t('auth:validation.acceptTerms') }),
   })
   .refine(...confirmationMatches);
 

@@ -20,7 +20,119 @@
     "switchProfile": "Switch profile",
     "morePages": "More pages",
     "profile": "My profile",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "signOutConfirm": {
+      "title": "Sign out?",
+      "description": "You will need to sign in again with your email and password.",
+      "cancel": "Stay signed in",
+      "confirm": "Sign out"
+    }
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "retry": "Try again",
+    "back": "Back",
+    "accept": "Accept",
+    "decline": "Decline",
+    "showPassword": "Show password",
+    "viewTable": "View table"
+  },
+  "status": {
+    "loading": "Loading",
+    "optional": "Optional",
+    "optionalNote": "(optional)",
+    "opensInNewTab": " (opens in a new tab)"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}"
+  },
+  "toast": {
+    "dismiss": "Dismiss notice",
+    "success": {
+      "prefix": "Success: ",
+      "title": "All set"
+    },
+    "danger": {
+      "prefix": "Error: ",
+      "title": "Something went wrong"
+    },
+    "info": {
+      "prefix": "Notice: ",
+      "title": "Notice"
+    }
+  },
+  "sheet": {
+    "resize": "Drag to adjust the height",
+    "expanded": "Expanded",
+    "collapsed": "Collapsed"
+  },
+  "consent": {
+    "title": "Can we measure how the site is used?",
+    "text": "We use Google Analytics and Microsoft Clarity to understand usage and improve Saúde+. They only run if you accept, and you can change your mind at any time."
+  },
+  "fields": {
+    "email": "Email",
+    "emailPlaceholder": "you@email.com",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "Your full name",
+    "otherFullNamePlaceholder": "First and last name",
+    "phone": "Phone",
+    "phonePlaceholder": "(99) 99999-9999",
+    "phoneHint": "Optional, with area code. Leave blank to remove it."
+  },
+  "newPassword": {
+    "create": {
+      "password": "Password",
+      "confirmation": "Confirm password",
+      "passwordPlaceholder": "Create a password",
+      "confirmationPlaceholder": "Repeat the password"
+    },
+    "change": {
+      "password": "New password",
+      "confirmation": "Confirm new password",
+      "passwordPlaceholder": "Enter the new password",
+      "confirmationPlaceholder": "Repeat the new password"
+    },
+    "hint": "At least {{min}} characters.",
+    "strength": {
+      "empty": "Choose a strong password",
+      "weak": "Weak password",
+      "medium": "Fair password",
+      "strong": "Strong password"
+    },
+    "rules": {
+      "length": "At least {{min}} characters",
+      "lettersAndNumbers": "Letters and numbers",
+      "differs": "Different from the current password"
+    },
+    "met": ", met",
+    "pending": ", not met"
+  },
+  "validation": {
+    "emailRequired": "Enter your email.",
+    "emailInvalid": "Enter a valid email.",
+    "emailMax": "The email can have up to 254 characters.",
+    "fullName": "Enter your full name (2 to 120 characters).",
+    "nameControl": "The name cannot contain control characters.",
+    "phoneInvalid": "Enter a valid phone number with area code.",
+    "passwordMin": "The password must have at least {{min}} characters.",
+    "passwordMax": "The password can have up to {{max}} characters.",
+    "confirmationRequired": "Confirm the password.",
+    "confirmationMismatch": "The passwords do not match.",
+    "textControl": "The text cannot contain control characters.",
+    "maxLength": "Use up to {{max}} characters."
+  },
+  "dayPeriods": {
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening"
   },
   "chart": {
     "less": "Less",
@@ -28,7 +140,10 @@
     "showValues": "Show numbers",
     "hideValues": "Hide numbers",
     "readout": "{{place}}: {{value}}.",
-    "peak": "{{label}}: {{place}}, with {{value}}."
+    "peak": "{{label}}: {{place}}, with {{value}}.",
+    "total": "Total",
+    "summary_one": "{{label}}. {{count}} interval; {{series}}; highest total: {{peak}} ({{place}}).",
+    "summary_other": "{{label}}. {{count}} intervals; {{series}}; highest total: {{peak}} ({{place}})."
   },
   "date": {
     "unavailable": "date unavailable",
@@ -39,6 +154,7 @@
     "minutes": "{{value}} minutes",
     "day": "{{value}} day",
     "days": "{{value}} days",
-    "points": "{{value}} pp"
+    "points": "{{value}} pp",
+    "hours": "{{value}} h"
   }
 }

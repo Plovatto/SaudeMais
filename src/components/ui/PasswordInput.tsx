@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LuEye, LuEyeOff, LuLock } from 'react-icons/lu';
 import { cx } from '@lib/cx';
 import { IconButton } from './IconButton';
@@ -11,18 +12,19 @@ const layerState = (active: boolean) =>
   active ? 'scale-100 rotate-0 opacity-100 blur-0' : 'scale-50 -rotate-90 opacity-0 blur-[2px]';
 
 export function PasswordInput(props: Omit<InputProps, 'type' | 'end'>) {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const shown = visible && !props.disabled;
   return (
     <Input
       icon={<LuLock />}
       autoComplete="current-password"
-      placeholder="Digite sua senha"
+      placeholder={t('fields.passwordPlaceholder')}
       {...props}
       type={shown ? 'text' : 'password'}
       end={
         <IconButton
-          label="Mostrar senha"
+          label={t('actions.showPassword')}
           icon={
             <span className="relative block size-[1em]">
               <LuEye className={cx(layer, layerState(!shown))} />
