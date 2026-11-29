@@ -32,6 +32,7 @@ export const appointment = (id: string, overrides: Partial<DoctorAppointment> = 
   patient: { id: `p-${id}`, fullName: 'Andreia Soares', phone: '+5511987654321' },
   specialty: { id: 's1', name: 'Cardiologia', council: 'CRM' },
   unit: { id: 'u1', name: 'Hospital Central', address: 'Rua das Flores, 123', phone: '+551133334444' },
+  attendanceConfirmedAt: null,
   cancellation: null,
   actions: actions({ canConfirm: true, canCancel: true }),
   ...overrides,

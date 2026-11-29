@@ -2,7 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { LuFlaskConical, LuStethoscope } from 'react-icons/lu';
+import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
 import { bookingStatus, bookingTitle } from '@components/bookings/booking-display';
+import { ConfirmAttendanceButton } from '@components/bookings/ConfirmAttendanceButton';
 import { NextCard } from '@components/bookings/NextCard';
 import { PageTitle } from '@components/layout/PageTitle';
 import { HomeNotice } from '@components/notifications/LastNotification';
@@ -55,7 +57,15 @@ function nextItem(booking: PatientBooking) {
     startsAt: booking.startsAt,
     when: `${formatShortDay(booking.startsAt)} · ${formatTime(booking.startsAt)}`,
     detail: `${title} · ${kindLabel}`,
-    tag: <StatusChip tone={status.tone}>{status.label}</StatusChip>,
+    tag: (
+      <span className="flex flex-wrap items-center gap-1.5">
+        <StatusChip tone={status.tone}>{status.label}</StatusChip>
+        {booking.attendanceConfirmedAt && <AttendanceBadge confirmedAt={booking.attendanceConfirmedAt} />}
+      </span>
+    ),
+    ...(booking.actions.canConfirmAttendance && {
+      action: <ConfirmAttendanceButton booking={booking} variant="secondary" className="flex-1" />,
+    }),
   };
 }
 
