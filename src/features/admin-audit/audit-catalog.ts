@@ -1,6 +1,7 @@
 import type { IconType } from 'react-icons';
 import {
   LuBuilding2,
+  LuCalendarOff,
   LuFlaskConical,
   LuKeyRound,
   LuLanguages,
@@ -31,7 +32,8 @@ type AreaKey =
   | 'integrations'
   | 'examResults'
   | 'announcements'
-  | 'glossary';
+  | 'glossary'
+  | 'closures';
 
 const auditArea = <const Subjects extends readonly Subject[]>(
   key: AreaKey,
@@ -49,6 +51,7 @@ export const AUDIT_AREAS = [
   auditArea('examResults', LuFlaskConical, 'success', ['exam_result']),
   auditArea('announcements', LuMegaphone, 'accent', ['announcement']),
   auditArea('glossary', LuLanguages, 'info', ['translation_glossary']),
+  auditArea('closures', LuCalendarOff, 'warning', ['unit_closure']),
 ] as const;
 
 const ACTIONS = Object.keys({
@@ -90,6 +93,9 @@ const ACTIONS = Object.keys({
   'translation_glossary.created': true,
   'translation_glossary.updated': true,
   'translation_glossary.deleted': true,
+  'unit_closure.created': true,
+  'unit_closure.deleted': true,
+  'unit_closure.bookings_cancelled': true,
 } satisfies Record<AuditAction, true>) as AuditAction[];
 
 export const ACTION_LABELS: Readonly<Record<AuditAction, string>> = liveLabels({}, ACTIONS, (action) =>
@@ -107,6 +113,7 @@ const ENTITIES = [
   'exam_result',
   'announcement',
   'translation_glossary',
+  'unit_closure',
 ] as const;
 
 export const ENTITY_LABELS: Readonly<Record<string, string>> = liveLabels({}, ENTITIES, (entity) =>
@@ -186,6 +193,10 @@ const FIELDS = [
   'term',
   'builtInKey',
   'active',
+  'startsOn',
+  'endsOn',
+  'cancelledBookings',
+  'units',
 ] as const;
 
 const LABELS: Readonly<Record<string, string>> = liveLabels({}, FIELDS, (field) =>

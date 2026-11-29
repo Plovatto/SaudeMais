@@ -24,7 +24,8 @@
       "catalogo": "Catalog",
       "glossario": "Glossary",
       "integracoes": "Integrations",
-      "comunicados": "Announcements"
+      "comunicados": "Announcements",
+      "fechamentos": "Closures"
     }
   },
   "messages": {

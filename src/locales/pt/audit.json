@@ -48,7 +48,8 @@
     "integrations": "Integrações",
     "examResults": "Resultados de exames",
     "announcements": "Comunicados",
-    "glossary": "Glossário médico"
+    "glossary": "Glossário médico",
+    "closures": "Fechamentos de unidades"
   },
   "actions": {
     "user": {
@@ -114,6 +115,11 @@
       "created": "Termo do glossário criado",
       "updated": "Termo do glossário alterado",
       "deleted": "Termo do glossário apagado"
+    },
+    "unit_closure": {
+      "created": "Fechamento de unidade criado",
+      "deleted": "Fechamento de unidade apagado",
+      "bookings_cancelled": "Agendamentos cancelados por fechamento"
     }
   },
   "entities": {
@@ -126,7 +132,8 @@
     "integration_client": "Chave de integração",
     "exam_result": "Resultado de exame",
     "announcement": "Comunicado",
-    "translation_glossary": "Termo do glossário"
+    "translation_glossary": "Termo do glossário",
+    "unit_closure": "Fechamento de unidade"
   },
   "fields": {
     "fields": "Campos alterados",
@@ -178,7 +185,11 @@
     "auditRetentionDays": "Auditoria guardada",
     "term": "Termo",
     "builtInKey": "Termo padrão",
-    "active": "Ativo"
+    "active": "Ativo",
+    "startsOn": "Primeiro dia",
+    "endsOn": "Último dia",
+    "cancelledBookings": "Agendamentos cancelados",
+    "units": "Unidades"
   },
   "values": {
     "yes": "Sim",

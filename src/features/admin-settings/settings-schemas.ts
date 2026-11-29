@@ -1,11 +1,13 @@
 import { z } from 'zod';
 import { WEEKDAYS } from '@constants/weekdays';
-import { toSaoPauloLocal } from '@lib/date';
+import { CLOSURE_KINDS } from '@components/closures/closure-display';
+import { daysBetween, isCivilDate, todayInSaoPaulo, toSaoPauloLocal } from '@lib/date';
 import { i18n } from '@lib/i18n';
 import { isTimeOfDay, toMinutes } from '@lib/time-of-day';
 import { phoneField } from '@lib/validation/account-fields';
 import { boundedText } from '@lib/validation/text';
 import type adminSettings from '@/locales/pt/adminSettings.json';
+import type closures from '@/locales/pt/closures.json';
 import { foldTerm, MAX_GLOSSARY_TERM, MAX_GLOSSARY_TERMS } from './glossary-entry';
 
 type MessageKey = keyof typeof adminSettings.validation;
@@ -165,4 +167,31 @@ export type UnitValues = z.infer<typeof unitSchema>;
 export type ExamTypeValues = z.infer<typeof examTypeSchema>;
 export type PolicyValues = z.infer<typeof policySchema>;
 export type AnnouncementValues = z.infer<typeof announcementSchema>;
+
+export const MAX_CLOSURE_DAYS = 60;
+
+const closureMessage = (key: keyof typeof closures.validation) => () => i18n.t(`closures:validation.${key}`);
+
+export const closureSchema = z
+  .object({
+    scope: z.enum(['all', 'some']),
+    unitIds: z.array(z.string()),
+    startsOn: z.string().refine(isCivilDate, { error: closureMessage('startsOn') }),
+    endsOn: z.string().refine(isCivilDate, { error: closureMessage('endsOn') }),
+    kind: z.enum(CLOSURE_KINDS),
+    reason: boundedText(1, 200, closureMessage('reason')),
+  })
+  .superRefine(({ scope, unitIds, startsOn, endsOn }, context) => {
+    if (scope === 'some' && unitIds.length === 0)
+      context.addIssue({ code: 'custom', path: ['unitIds'], message: closureMessage('units')() });
+    if (startsOn < todayInSaoPaulo())
+      context.addIssue({ code: 'custom', path: ['startsOn'], message: closureMessage('startsOn')() });
+    if (!isCivilDate(startsOn) || !isCivilDate(endsOn)) return;
+    if (endsOn < startsOn)
+      context.addIssue({ code: 'custom', path: ['endsOn'], message: closureMessage('endsOn')() });
+    else if (daysBetween(startsOn, endsOn) >= MAX_CLOSURE_DAYS)
+      context.addIssue({ code: 'custom', path: ['endsOn'], message: closureMessage('tooLong')() });
+  });
+
+export type ClosureValues = z.infer<typeof closureSchema>;
 export type GlossaryValues = z.infer<typeof glossarySchema>;

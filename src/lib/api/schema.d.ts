@@ -1700,6 +1700,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/unit-closures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar fechamentos de unidades
+         * @description Lista paginada dos fechamentos de unidades (feriados, manutenções e outros). `when=upcoming` traz os em andamento e futuros; `when=past`, os já terminados. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["adminListUnitClosures"];
+        put?: never;
+        /**
+         * Fechar unidades
+         * @description Cria um fechamento por unidade escolhida (ou um só para todas). Dias fechados deixam de ter vagas de consulta e de exame, e marcar ou reagendar para eles responde `UNIT_CLOSED`. Com `cancelAffected` (padrão), cancela na mesma transação os agendamentos pendentes e confirmados das unidades no período, como cancelados pela administração e com o motivo do fechamento, avisando pacientes e médicos por notificação e e-mail. Repetir o mesmo pedido não duplica: devolve os fechamentos existentes e só cancela o que ainda estiver ativo. O período vai de `startsOn` a `endsOn` (inclusive, no fuso de São Paulo), começa hoje ou depois, em até 730 dias, e dura no máximo 60 dias. `unitIds: null` vale para todas as unidades. Motivo de até 200 caracteres, traduzido na leitura. Registra `unit_closure.created` e, quando cancela, `unit_closure.bookings_cancelled` na auditoria. Limite: 30 requisições por minuto por IP.
+         */
+        post: operations["adminCreateUnitClosure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/unit-closures/impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prever o impacto de um fechamento
+         * @description Conta e lista, paginados, os agendamentos pendentes e confirmados que seriam cancelados por um fechamento ainda não criado, do mais próximo ao mais distante. Não altera nada. O período vai de `startsOn` a `endsOn` (inclusive, no fuso de São Paulo), começa hoje ou depois, em até 730 dias, e dura no máximo 60 dias. `unitIds: null` vale para todas as unidades. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["adminPreviewUnitClosureImpact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/unit-closures/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Apagar um fechamento
+         * @description Apaga um fechamento que ainda não começou; os dias voltam a ter vagas. Agendamentos já cancelados continuam cancelados. Registra `unit_closure.deleted` na auditoria. Limite: 30 requisições por minuto por IP.
+         */
+        delete: operations["adminDeleteUnitClosure"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/unit-closures/holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar feriados nacionais do ano
+         * @description Feriados nacionais do Brasil no ano pedido (o atual ou o próximo), calculados no servidor: os de data fixa e os móveis pela Páscoa. Carnaval e Corpus Christi vêm como ponto facultativo (`optional`). Cada um diz se já há fechamento de todas as unidades no dia (`registered`), se já passou (`past`) e quantos agendamentos ativos há nele. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["adminListNationalHolidays"];
+        put?: never;
+        /**
+         * Importar feriados nacionais
+         * @description Fecha todas as unidades nos feriados nacionais escolhidos, com o nome do feriado como motivo, no idioma da requisição. Segue as regras de `adminCreateUnitClosure`, inclusive `cancelAffected` e a repetição sem duplicar. Registra `unit_closure.created` para cada novo fechamento. Limite: 30 requisições por minuto por IP.
+         */
+        post: operations["adminImportNationalHolidays"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctor/closures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver os fechamentos da unidade
+         * @description Até 20 fechamentos em andamento ou futuros da unidade do médico logado, inclusive os de todas as unidades, em ordem de data. Dias fechados não geram vagas. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["listDoctorUnitClosures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4964,6 +5072,231 @@ export interface components {
              */
             attendanceConfirmedAt: string;
         };
+        /**
+         * @example {
+         *       "unitIds": null,
+         *       "startsOn": "2026-12-24",
+         *       "endsOn": "2026-12-25",
+         *       "page": 1,
+         *       "pageSize": 10
+         *     }
+         */
+        UnitClosureImpactRequest: {
+            /**
+             * @description Unidades fechadas, sem repetição; `null` fecha todas as unidades.
+             * @example null
+             */
+            unitIds: string[] | null;
+            /**
+             * Format: date
+             * @description Primeiro dia fechado, no fuso de São Paulo.
+             * @example 2026-12-24
+             */
+            startsOn: string;
+            /**
+             * Format: date
+             * @description Último dia fechado; no máximo 60 dias contando o primeiro.
+             * @example 2026-12-25
+             */
+            endsOn: string;
+            /** @default 1 */
+            page: number;
+            /** @default 10 */
+            pageSize: number;
+        };
+        /**
+         * @example {
+         *       "unitIds": null,
+         *       "startsOn": "2026-12-24",
+         *       "endsOn": "2026-12-25",
+         *       "kind": "holiday",
+         *       "reason": "Recesso de fim de ano",
+         *       "cancelAffected": true
+         *     }
+         */
+        CreateUnitClosureRequest: {
+            /**
+             * @description Unidades fechadas, sem repetição; `null` fecha todas as unidades.
+             * @example null
+             */
+            unitIds: string[] | null;
+            /**
+             * Format: date
+             * @description Primeiro dia fechado, no fuso de São Paulo.
+             * @example 2026-12-24
+             */
+            startsOn: string;
+            /**
+             * Format: date
+             * @description Último dia fechado; no máximo 60 dias contando o primeiro.
+             * @example 2026-12-25
+             */
+            endsOn: string;
+            /**
+             * @description Tipo: feriado (`holiday`), manutenção (`maintenance`) ou outro (`other`).
+             * @enum {string}
+             */
+            kind: "holiday" | "maintenance" | "other";
+            /**
+             * @description Motivo, mostrado ao médico e como motivo do cancelamento ao paciente.
+             * @example Recesso de fim de ano
+             */
+            reason: string;
+            /**
+             * @description Cancela na hora os agendamentos pendentes e confirmados das unidades no período, avisando pacientes e médicos. Padrão `true`.
+             * @default true
+             */
+            cancelAffected: boolean;
+        };
+        /**
+         * @example {
+         *       "dates": [
+         *         "2027-01-01",
+         *         "2027-04-21"
+         *       ],
+         *       "cancelAffected": true
+         *     }
+         */
+        ImportHolidaysRequest: {
+            dates: string[];
+            /**
+             * @description Cancela na hora os agendamentos pendentes e confirmados das unidades no período, avisando pacientes e médicos. Padrão `true`.
+             * @default true
+             */
+            cancelAffected: boolean;
+        };
+        UnitClosure: {
+            /** Format: uuid */
+            id: string;
+            /** @description Unidade fechada; `null` quando vale para todas. */
+            unit: {
+                /** Format: uuid */
+                id: string;
+                /** @example Unidade Centro */
+                name: string;
+            } | null;
+            /**
+             * Format: date
+             * @description Primeiro dia fechado.
+             * @example 2026-12-24
+             */
+            startsOn: string;
+            /**
+             * Format: date
+             * @description Último dia fechado.
+             * @example 2026-12-25
+             */
+            endsOn: string;
+            /** @enum {string} */
+            kind: "holiday" | "maintenance" | "other";
+            /**
+             * @description Motivo. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.
+             * @example Recesso de fim de ano
+             */
+            reason: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Se ainda não começou e pode ser apagado. */
+            deletable: boolean;
+        };
+        UnitClosurePage: {
+            items: components["schemas"]["UnitClosure"][];
+            page: number;
+            pageSize: number;
+            total: number;
+        };
+        CreatedUnitClosures: {
+            /** @description Fechamentos do pedido, inclusive os que já existiam. */
+            items: components["schemas"]["UnitClosure"][];
+            /**
+             * @description Agendamentos cancelados por este pedido.
+             * @example 3
+             */
+            cancelledBookings: number;
+        };
+        UnitClosureAffectedBooking: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "appointment" | "exam";
+            /** Format: date-time */
+            startsAt: string;
+            /** @example Maria Souza */
+            patientName: string;
+            unit: {
+                /** Format: uuid */
+                id: string;
+                /** @example Unidade Centro */
+                name: string;
+            };
+            /** @description Médico da consulta; `null` em exames. */
+            doctorName: string | null;
+            /**
+             * @description Exame; `null` em consultas.
+             * @example null
+             */
+            examName: string | null;
+        };
+        UnitClosureImpact: {
+            items: components["schemas"]["UnitClosureAffectedBooking"][];
+            page: number;
+            pageSize: number;
+            total: number;
+        };
+        NationalHoliday: {
+            /**
+             * Format: date
+             * @description Data do feriado.
+             * @example 2027-01-01
+             */
+            date: string;
+            /** @enum {string} */
+            key: "new_year" | "carnival_monday" | "carnival_tuesday" | "good_friday" | "tiradentes" | "labour_day" | "corpus_christi" | "independence_day" | "our_lady_aparecida" | "all_souls_day" | "republic_day" | "black_consciousness_day" | "christmas";
+            /**
+             * @description Nome no idioma da requisição.
+             * @example Confraternização Universal
+             */
+            name: string;
+            /** @description Ponto facultativo (Carnaval e Corpus Christi). */
+            optional: boolean;
+            /** @description Se já há um fechamento de todas as unidades neste dia. */
+            registered: boolean;
+            /** @description Se a data já passou e não pode mais ser importada. */
+            past: boolean;
+            /** @description Agendamentos ativos neste dia, em todas as unidades. */
+            affectedBookings: number;
+        };
+        NationalHolidays: {
+            /** @example 2027 */
+            year: number;
+            items: components["schemas"]["NationalHoliday"][];
+        };
+        DoctorUnitClosure: {
+            /**
+             * Format: date
+             * @description Primeiro dia fechado.
+             * @example 2026-12-24
+             */
+            startsOn: string;
+            /**
+             * Format: date
+             * @description Último dia fechado.
+             * @example 2026-12-25
+             */
+            endsOn: string;
+            /** @enum {string} */
+            kind: "holiday" | "maintenance" | "other";
+            /**
+             * @description Motivo. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.
+             * @example Recesso de fim de ano
+             */
+            reason: string;
+            /** @description Se o fechamento vale para todas as unidades. */
+            allUnits: boolean;
+        };
+        DoctorUnitClosures: {
+            items: components["schemas"]["DoctorUnitClosure"][];
+        };
     };
     responses: never;
     parameters: {
@@ -5022,7 +5355,7 @@ export interface operations {
                 /** @description Último dia, incluído, no fuso de São Paulo. */
                 to?: string;
                 /** @description Só registros desta ação, entre as do catálogo. */
-                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted";
+                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "unit_closure.created" | "unit_closure.deleted" | "unit_closure.bookings_cancelled";
                 /** @description Só ações feitas por esta conta. */
                 actorId?: string;
                 /** @description Só registros deste tipo de item, como `user`, `unit` ou `settings`. */
@@ -7917,7 +8250,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), limite de agendamentos ativos (`ACTIVE_LIMIT`), especialidade que o médico não atende (`SPECIALTY_MISMATCH`) ou consulta consigo mesmo (`SELF_BOOKING`). */
+            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), unidade fechada no dia (`UNIT_CLOSED`), limite de agendamentos ativos (`ACTIVE_LIMIT`), especialidade que o médico não atende (`SPECIALTY_MISMATCH`) ou consulta consigo mesmo (`SELF_BOOKING`). */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8771,7 +9104,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A nova vaga não existe (`OUTSIDE_AVAILABILITY`) ou é o horário atual (`SAME_SLOT`). */
+            /** @description A nova vaga não existe (`OUTSIDE_AVAILABILITY`), cai em dia de unidade fechada (`UNIT_CLOSED`, no campo `newStartsAt`) ou é o horário atual (`SAME_SLOT`). */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -12269,7 +12602,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`) ou limite de agendamentos ativos (`ACTIVE_LIMIT`). */
+            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), unidade fechada no dia (`UNIT_CLOSED`) ou limite de agendamentos ativos (`ACTIVE_LIMIT`). */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -12685,7 +13018,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A nova vaga não existe (`OUTSIDE_AVAILABILITY`) ou é o horário atual (`SAME_SLOT`). */
+            /** @description A nova vaga não existe (`OUTSIDE_AVAILABILITY`), cai em dia de unidade fechada (`UNIT_CLOSED`, no campo `newStartsAt`) ou é o horário atual (`SAME_SLOT`). */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -16414,6 +16747,835 @@ export interface operations {
                      *       "fields": {
                      *         "_root": "Este agendamento mudou ou não aceita mais confirmação de presença. Atualize a página."
                      *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminListUnitClosures: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description `upcoming` (padrão): em andamento e futuros, do mais próximo ao mais distante. `past`: já terminados, do mais recente ao mais antigo. */
+                when?: "upcoming" | "past";
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de fechamentos. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitClosurePage"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminCreateUnitClosure: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateUnitClosureRequest"];
+            };
+        };
+        responses: {
+            /** @description Fechamentos do pedido. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedUnitClosures"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Início no passado (`PAST_DATE`), a mais de 730 dias (`DATE_TOO_FAR`) ou unidade inexistente (`UNIT_NOT_FOUND`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Escolha hoje ou uma data futura.",
+                     *       "code": "PAST_DATE",
+                     *       "fields": {
+                     *         "startsOn": "Escolha hoje ou uma data futura."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminPreviewUnitClosureImpact: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UnitClosureImpactRequest"];
+            };
+        };
+        responses: {
+            /** @description Agendamentos afetados. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitClosureImpact"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Início no passado (`PAST_DATE`), a mais de 730 dias (`DATE_TOO_FAR`) ou unidade inexistente (`UNIT_NOT_FOUND`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Escolha hoje ou uma data futura.",
+                     *       "code": "PAST_DATE",
+                     *       "fields": {
+                     *         "startsOn": "Escolha hoje ou uma data futura."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminDeleteUnitClosure: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fechamento apagado. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Fechamento não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description O fechamento já começou (`CLOSURE_STARTED`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Só é possível apagar fechamentos que ainda não começaram.",
+                     *       "code": "CLOSURE_STARTED",
+                     *       "fields": {
+                     *         "id": "Só é possível apagar fechamentos que ainda não começaram."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminListNationalHolidays: {
+        parameters: {
+            query: {
+                /** @description Ano: o atual ou o próximo. */
+                year: number;
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Feriados do ano. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NationalHolidays"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ano fora do intervalo (`YEAR_OUT_OF_RANGE`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Escolha este ano ou o próximo.",
+                     *       "code": "YEAR_OUT_OF_RANGE",
+                     *       "fields": {
+                     *         "year": "Escolha este ano ou o próximo."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminImportNationalHolidays: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ImportHolidaysRequest"];
+            };
+        };
+        responses: {
+            /** @description Fechamentos criados ou já existentes. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedUnitClosures"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Data que não é feriado nacional futuro (`NOT_A_HOLIDAY`) ou de um ano que não é o atual nem o próximo (`YEAR_OUT_OF_RANGE`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Escolha feriados nacionais de hoje em diante.",
+                     *       "code": "NOT_A_HOLIDAY",
+                     *       "fields": {
+                     *         "dates": "Escolha feriados nacionais de hoje em diante."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listDoctorUnitClosures: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fechamentos da unidade. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorUnitClosures"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Esta conta ainda não tem perfil médico.",
+                     *       "code": "NOT_FOUND"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
