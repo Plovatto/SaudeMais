@@ -74,7 +74,7 @@ function Expandable({ children }: { children: ReactNode }) {
         variant="ghost"
         size="sm"
         aria-expanded={open}
-        aria-controls={id}
+        aria-controls={open ? id : undefined}
         onClick={() => setOpen((current) => !current)}
         className="-ms-3 mt-1 self-start"
       >

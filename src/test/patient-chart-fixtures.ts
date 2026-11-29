@@ -107,6 +107,7 @@ export const careRecordEntries: TimelineEntry[] = [
     id: 'a2',
     at: '2026-11-10T13:42:00.000Z',
     ...author,
+    own: true,
     specialty: { id: 's1', name: 'Cardiologia' },
     dueOn: '2026-12-20',
     note: 'Trazer os exames',

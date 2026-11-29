@@ -70,7 +70,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
     expect(items).toHaveLength(3);
     const [followUp, request, note] = items as [HTMLElement, HTMLElement, HTMLElement];
     expect(followUp).toHaveTextContent('Retorno em Cardiologia');
-    expect(followUp).toHaveTextContent('Até 20/12/2026 · Dra. Helena Prado');
+    expect(followUp).toHaveTextContent('Até 20/12/2026 · Por você');
     expect(followUp).toHaveTextContent('Em aberto');
     expect(request).toHaveTextContent('Pedido de Hemograma');
     expect(request).toHaveTextContent('Jejum de 8 horas');
@@ -89,6 +89,14 @@ describe('patient chart', { timeout: 15_000 }, () => {
     expect(within(note).getByText('Dor no peito ao subir escadas')).toBeVisible();
     expect(within(note).getByText('Caminhar 30 minutos por dia')).toBeVisible();
     expect(within(note).queryByText('Achados do exame')).not.toBeInTheDocument();
+
+    await user.click(within(note).getByRole('button', { name: 'Ocultar registro' }));
+
+    expect(within(note).getByRole('button', { name: 'Ver registro' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    await waitFor(() => expect(within(note).queryByText('Queixa principal')).not.toBeInTheDocument());
   });
 
   it('pages through the timeline with the cursor in the card footer', async () => {
