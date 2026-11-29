@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { LuMoon, LuSun } from 'react-icons/lu';
 import { cx } from '@lib/cx';
 import { MOTION_EASE, MOTION_MS } from '@lib/motion';
@@ -53,10 +54,11 @@ function applyWithReveal(next: Theme, origin: { x: number; y: number }): void {
 
 export function ThemeToggle({ tone = 'default' }: { tone?: ToolbarTone }) {
   const dark = useTheme() === 'dark';
+  const { t } = useTranslation();
   return (
     <button
       type="button"
-      aria-label={dark ? 'Usar tema claro' : 'Usar tema escuro'}
+      aria-label={t(dark ? 'theme.useLight' : 'theme.useDark')}
       className={toolbarButton(tone)}
       onClick={(event) => {
         const box = event.currentTarget.getBoundingClientRect();

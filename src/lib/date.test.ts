@@ -23,6 +23,7 @@ import {
   toSaoPauloLocal,
   weekdayOf,
   weekOf,
+  whenText,
 } from './date';
 
 describe.each([
@@ -167,6 +168,10 @@ describe('month and duration', () => {
     expect(formatDuration('2026-11-23T13:00:00.000Z', '2026-11-23T13:30:00.000Z')).toBe('30 minutos');
     expect(formatDuration('2026-11-23T13:00:00.000Z', '2026-11-23T13:01:00.000Z')).toBe('1 minuto');
   });
+
+  it('tells the day and time of a booking', () => {
+    expect(whenText('2026-11-23T11:00:00.000Z')).toBe('Seg, 23/11 às 08:00');
+  });
 });
 
 describe('civil weeks', () => {
@@ -223,10 +228,22 @@ describe('dates in English', () => {
 
   it('formats with the en-US locale', () => {
     expect(formatDateTime('2026-11-20T02:30:00.000Z')).toBe('11/19/2026, 11:30 PM');
-    expect(formatTime('2026-11-23T11:00:00.000Z')).toBe('08:00 AM');
+    expect(formatTime('2026-11-23T11:00:00.000Z')).toBe('8:00 AM');
+    expect(formatTime('2026-11-23T17:30:00.000Z')).toBe('2:30 PM');
     expect(formatDate('2026-07-19')).toBe('07/19/2026');
     expect(formatMonthName('2026-07-19')).toBe('July');
     expect(formatDateTime('not-a-date')).toBe('date unavailable');
+  });
+
+  it('writes day labels, months and durations in English', () => {
+    expect(dayTile('2026-11-24T01:30:00.000Z')).toEqual({ weekday: 'Mon', day: '23' });
+    expect(formatShortDay('2026-11-20T02:30:00.000Z')).toBe('Thu, 11/19');
+    expect(formatLongDay('2026-11-05T15:00:00.000Z')).toBe('Thursday, November 5');
+    expect(formatLongDay('2026-11-24T01:30:00.000Z')).toBe('Monday, November 23');
+    expect(whenText('2026-11-23T17:30:00.000Z')).toBe('Mon, 11/23 at 2:30 PM');
+    expect(formatMonth('2026-12-01T01:00:00.000Z')).toBe('November 2026');
+    expect(formatDuration('2026-11-23T13:00:00.000Z', '2026-11-23T13:30:00.000Z')).toBe('30 minutes');
+    expect(formatDuration('2026-11-23T13:00:00.000Z', '2026-11-23T13:01:00.000Z')).toBe('1 minute');
   });
 
   it('keeps the machine-readable values independent of the language', () => {

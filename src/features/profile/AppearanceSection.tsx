@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCheck } from 'react-icons/lu';
 import { SectionCard } from '@components/ui';
-import { overline } from '@components/ui/styles';
 import { currentLanguage, HTML_LANG, LANGUAGE_NAMES, LANGUAGES } from '@lib/i18n';
 import { cx } from '@lib/cx';
 import { setThemePreference, THEME_OPTIONS, type Theme, type ThemePreference } from '@lib/theme';
@@ -87,19 +86,18 @@ function Choice({ name, value, label, checked, onChange, lang, children }: Choic
   );
 }
 
-const legendClass = cx(overline, 'mb-2');
-
 function ThemeChoice() {
+  const { t } = useTranslation();
   const preference = useThemePreference();
   return (
     <fieldset className="grid grid-cols-3 gap-2.5">
-      <legend className={legendClass}>Tema</legend>
+      <legend className="sr-only">{t('theme.label')}</legend>
       {THEME_OPTIONS.map((option) => (
         <Choice
           key={option.value}
           name="theme"
           value={option.value}
-          label={option.label}
+          label={t(option.label)}
           checked={preference === option.value}
           onChange={() => setThemePreference(option.value)}
         >
@@ -116,7 +114,7 @@ function LanguageChoice() {
   const current = currentLanguage();
   return (
     <fieldset className="grid grid-cols-2 gap-2.5">
-      <legend className={legendClass}>{t('language.label')}</legend>
+      <legend className="sr-only">{t('language.label')}</legend>
       {LANGUAGES.map((language) => (
         <Choice
           key={language}
@@ -133,8 +131,9 @@ function LanguageChoice() {
 }
 
 export function AppearanceSection() {
+  const { t } = useTranslation();
   return (
-    <SectionCard title="Aparência">
+    <SectionCard title={t('theme.appearance')}>
       <ThemeChoice />
       <LanguageChoice />
     </SectionCard>

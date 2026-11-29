@@ -4,7 +4,41 @@
     "choose": "Escolher idioma",
     "current": "Idioma: {{language}}"
   },
+  "theme": {
+    "label": "Tema",
+    "appearance": "Aparência",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Sistema",
+    "useLight": "Usar tema claro",
+    "useDark": "Usar tema escuro"
+  },
+  "account": {
+    "menu": "Menu da conta",
+    "openMenu": ", abrir menu da conta",
+    "group": "Conta",
+    "switchProfile": "Trocar de perfil",
+    "morePages": "Mais páginas",
+    "profile": "Meu perfil",
+    "signOut": "Sair da conta"
+  },
+  "chart": {
+    "less": "Menos",
+    "more": "Mais",
+    "showValues": "Mostrar números",
+    "hideValues": "Ocultar números",
+    "readout": "{{place}}: {{value}}.",
+    "peak": "{{label}}: {{place}}, com {{value}}."
+  },
   "date": {
-    "unavailable": "data indisponível"
+    "unavailable": "data indisponível",
+    "when": "{{day}} às {{time}}"
+  },
+  "units": {
+    "minute": "{{value}} minuto",
+    "minutes": "{{value}} minutos",
+    "day": "{{value}} dia",
+    "days": "{{value}} dias",
+    "points": "{{value}} p.p."
   }
 }

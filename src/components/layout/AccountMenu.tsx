@@ -13,10 +13,6 @@ import { useSignOutConfirm } from './useSignOutConfirm';
 
 type Placement = 'sidebar' | 'topbar';
 
-const SWITCH_GROUP = 'Trocar de perfil';
-const ACCOUNT_GROUP = 'Conta';
-const PAGES_GROUP = 'Mais páginas';
-
 const extraPages = (area: Area) =>
   area.pages.filter((page) => page.nav && !area.tabs.includes(page.path) && page.path !== area.fab?.path);
 
@@ -25,12 +21,13 @@ function useAccountItems(area: Area, placement: Placement, onSignOut: () => void
   const navigate = useNavigate();
   const { t } = useTranslation();
   const languages = useLanguageItems(t('language.label'));
+  const accountGroup = t('account.group');
   const owned = Object.values(areas).filter((item) => user.roles.includes(item.role));
   const switches: MenuItem[] =
     owned.length > 1
       ? owned.map((item) => ({
           label: item.label,
-          group: SWITCH_GROUP,
+          group: t('account.switchProfile'),
           checked: item.role === area.role,
           media: (
             <span data-role={item.role} className="contents">
@@ -51,7 +48,7 @@ function useAccountItems(area: Area, placement: Placement, onSignOut: () => void
             ? [
                 {
                   label: nav.label,
-                  group: PAGES_GROUP,
+                  group: t('account.morePages'),
                   icon: <nav.icon />,
                   onSelect: () => void navigate(pageUrl(area, { path })),
                 },
@@ -64,17 +61,24 @@ function useAccountItems(area: Area, placement: Placement, onSignOut: () => void
     ...pages,
     ...languages,
     {
-      label: 'Meu perfil',
-      group: ACCOUNT_GROUP,
+      label: t('account.profile'),
+      group: accountGroup,
       icon: <LuUserRound />,
       onSelect: () => void navigate(profileUrl(area.role)),
     },
-    { label: 'Sair da conta', group: ACCOUNT_GROUP, icon: <LuLogOut />, tone: 'danger', onSelect: onSignOut },
+    {
+      label: t('account.signOut'),
+      group: accountGroup,
+      icon: <LuLogOut />,
+      tone: 'danger',
+      onSelect: onSignOut,
+    },
   ];
 }
 
 export function AccountMenu({ area, placement }: { area: Area; placement: Placement }) {
   const user = useCurrentUser();
+  const { t } = useTranslation();
   const returnFocus = useRef<HTMLButtonElement>(null);
   const logout = useSignOutConfirm(returnFocus);
   const items = useAccountItems(area, placement, logout.ask);
@@ -83,7 +87,7 @@ export function AccountMenu({ area, placement }: { area: Area; placement: Placem
   return (
     <>
       <Menu
-        label="Menu da conta"
+        label={t('account.menu')}
         items={items}
         surface={sidebar ? 'brand' : 'default'}
         align="start"
@@ -151,7 +155,7 @@ export function AccountMenu({ area, placement }: { area: Area; placement: Placem
                 </span>
               </>
             )}
-            <span className="sr-only">, abrir menu da conta</span>
+            <span className="sr-only">{t('account.openMenu')}</span>
           </button>
         )}
       />

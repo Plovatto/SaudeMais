@@ -8,8 +8,6 @@ import { stubMatchMedia } from './match-media';
 
 configure({ asyncUtilTimeout: 3000 });
 
-await initI18n('pt');
-
 beforeEach(async () => {
   stubMatchMedia();
   await initI18n('pt');

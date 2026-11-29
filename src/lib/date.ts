@@ -1,5 +1,5 @@
 import { dateTimeFormat, intlText, relativeTimeFormat } from './intl';
-import { plural } from './plural';
+import { pluralWord } from './plural';
 
 const TIME_ZONE = 'America/Sao_Paulo';
 
@@ -14,11 +14,7 @@ const dateTime = dateTimeFormat({
   minute: '2-digit',
 });
 
-const timeOfDay = dateTimeFormat({
-  timeZone: TIME_ZONE,
-  hour: '2-digit',
-  minute: '2-digit',
-});
+const timeOfDay = dateTimeFormat({ timeZone: TIME_ZONE, timeStyle: 'short' });
 
 const civilDate = new Intl.DateTimeFormat('en-CA', {
   timeZone: TIME_ZONE,
@@ -218,26 +214,30 @@ const zonedParts = dateTimeFormat({
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-const civilDay = (iso: string) => partsOf(dayLabel(), utcDay(civilDateInSaoPaulo(new Date(iso))));
+const bareWeekday = (weekday: string) => weekday.replace('.', '').replace('-feira', '');
+
+function dayText(format: Intl.DateTimeFormat, instant: Date): string {
+  const parts = format.formatToParts(instant);
+  return capitalize(
+    parts.map((part) => (part.type === 'weekday' ? bareWeekday(part.value) : part.value)).join(''),
+  );
+}
+
+const civilInstant = (iso: string) => utcDay(civilDateInSaoPaulo(new Date(iso)));
 
 export function dayTile(iso: string): { weekday: string; day: string } {
-  const part = civilDay(iso);
-  return { weekday: part('weekday').replace('.', ''), day: part('day') };
+  const part = partsOf(dayLabel(), civilInstant(iso));
+  return { weekday: bareWeekday(part('weekday')), day: part('day') };
 }
 
-export function formatShortDay(iso: string): string {
-  const part = civilDay(iso);
-  return `${capitalize(part('weekday').replace('.', ''))}, ${part('day')}/${part('month')}`;
-}
+export const formatShortDay = (iso: string) => dayText(dayLabel(), civilInstant(iso));
 
-export const whenText = (iso: string) => `${formatShortDay(iso)} às ${formatTime(iso)}`;
+export const whenText = (iso: string) =>
+  intlText('date.when', { day: formatShortDay(iso), time: formatTime(iso) });
 
 export const middayOf = (date: string) => `${date}T15:00:00.000Z`;
 
-export function formatLongDay(iso: string): string {
-  const part = partsOf(zonedParts(), new Date(iso));
-  return `${capitalize(part('weekday').replace('-feira', ''))}, ${part('day')} de ${part('month')}`;
-}
+export const formatLongDay = (iso: string) => dayText(zonedParts(), new Date(iso));
 
 const monthYear = dateTimeFormat({ timeZone: TIME_ZONE, month: 'long', year: 'numeric' });
 
@@ -245,12 +245,9 @@ const monthName = dateTimeFormat({ timeZone: 'UTC', month: 'long' });
 
 export const formatMonthName = (date: string) => monthName().format(utcDay(date));
 
-export function formatMonth(iso: string): string {
-  const part = partsOf(monthYear(), new Date(iso));
-  return `${capitalize(part('month'))} de ${part('year')}`;
-}
+export const formatMonth = (iso: string) => capitalize(monthYear().format(new Date(iso)));
 
 export function formatDuration(startsAt: string, endsAt: string): string {
   const minutes = Math.round((new Date(endsAt).getTime() - new Date(startsAt).getTime()) / MINUTE_MS);
-  return plural(minutes, 'minuto', 'minutos');
+  return intlText(pluralWord(minutes, 'units.minute', 'units.minutes'), { value: String(minutes) });
 }

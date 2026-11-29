@@ -4,7 +4,7 @@ import { setLanguageProvider } from '@lib/api/api-fetch';
 import { setIntlSource } from '@lib/intl';
 import { withViewTransition } from '@lib/view-transition';
 import { DEFAULT_LANGUAGE, HTML_LANG, isLanguage, LANGUAGES, type Language } from './language';
-import { detectLanguage, storeLanguage } from './language-storage';
+import { detectLanguage, LANGUAGE_STORAGE_KEY, storeLanguage } from './language-storage';
 
 type Translations = { default: ResourceKey };
 
@@ -39,13 +39,19 @@ export function currentLanguage(): Language {
 }
 
 setLanguageProvider(currentLanguage);
-setIntlSource({ language: currentLanguage, t: (key) => i18n.t(key) });
+setIntlSource({
+  language: currentLanguage,
+  t: (key, values) => i18n.t(key, { ...values, defaultValue: key }),
+});
 
 function syncDocumentLanguage(language: Language): void {
   if (typeof document !== 'undefined') document.documentElement.lang = HTML_LANG[language];
 }
 
+let requested: Language | undefined;
+
 export async function initI18n(language: Language = detectLanguage()): Promise<void> {
+  requested = undefined;
   syncDocumentLanguage(language);
   if (i18n.isInitialized) {
     await i18n.changeLanguage(language);
@@ -65,13 +71,28 @@ export async function initI18n(language: Language = detectLanguage()): Promise<v
     });
 }
 
-export async function changeLanguage(language: Language): Promise<void> {
-  storeLanguage(language);
-  if (language === currentLanguage()) return;
+async function applyLanguage(language: Language): Promise<void> {
+  if (language === (requested ?? currentLanguage())) return;
+  requested = language;
   await i18n.loadLanguages(language);
+  if (requested !== language) return;
   withViewTransition(() => {
+    if (requested !== language) return;
+    requested = undefined;
     void i18n.changeLanguage(language);
     syncDocumentLanguage(language);
+  });
+}
+
+export async function changeLanguage(language: Language): Promise<void> {
+  storeLanguage(language);
+  await applyLanguage(language);
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key !== LANGUAGE_STORAGE_KEY || !i18n.isInitialized || !isLanguage(event.newValue)) return;
+    void applyLanguage(event.newValue);
   });
 }
 

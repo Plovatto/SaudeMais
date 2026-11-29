@@ -2,10 +2,10 @@ export type ThemePreference = 'light' | 'dark' | 'system';
 export type Theme = 'light' | 'dark';
 
 export const THEME_OPTIONS = [
-  { value: 'light', label: 'Claro' },
-  { value: 'dark', label: 'Escuro' },
-  { value: 'system', label: 'Sistema' },
-] as const satisfies readonly { value: ThemePreference; label: string }[];
+  { value: 'light', label: 'theme.light' },
+  { value: 'dark', label: 'theme.dark' },
+  { value: 'system', label: 'theme.system' },
+] as const satisfies readonly { value: ThemePreference; label: `theme.${ThemePreference}` }[];
 
 export const THEME_STORAGE_KEY = 'saudemais:v1:theme';
 

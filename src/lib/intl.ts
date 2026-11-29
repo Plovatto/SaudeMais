@@ -1,10 +1,19 @@
 import { DEFAULT_LANGUAGE, INTL_LOCALE, type Language } from './i18n/language';
 
-type IntlTextKey = 'date.unavailable';
+export type IntlTextKey =
+  | 'date.unavailable'
+  | 'date.when'
+  | 'units.minute'
+  | 'units.minutes'
+  | 'units.day'
+  | 'units.days'
+  | 'units.points';
+
+export type IntlTextValues = Record<string, string>;
 
 export interface IntlSource {
   language: () => Language;
-  t: (key: IntlTextKey) => string;
+  t: (key: IntlTextKey, values?: IntlTextValues) => string;
 }
 
 let source: IntlSource = { language: () => DEFAULT_LANGUAGE, t: (key) => key };
@@ -13,7 +22,7 @@ export function setIntlSource(next: IntlSource): void {
   source = next;
 }
 
-export const intlText = (key: IntlTextKey) => source.t(key);
+export const intlText = (key: IntlTextKey, values?: IntlTextValues) => source.t(key, values);
 
 export const intlLocale = () => INTL_LOCALE[source.language()];
 

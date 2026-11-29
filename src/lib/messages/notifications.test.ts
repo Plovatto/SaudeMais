@@ -67,13 +67,13 @@ describe('notification texts in English', () => {
     try {
       expect(notificationText(notification('appointment_confirmed'))).toEqual({
         title: 'Appointment confirmed',
-        body: 'Your appointment on 07/19, 03:30 PM was confirmed by the doctor.',
+        body: 'Your appointment on 07/19, 3:30 PM was confirmed by the doctor.',
       });
       expect(
         notificationText(
           notification('appointment_cancelled', { startsAt: STARTS_AT, cancelledByRole: 'admin' }),
         ).body,
-      ).toBe('The appointment on 07/19, 03:30 PM was cancelled by the administration.');
+      ).toBe('The appointment on 07/19, 3:30 PM was cancelled by the administration.');
       expect(notificationText(notification('user_registered', {})).body).toBe(
         'Someone created an account on Saúde+.',
       );

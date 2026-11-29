@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { i18n } from '@lib/i18n';
-import { formatAverage, formatCount, formatMeasurement, formatPercent } from './number';
+import {
+  formatAverage,
+  formatCount,
+  formatDays,
+  formatMeasurement,
+  formatPercent,
+  formatPoints,
+} from './number';
 
 describe('numbers', () => {
   afterEach(async () => {
@@ -12,6 +19,9 @@ describe('numbers', () => {
     expect(formatPercent(0.125)).toBe('12,5%');
     expect(formatMeasurement(1.25)).toBe('1,25');
     expect(formatAverage(2.46)).toBe('2,5');
+    expect(formatDays(24)).toBe('1 dia');
+    expect(formatDays(60)).toBe('2,5 dias');
+    expect(formatPoints(3.25)).toBe('3,3 p.p.');
   });
 
   it('follows the active language', async () => {
@@ -20,5 +30,8 @@ describe('numbers', () => {
     expect(formatPercent(0.125)).toBe('12.5%');
     expect(formatMeasurement(1.25)).toBe('1.25');
     expect(formatAverage(2.46)).toBe('2.5');
+    expect(formatDays(24)).toBe('1 day');
+    expect(formatDays(60)).toBe('2.5 days');
+    expect(formatPoints(3.25)).toBe('3.3 pp');
   });
 });

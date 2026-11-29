@@ -1,4 +1,5 @@
-import { numberFormat } from './intl';
+import { intlText, numberFormat } from './intl';
+import { pluralWord } from './plural';
 
 const count = numberFormat({});
 const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 });
@@ -19,7 +20,8 @@ export const formatHours = (minutes: number) => `${oneDecimal().format(minutes /
 
 export const formatDays = (hours: number) => {
   const days = Math.round((hours / 24) * 10) / 10;
-  return `${oneDecimal().format(days)} ${days === 1 ? 'dia' : 'dias'}`;
+  return intlText(pluralWord(days, 'units.day', 'units.days'), { value: oneDecimal().format(days) });
 };
 
-export const formatPoints = (value: number) => `${oneDecimal().format(value)} p.p.`;
+export const formatPoints = (value: number) =>
+  intlText('units.points', { value: oneDecimal().format(value) });
