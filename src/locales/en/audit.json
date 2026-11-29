@@ -49,7 +49,8 @@
     "examResults": "Exam results",
     "announcements": "Announcements",
     "glossary": "Medical glossary",
-    "patientCharts": "Patient charts"
+    "patientCharts": "Patient charts",
+    "closures": "Location closures"
   },
   "actions": {
     "user": {
@@ -118,6 +119,11 @@
     },
     "patient_chart": {
       "read": "Patient history viewed"
+    },
+    "unit_closure": {
+      "created": "Location closure created",
+      "deleted": "Location closure deleted",
+      "bookings_cancelled": "Bookings cancelled by a closure"
     }
   },
   "entities": {
@@ -130,7 +136,8 @@
     "integration_client": "Integration key",
     "exam_result": "Exam result",
     "announcement": "Announcement",
-    "translation_glossary": "Glossary entry"
+    "translation_glossary": "Glossary entry",
+    "unit_closure": "Location closure"
   },
   "fields": {
     "fields": "Changed fields",
@@ -185,7 +192,11 @@
     "term": "Term",
     "builtInKey": "Built-in entry",
     "active": "Active",
-    "section": "Section read"
+    "section": "Section read",
+    "startsOn": "First day",
+    "endsOn": "Last day",
+    "cancelledBookings": "Cancelled bookings",
+    "units": "Locations"
   },
   "values": {
     "yes": "Yes",

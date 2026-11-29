@@ -49,7 +49,8 @@
     "examResults": "Resultados de exames",
     "announcements": "Comunicados",
     "glossary": "Glossário médico",
-    "patientCharts": "Prontuários"
+    "patientCharts": "Prontuários",
+    "closures": "Fechamentos de unidades"
   },
   "actions": {
     "user": {
@@ -118,6 +119,11 @@
     },
     "patient_chart": {
       "read": "Histórico do paciente visto"
+    },
+    "unit_closure": {
+      "created": "Fechamento de unidade criado",
+      "deleted": "Fechamento de unidade apagado",
+      "bookings_cancelled": "Agendamentos cancelados por fechamento"
     }
   },
   "entities": {
@@ -130,7 +136,8 @@
     "integration_client": "Chave de integração",
     "exam_result": "Resultado de exame",
     "announcement": "Comunicado",
-    "translation_glossary": "Termo do glossário"
+    "translation_glossary": "Termo do glossário",
+    "unit_closure": "Fechamento de unidade"
   },
   "fields": {
     "fields": "Campos alterados",
@@ -185,7 +192,11 @@
     "term": "Termo",
     "builtInKey": "Termo padrão",
     "active": "Ativo",
-    "section": "Parte lida"
+    "section": "Parte lida",
+    "startsOn": "Primeiro dia",
+    "endsOn": "Último dia",
+    "cancelledBookings": "Agendamentos cancelados",
+    "units": "Unidades"
   },
   "values": {
     "yes": "Sim",

@@ -1,0 +1,110 @@
+{
+  "kind": {
+    "holiday": "Feriado",
+    "maintenance": "Manutenção",
+    "other": "Outro motivo"
+  },
+  "period": "{{from}} a {{to}}",
+  "allUnits": "Todas as unidades",
+  "messages": {
+    "NOT_FOUND": "Este fechamento não existe mais. Atualize a lista.",
+    "PAST_DATE": "Escolha hoje ou uma data futura.",
+    "DATE_TOO_FAR": "Escolha uma data em até 730 dias.",
+    "UNIT_NOT_FOUND": "Uma das unidades não existe mais. Atualize a lista.",
+    "CLOSURE_STARTED": "Este fechamento já começou e não pode mais ser apagado.",
+    "NOT_A_HOLIDAY": "Uma das datas não é mais um feriado futuro. Atualize a lista.",
+    "YEAR_OUT_OF_RANGE": "Escolha este ano ou o próximo."
+  },
+  "validation": {
+    "startsOn": "Informe o primeiro dia, de hoje em diante.",
+    "endsOn": "Informe o último dia, no primeiro dia ou depois.",
+    "tooLong": "O fechamento pode durar no máximo 60 dias.",
+    "units": "Escolha ao menos uma unidade.",
+    "reason": "Informe o motivo (até 200 caracteres)."
+  },
+  "section": {
+    "title": "Fechamentos e feriados",
+    "description": "Dias em que as unidades não atendem. Nesses dias não há vagas de consulta nem de exame.",
+    "add": "Novo fechamento",
+    "import": "Importar feriados",
+    "whenLabel": "Fechamentos exibidos",
+    "when": {
+      "upcoming": "Próximos",
+      "past": "Encerrados"
+    },
+    "pages": "Páginas de fechamentos",
+    "empty": {
+      "upcoming": "Nenhum fechamento programado.",
+      "past": "Nenhum fechamento encerrado."
+    },
+    "meta": "{{kind}} · {{units}} · {{period}}",
+    "ongoing": "Em andamento",
+    "deleteRow": "Apagar",
+    "deleteRowLabel": "Apagar o fechamento {{reason}}",
+    "deleted": "Fechamento apagado. Os dias voltaram a ter vagas.",
+    "confirm": {
+      "title": "Apagar o fechamento {{reason}}?",
+      "titleFallback": "Apagar o fechamento?",
+      "description": "Os dias voltam a ter vagas. Agendamentos que já foram cancelados continuam cancelados.",
+      "confirm": "Apagar fechamento"
+    }
+  },
+  "form": {
+    "scopeLegend": "Onde",
+    "scope": {
+      "all": "Todas as unidades",
+      "some": "Escolher unidades"
+    },
+    "unitsLegend": "Unidades fechadas",
+    "startsLabel": "Primeiro dia",
+    "endsLabel": "Último dia",
+    "endsHint": "Até 60 dias seguidos.",
+    "kindLegend": "Tipo",
+    "reasonLabel": "Motivo",
+    "reasonPlaceholder": "Ex.: reforma da rede elétrica",
+    "reasonHint": "Aparece para os médicos e, para os pacientes, como motivo do cancelamento.",
+    "review": "Ver impacto",
+    "back": "Voltar",
+    "confirm": "Fechar unidades",
+    "created": "Fechamento criado.",
+    "createdCancelled_one": "Fechamento criado. {{count}} agendamento foi cancelado e as pessoas foram avisadas.",
+    "createdCancelled_other": "Fechamento criado. {{count}} agendamentos foram cancelados e as pessoas foram avisadas.",
+    "impact": {
+      "summary": "{{units}} · {{period}}",
+      "count_one": "agendamento ativo nesse período",
+      "count_other": "agendamentos ativos nesse período",
+      "none": "Nenhum agendamento ativo será afetado. Só as vagas desses dias deixam de existir.",
+      "more_one": "E mais {{count}} agendamento.",
+      "more_other": "E mais {{count}} agendamentos.",
+      "listLabel": "Agendamentos afetados",
+      "cancel": "Cancelar esses agendamentos e avisar pacientes e médicos",
+      "keepHint": "Sem cancelar, os agendamentos continuam marcados; só as vagas novas deixam de existir.",
+      "appointment": "Consulta · {{doctor}}",
+      "exam": "Exame · {{exam}}"
+    }
+  },
+  "holidays": {
+    "title": "Importar feriados nacionais",
+    "yearLabel": "Ano",
+    "listLabel": "Feriados de {{year}}",
+    "optional": "Ponto facultativo",
+    "registered": "Já cadastrado",
+    "past": "Já passou",
+    "affected_one": "{{count}} agendamento ativo",
+    "affected_other": "{{count}} agendamentos ativos",
+    "hint": "Fecha todas as unidades nos dias marcados. Agendamentos ativos nesses dias são cancelados e as pessoas, avisadas.",
+    "loading": "Carregando feriados…",
+    "submit_one": "Importar {{count}} feriado",
+    "submit_other": "Importar {{count}} feriados",
+    "submitNone": "Importar feriados",
+    "imported_one": "{{count}} feriado importado.",
+    "imported_other": "{{count}} feriados importados.",
+    "importedCancelled_one": "Feriados importados. {{count}} agendamento foi cancelado.",
+    "importedCancelled_other": "Feriados importados. {{count}} agendamentos foram cancelados."
+  },
+  "doctor": {
+    "title": "Unidade fechada",
+    "description": "Dias em que a sua unidade não atende. Nesses dias não há vagas.",
+    "listLabel": "Próximos fechamentos da unidade"
+  }
+}
