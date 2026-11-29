@@ -1749,7 +1749,7 @@ export interface paths {
         };
         /**
          * Ver a linha do tempo de um paciente
-         * @description Histórico do paciente `patientId`, do mais recente para o mais antigo, juntando consultas com qualquer médico da clínica (data, especialidade, médico, tipo e situação), exames agendados, chegadas de resultados (sem os valores, que seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`) e medidas registradas nas consultas. Cada item traz `type` e os campos do tipo. Os dados de cancelamento só aparecem nas consultas do médico logado. A paginação é por cursor, estável mesmo com novos registros: envie em `cursor` o `nextCursor` da resposta anterior até ele vir nulo; cursor alterado responde 400. Até 10 itens por resposta. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.
+         * @description Histórico do paciente `patientId`, do mais recente para o mais antigo, juntando consultas com qualquer médico da clínica (data, especialidade, médico, tipo e situação), exames agendados, chegadas de resultados (sem os valores, que seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`) medidas registradas nas consultas, registros de atendimento (queixa, achados, plano e orientações, com o médico autor), pedidos de exame (tipo, situação `requested`, `scheduled` ou `done` e o exame que os atendeu) e recomendações de retorno (data prevista e situação). Os textos livres vêm traduzidos para o idioma pedido. Registros, pedidos e retornos de outros médicos só aparecem para quem atendeu o paciente nos últimos 30 dias (a mesma regra de `GET /api/appointments/{id}/record`); os do próprio médico aparecem sempre. Cada registro mostrado fica na auditoria como `clinical_note.read`. Cada item traz `type` e os campos do tipo. Os dados de cancelamento só aparecem nas consultas do médico logado. A paginação é por cursor, estável mesmo com novos registros: envie em `cursor` o `nextCursor` da resposta anterior até ele vir nulo; cursor alterado responde 400. Até 10 itens por resposta. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.
          */
         get: operations["listDoctorPatientTimeline"];
         put?: never;
@@ -6121,6 +6121,200 @@ export interface components {
              * @example 72.4
              */
             weightKg: number | null;
+        } | {
+            /**
+             * @description Evolução clínica registrada na consulta, com os campos privados que só médicos com vínculo veem.
+             * @enum {string}
+             */
+            type: "clinical_note";
+            /**
+             * @description Identificador do registro, único dentro do tipo.
+             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Momento que ordena a linha do tempo.
+             */
+            at: string;
+            /**
+             * Format: uuid
+             * @description A consulta em que o registro foi feito.
+             */
+            appointmentId: string;
+            /**
+             * @description Médico que atendeu e fez o registro.
+             * @example {
+             *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+             *       "fullName": "Dr. Carlos Mendes"
+             *     }
+             */
+            doctor: {
+                /** Format: uuid */
+                id: string;
+                /** @example Ana Maria Silva */
+                fullName: string;
+            };
+            /**
+             * @description Se o registro é do médico logado.
+             * @example false
+             */
+            own: boolean;
+            specialty: {
+                /** Format: uuid */
+                id: string;
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Cardiologia
+                 */
+                name: string;
+            };
+            /** @description Queixa principal. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            chiefComplaint: string | null;
+            /** @description Achados. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            findings: string | null;
+            /** @description Conduta. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            plan: string | null;
+            /** @description Orientações ao paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            patientInstructions: string | null;
+            /**
+             * Format: date-time
+             * @description Última edição da evolução.
+             */
+            updatedAt: string;
+        } | {
+            /**
+             * @description Exame pedido ao paciente numa consulta.
+             * @enum {string}
+             */
+            type: "exam_request";
+            /**
+             * @description Identificador do registro, único dentro do tipo.
+             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Momento que ordena a linha do tempo.
+             */
+            at: string;
+            /**
+             * Format: uuid
+             * @description A consulta em que o registro foi feito.
+             */
+            appointmentId: string;
+            /**
+             * @description Médico que atendeu e fez o registro.
+             * @example {
+             *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+             *       "fullName": "Dr. Carlos Mendes"
+             *     }
+             */
+            doctor: {
+                /** Format: uuid */
+                id: string;
+                /** @example Ana Maria Silva */
+                fullName: string;
+            };
+            /**
+             * @description Se o registro é do médico logado.
+             * @example false
+             */
+            own: boolean;
+            examType: {
+                /** Format: uuid */
+                id: string;
+                /**
+                 * @description `lab` para exames laboratoriais, `imaging` para imagem.
+                 * @enum {string}
+                 */
+                kind: "lab" | "imaging";
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Hemograma
+                 */
+                name: string;
+            };
+            /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            note: string | null;
+            /**
+             * @description Situação, calculada pelo agendamento ligado: em aberto (`requested`, também quando o agendamento foi cancelado, expirou ou teve falta), agendado (`scheduled`) ou realizado (`done`).
+             * @example requested
+             * @enum {string}
+             */
+            status: "requested" | "scheduled" | "done";
+            /**
+             * Format: uuid
+             * @description O exame agendado que atende o pedido; nulo enquanto está em aberto.
+             */
+            fulfilledExamId: string | null;
+        } | {
+            /**
+             * @description Retorno sugerido ao paciente numa consulta.
+             * @enum {string}
+             */
+            type: "follow_up";
+            /**
+             * @description Identificador do registro, único dentro do tipo.
+             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Momento que ordena a linha do tempo.
+             */
+            at: string;
+            /**
+             * Format: uuid
+             * @description A consulta em que o registro foi feito.
+             */
+            appointmentId: string;
+            /**
+             * @description Médico que atendeu e fez o registro.
+             * @example {
+             *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+             *       "fullName": "Dr. Carlos Mendes"
+             *     }
+             */
+            doctor: {
+                /** Format: uuid */
+                id: string;
+                /** @example Ana Maria Silva */
+                fullName: string;
+            };
+            /**
+             * @description Se o registro é do médico logado.
+             * @example false
+             */
+            own: boolean;
+            specialty: {
+                /** Format: uuid */
+                id: string;
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Cardiologia
+                 */
+                name: string;
+            };
+            /**
+             * Format: date
+             * @description Data limite sugerida para o retorno.
+             * @example 2026-12-20
+             */
+            dueOn: string;
+            /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            note: string | null;
+            /**
+             * @description Situação, calculada pelo agendamento ligado: em aberto (`requested`, também quando o agendamento foi cancelado, expirou ou teve falta), agendado (`scheduled`) ou realizado (`done`).
+             * @example requested
+             * @enum {string}
+             */
+            status: "requested" | "scheduled" | "done";
+            /**
+             * Format: uuid
+             * @description A consulta de retorno agendada; nula enquanto está em aberto.
+             */
+            fulfilledAppointmentId: string | null;
         };
         PatientTimelinePage: {
             items: components["schemas"]["PatientTimelineEntry"][];
