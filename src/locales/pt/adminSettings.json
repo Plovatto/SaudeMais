@@ -1,4 +1,16 @@
 {
+  "translations": {
+    "original": "{{language}} (original)",
+    "blankHint": "Deixe em branco para mostrar o texto original.",
+    "field": "{{field}} ({{language}})",
+    "stale": "O texto original mudou depois desta tradução. Revise e salve de novo.",
+    "suggest": "Sugerir tradução",
+    "suggestFor": "Sugerir tradução de {{field}}",
+    "keep": "Manter tradução",
+    "keepFor": "Manter tradução de {{field}}",
+    "needsSource": "Preencha o texto principal antes de traduzir.",
+    "unavailable": "Nenhuma sugestão disponível agora. Escreva a tradução."
+  },
   "page": {
     "title": "Configurações",
     "subtitle": "Regras que valem para toda a clínica.",
@@ -138,6 +150,7 @@
     "durationLabel": "Duração (minutos)",
     "durationHint": "Múltiplos de 5, de 5 a 240.",
     "notesLabel": "Preparo (opcional)",
+    "notesName": "Preparo",
     "notesPlaceholder": "Ex.: Jejum de 8 horas antes do exame",
     "notesHint": "Orientações exibidas a quem agenda, como jejum.",
     "activeLabel": "Tipo de exame ativo",

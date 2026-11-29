@@ -9,7 +9,9 @@ import { queryKeys } from '@lib/query-keys';
 import { CatalogCard } from './CatalogCard';
 import { examTypesApi, type ExamType } from './settings-api';
 import { examTypeSchema, type ExamTypeValues } from './settings-schemas';
+import { TranslationFields } from './TranslationFields';
 import { useCatalogForm } from './useCatalogForm';
+import { useContentTranslations, type ContentTranslations } from './useContentTranslations';
 
 const KINDS = ['lab', 'imaging'] as const satisfies readonly ExamType['kind'][];
 
@@ -23,27 +25,38 @@ const KIND_OPTIONS = KINDS.map((value) =>
   ),
 );
 
-const valuesOf = (examType: ExamType | null): ExamTypeValues => ({
+const TRANSLATED = ['name', 'preparationNotes'] as const;
+
+const valuesOf = (
+  examType: ExamType | null,
+  translation: ContentTranslations<(typeof TRANSLATED)[number]>,
+): ExamTypeValues => ({
   code: examType?.code ?? '',
-  name: examType?.name ?? '',
+  name: translation.main('name', examType?.name ?? ''),
   kind: examType?.kind ?? 'lab',
   durationMin: examType?.durationMin ?? 15,
-  preparationNotes: examType?.preparationNotes ?? '',
+  preparationNotes: translation.main('preparationNotes', examType?.preparationNotes ?? ''),
   isActive: examType?.isActive ?? true,
+  translations: translation.defaults,
 });
 
-const toBody = ({ preparationNotes, ...values }: ExamTypeValues) => ({
+const toBody = <V extends { preparationNotes: string }>({ preparationNotes, ...values }: V) => ({
   ...values,
   preparationNotes: preparationNotes === '' ? null : preparationNotes,
 });
 
 function ExamTypeForm({ examType, onDone }: { examType: ExamType | null; onDone: () => void }) {
   const { t } = useTranslation('adminSettings');
+  const translation = useContentTranslations(examType, TRANSLATED);
   const form = useCatalogForm({
     schema: examTypeSchema,
-    defaultValues: valuesOf(examType),
+    defaultValues: valuesOf(examType, translation),
     fields: ['code', 'name', 'kind', 'durationMin', 'preparationNotes'],
-    save: (values) => examTypesApi.save(examType?.id ?? null, toBody(values)),
+    aliases: translation.aliases,
+    editing: examType !== null,
+    pendingChanges: translation.hasKept,
+    save: (values, dirty) =>
+      examTypesApi.save(examType?.id ?? null, toBody(translation.withTranslations(values, dirty)), dirty),
     invalidate: [
       queryKeys.catalog.examTypes,
       queryKeys.catalog.activeExamTypes,
@@ -53,13 +66,20 @@ function ExamTypeForm({ examType, onDone }: { examType: ExamType | null; onDone:
     success: examType ? t('examTypes.updated') : t('examTypes.created'),
     onDone,
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting, dirtyFields } = form.formState;
   return (
-    <FormShell onSubmit={form.onSubmit} alert={form.alert} submitting={isSubmitting} onCancel={onDone}>
+    <FormShell
+      onSubmit={form.onSubmit}
+      alert={form.alert}
+      submitting={isSubmitting}
+      onCancel={onDone}
+      submitDisabled={form.unchanged}
+    >
       <Input
         label={t('catalog.name')}
         placeholder={t('examTypes.namePlaceholder')}
         autoComplete="off"
+        {...translation.mainProps('name', dirtyFields.name)}
         error={errors.name?.message}
         {...form.register('name')}
       />
@@ -91,9 +111,17 @@ function ExamTypeForm({ examType, onDone }: { examType: ExamType | null; onDone:
       <Textarea
         label={t('examTypes.notesLabel')}
         placeholder={t('examTypes.notesPlaceholder')}
-        hint={t('examTypes.notesHint')}
+        {...translation.mainProps('preparationNotes', dirtyFields.preparationNotes, t('examTypes.notesHint'))}
         error={errors.preparationNotes?.message}
         {...form.register('preparationNotes')}
+      />
+      <TranslationFields
+        control={form.control}
+        translation={translation}
+        fields={[
+          { name: 'name', label: t('catalog.name'), maxLength: 80 },
+          { name: 'preparationNotes', label: t('examTypes.notesName'), multiline: true, maxLength: 1000 },
+        ]}
       />
       {examType && (
         <ActiveField

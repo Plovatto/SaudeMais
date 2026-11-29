@@ -1,5 +1,6 @@
 import { apiFetch, type BodyOf, type ResponseOf } from '@lib/api/api-fetch';
 import type { Page } from '@lib/api/page';
+import { changedOnly, type DirtyFlags } from './dirty-values';
 
 export const PAGE_SIZE = 10;
 export const MAX_PAGE_SIZE = 50;
@@ -18,14 +19,14 @@ type WithActive<Body> = Body & { isActive: boolean };
 interface CatalogCalls<Item, Values> {
   list: (query: { page: number; pageSize: number }, signal: AbortSignal) => Promise<Page<Item>>;
   create: (values: Values) => Promise<Item>;
-  update: (id: string, values: Values) => Promise<Item>;
+  update: (id: string, values: Partial<Values>) => Promise<Item>;
 }
 
-function catalogResource<Item, Values>(calls: CatalogCalls<Item, Values>) {
+function catalogResource<Item, Values extends { translations?: unknown }>(calls: CatalogCalls<Item, Values>) {
   return {
     list: (page: number, signal: AbortSignal, pageSize = PAGE_SIZE) => calls.list({ page, pageSize }, signal),
-    save: (id: string | null, values: Values) =>
-      id === null ? calls.create(values) : calls.update(id, values),
+    save: (id: string | null, values: Values, dirty: DirtyFlags) =>
+      id === null ? calls.create(values) : calls.update(id, changedOnly(values, dirty)),
   };
 }
 
@@ -83,4 +84,9 @@ export const announcementsApi = {
   update: (id: string, body: BodyOf<'/api/admin/announcements/{id}', 'patch'>) =>
     apiFetch('patch', '/api/admin/announcements/{id}', { params: { id }, body }),
   remove: (id: string) => apiFetch('delete', '/api/admin/announcements/{id}', { params: { id } }),
+};
+
+export const translationsApi = {
+  suggest: (body: BodyOf<'/api/admin/translations/suggest', 'post'>, signal: AbortSignal) =>
+    apiFetch('post', '/api/admin/translations/suggest', { body, signal }),
 };

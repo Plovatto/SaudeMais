@@ -7,6 +7,8 @@ export const page = <T>(items: T[], total = items.length, current = 1) => ({
   total,
 });
 
+export const untranslated = { sourceLocale: 'pt', translations: {}, staleTranslations: [] };
+
 export const policy = {
   appointmentLateWindowHours: 24,
   examLateWindowHours: 2,

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '@lib/i18n';
 import { chooseOption } from '@/test/dropdown';
 import { renderApp } from '@/test/render-app';
-import { page, serveSettings as serve } from '@/test/settings-fixtures';
+import { page, serveSettings as serve, untranslated } from '@/test/settings-fixtures';
 
 const PATH = '/admin/configuracoes/comunicados';
 const API = '/api/admin/announcements';
@@ -19,6 +19,7 @@ const announcement = (id: string, overrides: Record<string, unknown> = {}) => ({
   status: 'active',
   createdAt: '2026-11-14T12:00:00.000Z',
   updatedAt: '2026-11-14T12:00:00.000Z',
+  ...untranslated,
   ...overrides,
 });
 
@@ -137,6 +138,43 @@ describe('admin announcements', () => {
     expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({
       severity: 'critical',
       endsAt: null,
+    });
+  });
+
+  it('edits the English translation of the title and body only', async () => {
+    const { calls } = serve({
+      [API]: () => ({
+        status: 200,
+        body: page([
+          announcement('A', {
+            translations: { pt: { title: 'Comunicado A' }, en: { title: 'Notice A', body: 'Old text.' } },
+            staleTranslations: [{ locale: 'en', field: 'body' }],
+          }),
+        ]),
+      }),
+      [`${API}/A`]: () => ({ status: 200, body: announcement('A') }),
+      '/api/admin/translations/suggest': () => ({
+        status: 200,
+        body: { text: 'The system will be down on Saturday.', from: 'pt' },
+      }),
+    });
+    const { user } = renderApp(PATH);
+    await user.click(await screen.findByRole('button', { name: 'Editar Comunicado A' }));
+    const panel = within(await screen.findByRole('dialog', { name: 'Editar comunicado' }));
+
+    expect(panel.getByLabelText('Título (English)')).toHaveValue('Notice A');
+    expect(panel.getByLabelText('Mensagem (English)')).toHaveAccessibleDescription(
+      'O texto original mudou depois desta tradução. Revise e salve de novo.',
+    );
+    await user.click(panel.getByRole('button', { name: 'Sugerir tradução de Mensagem' }));
+    await waitFor(() =>
+      expect(panel.getByLabelText('Mensagem (English)')).toHaveValue('The system will be down on Saturday.'),
+    );
+    await user.click(panel.getByRole('button', { name: 'Salvar' }));
+
+    expect(await screen.findByText('Comunicado atualizado.')).toBeInTheDocument();
+    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({
+      translations: { en: { body: 'The system will be down on Saturday.' } },
     });
   });
 

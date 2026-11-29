@@ -7,22 +7,32 @@ import { queryKeys } from '@lib/query-keys';
 import { CatalogCard } from './CatalogCard';
 import { specialtiesApi, type Specialty } from './settings-api';
 import { specialtySchema } from './settings-schemas';
+import { TranslationFields } from './TranslationFields';
 import { useCatalogForm } from './useCatalogForm';
+import { useContentTranslations, type ContentTranslations } from './useContentTranslations';
 
-const valuesOf = (specialty: Specialty | null) => ({
-  name: specialty?.name ?? '',
+const TRANSLATED = ['name'] as const;
+
+const valuesOf = (specialty: Specialty | null, translation: ContentTranslations<'name'>) => ({
+  name: translation.main('name', specialty?.name ?? ''),
   council: specialty?.council ?? 'CRM',
   appointmentDurationMin: specialty?.appointmentDurationMin ?? 30,
   isActive: specialty?.isActive ?? true,
+  translations: translation.defaults,
 });
 
 function SpecialtyForm({ specialty, onDone }: { specialty: Specialty | null; onDone: () => void }) {
   const { t } = useTranslation('adminSettings');
+  const translation = useContentTranslations(specialty, TRANSLATED);
   const form = useCatalogForm({
     schema: specialtySchema,
-    defaultValues: valuesOf(specialty),
+    defaultValues: valuesOf(specialty, translation),
     fields: ['name', 'council', 'appointmentDurationMin'],
-    save: (values) => specialtiesApi.save(specialty?.id ?? null, values),
+    aliases: translation.aliases,
+    editing: specialty !== null,
+    pendingChanges: translation.hasKept,
+    save: (values, dirty) =>
+      specialtiesApi.save(specialty?.id ?? null, translation.withTranslations(values, dirty), dirty),
     invalidate: [
       queryKeys.catalog.specialties,
       queryKeys.catalog.activeSpecialties,
@@ -32,13 +42,20 @@ function SpecialtyForm({ specialty, onDone }: { specialty: Specialty | null; onD
     success: specialty ? t('specialties.updated') : t('specialties.created'),
     onDone,
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting, dirtyFields } = form.formState;
   return (
-    <FormShell onSubmit={form.onSubmit} alert={form.alert} submitting={isSubmitting} onCancel={onDone}>
+    <FormShell
+      onSubmit={form.onSubmit}
+      alert={form.alert}
+      submitting={isSubmitting}
+      onCancel={onDone}
+      submitDisabled={form.unchanged}
+    >
       <Input
         label={t('catalog.name')}
         placeholder={t('specialties.namePlaceholder')}
         autoComplete="off"
+        {...translation.mainProps('name', dirtyFields.name)}
         error={errors.name?.message}
         {...form.register('name')}
       />
@@ -59,6 +76,11 @@ function SpecialtyForm({ specialty, onDone }: { specialty: Specialty | null; onD
         hint={t('specialties.durationHint')}
         error={errors.appointmentDurationMin?.message}
         {...form.register('appointmentDurationMin', { valueAsNumber: true })}
+      />
+      <TranslationFields
+        control={form.control}
+        translation={translation}
+        fields={[{ name: 'name', label: t('catalog.name'), maxLength: 80 }]}
       />
       {specialty && (
         <ActiveField
