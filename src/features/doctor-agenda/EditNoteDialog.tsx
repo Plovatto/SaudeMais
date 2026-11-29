@@ -45,7 +45,7 @@ function EditNoteForm({ appointmentId, record, onClose }: EditNoteFormProps) {
     setError,
     getErrors,
     trigger,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm<EditValues>({
     resolver: zodResolver(schema),
     defaultValues: valuesOf(record),
@@ -53,7 +53,12 @@ function EditNoteForm({ appointmentId, record, onClose }: EditNoteFormProps) {
   const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, FIELDS);
   const submit = handleSubmit(({ note }) =>
     run(async () => {
-      const saved = await doctorApi.updateNote(appointmentId, note);
+      const changed = NOTE_KEYS.filter((key) => dirtyFields.note?.[key]);
+      if (changed.length === 0) return onClose();
+      const saved = await doctorApi.updateNote(
+        appointmentId,
+        Object.fromEntries(changed.map((key) => [key, note[key]])),
+      );
       queryClient.setQueryData(queryKeys.doctor.visitRecord(appointmentId), saved);
       show({ message: t('edit.saved'), tone: 'success' });
       onClose();

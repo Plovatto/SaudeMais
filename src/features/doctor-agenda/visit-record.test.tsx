@@ -119,7 +119,7 @@ describe('visit record', { timeout: 20_000 }, () => {
     await user.click(dialog.getByRole('button', { name: 'Retorno' }));
     await user.click(await dialog.findByRole('radio', { name: 'Outro prazo' }));
     await user.type(await dialog.findByRole('textbox', { name: /^Prazo em dias/ }), '3');
-    await user.click(dialog.getByRole('button', { name: 'Medidas' }));
+    await user.click(dialog.getByRole('button', { name: 'Medidas (concluída)' }));
     await user.click(dialog.getByRole('button', { name: 'Concluir consulta' }));
 
     const days = await dialog.findByRole('textbox', { name: /^Prazo em dias/ });
@@ -153,12 +153,7 @@ describe('visit record', { timeout: 20_000 }, () => {
     await user.click(edit.getByRole('button', { name: 'Salvar evolução' }));
 
     expect(await screen.findByText('Evolução salva.')).toBeVisible();
-    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({
-      chiefComplaint: 'Dor de cabeça',
-      findings: 'Pressão alta',
-      plan: 'Pedir hemograma',
-      patientInstructions: 'Beber água',
-    });
+    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ findings: 'Pressão alta' });
     expect(await section.findByText('Pressão alta')).toBeVisible();
   });
 

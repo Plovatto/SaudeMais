@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +9,7 @@ import { useFormSubmit } from '@hooks/useFormSubmit';
 import { ApiError } from '@lib/api/api-error';
 import type { DoctorAppointment } from '@lib/api/models';
 import { formatDateTime } from '@lib/date';
+import { queryKeys } from '@lib/query-keys';
 import type { CompletionInput } from './doctor-api';
 import {
   completeSchema,
@@ -32,7 +34,9 @@ const FIELDS = [
 
 type FieldName = (typeof FIELDS)[number];
 
-const STEP_PREFIXES = ['metrics', 'record.note', 'record.examRequests', 'record.followUp'] as const;
+const EXAMS_FIELD = 'record.examRequests';
+
+const STEP_PREFIXES = ['metrics', 'record.note', EXAMS_FIELD, 'record.followUp'] as const;
 
 const stepOf = (path: string) =>
   Math.max(
@@ -69,10 +73,10 @@ function CompleteForm({
   onClose,
   firstFieldRef,
 }: CompleteFormProps & { firstFieldRef: RefObject<HTMLInputElement | null> }) {
-  const { t } = useTranslation(['doctorAgenda', 'visitRecord']);
+  const { t } = useTranslation('doctorAgenda');
   const { t: tRecord } = useTranslation('visitRecord');
-  const { t: tAgenda } = useTranslation('doctorAgenda');
-  const schema = useMemo(() => completeSchema(tAgenda, tRecord), [tAgenda, tRecord]);
+  const queryClient = useQueryClient();
+  const schema = useMemo(() => completeSchema(t, tRecord), [t, tRecord]);
   const [step, setStep] = useState(0);
   const [focusRequest, setFocusRequest] = useState<{ path: string | null } | null>(null);
   const stepRef = useRef<HTMLDivElement>(null);
@@ -110,6 +114,10 @@ function CompleteForm({
         );
         const first = firstOf(named.filter(isField));
         if (first) goTo(stepOf(first), first);
+        else if (error.fields[EXAMS_FIELD]) {
+          void queryClient.invalidateQueries({ queryKey: queryKeys.catalog.activeExamTypes });
+          goTo(stepOf(EXAMS_FIELD));
+        }
       }
       return false;
     },
@@ -143,7 +151,7 @@ function CompleteForm({
     <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-5">
       <StepProgress step={step} onStep={(target) => goTo(target)} />
       <fieldset disabled={loading} className="flex min-w-0 flex-col">
-        <legend className="sr-only">{t(`visitRecord:steps.${name}`)}</legend>
+        <legend className="sr-only">{tRecord(`steps.${name}`)}</legend>
         <div ref={stepRef} className="min-w-0">
           <Swap state={name}>
             {name === 'metrics' ? (
@@ -211,11 +219,11 @@ function CompleteForm({
           className="mr-auto"
           onClick={() => (step === 0 ? onClose() : goTo(step - 1))}
         >
-          {step === 0 ? t('complete.back') : t('visitRecord:nav.previous')}
+          {step === 0 ? t('complete.back') : tRecord('nav.previous')}
         </Button>
         {!last && (
           <Button variant="secondary" disabled={loading} onClick={() => goTo(step + 1)}>
-            {t('visitRecord:nav.next')}
+            {tRecord('nav.next')}
           </Button>
         )}
         <Button type="submit" loading={loading} loadingLabel={t('complete.submitting')}>

@@ -1,5 +1,6 @@
 {
   "steps": {
+    "done": "(done)",
     "label": "Record steps",
     "progress": "Step {{current}} of {{total}}: {{name}}",
     "metrics": "Measurements",
@@ -26,7 +27,8 @@
     "notePlaceholder": "E.g. fast for 8 hours",
     "selected_zero": "No exams requested.",
     "selected_one": "{{count}} exam requested.",
-    "selected_other": "{{count}} exams requested."
+    "selected_other": "{{count}} exams requested.",
+    "limit": "Limit of {{max}} exams per visit."
   },
   "followUp": {
     "legend": "Follow-up in",

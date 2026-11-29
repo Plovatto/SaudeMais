@@ -10,7 +10,7 @@ export function DoctorInstructions({ appointmentId }: { appointmentId: string })
   return (
     <Reveal value={data} className="[--reveal-gap:--spacing(4.5)]">
       {(text) => (
-        <dl aria-live="polite">
+        <dl>
           <Note label={t('instructions.title')}>{text}</Note>
         </dl>
       )}

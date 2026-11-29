@@ -16,8 +16,9 @@ import {
   CUSTOM_DAYS,
   FOLLOW_UP_DAYS,
   FOLLOW_UP_PRESETS,
-  NOTE_KEYS,
+  MAX_EXAM_REQUESTS,
   NOTE_LIMITS,
+  PRIVATE_NOTE_KEYS,
   STEPS,
   type CompleteOutput,
   type CompleteValues,
@@ -55,12 +56,20 @@ export function StepProgress({ step, onStep }: { step: number; onStep: (step: nu
                   index <= step ? 'bg-role-strong' : 'bg-surface-strong',
                 )}
               />
-              <span className="truncate text-xs font-semibold">{t(`steps.${name}`)}</span>
+              <span className="truncate text-xs font-semibold">
+                {t(`steps.${name}`)}
+                {index < step && (
+                  <>
+                    {' '}
+                    <span className="sr-only">{t('steps.done')}</span>
+                  </>
+                )}
+              </span>
             </button>
           </li>
         ))}
       </ol>
-      <p aria-live="polite" className="sr-only">
+      <p className="sr-only">
         {t('steps.progress', { current: step + 1, total: STEPS.length, name: t(`steps.${current}`) })}
       </p>
     </nav>
@@ -74,20 +83,24 @@ export interface NoteFieldsProps {
 
 export function NoteFields({ field, error }: NoteFieldsProps) {
   const { t } = useTranslation('visitRecord');
+  const textarea = (key: NoteKey) => (
+    <Textarea
+      key={key}
+      label={t(`note.${key}`)}
+      rows={key === 'patientInstructions' ? 3 : 2}
+      maxLength={NOTE_LIMITS[key]}
+      hint={key === 'patientInstructions' ? t('note.instructionsHint') : undefined}
+      error={error(key)}
+      {...field(key)}
+    />
+  );
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-text-secondary text-[0.8125rem]">{t('note.privateHint')}</p>
-      {NOTE_KEYS.map((key) => (
-        <Textarea
-          key={key}
-          label={t(`note.${key}`)}
-          rows={key === 'patientInstructions' ? 3 : 2}
-          maxLength={NOTE_LIMITS[key]}
-          hint={key === 'patientInstructions' ? t('note.instructionsHint') : undefined}
-          error={error(key)}
-          {...field(key)}
-        />
-      ))}
+      <fieldset className="flex min-w-0 flex-col gap-4">
+        <legend className="text-text-secondary mb-4 text-[0.8125rem]">{t('note.privateHint')}</legend>
+        {PRIVATE_NOTE_KEYS.map(textarea)}
+      </fieldset>
+      {textarea('patientInstructions')}
     </div>
   );
 }
@@ -99,7 +112,10 @@ export function ExamsStep({ control, register, errors }: StepFields) {
   const selected = fields.map((field) => field.examTypeId);
   const nameOf = (id: string) => examTypes.data?.find((item) => item.id === id)?.name ?? '';
   const choose = (next: string[]) => {
-    next.filter((id) => !selected.includes(id)).forEach((examTypeId) => append({ examTypeId, note: '' }));
+    next
+      .filter((id) => !selected.includes(id))
+      .slice(0, MAX_EXAM_REQUESTS - selected.length)
+      .forEach((examTypeId) => append({ examTypeId, note: '' }));
     const removed = selected.flatMap((id, index) => (next.includes(id) ? [] : [index]));
     if (removed.length > 0) remove(removed);
   };
@@ -117,6 +133,7 @@ export function ExamsStep({ control, register, errors }: StepFields) {
       )}
       <p aria-live="polite" className={cx(overline)}>
         {t('exams.selected', { count: fields.length })}
+        {fields.length >= MAX_EXAM_REQUESTS && ` ${t('exams.limit', { max: MAX_EXAM_REQUESTS })}`}
       </p>
       <AnimatedList
         items={fields}

@@ -82,7 +82,10 @@ export const NOTE_KEYS = ['chiefComplaint', 'findings', 'plan', 'patientInstruct
 
 export type NoteKey = (typeof NOTE_KEYS)[number];
 
+export const PRIVATE_NOTE_KEYS = NOTE_KEYS.filter((key) => key !== 'patientInstructions');
+
 export const REQUEST_NOTE_MAX = 500;
+export const MAX_EXAM_REQUESTS = 10;
 export const FOLLOW_UP_DAYS = { min: 7, max: 365 } as const;
 export const FOLLOW_UP_PRESETS = ['7', '15', '30', '60', '90'] as const;
 export const CUSTOM_DAYS = 'custom';
@@ -135,7 +138,9 @@ export const recordSchema = (t: TFunction<'visitRecord'>) =>
   z
     .object({
       note: z.object(noteShape()),
-      examRequests: z.array(z.object({ examTypeId: z.string(), note: freeText(REQUEST_NOTE_MAX) })),
+      examRequests: z
+        .array(z.object({ examTypeId: z.string(), note: freeText(REQUEST_NOTE_MAX) }))
+        .max(MAX_EXAM_REQUESTS),
       followUp: followUpSchema(t),
     })
     .transform(({ note, examRequests, followUp }): VisitRecordInput | undefined => {

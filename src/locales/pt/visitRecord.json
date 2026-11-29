@@ -1,5 +1,6 @@
 {
   "steps": {
+    "done": "(concluída)",
     "label": "Etapas do registro",
     "progress": "Etapa {{current}} de {{total}}: {{name}}",
     "metrics": "Medidas",
@@ -26,7 +27,8 @@
     "notePlaceholder": "Ex.: em jejum de 8 horas",
     "selected_zero": "Nenhum exame pedido.",
     "selected_one": "{{count}} exame pedido.",
-    "selected_other": "{{count}} exames pedidos."
+    "selected_other": "{{count}} exames pedidos.",
+    "limit": "Limite de {{max}} exames por consulta."
   },
   "followUp": {
     "legend": "Retorno em",
