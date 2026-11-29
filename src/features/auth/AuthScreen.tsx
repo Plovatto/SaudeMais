@@ -13,7 +13,7 @@ import { cx } from '@lib/cx';
 import { useAuthLeaving } from './auth-leave';
 import { authFieldMotion, authStagger } from './auth-motion';
 
-export type AuthArt = 'login' | 'register' | 'forgot' | 'reset' | 'confirm' | 'roleSelect';
+export type AuthArt = 'login' | 'register' | 'forgot' | 'reset' | 'confirm' | 'roleSelect' | 'attendance';
 
 export interface AuthScreenProps {
   art: AuthArt;
