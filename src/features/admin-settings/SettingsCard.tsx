@@ -2,6 +2,10 @@ import { LuPlus } from 'react-icons/lu';
 import { Button, SectionCard, type SectionCardProps } from '@components/ui';
 import { cx } from '@lib/cx';
 
+export const actionRow = 'flex-wrap gap-x-3.5 gap-y-2 px-4 py-3.5 lg:px-5';
+
+export const rowActions = 'flex items-center gap-2 max-sm:basis-full max-sm:ps-[50px]';
+
 export function SettingsCard({ flush = true, className, ...props }: SectionCardProps) {
   return (
     <SectionCard

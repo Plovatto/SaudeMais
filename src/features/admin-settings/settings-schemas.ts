@@ -6,6 +6,7 @@ import { isTimeOfDay, toMinutes } from '@lib/time-of-day';
 import { phoneField } from '@lib/validation/account-fields';
 import { boundedText } from '@lib/validation/text';
 import type adminSettings from '@/locales/pt/adminSettings.json';
+import { foldTerm, MAX_GLOSSARY_TERM, MAX_GLOSSARY_TERMS } from './glossary-entry';
 
 type MessageKey = keyof typeof adminSettings.validation;
 
@@ -135,7 +136,33 @@ export const announcementSchema = z
       context.addIssue({ code: 'custom', path: ['endsAt'], message: message('endAfterStart')() });
   });
 
+const glossaryTermList = z
+  .array(
+    z.object({
+      value: boundedText(1, MAX_GLOSSARY_TERM, message('glossaryTerm')).refine(
+        (value) => /[\p{L}\p{N}]/u.test(value),
+        { error: message('glossaryTerm') },
+      ),
+    }),
+  )
+  .min(1, { error: message('glossaryTerm') })
+  .max(MAX_GLOSSARY_TERMS, { error: rangeMessage('range', 1, MAX_GLOSSARY_TERMS) })
+  .superRefine((terms, context) => {
+    const seen = new Set<string>();
+    terms.forEach(({ value }, index) => {
+      const folded = foldTerm(value);
+      if (seen.has(folded))
+        context.addIssue({ code: 'custom', path: [index, 'value'], message: message('glossaryRepeat')() });
+      seen.add(folded);
+    });
+  });
+
+export const glossarySchema = z.object({
+  terms: z.object({ pt: glossaryTermList, en: glossaryTermList, es: glossaryTermList }),
+});
+
 export type UnitValues = z.infer<typeof unitSchema>;
 export type ExamTypeValues = z.infer<typeof examTypeSchema>;
 export type PolicyValues = z.infer<typeof policySchema>;
 export type AnnouncementValues = z.infer<typeof announcementSchema>;
+export type GlossaryValues = z.infer<typeof glossarySchema>;

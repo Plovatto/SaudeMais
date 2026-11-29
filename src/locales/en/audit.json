@@ -47,7 +47,8 @@
     "policy": "Clinic rules",
     "integrations": "Integrations",
     "examResults": "Exam results",
-    "announcements": "Announcements"
+    "announcements": "Announcements",
+    "glossary": "Medical glossary"
   },
   "actions": {
     "user": {
@@ -108,6 +109,11 @@
       "created": "Announcement created",
       "updated": "Announcement updated",
       "deleted": "Announcement deleted"
+    },
+    "translation_glossary": {
+      "created": "Glossary entry created",
+      "updated": "Glossary entry changed",
+      "deleted": "Glossary entry deleted"
     }
   },
   "entities": {
@@ -119,7 +125,8 @@
     "settings": "Clinic rules",
     "integration_client": "Integration key",
     "exam_result": "Exam result",
-    "announcement": "Announcement"
+    "announcement": "Announcement",
+    "translation_glossary": "Glossary entry"
   },
   "fields": {
     "fields": "Changed fields",
@@ -168,7 +175,10 @@
     "reminderLeadHours": "Email reminder",
     "autoCompleteAfterHours": "Auto-completion",
     "notificationRetentionDays": "Notifications kept",
-    "auditRetentionDays": "Audit log kept"
+    "auditRetentionDays": "Audit log kept",
+    "term": "Term",
+    "builtInKey": "Built-in entry",
+    "active": "Active"
   },
   "values": {
     "yes": "Yes",

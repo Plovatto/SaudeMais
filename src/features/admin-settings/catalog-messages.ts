@@ -12,3 +12,9 @@ export const integrationMessages = liveLabels({}, ['NOT_FOUND', 'NAME_TAKEN'] as
 export const announcementMessages = liveLabels({}, ['NOT_FOUND'] as const, (code) =>
   i18n.t(`adminSettings:messages.announcement.${code}`),
 );
+
+export const glossaryMessages = liveLabels(
+  {},
+  ['NOT_FOUND', 'TERM_TAKEN', 'BUILT_IN_OVERRIDDEN', 'UNKNOWN_BUILT_IN', 'GLOSSARY_LIMIT_REACHED'] as const,
+  (code) => i18n.t(`adminSettings:messages.glossary.${code}`),
+);
