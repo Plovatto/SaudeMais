@@ -1,13 +1,17 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
+import { initI18n } from '@lib/i18n';
 import { acknowledgeSessionEnd } from '@lib/auth/session';
 import { clearToken } from '@lib/auth/token-store';
 import { stubMatchMedia } from './match-media';
 
 configure({ asyncUtilTimeout: 3000 });
 
-beforeEach(() => stubMatchMedia());
+beforeEach(async () => {
+  stubMatchMedia();
+  await initI18n('pt');
+});
 
 if (!('scrollIntoView' in Element.prototype)) {
   Object.assign(Element.prototype, { scrollIntoView: () => undefined });

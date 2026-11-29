@@ -3,6 +3,7 @@ import { areas, examResultUrl, PATIENT_BOOKINGS_PATH, PATIENT_PAST_PATH, type Ro
 import { AGENDA_TABS, doctorAgendaUrl } from '@constants/doctor-agenda';
 import type { PatientBooking, UserNotification } from '@lib/api/models';
 import { formatCivilDate, formatTime } from '@lib/date';
+import { i18n } from '@lib/i18n';
 
 type Params = UserNotification['params'];
 type Canceller = NonNullable<PatientBooking['cancellation']>['byRole'];
@@ -21,63 +22,37 @@ const at = (params: Params, { time = true } = {}) => {
   const startsAt = textParam(params, 'startsAt');
   if (!startsAt || Number.isNaN(Date.parse(startsAt))) return '';
   const day = formatCivilDate(startsAt, { year: false });
-  return time ? ` de ${day}, ${formatTime(startsAt)}` : ` de ${day}`;
+  return time
+    ? i18n.t('notifications:at.dateTime', { day, time: formatTime(startsAt) })
+    : i18n.t('notifications:at.date', { day });
 };
 
-export const cancellers: Record<Canceller, string> = {
-  patient: 'pelo paciente',
-  doctor: 'pelo médico',
-  admin: 'pela administração',
-  system: 'pelo sistema',
-};
+const isCanceller = (role: string): role is Canceller => i18n.exists(`notifications:cancellers.${role}`);
+
+export const cancellerText = (role: Canceller) => i18n.t(`notifications:cancellers.${role}`);
 
 const cancelledBy = (params: Params) => {
   const role = textParam(params, 'cancelledByRole');
-  return role && Object.hasOwn(cancellers, role) ? ` ${cancellers[role as Canceller]}` : '';
+  return role && isCanceller(role) ? ` ${cancellerText(role)}` : '';
 };
-
-const notificationTexts: Record<UserNotification['type'], (params: Params) => NotificationText> = {
-  appointment_requested: (params) => ({
-    title: 'Novo pedido de consulta',
-    body: `Há um pedido de consulta${at(params)} aguardando sua confirmação.`,
-  }),
-  appointment_rescheduled: (params) => ({
-    title: 'Pedido reagendado',
-    body: `O paciente pediu um novo horário: consulta${at(params)}.`,
-  }),
-  appointment_cancelled_by_patient: (params) => ({
-    title: 'Consulta cancelada pelo paciente',
-    body: `A consulta${at(params)} foi cancelada pelo paciente.`,
-  }),
-  appointment_confirmed: (params) => ({
-    title: 'Consulta confirmada',
-    body: `Sua consulta${at(params)} foi confirmada pelo médico.`,
-  }),
-  appointment_cancelled: (params) => ({
-    title: 'Consulta cancelada',
-    body: `A consulta${at(params)} foi cancelada${cancelledBy(params)}.`,
-  }),
-  appointment_expired: (params) => ({
-    title: 'Pedido não confirmado',
-    body: `O pedido de consulta${at(params)} não foi confirmado a tempo. Escolha outro horário.`,
-  }),
-  exam_result_available: (params) => ({
-    title: 'Resultado disponível',
-    body: `O resultado do seu exame${at(params, { time: false })} já pode ser consultado.`,
-  }),
-  user_registered: (params) => ({
-    title: 'Novo usuário cadastrado',
-    body: `${textParam(params, 'fullName') ?? 'Uma pessoa'} criou uma conta no Saúde+.`,
-  }),
-};
-
-const DEFAULT_TEXT: NotificationText = { title: 'Novo aviso', body: 'Você recebeu um novo aviso.' };
 
 export function notificationText({
   type,
   params,
 }: Pick<UserNotification, 'type' | 'params'>): NotificationText {
-  return notificationTexts[type]?.(params) ?? DEFAULT_TEXT;
+  const key = `notifications:types.${type}.title`;
+  if (!i18n.exists(key)) {
+    return { title: i18n.t('notifications:default.title'), body: i18n.t('notifications:default.body') };
+  }
+  const values = {
+    at: at(params, { time: type !== 'exam_result_available' }),
+    by: cancelledBy(params),
+    name: textParam(params, 'fullName') ?? i18n.t('notifications:someone'),
+  };
+  return {
+    title: i18n.t(`notifications:types.${type}.title`, values),
+    body: i18n.t(`notifications:types.${type}.body`, values),
+  };
 }
 
 const doctorHistory = doctorAgendaUrl(AGENDA_TABS.history);

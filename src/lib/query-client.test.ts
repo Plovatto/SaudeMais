@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { changeLanguage } from '@lib/i18n';
+import { queryKeys } from '@lib/query-keys';
 import { ApiError } from '@lib/api/api-error';
-import { createQueryClient, shouldRetry } from './query-client';
+import { createQueryClient, refetchOnLanguageChange, shouldRetry } from './query-client';
 
 describe('query retry policy', () => {
   it('retries a timeout only once, so a slow server does not keep the screen waiting', () => {
@@ -29,5 +31,20 @@ describe('query retry policy', () => {
 
   it('never retries mutations', () => {
     expect(createQueryClient().getDefaultOptions().mutations?.retry).toBe(false);
+  });
+});
+
+describe('language change', () => {
+  it('marks server texts stale in the new language but keeps the session', async () => {
+    const client = createQueryClient();
+    client.setQueryData(queryKeys.session, { id: 'u1' });
+    client.setQueryData(queryKeys.sessions, []);
+    const stop = refetchOnLanguageChange(client);
+
+    await changeLanguage('en');
+    stop();
+
+    expect(client.getQueryState(queryKeys.sessions)?.isInvalidated).toBe(true);
+    expect(client.getQueryState(queryKeys.session)?.isInvalidated).toBe(false);
   });
 });

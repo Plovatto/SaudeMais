@@ -1,5 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cx } from '@lib/cx';
+import { intlLocale } from '@lib/intl';
 import { formatCount } from '@lib/number';
 import { Button } from './Button';
 
@@ -65,6 +67,7 @@ function peakOf(values: readonly (readonly number[])[]): { cell: Cell; value: nu
 }
 
 export function Heatmap({ label, rowHeader, rows, columns, values, describe, peakLabel }: HeatmapProps) {
+  const { t } = useTranslation();
   const tableRef = useRef<HTMLTableElement>(null);
   const peak = peakOf(values);
   const [focusState, setFocus] = useState<Cell>(peak.cell);
@@ -76,8 +79,11 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
   const valueAt = ([row, column]: Cell) => values[row]?.[column] ?? 0;
   const place = ([row, column]: Cell) => `${rows[row]?.label}, ${columns[column]?.label}`;
   const readout = active
-    ? `${place(active)}: ${describe(valueAt(active)).toLocaleLowerCase('pt-BR')}.`
-    : `${peakLabel}: ${place(peak.cell)}, com ${describe(peak.value)}.`;
+    ? t('chart.readout', {
+        place: place(active),
+        value: describe(valueAt(active)).toLocaleLowerCase(intlLocale()),
+      })
+    : t('chart.peak', { label: peakLabel, place: place(peak.cell), value: describe(peak.value) });
 
   const onKeyDown = (event: KeyboardEvent<HTMLTableElement>) => {
     const jump = event.ctrlKey || event.metaKey ? JUMPS[event.key] : undefined;
@@ -97,7 +103,7 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
           aria-hidden
           className="text-text-muted motion-safe:animate-fade flex items-center gap-1.5 text-xs motion-safe:[animation-delay:var(--duration-base)]"
         >
-          <span>Menos</span>
+          <span>{t('chart.less')}</span>
           {[0, ...SHADES.map((_, index) => index + 1)].map((level) => (
             <span
               key={level}
@@ -105,7 +111,7 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
               style={{ background: fill(level) }}
             />
           ))}
-          <span>Mais</span>
+          <span>{t('chart.more')}</span>
         </div>
         <Button
           variant="ghost"
@@ -114,7 +120,7 @@ export function Heatmap({ label, rowHeader, rows, columns, values, describe, pea
           onClick={() => setShowValues((shown) => !shown)}
           className="-me-3"
         >
-          {showValues ? 'Ocultar números' : 'Mostrar números'}
+          {t(showValues ? 'chart.hideValues' : 'chart.showValues')}
         </Button>
       </div>
       <p className="text-text-secondary min-h-5 text-[0.8125rem] tabular-nums">{readout}</p>

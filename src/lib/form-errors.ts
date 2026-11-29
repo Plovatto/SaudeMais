@@ -1,6 +1,6 @@
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 import { ApiError } from '@lib/api/api-error';
-import { errorMessage, messageFor, type MessageOverrides } from '@lib/messages/errors.pt-BR';
+import { errorMessage, messageFor, type MessageOverrides } from '@lib/messages/errors';
 
 export type FieldAliases<T extends FieldValues> = Readonly<Record<string, Path<T>>>;
 

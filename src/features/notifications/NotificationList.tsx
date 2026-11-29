@@ -22,7 +22,7 @@ import { cx } from '@lib/cx';
 import { MOTION_MS } from '@lib/motion';
 import { groupHeader, sectionPad, softTones, type SoftTone } from '@components/ui/styles';
 import { civilDateInSaoPaulo, formatDateTime, formatSince, todayInSaoPaulo } from '@lib/date';
-import { notificationTarget, notificationText } from '@lib/messages/notifications.pt-BR';
+import { notificationTarget, notificationText } from '@lib/messages/notifications';
 
 interface Visual {
   icon: IconType;

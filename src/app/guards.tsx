@@ -6,6 +6,7 @@ import { useAreaRole, useRouteHandle } from '@components/layout/route-handle';
 import { Swap } from '@components/ui';
 import { AREA_PARAM, areaSlug } from '@constants/areas';
 import { ConnectionErrorPage, ForbiddenPage } from '@features/errors';
+import { useSyncLanguagePreference } from '@features/profile/useLanguagePreference';
 import { homeFor } from '@lib/auth/return-to';
 import { useCurrentUser, useSession } from '@lib/auth/useSession';
 
@@ -31,8 +32,10 @@ function SessionGate() {
 }
 
 export function RequireSession() {
+  const session = useSession();
+  useSyncLanguagePreference(session.status === 'authenticated' ? session.user : undefined);
   return (
-    <Swap state={useSession().status}>
+    <Swap state={session.status}>
       <SessionGate />
     </Swap>
   );

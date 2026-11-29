@@ -12,7 +12,7 @@ import { tile } from '@components/ui/styles';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import { formatCivilDate } from '@lib/date';
-import { errorMessage } from '@lib/messages/errors.pt-BR';
+import { errorMessage } from '@lib/messages/errors';
 import {
   personalDataBody,
   personalDataSchema,

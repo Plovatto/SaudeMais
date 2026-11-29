@@ -1,0 +1,51 @@
+{
+  "at": {
+    "dateTime": " on {{day}}, {{time}}",
+    "date": " from {{day}}"
+  },
+  "cancellers": {
+    "patient": "by the patient",
+    "doctor": "by the doctor",
+    "admin": "by the administration",
+    "system": "by the system"
+  },
+  "someone": "Someone",
+  "types": {
+    "appointment_requested": {
+      "title": "New appointment request",
+      "body": "An appointment request{{at}} is waiting for your confirmation."
+    },
+    "appointment_rescheduled": {
+      "title": "Request rescheduled",
+      "body": "The patient asked for a new time: appointment{{at}}."
+    },
+    "appointment_cancelled_by_patient": {
+      "title": "Appointment cancelled by the patient",
+      "body": "The appointment{{at}} was cancelled by the patient."
+    },
+    "appointment_confirmed": {
+      "title": "Appointment confirmed",
+      "body": "Your appointment{{at}} was confirmed by the doctor."
+    },
+    "appointment_cancelled": {
+      "title": "Appointment cancelled",
+      "body": "The appointment{{at}} was cancelled{{by}}."
+    },
+    "appointment_expired": {
+      "title": "Request not confirmed",
+      "body": "The appointment request{{at}} was not confirmed in time. Choose another time."
+    },
+    "exam_result_available": {
+      "title": "Result available",
+      "body": "The result of your exam{{at}} is ready to view."
+    },
+    "user_registered": {
+      "title": "New user registered",
+      "body": "{{name}} created an account on Saúde+."
+    }
+  },
+  "default": {
+    "title": "New notice",
+    "body": "You received a new notice."
+  }
+}

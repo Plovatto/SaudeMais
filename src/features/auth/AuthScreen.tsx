@@ -5,6 +5,7 @@ import { Logo } from '@components/layout/Logo';
 import { PAGE_TITLE_ID, PageTitle } from '@components/layout/PageTitle';
 import { PulseLine } from '@components/layout/PulseLine';
 import { APP_NAME } from '@components/layout/route-handle';
+import { LanguageSwitch } from '@components/layout/LanguageSwitch';
 import { ThemeToggle } from '@components/layout/ThemeToggle';
 import { stagger, staggerDelay } from '@components/ui';
 import { cx } from '@lib/cx';
@@ -69,7 +70,8 @@ export function AuthScreen({ art, title, subtitle, children, wide = false, foote
             {APP_NAME}
           </p>
         </div>
-        <div className="absolute end-2 top-2 sm:end-5 lg:end-[calc(2.25rem+32px)] lg:top-9">
+        <div className="absolute end-2 top-2 flex gap-1 sm:end-5 lg:end-[calc(2.25rem+32px)] lg:top-9">
+          <LanguageSwitch tone="brand" />
           <ThemeToggle tone="brand" />
         </div>
         <div data-vt="auth-art" className="flex max-w-[30rem] flex-col gap-4 lg:gap-6">

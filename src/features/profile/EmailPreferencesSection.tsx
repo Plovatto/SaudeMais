@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { QueryError, SectionCard, SettingRow, Skeleton, Swap, Switch, useToast } from '@components/ui';
-import { errorMessage } from '@lib/messages/errors.pt-BR';
+import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
 import { listEmailPreferences, updateEmailPreference, type EmailPreference } from './profile-api';
 

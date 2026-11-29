@@ -42,6 +42,12 @@ export function setTokenProvider(provider: () => string | null): void {
   tokenProvider = provider;
 }
 
+let languageProvider: () => string | null = () => null;
+
+export function setLanguageProvider(provider: () => string): void {
+  languageProvider = provider;
+}
+
 function connectionError(timeout: AbortSignal, signal: AbortSignal | undefined, error: unknown): unknown {
   if (signal?.aborted) return error;
   if (timeout.aborted) return new ApiError(0, 'TIMEOUT', '');
@@ -91,6 +97,8 @@ async function send(
   }: Omit<ApiFetchOptions<unknown>, 'params' | 'query'>,
 ) {
   const headers = new Headers({ Accept: accept });
+  const language = languageProvider();
+  if (language) headers.set('Accept-Language', language);
   if (body !== undefined) headers.set('Content-Type', 'application/json');
   const token = 'token' in options ? (options.token ?? null) : tokenProvider();
   if (token) headers.set('Authorization', `Bearer ${token}`);

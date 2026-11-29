@@ -4,6 +4,7 @@ import { defineConfig } from 'eslint/config';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import globals from 'globals';
+import i18next from 'eslint-plugin-i18next';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
@@ -25,6 +26,26 @@ export default defineConfig(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       '@typescript-eslint/consistent-type-imports': 'error',
       'no-empty': ['error', { allowEmptyCatch: true }],
+    },
+  },
+  {
+    files: ['src/**/*.tsx'],
+    ignores: ['src/**/*.test.tsx', 'src/test/**'],
+    plugins: { i18next },
+    rules: {
+      'i18next/no-literal-string': [
+        'warn',
+        {
+          mode: 'jsx-only',
+          'jsx-attributes': {
+            include: [
+              '^aria-(label|description|roledescription|valuetext|placeholder)$',
+              '^(placeholder|title|alt|label|description|hint|message|heading|subtitle|caption|tooltip)$',
+              '[a-z](Label|Text|Title|Message|Description|Hint|Placeholder)$',
+            ],
+          },
+        },
+      ],
     },
   },
   { files: ['*.config.{js,ts}'], languageOptions: { globals: globals.node } },

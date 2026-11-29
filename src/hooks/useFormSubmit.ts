@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 import { applyApiErrors, type FieldAliases } from '@lib/form-errors';
-import type { MessageOverrides } from '@lib/messages/errors.pt-BR';
+import type { MessageOverrides } from '@lib/messages/errors';
 
 export function useFormSubmit<T extends FieldValues>(
   setError: UseFormSetError<T>,

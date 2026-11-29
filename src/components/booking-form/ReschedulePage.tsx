@@ -15,7 +15,7 @@ import type { PatientBooking } from '@lib/api/models';
 import { softTones } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import { civilDateInSaoPaulo, middayOf, whenText } from '@lib/date';
-import { errorMessage } from '@lib/messages/errors.pt-BR';
+import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
 import type { AvailableDay, WindowPage } from './availability';
 import { BookingForm, WhenCard } from './BookingForm';

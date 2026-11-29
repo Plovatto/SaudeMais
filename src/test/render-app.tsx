@@ -89,6 +89,7 @@ export function testUser(roles: Role[] = ['patient']) {
     fullName: 'Ana Maria Silva',
     email: 'ana@email.com',
     phone: null,
+    locale: 'pt' as const,
     roles,
   };
 }

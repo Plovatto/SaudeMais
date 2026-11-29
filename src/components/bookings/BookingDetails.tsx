@@ -4,7 +4,7 @@ import { StatusChip } from '@components/ui';
 import type { Role } from '@constants/areas';
 import type { PatientBooking } from '@lib/api/models';
 import { formatDateTime } from '@lib/date';
-import { cancellers } from '@lib/messages/notifications.pt-BR';
+import { cancellerText } from '@lib/messages/notifications';
 import { formatPhone } from '@lib/phone';
 
 type Cancellation = NonNullable<PatientBooking['cancellation']>;
@@ -19,7 +19,7 @@ export function Note({ label, children }: { label: string; children: ReactNode }
 }
 
 export function CancellationNote({ cancellation, viewer }: { cancellation: Cancellation; viewer: Role }) {
-  const by = cancellation.byRole === viewer ? 'por você' : cancellers[cancellation.byRole];
+  const by = cancellation.byRole === viewer ? 'por você' : cancellerText(cancellation.byRole);
   return (
     <Note label={`Cancelada ${by} em ${formatDateTime(cancellation.cancelledAt)}`}>
       {cancellation.reason ? `Motivo: ${cancellation.reason}` : 'Nenhum motivo informado.'}

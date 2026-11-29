@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useToast } from '@components/ui';
-import { errorMessage, type MessageOverrides } from '@lib/messages/errors.pt-BR';
+import { errorMessage, type MessageOverrides } from '@lib/messages/errors';
 
 export interface PendingMutationOptions<P, R> {
   run: (payload: P) => Promise<R>;

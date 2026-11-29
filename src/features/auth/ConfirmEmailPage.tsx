@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormAlert, Spinner, SuccessCheck, useToast } from '@components/ui';
 import { ApiError } from '@lib/api/api-error';
-import { errorMessage, messageFor } from '@lib/messages/errors.pt-BR';
+import { errorMessage, messageFor } from '@lib/messages/errors';
 import { verifyEmail } from './auth-api';
 import { AuthFooterLink, AuthLink } from './AuthFooterLink';
 import { AuthScreen } from './AuthScreen';

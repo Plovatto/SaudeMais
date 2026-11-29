@@ -2,7 +2,7 @@ import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { FormDropdown } from '@components/forms/FormFields';
 import { FormAlert, Input, Reveal, Skeleton, Swap } from '@components/ui';
 import { UFS } from '@constants/ufs';
-import { errorMessage } from '@lib/messages/errors.pt-BR';
+import { errorMessage } from '@lib/messages/errors';
 import type { DoctorCatalog } from './useDoctorCatalog';
 import type { DoctorProfileValues } from './user-schemas';
 

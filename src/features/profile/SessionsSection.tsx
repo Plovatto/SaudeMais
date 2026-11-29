@@ -18,7 +18,7 @@ import { footerBar, sectionPad, tile } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import { useSignOut } from '@lib/auth/useSignOut';
 import { formatDateTime } from '@lib/date';
-import { errorMessage } from '@lib/messages/errors.pt-BR';
+import { errorMessage } from '@lib/messages/errors';
 import { plural } from '@lib/plural';
 import { queryKeys } from '@lib/query-keys';
 import { describeUserAgent, isMobileUserAgent } from '@lib/user-agent';

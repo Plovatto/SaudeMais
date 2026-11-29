@@ -201,7 +201,8 @@ describe('account', { timeout: 15_000 }, () => {
     await user.click(trigger);
 
     expect(screen.getByRole('menuitem', { name: 'Meu perfil' })).toBeInTheDocument();
-    expect(screen.queryByRole('menuitemradio')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Trocar de perfil' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('menuitemradio', { name: 'Paciente' })).not.toBeInTheDocument();
   });
 
   it('leaves the account from the profile page', async () => {

@@ -4,7 +4,7 @@ import { isStale, staleMessages } from '@components/bookings/stale-appointment';
 import { ConfirmDialog, useToast } from '@components/ui';
 import type { DoctorAppointment, HealthMetricsInput } from '@lib/api/models';
 import { canTakeFocus } from '@lib/focus';
-import { errorMessage } from '@lib/messages/errors.pt-BR';
+import { errorMessage } from '@lib/messages/errors';
 import { CompleteDialog } from './CompleteDialog';
 import type { Decision } from './decisions';
 

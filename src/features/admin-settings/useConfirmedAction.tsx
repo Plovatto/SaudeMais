@@ -2,7 +2,7 @@ import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { ConfirmDialog } from '@components/ui';
 import { usePendingMutation } from '@hooks/usePendingMutation';
 import { ApiError } from '@lib/api/api-error';
-import type { MessageOverrides } from '@lib/messages/errors.pt-BR';
+import type { MessageOverrides } from '@lib/messages/errors';
 
 export interface ConfirmedActionOptions<P> {
   keyOf: (payload: P) => string;
