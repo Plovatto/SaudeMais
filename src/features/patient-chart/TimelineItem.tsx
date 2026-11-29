@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { IconType } from 'react-icons';
 import { LuFileCheck2, LuFlaskConical, LuHeartPulse, LuStethoscope } from 'react-icons/lu';
+import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
 import { bookingStatus } from '@components/bookings/booking-display';
 import { StatusChip } from '@components/ui';
 import { softTones, type SoftTone } from '@components/ui/styles';
@@ -41,7 +42,14 @@ function useDescribe() {
           note: entry.cancellation?.reason
             ? t('timeline.cancelReason', { reason: entry.cancellation.reason })
             : undefined,
-          chip: <Status entry={entry} />,
+          chip: (
+            <>
+              <Status entry={entry} />
+              {entry.attendanceConfirmedAt && (
+                <AttendanceBadge confirmedAt={entry.attendanceConfirmedAt} compact />
+              )}
+            </>
+          ),
         };
       case 'exam':
         return { title: entry.examType.name, meta: entry.unit.name, chip: <Status entry={entry} /> };
@@ -93,7 +101,7 @@ export function TimelineItem({ entry }: { entry: TimelineEntry }) {
         {meta && <p className="text-text-secondary text-sm break-words">{meta}</p>}
         {note && <p className="text-text-muted text-xs break-words">{note}</p>}
       </div>
-      {chip && <div className="shrink-0">{chip}</div>}
+      {chip && <div className="flex shrink-0 flex-col items-end gap-1.5">{chip}</div>}
     </article>
   );
 }

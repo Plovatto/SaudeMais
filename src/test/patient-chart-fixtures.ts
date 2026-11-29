@@ -49,12 +49,17 @@ export const appointmentEntry = (
   specialty: { id: 's1', name: 'Cardiologia' },
   doctor: { id: 'd1', fullName: 'Dr. Carlos Mendes' },
   own: false,
+  attendanceConfirmedAt: null,
   cancellation: null,
   ...overrides,
 });
 
 export const timelineEntries: TimelineEntry[] = [
-  appointmentEntry('a1', '2026-11-25T13:00:00.000Z', { status: 'confirmed', own: true }),
+  appointmentEntry('a1', '2026-11-25T13:00:00.000Z', {
+    status: 'confirmed',
+    own: true,
+    attendanceConfirmedAt: '2026-11-24T10:00:00.000Z',
+  }),
   {
     type: 'result',
     id: 'r1.0000000001',

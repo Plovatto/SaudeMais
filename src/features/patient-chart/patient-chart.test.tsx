@@ -55,6 +55,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
       expect.stringContaining('Motivo: Agenda bloqueada'),
     ]);
     expect(items[0]).toHaveTextContent('Com você');
+    expect(items[0]).toHaveTextContent('Presença confirmada');
     expect(within(timeline).getByRole('heading', { name: /novembro de 2026/i })).toBeVisible();
     expect(screen.getByRole('tab', { name: 'Linha do tempo' })).toHaveAttribute('aria-selected', 'true');
   });
