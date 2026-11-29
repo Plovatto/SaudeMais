@@ -383,7 +383,7 @@ export interface paths {
         put?: never;
         /**
          * Pedir uma consulta
-         * @description Cria o pedido de consulta do paciente logado, que nasce pendente (`pending`) até o médico confirmar, e avisa o médico. `startsAt` precisa ser o início de uma vaga devolvida por `GET /api/doctors/{id}/availability`; o fim vem da duração atual da especialidade. A unidade e a especialidade gravadas são as do perfil do médico. Os limites de agendamentos ativos futuros da política valem para todo paciente, sem exceção: no máximo `maxActiveAppointments` consultas e `maxActiveBookings` agendamentos somando consultas e exames (`ACTIVE_LIMIT`). Se duas pessoas pedem a mesma vaga ao mesmo tempo, só uma consegue; a outra recebe `SLOT_TAKEN`. Limite: 60 requisições por minuto por IP.
+         * @description Cria o pedido de consulta do paciente logado, que nasce pendente (`pending`) até o médico confirmar, e avisa o médico. `startsAt` precisa ser o início de uma vaga devolvida por `GET /api/doctors/{id}/availability`; o fim vem da duração atual da especialidade. A unidade e a especialidade gravadas são as do perfil do médico. Os limites de agendamentos ativos futuros da política valem para todo paciente, sem exceção: no máximo `maxActiveAppointments` consultas e `maxActiveBookings` agendamentos somando consultas e exames (`ACTIVE_LIMIT`). Se duas pessoas pedem a mesma vaga ao mesmo tempo, só uma consegue; a outra recebe `SLOT_TAKEN`. Com `followUpId`, a consulta atende, na mesma transação, um retorno sugerido em aberto do paciente (veja `GET /api/patient/care-plan`): o tipo precisa ser `follow_up` (`FOLLOW_UP_VISIT_TYPE`) e a especialidade a do retorno; retorno de outra pessoa, já agendado ou de outra especialidade responde `FOLLOW_UP_UNAVAILABLE` e nada é gravado. Limite: 60 requisições por minuto por IP.
          */
         post: operations["bookAppointment"];
         delete?: never;
@@ -463,7 +463,7 @@ export interface paths {
         put?: never;
         /**
          * Concluir uma consulta
-         * @description Muda uma consulta confirmada (`confirmed`) que já começou para `completed` e registra o evento `completed` com o médico como autor; ninguém é avisado. Só o médico que atende a consulta registra, e só a partir do horário de início. Envie em `startsAt` o início que a tela mostrava: se a consulta está confirmada com esse horário, mas ainda não começou, a resposta é `NOT_STARTED`; se o horário mudou, se ela não está confirmada ou se já foi concluída ou marcada como falta, a resposta é `INVALID_STATE`. Nos dois casos nada muda. Conclusão e falta disputam a mesma consulta, e só a primeira vale. Em `metrics`, o médico pode registrar a pressão (sistólica e diastólica juntas), o peso ou os dois, gravados na mesma transação da conclusão; se a conclusão é recusada, nada é gravado. As medidas aparecem no detalhe da consulta e nos cartões do início do paciente, e nunca vão para logs, auditoria ou notificações. Responde o detalhe atualizado; para os demais médicos, responde como inexistente. Limite: 60 requisições por minuto por IP.
+         * @description Muda uma consulta confirmada (`confirmed`) que já começou para `completed` e registra o evento `completed` com o médico como autor; ninguém é avisado sobre a mudança de situação. Só o médico que atende a consulta registra, e só a partir do horário de início. Envie em `startsAt` o início que a tela mostrava: se a consulta está confirmada com esse horário, mas ainda não começou, a resposta é `NOT_STARTED`; se o horário mudou, se ela não está confirmada ou se já foi concluída ou marcada como falta, a resposta é `INVALID_STATE`. Nos dois casos nada muda. Conclusão e falta disputam a mesma consulta, e só a primeira vale. Em `metrics`, o médico pode registrar a pressão (sistólica e diastólica juntas), o peso ou os dois, gravados na mesma transação da conclusão; se a conclusão é recusada, nada é gravado. As medidas aparecem no detalhe da consulta e nos cartões do início do paciente, e nunca vão para logs, auditoria ou notificações. Em `record`, o médico pode gravar, na mesma transação, o registro do atendimento: a evolução clínica (queixa, achados e conduta, privados aos médicos, e orientações, que o paciente vê no detalhe da consulta), até 10 exames pedidos, um por tipo de exame ativo (`EXAM_TYPE_UNAVAILABLE`), e um retorno sugerido em 7 a 365 dias na mesma especialidade. O paciente recebe `exam_requested` e `follow_up_suggested` depois do commit. A evolução pode ser editada por 24 horas em `PATCH /api/appointments/{id}/record/note`. Responde o detalhe atualizado; para os demais médicos, responde como inexistente. Limite: 60 requisições por minuto por IP.
          */
         post: operations["completeAppointment"];
         delete?: never;
@@ -483,7 +483,7 @@ export interface paths {
         put?: never;
         /**
          * Registrar falta em uma consulta
-         * @description Muda uma consulta confirmada (`confirmed`) que já começou para `no_show` e registra o evento `no_show` com o médico como autor; ninguém é avisado. Só o médico que atende a consulta registra, e só a partir do horário de início. Envie em `startsAt` o início que a tela mostrava: se a consulta está confirmada com esse horário, mas ainda não começou, a resposta é `NOT_STARTED`; se o horário mudou, se ela não está confirmada ou se já foi concluída ou marcada como falta, a resposta é `INVALID_STATE`. Nos dois casos nada muda. Conclusão e falta disputam a mesma consulta, e só a primeira vale. Responde o detalhe atualizado; para os demais médicos, responde como inexistente. Limite: 60 requisições por minuto por IP.
+         * @description Muda uma consulta confirmada (`confirmed`) que já começou para `no_show` e registra o evento `no_show` com o médico como autor; ninguém é avisado sobre a mudança de situação. Só o médico que atende a consulta registra, e só a partir do horário de início. Envie em `startsAt` o início que a tela mostrava: se a consulta está confirmada com esse horário, mas ainda não começou, a resposta é `NOT_STARTED`; se o horário mudou, se ela não está confirmada ou se já foi concluída ou marcada como falta, a resposta é `INVALID_STATE`. Nos dois casos nada muda. Conclusão e falta disputam a mesma consulta, e só a primeira vale. Responde o detalhe atualizado; para os demais médicos, responde como inexistente. Limite: 60 requisições por minuto por IP.
          */
         post: operations["recordAppointmentNoShow"];
         delete?: never;
@@ -991,7 +991,7 @@ export interface paths {
         put?: never;
         /**
          * Agendar um exame
-         * @description Agenda o exame do paciente logado, que já nasce confirmado (`confirmed`) e recebe um código público (`EX-` e seis letras ou números) para apresentar na unidade. `startsAt` precisa ser o início de uma vaga devolvida por `GET /api/exam-availability`; o fim vem da duração atual do tipo de exame. O exame ocupa o menor lugar livre da vaga, até a capacidade da oferta. Os limites de agendamentos ativos futuros da política valem para todo paciente, sem exceção: no máximo `maxActiveExams` exames e `maxActiveBookings` agendamentos somando consultas e exames (`ACTIVE_LIMIT`). Se o último lugar é disputado ao mesmo tempo, só um paciente consegue; os outros recebem `NO_CAPACITY`. Limite: 60 requisições por minuto por IP.
+         * @description Agenda o exame do paciente logado, que já nasce confirmado (`confirmed`) e recebe um código público (`EX-` e seis letras ou números) para apresentar na unidade. `startsAt` precisa ser o início de uma vaga devolvida por `GET /api/exam-availability`; o fim vem da duração atual do tipo de exame. O exame ocupa o menor lugar livre da vaga, até a capacidade da oferta. Os limites de agendamentos ativos futuros da política valem para todo paciente, sem exceção: no máximo `maxActiveExams` exames e `maxActiveBookings` agendamentos somando consultas e exames (`ACTIVE_LIMIT`). Se o último lugar é disputado ao mesmo tempo, só um paciente consegue; os outros recebem `NO_CAPACITY`. Com `examRequestId`, o exame atende, na mesma transação, um pedido de exame em aberto do paciente (veja `GET /api/patient/care-plan`), que precisa ser do mesmo tipo de exame; pedido de outra pessoa, já agendado ou de outro tipo responde `EXAM_REQUEST_UNAVAILABLE` e nada é gravado. Dois agendamentos simultâneos para o mesmo pedido: só um consegue. Limite: 60 requisições por minuto por IP.
          */
         post: operations["bookExam"];
         delete?: never;
@@ -1752,6 +1752,66 @@ export interface paths {
          * @description Histórico do paciente `patientId`, do mais recente para o mais antigo, juntando consultas com qualquer médico da clínica (data, especialidade, médico, tipo e situação), exames agendados, chegadas de resultados (sem os valores, que seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`) e medidas registradas nas consultas. Cada item traz `type` e os campos do tipo. Os dados de cancelamento só aparecem nas consultas do médico logado. A paginação é por cursor, estável mesmo com novos registros: envie em `cursor` o `nextCursor` da resposta anterior até ele vir nulo; cursor alterado responde 400. Até 10 itens por resposta. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.
          */
         get: operations["listDoctorPatientTimeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver o registro de uma consulta
+         * @description Registro do atendimento: evolução clínica completa (queixa, achados e conduta, privados, e as orientações ao paciente), exames pedidos e retorno sugerido, cada um com a situação calculada pelo agendamento ligado. Abre para o médico que atendeu a consulta e para outro médico que tenha com o paciente uma consulta confirmada ou concluída que começou há no máximo 30 dias, a mesma regra dos resultados de exame sem exigir o tipo avaliação de exames; para os demais, responde como inexistente. `canEdit` só é verdadeiro para quem atendeu, até 24 horas depois da conclusão. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, e cada gravação como `clinical_note.created` ou `clinical_note.updated`, só com a consulta, nunca com o texto. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["getVisitRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}/record/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Editar a evolução de uma consulta
+         * @description Cria ou muda a evolução de uma consulta concluída. Só o médico que a atendeu edita, até 24 horas depois da conclusão; depois disso, ou se a consulta não foi concluída, a resposta é `NOTE_LOCKED` e nada muda. Campo ausente fica como está e texto vazio apaga o campo, mas a evolução precisa continuar com pelo menos um campo. O idioma do texto é detectado na gravação para a tradução na leitura. Pedidos de exame e retorno não mudam por aqui. Responde o registro atualizado; para os demais médicos, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, e cada gravação como `clinical_note.created` ou `clinical_note.updated`, só com a consulta, nunca com o texto. Limite: 60 requisições por minuto por IP.
+         */
+        patch: operations["updateClinicalNote"];
+        trace?: never;
+    };
+    "/api/patient/care-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver os cuidados pendentes
+         * @description Exames pedidos pelos médicos e retornos sugeridos que o paciente logado ainda não agendou, com o tipo de exame ou a especialidade, o médico, o prazo e a observação. Um pedido volta para a lista quando o agendamento que o atendia é cancelado, expira ou tem falta. Pedidos de exame ou especialidades desativados no catálogo não aparecem. Nunca traz a evolução clínica. Envie `id` como `examRequestId` em `POST /api/exam-bookings` ou como `followUpId` em `POST /api/appointments`. Até 50 itens de cada tipo. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["getPatientCarePlan"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2620,7 +2680,7 @@ export interface components {
              * @description Tipo do aviso; o cliente monta o texto a partir dele.
              * @enum {string}
              */
-            type: "appointment_requested" | "appointment_rescheduled" | "appointment_cancelled_by_patient" | "appointment_confirmed" | "appointment_cancelled" | "appointment_expired" | "exam_result_available" | "user_registered";
+            type: "appointment_requested" | "appointment_rescheduled" | "appointment_cancelled_by_patient" | "appointment_confirmed" | "appointment_cancelled" | "appointment_expired" | "exam_result_available" | "user_registered" | "exam_requested" | "follow_up_suggested";
             /**
              * @description Dados para montar o texto. Em `user_registered`, `fullName` é o nome atual da conta, lido na hora. Nunca traz observações, motivos nem resultados de exame.
              * @example {
@@ -2918,6 +2978,12 @@ export interface components {
              * @example Tenho alergia a dipirona.
              */
             notes?: string;
+            /**
+             * Format: uuid
+             * @description Retorno sugerido em aberto que esta consulta atende; exige `visitType` `follow_up` e a especialidade do retorno.
+             * @example 0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30
+             */
+            followUpId?: string;
         };
         ConfirmAppointmentRequest: {
             /**
@@ -2961,6 +3027,7 @@ export interface components {
              */
             startsAt: string;
             metrics?: components["schemas"]["HealthMetricsInput"];
+            record?: components["schemas"]["VisitRecordInput"];
         };
         CancelAppointmentRequest: {
             /**
@@ -3205,6 +3272,11 @@ export interface components {
              * @example null
              */
             attendanceConfirmedAt: string | null;
+            /**
+             * @description Orientações do médico ao paciente, registradas na evolução da consulta; nulas quando não há. É o único campo da evolução que aparece aqui. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.
+             * @example Beber bastante água e evitar sal.
+             */
+            patientInstructions: string | null;
         };
         CreateSpecialtyRequest: {
             /** @example Cardiologia */
@@ -4079,11 +4151,11 @@ export interface components {
         };
         EmailPreference: {
             /**
-             * @description Assunto do aviso: `booking_reminder` (lembrete com a antecedência definida na política em `reminderLeadHours`), `booking_decision` (confirmação, cancelamento ou pedido não confirmado), `exam_result` (resultado disponível), `appointment_request` (pedido novo ou reagendado), `appointment_cancellation` (consulta cancelada pelo paciente ou pela administração) e `user_registration` (conta nova).
+             * @description Assunto do aviso: `booking_reminder` (lembrete com a antecedência definida na política em `reminderLeadHours`), `booking_decision` (confirmação, cancelamento ou pedido não confirmado), `exam_result` (resultado disponível), `care_plan` (exames pedidos e retorno sugerido pelo médico), `appointment_request` (pedido novo ou reagendado), `appointment_cancellation` (consulta cancelada pelo paciente ou pela administração) e `user_registration` (conta nova).
              * @example booking_reminder
              * @enum {string}
              */
-            topic: "booking_reminder" | "booking_decision" | "exam_result" | "appointment_request" | "appointment_cancellation" | "user_registration";
+            topic: "booking_reminder" | "booking_decision" | "exam_result" | "appointment_request" | "appointment_cancellation" | "user_registration" | "care_plan";
             /**
              * @description Perfil a que o aviso pertence.
              * @example patient
@@ -4104,11 +4176,11 @@ export interface components {
              */
             preferences: {
                 /**
-                 * @description Assunto do aviso: `booking_reminder` (lembrete com a antecedência definida na política em `reminderLeadHours`), `booking_decision` (confirmação, cancelamento ou pedido não confirmado), `exam_result` (resultado disponível), `appointment_request` (pedido novo ou reagendado), `appointment_cancellation` (consulta cancelada pelo paciente ou pela administração) e `user_registration` (conta nova).
+                 * @description Assunto do aviso: `booking_reminder` (lembrete com a antecedência definida na política em `reminderLeadHours`), `booking_decision` (confirmação, cancelamento ou pedido não confirmado), `exam_result` (resultado disponível), `care_plan` (exames pedidos e retorno sugerido pelo médico), `appointment_request` (pedido novo ou reagendado), `appointment_cancellation` (consulta cancelada pelo paciente ou pela administração) e `user_registration` (conta nova).
                  * @example booking_reminder
                  * @enum {string}
                  */
-                topic: "booking_reminder" | "booking_decision" | "exam_result" | "appointment_request" | "appointment_cancellation" | "user_registration";
+                topic: "booking_reminder" | "booking_decision" | "exam_result" | "appointment_request" | "appointment_cancellation" | "user_registration" | "care_plan";
                 enabled: boolean;
             }[];
         };
@@ -4165,6 +4237,12 @@ export interface components {
              * @example Tenho dificuldade de locomoção.
              */
             notes?: string;
+            /**
+             * Format: uuid
+             * @description Pedido de exame em aberto que este agendamento atende; o tipo de exame precisa ser o do pedido.
+             * @example 0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30
+             */
+            examRequestId?: string;
         };
         CancelExamRequest: {
             /**
@@ -5533,6 +5611,224 @@ export interface components {
             /** @description Envie em `cursor` para buscar os registros seguintes. Nulo quando não há mais. */
             nextCursor: string | null;
         };
+        /** @description Evolução clínica da consulta. Campos vazios ficam sem texto. */
+        ClinicalNoteInput: {
+            /**
+             * @description Queixa principal, nas palavras do médico. Privada: só médicos veem.
+             * @example Dor de cabeça há três dias.
+             */
+            chiefComplaint?: string;
+            /**
+             * @description Achados do exame clínico. Privados: só médicos veem.
+             * @example Pressão elevada, sem outros achados.
+             */
+            findings?: string;
+            /**
+             * @description Conduta e raciocínio clínico. Privada: só médicos veem.
+             * @example Pedir hemograma e reavaliar em 30 dias.
+             */
+            plan?: string;
+            /**
+             * @description Orientações ao paciente; é o único campo da evolução que o paciente vê.
+             * @example Beber bastante água e evitar sal.
+             */
+            patientInstructions?: string;
+        };
+        /** @description Campos da evolução a mudar. Campo ausente fica como está; texto vazio apaga o campo. A evolução precisa continuar com pelo menos um campo preenchido. */
+        UpdateClinicalNoteRequest: {
+            /**
+             * @description Queixa principal, nas palavras do médico. Privada: só médicos veem.
+             * @example Dor de cabeça há três dias.
+             */
+            chiefComplaint?: string;
+            /**
+             * @description Achados do exame clínico. Privados: só médicos veem.
+             * @example Pressão elevada, sem outros achados.
+             */
+            findings?: string;
+            /**
+             * @description Conduta e raciocínio clínico. Privada: só médicos veem.
+             * @example Pedir hemograma e reavaliar em 30 dias.
+             */
+            plan?: string;
+            /**
+             * @description Orientações ao paciente; é o único campo da evolução que o paciente vê.
+             * @example Beber bastante água e evitar sal.
+             */
+            patientInstructions?: string;
+        };
+        /** @description Registro do atendimento: evolução clínica, pedidos de exame e retorno sugerido, gravados na mesma transação da conclusão. */
+        VisitRecordInput: {
+            note?: components["schemas"]["ClinicalNoteInput"];
+            /** @description Exames pedidos ao paciente, um por tipo de exame. */
+            examRequests?: {
+                /**
+                 * Format: uuid
+                 * @description Tipo de exame ativo do catálogo.
+                 * @example 0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30
+                 */
+                examTypeId: string;
+                /**
+                 * @description Observação para o paciente sobre este exame.
+                 * @example Fazer em jejum de 8 horas.
+                 */
+                note?: string;
+            }[];
+            /** @description Retorno sugerido ao paciente. */
+            followUp?: {
+                /**
+                 * @description Em quantos dias, contados da conclusão, o paciente deve voltar.
+                 * @example 30
+                 */
+                inDays: number;
+                /**
+                 * @description Observação para o paciente sobre o retorno.
+                 * @example Trazer os resultados dos exames.
+                 */
+                note?: string;
+            };
+        };
+        /** @description Evolução clínica; só médicos veem os campos privados. */
+        ClinicalNote: {
+            /** @description Queixa principal. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            chiefComplaint: string | null;
+            /** @description Achados. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            findings: string | null;
+            /** @description Conduta. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            plan: string | null;
+            /** @description Orientações ao paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            patientInstructions: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        VisitRecord: {
+            /** @description Evolução; nula quando não foi registrada. */
+            note: components["schemas"]["ClinicalNote"] | null;
+            /** @description Exames pedidos na consulta. */
+            examRequests: {
+                /** Format: uuid */
+                id: string;
+                examType: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @example Hemograma completo */
+                    name: string;
+                };
+                /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                note: string | null;
+                /**
+                 * @description Situação, calculada pelo agendamento ligado: em aberto (`requested`, também quando o agendamento foi cancelado, expirou ou teve falta), agendado (`scheduled`) ou realizado (`done`).
+                 * @example requested
+                 * @enum {string}
+                 */
+                status: "requested" | "scheduled" | "done";
+            }[];
+            /** @description Retorno sugerido; nulo quando não houve. */
+            followUp: {
+                /**
+                 * Format: date
+                 * @description Data limite sugerida para o retorno.
+                 * @example 2026-12-20
+                 */
+                dueOn: string;
+                /**
+                 * @example {
+                 *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+                 *       "name": "Cardiologia"
+                 *     }
+                 */
+                specialty: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @example Hemograma completo */
+                    name: string;
+                };
+                /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                note: string | null;
+                /**
+                 * @description Situação, calculada pelo agendamento ligado: em aberto (`requested`, também quando o agendamento foi cancelado, expirou ou teve falta), agendado (`scheduled`) ou realizado (`done`).
+                 * @example requested
+                 * @enum {string}
+                 */
+                status: "requested" | "scheduled" | "done";
+            } | null;
+            /**
+             * Format: date-time
+             * @description Até quando o médico que atendeu pode editar a evolução: 24 horas depois da conclusão. Nulo se a consulta não foi concluída.
+             */
+            editableUntil: string | null;
+            /** @description Se quem vê pode editar a evolução agora. */
+            canEdit: boolean;
+        };
+        CarePlan: {
+            /** @description Exames pedidos e ainda não agendados, do mais novo para o mais antigo. */
+            examRequests: {
+                /**
+                 * Format: uuid
+                 * @description Envie como `examRequestId` ao agendar o exame.
+                 */
+                id: string;
+                examType: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @example Hemograma completo */
+                    name: string;
+                    /**
+                     * @example lab
+                     * @enum {string}
+                     */
+                    kind: "lab" | "imaging";
+                };
+                doctor: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @example Dr. Carlos Mendes */
+                    fullName: string;
+                };
+                /**
+                 * Format: date-time
+                 * @description Início da consulta em que o exame foi pedido.
+                 */
+                requestedAt: string;
+                /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                note: string | null;
+            }[];
+            /** @description Retornos sugeridos ainda não agendados, do prazo mais próximo para o mais distante. */
+            followUps: {
+                /**
+                 * Format: uuid
+                 * @description Envie como `followUpId` ao pedir a consulta de retorno.
+                 */
+                id: string;
+                doctor: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @example Dr. Carlos Mendes */
+                    fullName: string;
+                };
+                /**
+                 * @example {
+                 *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+                 *       "name": "Cardiologia"
+                 *     }
+                 */
+                specialty: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @example Hemograma completo */
+                    name: string;
+                };
+                /**
+                 * Format: date
+                 * @example 2026-12-20
+                 */
+                dueOn: string;
+                /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                note: string | null;
+            }[];
+        };
     };
     responses: never;
     parameters: {
@@ -5591,7 +5887,7 @@ export interface operations {
                 /** @description Último dia, incluído, no fuso de São Paulo. */
                 to?: string;
                 /** @description Só registros desta ação, entre as do catálogo. */
-                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "patient_chart.read";
+                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "patient_chart.read" | "clinical_note.created" | "clinical_note.updated" | "clinical_note.read";
                 /** @description Só ações feitas por esta conta. */
                 actorId?: string;
                 /** @description Só registros deste tipo de item, como `user`, `unit` ou `settings`. */
@@ -8486,7 +8782,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), limite de agendamentos ativos (`ACTIVE_LIMIT`), especialidade que o médico não atende (`SPECIALTY_MISMATCH`) ou consulta consigo mesmo (`SELF_BOOKING`). */
+            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), limite de agendamentos ativos (`ACTIVE_LIMIT`), especialidade que o médico não atende (`SPECIALTY_MISMATCH`), consulta consigo mesmo (`SELF_BOOKING`), retorno sugerido que não está em aberto (`FOLLOW_UP_UNAVAILABLE`) ou consulta de retorno com outro tipo (`FOLLOW_UP_VISIT_TYPE`). */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -9054,6 +9350,24 @@ export interface operations {
                      *       "code": "INVALID_STATE",
                      *       "fields": {
                      *         "_root": "Esta consulta mudou ou já foi registrada. Atualize a página."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Um dos exames pedidos não está ativo no catálogo (`EXAM_TYPE_UNAVAILABLE`); nada é gravado. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Um dos exames pedidos não está mais no catálogo. Atualize a lista e tente de novo.",
+                     *       "code": "EXAM_TYPE_UNAVAILABLE",
+                     *       "fields": {
+                     *         "record.examRequests": "Um dos exames pedidos não está mais no catálogo. Atualize a lista e tente de novo."
                      *       }
                      *     }
                      */
@@ -12838,7 +13152,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`) ou limite de agendamentos ativos (`ACTIVE_LIMIT`). */
+            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), limite de agendamentos ativos (`ACTIVE_LIMIT`) ou pedido de exame que não está em aberto (`EXAM_REQUEST_UNAVAILABLE`). */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -17298,6 +17612,365 @@ export interface operations {
                      * @example {
                      *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
                      *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getVisitRecord: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Registro da consulta. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitRecord"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Consulta não encontrada.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateClinicalNote: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateClinicalNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Evolução gravada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitRecord"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Consulta não encontrada.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`NOTE_LOCKED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A evolução só pode ser editada por quem atendeu, até 24 horas depois da conclusão.",
+                     *       "code": "NOTE_LOCKED",
+                     *       "fields": {
+                     *         "_root": "A evolução só pode ser editada por quem atendeu, até 24 horas depois da conclusão."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A evolução ficaria sem nenhum campo (`NOTE_REQUIRED`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Preencha pelo menos um campo da evolução.",
+                     *       "code": "NOTE_REQUIRED",
+                     *       "fields": {
+                     *         "_root": "Preencha pelo menos um campo da evolução."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getPatientCarePlan: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cuidados pendentes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarePlan"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
