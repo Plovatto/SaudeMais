@@ -38,6 +38,13 @@ const doctors = [
   },
 ];
 
+const laterDoctor = {
+  ...doctors[0]!,
+  id: 'd3',
+  fullName: 'Helena Rocha',
+  registry: { number: '777777', uf: 'SP' },
+};
+
 const days = [
   {
     date: '2026-11-23',
@@ -65,6 +72,11 @@ function serve(
   const served = serveApi(['patient'], {
     '/api/specialties': () => ({ status: 200, body: specialties }),
     '/api/doctors': (_method, _body, url) => {
+      const id = url.searchParams.get('id');
+      if (id) {
+        const items = [...doctors, laterDoctor].filter((item) => item.id === id);
+        return { status: 200, body: { items, page: 1, pageSize: 1, total: items.length } };
+      }
       const specialtyId = url.searchParams.get('specialtyId');
       const search = url.searchParams.get('search')?.toLowerCase() ?? '';
       const items = doctors.filter(
@@ -145,6 +157,14 @@ describe('book appointment', { timeout: 20_000 }, () => {
         followUpId: 'a0',
       }),
     );
+  });
+
+  it('shows the suggested doctor in the summary when the doctor is not on the first page of the list', async () => {
+    serve();
+    renderApp('/paciente/consultas/nova?retorno=a0&medico=d3&especialidade=s1');
+
+    expect((await screen.findAllByText(/Helena Rocha/, {}, { timeout: 10_000 }))[0]).toBeVisible();
+    expect(screen.queryByRole('radio', { name: /Helena Rocha/ })).not.toBeInTheDocument();
   });
 
   it('fills the specialty from the doctor and narrows the doctors by specialty', async () => {

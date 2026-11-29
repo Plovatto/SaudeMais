@@ -905,7 +905,7 @@ export interface paths {
         };
         /**
          * Listar médicos
-         * @description Médicos que atendem, em ordem alfabética, com especialidade, unidade e registro profissional. `specialtyId` restringe a uma especialidade e `search` procura no nome, sem distinguir acentos nem maiúsculas. Só aparecem contas ativas com perfil médico em especialidade e unidade ativas. Limite: 120 requisições por minuto por IP.
+         * @description Médicos que atendem, em ordem alfabética, com especialidade, unidade e registro profissional. `specialtyId` restringe a uma especialidade, `id` traz um médico só e `search` procura no nome, sem distinguir acentos nem maiúsculas. Só aparecem contas ativas com perfil médico em especialidade e unidade ativas. Limite: 120 requisições por minuto por IP.
          */
         get: operations["listDoctors"];
         put?: never;
@@ -12985,6 +12985,8 @@ export interface operations {
                 pageSize?: number;
                 /** @description Só médicos desta especialidade. */
                 specialtyId?: string;
+                /** @description Só este médico, por exemplo o do retorno sugerido. */
+                id?: string;
                 /** @description Parte do nome do médico, sem distinguir acentos nem maiúsculas. */
                 search?: string;
             };

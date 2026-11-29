@@ -91,9 +91,15 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
     onBooked,
   });
   const [chosen, setChosen] = useState<Doctor | null>(null);
-  const doctor =
+  const listed =
     doctors.data?.items.find((item) => item.id === doctorId) ??
     (chosen?.id === doctorId ? chosen : undefined);
+  const prefilled = useQuery({
+    queryKey: queryKeys.booking.doctor(doctorId),
+    queryFn: ({ signal }) => bookingApi.doctor(doctorId, signal),
+    enabled: doctorId !== '' && !listed && doctors.isSuccess,
+  });
+  const doctor = listed ?? prefilled.data ?? undefined;
   const specialty = specialties.data?.find((item) => item.id === specialtyId);
   const catalogError = specialties.error ?? doctors.error;
   const pickDoctor = (next: Doctor) => {
