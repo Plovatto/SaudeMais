@@ -3,7 +3,7 @@
   "info": {
     "title": "Saúde+ API",
     "version": "0.1.0",
-    "description": "API do **Saúde+**, sistema de agendamento de consultas e exames com três perfis: paciente, médico e administrador.\n\nAs rotas de negócio ficam sob `/api`. Nesta versão existem o cadastro, o login, o logout, a redefinição de senha, o perfil da própria conta, o catálogo com a administração dele, a administração de usuários, a agenda semanal do médico, a lista de médicos com as vagas livres de cada um, o pedido de consulta com o detalhe, a confirmação, o cancelamento, a conclusão e o registro de falta dela, o início e os agendamentos do paciente, o início e a agenda do médico, as notificações e a integração com o laboratório, além de `/health` e desta documentação. Cada rota lista o que realmente pode devolver.\n\n## Idioma\n\nA API fala português (`pt`) e inglês (`en`). O idioma de cada requisição vem do cabeçalho `Accept-Language`: vale o primeiro idioma suportado pela ordem de preferência e, sem nenhum, o português. Toda resposta traz `Content-Language` com o idioma usado e `Vary: Accept-Language`. O cadastro guarda o idioma da requisição para a conta criada, e cada pessoa pode escolher o seu em `PATCH /api/me` (campo `locale`); esse é o idioma dos e-mails e das tarefas feitas fora de uma requisição.\n\n## Erros\n\nToda resposta de erro tem o mesmo formato:\n\n```json\n{\n  \"message\": \"Dados inválidos.\",\n  \"code\": \"VALIDATION_ERROR\",\n  \"fields\": { \"email\": \"E-mail inválido.\" }\n}\n```\n\n- `message` é um texto em português, pronto para exibir.\n- `code` é estável e serve para o cliente decidir o que fazer ou escolher o próprio texto.\n- `fields` aparece em erros de validação e nos de regra ligados a um campo, com uma mensagem por campo.\n\n| Status | Quando acontece |\n|---|---|\n| `400` | Corpo, parâmetros ou JSON inválidos |\n| `401` | Sem sessão, sessão expirada, credenciais incorretas ou chave de API inválida |\n| `403` | Conta desativada ou sem o perfil exigido |\n| `404` | Rota, método ou registro inexistente |\n| `409` | Conflito com o estado atual, como e-mail já cadastrado |\n| `422` | Regra de negócio não atendida, como senha atual incorreta |\n| `413` | Corpo maior que 100 KB |\n| `415` | Charset ou codificação do corpo não suportados |\n| `429` | Limite de tentativas atingido; o cabeçalho `RateLimit` diz quando tentar de novo |\n| `500` | Erro interno; os detalhes ficam só nos logs |\n| `503` | Servidor ocupado conferindo senhas; tente de novo em instantes |\n\nUm agendamento de outra pessoa responde `404`, como se não existisse, e um horário já ocupado responde `409`.\n\n## Códigos de erro\n\nCódigos comuns a todas as rotas. Cada rota lista também os códigos específicos dela.\n\n| Código | Status | Significado |\n|---|---|---|\n| `VALIDATION_ERROR` | 400 | Algum campo não passou na validação; veja `fields` |\n| `INVALID_JSON` | 400 | O corpo não é um JSON válido ou não é um objeto ou array |\n| `BAD_REQUEST` | 400 ou 415 | Requisição malformada, como parâmetro de URL inválido, charset ou codificação não suportados |\n| `UNAUTHENTICATED` | 401 | Rota exige login e o token falta, é inválido ou expirou |\n| `FORBIDDEN` | 403 | A conta não tem o perfil exigido pela rota |\n| `EXAMPLE_ACCOUNT_RESTRICTED` | 403 | A conta de exemplo tentou uma alteração que a restauração diária não desfaz; veja Contas de exemplo |\n| `INVALID_API_KEY` | 401 | Rota do laboratório sem a chave `X-Api-Key` ou com chave inválida ou revogada |\n| `INVALID_RESET_TOKEN` | 400 | Link de redefinição de senha inválido, usado ou vencido |\n| `INVALID_VERIFICATION_TOKEN` | 400 | Link de confirmação de e-mail inválido, usado ou vencido |\n| `INVALID_CURRENT_PASSWORD` | 422 | A senha atual informada na troca de senha está errada |\n| `NOT_FOUND` | 404 | O registro pedido não existe |\n| `EMAIL_TAKEN` | 409 | O e-mail já pertence a outra conta, sem distinguir maiúsculas |\n| `NAME_TAKEN` | 409 | Já existe um cadastro com esse nome, sem distinguir maiúsculas |\n| `CODE_TAKEN` | 409 | Já existe um tipo de exame com esse código |\n| `EXAM_TYPE_INACTIVE` | 409 | O tipo de exame está inativo e não pode ter oferta ativa |\n| `IN_USE` | 409 | Há agendamento futuro ativo ligado ao cadastro; ele não pode ser desativado, nem a oferta pode ter a capacidade reduzida abaixo de um lugar ocupado |\n| `COUNCIL_IN_USE` | 409 | A especialidade tem médicos; o conselho não pode mudar |\n| `SELF_OR_LAST_ADMIN` | 409 | O administrador não pode desativar nem rebaixar a si mesmo nem deixar o sistema sem administradores |\n| `USER_INACTIVE` | 403 ou 409 | Conta desativada: login recusado (403) ou ação que exige conta ativa (409) |\n| `REGISTRY_TAKEN` | 409 | O registro profissional já pertence a outro médico |\n| `DOCTOR_PROFILE_EXISTS` | 409 | A conta já tem perfil médico |\n| `HAS_FUTURE_APPOINTMENTS` | 409 | O médico tem consultas futuras que impedem a mudança |\n| `RESET_NOT_SENT` | 409 | Um link de redefinição foi enviado há pouco ou o limite de links foi atingido |\n| `TIME_OFF_EXISTS` | 409 | O médico já bloqueou esse dia |\n| `SLOT_TAKEN` | 409 | O horário escolhido acabou de ser ocupado na agenda do médico |\n| `NO_CAPACITY` | 409 | Não há mais lugares na vaga de exame escolhida |\n| `PATIENT_CONFLICT` | 409 | O paciente já tem um agendamento ativo que coincide com o horário |\n| `RESCHEDULE_WINDOW_CLOSED` | 409 | O agendamento confirmado está dentro da janela da política e só pode ser cancelado, não reagendado |\n| `RESCHEDULE_LIMIT` | 409 | O agendamento já foi reagendado o máximo de vezes da política |\n| `INVALID_STATE` | 409 | O agendamento mudou, já foi confirmado, já começou ou já foi encerrado desde que foi exibido; atualize e tente de novo |\n| `NOT_STARTED` | 409 | A consulta confirmada ainda não começou; conclusão e falta só valem a partir do horário de início |\n| `RESULT_FINAL` | 409 | O exame já tem resultado com outro conteúdo; a correção precisa vir com `status` `amended` |\n| `RESULT_EXISTS` | 409 | O exame já tem resultado com outro `externalId` |\n| `EXTERNAL_ID_TAKEN` | 409 | O `externalId` já foi usado no resultado de outro exame |\n| `SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE` | 422 | A especialidade ou a unidade escolhida está inativa ou não existe |\n| `OVERLAP` | 422 | Faixas de horário do mesmo dia se sobrepõem; veja `fields` |\n| `OUTSIDE_UNIT_HOURS` | 422 | A faixa de horário fica fora do horário da unidade; veja `fields` |\n| `OUTSIDE_AVAILABILITY` | 422 | O horário não é uma vaga gerada pela agenda do médico, cai num dia bloqueado por ele ou, no exame, não é uma vaga do horário da unidade |\n| `PAST_DATE` | 422 | O dia escolhido para bloquear ou desbloquear já passou |\n| `DATE_TOO_FAR` | 422 | O dia escolhido para bloquear fica a mais de 365 dias |\n| `SAME_SLOT` | 422 | O novo horário pedido no reagendamento é o horário atual |\n| `ACTIVE_LIMIT` | 422 | O paciente chegou a um limite de agendamentos ativos futuros da política (`maxActiveBookings`, `maxActiveAppointments` ou `maxActiveExams`) |\n| `CATALOG_LIMIT_REACHED` | 422 | Especialidades, unidades e tipos de exame aceitam 200 itens ativos cada; criar ou reativar além disso é recusado |\n| `SPECIALTY_MISMATCH` | 422 | O médico escolhido não atende a especialidade escolhida |\n| `SELF_BOOKING` | 422 | O médico tentou marcar consulta consigo mesmo |\n| `REASON_REQUIRED` | 422 | O médico precisa informar o motivo ao cancelar uma consulta |\n| `NOT_ELIGIBLE` | 422 | O exame foi cancelado ou ainda não começou, então não recebe resultado |\n| `ISSUED_IN_FUTURE` | 422 | A data de emissão do resultado passa de 5 minutos à frente do relógio da API |\n| `WRONG_RESULT_FORMAT` | 422 | Exame laboratorial recebe `items`; exame de imagem, `report` |\n| `ROUTE_NOT_FOUND` | 404 | A rota ou o método não existe |\n| `PAYLOAD_TOO_LARGE` | 413 | O corpo passou de 100 KB |\n| `TOO_MANY_REQUESTS` | 429 | Muitas requisições do mesmo IP (300 por minuto) ou limite próprio da rota |\n| `INTERNAL_ERROR` | 500 | Erro inesperado no servidor |\n| `SERVER_BUSY` | 503 | Muitas senhas sendo conferidas ao mesmo tempo |\n\n## Autenticação\n\nPeça a conta em `POST /api/users/register`; ela é criada quando a pessoa confirma o link recebido por e-mail em `POST /api/users/verify-email`, que já devolve o token da sessão, sem precisar de login à parte. Depois, entre em `POST /api/users/login` para receber um novo token. As rotas que exigem login mostram um cadeado e recebem o token no cabeçalho:\n\n```http\nAuthorization: Bearer <token>\n```\n\nSem \"Lembrar de mim\", a sessão expira após 12 horas sem uso; com ele, dura 7 dias. Nenhuma sessão passa de 7 dias, e `POST /api/users/logout` encerra a sessão na hora. Quando a sessão não vale mais, a rota responde `401` com `UNAUTHENTICATED`.\n\nO botão **Authorize** desta página envia o token em todas as chamadas de teste. Fora de produção, o token fica salvo neste navegador até você clicar em **Logout**.\n\n## Integração com o laboratório\n\nO laboratório parceiro usa uma chave de API criada pelo administrador em `POST /api/admin/integration-clients`. A chave aparece uma única vez, a API guarda só o hash, e o administrador pode revogá-la a qualquer momento. As rotas do laboratório recebem a chave no cabeçalho, sem sessão:\n\n```http\nX-Api-Key: slab_<prefixo>_<segredo>\n```\n\n`GET /api/integrations/lab/worklist` lista, só pelo código público, os exames do dia que aguardam resultado, e `POST /api/integrations/lab/results` publica o resultado de um deles. Reenviar o mesmo conteúdo não muda nada, e uma correção (`amended`) cria uma nova versão. Cada chave tem um limite próprio de 60 requisições por minuto.\n\n## Contas de exemplo\n\nO seed (`npm run db:seed`) cria uma vez, quando ainda não existem, as contas de exemplo de paciente e de médico. A conta com os três perfis só é criada quando `EXAMPLE_ACCOUNT_RESET=true`:\n\n- Paciente: `paciente@saudemais.test`, senha `paciente-demo-123`.\n- Médico, que também é paciente e passa pela escolha de perfil: `medico@saudemais.test`, senha `medico-demo-123`.\n- Paciente, médico e administrador na mesma conta, para testar os três perfis: `admin@saudemais.com`, senha `completo-demo-123`.\n\nAs contas de paciente e de médico são comuns: seguem as mesmas regras e limites de qualquer conta, nunca são restauradas e o administrador pode editá-las, promovê-las ou desativá-las. A conta com os três perfis aceita qualquer alteração, exceto dar ou tirar os perfis de médico e de administrador, cadastrar usuários, reativar médicos ou administradores, alterar perfis médicos, desativar médicos ou administradores, trocar a própria senha, renomear ou desativar a unidade e a especialidade do próprio perfil médico e criar ou revogar integrações de laboratório (`EXAMPLE_ACCOUNT_RESTRICTED`), porque isso não seria desfeito pela restauração. Ela volta ao original uma vez por dia quando `EXAMPLE_ACCOUNT_RESET=true` e nunca recebe e-mails.\n\n## Rotinas automáticas\n\nUma rotina de manutenção grava o que o tempo já decidiu. Ela aproveita quando o banco já está ativo, no máximo de hora em hora, e roda no mínimo uma vez por dia; por isso, uma mudança abaixo pode levar até um dia para aparecer:\n\n- Pedido de consulta `pending` cujo horário chegou passa a `expired`, e o paciente recebe a notificação `appointment_expired`. Antes disso, as listas já o mostram como `expired`.\n- Exame `confirmed` cujo horário terminou passa a `completed`.\n- Consulta `confirmed` que começou há 72 horas sem registro do médico passa a `completed`, com o sistema como autor no histórico.\n- Sessões vencidas são apagadas, assim como links de redefinição de senha vencidos há mais de 48 horas, notificações com mais de 90 dias e registros de auditoria com mais de 180 dias.\n\n## Datas\n\n- Data e hora, como o início de uma vaga, em ISO 8601 e UTC: `2026-11-20T13:30:00.000Z`.\n- Datas sem horário, como `from` e `to` das vagas, em `YYYY-MM-DD`, no fuso de São Paulo (`America/Sao_Paulo`).\n- Para agendar, envie de volta o `startsAt` recebido na lista de vagas, sem montar o horário no cliente.\n\n## Paginação\n\nAs listas paginadas recebem `page` (a partir de 1) e `pageSize` (até 50) e respondem:\n\n```json\n{ \"items\": [], \"page\": 1, \"pageSize\": 20, \"total\": 0 }\n```",
+    "description": "API do **Saúde+**, sistema de agendamento de consultas e exames com três perfis: paciente, médico e administrador.\n\nAs rotas de negócio ficam sob `/api`. Nesta versão existem o cadastro, o login, o logout, a redefinição de senha, o perfil da própria conta, o catálogo com a administração dele, a administração de usuários, a agenda semanal do médico, a lista de médicos com as vagas livres de cada um, o pedido de consulta com o detalhe, a confirmação, o cancelamento, a conclusão e o registro de falta dela, o início e os agendamentos do paciente, o início e a agenda do médico, as notificações e a integração com o laboratório, além de `/health` e desta documentação. Cada rota lista o que realmente pode devolver.\n\n## Idioma\n\nA API fala português (`pt`) e inglês (`en`). O idioma de cada requisição vem do cabeçalho `Accept-Language`: vale o primeiro idioma suportado pela ordem de preferência e, sem nenhum, o português. Mensagens de sucesso e de erro, inclusive as de validação, saem nesse idioma, e toda resposta traz `Content-Language` com o idioma usado e `Vary: Accept-Language`. O cadastro guarda o idioma da requisição para a conta criada, e cada pessoa pode escolher o seu em `PATCH /api/me` (campo `locale`); esse é o idioma dos e-mails e das tarefas feitas fora de uma requisição. Sem escolha gravada, o e-mail que a própria pessoa pediu (confirmação de cadastro, redefinição de senha) sai no idioma da requisição, e os enviados a outras pessoas (avisos, lembretes, conta criada pela administração) saem em português.\n\nArquivos gerados (PDF e planilha) seguem o idioma da requisição, com datas e números no formato desse idioma.\n\n## Erros\n\nToda resposta de erro tem o mesmo formato:\n\n```json\n{\n  \"message\": \"Dados inválidos.\",\n  \"code\": \"VALIDATION_ERROR\",\n  \"fields\": { \"email\": \"E-mail inválido.\" }\n}\n```\n\n- `message` é um texto no idioma da requisição (`Accept-Language`), pronto para exibir.\n- `code` é estável e serve para o cliente decidir o que fazer ou escolher o próprio texto.\n- `fields` aparece em erros de validação e nos de regra ligados a um campo, com uma mensagem por campo, também no idioma da requisição.\n\n| Status | Quando acontece |\n|---|---|\n| `400` | Corpo, parâmetros ou JSON inválidos |\n| `401` | Sem sessão, sessão expirada, credenciais incorretas ou chave de API inválida |\n| `403` | Conta desativada ou sem o perfil exigido |\n| `404` | Rota, método ou registro inexistente |\n| `409` | Conflito com o estado atual, como e-mail já cadastrado |\n| `422` | Regra de negócio não atendida, como senha atual incorreta |\n| `413` | Corpo maior que 100 KB |\n| `415` | Charset ou codificação do corpo não suportados |\n| `429` | Limite de tentativas atingido; o cabeçalho `RateLimit` diz quando tentar de novo |\n| `500` | Erro interno; os detalhes ficam só nos logs |\n| `503` | Servidor ocupado conferindo senhas; tente de novo em instantes |\n\nUm agendamento de outra pessoa responde `404`, como se não existisse, e um horário já ocupado responde `409`.\n\n## Códigos de erro\n\nCódigos comuns a todas as rotas. Cada rota lista também os códigos específicos dela.\n\n| Código | Status | Significado |\n|---|---|---|\n| `VALIDATION_ERROR` | 400 | Algum campo não passou na validação; veja `fields` |\n| `INVALID_JSON` | 400 | O corpo não é um JSON válido ou não é um objeto ou array |\n| `BAD_REQUEST` | 400 ou 415 | Requisição malformada, como parâmetro de URL inválido, charset ou codificação não suportados |\n| `UNAUTHENTICATED` | 401 | Rota exige login e o token falta, é inválido ou expirou |\n| `FORBIDDEN` | 403 | A conta não tem o perfil exigido pela rota |\n| `EXAMPLE_ACCOUNT_RESTRICTED` | 403 | A conta de exemplo tentou uma alteração que a restauração diária não desfaz; veja Contas de exemplo |\n| `INVALID_API_KEY` | 401 | Rota do laboratório sem a chave `X-Api-Key` ou com chave inválida ou revogada |\n| `INVALID_RESET_TOKEN` | 400 | Link de redefinição de senha inválido, usado ou vencido |\n| `INVALID_VERIFICATION_TOKEN` | 400 | Link de confirmação de e-mail inválido, usado ou vencido |\n| `INVALID_CURRENT_PASSWORD` | 422 | A senha atual informada na troca de senha está errada |\n| `NOT_FOUND` | 404 | O registro pedido não existe |\n| `EMAIL_TAKEN` | 409 | O e-mail já pertence a outra conta, sem distinguir maiúsculas |\n| `NAME_TAKEN` | 409 | Já existe um cadastro com esse nome, sem distinguir maiúsculas |\n| `CODE_TAKEN` | 409 | Já existe um tipo de exame com esse código |\n| `EXAM_TYPE_INACTIVE` | 409 | O tipo de exame está inativo e não pode ter oferta ativa |\n| `IN_USE` | 409 | Há agendamento futuro ativo ligado ao cadastro; ele não pode ser desativado, nem a oferta pode ter a capacidade reduzida abaixo de um lugar ocupado |\n| `COUNCIL_IN_USE` | 409 | A especialidade tem médicos; o conselho não pode mudar |\n| `SELF_OR_LAST_ADMIN` | 409 | O administrador não pode desativar nem rebaixar a si mesmo nem deixar o sistema sem administradores |\n| `USER_INACTIVE` | 403 ou 409 | Conta desativada: login recusado (403) ou ação que exige conta ativa (409) |\n| `REGISTRY_TAKEN` | 409 | O registro profissional já pertence a outro médico |\n| `DOCTOR_PROFILE_EXISTS` | 409 | A conta já tem perfil médico |\n| `HAS_FUTURE_APPOINTMENTS` | 409 | O médico tem consultas futuras que impedem a mudança |\n| `RESET_NOT_SENT` | 409 | Um link de redefinição foi enviado há pouco ou o limite de links foi atingido |\n| `TIME_OFF_EXISTS` | 409 | O médico já bloqueou esse dia |\n| `SLOT_TAKEN` | 409 | O horário escolhido acabou de ser ocupado na agenda do médico |\n| `NO_CAPACITY` | 409 | Não há mais lugares na vaga de exame escolhida |\n| `PATIENT_CONFLICT` | 409 | O paciente já tem um agendamento ativo que coincide com o horário |\n| `RESCHEDULE_WINDOW_CLOSED` | 409 | O agendamento confirmado está dentro da janela da política e só pode ser cancelado, não reagendado |\n| `RESCHEDULE_LIMIT` | 409 | O agendamento já foi reagendado o máximo de vezes da política |\n| `INVALID_STATE` | 409 | O agendamento mudou, já foi confirmado, já começou ou já foi encerrado desde que foi exibido; atualize e tente de novo |\n| `NOT_STARTED` | 409 | A consulta confirmada ainda não começou; conclusão e falta só valem a partir do horário de início |\n| `RESULT_FINAL` | 409 | O exame já tem resultado com outro conteúdo; a correção precisa vir com `status` `amended` |\n| `RESULT_EXISTS` | 409 | O exame já tem resultado com outro `externalId` |\n| `EXTERNAL_ID_TAKEN` | 409 | O `externalId` já foi usado no resultado de outro exame |\n| `SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE` | 422 | A especialidade ou a unidade escolhida está inativa ou não existe |\n| `OVERLAP` | 422 | Faixas de horário do mesmo dia se sobrepõem; veja `fields` |\n| `OUTSIDE_UNIT_HOURS` | 422 | A faixa de horário fica fora do horário da unidade; veja `fields` |\n| `OUTSIDE_AVAILABILITY` | 422 | O horário não é uma vaga gerada pela agenda do médico, cai num dia bloqueado por ele ou, no exame, não é uma vaga do horário da unidade |\n| `PAST_DATE` | 422 | O dia escolhido para bloquear ou desbloquear já passou |\n| `DATE_TOO_FAR` | 422 | O dia escolhido para bloquear fica a mais de 365 dias |\n| `SAME_SLOT` | 422 | O novo horário pedido no reagendamento é o horário atual |\n| `ACTIVE_LIMIT` | 422 | O paciente chegou a um limite de agendamentos ativos futuros da política (`maxActiveBookings`, `maxActiveAppointments` ou `maxActiveExams`) |\n| `CATALOG_LIMIT_REACHED` | 422 | Especialidades, unidades e tipos de exame aceitam 200 itens ativos cada; criar ou reativar além disso é recusado |\n| `SPECIALTY_MISMATCH` | 422 | O médico escolhido não atende a especialidade escolhida |\n| `SELF_BOOKING` | 422 | O médico tentou marcar consulta consigo mesmo |\n| `REASON_REQUIRED` | 422 | O médico precisa informar o motivo ao cancelar uma consulta |\n| `NOT_ELIGIBLE` | 422 | O exame foi cancelado ou ainda não começou, então não recebe resultado |\n| `ISSUED_IN_FUTURE` | 422 | A data de emissão do resultado passa de 5 minutos à frente do relógio da API |\n| `WRONG_RESULT_FORMAT` | 422 | Exame laboratorial recebe `items`; exame de imagem, `report` |\n| `ROUTE_NOT_FOUND` | 404 | A rota ou o método não existe |\n| `PAYLOAD_TOO_LARGE` | 413 | O corpo passou de 100 KB |\n| `TOO_MANY_REQUESTS` | 429 | Muitas requisições do mesmo IP (300 por minuto) ou limite próprio da rota |\n| `INTERNAL_ERROR` | 500 | Erro inesperado no servidor |\n| `SERVER_BUSY` | 503 | Muitas senhas sendo conferidas ao mesmo tempo |\n\n## Autenticação\n\nPeça a conta em `POST /api/users/register`; ela é criada quando a pessoa confirma o link recebido por e-mail em `POST /api/users/verify-email`, que já devolve o token da sessão, sem precisar de login à parte. Depois, entre em `POST /api/users/login` para receber um novo token. As rotas que exigem login mostram um cadeado e recebem o token no cabeçalho:\n\n```http\nAuthorization: Bearer <token>\n```\n\nSem \"Lembrar de mim\", a sessão expira após 12 horas sem uso; com ele, dura 7 dias. Nenhuma sessão passa de 7 dias, e `POST /api/users/logout` encerra a sessão na hora. Quando a sessão não vale mais, a rota responde `401` com `UNAUTHENTICATED`.\n\nO botão **Authorize** desta página envia o token em todas as chamadas de teste. Fora de produção, o token fica salvo neste navegador até você clicar em **Logout**.\n\n## Integração com o laboratório\n\nO laboratório parceiro usa uma chave de API criada pelo administrador em `POST /api/admin/integration-clients`. A chave aparece uma única vez, a API guarda só o hash, e o administrador pode revogá-la a qualquer momento. As rotas do laboratório recebem a chave no cabeçalho, sem sessão:\n\n```http\nX-Api-Key: slab_<prefixo>_<segredo>\n```\n\n`GET /api/integrations/lab/worklist` lista, só pelo código público, os exames do dia que aguardam resultado, e `POST /api/integrations/lab/results` publica o resultado de um deles. Reenviar o mesmo conteúdo não muda nada, e uma correção (`amended`) cria uma nova versão. Cada chave tem um limite próprio de 60 requisições por minuto.\n\n## Contas de exemplo\n\nO seed (`npm run db:seed`) cria uma vez, quando ainda não existem, as contas de exemplo de paciente e de médico. A conta com os três perfis só é criada quando `EXAMPLE_ACCOUNT_RESET=true`:\n\n- Paciente: `paciente@saudemais.test`, senha `paciente-demo-123`.\n- Médico, que também é paciente e passa pela escolha de perfil: `medico@saudemais.test`, senha `medico-demo-123`.\n- Paciente, médico e administrador na mesma conta, para testar os três perfis: `admin@saudemais.com`, senha `completo-demo-123`.\n\nAs contas de paciente e de médico são comuns: seguem as mesmas regras e limites de qualquer conta, nunca são restauradas e o administrador pode editá-las, promovê-las ou desativá-las. A conta com os três perfis aceita qualquer alteração, exceto dar ou tirar os perfis de médico e de administrador, cadastrar usuários, reativar médicos ou administradores, alterar perfis médicos, desativar médicos ou administradores, trocar a própria senha, renomear ou desativar a unidade e a especialidade do próprio perfil médico e criar ou revogar integrações de laboratório (`EXAMPLE_ACCOUNT_RESTRICTED`), porque isso não seria desfeito pela restauração. Ela volta ao original uma vez por dia quando `EXAMPLE_ACCOUNT_RESET=true` e nunca recebe e-mails.\n\n## Rotinas automáticas\n\nUma rotina de manutenção grava o que o tempo já decidiu. Ela aproveita quando o banco já está ativo, no máximo de hora em hora, e roda no mínimo uma vez por dia; por isso, uma mudança abaixo pode levar até um dia para aparecer:\n\n- Pedido de consulta `pending` cujo horário chegou passa a `expired`, e o paciente recebe a notificação `appointment_expired`. Antes disso, as listas já o mostram como `expired`.\n- Exame `confirmed` cujo horário terminou passa a `completed`.\n- Consulta `confirmed` que começou há 72 horas sem registro do médico passa a `completed`, com o sistema como autor no histórico.\n- Sessões vencidas são apagadas, assim como links de redefinição de senha vencidos há mais de 48 horas, notificações com mais de 90 dias e registros de auditoria com mais de 180 dias.\n\n## Datas\n\n- Data e hora, como o início de uma vaga, em ISO 8601 e UTC: `2026-11-20T13:30:00.000Z`.\n- Datas sem horário, como `from` e `to` das vagas, em `YYYY-MM-DD`, no fuso de São Paulo (`America/Sao_Paulo`).\n- Para agendar, envie de volta o `startsAt` recebido na lista de vagas, sem montar o horário no cliente.\n\n## Paginação\n\nAs listas paginadas recebem `page` (a partir de 1) e `pageSize` (até 50) e respondem:\n\n```json\n{ \"items\": [], \"page\": 1, \"pageSize\": 20, \"total\": 0 }\n```",
     "contact": {
       "name": "Plovatto",
       "url": "https://github.com/Plovatto"
@@ -85,7 +85,7 @@
         "properties": {
           "message": {
             "type": "string",
-            "description": "Texto em português, pronto para exibir.",
+            "description": "Texto no idioma da requisição (`Accept-Language`), pronto para exibir.",
             "example": "Dados inválidos."
           },
           "code": {
@@ -98,7 +98,7 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "Uma mensagem por campo inválido.",
+            "description": "Uma mensagem por campo inválido, no idioma da requisição.",
             "example": {
               "email": "E-mail inválido."
             }
@@ -1733,6 +1733,70 @@
           "futureAppointmentsAsDoctor"
         ]
       },
+      "SuggestTranslationRequest": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "example": "Jejum de 8 horas."
+          },
+          "from": {
+            "type": "string",
+            "enum": [
+              "pt",
+              "en"
+            ],
+            "description": "Idioma do texto, quando conhecido; ajuda a detecção.",
+            "example": "pt"
+          },
+          "to": {
+            "type": "string",
+            "enum": [
+              "pt",
+              "en"
+            ],
+            "description": "Idioma da sugestão.",
+            "example": "en"
+          }
+        },
+        "required": [
+          "text",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "TranslationSuggestion": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Sugestão de tradução automática, para revisar antes de salvar. `null` quando não há tradução automática disponível ou o texto já está no idioma pedido.",
+            "example": "8-hour fast."
+          },
+          "from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pt",
+              "en",
+              "es",
+              null
+            ],
+            "description": "Idioma detectado no texto, ou `null` se não deu para detectar.",
+            "example": "pt"
+          }
+        },
+        "required": [
+          "text",
+          "from"
+        ]
+      },
       "Notification": {
         "type": "object",
         "properties": {
@@ -1901,6 +1965,65 @@
             "format": "date-time",
             "description": "Quando deixa de aparecer; precisa ser depois do início.",
             "example": "2026-11-29T12:00:00.000Z"
+          },
+          "translations": {
+            "type": "object",
+            "properties": {
+              "pt": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Manutenção programada"
+                  },
+                  "body": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500,
+                    "description": "Texto simples, exibido como está, sem formatação.",
+                    "example": "O sistema ficará fora do ar no sábado, das 2h às 4h."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "en": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Manutenção programada"
+                  },
+                  "body": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500,
+                    "description": "Texto simples, exibido como está, sem formatação.",
+                    "example": "O sistema ficará fora do ar no sábado, das 2h às 4h."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false,
+            "description": "Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.",
+            "example": {
+              "en": {
+                "title": "Scheduled maintenance",
+                "body": "The system will be down on Saturday from 2 to 4 a.m."
+              }
+            }
           }
         },
         "required": [
@@ -1976,6 +2099,65 @@
             "format": "date-time",
             "description": "Quando deixa de aparecer; `null` remove o fim. Precisa ser depois do início.",
             "example": "2026-11-29T12:00:00.000Z"
+          },
+          "translations": {
+            "type": "object",
+            "properties": {
+              "pt": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Manutenção programada"
+                  },
+                  "body": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500,
+                    "description": "Texto simples, exibido como está, sem formatação.",
+                    "example": "O sistema ficará fora do ar no sábado, das 2h às 4h."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "en": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Manutenção programada"
+                  },
+                  "body": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500,
+                    "description": "Texto simples, exibido como está, sem formatação.",
+                    "example": "O sistema ficará fora do ar no sábado, das 2h às 4h."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false,
+            "description": "Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.",
+            "example": {
+              "en": {
+                "title": "Scheduled maintenance",
+                "body": "The system will be down on Saturday from 2 to 4 a.m."
+              }
+            }
           }
         },
         "additionalProperties": false,
@@ -2045,6 +2227,78 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "sourceLocale": {
+            "type": "string",
+            "enum": [
+              "pt",
+              "en"
+            ],
+            "description": "Idioma em que o cadastro foi criado (texto original).",
+            "example": "pt"
+          },
+          "translations": {
+            "type": "object",
+            "properties": {
+              "pt": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  }
+                }
+              },
+              "en": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "description": "Texto de cada campo traduzível em cada idioma disponível, incluindo o original.",
+            "example": {
+              "en": {
+                "title": "Scheduled maintenance",
+                "body": "The system will be down on Saturday from 2 to 4 a.m."
+              }
+            }
+          },
+          "staleTranslations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "locale": {
+                  "type": "string",
+                  "enum": [
+                    "pt",
+                    "en"
+                  ],
+                  "description": "Idioma: `pt` ou `en`.",
+                  "example": "en"
+                },
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "title",
+                    "body"
+                  ]
+                }
+              },
+              "required": [
+                "locale",
+                "field"
+              ]
+            },
+            "description": "Traduções revisadas feitas sobre um texto original que mudou depois; continuam aparecendo até serem revisadas de novo."
           }
         },
         "required": [
@@ -2057,7 +2311,10 @@
           "endsAt",
           "status",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "sourceLocale",
+          "translations",
+          "staleTranslations"
         ]
       },
       "AnnouncementPage": {
@@ -2095,10 +2352,12 @@
           },
           "title": {
             "type": "string",
+            "description": "Título. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.",
             "example": "Manutenção programada"
           },
           "body": {
             "type": "string",
+            "description": "Texto. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.",
             "example": "O sistema ficará fora do ar no sábado, das 2h às 4h."
           },
           "severity": {
@@ -2498,7 +2757,7 @@
               "string",
               "null"
             ],
-            "description": "Observações do paciente; só ele e o médico veem."
+            "description": "Observações do paciente; só ele e o médico veem. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
           },
           "patient": {
             "type": "object",
@@ -2609,7 +2868,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Motivo informado; obrigatório quando o médico cancela."
+                "description": "Motivo informado; obrigatório quando o médico cancela. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
               },
               "late": {
                 "type": "boolean",
@@ -2796,6 +3055,46 @@
             "default": 30,
             "description": "Duração padrão da consulta.",
             "example": 30
+          },
+          "translations": {
+            "type": "object",
+            "properties": {
+              "pt": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Cardiologia"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "en": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Cardiologia"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false,
+            "description": "Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.",
+            "example": {
+              "en": {
+                "name": "Cardiology"
+              }
+            }
           }
         },
         "required": [
@@ -2827,6 +3126,46 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "translations": {
+            "type": "object",
+            "properties": {
+              "pt": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Cardiologia"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "en": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Cardiologia"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false,
+            "description": "Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.",
+            "example": {
+              "en": {
+                "name": "Cardiology"
+              }
+            }
           }
         },
         "additionalProperties": false
@@ -2866,6 +3205,87 @@
           "council",
           "appointmentDurationMin",
           "isActive"
+        ]
+      },
+      "AdminSpecialty": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Specialty"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "sourceLocale": {
+                "type": "string",
+                "enum": [
+                  "pt",
+                  "en"
+                ],
+                "description": "Idioma em que o cadastro foi criado (texto original).",
+                "example": "pt"
+              },
+              "translations": {
+                "type": "object",
+                "properties": {
+                  "pt": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "en": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "description": "Texto de cada campo traduzível em cada idioma disponível, incluindo o original.",
+                "example": {
+                  "en": {
+                    "name": "Cardiology"
+                  }
+                }
+              },
+              "staleTranslations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "locale": {
+                      "type": "string",
+                      "enum": [
+                        "pt",
+                        "en"
+                      ],
+                      "description": "Idioma: `pt` ou `en`.",
+                      "example": "en"
+                    },
+                    "field": {
+                      "type": "string",
+                      "enum": [
+                        "name"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "locale",
+                    "field"
+                  ]
+                },
+                "description": "Traduções revisadas feitas sobre um texto original que mudou depois; continuam aparecendo até serem revisadas de novo."
+              }
+            },
+            "required": [
+              "sourceLocale",
+              "translations",
+              "staleTranslations"
+            ]
+          }
         ]
       },
       "CreateUnitRequest": {
@@ -2923,6 +3343,46 @@
             "maxItems": 7,
             "default": [],
             "description": "Horário de cada dia em que a unidade abre; dias ausentes ficam fechados."
+          },
+          "translations": {
+            "type": "object",
+            "properties": {
+              "pt": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Unidade Central"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "en": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Unidade Central"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false,
+            "description": "Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.",
+            "example": {
+              "en": {
+                "name": "Central Unit"
+              }
+            }
           }
         },
         "required": [
@@ -2989,6 +3449,46 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "translations": {
+            "type": "object",
+            "properties": {
+              "pt": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Unidade Central"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "en": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Unidade Central"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false,
+            "description": "Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.",
+            "example": {
+              "en": {
+                "name": "Central Unit"
+              }
+            }
           }
         },
         "additionalProperties": false
@@ -3045,6 +3545,87 @@
           "hours"
         ]
       },
+      "AdminUnit": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Unit"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "sourceLocale": {
+                "type": "string",
+                "enum": [
+                  "pt",
+                  "en"
+                ],
+                "description": "Idioma em que o cadastro foi criado (texto original).",
+                "example": "pt"
+              },
+              "translations": {
+                "type": "object",
+                "properties": {
+                  "pt": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "en": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "description": "Texto de cada campo traduzível em cada idioma disponível, incluindo o original.",
+                "example": {
+                  "en": {
+                    "name": "Central Unit"
+                  }
+                }
+              },
+              "staleTranslations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "locale": {
+                      "type": "string",
+                      "enum": [
+                        "pt",
+                        "en"
+                      ],
+                      "description": "Idioma: `pt` ou `en`.",
+                      "example": "en"
+                    },
+                    "field": {
+                      "type": "string",
+                      "enum": [
+                        "name"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "locale",
+                    "field"
+                  ]
+                },
+                "description": "Traduções revisadas feitas sobre um texto original que mudou depois; continuam aparecendo até serem revisadas de novo."
+              }
+            },
+            "required": [
+              "sourceLocale",
+              "translations",
+              "staleTranslations"
+            ]
+          }
+        ]
+      },
       "CreateExamTypeRequest": {
         "type": "object",
         "properties": {
@@ -3081,6 +3662,63 @@
             "maxLength": 1000,
             "default": null,
             "example": "Jejum de 8 horas."
+          },
+          "translations": {
+            "type": "object",
+            "properties": {
+              "pt": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Hemograma"
+                  },
+                  "preparationNotes": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 1000,
+                    "example": "Jejum de 8 horas."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "en": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Hemograma"
+                  },
+                  "preparationNotes": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 1000,
+                    "example": "Jejum de 8 horas."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false,
+            "description": "Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.",
+            "example": {
+              "en": {
+                "name": "Blood glucose",
+                "preparationNotes": "8-hour fast."
+              }
+            }
           }
         },
         "required": [
@@ -3129,6 +3767,63 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "translations": {
+            "type": "object",
+            "properties": {
+              "pt": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Hemograma"
+                  },
+                  "preparationNotes": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 1000,
+                    "example": "Jejum de 8 horas."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "en": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "example": "Hemograma"
+                  },
+                  "preparationNotes": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 1000,
+                    "example": "Jejum de 8 horas."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false,
+            "description": "Textos revisados em outros idiomas, por idioma. Os campos principais valem para o idioma da requisição (`Accept-Language`); aqui vão os demais, nunca o da requisição (400). Se o idioma aqui for o original do cadastro, altera o texto original. `null` ou texto em branco apaga a tradução do campo e volta a mostrar o original. Traduzir um campo cujo original está vazio responde 400.",
+            "example": {
+              "en": {
+                "name": "Blood glucose",
+                "preparationNotes": "8-hour fast."
+              }
+            }
           }
         },
         "additionalProperties": false
@@ -3185,6 +3880,95 @@
           "durationMin",
           "preparationNotes",
           "isActive"
+        ]
+      },
+      "AdminExamType": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ExamType"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "sourceLocale": {
+                "type": "string",
+                "enum": [
+                  "pt",
+                  "en"
+                ],
+                "description": "Idioma em que o cadastro foi criado (texto original).",
+                "example": "pt"
+              },
+              "translations": {
+                "type": "object",
+                "properties": {
+                  "pt": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "preparationNotes": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "en": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "preparationNotes": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "description": "Texto de cada campo traduzível em cada idioma disponível, incluindo o original.",
+                "example": {
+                  "en": {
+                    "name": "Blood glucose",
+                    "preparationNotes": "8-hour fast."
+                  }
+                }
+              },
+              "staleTranslations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "locale": {
+                      "type": "string",
+                      "enum": [
+                        "pt",
+                        "en"
+                      ],
+                      "description": "Idioma: `pt` ou `en`.",
+                      "example": "en"
+                    },
+                    "field": {
+                      "type": "string",
+                      "enum": [
+                        "name",
+                        "preparationNotes"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "locale",
+                    "field"
+                  ]
+                },
+                "description": "Traduções revisadas feitas sobre um texto original que mudou depois; continuam aparecendo até serem revisadas de novo."
+              }
+            },
+            "required": [
+              "sourceLocale",
+              "translations",
+              "staleTranslations"
+            ]
+          }
         ]
       },
       "SaveExamOfferRequest": {
@@ -3473,7 +4257,7 @@
               "string",
               "null"
             ],
-            "description": "Observações do paciente; só ele e o médico veem."
+            "description": "Observações do paciente; só ele e o médico veem. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
           },
           "specialty": {
             "type": "object",
@@ -3546,7 +4330,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Motivo informado; obrigatório quando o médico cancela."
+                "description": "Motivo informado; obrigatório quando o médico cancela. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
               },
               "late": {
                 "type": "boolean",
@@ -4095,6 +4879,7 @@
               "string",
               "null"
             ],
+            "description": "Motivo da folga. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.",
             "example": "Congresso de cardiologia"
           }
         },
@@ -4353,7 +5138,7 @@
               "string",
               "null"
             ],
-            "description": "Observações do paciente."
+            "description": "Observações do paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
           },
           "examType": {
             "type": "object",
@@ -4444,7 +5229,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Motivo informado; obrigatório quando o médico cancela."
+                "description": "Motivo informado; obrigatório quando o médico cancela. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
               },
               "late": {
                 "type": "boolean",
@@ -4948,7 +5733,7 @@
                   "properties": {
                     "name": {
                       "type": "string",
-                      "maxLength": 80,
+                      "description": "Nome do item. Itens do dicionário de analitos vêm com o nome no idioma da requisição; os demais seguem a regra de texto livre. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.",
                       "example": "Hemoglobina"
                     },
                     "value": {
@@ -4978,8 +5763,7 @@
                         "string",
                         "null"
                       ],
-                      "maxLength": 60,
-                      "default": null,
+                      "description": "Faixa de referência com os números escritos no formato do idioma da requisição (`12,0 a 16,0` em pt, `12.0 to 16.0` em en); textos que não são faixa numérica vêm como o laboratório enviou.",
                       "example": "12,0 a 16,0"
                     },
                     "flag": {
@@ -5020,13 +5804,14 @@
                         "string",
                         "null"
                       ],
-                      "description": "Explicação em linguagem simples do que o item mede; nula quando o item não está no glossário.",
+                      "description": "Explicação em linguagem simples do que o item mede, no idioma da requisição; nula quando o item não está no dicionário de analitos.",
                       "example": "Proteína dentro dos glóbulos vermelhos que carrega o oxigênio. Quando está baixa, pode indicar anemia."
                     }
                   },
                   "required": [
                     "name",
                     "value",
+                    "referenceRange",
                     "flag",
                     "range",
                     "about"
@@ -5092,7 +5877,7 @@
                     "properties": {
                       "name": {
                         "type": "string",
-                        "maxLength": 80,
+                        "description": "Nome do item. Itens do dicionário de analitos vêm com o nome no idioma da requisição; os demais seguem a regra de texto livre. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.",
                         "example": "Hemoglobina"
                       },
                       "value": {
@@ -5122,8 +5907,7 @@
                           "string",
                           "null"
                         ],
-                        "maxLength": 60,
-                        "default": null,
+                        "description": "Faixa de referência com os números escritos no formato do idioma da requisição (`12,0 a 16,0` em pt, `12.0 to 16.0` em en); textos que não são faixa numérica vêm como o laboratório enviou.",
                         "example": "12,0 a 16,0"
                       },
                       "flag": {
@@ -5164,13 +5948,14 @@
                           "string",
                           "null"
                         ],
-                        "description": "Explicação em linguagem simples do que o item mede; nula quando o item não está no glossário.",
+                        "description": "Explicação em linguagem simples do que o item mede, no idioma da requisição; nula quando o item não está no dicionário de analitos.",
                         "example": "Proteína dentro dos glóbulos vermelhos que carrega o oxigênio. Quando está baixa, pode indicar anemia."
                       }
                     },
                     "required": [
                       "name",
                       "value",
+                      "referenceRange",
                       "flag",
                       "range",
                       "about"
@@ -5436,7 +6221,7 @@
               "string",
               "null"
             ],
-            "description": "Observações do paciente."
+            "description": "Observações do paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
           },
           "visitType": {
             "type": [
@@ -5582,7 +6367,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Motivo informado; obrigatório quando o médico cancela."
+                "description": "Motivo informado; obrigatório quando o médico cancela. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
               },
               "late": {
                 "type": "boolean",
@@ -6469,7 +7254,7 @@
       "get": {
         "operationId": "exportAdminReport",
         "summary": "Exportar os relatórios",
-        "description": "Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados, médicos e unidades) ou `xlsx` para abrir em planilha (abas Resumo, Série, Especialidades, Exames, Médicos e Unidades, com números, datas e percentuais de verdade). Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`). Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 20 arquivos por minuto por IP.",
+        "description": "Gera o mesmo relatório de `GET /api/admin/reports`, com os mesmos períodos e regras, como arquivo para baixar: `pdf` para imprimir (resumo de consultas e exames, série por dia ou semana e especialidades e exames mais procurados, médicos e unidades) ou `xlsx` para abrir em planilha (seções Resumo, Série, Especialidades, Exames, Médicos e Unidades, com números, datas e percentuais de verdade). Títulos, rótulos, nome do arquivo e formato de datas e números seguem o idioma da requisição (`Accept-Language`); nomes de médicos, unidades, especialidades e exames saem como cadastrados. Responde como anexo (`Content-Disposition: attachment; filename=relatorio_<início>_a_<fim>.<formato>`, ou `report_<início>_to_<fim>.<formato>` em inglês). Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 20 arquivos por minuto por IP.",
         "tags": [
           "Administração"
         ],
@@ -6527,7 +7312,7 @@
             "description": "Relatório no formato pedido.",
             "headers": {
               "Content-Disposition": {
-                "description": "Sempre `attachment`, com o nome `relatorio_<primeiro dia>_a_<último dia>.<pdf ou xlsx>`.",
+                "description": "Sempre `attachment`, com o nome `relatorio_<primeiro dia>_a_<último dia>.<pdf ou xlsx>` (em inglês, `report_<primeiro dia>_to_<último dia>.<pdf ou xlsx>`).",
                 "schema": {
                   "type": "string",
                   "example": "attachment; filename=relatorio_2026-10-22_a_2026-11-20.pdf"
@@ -10277,7 +11062,7 @@
       "get": {
         "operationId": "listSpecialties",
         "summary": "Listar especialidades ativas",
-        "description": "Especialidades disponíveis para agendar, em ordem alfabética.",
+        "description": "Especialidades disponíveis para agendar, em ordem alfabética. Nomes e orientações vêm no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
         "tags": [
           "Catálogo"
         ],
@@ -10354,7 +11139,7 @@
       "get": {
         "operationId": "listUnits",
         "summary": "Listar unidades ativas",
-        "description": "Unidades ativas com os horários. Com `examTypeId`, só as que oferecem o exame no momento.",
+        "description": "Unidades ativas com os horários. Com `examTypeId`, só as que oferecem o exame no momento. Endereço e telefone nunca são traduzidos. Nomes e orientações vêm no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
         "tags": [
           "Catálogo"
         ],
@@ -10460,7 +11245,7 @@
       "get": {
         "operationId": "listExamTypes",
         "summary": "Listar tipos de exame ativos",
-        "description": "Exames disponíveis para agendar, com duração e orientações de preparo.",
+        "description": "Exames disponíveis para agendar, com duração e orientações de preparo. Nomes e orientações vêm no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
         "tags": [
           "Catálogo"
         ],
@@ -10537,7 +11322,7 @@
       "get": {
         "operationId": "adminListSpecialties",
         "summary": "Listar especialidades",
-        "description": "Lista paginada, em ordem alfabética, incluindo os inativos.",
+        "description": "Lista paginada, em ordem alfabética no idioma da requisição, incluindo os inativos. `search` procura no nome original e nas traduções revisadas. Cada item traz `sourceLocale`, os textos em cada idioma (`translations`) e as traduções desatualizadas (`staleTranslations`). Nomes e orientações vêm no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
         "tags": [
           "Administração"
         ],
@@ -10569,6 +11354,18 @@
             "in": "query"
           },
           {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "example": "cardio",
+              "description": "Parte do nome em qualquer idioma (original ou tradução revisada), sem distinguir acentos nem maiúsculas."
+            },
+            "required": false,
+            "description": "Parte do nome em qualquer idioma (original ou tradução revisada), sem distinguir acentos nem maiúsculas.",
+            "name": "search",
+            "in": "query"
+          },
+          {
             "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
@@ -10583,7 +11380,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Specialty"
+                        "$ref": "#/components/schemas/AdminSpecialty"
                       }
                     },
                     "page": {
@@ -10684,7 +11481,7 @@
       "post": {
         "operationId": "adminCreateSpecialty",
         "summary": "Criar especialidade",
-        "description": "Cria uma especialidade ativa com o conselho e a duração padrão da consulta (30 minutos se omitida). Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
+        "description": "Cria uma especialidade ativa com o conselho e a duração padrão da consulta (30 minutos se omitida). O idioma da requisição vira o idioma original. Os textos traduzíveis enviados nos campos principais valem para o idioma da requisição; `translations` traz os revisados dos demais idiomas. Num cadastro criado em outro idioma, os campos principais gravam a tradução revisada do idioma da requisição, e o original só muda por `translations`. Ao mudar o original, as traduções revisadas continuam valendo, mas aparecem em `staleTranslations` até serem salvas de novo. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
         "tags": [
           "Administração"
         ],
@@ -10713,7 +11510,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Specialty"
+                  "$ref": "#/components/schemas/AdminSpecialty"
                 }
               }
             }
@@ -10829,7 +11626,7 @@
       "patch": {
         "operationId": "adminUpdateSpecialty",
         "summary": "Alterar ou ativar e desativar especialidade",
-        "description": "Altera só os campos enviados. A nova duração vale para agendamentos futuros criados depois da mudança. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
+        "description": "Altera só os campos enviados. A nova duração vale para agendamentos futuros criados depois da mudança. Os textos traduzíveis enviados nos campos principais valem para o idioma da requisição; `translations` traz os revisados dos demais idiomas. Num cadastro criado em outro idioma, os campos principais gravam a tradução revisada do idioma da requisição, e o original só muda por `translations`. Ao mudar o original, as traduções revisadas continuam valendo, mas aparecem em `staleTranslations` até serem salvas de novo. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
         "tags": [
           "Administração"
         ],
@@ -10868,7 +11665,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Specialty"
+                  "$ref": "#/components/schemas/AdminSpecialty"
                 }
               }
             }
@@ -10998,7 +11795,7 @@
       "get": {
         "operationId": "adminListUnits",
         "summary": "Listar unidades",
-        "description": "Lista paginada, em ordem alfabética, incluindo os inativos.",
+        "description": "Lista paginada, em ordem alfabética no idioma da requisição, incluindo os inativos. `search` procura no nome original e nas traduções revisadas. Cada item traz `sourceLocale`, os textos em cada idioma (`translations`) e as traduções desatualizadas (`staleTranslations`). Nomes e orientações vêm no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
         "tags": [
           "Administração"
         ],
@@ -11030,6 +11827,18 @@
             "in": "query"
           },
           {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "example": "cardio",
+              "description": "Parte do nome em qualquer idioma (original ou tradução revisada), sem distinguir acentos nem maiúsculas."
+            },
+            "required": false,
+            "description": "Parte do nome em qualquer idioma (original ou tradução revisada), sem distinguir acentos nem maiúsculas.",
+            "name": "search",
+            "in": "query"
+          },
+          {
             "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
@@ -11044,7 +11853,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Unit"
+                        "$ref": "#/components/schemas/AdminUnit"
                       }
                     },
                     "page": {
@@ -11145,7 +11954,7 @@
       "post": {
         "operationId": "adminCreateUnit",
         "summary": "Criar unidade",
-        "description": "Cria uma unidade ativa com endereço, telefone e o horário de cada dia em que abre. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
+        "description": "Cria uma unidade ativa com endereço, telefone e o horário de cada dia em que abre. O idioma da requisição vira o idioma original. Os textos traduzíveis enviados nos campos principais valem para o idioma da requisição; `translations` traz os revisados dos demais idiomas. Num cadastro criado em outro idioma, os campos principais gravam a tradução revisada do idioma da requisição, e o original só muda por `translations`. Ao mudar o original, as traduções revisadas continuam valendo, mas aparecem em `staleTranslations` até serem salvas de novo. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
         "tags": [
           "Administração"
         ],
@@ -11174,7 +11983,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Unit"
+                  "$ref": "#/components/schemas/AdminUnit"
                 }
               }
             }
@@ -11290,7 +12099,7 @@
       "patch": {
         "operationId": "adminUpdateUnit",
         "summary": "Alterar ou ativar e desativar unidade",
-        "description": "Altera só os campos enviados. `hours`, quando enviado, substitui todos os horários da unidade. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
+        "description": "Altera só os campos enviados. `hours`, quando enviado, substitui todos os horários da unidade. Os textos traduzíveis enviados nos campos principais valem para o idioma da requisição; `translations` traz os revisados dos demais idiomas. Num cadastro criado em outro idioma, os campos principais gravam a tradução revisada do idioma da requisição, e o original só muda por `translations`. Ao mudar o original, as traduções revisadas continuam valendo, mas aparecem em `staleTranslations` até serem salvas de novo. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
         "tags": [
           "Administração"
         ],
@@ -11329,7 +12138,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Unit"
+                  "$ref": "#/components/schemas/AdminUnit"
                 }
               }
             }
@@ -11459,7 +12268,7 @@
       "get": {
         "operationId": "adminListExamTypes",
         "summary": "Listar tipos de exame",
-        "description": "Lista paginada, em ordem alfabética, incluindo os inativos.",
+        "description": "Lista paginada, em ordem alfabética no idioma da requisição, incluindo os inativos. `search` procura no nome original e nas traduções revisadas. Cada item traz `sourceLocale`, os textos em cada idioma (`translations`) e as traduções desatualizadas (`staleTranslations`). Nomes e orientações vêm no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
         "tags": [
           "Administração"
         ],
@@ -11491,6 +12300,18 @@
             "in": "query"
           },
           {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "example": "cardio",
+              "description": "Parte do nome em qualquer idioma (original ou tradução revisada), sem distinguir acentos nem maiúsculas."
+            },
+            "required": false,
+            "description": "Parte do nome em qualquer idioma (original ou tradução revisada), sem distinguir acentos nem maiúsculas.",
+            "name": "search",
+            "in": "query"
+          },
+          {
             "$ref": "#/components/parameters/AcceptLanguage"
           }
         ],
@@ -11505,7 +12326,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/ExamType"
+                        "$ref": "#/components/schemas/AdminExamType"
                       }
                     },
                     "page": {
@@ -11606,7 +12427,7 @@
       "post": {
         "operationId": "adminCreateExamType",
         "summary": "Criar tipo de exame",
-        "description": "Cria um tipo de exame ativo, laboratorial ou de imagem, com código estável, duração e preparo. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
+        "description": "Cria um tipo de exame ativo, laboratorial ou de imagem, com código estável, duração e preparo. O idioma da requisição vira o idioma original. Os textos traduzíveis enviados nos campos principais valem para o idioma da requisição; `translations` traz os revisados dos demais idiomas. Num cadastro criado em outro idioma, os campos principais gravam a tradução revisada do idioma da requisição, e o original só muda por `translations`. Ao mudar o original, as traduções revisadas continuam valendo, mas aparecem em `staleTranslations` até serem salvas de novo. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
         "tags": [
           "Administração"
         ],
@@ -11635,7 +12456,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ExamType"
+                  "$ref": "#/components/schemas/AdminExamType"
                 }
               }
             }
@@ -11751,7 +12572,7 @@
       "patch": {
         "operationId": "adminUpdateExamType",
         "summary": "Alterar ou ativar e desativar tipo de exame",
-        "description": "Altera só os campos enviados. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
+        "description": "Altera só os campos enviados. Apagar o preparo (`preparationNotes: null` no idioma original) apaga também as traduções dele. Os textos traduzíveis enviados nos campos principais valem para o idioma da requisição; `translations` traz os revisados dos demais idiomas. Num cadastro criado em outro idioma, os campos principais gravam a tradução revisada do idioma da requisição, e o original só muda por `translations`. Ao mudar o original, as traduções revisadas continuam valendo, mas aparecem em `staleTranslations` até serem salvas de novo. Desativar é recusado (`IN_USE`) enquanto houver agendamento futuro ativo ligado ao cadastro. Cada cadastro aceita no máximo 200 itens ativos; acima disso, criar ou reativar é recusado (`CATALOG_LIMIT_REACHED`).",
         "tags": [
           "Administração"
         ],
@@ -11790,7 +12611,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ExamType"
+                  "$ref": "#/components/schemas/AdminExamType"
                 }
               }
             }
@@ -11920,7 +12741,7 @@
       "get": {
         "operationId": "adminListExamOffers",
         "summary": "Listar exames oferecidos pela unidade",
-        "description": "Exames que a unidade faz, com a capacidade por horário e se a oferta está ativa.",
+        "description": "Exames que a unidade faz, com a capacidade por horário e se a oferta está ativa. O nome do exame vem no idioma da requisição.",
         "tags": [
           "Administração"
         ],
@@ -12336,6 +13157,120 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Policy"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/translations/suggest": {
+      "post": {
+        "operationId": "adminSuggestTranslation",
+        "summary": "Sugerir tradução",
+        "description": "Traduz o texto automaticamente, no próprio servidor (nenhum texto sai dele), para o administrador revisar antes de salvar como tradução de catálogo ou comunicado. Não grava nada. Responde `text: null` quando a tradução automática está desligada, o idioma não foi detectado ou o texto já está no idioma pedido. Limite: 30 requisições por minuto por IP.",
+        "tags": [
+          "Administração"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestTranslationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sugestão de tradução.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationSuggestion"
                 }
               }
             }
@@ -13802,8 +14737,8 @@
             "content": {
               "application/json": {
                 "example": {
-                  "code": "TOPIC_NOT_AVAILABLE",
-                  "message": "Este aviso não pertence a nenhum perfil da sua conta."
+                  "message": "Este aviso não pertence a nenhum perfil da sua conta.",
+                  "code": "TOPIC_NOT_AVAILABLE"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -14769,7 +15704,7 @@
       "get": {
         "operationId": "downloadPatientExamResultPdf",
         "summary": "Baixar o laudo em PDF",
-        "description": "Gera o laudo em PDF da versão atual do exame `bookingId` do paciente logado: unidade, nome do paciente, código do exame, datas e os itens com valor, referência e indicador, ou o laudo do exame de imagem. Responde como anexo (`Content-Disposition: attachment; filename=laudo-<código>.pdf`). Exame de outra pessoa, consulta ou exame sem resultado respondem 404. Cada laudo gerado fica na auditoria como `exam_result.read`, como na leitura. Limite: 20 laudos por minuto por IP.",
+        "description": "Gera o laudo em PDF da versão atual do exame `bookingId` do paciente logado: unidade, nome do paciente, código do exame, datas e os itens com valor, referência e indicador, ou o laudo do exame de imagem. Rótulos, datas e números seguem o idioma da requisição (`Accept-Language`). Responde como anexo (`Content-Disposition: attachment; filename=laudo-<código>.pdf`, ou `report-<código>.pdf` em inglês). Exame de outra pessoa, consulta ou exame sem resultado respondem 404. Cada laudo gerado fica na auditoria como `exam_result.read`, como na leitura. Limite: 20 laudos por minuto por IP.",
         "tags": [
           "Paciente"
         ],
@@ -14798,7 +15733,7 @@
             "description": "Laudo em PDF.",
             "headers": {
               "Content-Disposition": {
-                "description": "Sempre `attachment`, com o nome `laudo-<código do exame>.pdf`.",
+                "description": "Sempre `attachment`, com o nome `laudo-<código do exame>.pdf` (em inglês, `report-<código do exame>.pdf`).",
                 "schema": {
                   "type": "string",
                   "example": "attachment; filename=laudo-EX-7F3K2Q.pdf"
@@ -15129,8 +16064,8 @@
             "content": {
               "application/json": {
                 "example": {
-                  "code": "FORBIDDEN_NO_LINK",
-                  "message": "Você só vê os resultados de um paciente com quem tem uma consulta de avaliação de exames confirmada ou concluída nos últimos 30 dias."
+                  "message": "Você só vê os resultados de um paciente com quem tem uma consulta de avaliação de exames confirmada ou concluída nos últimos 30 dias.",
+                  "code": "FORBIDDEN_NO_LINK"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -16861,8 +17796,8 @@
             "content": {
               "application/json": {
                 "example": {
-                  "code": "INVALID_VERIFICATION_TOKEN",
                   "message": "Este link de confirmação é inválido ou já venceu.",
+                  "code": "INVALID_VERIFICATION_TOKEN",
                   "fields": {
                     "token": "Este link de confirmação é inválido ou já venceu."
                   }
@@ -16960,8 +17895,8 @@
             "content": {
               "application/json": {
                 "example": {
-                  "code": "INVALID_CREDENTIALS",
-                  "message": "E-mail ou senha incorretos."
+                  "message": "E-mail ou senha incorretos.",
+                  "code": "INVALID_CREDENTIALS"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -16974,8 +17909,8 @@
             "content": {
               "application/json": {
                 "example": {
-                  "code": "USER_INACTIVE",
-                  "message": "Esta conta está desativada."
+                  "message": "Esta conta está desativada.",
+                  "code": "USER_INACTIVE"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -17696,8 +18631,8 @@
             "content": {
               "application/json": {
                 "example": {
-                  "code": "CURRENT_SESSION",
-                  "message": "Esta é a sessão em uso. Para encerrá-la, saia da conta."
+                  "message": "Esta é a sessão em uso. Para encerrá-la, saia da conta.",
+                  "code": "CURRENT_SESSION"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
