@@ -17,7 +17,7 @@ import {
 } from '@components/ui';
 import { cx } from '@lib/cx';
 import { weekdayName } from '@lib/date';
-import { formatCount, formatDays, formatHours } from '@lib/number';
+import { formatCount, formatLeadTime } from '@lib/number';
 import { queryKeys } from '@lib/query-keys';
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -68,8 +68,6 @@ function demandGrid(heatmap: AdminInsights['heatmap'], t: TFunction<'adminHome'>
   return { rows, columns, values };
 }
 
-const formatLead = (hours: number) => (hours < 48 ? formatHours(hours * 60) : formatDays(hours));
-
 function DemandCard({ heatmap, className }: { heatmap: AdminInsights['heatmap']; className: string }) {
   const { t } = useTranslation(['adminHome', 'reports']);
   return (
@@ -102,7 +100,7 @@ function LeadTimeCard({ leadTime, className }: { leadTime: AdminInsights['leadTi
         {(median) => (
           <div className="flex flex-col gap-1">
             <span className="text-text text-[1.875rem]/[1.1] font-[650] tracking-[-0.02em] tabular-nums">
-              {formatLead(median)}
+              {formatLeadTime(median)}
             </span>
             <p className="text-text-secondary text-[0.8125rem]">{t('leadTime.median')}</p>
           </div>

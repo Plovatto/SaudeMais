@@ -94,6 +94,8 @@ export const announcementsApi = {
   update: (id: string, body: BodyOf<'/api/admin/announcements/{id}', 'patch'>) =>
     apiFetch('patch', '/api/admin/announcements/{id}', { params: { id }, body }),
   remove: (id: string) => apiFetch('delete', '/api/admin/announcements/{id}', { params: { id } }),
+  reach: (body: BodyOf<'/api/admin/announcements/reach', 'post'>, signal: AbortSignal) =>
+    apiFetch('post', '/api/admin/announcements/reach', { body, signal }),
 };
 
 export const translationsApi = {
@@ -113,4 +115,26 @@ export const glossaryApi = {
   update: (id: string, body: GlossaryUpdateBody) =>
     apiFetch('patch', '/api/admin/translation-glossary/{id}', { ...glossaryEntry(id), body }),
   remove: (id: string) => apiFetch('delete', '/api/admin/translation-glossary/{id}', glossaryEntry(id)),
+};
+
+const CLOSURES = '/api/admin/unit-closures';
+const HOLIDAYS = '/api/admin/unit-closures/holidays';
+
+export type Closure = ResponseOf<typeof CLOSURES, 'get'>['items'][number];
+export type ClosureWhen = 'upcoming' | 'past';
+export type ClosureBody = BodyOf<typeof CLOSURES, 'post'>;
+export type ClosureDraft = Pick<ClosureBody, 'unitIds' | 'startsOn' | 'endsOn'>;
+export type ClosureImpact = ResponseOf<`${typeof CLOSURES}/impact`, 'post'>;
+export type AffectedBooking = ClosureImpact['items'][number];
+export type Holiday = ResponseOf<typeof HOLIDAYS, 'get'>['items'][number];
+
+export const closuresApi = {
+  list: (page: number, when: ClosureWhen, signal: AbortSignal) =>
+    apiFetch('get', CLOSURES, { query: { page, pageSize: PAGE_SIZE, when }, signal }),
+  impact: (draft: ClosureDraft, signal: AbortSignal) =>
+    apiFetch('post', `${CLOSURES}/impact`, { body: { ...draft, page: 1, pageSize: PAGE_SIZE }, signal }),
+  create: (body: ClosureBody) => apiFetch('post', CLOSURES, { body }),
+  remove: (id: string) => apiFetch('delete', `${CLOSURES}/{id}`, { params: { id } }),
+  holidays: (year: number, signal: AbortSignal) => apiFetch('get', HOLIDAYS, { query: { year }, signal }),
+  importHolidays: (body: BodyOf<typeof HOLIDAYS, 'post'>) => apiFetch('post', HOLIDAYS, { body }),
 };

@@ -12,6 +12,7 @@ import { cx } from '@lib/cx';
 import { MOTION_MS } from '@lib/motion';
 import { queryKeys } from '@lib/query-keys';
 import { AnnouncementsSection } from './AnnouncementsSection';
+import { ClosuresSection } from './ClosuresSection';
 import { ExamTypesSection } from './ExamTypesSection';
 import { GlossarySection } from './GlossarySection';
 import { IntegrationsSection } from './IntegrationsSection';
@@ -24,7 +25,15 @@ import { UnitsSection } from './UnitsSection';
 const BASE = '/admin/configuracoes';
 const TABS_ID = 'admin-settings';
 
-const TABS = ['agendamento', 'unidades', 'catalogo', 'glossario', 'integracoes', 'comunicados'] as const;
+const TABS = [
+  'agendamento',
+  'unidades',
+  'catalogo',
+  'glossario',
+  'integracoes',
+  'comunicados',
+  'fechamentos',
+] as const;
 
 type TabValue = (typeof TABS)[number];
 
@@ -42,6 +51,7 @@ const TAB_OF: Record<string, TabValue> = {
   glossario: 'glossario',
   integracoes: 'integracoes',
   comunicados: 'comunicados',
+  fechamentos: 'fechamentos',
 };
 
 export function AdminSettingsPage() {
@@ -152,6 +162,7 @@ export function AdminSettingsPage() {
           {panel('glossario', <GlossarySection />)}
           {panel('integracoes', <IntegrationsSection />)}
           {panel('comunicados', <AnnouncementsSection />)}
+          {panel('fechamentos', <ClosuresSection />)}
         </div>
       </PageColumn>
       <CtaBar

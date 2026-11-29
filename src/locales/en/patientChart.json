@@ -1,0 +1,58 @@
+{
+  "page": {
+    "title": "Patient",
+    "loading": "Loading the patient history",
+    "back": "Back to the schedule"
+  },
+  "header": {
+    "label": "Patient details",
+    "age_one": "{{count}} year old",
+    "age_other": "{{count}} years old",
+    "noAge": "Age not provided",
+    "call": "Call",
+    "email": "Email",
+    "counts": "Appointments at the clinic",
+    "completed_one": "completed",
+    "completed_other": "completed",
+    "noShow_one": "no-show",
+    "noShow_other": "no-shows",
+    "upcoming_one": "upcoming",
+    "upcoming_other": "upcoming"
+  },
+  "trends": {
+    "bloodPressure": "Blood pressure",
+    "weight": "Weight",
+    "noRecord": "No record",
+    "recorded": "Measured {{when}}",
+    "trend": "{{metric}} trend: {{values}}"
+  },
+  "tabs": {
+    "label": "Patient chart",
+    "timeline": "Timeline",
+    "exams": "Tests"
+  },
+  "timeline": {
+    "label": "Patient timeline",
+    "pages": "Timeline pages",
+    "pageAnnouncement": "Timeline page {{page}}",
+    "emptyTitle": "Nothing in the history yet",
+    "emptyText": "The patient's appointments, tests and measurements show up here.",
+    "you": "With you",
+    "result": "{{exam}} result",
+    "resultArrived": "Result received",
+    "amended": "Amendment, version {{version}}",
+    "metric": "Measurements recorded",
+    "cancelReason": "Reason: {{reason}}",
+    "types": {
+      "appointment": "Appointment",
+      "exam": "Test",
+      "result": "Result",
+      "metric": "Measurements"
+    }
+  },
+  "denied": {
+    "title": "History unavailable",
+    "text": "You can only see the history of a patient with whom you have an appointment request to confirm or an appointment confirmed or completed in the last 30 days."
+  },
+  "link": "Patient history"
+}

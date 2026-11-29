@@ -3,7 +3,7 @@
   "info": {
     "title": "Saúde+ API",
     "version": "0.1.0",
-    "description": "API do **Saúde+**, sistema de agendamento de consultas e exames com três perfis: paciente, médico e administrador.\n\nAs rotas de negócio ficam sob `/api`. Nesta versão existem o cadastro, o login, o logout, a redefinição de senha, o perfil da própria conta, o catálogo com a administração dele, a administração de usuários, a agenda semanal do médico, a lista de médicos com as vagas livres de cada um, o pedido de consulta com o detalhe, a confirmação, o cancelamento, a conclusão e o registro de falta dela, o início e os agendamentos do paciente, o início e a agenda do médico, as notificações e a integração com o laboratório, além de `/health` e desta documentação. Cada rota lista o que realmente pode devolver.\n\n## Idioma\n\nA API fala português (`pt`) e inglês (`en`). O idioma de cada requisição vem do cabeçalho `Accept-Language`: vale o primeiro idioma suportado pela ordem de preferência e, sem nenhum, o português. Mensagens de sucesso e de erro, inclusive as de validação, saem nesse idioma, e toda resposta traz `Content-Language` com o idioma usado e `Vary: Accept-Language`. O cadastro guarda o idioma da requisição para a conta criada, e cada pessoa pode escolher o seu em `PATCH /api/me` (campo `locale`); esse é o idioma dos e-mails e das tarefas feitas fora de uma requisição. Sem escolha gravada, o e-mail que a própria pessoa pediu (confirmação de cadastro, redefinição de senha) sai no idioma da requisição, e os enviados a outras pessoas (avisos, lembretes, conta criada pela administração) saem em português.\n\nArquivos gerados (PDF e planilha) seguem o idioma da requisição, com datas e números no formato desse idioma.\n\n## Erros\n\nToda resposta de erro tem o mesmo formato:\n\n```json\n{\n  \"message\": \"Dados inválidos.\",\n  \"code\": \"VALIDATION_ERROR\",\n  \"fields\": { \"email\": \"E-mail inválido.\" }\n}\n```\n\n- `message` é um texto no idioma da requisição (`Accept-Language`), pronto para exibir.\n- `code` é estável e serve para o cliente decidir o que fazer ou escolher o próprio texto.\n- `fields` aparece em erros de validação e nos de regra ligados a um campo, com uma mensagem por campo, também no idioma da requisição.\n\n| Status | Quando acontece |\n|---|---|\n| `400` | Corpo, parâmetros ou JSON inválidos |\n| `401` | Sem sessão, sessão expirada, credenciais incorretas ou chave de API inválida |\n| `403` | Conta desativada ou sem o perfil exigido |\n| `404` | Rota, método ou registro inexistente |\n| `409` | Conflito com o estado atual, como e-mail já cadastrado |\n| `422` | Regra de negócio não atendida, como senha atual incorreta |\n| `413` | Corpo maior que 100 KB |\n| `415` | Charset ou codificação do corpo não suportados |\n| `429` | Limite de tentativas atingido; o cabeçalho `RateLimit` diz quando tentar de novo |\n| `500` | Erro interno; os detalhes ficam só nos logs |\n| `503` | Servidor ocupado conferindo senhas; tente de novo em instantes |\n\nUm agendamento de outra pessoa responde `404`, como se não existisse, e um horário já ocupado responde `409`.\n\n## Códigos de erro\n\nCódigos comuns a todas as rotas. Cada rota lista também os códigos específicos dela.\n\n| Código | Status | Significado |\n|---|---|---|\n| `VALIDATION_ERROR` | 400 | Algum campo não passou na validação; veja `fields` |\n| `INVALID_JSON` | 400 | O corpo não é um JSON válido ou não é um objeto ou array |\n| `BAD_REQUEST` | 400 ou 415 | Requisição malformada, como parâmetro de URL inválido, charset ou codificação não suportados |\n| `UNAUTHENTICATED` | 401 | Rota exige login e o token falta, é inválido ou expirou |\n| `FORBIDDEN` | 403 | A conta não tem o perfil exigido pela rota |\n| `EXAMPLE_ACCOUNT_RESTRICTED` | 403 | A conta de exemplo tentou uma alteração que a restauração diária não desfaz; veja Contas de exemplo |\n| `INVALID_API_KEY` | 401 | Rota do laboratório sem a chave `X-Api-Key` ou com chave inválida ou revogada |\n| `INVALID_RESET_TOKEN` | 400 | Link de redefinição de senha inválido, usado ou vencido |\n| `INVALID_VERIFICATION_TOKEN` | 400 | Link de confirmação de e-mail inválido, usado ou vencido |\n| `INVALID_CURRENT_PASSWORD` | 422 | A senha atual informada na troca de senha está errada |\n| `NOT_FOUND` | 404 | O registro pedido não existe |\n| `EMAIL_TAKEN` | 409 | O e-mail já pertence a outra conta, sem distinguir maiúsculas |\n| `NAME_TAKEN` | 409 | Já existe um cadastro com esse nome, sem distinguir maiúsculas |\n| `CODE_TAKEN` | 409 | Já existe um tipo de exame com esse código |\n| `EXAM_TYPE_INACTIVE` | 409 | O tipo de exame está inativo e não pode ter oferta ativa |\n| `IN_USE` | 409 | Há agendamento futuro ativo ligado ao cadastro; ele não pode ser desativado, nem a oferta pode ter a capacidade reduzida abaixo de um lugar ocupado |\n| `COUNCIL_IN_USE` | 409 | A especialidade tem médicos; o conselho não pode mudar |\n| `SELF_OR_LAST_ADMIN` | 409 | O administrador não pode desativar nem rebaixar a si mesmo nem deixar o sistema sem administradores |\n| `USER_INACTIVE` | 403 ou 409 | Conta desativada: login recusado (403) ou ação que exige conta ativa (409) |\n| `REGISTRY_TAKEN` | 409 | O registro profissional já pertence a outro médico |\n| `DOCTOR_PROFILE_EXISTS` | 409 | A conta já tem perfil médico |\n| `HAS_FUTURE_APPOINTMENTS` | 409 | O médico tem consultas futuras que impedem a mudança |\n| `RESET_NOT_SENT` | 409 | Um link de redefinição foi enviado há pouco ou o limite de links foi atingido |\n| `TIME_OFF_EXISTS` | 409 | O médico já bloqueou esse dia |\n| `SLOT_TAKEN` | 409 | O horário escolhido acabou de ser ocupado na agenda do médico |\n| `NO_CAPACITY` | 409 | Não há mais lugares na vaga de exame escolhida |\n| `PATIENT_CONFLICT` | 409 | O paciente já tem um agendamento ativo que coincide com o horário |\n| `RESCHEDULE_WINDOW_CLOSED` | 409 | O agendamento confirmado está dentro da janela da política e só pode ser cancelado, não reagendado |\n| `RESCHEDULE_LIMIT` | 409 | O agendamento já foi reagendado o máximo de vezes da política |\n| `INVALID_STATE` | 409 | O agendamento mudou, já foi confirmado, já começou ou já foi encerrado desde que foi exibido; atualize e tente de novo |\n| `NOT_STARTED` | 409 | A consulta confirmada ainda não começou; conclusão e falta só valem a partir do horário de início |\n| `RESULT_FINAL` | 409 | O exame já tem resultado com outro conteúdo; a correção precisa vir com `status` `amended` |\n| `RESULT_EXISTS` | 409 | O exame já tem resultado com outro `externalId` |\n| `EXTERNAL_ID_TAKEN` | 409 | O `externalId` já foi usado no resultado de outro exame |\n| `SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE` | 422 | A especialidade ou a unidade escolhida está inativa ou não existe |\n| `OVERLAP` | 422 | Faixas de horário do mesmo dia se sobrepõem; veja `fields` |\n| `OUTSIDE_UNIT_HOURS` | 422 | A faixa de horário fica fora do horário da unidade; veja `fields` |\n| `OUTSIDE_AVAILABILITY` | 422 | O horário não é uma vaga gerada pela agenda do médico, cai num dia bloqueado por ele ou, no exame, não é uma vaga do horário da unidade |\n| `PAST_DATE` | 422 | O dia escolhido para bloquear ou desbloquear já passou |\n| `DATE_TOO_FAR` | 422 | O dia escolhido para bloquear fica a mais de 365 dias |\n| `SAME_SLOT` | 422 | O novo horário pedido no reagendamento é o horário atual |\n| `ACTIVE_LIMIT` | 422 | O paciente chegou a um limite de agendamentos ativos futuros da política (`maxActiveBookings`, `maxActiveAppointments` ou `maxActiveExams`) |\n| `CATALOG_LIMIT_REACHED` | 422 | Especialidades, unidades e tipos de exame aceitam 200 itens ativos cada; criar ou reativar além disso é recusado |\n| `SPECIALTY_MISMATCH` | 422 | O médico escolhido não atende a especialidade escolhida |\n| `SELF_BOOKING` | 422 | O médico tentou marcar consulta consigo mesmo |\n| `REASON_REQUIRED` | 422 | O médico precisa informar o motivo ao cancelar uma consulta |\n| `NOT_ELIGIBLE` | 422 | O exame foi cancelado ou ainda não começou, então não recebe resultado |\n| `ISSUED_IN_FUTURE` | 422 | A data de emissão do resultado passa de 5 minutos à frente do relógio da API |\n| `WRONG_RESULT_FORMAT` | 422 | Exame laboratorial recebe `items`; exame de imagem, `report` |\n| `ROUTE_NOT_FOUND` | 404 | A rota ou o método não existe |\n| `PAYLOAD_TOO_LARGE` | 413 | O corpo passou de 100 KB |\n| `TOO_MANY_REQUESTS` | 429 | Muitas requisições do mesmo IP (300 por minuto) ou limite próprio da rota |\n| `INTERNAL_ERROR` | 500 | Erro inesperado no servidor |\n| `SERVER_BUSY` | 503 | Muitas senhas sendo conferidas ao mesmo tempo |\n\n## Autenticação\n\nPeça a conta em `POST /api/users/register`; ela é criada quando a pessoa confirma o link recebido por e-mail em `POST /api/users/verify-email`, que já devolve o token da sessão, sem precisar de login à parte. Depois, entre em `POST /api/users/login` para receber um novo token. As rotas que exigem login mostram um cadeado e recebem o token no cabeçalho:\n\n```http\nAuthorization: Bearer <token>\n```\n\nSem \"Lembrar de mim\", a sessão expira após 12 horas sem uso; com ele, dura 7 dias. Nenhuma sessão passa de 7 dias, e `POST /api/users/logout` encerra a sessão na hora. Quando a sessão não vale mais, a rota responde `401` com `UNAUTHENTICATED`.\n\nO botão **Authorize** desta página envia o token em todas as chamadas de teste. Fora de produção, o token fica salvo neste navegador até você clicar em **Logout**.\n\n## Integração com o laboratório\n\nO laboratório parceiro usa uma chave de API criada pelo administrador em `POST /api/admin/integration-clients`. A chave aparece uma única vez, a API guarda só o hash, e o administrador pode revogá-la a qualquer momento. As rotas do laboratório recebem a chave no cabeçalho, sem sessão:\n\n```http\nX-Api-Key: slab_<prefixo>_<segredo>\n```\n\n`GET /api/integrations/lab/worklist` lista, só pelo código público, os exames do dia que aguardam resultado, e `POST /api/integrations/lab/results` publica o resultado de um deles. Reenviar o mesmo conteúdo não muda nada, e uma correção (`amended`) cria uma nova versão. Cada chave tem um limite próprio de 60 requisições por minuto.\n\n## Contas de exemplo\n\nO seed (`npm run db:seed`) cria uma vez, quando ainda não existem, as contas de exemplo de paciente e de médico. A conta com os três perfis só é criada quando `EXAMPLE_ACCOUNT_RESET=true`:\n\n- Paciente: `paciente@saudemais.test`, senha `paciente-demo-123`.\n- Médico, que também é paciente e passa pela escolha de perfil: `medico@saudemais.test`, senha `medico-demo-123`.\n- Paciente, médico e administrador na mesma conta, para testar os três perfis: `admin@saudemais.com`, senha `completo-demo-123`.\n\nAs contas de paciente e de médico são comuns: seguem as mesmas regras e limites de qualquer conta, nunca são restauradas e o administrador pode editá-las, promovê-las ou desativá-las. A conta com os três perfis aceita qualquer alteração, exceto dar ou tirar os perfis de médico e de administrador, cadastrar usuários, reativar médicos ou administradores, alterar perfis médicos, desativar médicos ou administradores, trocar a própria senha, renomear ou desativar a unidade e a especialidade do próprio perfil médico e criar ou revogar integrações de laboratório (`EXAMPLE_ACCOUNT_RESTRICTED`), porque isso não seria desfeito pela restauração. Ela volta ao original uma vez por dia quando `EXAMPLE_ACCOUNT_RESET=true` e nunca recebe e-mails.\n\n## Rotinas automáticas\n\nUma rotina de manutenção grava o que o tempo já decidiu. Ela aproveita quando o banco já está ativo, no máximo de hora em hora, e roda no mínimo uma vez por dia; por isso, uma mudança abaixo pode levar até um dia para aparecer:\n\n- Pedido de consulta `pending` cujo horário chegou passa a `expired`, e o paciente recebe a notificação `appointment_expired`. Antes disso, as listas já o mostram como `expired`.\n- Exame `confirmed` cujo horário terminou passa a `completed`.\n- Consulta `confirmed` que começou há 72 horas sem registro do médico passa a `completed`, com o sistema como autor no histórico.\n- Sessões vencidas são apagadas, assim como links de redefinição de senha vencidos há mais de 48 horas, notificações com mais de 90 dias e registros de auditoria com mais de 180 dias.\n\n## Datas\n\n- Data e hora, como o início de uma vaga, em ISO 8601 e UTC: `2026-11-20T13:30:00.000Z`.\n- Datas sem horário, como `from` e `to` das vagas, em `YYYY-MM-DD`, no fuso de São Paulo (`America/Sao_Paulo`).\n- Para agendar, envie de volta o `startsAt` recebido na lista de vagas, sem montar o horário no cliente.\n\n## Paginação\n\nAs listas paginadas recebem `page` (a partir de 1) e `pageSize` (até 50) e respondem:\n\n```json\n{ \"items\": [], \"page\": 1, \"pageSize\": 20, \"total\": 0 }\n```",
+    "description": "API do **Saúde+**, sistema de agendamento de consultas e exames com três perfis: paciente, médico e administrador.\n\nAs rotas de negócio ficam sob `/api`. Nesta versão existem o cadastro, o login, o logout, a redefinição de senha, o perfil da própria conta, o catálogo com a administração dele, a administração de usuários, a agenda semanal do médico, a lista de médicos com as vagas livres de cada um, o pedido de consulta com o detalhe, a confirmação, o cancelamento, a conclusão e o registro de falta dela, o início e os agendamentos do paciente, o início e a agenda do médico, as notificações e a integração com o laboratório, além de `/health` e desta documentação. Cada rota lista o que realmente pode devolver.\n\n## Idioma\n\nA API fala português (`pt`) e inglês (`en`). O idioma de cada requisição vem do cabeçalho `Accept-Language`: vale o primeiro idioma suportado pela ordem de preferência e, sem nenhum, o português. Mensagens de sucesso e de erro, inclusive as de validação, saem nesse idioma, e toda resposta traz `Content-Language` com o idioma usado e `Vary: Accept-Language`. O cadastro guarda o idioma da requisição para a conta criada, e cada pessoa pode escolher o seu em `PATCH /api/me` (campo `locale`); esse é o idioma dos e-mails e das tarefas feitas fora de uma requisição. Sem escolha gravada, o e-mail que a própria pessoa pediu (confirmação de cadastro, redefinição de senha) sai no idioma da requisição, e os enviados a outras pessoas (avisos, lembretes, conta criada pela administração) saem em português.\n\nArquivos gerados (PDF e planilha) seguem o idioma da requisição, com datas e números no formato desse idioma.\n\n## Erros\n\nToda resposta de erro tem o mesmo formato:\n\n```json\n{\n  \"message\": \"Dados inválidos.\",\n  \"code\": \"VALIDATION_ERROR\",\n  \"fields\": { \"email\": \"E-mail inválido.\" }\n}\n```\n\n- `message` é um texto no idioma da requisição (`Accept-Language`), pronto para exibir.\n- `code` é estável e serve para o cliente decidir o que fazer ou escolher o próprio texto.\n- `fields` aparece em erros de validação e nos de regra ligados a um campo, com uma mensagem por campo, também no idioma da requisição.\n\n| Status | Quando acontece |\n|---|---|\n| `400` | Corpo, parâmetros ou JSON inválidos |\n| `401` | Sem sessão, sessão expirada, credenciais incorretas ou chave de API inválida |\n| `403` | Conta desativada ou sem o perfil exigido |\n| `404` | Rota, método ou registro inexistente |\n| `409` | Conflito com o estado atual, como e-mail já cadastrado |\n| `422` | Regra de negócio não atendida, como senha atual incorreta |\n| `413` | Corpo maior que 100 KB |\n| `415` | Charset ou codificação do corpo não suportados |\n| `429` | Limite de tentativas atingido; o cabeçalho `RateLimit` diz quando tentar de novo |\n| `500` | Erro interno; os detalhes ficam só nos logs |\n| `503` | Servidor ocupado conferindo senhas; tente de novo em instantes |\n\nUm agendamento de outra pessoa responde `404`, como se não existisse, e um horário já ocupado responde `409`.\n\n## Códigos de erro\n\nCódigos comuns a todas as rotas. Cada rota lista também os códigos específicos dela.\n\n| Código | Status | Significado |\n|---|---|---|\n| `VALIDATION_ERROR` | 400 | Algum campo não passou na validação; veja `fields` |\n| `INVALID_JSON` | 400 | O corpo não é um JSON válido ou não é um objeto ou array |\n| `BAD_REQUEST` | 400 ou 415 | Requisição malformada, como parâmetro de URL inválido, charset ou codificação não suportados |\n| `UNAUTHENTICATED` | 401 | Rota exige login e o token falta, é inválido ou expirou |\n| `FORBIDDEN` | 403 | A conta não tem o perfil exigido pela rota |\n| `EXAMPLE_ACCOUNT_RESTRICTED` | 403 | A conta de exemplo tentou uma alteração que a restauração diária não desfaz; veja Contas de exemplo |\n| `INVALID_API_KEY` | 401 | Rota do laboratório sem a chave `X-Api-Key` ou com chave inválida ou revogada |\n| `INVALID_RESET_TOKEN` | 400 | Link de redefinição de senha inválido, usado ou vencido |\n| `INVALID_VERIFICATION_TOKEN` | 400 | Link de confirmação de e-mail inválido, usado ou vencido |\n| `INVALID_CURRENT_PASSWORD` | 422 | A senha atual informada na troca de senha está errada |\n| `NOT_FOUND` | 404 | O registro pedido não existe |\n| `EMAIL_TAKEN` | 409 | O e-mail já pertence a outra conta, sem distinguir maiúsculas |\n| `NAME_TAKEN` | 409 | Já existe um cadastro com esse nome, sem distinguir maiúsculas |\n| `CODE_TAKEN` | 409 | Já existe um tipo de exame com esse código |\n| `EXAM_TYPE_INACTIVE` | 409 | O tipo de exame está inativo e não pode ter oferta ativa |\n| `IN_USE` | 409 | Há agendamento futuro ativo ligado ao cadastro; ele não pode ser desativado, nem a oferta pode ter a capacidade reduzida abaixo de um lugar ocupado |\n| `COUNCIL_IN_USE` | 409 | A especialidade tem médicos; o conselho não pode mudar |\n| `SELF_OR_LAST_ADMIN` | 409 | O administrador não pode desativar nem rebaixar a si mesmo nem deixar o sistema sem administradores |\n| `USER_INACTIVE` | 403 ou 409 | Conta desativada: login recusado (403) ou ação que exige conta ativa (409) |\n| `REGISTRY_TAKEN` | 409 | O registro profissional já pertence a outro médico |\n| `DOCTOR_PROFILE_EXISTS` | 409 | A conta já tem perfil médico |\n| `HAS_FUTURE_APPOINTMENTS` | 409 | O médico tem consultas futuras que impedem a mudança |\n| `RESET_NOT_SENT` | 409 | Um link de redefinição foi enviado há pouco ou o limite de links foi atingido |\n| `TIME_OFF_EXISTS` | 409 | O médico já bloqueou esse dia |\n| `SLOT_TAKEN` | 409 | O horário escolhido acabou de ser ocupado na agenda do médico |\n| `NO_CAPACITY` | 409 | Não há mais lugares na vaga de exame escolhida |\n| `PATIENT_CONFLICT` | 409 | O paciente já tem um agendamento ativo que coincide com o horário |\n| `RESCHEDULE_WINDOW_CLOSED` | 409 | O agendamento confirmado está dentro da janela da política e só pode ser cancelado, não reagendado |\n| `RESCHEDULE_LIMIT` | 409 | O agendamento já foi reagendado o máximo de vezes da política |\n| `INVALID_STATE` | 409 | O agendamento mudou, já foi confirmado, já começou ou já foi encerrado desde que foi exibido; atualize e tente de novo |\n| `NOT_STARTED` | 409 | A consulta confirmada ainda não começou; conclusão e falta só valem a partir do horário de início |\n| `RESULT_FINAL` | 409 | O exame já tem resultado com outro conteúdo; a correção precisa vir com `status` `amended` |\n| `RESULT_EXISTS` | 409 | O exame já tem resultado com outro `externalId` |\n| `EXTERNAL_ID_TAKEN` | 409 | O `externalId` já foi usado no resultado de outro exame |\n| `SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE` | 422 | A especialidade ou a unidade escolhida está inativa ou não existe |\n| `OVERLAP` | 422 | Faixas de horário do mesmo dia se sobrepõem; veja `fields` |\n| `OUTSIDE_UNIT_HOURS` | 422 | A faixa de horário fica fora do horário da unidade; veja `fields` |\n| `OUTSIDE_AVAILABILITY` | 422 | O horário não é uma vaga gerada pela agenda do médico, cai num dia bloqueado por ele ou, no exame, não é uma vaga do horário da unidade |\n| `PAST_DATE` | 422 | O dia escolhido para bloquear ou desbloquear já passou |\n| `DATE_TOO_FAR` | 422 | O dia escolhido para bloquear fica a mais de 365 dias |\n| `SAME_SLOT` | 422 | O novo horário pedido no reagendamento é o horário atual |\n| `ACTIVE_LIMIT` | 422 | O paciente chegou a um limite de agendamentos ativos futuros da política (`maxActiveBookings`, `maxActiveAppointments` ou `maxActiveExams`) |\n| `CATALOG_LIMIT_REACHED` | 422 | Especialidades, unidades e tipos de exame aceitam 200 itens ativos cada; criar ou reativar além disso é recusado |\n| `SPECIALTY_MISMATCH` | 422 | O médico escolhido não atende a especialidade escolhida |\n| `SELF_BOOKING` | 422 | O médico tentou marcar consulta consigo mesmo |\n| `REASON_REQUIRED` | 422 | O médico precisa informar o motivo ao cancelar uma consulta |\n| `NOT_ELIGIBLE` | 422 | O exame foi cancelado ou ainda não começou, então não recebe resultado |\n| `ISSUED_IN_FUTURE` | 422 | A data de emissão do resultado passa de 5 minutos à frente do relógio da API |\n| `WRONG_RESULT_FORMAT` | 422 | Exame laboratorial recebe `items`; exame de imagem, `report` |\n| `ROUTE_NOT_FOUND` | 404 | A rota ou o método não existe |\n| `PAYLOAD_TOO_LARGE` | 413 | O corpo passou de 100 KB |\n| `TOO_MANY_REQUESTS` | 429 | Muitas requisições do mesmo IP (300 por minuto) ou limite próprio da rota |\n| `INTERNAL_ERROR` | 500 | Erro inesperado no servidor |\n| `SERVER_BUSY` | 503 | Muitas senhas sendo conferidas ao mesmo tempo |\n\n## Autenticação\n\nPeça a conta em `POST /api/users/register`; ela é criada quando a pessoa confirma o link recebido por e-mail em `POST /api/users/verify-email`, que já devolve o token da sessão, sem precisar de login à parte. Depois, entre em `POST /api/users/login` para receber um novo token. As rotas que exigem login mostram um cadeado e recebem o token no cabeçalho:\n\n```http\nAuthorization: Bearer <token>\n```\n\nSem \"Lembrar de mim\", a sessão expira após 12 horas sem uso; com ele, dura 7 dias. Nenhuma sessão passa de 7 dias, e `POST /api/users/logout` encerra a sessão na hora. Quando a sessão não vale mais, a rota responde `401` com `UNAUTHENTICATED`.\n\nO botão **Authorize** desta página envia o token em todas as chamadas de teste. Fora de produção, o token fica salvo neste navegador até você clicar em **Logout**.\n\n## Integração com o laboratório\n\nO laboratório parceiro usa uma chave de API criada pelo administrador em `POST /api/admin/integration-clients`. A chave aparece uma única vez, a API guarda só o hash, e o administrador pode revogá-la a qualquer momento. As rotas do laboratório recebem a chave no cabeçalho, sem sessão:\n\n```http\nX-Api-Key: slab_<prefixo>_<segredo>\n```\n\n`GET /api/integrations/lab/worklist` lista, só pelo código público, os exames do dia que aguardam resultado, e `POST /api/integrations/lab/results` publica o resultado de um deles. Reenviar o mesmo conteúdo não muda nada, e uma correção (`amended`) cria uma nova versão. Cada chave tem um limite próprio de 60 requisições por minuto.\n\n## Contas de exemplo\n\nO seed (`npm run db:seed`) cria uma vez, quando ainda não existem, as contas de exemplo de paciente e de médico. A conta com os três perfis só é criada quando `EXAMPLE_ACCOUNT_RESET=true`:\n\n- Paciente: `paciente@saudemais.test`, senha `paciente-demo-123`.\n- Médico, que também é paciente e passa pela escolha de perfil: `medico@saudemais.test`, senha `medico-demo-123`.\n- Paciente, médico e administrador na mesma conta, para testar os três perfis: `admin@saudemais.com`, senha `completo-demo-123`.\n\nAs contas de paciente e de médico são comuns: seguem as mesmas regras e limites de qualquer conta, nunca são restauradas e o administrador pode editá-las, promovê-las ou desativá-las. A conta com os três perfis aceita qualquer alteração, exceto dar ou tirar os perfis de médico e de administrador, cadastrar usuários, reativar médicos ou administradores, alterar perfis médicos, desativar médicos ou administradores, trocar a própria senha, renomear ou desativar a unidade e a especialidade do próprio perfil médico e criar ou revogar integrações de laboratório e criar ou apagar fechamentos de unidades (`EXAMPLE_ACCOUNT_RESTRICTED`), porque isso não seria desfeito pela restauração. Ela volta ao original uma vez por dia quando `EXAMPLE_ACCOUNT_RESET=true` e nunca recebe e-mails.\n\n## Rotinas automáticas\n\nUma rotina de manutenção grava o que o tempo já decidiu. Ela aproveita quando o banco já está ativo, no máximo de hora em hora, e roda no mínimo uma vez por dia; por isso, uma mudança abaixo pode levar até um dia para aparecer:\n\n- Pedido de consulta `pending` cujo horário chegou passa a `expired`, e o paciente recebe a notificação `appointment_expired`. Antes disso, as listas já o mostram como `expired`.\n- Exame `confirmed` cujo horário terminou passa a `completed`.\n- Consulta `confirmed` que começou há 72 horas sem registro do médico passa a `completed`, com o sistema como autor no histórico.\n- Sessões vencidas são apagadas, assim como links de redefinição de senha vencidos há mais de 48 horas, notificações com mais de 90 dias e registros de auditoria com mais de 180 dias.\n\n## Datas\n\n- Data e hora, como o início de uma vaga, em ISO 8601 e UTC: `2026-11-20T13:30:00.000Z`.\n- Datas sem horário, como `from` e `to` das vagas, em `YYYY-MM-DD`, no fuso de São Paulo (`America/Sao_Paulo`).\n- Para agendar, envie de volta o `startsAt` recebido na lista de vagas, sem montar o horário no cliente.\n\n## Paginação\n\nAs listas paginadas recebem `page` (a partir de 1) e `pageSize` (até 50) e respondem:\n\n```json\n{ \"items\": [], \"page\": 1, \"pageSize\": 20, \"total\": 0 }\n```",
     "contact": {
       "name": "Plovatto",
       "url": "https://github.com/Plovatto"
@@ -2040,6 +2040,34 @@
                 "body": "The system will be down on Saturday from 2 to 4 a.m."
               }
             }
+          },
+          "audienceUnitIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "maxItems": 50,
+            "default": [],
+            "description": "Unidades do público, sem repetição, até 50. Paciente entra com agendamento ativo futuro ou dos últimos 12 meses na unidade; médico, pela unidade em que atende. Vazio: todas. Não se aplica a administradores.",
+            "example": [
+              "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f31"
+            ]
+          },
+          "audienceSpecialtyIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "maxItems": 50,
+            "default": [],
+            "description": "Especialidades do público, sem repetição, até 50. Paciente entra com consulta ativa futura ou dos últimos 12 meses na especialidade (exames não têm especialidade); médico, pela especialidade dele. Com unidades também, o mesmo agendamento ou perfil precisa casar as duas. Vazio: todas.",
+            "example": [
+              "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f32"
+            ]
           }
         },
         "required": [
@@ -2057,7 +2085,11 @@
             "doctor"
           ],
           "startsAt": "2026-11-28T12:00:00.000Z",
-          "endsAt": "2026-11-29T12:00:00.000Z"
+          "endsAt": "2026-11-29T12:00:00.000Z",
+          "audienceUnitIds": [
+            "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f31"
+          ],
+          "audienceSpecialtyIds": []
         }
       },
       "UpdateAnnouncementRequest": {
@@ -2174,6 +2206,32 @@
                 "body": "The system will be down on Saturday from 2 to 4 a.m."
               }
             }
+          },
+          "audienceUnitIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "maxItems": 50,
+            "description": "Unidades do público, sem repetição, até 50. Paciente entra com agendamento ativo futuro ou dos últimos 12 meses na unidade; médico, pela unidade em que atende. Vazio: todas. Não se aplica a administradores.",
+            "example": [
+              "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f31"
+            ]
+          },
+          "audienceSpecialtyIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "maxItems": 50,
+            "description": "Especialidades do público, sem repetição, até 50. Paciente entra com consulta ativa futura ou dos últimos 12 meses na especialidade (exames não têm especialidade); médico, pela especialidade dele. Com unidades também, o mesmo agendamento ou perfil precisa casar as duas. Vazio: todas.",
+            "example": [
+              "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f32"
+            ]
           }
         },
         "additionalProperties": false,
@@ -2315,6 +2373,40 @@
               ]
             },
             "description": "Traduções revisadas feitas sobre um texto original que mudou depois; continuam aparecendo até serem revisadas de novo."
+          },
+          "audienceUnitIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Unidades do público; vazio é todas."
+          },
+          "audienceSpecialtyIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Especialidades do público; vazio é todas."
+          },
+          "seenCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Pessoas que já receberam o comunicado na tela. Quando o público inclui pacientes e tem unidades ou especialidades, contagens de 1 a 4 vêm como `null` para não expor quem se consultou ali.",
+            "example": 120
+          },
+          "dismissedCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Pessoas que dispensaram o comunicado. Quando o público inclui pacientes e tem unidades ou especialidades, contagens de 1 a 4 vêm como `null` para não expor quem se consultou ali.",
+            "example": 35
           }
         },
         "required": [
@@ -2323,6 +2415,10 @@
           "body",
           "severity",
           "audienceRoles",
+          "audienceUnitIds",
+          "audienceSpecialtyIds",
+          "seenCount",
+          "dismissedCount",
           "startsAt",
           "endsAt",
           "status",
@@ -7085,6 +7181,1562 @@
           "attendanceConfirmedAt"
         ]
       },
+      "DoctorInsights": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date",
+                "description": "Primeiro dia, no fuso de São Paulo.",
+                "example": "2026-10-21"
+              },
+              "to": {
+                "type": "string",
+                "format": "date",
+                "description": "Último dia, incluído.",
+                "example": "2026-11-19"
+              },
+              "days": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "example": 30
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "days"
+            ]
+          },
+          "previousPeriod": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date",
+                "description": "Primeiro dia, no fuso de São Paulo.",
+                "example": "2026-10-21"
+              },
+              "to": {
+                "type": "string",
+                "format": "date",
+                "description": "Último dia, incluído.",
+                "example": "2026-11-19"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "description": "O período de mesmo tamanho logo antes, para as variações."
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas que começam no período, menos os pedidos não confirmados a tempo.",
+                "example": 40
+              },
+              "completed": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas concluídas.",
+                "example": 31
+              },
+              "noShow": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Faltas registradas.",
+                "example": 3
+              },
+              "cancelled": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas canceladas por qualquer pessoa.",
+                "example": 6
+              },
+              "booked": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Horários ocupados: consultas não canceladas e não expiradas.",
+                "example": 34
+              },
+              "offered": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Horários oferecidos pela agenda semanal atual, sem os dias de folga e respeitando o horário da unidade.",
+                "example": 48
+              },
+              "medianConfirmHours": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Mediana, em horas, entre o pedido e a confirmação das consultas; nula sem confirmações.",
+                "example": 5.5
+              },
+              "newPatients": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Pacientes cuja primeira consulta concluída com o médico caiu no período.",
+                "example": 9
+              },
+              "returningPatients": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Pacientes com consulta concluída no período que já tinham sido atendidos antes.",
+                "example": 20
+              },
+              "cancelledByPatient": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Canceladas pelo paciente.",
+                "example": 4
+              },
+              "cancelledByDoctor": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Canceladas pelo médico.",
+                "example": 2
+              },
+              "noShowRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Faltas sobre concluídas mais faltas. De 0 a 1; nula sem base.",
+                "example": 0.088
+              },
+              "cancellationRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Canceladas sobre o total. De 0 a 1; nula sem base.",
+                "example": 0.15
+              },
+              "patientCancellationRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Canceladas pelo paciente sobre o total. De 0 a 1; nula sem base.",
+                "example": 0.1
+              },
+              "doctorCancellationRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Canceladas pelo médico sobre o total. De 0 a 1; nula sem base.",
+                "example": 0.05
+              },
+              "occupancyRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Horários ocupados sobre oferecidos, no máximo 1. De 0 a 1; nula sem base.",
+                "example": 0.708
+              }
+            },
+            "required": [
+              "total",
+              "completed",
+              "noShow",
+              "cancelled",
+              "booked",
+              "offered",
+              "medianConfirmHours",
+              "newPatients",
+              "returningPatients",
+              "cancelledByPatient",
+              "cancelledByDoctor",
+              "noShowRate",
+              "cancellationRate",
+              "patientCancellationRate",
+              "doctorCancellationRate",
+              "occupancyRate"
+            ],
+            "description": "Totais e taxas de um período."
+          },
+          "previous": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas que começam no período, menos os pedidos não confirmados a tempo.",
+                "example": 40
+              },
+              "completed": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas concluídas.",
+                "example": 31
+              },
+              "noShow": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Faltas registradas.",
+                "example": 3
+              },
+              "cancelled": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas canceladas por qualquer pessoa.",
+                "example": 6
+              },
+              "booked": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Horários ocupados: consultas não canceladas e não expiradas.",
+                "example": 34
+              },
+              "offered": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Horários oferecidos pela agenda semanal atual, sem os dias de folga e respeitando o horário da unidade.",
+                "example": 48
+              },
+              "medianConfirmHours": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Mediana, em horas, entre o pedido e a confirmação das consultas; nula sem confirmações.",
+                "example": 5.5
+              },
+              "newPatients": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Pacientes cuja primeira consulta concluída com o médico caiu no período.",
+                "example": 9
+              },
+              "returningPatients": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Pacientes com consulta concluída no período que já tinham sido atendidos antes.",
+                "example": 20
+              },
+              "cancelledByPatient": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Canceladas pelo paciente.",
+                "example": 4
+              },
+              "cancelledByDoctor": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Canceladas pelo médico.",
+                "example": 2
+              },
+              "noShowRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Faltas sobre concluídas mais faltas. De 0 a 1; nula sem base.",
+                "example": 0.088
+              },
+              "cancellationRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Canceladas sobre o total. De 0 a 1; nula sem base.",
+                "example": 0.15
+              },
+              "patientCancellationRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Canceladas pelo paciente sobre o total. De 0 a 1; nula sem base.",
+                "example": 0.1
+              },
+              "doctorCancellationRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Canceladas pelo médico sobre o total. De 0 a 1; nula sem base.",
+                "example": 0.05
+              },
+              "occupancyRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Horários ocupados sobre oferecidos, no máximo 1. De 0 a 1; nula sem base.",
+                "example": 0.708
+              }
+            },
+            "required": [
+              "total",
+              "completed",
+              "noShow",
+              "cancelled",
+              "booked",
+              "offered",
+              "medianConfirmHours",
+              "newPatients",
+              "returningPatients",
+              "cancelledByPatient",
+              "cancelledByDoctor",
+              "noShowRate",
+              "cancellationRate",
+              "patientCancellationRate",
+              "doctorCancellationRate",
+              "occupancyRate"
+            ],
+            "description": "Totais e taxas de um período."
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "example": "2026-11-19"
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Consultas que começam no período, menos os pedidos não confirmados a tempo.",
+                  "example": 40
+                },
+                "completed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Consultas concluídas.",
+                  "example": 31
+                },
+                "noShow": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Faltas registradas.",
+                  "example": 3
+                },
+                "cancelled": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Consultas canceladas por qualquer pessoa.",
+                  "example": 6
+                },
+                "booked": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Horários ocupados: consultas não canceladas e não expiradas.",
+                  "example": 34
+                },
+                "offered": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Horários oferecidos pela agenda semanal atual, sem os dias de folga e respeitando o horário da unidade.",
+                  "example": 48
+                },
+                "medianConfirmHours": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Mediana, em horas, entre o pedido e a confirmação das consultas; nula sem confirmações.",
+                  "example": 5.5
+                },
+                "newPatients": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Pacientes cuja primeira consulta concluída com o médico caiu no período.",
+                  "example": 9
+                },
+                "returningPatients": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Pacientes com consulta concluída no período que já tinham sido atendidos antes.",
+                  "example": 20
+                }
+              },
+              "required": [
+                "date",
+                "total",
+                "completed",
+                "noShow",
+                "cancelled",
+                "booked",
+                "offered",
+                "medianConfirmHours",
+                "newPatients",
+                "returningPatients"
+              ]
+            },
+            "description": "Um ponto por dia do período, do mais antigo para o mais recente, para os minigráficos."
+          }
+        },
+        "required": [
+          "period",
+          "previousPeriod",
+          "current",
+          "previous",
+          "series"
+        ]
+      },
+      "DoctorPatientSummary": {
+        "type": "object",
+        "properties": {
+          "patient": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "fullName": {
+                "type": "string",
+                "example": "Ana Maria Silva"
+              },
+              "age": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Idade em anos completos hoje, no fuso de São Paulo; nula sem data de nascimento.",
+                "example": 35
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "+5511987654321"
+              },
+              "email": {
+                "type": "string",
+                "example": "ana.silva@email.com"
+              }
+            },
+            "required": [
+              "id",
+              "fullName",
+              "age",
+              "phone",
+              "email"
+            ]
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "completed": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas concluídas com qualquer médico da clínica.",
+                "example": 6
+              },
+              "noShow": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Faltas registradas com qualquer médico da clínica.",
+                "example": 1
+              },
+              "upcoming": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas pendentes ou confirmadas que ainda não começaram.",
+                "example": 1
+              }
+            },
+            "required": [
+              "completed",
+              "noShow",
+              "upcoming"
+            ],
+            "description": "Totais das consultas do paciente na clínica."
+          },
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "bloodPressure": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/BloodPressureReading"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "A pressão mais recente; nula sem registro."
+              },
+              "weight": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/WeightReading"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "O peso mais recente; nulo sem registro."
+              }
+            },
+            "required": [
+              "bloodPressure",
+              "weight"
+            ],
+            "description": "As medidas mais recentes registradas nas consultas."
+          },
+          "series": {
+            "type": "object",
+            "properties": {
+              "bloodPressure": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BloodPressureReading"
+                },
+                "description": "Pressões registradas nas consultas, para o gráfico de evolução. Até 12 medidas, da mais antiga para a mais recente."
+              },
+              "weight": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WeightReading"
+                },
+                "description": "Pesos registrados nas consultas, para o gráfico de evolução. Até 12 medidas, da mais antiga para a mais recente."
+              }
+            },
+            "required": [
+              "bloodPressure",
+              "weight"
+            ],
+            "description": "Séries de medidas para os gráficos de tendência."
+          }
+        },
+        "required": [
+          "patient",
+          "counts",
+          "metrics",
+          "series"
+        ]
+      },
+      "PatientTimelineEntry": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "appointment"
+                ],
+                "description": "Consulta com qualquer médico da clínica, no horário marcado."
+              },
+              "id": {
+                "type": "string",
+                "description": "Identificador do registro, único dentro do tipo.",
+                "example": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Momento que ordena a linha do tempo."
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "confirmed",
+                  "cancelled",
+                  "completed",
+                  "no_show",
+                  "expired"
+                ],
+                "description": "Situação da consulta. Pedido pendente cujo horário já chegou aparece como `expired`.",
+                "example": "completed"
+              },
+              "visitType": {
+                "type": "string",
+                "enum": [
+                  "first_visit",
+                  "routine",
+                  "follow_up",
+                  "exam_review"
+                ],
+                "description": "Tipo de consulta: primeira consulta (`first_visit`), rotina (`routine`), retorno (`follow_up`) ou avaliação de exames (`exam_review`).",
+                "example": "first_visit"
+              },
+              "specialty": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
+                    "example": "Cardiologia"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              },
+              "doctor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "fullName": {
+                    "type": "string",
+                    "example": "Ana Maria Silva"
+                  }
+                },
+                "required": [
+                  "id",
+                  "fullName"
+                ],
+                "example": {
+                  "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+                  "fullName": "Dr. Carlos Mendes"
+                }
+              },
+              "own": {
+                "type": "boolean",
+                "description": "Se a consulta é com o médico logado.",
+                "example": true
+              },
+              "attendanceConfirmedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "Quando o paciente confirmou que vai comparecer, pelo link do lembrete ou pelo app; nulo enquanto não confirmou. Volta a nulo se o agendamento for reagendado ou cancelado.",
+                "example": null
+              },
+              "cancellation": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "byRole": {
+                    "type": "string",
+                    "enum": [
+                      "patient",
+                      "doctor",
+                      "admin",
+                      "system"
+                    ],
+                    "description": "Quem cancelou: paciente, médico, administrador (desativação) ou sistema.",
+                    "example": "patient"
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Motivo informado; obrigatório quando o médico cancela. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original."
+                  },
+                  "late": {
+                    "type": "boolean",
+                    "description": "Se o paciente cancelou uma confirmada dentro da janela da política."
+                  },
+                  "cancelledAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "byRole",
+                  "reason",
+                  "late",
+                  "cancelledAt"
+                ],
+                "description": "Dados do cancelamento, só nas consultas do médico logado; nulo nas demais e enquanto não foi cancelada."
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "at",
+              "status",
+              "visitType",
+              "specialty",
+              "doctor",
+              "own",
+              "attendanceConfirmedAt",
+              "cancellation"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "exam"
+                ],
+                "description": "Exame agendado, no horário marcado."
+              },
+              "id": {
+                "type": "string",
+                "description": "Identificador do registro, único dentro do tipo.",
+                "example": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Momento que ordena a linha do tempo."
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "confirmed",
+                  "cancelled",
+                  "completed",
+                  "no_show",
+                  "expired"
+                ],
+                "example": "completed"
+              },
+              "examType": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "lab",
+                      "imaging"
+                    ],
+                    "description": "`lab` para exames laboratoriais, `imaging` para imagem."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
+                    "example": "Hemograma"
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "name"
+                ]
+              },
+              "unit": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
+                    "example": "Unidade Central"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              },
+              "hasResult": {
+                "type": "boolean",
+                "description": "Se o laboratório já publicou o resultado.",
+                "example": true
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "at",
+              "status",
+              "examType",
+              "unit",
+              "hasResult"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "result"
+                ],
+                "description": "Chegada de uma versão de resultado de exame, sem o conteúdo; os valores ficam na rota de resultados."
+              },
+              "id": {
+                "type": "string",
+                "description": "Identificador do registro, único dentro do tipo.",
+                "example": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Momento que ordena a linha do tempo."
+              },
+              "examId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "O exame do resultado."
+              },
+              "examType": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "lab",
+                      "imaging"
+                    ],
+                    "description": "`lab` para exames laboratoriais, `imaging` para imagem."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
+                    "example": "Hemograma"
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "name"
+                ]
+              },
+              "version": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "example": 1
+              },
+              "amended": {
+                "type": "boolean",
+                "description": "Se a versão retifica uma anterior.",
+                "example": false
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "at",
+              "examId",
+              "examType",
+              "version",
+              "amended"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "metric"
+                ],
+                "description": "Medidas registradas ao concluir uma consulta."
+              },
+              "id": {
+                "type": "string",
+                "description": "Identificador do registro, único dentro do tipo.",
+                "example": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Momento que ordena a linha do tempo."
+              },
+              "appointmentId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "A consulta em que as medidas foram registradas."
+              },
+              "systolic": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 50,
+                "maximum": 300,
+                "description": "Pressão sistólica, em mmHg.",
+                "example": 120
+              },
+              "diastolic": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 30,
+                "maximum": 200,
+                "description": "Pressão diastólica, em mmHg.",
+                "example": 80
+              },
+              "weightKg": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 500,
+                "description": "Peso, em kg, com até duas casas decimais.",
+                "example": 72.4
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "at",
+              "appointmentId",
+              "systolic",
+              "diastolic",
+              "weightKg"
+            ]
+          }
+        ]
+      },
+      "PatientTimelinePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientTimelineEntry"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Envie em `cursor` para buscar os registros seguintes. Nulo quando não há mais."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "AnnouncementReachRequest": {
+        "type": "object",
+        "properties": {
+          "audienceRoles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "patient",
+                "doctor",
+                "admin"
+              ]
+            },
+            "minItems": 1,
+            "description": "Perfis que veem o comunicado, sem repetição.",
+            "example": [
+              "patient",
+              "doctor"
+            ]
+          },
+          "audienceUnitIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "maxItems": 50,
+            "default": [],
+            "description": "Unidades do público, sem repetição, até 50. Paciente entra com agendamento ativo futuro ou dos últimos 12 meses na unidade; médico, pela unidade em que atende. Vazio: todas. Não se aplica a administradores.",
+            "example": [
+              "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f31"
+            ]
+          },
+          "audienceSpecialtyIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "maxItems": 50,
+            "default": [],
+            "description": "Especialidades do público, sem repetição, até 50. Paciente entra com consulta ativa futura ou dos últimos 12 meses na especialidade (exames não têm especialidade); médico, pela especialidade dele. Com unidades também, o mesmo agendamento ou perfil precisa casar as duas. Vazio: todas.",
+            "example": [
+              "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f32"
+            ]
+          }
+        },
+        "required": [
+          "audienceRoles"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "audienceRoles": [
+            "patient"
+          ],
+          "audienceUnitIds": [
+            "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f31"
+          ],
+          "audienceSpecialtyIds": []
+        }
+      },
+      "AnnouncementReach": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Contas ativas que veriam o comunicado agora, sem contar a mesma pessoa duas vezes. Quando o público inclui pacientes e tem unidades ou especialidades, contagens de 1 a 4 vêm como `null` para não expor quem se consultou ali.",
+            "example": 42
+          }
+        },
+        "required": [
+          "users"
+        ]
+      },
+      "UnitClosureImpactRequest": {
+        "type": "object",
+        "properties": {
+          "unitIds": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "Unidades fechadas, sem repetição; `null` fecha todas as unidades.",
+            "example": null
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Primeiro dia fechado, no fuso de São Paulo.",
+            "example": "2026-12-24"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Último dia fechado; no máximo 60 dias contando o primeiro.",
+            "example": "2026-12-25"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          }
+        },
+        "required": [
+          "unitIds",
+          "startsOn",
+          "endsOn"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "unitIds": null,
+          "startsOn": "2026-12-24",
+          "endsOn": "2026-12-25",
+          "page": 1,
+          "pageSize": 10
+        }
+      },
+      "CreateUnitClosureRequest": {
+        "type": "object",
+        "properties": {
+          "unitIds": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "Unidades fechadas, sem repetição; `null` fecha todas as unidades.",
+            "example": null
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Primeiro dia fechado, no fuso de São Paulo.",
+            "example": "2026-12-24"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Último dia fechado; no máximo 60 dias contando o primeiro.",
+            "example": "2026-12-25"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "holiday",
+              "maintenance",
+              "other"
+            ],
+            "description": "Tipo: feriado (`holiday`), manutenção (`maintenance`) ou outro (`other`)."
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Motivo, mostrado ao médico e como motivo do cancelamento ao paciente.",
+            "example": "Recesso de fim de ano"
+          },
+          "cancelAffected": {
+            "type": "boolean",
+            "default": true,
+            "description": "Cancela na hora os agendamentos pendentes e confirmados das unidades no período, avisando pacientes e médicos. Padrão `true`."
+          }
+        },
+        "required": [
+          "unitIds",
+          "startsOn",
+          "endsOn",
+          "kind",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "unitIds": null,
+          "startsOn": "2026-12-24",
+          "endsOn": "2026-12-25",
+          "kind": "holiday",
+          "reason": "Recesso de fim de ano",
+          "cancelAffected": true
+        }
+      },
+      "ImportHolidaysRequest": {
+        "type": "object",
+        "properties": {
+          "dates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date",
+              "description": "Data de um feriado nacional.",
+              "example": "2027-01-01"
+            },
+            "minItems": 1,
+            "maxItems": 13
+          },
+          "cancelAffected": {
+            "type": "boolean",
+            "default": true,
+            "description": "Cancela na hora os agendamentos pendentes e confirmados das unidades no período, avisando pacientes e médicos. Padrão `true`."
+          }
+        },
+        "required": [
+          "dates"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "dates": [
+            "2027-01-01",
+            "2027-04-21"
+          ],
+          "cancelAffected": true
+        }
+      },
+      "UnitClosure": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string",
+                "example": "Unidade Centro"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "description": "Unidade fechada; `null` quando vale para todas."
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Primeiro dia fechado.",
+            "example": "2026-12-24"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Último dia fechado.",
+            "example": "2026-12-25"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "holiday",
+              "maintenance",
+              "other"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "Motivo. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.",
+            "example": "Recesso de fim de ano"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deletable": {
+            "type": "boolean",
+            "description": "Se ainda não começou e pode ser apagado."
+          }
+        },
+        "required": [
+          "id",
+          "unit",
+          "startsOn",
+          "endsOn",
+          "kind",
+          "reason",
+          "createdAt",
+          "deletable"
+        ]
+      },
+      "UnitClosurePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnitClosure"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ]
+      },
+      "CreatedUnitClosures": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnitClosure"
+            },
+            "description": "Fechamentos do pedido, inclusive os que já existiam."
+          },
+          "cancelledBookings": {
+            "type": "integer",
+            "description": "Agendamentos cancelados por este pedido.",
+            "example": 3
+          }
+        },
+        "required": [
+          "items",
+          "cancelledBookings"
+        ]
+      },
+      "UnitClosureAffectedBooking": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "appointment",
+              "exam"
+            ]
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "patientName": {
+            "type": "string",
+            "example": "Maria Souza"
+          },
+          "unit": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string",
+                "example": "Unidade Centro"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "doctorName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Médico da consulta; `null` em exames."
+          },
+          "examName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Exame; `null` em consultas.",
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "startsAt",
+          "patientName",
+          "unit",
+          "doctorName",
+          "examName"
+        ]
+      },
+      "UnitClosureImpact": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnitClosureAffectedBooking"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ]
+      },
+      "NationalHoliday": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Data do feriado.",
+            "example": "2027-01-01"
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "new_year",
+              "carnival_monday",
+              "carnival_tuesday",
+              "good_friday",
+              "tiradentes",
+              "labour_day",
+              "corpus_christi",
+              "independence_day",
+              "our_lady_aparecida",
+              "all_souls_day",
+              "republic_day",
+              "black_consciousness_day",
+              "christmas"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Nome no idioma da requisição.",
+            "example": "Confraternização Universal"
+          },
+          "optional": {
+            "type": "boolean",
+            "description": "Ponto facultativo (Carnaval e Corpus Christi)."
+          },
+          "registered": {
+            "type": "boolean",
+            "description": "Se já há um fechamento de todas as unidades neste dia."
+          },
+          "past": {
+            "type": "boolean",
+            "description": "Se a data já passou e não pode mais ser importada."
+          },
+          "affectedBookings": {
+            "type": "integer",
+            "description": "Agendamentos ativos neste dia, em todas as unidades."
+          }
+        },
+        "required": [
+          "date",
+          "key",
+          "name",
+          "optional",
+          "registered",
+          "past",
+          "affectedBookings"
+        ]
+      },
+      "NationalHolidays": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "example": 2027
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NationalHoliday"
+            }
+          }
+        },
+        "required": [
+          "year",
+          "items"
+        ]
+      },
+      "DoctorUnitClosure": {
+        "type": "object",
+        "properties": {
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Primeiro dia fechado.",
+            "example": "2026-12-24"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Último dia fechado.",
+            "example": "2026-12-25"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "holiday",
+              "maintenance",
+              "other"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "Motivo. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original.",
+            "example": "Recesso de fim de ano"
+          },
+          "allUnits": {
+            "type": "boolean",
+            "description": "Se o fechamento vale para todas as unidades."
+          }
+        },
+        "required": [
+          "startsOn",
+          "endsOn",
+          "kind",
+          "reason",
+          "allUnits"
+        ]
+      },
+      "DoctorUnitClosures": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoctorUnitClosure"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "IssueClinicalDocumentRequest": {
         "oneOf": [
           {
@@ -7901,6 +9553,10 @@
                 "translation_glossary.created",
                 "translation_glossary.updated",
                 "translation_glossary.deleted",
+                "patient_chart.read",
+                "unit_closure.created",
+                "unit_closure.deleted",
+                "unit_closure.bookings_cancelled",
                 "clinical_document.issued",
                 "clinical_document.revoked",
                 "clinical_document.read"
@@ -10494,7 +12150,7 @@
       "get": {
         "operationId": "adminListAnnouncements",
         "summary": "Listar comunicados",
-        "description": "Lista paginada dos comunicados, do mais novo para o mais antigo, com a situação de cada um calculada na hora (`scheduled`, `active` ou `ended`). `status` filtra por situação. Limite: 120 requisições por minuto por IP.",
+        "description": "Lista paginada dos comunicados, do mais novo para o mais antigo, com a situação de cada um calculada na hora (`scheduled`, `active` ou `ended`), o público (perfis, unidades e especialidades) e quantas pessoas já o viram (`seenCount`) e dispensaram (`dismissedCount`). `status` filtra por situação. Limite: 120 requisições por minuto por IP.",
         "tags": [
           "Administração"
         ],
@@ -10633,7 +12289,7 @@
       "post": {
         "operationId": "adminCreateAnnouncement",
         "summary": "Criar comunicado",
-        "description": "Cria um comunicado para os perfis escolhidos. Sem `startsAt`, ele entra no ar agora; sem `endsAt`, fica até ser apagado. O texto é simples e aparece como foi escrito. Registra `announcement.created` na auditoria. Limite: 60 requisições por minuto por IP.",
+        "description": "Cria um comunicado para os perfis escolhidos e, se enviadas, só para as unidades e especialidades indicadas. Unidade ou especialidade inexistente, ou público só de administradores com unidades ou especialidades, devolvem 400. Sem `startsAt`, ele entra no ar agora; sem `endsAt`, fica até ser apagado. O texto é simples e aparece como foi escrito. Registra `announcement.created` na auditoria. Limite: 60 requisições por minuto por IP.",
         "tags": [
           "Administração"
         ],
@@ -10747,7 +12403,7 @@
       "patch": {
         "operationId": "adminUpdateAnnouncement",
         "summary": "Alterar comunicado",
-        "description": "Altera só os campos enviados; `endsAt: null` remove o fim. O fim precisa continuar depois do início. Registra `announcement.updated` na auditoria, com os nomes dos campos alterados. Limite: 60 requisições por minuto por IP.",
+        "description": "Altera só os campos enviados; `endsAt: null` remove o fim e uma lista de unidades ou especialidades substitui a anterior (vazia: todas). O fim precisa continuar depois do início. Registra `announcement.updated` na auditoria, com os nomes dos campos alterados. Limite: 60 requisições por minuto por IP.",
         "tags": [
           "Administração"
         ],
@@ -11005,7 +12661,7 @@
       "get": {
         "operationId": "listAnnouncements",
         "summary": "Ver os comunicados no ar",
-        "description": "Comunicados no ar agora para o perfil da área aberta (`role`, um perfil da conta), no máximo 5: os críticos primeiro e, dentro de cada grupo, os de início mais recente. Uma conta só vê os comunicados dos perfis dela. O cliente pode consultar ao abrir a área e ao voltar o foco. Limite: 120 requisições por minuto por IP.",
+        "description": "Comunicados no ar agora para o perfil da área aberta (`role`, um perfil da conta), no máximo 5: os críticos primeiro e, dentro de cada grupo, os de início mais recente. Uma conta só vê os comunicados dos perfis dela. Unidades e especialidades restringem o público: paciente entra com agendamento ativo futuro ou dos últimos 12 meses ali; médico, pela unidade e especialidade em que atende; administrador vê tudo o que é para administradores. Comunicados dispensados pela conta não voltam, em nenhum dispositivo. Cada comunicado devolvido conta como visto pela conta, uma vez só, para as métricas. O cliente pode consultar ao abrir a área e ao voltar o foco. Limite: 120 requisições por minuto por IP.",
         "tags": [
           "Notificações"
         ],
@@ -11237,7 +12893,7 @@
             }
           },
           "422": {
-            "description": "Vaga inexistente (`OUTSIDE_AVAILABILITY`), limite de agendamentos ativos (`ACTIVE_LIMIT`), especialidade que o médico não atende (`SPECIALTY_MISMATCH`) ou consulta consigo mesmo (`SELF_BOOKING`).",
+            "description": "Vaga inexistente (`OUTSIDE_AVAILABILITY`), unidade fechada no dia (`UNIT_CLOSED`), limite de agendamentos ativos (`ACTIVE_LIMIT`), especialidade que o médico não atende (`SPECIALTY_MISMATCH`) ou consulta consigo mesmo (`SELF_BOOKING`).",
             "content": {
               "application/json": {
                 "example": {
@@ -12175,7 +13831,7 @@
             }
           },
           "422": {
-            "description": "A nova vaga não existe (`OUTSIDE_AVAILABILITY`) ou é o horário atual (`SAME_SLOT`).",
+            "description": "A nova vaga não existe (`OUTSIDE_AVAILABILITY`), cai em dia de unidade fechada (`UNIT_CLOSED`, no campo `newStartsAt`) ou é o horário atual (`SAME_SLOT`).",
             "content": {
               "application/json": {
                 "example": {
@@ -16235,7 +17891,7 @@
             }
           },
           "422": {
-            "description": "Vaga inexistente (`OUTSIDE_AVAILABILITY`) ou limite de agendamentos ativos (`ACTIVE_LIMIT`).",
+            "description": "Vaga inexistente (`OUTSIDE_AVAILABILITY`), unidade fechada no dia (`UNIT_CLOSED`) ou limite de agendamentos ativos (`ACTIVE_LIMIT`).",
             "content": {
               "application/json": {
                 "example": {
@@ -16691,7 +18347,7 @@
             }
           },
           "422": {
-            "description": "A nova vaga não existe (`OUTSIDE_AVAILABILITY`) ou é o horário atual (`SAME_SLOT`).",
+            "description": "A nova vaga não existe (`OUTSIDE_AVAILABILITY`), cai em dia de unidade fechada (`UNIT_CLOSED`, no campo `newStartsAt`) ou é o horário atual (`SAME_SLOT`).",
             "content": {
               "application/json": {
                 "example": {
@@ -20877,6 +22533,1513 @@
                   "fields": {
                     "_root": "Este agendamento mudou ou não aceita mais confirmação de presença. Atualize a página."
                   }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctor/insights": {
+      "get": {
+        "operationId": "getDoctorInsights",
+        "summary": "Ver os indicadores do médico",
+        "description": "Indicadores das consultas do médico logado nos últimos `days` dias completos (7, 30 ou 90, terminando ontem no fuso de São Paulo), com os mesmos números do período anterior de mesmo tamanho para as variações e uma série diária para os minigráficos: concluídas, taxa de faltas (faltas sobre concluídas mais faltas), taxa de cancelamento no total e por quem cancelou (paciente ou médico), mediana do tempo entre o pedido e a confirmação, ocupação da agenda (horários ocupados sobre os oferecidos pela agenda semanal atual, sem os dias de folga) e pacientes novos e de retorno. As consultas contam pelo dia em que começam. Os horários oferecidos usam a agenda semanal de hoje, porque mudanças antigas da agenda não ficam guardadas. Limite: 60 requisições por minuto por IP.",
+        "tags": [
+          "Médico"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7",
+                "30",
+                "90"
+              ],
+              "default": "30",
+              "description": "Tamanho do período em dias, terminando ontem no fuso de São Paulo.",
+              "example": "30"
+            },
+            "required": false,
+            "description": "Tamanho do período em dias, terminando ontem no fuso de São Paulo.",
+            "name": "days",
+            "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Indicadores do período.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorInsights"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctor/patients/{patientId}/summary": {
+      "get": {
+        "operationId": "getDoctorPatientSummary",
+        "summary": "Ver o resumo de um paciente",
+        "description": "Cabeçalho do prontuário do paciente `patientId`: nome, idade, telefone e e-mail, os totais de consultas concluídas, faltas e próximas consultas na clínica, a pressão e o peso mais recentes e as séries de medidas para os gráficos de tendência. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.",
+        "tags": [
+          "Médico"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "patientId",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resumo do paciente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorPatientSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                  "code": "FORBIDDEN_NO_LINK"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctor/patients/{patientId}/timeline": {
+      "get": {
+        "operationId": "listDoctorPatientTimeline",
+        "summary": "Ver a linha do tempo de um paciente",
+        "description": "Histórico do paciente `patientId`, do mais recente para o mais antigo, juntando consultas com qualquer médico da clínica (data, especialidade, médico, tipo e situação), exames agendados, chegadas de resultados (sem os valores, que seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`) e medidas registradas nas consultas. Cada item traz `type` e os campos do tipo. Os dados de cancelamento só aparecem nas consultas do médico logado. A paginação é por cursor, estável mesmo com novos registros: envie em `cursor` o `nextCursor` da resposta anterior até ele vir nulo; cursor alterado responde 400. Até 10 itens por resposta. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.",
+        "tags": [
+          "Médico"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "patientId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "description": "O `nextCursor` da resposta anterior, para buscar os registros mais antigos. Valor opaco.",
+              "example": "WyIyMDI2LTExLTEwVDEzOjAwOjAwLjAwMDAwMFoiLCJhcHBvaW50bWVudCIsIjAxOWEiXQ"
+            },
+            "required": false,
+            "description": "O `nextCursor` da resposta anterior, para buscar os registros mais antigos. Valor opaco.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "default": 10,
+              "description": "Quantos registros por resposta, de 1 a 10.",
+              "example": 10
+            },
+            "required": false,
+            "description": "Quantos registros por resposta, de 1 a 10.",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página da linha do tempo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientTimelinePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                  "code": "FORBIDDEN_NO_LINK"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/announcements/reach": {
+      "post": {
+        "operationId": "adminEstimateAnnouncementReach",
+        "summary": "Estimar o alcance de um público",
+        "description": "Conta quantas contas ativas veriam agora um comunicado com o público enviado (perfis, unidades e especialidades), sem contar a mesma pessoa duas vezes. Usa as mesmas regras da exibição: paciente com agendamento ativo futuro ou dos últimos 12 meses na unidade ou especialidade, médico pela unidade e especialidade em que atende, administrador sempre. Não grava nada. Limite: 120 requisições por minuto por IP.",
+        "tags": [
+          "Administração"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnouncementReachRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Alcance estimado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementReach"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/announcements/{id}/dismissal": {
+      "put": {
+        "operationId": "dismissAnnouncement",
+        "summary": "Dispensar um comunicado",
+        "description": "Dispensa o comunicado para a conta, em todos os dispositivos; ele deixa de aparecer em `GET /api/announcements`. Repetir não muda nada. Só vale para comunicado no ar e destinado à conta em algum dos perfis dela; os demais devolvem 404. Limite: 60 requisições por minuto por IP.",
+        "tags": [
+          "Notificações"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Comunicado dispensado."
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro inexistente (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Comunicado não encontrado.",
+                  "code": "NOT_FOUND"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/unit-closures": {
+      "get": {
+        "operationId": "adminListUnitClosures",
+        "summary": "Listar fechamentos de unidades",
+        "description": "Lista paginada dos fechamentos de unidades (feriados, manutenções e outros). `when=upcoming` traz os em andamento e futuros; `when=past`, os já terminados. Limite: 120 requisições por minuto por IP.",
+        "tags": [
+          "Administração"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "upcoming",
+                "past"
+              ],
+              "default": "upcoming",
+              "description": "`upcoming` (padrão): em andamento e futuros, do mais próximo ao mais distante. `past`: já terminados, do mais recente ao mais antigo."
+            },
+            "required": false,
+            "description": "`upcoming` (padrão): em andamento e futuros, do mais próximo ao mais distante. `past`: já terminados, do mais recente ao mais antigo.",
+            "name": "when",
+            "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de fechamentos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitClosurePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "adminCreateUnitClosure",
+        "summary": "Fechar unidades",
+        "description": "Cria um fechamento por unidade escolhida (ou um só para todas). Dias fechados deixam de ter vagas de consulta e de exame, e marcar ou reagendar para eles responde `UNIT_CLOSED`. Com `cancelAffected` (padrão), cancela na mesma transação os agendamentos pendentes e confirmados das unidades no período, como cancelados pela administração e com o motivo do fechamento, avisando pacientes e médicos por notificação e e-mail. Repetir o mesmo pedido não duplica: devolve os fechamentos existentes e só cancela o que ainda estiver ativo. O período vai de `startsOn` a `endsOn` (inclusive, no fuso de São Paulo), começa hoje ou depois, em até 730 dias, e dura no máximo 60 dias. `unitIds: null` vale para todas as unidades. Motivo de até 200 caracteres, traduzido na leitura. Registra `unit_closure.created` e, quando cancela, `unit_closure.bookings_cancelled` na auditoria. Limite: 30 requisições por minuto por IP.",
+        "tags": [
+          "Administração"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUnitClosureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Fechamentos do pedido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedUnitClosures"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                  "code": "EXAMPLE_ACCOUNT_RESTRICTED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Início no passado (`PAST_DATE`), a mais de 730 dias (`DATE_TOO_FAR`) ou unidade inexistente (`UNIT_NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Escolha hoje ou uma data futura.",
+                  "code": "PAST_DATE",
+                  "fields": {
+                    "startsOn": "Escolha hoje ou uma data futura."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/unit-closures/impact": {
+      "post": {
+        "operationId": "adminPreviewUnitClosureImpact",
+        "summary": "Prever o impacto de um fechamento",
+        "description": "Conta e lista, paginados, os agendamentos pendentes e confirmados que seriam cancelados por um fechamento ainda não criado, do mais próximo ao mais distante. Não altera nada. O período vai de `startsOn` a `endsOn` (inclusive, no fuso de São Paulo), começa hoje ou depois, em até 730 dias, e dura no máximo 60 dias. `unitIds: null` vale para todas as unidades. Limite: 60 requisições por minuto por IP.",
+        "tags": [
+          "Administração"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitClosureImpactRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Agendamentos afetados.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitClosureImpact"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Início no passado (`PAST_DATE`), a mais de 730 dias (`DATE_TOO_FAR`) ou unidade inexistente (`UNIT_NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Escolha hoje ou uma data futura.",
+                  "code": "PAST_DATE",
+                  "fields": {
+                    "startsOn": "Escolha hoje ou uma data futura."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/unit-closures/{id}": {
+      "delete": {
+        "operationId": "adminDeleteUnitClosure",
+        "summary": "Apagar um fechamento",
+        "description": "Apaga um fechamento que ainda não começou; os dias voltam a ter vagas. Agendamentos já cancelados continuam cancelados. Registra `unit_closure.deleted` na auditoria. Limite: 30 requisições por minuto por IP.",
+        "tags": [
+          "Administração"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Fechamento apagado."
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                  "code": "EXAMPLE_ACCOUNT_RESTRICTED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro inexistente (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Fechamento não encontrado.",
+                  "code": "NOT_FOUND"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "O fechamento já começou (`CLOSURE_STARTED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Só é possível apagar fechamentos que ainda não começaram.",
+                  "code": "CLOSURE_STARTED",
+                  "fields": {
+                    "id": "Só é possível apagar fechamentos que ainda não começaram."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/unit-closures/holidays": {
+      "get": {
+        "operationId": "adminListNationalHolidays",
+        "summary": "Listar feriados nacionais do ano",
+        "description": "Feriados nacionais do Brasil no ano pedido (o atual ou o próximo), calculados no servidor: os de data fixa e os móveis pela Páscoa. Carnaval e Corpus Christi vêm como ponto facultativo (`optional`). Cada um diz se já há fechamento de todas as unidades no dia (`registered`), se já passou (`past`) e quantos agendamentos ativos há nele. Limite: 120 requisições por minuto por IP.",
+        "tags": [
+          "Administração"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 2000,
+              "maximum": 2100,
+              "description": "Ano: o atual ou o próximo.",
+              "example": 2027
+            },
+            "required": true,
+            "description": "Ano: o atual ou o próximo.",
+            "name": "year",
+            "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Feriados do ano.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NationalHolidays"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ano fora do intervalo (`YEAR_OUT_OF_RANGE`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Escolha este ano ou o próximo.",
+                  "code": "YEAR_OUT_OF_RANGE",
+                  "fields": {
+                    "year": "Escolha este ano ou o próximo."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "adminImportNationalHolidays",
+        "summary": "Importar feriados nacionais",
+        "description": "Fecha todas as unidades nos feriados nacionais escolhidos, com o nome do feriado como motivo, no idioma da requisição. Segue as regras de `adminCreateUnitClosure`, inclusive `cancelAffected` e a repetição sem duplicar. Registra `unit_closure.created` para cada novo fechamento. Limite: 30 requisições por minuto por IP.",
+        "tags": [
+          "Administração"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportHolidaysRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Fechamentos criados ou já existentes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedUnitClosures"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                  "code": "EXAMPLE_ACCOUNT_RESTRICTED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Data que não é feriado nacional futuro (`NOT_A_HOLIDAY`) ou de um ano que não é o atual nem o próximo (`YEAR_OUT_OF_RANGE`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Escolha feriados nacionais de hoje em diante.",
+                  "code": "NOT_A_HOLIDAY",
+                  "fields": {
+                    "dates": "Escolha feriados nacionais de hoje em diante."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctor/closures": {
+      "get": {
+        "operationId": "listDoctorUnitClosures",
+        "summary": "Ver os fechamentos da unidade",
+        "description": "Até 20 fechamentos em andamento ou futuros da unidade do médico logado, inclusive os de todas as unidades, em ordem de data. Dias fechados não geram vagas. Limite: 120 requisições por minuto por IP.",
+        "tags": [
+          "Médico"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fechamentos da unidade.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorUnitClosures"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro inexistente (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Esta conta ainda não tem perfil médico.",
+                  "code": "NOT_FOUND"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"

@@ -10,9 +10,11 @@ export const queryKeys = {
   announcements: {
     all: ['announcements'] as const,
     visible: (role: string) => ['announcements', role] as const,
+    reach: (audience: object) => ['announcements', 'reach', audience] as const,
   },
   doctorSchedule: ['doctor-schedule'] as const,
   doctorTimeOff: ['doctor-time-off'] as const,
+  doctorClosures: ['doctor-closures'] as const,
   adminUsers: {
     all: ['admin-users'] as const,
     lists: ['admin-users', 'list'] as const,
@@ -50,6 +52,10 @@ export const queryKeys = {
     range: (from: string, to: string) => ['doctor', 'range', from, to] as const,
     patientResults: (patientId: string, page: number) =>
       ['doctor', 'patient-results', patientId, page] as const,
+    patientSummary: (patientId: string) => ['doctor', 'patient-summary', patientId] as const,
+    patientTimeline: (patientId: string, cursor: string) =>
+      ['doctor', 'patient-timeline', patientId, cursor] as const,
+    insights: (days: string) => ['doctor', 'insights', days] as const,
   },
   documents: {
     all: ['documents'] as const,
@@ -69,6 +75,8 @@ export const queryKeys = {
     integrations: ['catalog', 'integrations'] as const,
     announcements: ['catalog', 'announcements'] as const,
     glossary: ['catalog', 'glossary'] as const,
+    closures: ['catalog', 'closures'] as const,
+    holidays: (year: number) => ['catalog', 'closures', 'holidays', year] as const,
     activeSpecialties: ['catalog', 'active-specialties'] as const,
     activeUnits: ['catalog', 'active-units'] as const,
     activeUnitsFor: (examTypeId: string) => ['catalog', 'active-units', examTypeId] as const,

@@ -24,7 +24,8 @@
       "catalogo": "Catalog",
       "glossario": "Glossary",
       "integracoes": "Integrations",
-      "comunicados": "Announcements"
+      "comunicados": "Announcements",
+      "fechamentos": "Closures"
     }
   },
   "messages": {
@@ -336,6 +337,29 @@
     "published": "Announcement published.",
     "updated": "Announcement updated.",
     "deleted": "Announcement deleted.",
+    "targetsHint": "Optional: narrow it down by unit and specialty. With none chosen, it applies to all. Patients count through upcoming bookings or those from the last 12 months; doctors, through where they work.",
+    "legend": { "units": "Units", "specialties": "Specialties" },
+    "inactive": { "units": "Inactive unit", "specialties": "Inactive specialty" },
+    "targets": { "units": "units: {{names}}", "specialties": "specialties: {{names}}" },
+    "reach": {
+      "label": "Estimated reach right now:",
+      "people_one": "person",
+      "people_other": "people",
+      "few": "fewer than {{value}} people",
+      "idle": "Choose the roles to see the estimated reach.",
+      "failed": "The reach could not be estimated right now."
+    },
+    "preview": "Preview",
+    "previewLabel": "Announcement preview",
+    "previewTitle": "Announcement title",
+    "previewBody": "The message shows up here, as written.",
+    "metrics": "{{seen}} · {{dismissed}}",
+    "seen_one": "seen by {{value}} person",
+    "seen_other": "seen by {{value}} people",
+    "seenFew": "seen by fewer than {{value}} people",
+    "dismissed_one": "{{value}} dismissed",
+    "dismissed_other": "{{value}} dismissed",
+    "dismissedFew": "fewer than {{value}} dismissed",
     "confirm": {
       "title": "Delete “{{title}}”?",
       "titleFallback": "Delete the announcement?",

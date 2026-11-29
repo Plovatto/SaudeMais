@@ -41,8 +41,6 @@
     "versionAmended": "Amendment issued on {{date}}"
   },
   "patientResults": {
-    "titleNamed": "{{name}}'s exams",
-    "title": "Patient exams",
     "deniedTitle": "No access to this patient's exams",
     "backToAgenda": "Back to the agenda",
     "emptyTitle": "No exam results",
