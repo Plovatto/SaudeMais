@@ -4,7 +4,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Role } from '@constants/areas';
 import { holdRequests, mockApi, renderApp, requestBody, TEST_TOKEN, testUser } from '@/test/render-app';
 import { EXAMPLE_ALL_PROFILES } from '@constants/example-accounts';
-import { i18n } from '@lib/i18n';
+import { i18n, LANGUAGE_STORAGE_KEY } from '@lib/i18n';
 import { RESEND_SECONDS } from './useEmailLink';
 
 const renderAt = (path: string) => renderApp(path);
@@ -16,11 +16,15 @@ const session = (roles: Role[]) => ({
 });
 
 describe('login', () => {
-  it('sends the root address to the login screen', async () => {
+  it.each([
+    ['pt', '/login'],
+    ['en', '/en/login'],
+  ])('sends the root address to the login screen in the detected language (%s)', async (language, path) => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    onTestFinished(() => localStorage.removeItem(LANGUAGE_STORAGE_KEY));
     const { router } = renderAt('/');
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Entrar' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/login');
+    await waitFor(() => expect(router.state.location.pathname).toBe(path));
   });
 
   it('validates the fields before calling the API and focuses the first invalid one', async () => {

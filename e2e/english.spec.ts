@@ -82,7 +82,14 @@ test('a visitor switches to English on the sign-in screen', async ({ page }) => 
   await page.getByRole('button', { name: /^Idioma/ }).click();
   await page.getByRole('menuitemradio', { name: LANGUAGE_NAMES.en }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expectEnglish(page, data, 'login');
+  await expect(page).toHaveURL(/\/en\/login$/);
+  await expectEnglish(page, data, 'en/login');
+});
+
+test('a visitor opens the English public pages', async ({ page }) => {
+  const data = recordApiData(page);
+  for (const path of ['en/login', 'en/sign-up', 'en/terms', 'en/privacy'])
+    await expectEnglish(page, data, path);
 });
 
 test('a patient switches to English from the account menu and sees the patient area in English', async ({

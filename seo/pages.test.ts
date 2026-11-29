@@ -1,6 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PUBLIC_PAGES, SITE_URL } from '../src/config/site';
-import { renderHead, renderNoscript, renderPage, structuredData } from './pages';
+import { localizedPagePath, PUBLIC_PAGES, SITE_URL } from '../src/config/site';
+import {
+  buildDate,
+  devPage,
+  jsonLdScript,
+  pageCopy,
+  renderHead,
+  renderNoscript,
+  renderPage,
+  renderSitemap,
+  structuredData,
+} from './pages';
 
 const template =
   '<html lang="pt-BR"><head><!--seo:head--></head><body><!--seo:noscript--><div id="root"></div></body></html>';
@@ -10,57 +21,109 @@ if (!home || !signUp) throw new Error('Public pages are missing');
 
 describe('seo pages', () => {
   it('fills the head with title, description, canonical, share cards and structured data', () => {
-    const head = renderHead(home);
+    const head = renderHead(home, 'pt');
+    const { title, description } = pageCopy(home, 'pt');
 
-    expect(head).toContain(`<title>${home.title}</title>`);
-    expect(head).toContain(`<meta name="description" content="${home.description}" />`);
+    expect(head).toContain(`<title>${title}</title>`);
+    expect(head).toContain(`<meta name="description" content="${description}" />`);
     expect(head).toContain(`<link rel="canonical" href="${SITE_URL}/login" />`);
     expect(head).toContain('<meta name="robots" content="index, follow');
+    expect(head).toContain('<meta property="og:locale" content="pt_BR" />');
+    expect(head).toContain('<meta property="og:locale:alternate" content="en_US" />');
     expect(head).toContain(`<meta property="og:image" content="${SITE_URL}/og.jpg" />`);
     expect(head).toContain('<meta name="twitter:card" content="summary_large_image" />');
     expect(head).toContain('<script type="application/ld+json">');
   });
 
-  it('blocks indexing and drops the canonical when the page must not be indexed', () => {
-    const head = renderHead(home, { index: false });
+  it('links both languages and points x-default to Portuguese', () => {
+    for (const language of ['pt', 'en'] as const) {
+      const head = renderHead(signUp, language);
+
+      expect(head).toContain(`<link rel="alternate" hreflang="pt-BR" href="${SITE_URL}/cadastro" />`);
+      expect(head).toContain(`<link rel="alternate" hreflang="en" href="${SITE_URL}/en/sign-up" />`);
+      expect(head).toContain(`<link rel="alternate" hreflang="x-default" href="${SITE_URL}/cadastro" />`);
+    }
+  });
+
+  it('renders the English page with its own canonical, locale and copy', () => {
+    const head = renderHead(signUp, 'en');
+
+    expect(head).toContain('<title>Create account · Saúde+</title>');
+    expect(head).toContain(`<link rel="canonical" href="${SITE_URL}/en/sign-up" />`);
+    expect(head).toContain('<meta property="og:locale" content="en_US" />');
+    expect(head).toContain(`<meta property="og:url" content="${SITE_URL}/en/sign-up" />`);
+    expect(structuredData(signUp, 'en')['@graph'].every((node) => node.inLanguage === 'en')).toBe(true);
+  });
+
+  it('blocks indexing and drops the canonical and alternates when the page must not be indexed', () => {
+    const head = renderHead(home, 'pt', { index: false });
 
     expect(head).toContain('<meta name="robots" content="noindex, nofollow" />');
     expect(head).not.toContain('rel="canonical"');
+    expect(head).not.toContain('hreflang');
   });
 
   it('describes the home as a web application and the other pages as pages of the site', () => {
-    const graph = (page: typeof home) => structuredData(page)['@graph'].map((node) => node['@type']);
+    const graph = (page: typeof home) => structuredData(page, 'pt')['@graph'].map((node) => node['@type']);
 
     expect(graph(home)).toEqual(['WebSite', 'WebApplication']);
     expect(graph(signUp)).toEqual(['WebSite', 'WebPage']);
   });
 
   it('keeps the json from closing the script tag early', () => {
-    const head = renderHead({ ...home, description: 'texto </script><b>' });
+    const script = jsonLdScript({ description: 'texto </script><b>' });
 
-    expect(head.match(/<\/script>/g)).toHaveLength(1);
+    expect(script.match(/<\/script>/g)).toHaveLength(1);
+    expect(script).not.toContain('<b>');
   });
 
-  it('replaces both markers and refuses a template without them', () => {
-    const page = renderPage(template, signUp);
+  it('replaces both markers and the document language, and refuses a template without them', () => {
+    const page = renderPage(template, signUp, 'en');
 
-    expect(page).toContain(`<title>${signUp.title}</title>`);
+    expect(page).toContain('<html lang="en">');
+    expect(page).toContain('<title>Create account · Saúde+</title>');
     expect(page).toContain('<noscript>');
     expect(page).not.toContain('<!--seo:');
-    expect(() => renderPage('<html><head></head></html>', signUp)).toThrow(/seo:head/);
+    expect(() => renderPage('<html><head></head></html>', signUp, 'pt')).toThrow(/seo:head/);
   });
 
-  it('links the other public pages inside the noscript block', () => {
-    const noscript = renderNoscript();
-
-    expect(noscript).toContain('href="/cadastro"');
-    expect(noscript).not.toContain('href="/login"');
+  it('links the other public pages of the same language inside the noscript block', () => {
+    expect(renderNoscript('pt')).toContain('href="/cadastro"');
+    expect(renderNoscript('pt')).not.toContain('href="/login"');
+    expect(renderNoscript('en')).toContain('href="/en/sign-up"');
+    expect(renderNoscript('en')).toContain('Turn on JavaScript');
   });
 
-  it('lists every public page in the sitemap file', async () => {
-    const { readFileSync } = await import('node:fs');
-    const sitemap = readFileSync('public/sitemap.xml', 'utf8');
+  it('lists every public page in both languages with alternates in the sitemap', () => {
+    const sitemap = renderSitemap();
 
-    for (const { path } of PUBLIC_PAGES) expect(sitemap).toContain(`<loc>${SITE_URL}${path}</loc>`);
+    expect(sitemap).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+    for (const page of PUBLIC_PAGES) {
+      expect(sitemap).toContain(`<loc>${SITE_URL}${localizedPagePath(page, 'pt')}</loc>`);
+      expect(sitemap).toContain(`<loc>${SITE_URL}${localizedPagePath(page, 'en')}</loc>`);
+      expect(sitemap).toContain(`hreflang="en" href="${SITE_URL}${localizedPagePath(page, 'en')}"`);
+    }
+    expect(sitemap.match(/<url>/g)).toHaveLength(PUBLIC_PAGES.length * 2);
+  });
+
+  it('dates the sitemap with the build, honoring SOURCE_DATE_EPOCH', () => {
+    expect(buildDate('1764374400')).toBe('2025-11-29');
+    expect(buildDate('')).toBe(new Date().toISOString().slice(0, 10));
+    expect(renderSitemap('2025-11-29')).toContain('<lastmod>2025-11-29</lastmod>');
+  });
+
+  it('picks the page and language of the dev server request', () => {
+    expect(devPage('/en/terms?x=1')).toEqual({ page: PUBLIC_PAGES[2], language: 'en' });
+    expect(devPage('/en')).toEqual({ page: home, language: 'en' });
+    expect(devPage('/paciente')).toEqual({ page: home, language: 'pt' });
+  });
+
+  it('links every public page in both languages from llms.txt', () => {
+    const llms = readFileSync('public/llms.txt', 'utf8');
+
+    for (const page of PUBLIC_PAGES) {
+      expect(llms).toContain(`(${SITE_URL}${localizedPagePath(page, 'pt')})`);
+      expect(llms).toContain(`(${SITE_URL}${localizedPagePath(page, 'en')})`);
+    }
   });
 });

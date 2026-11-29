@@ -4,7 +4,7 @@
   "description": "Agende consultas e exames, acompanhe seus agendamentos e receba os resultados em um só lugar.",
   "lang": "pt-BR",
   "dir": "ltr",
-  "start_url": "/login",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",

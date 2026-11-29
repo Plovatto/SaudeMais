@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { TextLink } from '@components/ui';
 import { hitArea } from '@components/ui/styles';
+import { useLocalizedPath } from '@hooks/useLocalizedPath';
 import { cx } from '@lib/cx';
 import { isPlainClick, useAuthNavigate } from './auth-leave';
 
@@ -11,16 +12,17 @@ export function AuthLink({
   ...props
 }: ComponentProps<typeof TextLink> & { to: string }) {
   const go = useAuthNavigate();
+  const target = useLocalizedPath()(to);
   return (
     <TextLink
-      to={to}
+      to={target}
       viewTransition
       className={cx(hitArea, className)}
       onClick={(event) => {
         onClick?.(event);
         if (!isPlainClick(event)) return;
         event.preventDefault();
-        void go(to);
+        void go(target);
       }}
       {...props}
     />

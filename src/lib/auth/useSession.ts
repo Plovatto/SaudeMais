@@ -19,8 +19,12 @@ export const sessionQuery = queryOptions({
   staleTime: Number.POSITIVE_INFINITY,
 });
 
+export function useSessionToken(): string | null {
+  return useSyncExternalStore(subscribeSession, sessionToken);
+}
+
 export function useSession(): SessionState {
-  const token = useSyncExternalStore(subscribeSession, sessionToken);
+  const token = useSessionToken();
   const query = useQuery({ ...sessionQuery, enabled: token !== null });
   if (token === null) return { status: 'anonymous', ended: sessionEndReason() };
   if (query.data) return { status: 'authenticated', user: query.data };

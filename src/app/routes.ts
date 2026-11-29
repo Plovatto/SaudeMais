@@ -2,10 +2,11 @@ import type { ComponentType } from 'react';
 import { redirect, type RouteObject } from 'react-router';
 import { RootFallback, RootRoute } from '@components/layout/RootRoute';
 import type { RouteSeo } from '@components/layout/route-handle';
-import { PUBLIC_PAGES } from '@config/site';
+import { HOME_PAGE, LANGUAGE_PREFIX, localizedPagePath, PUBLIC_PAGE, type PublicPageKey } from '@config/site';
 import { adminUserUrl, DOCTOR_SECTION } from '@constants/admin-users';
 import { areas, NOTIFICATIONS_PATH, type Area, type NavKey } from '@constants/areas';
 import { ForbiddenPage, NotFoundPage, RouteError, RouteErrorBoundary } from '@features/errors';
+import { DEFAULT_LANGUAGE, detectLanguage, type Language } from '@lib/i18n';
 import { PublicOnly, RequireRole, RequireSession } from './guards';
 
 const lazyComponent = (load: () => Promise<ComponentType>) => async () => ({ Component: await load() });
@@ -14,10 +15,7 @@ const placeholder = lazyComponent(
   async () => (await import('@components/layout/PlaceholderPage')).PlaceholderPage,
 );
 
-const indexable = (path: string): RouteSeo => {
-  const found = PUBLIC_PAGES.find((candidate) => candidate.path === path);
-  return { index: true, ...(found && { title: found.title, description: found.description }) };
-};
+const indexable: RouteSeo = { index: true };
 
 const notFound: RouteObject = {
   path: '*',
@@ -123,6 +121,30 @@ const areaRoute = (area: Area): RouteObject =>
     area.role,
   );
 
+const seoPage = (key: PublicPageKey, language: Language, options: PageOptions): RouteObject =>
+  page(PUBLIC_PAGE[key].slugs[language], `pages.${key}`, { ...options, seo: indexable });
+
+const seoPages = (language: Language): RouteObject[] => [
+  {
+    Component: PublicOnly,
+    children: [
+      seoPage('login', language, { lazy: authScreen('LoginPage'), surface: 'brand' }),
+      seoPage('register', language, { lazy: authScreen('RegisterPage'), surface: 'brand' }),
+    ],
+  },
+  seoPage('terms', language, { lazy: authScreen('TermsPage') }),
+  seoPage('privacy', language, { lazy: authScreen('PrivacyPage') }),
+];
+
+const englishPages: RouteObject = {
+  path: LANGUAGE_PREFIX.en.slice(1),
+  children: [
+    { index: true, loader: () => redirect(localizedPagePath(HOME_PAGE, 'en')) },
+    ...seoPages('en'),
+    notFound,
+  ],
+};
+
 const notificationsRoute = roleRoute(NOTIFICATIONS_PATH, [
   page('', 'pages.notifications', {
     lazy: lazyComponent(async () => (await import('@features/notifications')).NotificationsPage),
@@ -138,20 +160,12 @@ export const routes: RouteObject[] = [
       {
         lazy: lazyComponent(async () => (await import('@components/layout/PublicLayout')).PublicLayout),
         children: [
-          { index: true, loader: () => redirect('/login') },
+          { index: true, loader: () => redirect(localizedPagePath(HOME_PAGE, detectLanguage())) },
+          ...seoPages(DEFAULT_LANGUAGE),
+          englishPages,
           {
             Component: PublicOnly,
             children: [
-              page('login', 'pages.login', {
-                lazy: authScreen('LoginPage'),
-                surface: 'brand',
-                seo: indexable('/login'),
-              }),
-              page('cadastro', 'pages.register', {
-                lazy: authScreen('RegisterPage'),
-                surface: 'brand',
-                seo: indexable('/cadastro'),
-              }),
               page('esqueci-senha', 'pages.forgotPassword', {
                 lazy: authScreen('ForgotPasswordPage'),
                 surface: 'brand',
@@ -164,11 +178,6 @@ export const routes: RouteObject[] = [
               page('perfis', 'pages.roleSelect', { lazy: authScreen('RoleSelectPage'), surface: 'brand' }),
             ],
           },
-          page('termos', 'pages.terms', { lazy: authScreen('TermsPage'), seo: indexable('/termos') }),
-          page('privacidade', 'pages.privacy', {
-            lazy: authScreen('PrivacyPage'),
-            seo: indexable('/privacidade'),
-          }),
           page('redefinir-senha', 'pages.resetPassword', {
             lazy: authScreen('ResetPasswordPage'),
             surface: 'brand',

@@ -1,3 +1,4 @@
+import { pathLanguage } from '@config/site';
 import { resolvePreferredLanguage, type Language } from './language';
 
 export const LANGUAGE_STORAGE_KEY = 'saudemais:v1:language';
@@ -24,5 +25,6 @@ export function systemLanguages(): readonly string[] {
 }
 
 export function detectLanguage(): Language {
-  return resolvePreferredLanguage(readStoredLanguage(), systemLanguages());
+  const fromPath = typeof location === 'undefined' ? undefined : pathLanguage(location.pathname);
+  return fromPath ?? resolvePreferredLanguage(readStoredLanguage(), systemLanguages());
 }

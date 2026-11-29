@@ -46,9 +46,18 @@ jobs:
         run: |
           grep -q 'name="robots" content="noindex, nofollow"' dist/404.html
           grep -q 'src="/assets/' dist/404.html
-          for page in login cadastro termos privacidade; do
-            grep -q "rel=\"canonical\" href=\"https://saudemais.plovatto.dev/$page\"" "dist/$page.html"
+          for pair in login:login cadastro:sign-up termos:terms privacidade:privacy; do
+            pt="${pair%%:*}"
+            en="en/${pair#*:}"
+            for path in "$pt" "$en"; do
+              grep -q "rel=\"canonical\" href=\"https://saudemais.plovatto.dev/$path\"" "dist/$path.html"
+              grep -q "hreflang=\"pt-BR\" href=\"https://saudemais.plovatto.dev/$pt\"" "dist/$path.html"
+              grep -q "hreflang=\"en\" href=\"https://saudemais.plovatto.dev/$en\"" "dist/$path.html"
+              grep -q "<loc>https://saudemais.plovatto.dev/$path</loc>" dist/sitemap.xml
+            done
+            grep -q '<html lang="en"' "dist/$en.html"
           done
+          grep -q 'rel="canonical" href="https://saudemais.plovatto.dev/en/login"' dist/en/index.html
           head -c 300 dist/index.html | grep -q 'http-equiv="Content-Security-Policy"'
           grep -q 'src="/assets/' dist/index.html
       - run: npm audit --omit=dev --audit-level=moderate

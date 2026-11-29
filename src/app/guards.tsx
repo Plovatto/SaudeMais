@@ -7,12 +7,14 @@ import { Swap } from '@components/ui';
 import { AREA_PARAM, areaSlug } from '@constants/areas';
 import { ConnectionErrorPage, ForbiddenPage } from '@features/errors';
 import { useSyncLanguagePreference } from '@features/profile/useLanguagePreference';
+import { useLocalizedPath } from '@hooks/useLocalizedPath';
 import { homeFor } from '@lib/auth/return-to';
 import { useCurrentUser, useSession } from '@lib/auth/useSession';
 
 function SessionGate() {
   const session = useSession();
   const { pathname, search } = useLocation();
+  const login = useLocalizedPath()('/login');
   if (session.status === 'loading') return <RootFallback />;
   if (session.status === 'unreachable') {
     return (
@@ -22,10 +24,14 @@ function SessionGate() {
     );
   }
   if (session.status === 'anonymous') {
-    if (session.ended === 'signed-out') return <Navigate to="/login" replace />;
+    if (session.ended === 'signed-out') return <Navigate to={login} replace />;
     const returnTo = encodeURIComponent(`${pathname}${search}`);
     return (
-      <Navigate to={`/login?returnTo=${returnTo}`} replace state={{ expired: session.ended === 'expired' }} />
+      <Navigate
+        to={`${login}?returnTo=${returnTo}`}
+        replace
+        state={{ expired: session.ended === 'expired' }}
+      />
     );
   }
   return <Outlet />;
