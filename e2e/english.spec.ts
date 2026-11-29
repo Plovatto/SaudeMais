@@ -47,6 +47,7 @@ async function expectEnglish(page: Page, data: ApiData, path: string) {
   await page.waitForLoadState('networkidle');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
+  await expect(page.locator('[data-splash-layer]')).toHaveCount(0);
   const known = await data.strings();
   const words = new Set(known.flatMap((value) => value.split(/[\s,.;:()]+/)));
   const text = await page.locator('body').innerText();
