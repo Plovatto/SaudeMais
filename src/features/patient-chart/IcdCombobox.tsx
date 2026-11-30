@@ -85,7 +85,7 @@ export function IcdCombobox({ value, onChange, error, inputRef: fieldRef }: IcdC
   }
 
   const status = !enabled
-    ? t('icd.hint')
+    ? null
     : query.isError
       ? t('icd.error')
       : query.isPending

@@ -149,8 +149,7 @@
     "severity": "Escolha a gravidade."
   },
   "icd": {
-    "inputHint": "Busque pelo código, como I10, ou pelo nome, como hipertensão.",
-    "hint": "Digite pelo menos 2 caracteres.",
+    "inputHint": "Busque com pelo menos 2 caracteres, pelo código, como I10, ou pelo nome, como hipertensão.",
     "loading": "Buscando códigos",
     "error": "Não foi possível buscar agora. Tente de novo.",
     "empty": "Nenhum código encontrado.",

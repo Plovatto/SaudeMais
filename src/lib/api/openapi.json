@@ -11984,6 +11984,12 @@
             ],
             "description": "Telefone com DDD. Números brasileiros sem código do país ganham `+55`; é gravado em E.164. Envie `null` para remover.",
             "example": "(11) 98765-4321"
+          },
+          "cpf": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Correção do CPF da pessoa, com ou sem pontuação; precisa ser válido e não pertencer a outra conta. A auditoria guarda só os valores antigo e novo mascarados.",
+            "example": "529.982.247-25"
           }
         },
         "additionalProperties": false
@@ -14648,8 +14654,8 @@
       },
       "patch": {
         "operationId": "adminUpdateUser",
-        "summary": "Alterar nome ou telefone",
-        "description": "Altera só os campos enviados. O e-mail não muda, e o administrador nunca vê nem define senhas.",
+        "summary": "Alterar nome, telefone ou CPF",
+        "description": "Altera só os campos enviados. O e-mail não muda, e o administrador nunca vê nem define senhas. `cpf` corrige o CPF da pessoa (ou registra o primeiro, em contas criadas pelo administrador): precisa ser válido e não pertencer a outra conta (`CPF_TAKEN`); a auditoria (`user.updated`) guarda só os valores antigo e novo mascarados, e enviar o CPF já salvo não muda nada. A conta de exemplo não corrige CPF (`EXAMPLE_ACCOUNT_RESTRICTED`).",
         "tags": [
           "Administração"
         ],
@@ -14725,12 +14731,12 @@
             }
           },
           "403": {
-            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "Você não tem acesso a esta área.",
-                  "code": "FORBIDDEN"
+                  "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                  "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -14753,7 +14759,7 @@
             }
           },
           "409": {
-            "description": "Conflito com o estado atual (`ACCOUNT_ANONYMIZED`).",
+            "description": "Conflito com o estado atual (`ACCOUNT_ANONYMIZED`, `CPF_TAKEN`).",
             "content": {
               "application/json": {
                 "example": {

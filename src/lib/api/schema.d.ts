@@ -166,8 +166,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Alterar nome ou telefone
-         * @description Altera só os campos enviados. O e-mail não muda, e o administrador nunca vê nem define senhas.
+         * Alterar nome, telefone ou CPF
+         * @description Altera só os campos enviados. O e-mail não muda, e o administrador nunca vê nem define senhas. `cpf` corrige o CPF da pessoa (ou registra o primeiro, em contas criadas pelo administrador): precisa ser válido e não pertencer a outra conta (`CPF_TAKEN`); a auditoria (`user.updated`) guarda só os valores antigo e novo mascarados, e enviar o CPF já salvo não muda nada. A conta de exemplo não corrige CPF (`EXAMPLE_ACCOUNT_RESTRICTED`).
          */
         patch: operations["adminUpdateUser"];
         trace?: never;
@@ -8314,6 +8314,11 @@ export interface components {
              * @example (11) 98765-4321
              */
             phone?: null | "" | string;
+            /**
+             * @description Correção do CPF da pessoa, com ou sem pontuação; precisa ser válido e não pertencer a outra conta. A auditoria guarda só os valores antigo e novo mascarados.
+             * @example 529.982.247-25
+             */
+            cpf?: string;
         };
         IcdCode: {
             /** Format: uuid */
@@ -9923,7 +9928,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -9931,8 +9936,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Você não tem acesso a esta área.",
-                     *       "code": "FORBIDDEN"
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -9953,7 +9958,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflito com o estado atual (`ACCOUNT_ANONYMIZED`). */
+            /** @description Conflito com o estado atual (`ACCOUNT_ANONYMIZED`, `CPF_TAKEN`). */
             409: {
                 headers: {
                     [name: string]: unknown;

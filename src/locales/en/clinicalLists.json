@@ -149,8 +149,7 @@
     "severity": "Choose the severity."
   },
   "icd": {
-    "inputHint": "Search by code, such as I10, or by name, such as hipertensão. Names are the official Portuguese ones.",
-    "hint": "Type at least 2 characters.",
+    "inputHint": "Search with at least 2 characters, by code, such as I10, or by name, such as hipertensão. Names are the official Portuguese ones.",
     "loading": "Searching codes",
     "error": "The search failed. Try again.",
     "empty": "No code found.",
