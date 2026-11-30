@@ -1,5 +1,12 @@
 {
   "edited": "Edited",
+  "diagnoses": {
+    "title": "ICD-10",
+    "list": "ICD-10 codes of the assessment",
+    "remove": "Remove {{code}}",
+    "addToProblems": "Add to the problem list",
+    "limit": "Up to {{max}} codes per note."
+  },
   "history": {
     "action": "History",
     "title": "Clinical note history",
@@ -29,14 +36,6 @@
     "title": "Patient summary",
     "open": "Patient summary",
     "show": "Show the patient summary",
-    "hide": "Hide the patient summary",
-    "age_one": "{{count}} year old",
-    "age_other": "{{count}} years old",
-    "noAge": "Age not provided",
-    "metrics": "Recent measurements",
-    "pressure": "Blood pressure",
-    "weight": "Weight",
-    "noMetrics": "No measurements recorded.",
-    "recordedOn": "on {{date}}"
+    "hide": "Hide the patient summary"
   }
 }

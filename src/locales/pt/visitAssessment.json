@@ -1,5 +1,12 @@
 {
   "edited": "Editada",
+  "diagnoses": {
+    "title": "CID-10",
+    "list": "Códigos CID-10 da avaliação",
+    "remove": "Remover {{code}}",
+    "addToProblems": "Adicionar à lista de problemas",
+    "limit": "Até {{max}} códigos por evolução."
+  },
   "history": {
     "action": "Histórico",
     "title": "Histórico da evolução",
@@ -29,14 +36,6 @@
     "title": "Resumo do paciente",
     "open": "Resumo do paciente",
     "show": "Mostrar o resumo do paciente",
-    "hide": "Ocultar o resumo do paciente",
-    "age_one": "{{count}} ano",
-    "age_other": "{{count}} anos",
-    "noAge": "Idade não informada",
-    "metrics": "Medidas recentes",
-    "pressure": "Pressão",
-    "weight": "Peso",
-    "noMetrics": "Nenhuma medida registrada.",
-    "recordedOn": "em {{date}}"
+    "hide": "Ocultar o resumo do paciente"
   }
 }

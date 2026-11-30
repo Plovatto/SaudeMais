@@ -1,15 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuClipboardList, LuPanelRightClose, LuPanelRightOpen } from 'react-icons/lu';
+import { LuClipboardList, LuLock, LuPanelRightClose, LuPanelRightOpen } from 'react-icons/lu';
+import { AllergyRow, MedicationRow, ProblemRow } from '@components/clinical-lists/ClinicalRows';
 import { Button, Drawer, DrawerBody, QueryError, Skeleton, Swap } from '@components/ui';
 import { overline } from '@components/ui/styles';
-import { fetchPatientSummary, type PatientSummary } from '@features/patient-chart';
+import { fetchClinicalSummary, type ClinicalSummary } from '@features/patient-chart/clinical-api';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
 import { cx } from '@lib/cx';
 import { formatCivilDate } from '@lib/date';
-import { formatMeasurement, formatPressure } from '@lib/number';
 import { queryKeys } from '@lib/query-keys';
+import { NoteTextList } from './NoteSections';
+
+const muted = 'text-text-secondary text-sm';
 
 function ContextSection({ title, children }: { title: string; children: ReactNode }) {
   const titleId = useId();
@@ -23,60 +26,95 @@ function ContextSection({ title, children }: { title: string; children: ReactNod
   );
 }
 
-function Reading({ label, value, at }: { label: string; value: string; at: string }) {
-  const { t } = useTranslation('visitAssessment');
+interface ContextListProps<T> {
+  title: string;
+  items: readonly T[];
+  keyOf: (item: T) => string;
+  renderItem: (item: T) => ReactNode;
+  empty: string;
+}
+
+function ContextList<T>({ title, items, keyOf, renderItem, empty }: ContextListProps<T>) {
   return (
-    <div className="bg-surface-muted rounded-field flex flex-col gap-0.5 px-3 py-2">
-      <dt className="text-text-secondary text-xs font-semibold">{label}</dt>
-      <dd className="text-text text-sm font-semibold tabular-nums">
-        {value}{' '}
-        <span className="text-text-secondary text-xs font-normal">
-          {t('context.recordedOn', { date: formatCivilDate(at) })}
-        </span>
-      </dd>
-    </div>
+    <ContextSection title={title}>
+      {items.length > 0 ? (
+        <ul className="rounded-tile border-border divide-border divide-y overflow-hidden border">
+          {items.map((item) => (
+            <li key={keyOf(item)}>{renderItem(item)}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className={muted}>{empty}</p>
+      )}
+    </ContextSection>
   );
 }
 
-function SummarySections({ summary }: { summary: PatientSummary }) {
-  const { t } = useTranslation('visitAssessment');
-  const { bloodPressure, weight } = summary.metrics;
-  const { age } = summary.patient;
+function LastVisitSection({ visit }: { visit: ClinicalSummary['lastVisit'] }) {
+  const { t } = useTranslation('clinicalLists');
+  return (
+    <ContextSection title={t('lastVisit.title')}>
+      {visit ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-text text-sm font-semibold">
+            {t('lastVisit.when', { date: formatCivilDate(visit.startsAt), specialty: visit.specialty.name })}
+            <span className="text-text-secondary block font-normal">
+              {visit.own ? t('lastVisit.withYou') : t('lastVisit.with', { doctor: visit.doctor.fullName })}
+            </span>
+          </p>
+          {visit.note ? (
+            <NoteTextList note={visit.note} />
+          ) : (
+            <p className={cx(muted, 'flex items-start gap-2')}>
+              {visit.noteHidden && <LuLock aria-hidden className="mt-0.5 shrink-0" />}
+              {t(visit.noteHidden ? 'lastVisit.hidden' : 'lastVisit.noNote')}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className={muted}>{t('lastVisit.none')}</p>
+      )}
+    </ContextSection>
+  );
+}
+
+function SummarySections({ summary }: { summary: ClinicalSummary }) {
+  const { t } = useTranslation('clinicalLists');
+  const { allergies, problems, medications } = summary;
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-text-secondary text-sm">
-        {age === null ? t('context.noAge') : t('context.age', { count: age })}
-      </p>
-      <ContextSection title={t('context.metrics')}>
-        {bloodPressure || weight ? (
-          <dl className="flex flex-col gap-2">
-            {bloodPressure && (
-              <Reading
-                label={t('context.pressure')}
-                value={`${formatPressure(bloodPressure.systolic, bloodPressure.diastolic)} mmHg`}
-                at={bloodPressure.recordedAt}
-              />
-            )}
-            {weight && (
-              <Reading
-                label={t('context.weight')}
-                value={`${formatMeasurement(weight.kg)} kg`}
-                at={weight.recordedAt}
-              />
-            )}
-          </dl>
-        ) : (
-          <p className="text-text-secondary text-sm">{t('context.noMetrics')}</p>
+      <ContextList
+        title={t('allergies.title')}
+        items={allergies.items}
+        keyOf={(entry) => entry.id}
+        renderItem={(entry) => <AllergyRow entry={entry} />}
+        empty={t(
+          `allergyState.prompt.doctor.${allergies.state === 'no_known_allergies' ? 'denied' : 'unknown'}`,
         )}
-      </ContextSection>
+      />
+      <ContextList
+        title={t('problems.title')}
+        items={[...problems.confirmed, ...problems.hypotheses]}
+        keyOf={(entry) => entry.id}
+        renderItem={(entry) => <ProblemRow entry={entry} />}
+        empty={t('problems.empty')}
+      />
+      <ContextList
+        title={t('medications.title')}
+        items={medications}
+        keyOf={(entry) => entry.id}
+        renderItem={(entry) => <MedicationRow entry={entry} />}
+        empty={t('medications.empty')}
+      />
+      <LastVisitSection visit={summary.lastVisit} />
     </div>
   );
 }
 
 export function PatientContextPanel({ patientId }: { patientId: string }) {
   const query = useQuery({
-    queryKey: queryKeys.doctor.patientSummary(patientId),
-    queryFn: ({ signal }) => fetchPatientSummary(patientId, signal),
+    queryKey: queryKeys.doctor.clinicalSummary(patientId),
+    queryFn: ({ signal }) => fetchClinicalSummary(patientId, signal),
   });
   const state = query.data ? 'ready' : query.isError ? 'error' : 'loading';
   return (

@@ -45,7 +45,8 @@
   "errors": {
     "daysFormat": "Enter the time frame in whole days.",
     "daysRange": "The follow-up is {{min}} to {{max}} days away.",
-    "noteRequired": "Fill in at least one field of the clinical note."
+    "noteRequired": "Fill in at least one field of the clinical note.",
+    "diagnosesNeedText": "Write the assessment to save the ICD-10 codes."
   },
   "record": {
     "title": "Visit record",

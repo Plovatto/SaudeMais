@@ -25,6 +25,7 @@ import {
   type CompleteValues,
   type FollowUpChoice,
 } from './record-schema';
+import { DiagnosesControl } from './DiagnosesField';
 import { PatientContextAside, PatientContextToggle } from './PatientContextPanel';
 import { ExamsStep, FollowUpStep, NoteFields, StepProgress } from './RecordSteps';
 
@@ -250,6 +251,7 @@ function CompleteForm({
                 <NoteFields
                   field={(key) => register(`record.note.${key}`)}
                   error={(key) => errors.record?.note?.[key]?.message}
+                  diagnoses={<DiagnosesControl control={control} name="record.note.diagnoses" />}
                 />
               ) : name === 'exams' ? (
                 <ExamsStep control={control} register={register} errors={errors} />
