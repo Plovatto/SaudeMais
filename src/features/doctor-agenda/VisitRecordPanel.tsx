@@ -113,7 +113,7 @@ export function VisitRecordPanel({ appointment }: { appointment: DoctorAppointme
             {hasHistory && (
               <Button
                 ref={historyRef}
-                variant="ghost"
+                variant="secondary"
                 size="sm"
                 icon={<LuHistory />}
                 onClick={() => setPanel('history')}

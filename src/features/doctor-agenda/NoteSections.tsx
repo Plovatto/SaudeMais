@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Note } from '@components/bookings/BookingDetails';
-import { AnimatedList } from '@components/ui';
+import { AnimatedList, StatusChip } from '@components/ui';
 import { overline } from '@components/ui/styles';
 import type { NoteKey } from '@constants/visit-record';
 import { cx } from '@lib/cx';
@@ -21,11 +21,11 @@ function DiagnosisCodes({ diagnoses }: { diagnoses: Diagnosis[] }) {
     <ul className="flex flex-col gap-1.5 whitespace-normal">
       {diagnoses.map(({ icd, verification }) => (
         <li key={icd.id} className="flex items-baseline gap-2">
-          <span className="text-role-text shrink-0 text-xs font-semibold tabular-nums">{icd.code}</span>
-          <span className={cx('min-w-0', verification === 'hypothesis' && 'italic')}>
-            {icd.name}
+          <span className="text-role-text w-10 shrink-0 text-xs font-semibold tabular-nums">{icd.code}</span>
+          <span className="flex min-w-0 flex-col items-start gap-1">
+            <span className={cx(verification === 'hypothesis' && 'italic')}>{icd.name}</span>
             {verification === 'hypothesis' && (
-              <span className="text-text-muted not-italic"> · {t('verification.hypothesis')}</span>
+              <StatusChip tone="accent">{t('verification.hypothesis')}</StatusChip>
             )}
           </span>
         </li>

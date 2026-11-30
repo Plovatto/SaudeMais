@@ -5,10 +5,8 @@ import { LuX } from 'react-icons/lu';
 import { AnimatedList, Checkbox, FieldError, IconButton, RadioChips } from '@components/ui';
 import { IcdCodeTile } from '@components/clinical-lists/IcdCodeTile';
 import type { IcdCode } from '@components/clinical-lists/clinical-types';
-import { overline } from '@components/ui/styles';
 import { IcdCombobox } from '@features/patient-chart/IcdCombobox';
 import { VERIFICATIONS } from '@features/patient-chart/problem-schemas';
-import { cx } from '@lib/cx';
 import { MAX_DIAGNOSES, type DiagnosisValue } from './record-schema';
 
 export interface DiagnosesFieldProps {
@@ -37,6 +35,25 @@ export function DiagnosesField({ value, onChange, error, inputRef }: DiagnosesFi
   };
   return (
     <div className="flex flex-col gap-3">
+      {full ? (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-text text-sm font-medium">{t('clinicalLists:form.icd')}</span>
+          <p ref={limitRef} tabIndex={-1} className="text-text-muted text-xs focus-visible:outline-none">
+            {t('diagnoses.limit', { max: MAX_DIAGNOSES })}
+          </p>
+          <FieldError>{error}</FieldError>
+        </div>
+      ) : (
+        <IcdCombobox
+          value={null}
+          error={error}
+          inputRef={(node) => {
+            searchRef.current = node;
+            inputRef?.(node);
+          }}
+          onChange={add}
+        />
+      )}
       <AnimatedList
         as="ul"
         items={value}
@@ -78,24 +95,6 @@ export function DiagnosesField({ value, onChange, error, inputRef }: DiagnosesFi
           </IcdCodeTile>
         )}
       />
-      {full ? (
-        <>
-          <p ref={limitRef} tabIndex={-1} className={cx(overline, 'focus-visible:outline-none')}>
-            {t('diagnoses.limit', { max: MAX_DIAGNOSES })}
-          </p>
-          <FieldError>{error}</FieldError>
-        </>
-      ) : (
-        <IcdCombobox
-          value={null}
-          error={error}
-          inputRef={(node) => {
-            searchRef.current = node;
-            inputRef?.(node);
-          }}
-          onChange={add}
-        />
-      )}
     </div>
   );
 }
