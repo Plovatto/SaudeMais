@@ -93,7 +93,7 @@ export interface paths {
         };
         /**
          * Ver os indicadores de uso
-         * @description Complementa `GET /api/admin/reports` com os mesmos períodos e regras: mapa de calor de horários de maior procura (dia da semana ISO e hora de início no fuso de São Paulo, sem cancelados nem expirados), antecedência dos agendamentos em faixas com a mediana, os 10 médicos com mais consultas, todas as unidades com agendamentos, contas novas por intervalo, remarcações, a ocupação geral da grade e a tendência de satisfação por intervalo. Tudo lido no mesmo instante do banco. Só números e nomes de médicos e unidades, sem dados de pacientes. Limite: 30 requisições por minuto por IP.
+         * @description Complementa `GET /api/admin/reports` com os mesmos períodos e regras: mapa de calor de horários de maior procura (dia da semana ISO e hora de início no fuso de São Paulo, sem cancelados nem expirados), antecedência dos agendamentos em faixas com a mediana, os 10 médicos com mais consultas, todas as unidades com agendamentos, todas as especialidades com consultas e seus desfechos, contas novas por intervalo, remarcações, a ocupação geral da grade e a tendência de satisfação por intervalo. Tudo lido no mesmo instante do banco. Só números e nomes de médicos, unidades e especialidades, sem dados de pacientes. Limite: 30 requisições por minuto por IP.
          */
         get: operations["getAdminReportInsights"];
         put?: never;
@@ -3435,6 +3435,36 @@ export interface components {
                  * @example 12
                  */
                 exams: number;
+            }[];
+            /** @description Todas as especialidades com consultas no período, em qualquer situação, da maior para a menor; empates pelo nome. Exames não têm especialidade e ficam de fora. */
+            specialties: {
+                /** Format: uuid */
+                id: string;
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Cardiologia
+                 */
+                name: string;
+                /**
+                 * @description Agendamentos do período em qualquer situação.
+                 * @example 42
+                 */
+                total: number;
+                /**
+                 * @description Concluídos.
+                 * @example 30
+                 */
+                completed: number;
+                /**
+                 * @description Faltas registradas.
+                 * @example 4
+                 */
+                noShow: number;
+                /**
+                 * @description Cancelados.
+                 * @example 5
+                 */
+                cancelled: number;
             }[];
             /** @description Contas novas no período. */
             signups: {
