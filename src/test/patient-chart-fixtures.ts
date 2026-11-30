@@ -24,6 +24,8 @@ export const patientSummary = (overrides: Partial<PatientSummary> = {}): Patient
     id: CHART_PATIENT,
     fullName: 'Andreia Soares',
     age: 35,
+    sex: 'female',
+    cpf: '***.982.247-**',
     phone: '+5511987654321',
     email: 'andreia@email.com',
   },

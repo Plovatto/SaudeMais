@@ -25,7 +25,8 @@ describe('patient chart', { timeout: 15_000 }, () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Andreia Soares' })).toBeVisible();
     const header = screen.getByRole('region', { name: 'Dados do paciente' });
-    expect(within(header).getByText('35 anos')).toBeVisible();
+    expect(within(header).getByText('Feminino · 35 anos')).toBeVisible();
+    expect(within(header).getByText('CPF ***.982.247-**')).toBeVisible();
     expect(within(header).getByRole('link', { name: 'Ligar' })).toHaveAttribute('href', 'tel:+5511987654321');
     expect(within(header).getByRole('link', { name: 'E-mail' })).toHaveAttribute(
       'href',
@@ -39,6 +40,16 @@ describe('patient chart', { timeout: 15_000 }, () => {
     expect(
       screen.getByText(/Evolução de Peso: 01\/10\/2026 74,5 kg, 10\/11\/2026 72,4 kg/),
     ).toBeInTheDocument();
+  });
+
+  it('shows only the age when the patient has not given the sex or the CPF yet', async () => {
+    const patient = { ...patientSummary().patient, sex: null, cpf: null };
+    serve({ summary: () => ({ status: 200, body: patientSummary({ patient }) }) });
+    renderApp(PAGE);
+
+    const header = await screen.findByRole('region', { name: 'Dados do paciente' });
+    expect(await within(header).findByText('35 anos')).toBeVisible();
+    expect(within(header).queryByText(/CPF/)).not.toBeInTheDocument();
   });
 
   it('lists one card per encounter newest first, grouped by month', async () => {
