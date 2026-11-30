@@ -11000,7 +11000,7 @@
           },
           "canAddend": {
             "type": "boolean",
-            "description": "Se quem vê pode acrescentar um adendo agora: só quem atendeu, depois do prazo de edição, até 20 adendos."
+            "description": "Se quem vê pode acrescentar um adendo agora: só quem atendeu, com a evolução registrada, depois do prazo de edição ou do limite de versões, até 20 adendos."
           }
         },
         "required": [
@@ -28166,7 +28166,7 @@
       "post": {
         "operationId": "addClinicalNoteAddendum",
         "summary": "Acrescentar um adendo à evolução",
-        "description": "Grava um adendo imutável (autor, data e texto) ao registro de uma consulta concluída. Só o médico que a atendeu acrescenta, e só depois de encerrado o prazo de edição de 24 horas, sem prazo final; antes disso, ou se a consulta não foi concluída, a resposta é `ADDENDUM_LOCKED`. No máximo 20 adendos por consulta (`ADDENDUM_LIMIT`). O idioma do texto é detectado na gravação para a tradução na leitura. Responde o registro atualizado; para os demais médicos, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 60 requisições por minuto por IP.",
+        "description": "Grava um adendo imutável (autor, data e texto) à evolução de uma consulta concluída. Só o médico que a atendeu acrescenta, e só depois de encerrado o prazo de edição de 24 horas (ou antes, se a evolução já chegou a 20 versões), sem prazo final; sem evolução registrada, antes disso ou se a consulta não foi concluída, a resposta é `ADDENDUM_LOCKED`. No máximo 20 adendos por consulta (`ADDENDUM_LIMIT`). O idioma do texto é detectado na gravação para a tradução na leitura. Responde o registro atualizado; para os demais médicos, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 60 requisições por minuto por IP.",
         "tags": [
           "Médico"
         ],
@@ -28274,10 +28274,10 @@
             "content": {
               "application/json": {
                 "example": {
-                  "message": "Só quem atendeu acrescenta adendos, depois de concluída a consulta e encerrado o prazo de edição.",
+                  "message": "Só quem atendeu acrescenta adendos a uma evolução já registrada, depois do prazo de edição ou do limite de versões.",
                   "code": "ADDENDUM_LOCKED",
                   "fields": {
-                    "_root": "Só quem atendeu acrescenta adendos, depois de concluída a consulta e encerrado o prazo de edição."
+                    "_root": "Só quem atendeu acrescenta adendos a uma evolução já registrada, depois do prazo de edição ou do limite de versões."
                   }
                 },
                 "schema": {
