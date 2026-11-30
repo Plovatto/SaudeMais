@@ -3,6 +3,7 @@ import {
   LuBuilding2,
   LuCalendarOff,
   LuClipboardList,
+  LuDoorOpen,
   LuFileHeart,
   LuFlaskConical,
   LuHeartPulse,
@@ -41,7 +42,8 @@ type AreaKey =
   | 'closures'
   | 'clinicalDocuments'
   | 'clinicalNotes'
-  | 'clinicalLists';
+  | 'clinicalLists'
+  | 'visits';
 
 const auditArea = <const Subjects extends readonly Subject[]>(
   key: AreaKey,
@@ -69,6 +71,7 @@ export const AUDIT_AREAS = [
     'problem',
     'medication',
   ]),
+  auditArea('visits', LuDoorOpen, 'info', ['appointment']),
 ] as const;
 
 const ACTIONS = Object.keys({
@@ -135,6 +138,9 @@ const ACTIONS = Object.keys({
   'medication.updated': true,
   'medication.confirmed': true,
   'medication.removed': true,
+  'appointment.arrived': true,
+  'appointment.arrival_undone': true,
+  'appointment.started': true,
 } satisfies Record<AuditAction, true>) as AuditAction[];
 
 export const ACTION_LABELS: Readonly<Record<AuditAction, string>> = liveLabels({}, ACTIONS, (action) =>
@@ -158,6 +164,7 @@ const ENTITIES = [
   'allergy',
   'problem',
   'medication',
+  'appointment',
 ] as const;
 
 export const ENTITY_LABELS: Readonly<Record<string, string>> = liveLabels({}, ENTITIES, (entity) =>

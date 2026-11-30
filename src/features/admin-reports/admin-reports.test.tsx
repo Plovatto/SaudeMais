@@ -286,7 +286,7 @@ describe('admin reports', () => {
     expect(rows('Agendamentos por situação')).toEqual([
       'Pendente3—',
       'Confirmado88',
-      'Aguardando registro22',
+      'Registro pendente22',
       'Concluída187',
       'Não compareceu2—',
       'Cancelada66',
@@ -481,8 +481,9 @@ describe('admin reports', () => {
       doctors
         .getAllByRole('cell')
         .map((cell) => cell.textContent)
-        .slice(0, 6),
-    ).toEqual(['40', '30', '75%', '2', '7,7%', '1']);
+        .slice(0, 7),
+    ).toEqual(['40', '30', '75%', '2', '7,7%', '3', '1']);
+    expect(doctors.getByRole('columnheader', { name: 'Aguardando registro' })).toBeVisible();
     const satisfaction = await section('Satisfação');
     expect(within(satisfaction.getByRole('table', { name: /Médicos/ })).getAllByRole('row')).toHaveLength(2);
     expect(satisfaction.getAllByText('Pontualidade, Clareza')[0]).toBeVisible();

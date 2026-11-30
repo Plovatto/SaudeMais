@@ -18,11 +18,11 @@ export function AttendanceBadge({ confirmedAt, compact = false, className }: Att
       tone="success"
       icon={<LuUserCheck />}
       dot={false}
-      className={cx('motion-safe:animate-pop', compact && 'max-sm:px-1.5', className)}
+      className={cx('motion-safe:animate-pop', compact && 'max-sm:px-1.5 @max-[460px]:px-1.5', className)}
     >
       {compact ? (
         <>
-          <span aria-hidden className="max-sm:hidden">
+          <span aria-hidden className="max-sm:hidden @max-[460px]:hidden">
             {t('badge.label')}
           </span>
           <span className="sr-only">{title}</span>

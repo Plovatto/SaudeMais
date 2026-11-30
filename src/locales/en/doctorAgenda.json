@@ -25,7 +25,9 @@
     "inHoursMinutes": "in {{hours}} h {{minutes}} min",
     "requests": "Requests to confirm",
     "allConfirmed": "All confirmed",
-    "allConfirmedHint": "New appointment requests show up here."
+    "allConfirmedHint": "New appointment requests show up here.",
+    "pendingRecords": "Pending records",
+    "pendingRecordsPages": "Pending records pages"
   },
   "queue": {
     "total": "{{total}} in total"
@@ -50,7 +52,8 @@
       "label": "Status",
       "all": "All",
       "confirmed": "Confirmed",
-      "history": "History"
+      "history": "History",
+      "awaiting": "Pending records"
     },
     "dayLabel": "Appointments on {{day}}",
     "todayHeading": "Today · {{day}}",
@@ -105,6 +108,21 @@
       "title": "Record no-show?",
       "confirm": "Record no-show",
       "description": "{{patient}} missed the appointment on {{date}}. This can't be undone."
+    },
+    "arrive": {
+      "label": "Patient arrived",
+      "loading": "Recording arrival",
+      "success": "Arrival recorded."
+    },
+    "start": {
+      "label": "Start visit",
+      "loading": "Starting",
+      "success": "Visit started."
+    },
+    "undoArrival": {
+      "label": "Undo arrival",
+      "loading": "Undoing",
+      "success": "Arrival undone."
     }
   },
   "complete": {
@@ -130,5 +148,13 @@
       "diastolicMissing": "Enter the diastolic pressure along with the systolic.",
       "pressureOrder": "Systolic pressure must be higher than diastolic."
     }
+  },
+  "visit": {
+    "waitingFor": "Waiting for {{time}}",
+    "inProgressFor": "In progress for {{time}}",
+    "arrivedAt": "Arrival",
+    "startedAt": "Visit started",
+    "justArrived": "Just arrived",
+    "justStarted": "Visit just started"
   }
 }

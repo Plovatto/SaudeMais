@@ -1,6 +1,15 @@
 import type { ReactNode, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AnimatedList, Avatar, CountBadge, RowText, SectionCard, SectionLink, Swap } from '@components/ui';
+import {
+  AnimatedList,
+  Avatar,
+  CardFooter,
+  CountBadge,
+  RowText,
+  SectionCard,
+  SectionLink,
+  Swap,
+} from '@components/ui';
 import type { DoctorAppointment } from '@lib/api/models';
 
 export interface AppointmentQueueProps {
@@ -14,6 +23,8 @@ export interface AppointmentQueueProps {
   badge: string;
   placeholder: ReactNode;
   sectionRef?: Ref<HTMLElement>;
+  footer?: ReactNode;
+  listKey?: string;
 }
 
 export function AppointmentQueue({
@@ -27,6 +38,8 @@ export function AppointmentQueue({
   badge,
   placeholder,
   sectionRef,
+  footer,
+  listKey,
 }: AppointmentQueueProps) {
   const { t } = useTranslation(['doctorAgenda', 'common']);
   return (
@@ -54,6 +67,7 @@ export function AppointmentQueue({
       <Swap state={items?.length ? 'list' : 'placeholder'}>
         {items?.length ? (
           <AnimatedList
+            key={listKey}
             items={items}
             getKey={(appointment) => String(appointment.id)}
             className="divide-border divide-y"
@@ -89,6 +103,7 @@ export function AppointmentQueue({
           placeholder
         )}
       </Swap>
+      {footer && <CardFooter>{footer}</CardFooter>}
     </SectionCard>
   );
 }

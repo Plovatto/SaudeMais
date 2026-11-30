@@ -193,7 +193,12 @@ describe('patient bookings', { timeout: 15_000 }, () => {
     const statuses: [Partial<PatientBooking>, string][] = [
       [{ status: 'pending' }, 'Pendente'],
       [{ status: 'confirmed' }, 'Confirmado'],
-      [{ status: 'confirmed', startsAt: PAST, actions: closed }, 'Aguardando registro'],
+      [{ status: 'confirmed', startsAt: PAST, actions: closed }, 'Aguardando conclusão'],
+      [{ status: 'confirmed', startsAt: PAST, arrivedAt: PAST, actions: closed }, 'Chegada registrada'],
+      [
+        { status: 'confirmed', startsAt: PAST, arrivedAt: PAST, startedAt: PAST, actions: closed },
+        'Em atendimento',
+      ],
       [{ status: 'completed', startsAt: PAST, actions: closed }, 'Concluída'],
       [{ status: 'cancelled', actions: closed }, 'Cancelada'],
       [{ status: 'no_show', startsAt: PAST, actions: closed }, 'Não compareceu'],
@@ -723,7 +728,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
       dialog = await openFilter(user);
       expect(radioLabels(dialog, 'Status')).toEqual([
         'Todos',
-        'Aguardando registro',
+        'Aguardando conclusão',
         'Concluída',
         'Cancelada',
         'Não compareceu',

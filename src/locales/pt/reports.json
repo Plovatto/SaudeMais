@@ -145,6 +145,7 @@
     "averageLead": "Antecedência média",
     "noRatings": "Nenhuma avaliação no período.",
     "noComments": "Nenhum comentário no período.",
-    "exam": "Exame"
+    "exam": "Exame",
+    "awaitingRecord": "Aguardando registro"
   }
 }
