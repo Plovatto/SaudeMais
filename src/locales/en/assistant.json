@@ -1,0 +1,102 @@
+{
+  "title": "Saúde+ Assistant",
+  "launcher": {
+    "open": "Open the Saúde+ Assistant",
+    "close": "Close the Saúde+ Assistant"
+  },
+  "header": {
+    "patient": "Appointments, exams and results",
+    "doctor": "Schedule and visits",
+    "admin": "Users and settings",
+    "newConversation": "New conversation"
+  },
+  "welcome": {
+    "heading": "How can I help?",
+    "intro": "Ask in your own words. I show you the way, find what you need and prepare actions for you to confirm.",
+    "canDo": "Here I can",
+    "patient": {
+      "book": "Book, reschedule or cancel appointments and exams",
+      "results": "Find your results and documents",
+      "guide": "Explain how to use Saúde+"
+    },
+    "doctor": {
+      "agenda": "Summarize your schedule for the day or week",
+      "status": "Confirm, complete or mark no-shows",
+      "timeOff": "Organize time off and hours"
+    },
+    "admin": {
+      "users": "Find users and open their records",
+      "settings": "Explain the system settings",
+      "guide": "Show where each feature lives"
+    },
+    "starters": "Suggestions to start",
+    "start": {
+      "patient": {
+        "next": "When is my next appointment?",
+        "book": "I want to book an appointment",
+        "results": "Are my exam results ready?"
+      },
+      "doctor": {
+        "today": "What does my schedule look like today?",
+        "pending": "Do I have requests to confirm?",
+        "timeOff": "I want to book time off"
+      },
+      "admin": {
+        "users": "Find a user",
+        "settings": "How do booking limits work?",
+        "reports": "Where can I see the reports?"
+      }
+    }
+  },
+  "conversation": {
+    "label": "Conversation with the assistant",
+    "you": "You",
+    "assistant": "Assistant",
+    "typing": "The assistant is typing",
+    "suggestions": "Suggested replies"
+  },
+  "composer": {
+    "label": "Message to the assistant",
+    "placeholder": "Type your question",
+    "send": "Send message",
+    "left_one": "{{count}} character left",
+    "left_other": "{{count}} characters left"
+  },
+  "usage": {
+    "left_one": "{{count}} message left today",
+    "left_other": "{{count}} messages left today",
+    "none": "You have used all of today's messages"
+  },
+  "consent": {
+    "title": "Before you start",
+    "text": "Messages are processed by Gemini, Google's AI service, on the free plan, which may use the content to improve its models. Do not type your CPF, contact details or details of exams or diagnoses. Answers may contain mistakes and do not replace medical advice.",
+    "accept": "Got it"
+  },
+  "errors": {
+    "unavailable": "The assistant is unavailable right now. Try again in a few minutes.",
+    "dailyLimit": "You have used all of today's messages. The limit resets tomorrow.",
+    "busy": "I am still answering your previous message. Wait a moment.",
+    "reset": "This conversation was restarted in another window. Send your message again.",
+    "consent": "Accept the notice below to continue."
+  },
+  "cards": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "state": {
+      "pending": "Waiting for confirmation",
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled",
+      "expired": "Expired",
+      "failed": "Not completed"
+    },
+    "period": "{{from}} to {{to}}",
+    "previous": "Before: {{value}} ({{period}})",
+    "empty": "Nothing to show.",
+    "insights": "What changed",
+    "ask": "Ask about this"
+  },
+  "files": {
+    "exam-result": "result-{{id}}.pdf",
+    "clinical-document": "document-{{id}}.pdf"
+  }
+}

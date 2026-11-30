@@ -100,6 +100,46 @@
   --animate-page-in: page-in var(--duration-slow) var(--ease-out) backwards;
   --animate-dock-in: dock-in var(--duration-slow) var(--ease-out) backwards;
   --animate-dock-out: dock-out var(--duration-slow-exit) var(--ease-out) both;
+  --animate-typing: typing 1.2s var(--ease-in-out) infinite;
+  --animate-window-in: window-in var(--duration-slow) var(--ease-out) backwards;
+  --animate-window-out: window-out var(--duration-slow-exit) var(--ease-out) both;
+
+  @keyframes typing {
+    0%,
+    60%,
+    100% {
+      opacity: 0.35;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(calc(var(--shift-sm) * -1));
+    }
+  }
+
+  @keyframes window-in {
+    from {
+      clip-path: inset(
+        calc(100% - var(--window-origin, 56px)) 0 0 calc(100% - var(--window-origin, 56px)) round
+          calc(var(--window-origin, 56px) / 2)
+      );
+    }
+    to {
+      clip-path: inset(0 0 0 0 round var(--window-radius, 20px));
+    }
+  }
+
+  @keyframes window-out {
+    from {
+      clip-path: inset(0 0 0 0 round var(--window-radius, 20px));
+    }
+    to {
+      clip-path: inset(
+        calc(100% - var(--window-origin, 56px)) 0 0 calc(100% - var(--window-origin, 56px)) round
+          calc(var(--window-origin, 56px) / 2)
+      );
+    }
+  }
 
   @keyframes page-away {
     to {

@@ -67,6 +67,10 @@
     {
       "name": "Documentos",
       "description": "Conferência pública de receitas, atestados e declarações pelo código de verificação impresso no PDF. Não exige login e, do paciente, devolve só o CPF mascarado."
+    },
+    {
+      "name": "Assistente",
+      "description": "Assistente Saúde+: conversa guardada por conta, modo (`help` ou `reports`) e perfil da área aberta, aviso de primeiro uso, limite diário de mensagens e confirmação das ações propostas. As respostas vêm do Gemini (Google), que recebe só o necessário: nunca conteúdo de exame, prontuário, diagnóstico, CPF ou contatos. Exige login."
     }
   ],
   "externalDocs": {
@@ -13360,6 +13364,973 @@
           "text"
         ],
         "additionalProperties": false
+      },
+      "AssistantButtonAction": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "navigate"
+                ]
+              },
+              "screen": {
+                "type": "string",
+                "enum": [
+                  "patient.home",
+                  "patient.bookings",
+                  "patient.new-appointment",
+                  "patient.new-exam",
+                  "patient.health",
+                  "patient.profile",
+                  "patient.reschedule-appointment",
+                  "patient.reschedule-exam",
+                  "patient.exam-result",
+                  "doctor.home",
+                  "doctor.agenda",
+                  "doctor.availability",
+                  "doctor.profile",
+                  "doctor.patient",
+                  "admin.home",
+                  "admin.users",
+                  "admin.user",
+                  "admin.reports",
+                  "admin.settings",
+                  "admin.audit",
+                  "admin.profile",
+                  "notifications"
+                ],
+                "description": "Chave da tela no cliente, nunca uma URL. Paciente: `patient.*`; médico: `doctor.*`; administrador: `admin.*`; todos: `notifications`. As telas de um registro (`patient.reschedule-appointment`, `patient.reschedule-exam`, `patient.exam-result`, `doctor.patient`, `admin.user`) recebem `params.id`.",
+                "example": "patient.bookings"
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Parâmetros da tela, como `id`.",
+                "example": {
+                  "id": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+                }
+              }
+            },
+            "required": [
+              "type",
+              "screen"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "download"
+                ]
+              },
+              "resource": {
+                "type": "string",
+                "enum": [
+                  "exam-result",
+                  "clinical-document"
+                ],
+                "example": "exam-result"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+              }
+            },
+            "required": [
+              "type",
+              "resource",
+              "id"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "prompt"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "description": "Enviado como nova mensagem do usuário.",
+                "example": "Quais horários há amanhã?"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "apply-period"
+                ]
+              },
+              "from": {
+                "type": "string",
+                "format": "date",
+                "description": "Primeiro dia, no fuso de São Paulo.",
+                "example": "2026-11-23"
+              },
+              "to": {
+                "type": "string",
+                "format": "date",
+                "description": "Último dia, incluído.",
+                "example": "2026-11-27"
+              }
+            },
+            "required": [
+              "type",
+              "from",
+              "to"
+            ]
+          }
+        ],
+        "description": "O que o botão faz: abrir uma tela (`navigate`), baixar um arquivo (`download`), enviar um texto como nova mensagem (`prompt`) ou aplicar o período na página de relatórios (`apply-period`, só em relatórios)."
+      },
+      "AssistantButton": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "Ver agendamentos"
+          },
+          "action": {
+            "$ref": "#/components/schemas/AssistantButtonAction"
+          }
+        },
+        "required": [
+          "label",
+          "action"
+        ]
+      },
+      "AssistantButtonsCard": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "buttons"
+            ]
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantButton"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "buttons"
+        ],
+        "description": "Grupo de botões de ação."
+      },
+      "AssistantConfirmCard": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "confirm"
+            ]
+          },
+          "actionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Ação a confirmar ou cancelar."
+          },
+          "title": {
+            "type": "string",
+            "example": "Agendar consulta"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ]
+            },
+            "example": [
+              {
+                "label": "Data",
+                "value": "25/11/2026 às 14:00"
+              }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "cancelled",
+              "expired",
+              "failed"
+            ],
+            "description": "Estado atual da ação, lido na hora: pendente (`pending`), confirmada (`confirmed`), cancelada (`cancelled`), vencida (`expired`) ou com falha (`failed`).",
+            "example": "pending"
+          }
+        },
+        "required": [
+          "type",
+          "actionId",
+          "title",
+          "fields",
+          "state"
+        ],
+        "description": "Ação proposta pelo assistente, que só acontece quando o usuário confirma."
+      },
+      "AssistantResultCard": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "result"
+            ]
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "success",
+              "error",
+              "info"
+            ],
+            "example": "success"
+          },
+          "title": {
+            "type": "string",
+            "example": "Consulta agendada"
+          },
+          "text": {
+            "type": "string"
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantButton"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "tone",
+          "title"
+        ],
+        "description": "Resultado de uma ação confirmada, cancelada ou vencida."
+      },
+      "AssistantListCard": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "subtitle": {
+                  "type": "string"
+                },
+                "meta": {
+                  "type": "string"
+                },
+                "badge": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "tone": {
+                      "type": "string",
+                      "enum": [
+                        "neutral",
+                        "info",
+                        "success",
+                        "warning",
+                        "error"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "tone"
+                  ]
+                },
+                "buttons": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssistantButton"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "title"
+              ]
+            }
+          },
+          "empty": {
+            "type": "string",
+            "description": "Texto para a lista vazia."
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "items"
+        ],
+        "description": "Lista de registros, como agendamentos ou avisos."
+      },
+      "AssistantMetricCard": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "metric"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "count",
+              "percent",
+              "rating",
+              "hours",
+              "days"
+            ],
+            "description": "Como mostrar o número: contagem (`count`), porcentagem de 0 a 100 (`percent`), nota de 1 a 5 (`rating`), horas (`hours`) ou dias (`days`).",
+            "example": "count"
+          },
+          "value": {
+            "type": "number"
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date",
+                "description": "Primeiro dia, no fuso de São Paulo.",
+                "example": "2026-11-23"
+              },
+              "to": {
+                "type": "string",
+                "format": "date",
+                "description": "Último dia, incluído.",
+                "example": "2026-11-27"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          },
+          "previous": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date",
+                "description": "Primeiro dia, no fuso de São Paulo.",
+                "example": "2026-11-23"
+              },
+              "to": {
+                "type": "string",
+                "format": "date",
+                "description": "Último dia, incluído.",
+                "example": "2026-11-27"
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "value"
+            ]
+          },
+          "delta": {
+            "type": "object",
+            "properties": {
+              "absolute": {
+                "type": "number"
+              },
+              "percent": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "absolute",
+              "percent"
+            ],
+            "description": "Variação contra o período anterior; `percent` é nulo quando o anterior é zero."
+          },
+          "better": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "Se subir é bom (`up`) ou ruim (`down`)."
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "format",
+          "value",
+          "current",
+          "better"
+        ],
+        "description": "Número de um período, calculado no servidor, com a comparação opcional."
+      },
+      "AssistantChartCard": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "chart"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "line",
+              "bar"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "count",
+              "percent",
+              "rating",
+              "hours",
+              "days"
+            ],
+            "description": "Como mostrar o número: contagem (`count`), porcentagem de 0 a 100 (`percent`), nota de 1 a 5 (`rating`), horas (`hours`) ou dias (`days`).",
+            "example": "count"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "points": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "value"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "points"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "kind",
+          "format",
+          "series"
+        ],
+        "description": "Gráfico de linhas ou barras."
+      },
+      "AssistantTableCard": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "table"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "count",
+                    "percent",
+                    "rating",
+                    "hours",
+                    "days"
+                  ],
+                  "description": "Como mostrar o número: contagem (`count`), porcentagem de 0 a 100 (`percent`), nota de 1 a 5 (`rating`), horas (`hours`) ou dias (`days`).",
+                  "example": "count"
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ]
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "columns",
+          "rows"
+        ],
+        "description": "Tabela; cada linha usa as chaves de `columns`."
+      },
+      "AssistantInsightsCard": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "insights"
+            ]
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date",
+                "description": "Primeiro dia, no fuso de São Paulo.",
+                "example": "2026-11-23"
+              },
+              "to": {
+                "type": "string",
+                "format": "date",
+                "description": "Último dia, incluído.",
+                "example": "2026-11-27"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tone": {
+                  "type": "string",
+                  "enum": [
+                    "positive",
+                    "negative",
+                    "neutral"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "prompt": {
+                  "type": "string",
+                  "description": "Pergunta para detalhar o ponto."
+                }
+              },
+              "required": [
+                "tone",
+                "title",
+                "text",
+                "prompt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "period",
+          "items"
+        ],
+        "description": "O que mudou no período, em tópicos."
+      },
+      "AssistantCard": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AssistantButtonsCard"
+          },
+          {
+            "$ref": "#/components/schemas/AssistantConfirmCard"
+          },
+          {
+            "$ref": "#/components/schemas/AssistantResultCard"
+          },
+          {
+            "$ref": "#/components/schemas/AssistantListCard"
+          },
+          {
+            "$ref": "#/components/schemas/AssistantMetricCard"
+          },
+          {
+            "$ref": "#/components/schemas/AssistantChartCard"
+          },
+          {
+            "$ref": "#/components/schemas/AssistantTableCard"
+          },
+          {
+            "$ref": "#/components/schemas/AssistantInsightsCard"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "buttons": "#/components/schemas/AssistantButtonsCard",
+            "confirm": "#/components/schemas/AssistantConfirmCard",
+            "result": "#/components/schemas/AssistantResultCard",
+            "list": "#/components/schemas/AssistantListCard",
+            "metric": "#/components/schemas/AssistantMetricCard",
+            "chart": "#/components/schemas/AssistantChartCard",
+            "table": "#/components/schemas/AssistantTableCard",
+            "insights": "#/components/schemas/AssistantInsightsCard"
+          }
+        },
+        "description": "Cartão mostrado junto da resposta; o tipo vem em `type`."
+      },
+      "SendAssistantMessageRequest": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "help",
+              "reports"
+            ],
+            "description": "Ajuda geral (`help`) ou perguntas sobre os relatórios (`reports`, só administradores).",
+            "example": "help"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "patient",
+              "doctor",
+              "admin"
+            ],
+            "description": "Perfil da área aberta no cliente; precisa ser um perfil da conta.",
+            "example": "patient"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Pergunta ou pedido do usuário.",
+            "example": "Quais são meus próximos agendamentos?"
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "screen": {
+                "type": "string",
+                "enum": [
+                  "patient.home",
+                  "patient.bookings",
+                  "patient.new-appointment",
+                  "patient.new-exam",
+                  "patient.health",
+                  "patient.profile",
+                  "patient.reschedule-appointment",
+                  "patient.reschedule-exam",
+                  "patient.exam-result",
+                  "doctor.home",
+                  "doctor.agenda",
+                  "doctor.availability",
+                  "doctor.profile",
+                  "doctor.patient",
+                  "admin.home",
+                  "admin.users",
+                  "admin.user",
+                  "admin.reports",
+                  "admin.settings",
+                  "admin.audit",
+                  "admin.profile",
+                  "notifications"
+                ],
+                "description": "Tela aberta no cliente.",
+                "example": "patient.home"
+              },
+              "period": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Primeiro dia, no fuso de São Paulo.",
+                    "example": "2026-11-23"
+                  },
+                  "to": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Último dia, incluído.",
+                    "example": "2026-11-27"
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "description": "Período aberto na página de relatórios."
+              }
+            },
+            "additionalProperties": false,
+            "description": "O que o usuário está vendo, para o assistente entender a pergunta."
+          }
+        },
+        "required": [
+          "mode",
+          "role",
+          "text"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "mode": "help",
+          "role": "patient",
+          "text": "Quais são meus próximos agendamentos?",
+          "context": {
+            "screen": "patient.home"
+          }
+        }
+      },
+      "AssistantUsage": {
+        "type": "object",
+        "properties": {
+          "used": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Mensagens enviadas hoje neste modo (dia no fuso de São Paulo).",
+            "example": 3
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Limite diário de mensagens deste modo.",
+            "example": 50
+          }
+        },
+        "required": [
+          "used",
+          "limit"
+        ],
+        "description": "Uso do dia; confirmar e cancelar ações não contam."
+      },
+      "AssistantMessage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "author": {
+            "type": "string",
+            "enum": [
+              "user",
+              "model"
+            ],
+            "description": "Quem escreveu: o usuário (`user`) ou o assistente (`model`)."
+          },
+          "text": {
+            "type": "string",
+            "description": "Texto em markdown simples, sem links; pode ser vazio quando a mensagem só traz cartões.",
+            "example": "Você tem uma consulta amanhã às 14:00."
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantCard"
+            }
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Até 3 respostas sugeridas para o usuário tocar.",
+            "example": [
+              "Remarcar"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "author",
+          "text",
+          "cards",
+          "suggestions",
+          "createdAt"
+        ]
+      },
+      "AssistantState": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Se o assistente está ligado no servidor.",
+            "example": true
+          },
+          "consentRequired": {
+            "type": "boolean",
+            "description": "Se o usuário ainda precisa aceitar o aviso de primeiro uso.",
+            "example": false
+          },
+          "usage": {
+            "$ref": "#/components/schemas/AssistantUsage"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantMessage"
+            },
+            "description": "Últimas 50 mensagens da conversa, da mais antiga para a mais nova."
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Sugestões da última resposta do assistente; com a conversa vazia, perguntas iniciais do perfil no idioma da requisição."
+          }
+        },
+        "required": [
+          "enabled",
+          "consentRequired",
+          "usage",
+          "messages",
+          "suggestions"
+        ]
+      },
+      "AssistantReply": {
+        "type": "object",
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantMessage"
+            },
+            "description": "Mensagens novas: a do usuário e a resposta do assistente."
+          },
+          "usage": {
+            "$ref": "#/components/schemas/AssistantUsage"
+          }
+        },
+        "required": [
+          "messages",
+          "usage"
+        ]
+      },
+      "AssistantActionResult": {
+        "type": "object",
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantMessage"
+            },
+            "description": "Mensagem do assistente com o cartão de resultado."
+          }
+        },
+        "required": [
+          "messages"
+        ]
       }
     },
     "parameters": {
@@ -25631,6 +26602,23 @@
               }
             }
           },
+          "409": {
+            "description": "CPF já usado em outra conta (`CPF_UNAVAILABLE`, sem dizer qual) ou diferente do CPF já salvo (`CPF_LOCKED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Este CPF não pode ser usado nesta conta. Se ele é seu, fale com a equipe da clínica.",
+                  "code": "CPF_UNAVAILABLE",
+                  "fields": {
+                    "cpf": "Este CPF não pode ser usado nesta conta. Se ele é seu, fale com a equipe da clínica."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
             "content": {
@@ -25652,23 +26640,6 @@
                 "example": {
                   "message": "Erro interno do servidor.",
                   "code": "INTERNAL_ERROR"
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "CPF já usado em outra conta (`CPF_UNAVAILABLE`, sem dizer qual) ou diferente do CPF já salvo (`CPF_LOCKED`).",
-            "content": {
-              "application/json": {
-                "example": {
-                  "message": "Este CPF não pode ser usado nesta conta. Se ele é seu, fale com a equipe da clínica.",
-                  "code": "CPF_UNAVAILABLE",
-                  "fields": {
-                    "cpf": "Este CPF não pode ser usado nesta conta. Se ele é seu, fale com a equipe da clínica."
-                  }
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
@@ -34821,6 +35792,780 @@
                   "fields": {
                     "_root": "Só quem atendeu acrescenta adendos a uma evolução já registrada, depois do prazo de edição ou do limite de versões."
                   }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/state": {
+      "get": {
+        "operationId": "getAssistantState",
+        "summary": "Abrir o assistente",
+        "description": "Estado do assistente para a área aberta: se está ligado, se falta aceitar o aviso de primeiro uso, o uso do dia, as últimas mensagens da conversa e as sugestões da última resposta. Com o assistente desligado no servidor, responde `enabled: false` sem mensagens. `role` precisa ser um perfil da conta e `mode=reports` só vale com `role=admin`. Os cartões de confirmação trazem o estado atual da ação. Limite diário por conta: 50 mensagens na ajuda e 30 nos relatórios, contados no dia de São Paulo. Limite: 120 leituras por minuto por IP.",
+        "tags": [
+          "Assistente"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "help",
+                "reports"
+              ],
+              "description": "Ajuda geral (`help`) ou perguntas sobre os relatórios (`reports`, só administradores).",
+              "example": "help"
+            },
+            "required": true,
+            "description": "Ajuda geral (`help`) ou perguntas sobre os relatórios (`reports`, só administradores).",
+            "name": "mode",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "patient",
+                "doctor",
+                "admin"
+              ],
+              "description": "Perfil da área aberta no cliente; precisa ser um perfil da conta.",
+              "example": "patient"
+            },
+            "required": true,
+            "description": "Perfil da área aberta no cliente; precisa ser um perfil da conta.",
+            "name": "role",
+            "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estado do assistente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/consent": {
+      "post": {
+        "operationId": "acceptAssistantNotice",
+        "summary": "Aceitar o aviso do assistente",
+        "description": "Guarda que a conta leu o aviso de primeiro uso (as mensagens vão para o Gemini do Google, no plano gratuito, sem dados clínicos nem de contato). Vale para todos os modos e perfis da conta e repetir não tem efeito. Limite: 60 requisições por minuto por IP.",
+        "tags": [
+          "Assistente"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Aviso aceito."
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "O assistente está desligado no servidor (`ASSISTANT_DISABLED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "O Assistente Saúde+ está desligado no momento.",
+                  "code": "ASSISTANT_DISABLED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/messages": {
+      "post": {
+        "operationId": "sendAssistantMessage",
+        "summary": "Enviar uma mensagem ao assistente",
+        "description": "Envia a mensagem e devolve a do usuário e a resposta do assistente, sem streaming. O assistente lê as últimas 20 mensagens da conversa e pode usar até 3 rodadas de até 5 ferramentas; leituras viram cartões e alterações viram um cartão de confirmação, que só é executado em `/api/assistant/actions/{id}/confirm` e vence em 15 minutos. Links são removidos do texto: telas, downloads e ações vêm como botões. Exige o aviso aceito (`ASSISTANT_CONSENT_REQUIRED`) e uma mensagem por vez em cada conversa (`ASSISTANT_BUSY`). Cada mensagem conta no limite do dia, e a contagem é devolvida quando o modelo falha ou a conversa some. Limite diário por conta: 50 mensagens na ajuda e 30 nos relatórios, contados no dia de São Paulo. Limite: 20 mensagens por minuto por conta.",
+        "tags": [
+          "Assistente"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendAssistantMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mensagens novas e uso do dia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantReply"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Falta aceitar o aviso de primeiro uso (`ASSISTANT_CONSENT_REQUIRED`), outra mensagem desta conversa ainda está em andamento (`ASSISTANT_BUSY`) ou a conversa foi apagada enquanto a resposta era gerada (`ASSISTANT_CONVERSATION_RESET`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Leia e aceite o aviso do assistente antes de conversar.",
+                  "code": "ASSISTANT_CONSENT_REQUIRED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de mensagens do dia atingido (`ASSISTANT_DAILY_LIMIT`) ou muitas requisições seguidas (`TOO_MANY_REQUESTS`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você chegou ao limite de mensagens de hoje. Amanhã dá para conversar de novo.",
+                  "code": "ASSISTANT_DAILY_LIMIT"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Os dois modelos falharam, por exemplo por cota esgotada (`ASSISTANT_UNAVAILABLE`), ou o assistente está desligado (`ASSISTANT_DISABLED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "O assistente está muito procurado agora. Tente de novo em alguns minutos.",
+                  "code": "ASSISTANT_UNAVAILABLE"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/actions/{id}/confirm": {
+      "post": {
+        "operationId": "confirmAssistantAction",
+        "summary": "Confirmar uma ação proposta",
+        "description": "Executa a ação do cartão de confirmação, sem chamar o modelo e sem contar no limite do dia. A confirmação é atômica e vale uma vez; o perfil da conta é conferido de novo na hora. Devolve a mensagem com o cartão de resultado: sucesso, falha (com o motivo) ou vencida, quando passaram 15 minutos. Ação de outra conta responde como inexistente. Limite: 60 requisições por minuto por IP.",
+        "tags": [
+          "Assistente"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mensagem com o resultado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantActionResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro inexistente (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Ação não encontrada.",
+                  "code": "NOT_FOUND"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A ação já foi confirmada, cancelada ou vencida (`ASSISTANT_ACTION_RESOLVED`), outra mensagem desta conversa ainda está em andamento (`ASSISTANT_BUSY`) ou a conversa foi apagada (`ASSISTANT_CONVERSATION_RESET`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Esta ação já foi resolvida.",
+                  "code": "ASSISTANT_ACTION_RESOLVED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "O assistente está desligado no servidor (`ASSISTANT_DISABLED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "O Assistente Saúde+ está desligado no momento.",
+                  "code": "ASSISTANT_DISABLED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/actions/{id}/cancel": {
+      "post": {
+        "operationId": "cancelAssistantAction",
+        "summary": "Cancelar uma ação proposta",
+        "description": "Descarta a ação do cartão de confirmação, sem chamar o modelo e sem contar no limite do dia. Devolve a mensagem com o cartão de cancelada, ou de vencida se o prazo já tinha passado. Ação de outra conta responde como inexistente. Limite: 60 requisições por minuto por IP.",
+        "tags": [
+          "Assistente"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mensagem com o resultado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantActionResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro inexistente (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Ação não encontrada.",
+                  "code": "NOT_FOUND"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A ação já foi confirmada, cancelada ou vencida (`ASSISTANT_ACTION_RESOLVED`), outra mensagem desta conversa ainda está em andamento (`ASSISTANT_BUSY`) ou a conversa foi apagada (`ASSISTANT_CONVERSATION_RESET`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Esta ação já foi resolvida.",
+                  "code": "ASSISTANT_ACTION_RESOLVED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "O assistente está desligado no servidor (`ASSISTANT_DISABLED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "O Assistente Saúde+ está desligado no momento.",
+                  "code": "ASSISTANT_DISABLED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/conversation": {
+      "delete": {
+        "operationId": "resetAssistantConversation",
+        "summary": "Começar uma nova conversa",
+        "description": "Apaga a conversa da área aberta, com as mensagens e as ações pendentes; o uso do dia não volta. Sem conversa, não tem efeito. Conversas paradas há 30 dias são apagadas sozinhas. Funciona mesmo com o assistente desligado. Limite: 60 requisições por minuto por IP.",
+        "tags": [
+          "Assistente"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "help",
+                "reports"
+              ],
+              "description": "Ajuda geral (`help`) ou perguntas sobre os relatórios (`reports`, só administradores).",
+              "example": "help"
+            },
+            "required": true,
+            "description": "Ajuda geral (`help`) ou perguntas sobre os relatórios (`reports`, só administradores).",
+            "name": "mode",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "patient",
+                "doctor",
+                "admin"
+              ],
+              "description": "Perfil da área aberta no cliente; precisa ser um perfil da conta.",
+              "example": "patient"
+            },
+            "required": true,
+            "description": "Perfil da área aberta no cliente; precisa ser um perfil da conta.",
+            "name": "role",
+            "in": "query"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Conversa apagada."
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"

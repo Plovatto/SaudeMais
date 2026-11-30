@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { LuDownload, LuFileText, LuFileX } from 'react-icons/lu';
 import { useParams } from 'react-router';
+import { examResultPdf } from '@components/exam-results/exam-result-pdf';
 import { PreviousVersions } from '@components/exam-results/PreviousVersions';
 import { ResultMeta } from '@components/exam-results/ResultMeta';
 import { ReportText } from '@components/exam-results/ResultVersion';
@@ -23,7 +24,7 @@ import {
 import { PATIENT_PAST_PATH } from '@constants/areas';
 import { useLeaveSignal } from '@hooks/useLeaveSignal';
 import { ApiError } from '@lib/api/api-error';
-import { apiDownload, apiFetch, PDF_TIMEOUT_MS } from '@lib/api/api-fetch';
+import { apiFetch } from '@lib/api/api-fetch';
 import { cx } from '@lib/cx';
 import { formatCivilDate } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors';
@@ -45,12 +46,7 @@ export function ExamResultPage() {
   });
   const leaving = useLeaveSignal();
   const download = useMutation({
-    mutationFn: () =>
-      apiDownload('/api/patient/exam-results/{bookingId}/pdf', {
-        params: { bookingId },
-        signal: leaving.current.signal,
-        timeoutMs: PDF_TIMEOUT_MS,
-      }),
+    mutationFn: () => examResultPdf(bookingId, leaving.current.signal),
     onSuccess: (file) =>
       saveFile(file, t('page.fileName', { code: result.data?.booking.publicCode ?? bookingId })),
     onError: (error) => {

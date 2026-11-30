@@ -9,6 +9,7 @@ const envSchema = z.object({
   }),
   VITE_GA_ID: z.string().optional(),
   VITE_CLARITY_ID: z.string().optional(),
+  VITE_ASSISTANT_ENABLED: z.string().optional(),
 });
 
 export interface AnalyticsEnv {
@@ -19,6 +20,7 @@ export interface AnalyticsEnv {
 export interface Env {
   apiUrl: string;
   analytics: AnalyticsEnv;
+  assistant: boolean;
 }
 
 export function parseEnv(source: Record<string, unknown>): Env {
@@ -32,5 +34,6 @@ export function parseEnv(source: Record<string, unknown>): Env {
       ga: validId(parsed.data.VITE_GA_ID, GA_ID_FORMAT) !== null,
       clarity: validId(parsed.data.VITE_CLARITY_ID, CLARITY_ID_FORMAT) !== null,
     },
+    assistant: parsed.data.VITE_ASSISTANT_ENABLED !== 'false',
   };
 }
