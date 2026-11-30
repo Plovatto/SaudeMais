@@ -1,0 +1,81 @@
+{
+  "list": {
+    "label": "Atendimentos do paciente",
+    "pages": "Páginas de atendimentos",
+    "pageAnnouncement": "Página {{page}} dos atendimentos",
+    "filter": "Mostrar atendimentos",
+    "filters": {
+      "all": "Todos",
+      "mine": "Meus",
+      "specialties": "Minhas especialidades"
+    },
+    "emptyTitle": "Nenhum atendimento ainda",
+    "emptyText": "Consultas e exames do paciente aparecem aqui, cada um com o que foi registrado nele.",
+    "emptyFilteredTitle": "Nada neste filtro",
+    "emptyFilteredText": "Troque o filtro para ver os outros atendimentos."
+  },
+  "card": {
+    "appointment": "Consulta",
+    "exam": "Exame",
+    "withYou": "Com você",
+    "records": "Registros do atendimento",
+    "badges": {
+      "note": "Evolução",
+      "exams_one": "{{count}} exame",
+      "exams_other": "{{count}} exames",
+      "followUp": "Retorno",
+      "documents_one": "{{count}} documento",
+      "documents_other": "{{count}} documentos",
+      "metrics": "Medidas",
+      "result": "Resultado"
+    }
+  },
+  "details": {
+    "note": "Evolução",
+    "exams": "Exames pedidos",
+    "followUp": "Retorno",
+    "followUpDue": "Até {{date}}",
+    "documents": "Documentos",
+    "revoked": "Revogado",
+    "metrics": "Medidas",
+    "pressure": "Pressão",
+    "weight": "Peso",
+    "cancelReason": "Motivo do cancelamento",
+    "restricted": "Os registros desta consulta só aparecem para quem atendeu o paciente nos últimos 30 dias."
+  },
+  "exams": {
+    "views": {
+      "label": "Ver exames",
+      "pedidos": "Pedidos e exames",
+      "resultados": "Resultados"
+    },
+    "label": "Exames do paciente",
+    "pages": "Páginas de exames",
+    "pageAnnouncement": "Página {{page}} dos exames",
+    "filter": "Etapa",
+    "filters": {
+      "all": "Todos",
+      "requested": "Em aberto",
+      "scheduled": "Agendados",
+      "resulted": "Com resultado"
+    },
+    "progress": {
+      "requested": "Em aberto",
+      "scheduled": "Agendado",
+      "resulted": "Resultado"
+    },
+    "steps": "Etapa {{current}} de 3",
+    "requestedBy": "Pedido por {{doctor}} em {{date}}",
+    "requestedByYou": "Pedido por você em {{date}}",
+    "withoutRequest": "Agendado sem pedido",
+    "scheduledFor": "Agendado para {{date}}",
+    "doneOn": "Realizado em {{date}}, aguardando resultado",
+    "resultOn": "Resultado recebido em {{date}}",
+    "amended": "Retificado, versão {{version}}",
+    "seeResults": "Ver resultados",
+    "emptyTitle": "Nenhum exame ainda",
+    "emptyText": "Pedidos de exame e exames agendados do paciente aparecem aqui, com a etapa de cada um.",
+    "emptyFilteredTitle": "Nada nesta etapa",
+    "emptyFilteredText": "Troque a etapa para ver os outros exames."
+  }
+}

@@ -1,4 +1,11 @@
-import type { EntryOf, PatientSummary, TimelineEntry, TimelinePage } from '@features/patient-chart/chart-api';
+import type {
+  ChartExam,
+  ChartExamPage,
+  Encounter,
+  EncounterOf,
+  EncounterPage,
+  PatientSummary,
+} from '@features/patient-chart/chart-api';
 import type { DoctorInsights } from '@features/doctor-agenda/insights-api';
 import type { ApiRoute } from './render-app';
 
@@ -6,7 +13,9 @@ export const CHART_PATIENT = '0190c2a0-0000-7000-8000-0000000000aa';
 
 export const summaryPath = (patientId = CHART_PATIENT) => `/api/doctor/patients/${patientId}/summary`;
 
-export const timelinePath = (patientId = CHART_PATIENT) => `/api/doctor/patients/${patientId}/timeline`;
+export const encountersPath = (patientId = CHART_PATIENT) => `/api/doctor/patients/${patientId}/encounters`;
+
+export const examsPath = (patientId = CHART_PATIENT) => `/api/doctor/patients/${patientId}/exams`;
 
 export const INSIGHTS = '/api/doctor/insights';
 
@@ -38,12 +47,12 @@ export const patientSummary = (overrides: Partial<PatientSummary> = {}): Patient
   ...overrides,
 });
 
-export const appointmentEntry = (
+export const appointmentEncounter = (
   id: string,
   at: string,
-  overrides: Partial<EntryOf<'appointment'>> = {},
-): EntryOf<'appointment'> => ({
-  type: 'appointment',
+  overrides: Partial<EncounterOf<'appointment'>> = {},
+): EncounterOf<'appointment'> => ({
+  kind: 'appointment',
   id,
   at,
   status: 'completed',
@@ -53,43 +62,56 @@ export const appointmentEntry = (
   own: false,
   attendanceConfirmedAt: null,
   cancellation: null,
+  restricted: false,
+  note: null,
+  examRequests: [],
+  followUp: null,
+  documents: [],
+  metrics: null,
   ...overrides,
 });
 
-export const timelineEntries: TimelineEntry[] = [
-  appointmentEntry('a1', '2026-11-25T13:00:00.000Z', {
+const hemograma = { id: 't1', name: 'Hemograma', kind: 'lab' as const };
+const unit = { id: 'u1', name: 'Unidade Central' };
+
+export const encounters: Encounter[] = [
+  appointmentEncounter('a1', '2026-11-25T13:00:00.000Z', {
     status: 'confirmed',
     own: true,
     attendanceConfirmedAt: '2026-11-24T10:00:00.000Z',
   }),
   {
-    type: 'result',
-    id: 'r1.0000000001',
-    at: '2026-11-20T12:00:00.000Z',
-    examId: 'e1',
-    examType: { id: 't1', name: 'Hemograma', kind: 'lab' },
-    version: 1,
-    amended: false,
-  },
-  {
-    type: 'exam',
+    kind: 'exam',
     id: 'e1',
     at: '2026-11-18T12:00:00.000Z',
     status: 'completed',
-    examType: { id: 't1', name: 'Hemograma', kind: 'lab' },
-    unit: { id: 'u1', name: 'Unidade Central' },
-    hasResult: true,
+    examType: hemograma,
+    unit,
+    result: { version: 1, amended: false, receivedAt: '2026-11-20T12:00:00.000Z' },
   },
-  {
-    type: 'metric',
-    id: 'a2',
-    at: '2026-11-10T13:20:00.000Z',
-    appointmentId: 'a2',
-    systolic: 121,
-    diastolic: 79,
-    weightKg: 72.4,
-  },
-  appointmentEntry('a3', '2026-10-05T13:00:00.000Z', {
+  appointmentEncounter('a2', '2026-11-10T13:00:00.000Z', {
+    doctor: { id: 'd2', fullName: 'Dra. Helena Prado' },
+    note: {
+      chiefComplaint: 'Dor no peito ao subir escadas',
+      findings: null,
+      plan: 'Pedir hemograma e retorno em 40 dias',
+      patientInstructions: 'Caminhar 30 minutos por dia',
+      updatedAt: '2026-11-10T13:40:00.000Z',
+    },
+    examRequests: [
+      { id: 'q1', examType: hemograma, note: 'Jejum de 8 horas', status: 'scheduled', fulfilledExamId: 'e1' },
+    ],
+    followUp: {
+      specialty: { id: 's1', name: 'Cardiologia' },
+      dueOn: '2026-12-20',
+      note: 'Trazer os exames',
+      status: 'requested',
+      fulfilledAppointmentId: null,
+    },
+    documents: [{ id: 'doc1', kind: 'certificate', issuedAt: '2026-11-10T13:45:00.000Z', revoked: false }],
+    metrics: { systolic: 121, diastolic: 79, weightKg: 72.4, recordedAt: '2026-11-10T13:20:00.000Z' },
+  }),
+  appointmentEncounter('a3', '2026-10-05T13:00:00.000Z', {
     status: 'cancelled',
     own: true,
     cancellation: {
@@ -99,58 +121,59 @@ export const timelineEntries: TimelineEntry[] = [
       cancelledAt: '2026-10-01T10:00:00.000Z',
     },
   }),
+  appointmentEncounter('a4', '2026-10-01T13:00:00.000Z', { restricted: true }),
 ];
 
-const author = { appointmentId: 'a2', doctor: { id: 'd2', fullName: 'Dra. Helena Prado' }, own: false };
+export const encounterPage = (items = encounters, nextCursor: string | null = null): EncounterPage => ({
+  items,
+  nextCursor,
+});
 
-export const careRecordEntries: TimelineEntry[] = [
+const requestBy = { appointmentId: 'a2', doctor: { id: 'd2', fullName: 'Dra. Helena Prado' }, own: false };
+
+export const chartExams: ChartExam[] = [
   {
-    type: 'follow_up',
-    id: 'a2',
-    at: '2026-11-10T13:42:00.000Z',
-    ...author,
-    own: true,
-    specialty: { id: 's1', name: 'Cardiologia' },
-    dueOn: '2026-12-20',
-    note: 'Trazer os exames',
-    status: 'requested',
-    fulfilledAppointmentId: null,
+    id: 'q2',
+    at: '2026-11-22T13:30:00.000Z',
+    progress: 'requested',
+    examType: { id: 't2', name: 'Glicemia', kind: 'lab' },
+    request: { ...requestBy, own: true, note: 'Jejum de 8 horas' },
+    booking: null,
+    result: null,
   },
   {
-    type: 'exam_request',
     id: 'q1',
     at: '2026-11-10T13:41:00.000Z',
-    ...author,
-    examType: { id: 't1', name: 'Hemograma', kind: 'lab' },
-    note: 'Jejum de 8 horas',
-    status: 'scheduled',
-    fulfilledExamId: 'e1',
+    progress: 'resulted',
+    examType: hemograma,
+    request: { ...requestBy, note: null },
+    booking: { id: 'e1', startsAt: '2026-11-18T12:00:00.000Z', status: 'completed', unit },
+    result: { version: 2, amended: true, receivedAt: '2026-11-20T12:00:00.000Z' },
   },
   {
-    type: 'clinical_note',
-    id: 'a2',
-    at: '2026-11-10T13:40:00.000Z',
-    ...author,
-    specialty: { id: 's1', name: 'Cardiologia' },
-    chiefComplaint: 'Dor no peito ao subir escadas',
-    findings: null,
-    plan: 'Pedir hemograma e retorno em 40 dias',
-    patientInstructions: 'Caminhar 30 minutos por dia',
-    updatedAt: '2026-11-10T13:40:00.000Z',
+    id: 'e2',
+    at: '2026-11-05T12:00:00.000Z',
+    progress: 'scheduled',
+    examType: { id: 't3', name: 'Raio-X de tórax', kind: 'imaging' },
+    request: null,
+    booking: { id: 'e2', startsAt: '2026-11-05T12:00:00.000Z', status: 'confirmed', unit },
+    result: null,
   },
 ];
 
-export const timelinePage = (items = timelineEntries, nextCursor: string | null = null): TimelinePage => ({
+export const examPage = (items = chartExams, nextCursor: string | null = null): ChartExamPage => ({
   items,
   nextCursor,
 });
 
 export const chartRoutes = ({
   summary = () => ({ status: 200, body: patientSummary() }),
-  timeline = () => ({ status: 200, body: timelinePage() }),
-}: { summary?: ApiRoute; timeline?: ApiRoute } = {}): Record<string, ApiRoute> => ({
+  encounters: encounterRoute = () => ({ status: 200, body: encounterPage() }),
+  exams = () => ({ status: 200, body: examPage() }),
+}: { summary?: ApiRoute; encounters?: ApiRoute; exams?: ApiRoute } = {}): Record<string, ApiRoute> => ({
   [summaryPath()]: summary,
-  [timelinePath()]: timeline,
+  [encountersPath()]: encounterRoute,
+  [examsPath()]: exams,
 });
 
 const totals = (overrides: Partial<DoctorInsights['current']> = {}): DoctorInsights['current'] => ({
