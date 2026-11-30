@@ -41,6 +41,7 @@ const TAB_OF: Record<string, TabValue> = {
   '': 'agendamento',
   agendamento: 'agendamento',
   politica: 'agendamento',
+  medicos: 'agendamento',
   rotinas: 'agendamento',
   retencao: 'agendamento',
   unidades: 'unidades',
