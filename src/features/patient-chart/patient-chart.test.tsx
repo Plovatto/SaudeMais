@@ -1,12 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {
-  appointmentEntry,
-  careRecordEntries,
+  appointmentEncounter,
   CHART_PATIENT,
   chartRoutes,
+  encounterPage,
   patientSummary,
-  timelinePage,
 } from '@/test/patient-chart-fixtures';
 import { renderApp, serveApi } from '@/test/render-app';
 
@@ -42,79 +41,136 @@ describe('patient chart', { timeout: 15_000 }, () => {
     ).toBeInTheDocument();
   });
 
-  it('lists the timeline newest first with a description for each type', async () => {
+  it('lists one card per encounter newest first, grouped by month', async () => {
     serve();
     renderApp(PAGE);
 
-    const timeline = await screen.findByRole('region', { name: 'Linha do tempo do paciente' });
-    const items = within(timeline).getAllByRole('article');
+    const list = await screen.findByRole('region', { name: 'Atendimentos do paciente' });
+    const items = await within(list).findAllByRole('article');
     expect(items.map((item) => item.textContent)).toEqual([
       expect.stringContaining('Cardiologia · Rotina'),
-      expect.stringContaining('Resultado de Hemograma'),
-      expect.stringContaining('Unidade Central'),
-      expect.stringContaining('121/79 mmHg · 72,4 kg'),
-      expect.stringContaining('Motivo: Agenda bloqueada'),
+      expect.stringContaining('Hemograma'),
+      expect.stringContaining('Dra. Helena Prado'),
+      expect.stringContaining('Cancelada'),
+      expect.stringContaining('Dr. Carlos Mendes'),
     ]);
     expect(items[0]).toHaveTextContent('Com você');
     expect(items[0]).toHaveTextContent('Presença confirmada');
-    expect(within(timeline).getByRole('heading', { name: /novembro de 2026/i })).toBeVisible();
-    expect(screen.getByRole('tab', { name: 'Linha do tempo' })).toHaveAttribute('aria-selected', 'true');
+    expect(within(list).getByRole('heading', { name: /novembro de 2026/i })).toBeVisible();
+    expect(within(list).getByRole('heading', { name: /outubro de 2026/i })).toBeVisible();
+    expect(screen.getByRole('tab', { name: 'Atendimentos' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('shows the visit records with their author, status and an expandable summary of the note', async () => {
-    serve({ timeline: () => ({ status: 200, body: timelinePage(careRecordEntries) }) });
+  it('summarizes an encounter with badges and expands the note and the linked items', async () => {
+    serve();
     const { user } = renderApp(PAGE);
 
-    const timeline = await screen.findByRole('region', { name: 'Linha do tempo do paciente' });
-    const items = within(timeline).getAllByRole('article');
-    expect(items).toHaveLength(3);
-    const [followUp, request, note] = items as [HTMLElement, HTMLElement, HTMLElement];
-    expect(followUp).toHaveTextContent('Retorno em Cardiologia');
-    expect(followUp).toHaveTextContent('Até 20/12/2026 · Por você');
-    expect(followUp).toHaveTextContent('Em aberto');
-    expect(request).toHaveTextContent('Pedido de Hemograma');
-    expect(request).toHaveTextContent('Jejum de 8 horas');
-    expect(request).toHaveTextContent('Agendado');
-    expect(note).toHaveTextContent('Registro de atendimento · Cardiologia');
-    expect(within(note).queryByText('Dor no peito ao subir escadas')).not.toBeInTheDocument();
+    const list = await screen.findByRole('region', { name: 'Atendimentos do paciente' });
+    const visit = (await within(list).findAllByRole('article'))[2] as HTMLElement;
+    const badges = within(visit).getByRole('list', { name: 'Registros do atendimento' });
+    expect(
+      within(badges)
+        .getAllByRole('listitem')
+        .map((badge) => badge.textContent),
+    ).toEqual(['Evolução', '1 exame', 'Retorno', '1 documento', 'Medidas']);
+    expect(within(visit).queryByText('Dor no peito ao subir escadas')).not.toBeInTheDocument();
 
-    const toggle = within(note).getByRole('button', { name: 'Ver registro' });
+    const toggle = within(visit).getByRole('button', { expanded: false });
     await user.click(toggle);
 
-    expect(within(note).getByRole('button', { name: 'Ocultar registro' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
-    expect(within(note).getByText('Queixa principal')).toBeVisible();
-    expect(within(note).getByText('Dor no peito ao subir escadas')).toBeVisible();
-    expect(within(note).getByText('Caminhar 30 minutos por dia')).toBeVisible();
-    expect(within(note).queryByText('Achados do exame')).not.toBeInTheDocument();
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(within(visit).getByText('Queixa principal')).toBeVisible();
+    expect(within(visit).getByText('Dor no peito ao subir escadas')).toBeVisible();
+    expect(within(visit).queryByText('Achados do exame')).not.toBeInTheDocument();
+    expect(within(visit).getByRole('heading', { name: 'Exames pedidos' })).toBeVisible();
+    expect(within(visit).getByText('Jejum de 8 horas')).toBeVisible();
+    expect(within(visit).getByText('Agendado')).toBeVisible();
+    expect(within(visit).getByText('Até 20/12/2026')).toBeVisible();
+    expect(within(visit).getByText('Em aberto')).toBeVisible();
+    expect(within(visit).getByText('Atestado')).toBeVisible();
+    expect(within(visit).getByText('121/79 mmHg')).toBeVisible();
+    expect(within(visit).getByText('72,4 kg')).toBeVisible();
 
-    await user.click(within(note).getByRole('button', { name: 'Ocultar registro' }));
+    await user.click(toggle);
 
-    expect(within(note).getByRole('button', { name: 'Ver registro' })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
-    await waitFor(() => expect(within(note).queryByText('Queixa principal')).not.toBeInTheDocument());
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await waitFor(() => expect(within(visit).queryByText('Queixa principal')).not.toBeInTheDocument());
   });
 
-  it('pages through the timeline with the cursor in the card footer', async () => {
+  it('shows the cancellation reason, the restricted notice and keeps plain encounters closed', async () => {
+    serve();
+    const { user } = renderApp(PAGE);
+
+    const list = await screen.findByRole('region', { name: 'Atendimentos do paciente' });
+    const [upcoming, exam, , cancelled, restricted] = await within(list).findAllByRole('article');
+    expect(within(upcoming as HTMLElement).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(exam as HTMLElement).queryByRole('button')).not.toBeInTheDocument();
+    expect(exam).toHaveTextContent('Unidade Central');
+    expect(within(exam as HTMLElement).getByText('Resultado')).toBeVisible();
+
+    await user.click(within(cancelled as HTMLElement).getByRole('button'));
+    expect(within(cancelled as HTMLElement).getByText('Agenda bloqueada')).toBeVisible();
+
+    await user.click(within(restricted as HTMLElement).getByRole('button'));
+    expect(
+      within(restricted as HTMLElement).getByText(
+        'Os registros desta consulta só aparecem para quem atendeu o paciente nos últimos 30 dias.',
+      ),
+    ).toBeVisible();
+  });
+
+  it('filters the encounters through the URL and explains an empty filter', async () => {
     const { calls } = serve({
-      timeline: (_method, _body, url) =>
+      encounters: (_method, _body, url) =>
+        url.searchParams.get('filter') === 'mine'
+          ? { status: 200, body: encounterPage([]) }
+          : { status: 200, body: encounterPage() },
+    });
+    const { user, router } = renderApp(`${PAGE}?pagina=2`);
+
+    await user.click(await screen.findByRole('radio', { name: 'Meus' }));
+
+    expect(router.state.location.search).toBe('?filtro=mine');
+    expect(await screen.findByText('Nada neste filtro')).toBeVisible();
+    expect(screen.getByRole('radio', { name: 'Meus' })).toBeChecked();
+    expect(calls.at(-1)?.url.searchParams.get('filter')).toBe('mine');
+    expect(calls.at(-1)?.url.searchParams.has('cursor')).toBe(false);
+  });
+
+  it('pages through the encounters with the cursor in the card footer', async () => {
+    const { calls } = serve({
+      encounters: (_method, _body, url) =>
         url.searchParams.get('cursor') === 'c2'
-          ? { status: 200, body: timelinePage([appointmentEntry('old', '2025-01-10T13:00:00.000Z')]) }
-          : { status: 200, body: timelinePage(undefined, 'c2') },
+          ? { status: 200, body: encounterPage([appointmentEncounter('old', '2025-01-10T13:00:00.000Z')]) }
+          : { status: 200, body: encounterPage(undefined, 'c2') },
     });
     const { user, router } = renderApp(PAGE);
 
-    const pages = await screen.findByRole('navigation', { name: 'Páginas da linha do tempo' });
+    const pages = await screen.findByRole('navigation', { name: 'Páginas de atendimentos' });
     await user.click(within(pages).getByRole('button', { name: 'Página 2' }));
 
     expect(router.state.location.search).toBe('?pagina=2');
     expect(await screen.findByText(/janeiro de 2025/i)).toBeVisible();
     expect(calls.at(-1)?.url.searchParams.get('cursor')).toBe('c2');
     expect(calls.at(-1)?.url.searchParams.get('limit')).toBe('10');
+    expect(calls.at(-1)?.url.searchParams.get('filter')).toBe('all');
+  });
+
+  it('offers a retry when the encounters fail to load', async () => {
+    let fail = true;
+    serve({
+      encounters: () =>
+        fail
+          ? { status: 500, body: { code: 'INTERNAL_ERROR', message: 'x' } }
+          : { status: 200, body: encounterPage() },
+    });
+    const { user } = renderApp(PAGE);
+
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' });
+    fail = false;
+    await user.click(retry);
+
+    expect(await screen.findByText('Dra. Helena Prado')).toBeVisible();
   });
 
   it('switches to the exams tab through the URL', async () => {
@@ -124,10 +180,10 @@ describe('patient chart', { timeout: 15_000 }, () => {
     await user.click(await screen.findByRole('tab', { name: 'Exames' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe(`${PAGE}/exames`));
-    expect(await screen.findByText('Nenhum resultado de exame')).toBeVisible();
+    expect(await screen.findByRole('region', { name: 'Exames do paciente' })).toBeVisible();
   });
 
-  it('shows an empty timeline and a missing measurement', async () => {
+  it('shows empty encounters and a missing measurement', async () => {
     serve({
       summary: () => ({
         status: 200,
@@ -136,11 +192,11 @@ describe('patient chart', { timeout: 15_000 }, () => {
           series: { bloodPressure: [], weight: [] },
         }),
       }),
-      timeline: () => ({ status: 200, body: timelinePage([]) }),
+      encounters: () => ({ status: 200, body: encounterPage([]) }),
     });
     renderApp(PAGE);
 
-    expect(await screen.findByText('Nada no histórico ainda')).toBeVisible();
+    expect(await screen.findByText('Nenhum atendimento ainda')).toBeVisible();
     expect(screen.getByRole('region', { name: 'Peso' })).toHaveTextContent('Sem registro');
   });
 
@@ -149,7 +205,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
     renderApp(PAGE);
 
     expect(await screen.findByText('Histórico indisponível')).toBeVisible();
-    expect(screen.queryByRole('region', { name: 'Linha do tempo do paciente' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Atendimentos do paciente' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Voltar para a agenda' })).toHaveAttribute(
       'href',
       '/medico/agenda',

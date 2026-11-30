@@ -28,37 +28,8 @@
   },
   "tabs": {
     "label": "Patient chart",
-    "timeline": "Timeline",
+    "timeline": "Encounters",
     "exams": "Tests"
-  },
-  "timeline": {
-    "label": "Patient timeline",
-    "pages": "Timeline pages",
-    "pageAnnouncement": "Timeline page {{page}}",
-    "emptyTitle": "Nothing in the history yet",
-    "emptyText": "The patient's appointments, tests, visit records and measurements show up here.",
-    "you": "With you",
-    "result": "{{exam}} result",
-    "resultArrived": "Result received",
-    "amended": "Amendment, version {{version}}",
-    "metric": "Measurements recorded",
-    "cancelReason": "Reason: {{reason}}",
-    "byYou": "By you",
-    "clinicalNote": "Visit record · {{specialty}}",
-    "showRecord": "Show record",
-    "hideRecord": "Hide record",
-    "examRequest": "{{exam}} request",
-    "followUp": "Follow-up in {{specialty}}",
-    "followUpDue": "By {{date}}",
-    "types": {
-      "appointment": "Appointment",
-      "exam": "Test",
-      "result": "Result",
-      "metric": "Measurements",
-      "clinical_note": "Visit record",
-      "exam_request": "Test request",
-      "follow_up": "Follow-up"
-    }
   },
   "denied": {
     "title": "History unavailable",
