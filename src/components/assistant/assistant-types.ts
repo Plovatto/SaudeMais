@@ -7,6 +7,7 @@ export type AssistantScreen =
   | 'patient.bookings'
   | 'patient.new-appointment'
   | 'patient.new-exam'
+  | 'patient.health'
   | 'patient.profile'
   | 'patient.reschedule-appointment'
   | 'patient.reschedule-exam'
