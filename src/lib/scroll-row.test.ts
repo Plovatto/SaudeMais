@@ -46,4 +46,19 @@ describe('revealInRow', () => {
     revealInRow(row, item(0, 0));
     expect(scrolled()).toBe(0);
   });
+
+  it('aligns an item wider than the row to the row start', () => {
+    const { row, scrolled } = rowAt(0, 200, 40);
+    revealInRow(row, item(60, 320));
+    expect(scrolled()).toBe(100);
+  });
+
+  it('aligns an item wider than a right-to-left row to its right edge', () => {
+    const { row, scrolled } = rowAt(0, 200, -40);
+    row.style.direction = 'rtl';
+    document.body.append(row);
+    revealInRow(row, item(-180, 150));
+    expect(scrolled()).toBe(-90);
+    row.remove();
+  });
 });
