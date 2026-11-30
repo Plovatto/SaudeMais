@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react'
 import { LuCheck } from 'react-icons/lu';
 import { scrollFadeClass, useScrollFade } from '@hooks/useScrollFade';
 import { cx } from '@lib/cx';
+import { revealInRow } from '@lib/scroll-row';
 import { FieldError } from './FieldControl';
 import { IconSlot } from './IconSlot';
 import { overline, pill, segment } from './styles';
@@ -107,11 +108,9 @@ function ChipGroup({
   const rowRef = useRef<HTMLDivElement>(null);
   const fade = useScrollFade(rowRef, scroll);
   useLayoutEffect(() => {
-    if (!scroll) return;
-    rowRef.current
-      ?.querySelector('input:checked')
-      ?.closest('label')
-      ?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
+    const row = rowRef.current;
+    if (!scroll || !row) return;
+    revealInRow(row, row.querySelector('input:checked')?.closest('label'));
   }, [scroll, selected]);
   return (
     <fieldset className="flex min-w-0 flex-col gap-2" aria-describedby={error ? errorId : undefined}>

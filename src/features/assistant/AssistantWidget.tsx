@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuSparkles, LuSquarePen, LuX } from 'react-icons/lu';
+import { LuSparkles, LuX } from 'react-icons/lu';
 import { useLocation } from 'react-router';
 import { AssistantMark } from '@components/assistant/AssistantMark';
-import { AssistantPanel } from '@components/assistant/AssistantPanel';
+import { AssistantPanel, SHEET_PANEL_HEIGHT } from '@components/assistant/AssistantPanel';
 import { screenOf } from '@components/assistant/assistant-screens';
+import { NewConversationButton } from '@components/assistant/NewConversationButton';
 import { useAssistantConversation } from '@components/assistant/useAssistant';
-import { CloseButton, Drawer, IconButton } from '@components/ui';
+import { CloseButton, Drawer } from '@components/ui';
 import type { Role } from '@constants/areas';
 import { useMediaQuery } from '@hooks/useMediaQuery';
 import { usePresence } from '@hooks/usePresence';
@@ -53,21 +54,9 @@ export function AssistantWidget({ role, flow = false }: AssistantWidgetProps) {
   if (!data?.enabled) return null;
 
   const close = () => setOpen(false);
-  const reset = () => {
-    conversation.reset();
-    inputRef.current?.focus();
-  };
-  const empty = data.messages.length === 0;
 
   const newConversation = (
-    <IconButton
-      label={t('header.newConversation')}
-      icon={<LuSquarePen />}
-      disabled={
-        empty || conversation.resetting || conversation.sending || conversation.resolving !== undefined
-      }
-      onClick={reset}
-    />
+    <NewConversationButton conversation={conversation} onReset={() => inputRef.current?.focus()} />
   );
 
   const panel = (body: ReactNode = null) => (
@@ -153,7 +142,7 @@ export function AssistantWidget({ role, flow = false }: AssistantWidgetProps) {
         </section>
       )}
       <Drawer open={open && sheet} onClose={close} title={t('title')} actions={newConversation}>
-        {open && sheet && <div className="flex h-[calc(min(88dvh,760px)-91px)] flex-col">{panel()}</div>}
+        {open && sheet && <div className={cx(SHEET_PANEL_HEIGHT, 'flex flex-col')}>{panel()}</div>}
       </Drawer>
     </>
   );

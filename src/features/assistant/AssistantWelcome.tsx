@@ -11,7 +11,7 @@ import {
   LuSlidersHorizontal,
   LuUsers,
 } from 'react-icons/lu';
-import { AssistantMark } from '@components/assistant/AssistantMark';
+import { AssistantIntro } from '@components/assistant/AssistantIntro';
 import type { Role } from '@constants/areas';
 
 export type WelcomeKey = ParseKeys<'assistant'>;
@@ -43,15 +43,7 @@ export function AssistantWelcome({ role }: { role: Role }) {
   const { t } = useTranslation('assistant');
   return (
     <div className="motion-safe:animate-rise flex flex-col gap-5">
-      <div className="flex flex-col gap-3">
-        <AssistantMark className="size-11 [&_svg]:size-[22px]" />
-        <div className="flex flex-col gap-1">
-          <h3 className="text-text text-[1.1875rem] font-[650] tracking-[-0.015em]">
-            {t('welcome.heading')}
-          </h3>
-          <p className="text-text-secondary text-sm leading-relaxed">{t('welcome.intro')}</p>
-        </div>
-      </div>
+      <AssistantIntro heading={t('welcome.heading')} intro={t('welcome.intro')} />
       <div className="flex flex-col gap-2">
         <p className="text-text-muted text-xs font-semibold">{t('welcome.canDo')}</p>
         <ul className="flex flex-col gap-2.5">

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { LuArrowUpRight, LuDownload, LuMessageCircle } from 'react-icons/lu';
+import { LuArrowUpRight, LuCalendarCheck, LuDownload, LuMessageCircle } from 'react-icons/lu';
 import { Button } from '@components/ui';
 import { cx } from '@lib/cx';
 import type { AssistantAction, AssistantButton } from '../assistant-types';
@@ -9,6 +9,7 @@ const ICONS: Partial<Record<AssistantAction['type'], ReactNode>> = {
   navigate: <LuArrowUpRight />,
   download: <LuDownload />,
   prompt: <LuMessageCircle />,
+  'apply-period': <LuCalendarCheck />,
 };
 
 export function ActionButtons({

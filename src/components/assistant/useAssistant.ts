@@ -34,11 +34,12 @@ export const isDailyLimit = (error: unknown) =>
 
 export const isPendingMessage = (message: AssistantMessage) => message.id.startsWith(PENDING_PREFIX);
 
-export function useAssistantState(scope: AssistantScope) {
+export function useAssistantState(scope: AssistantScope, enabled = true) {
   return useQuery({
     queryKey: queryKeys.assistant.state(scope.mode, scope.role),
     queryFn: ({ signal }) => assistantApi.state(scope, signal),
     refetchOnWindowFocus: false,
+    enabled,
   });
 }
 
@@ -129,7 +130,6 @@ export function useAssistantConversation(scope: AssistantScope) {
       send.mutate({ ...scope, text, ...(context && { context }) }, { onError }),
     sending: send.isPending,
     sendError: send.error,
-    dismissError: () => send.reset(),
     consent: () => consent.mutate(),
     consenting: consent.isPending,
     consentError: consent.error,

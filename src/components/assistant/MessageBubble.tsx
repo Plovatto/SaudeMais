@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '@lib/cx';
 import { AssistantMark } from './AssistantMark';
@@ -8,9 +9,10 @@ import { Markdown } from './Markdown';
 export interface MessageBubbleProps {
   message: AssistantMessage;
   fresh: boolean;
+  actions?: ReactNode;
 }
 
-export function MessageBubble({ message, fresh }: MessageBubbleProps) {
+export function MessageBubble({ message, fresh, actions }: MessageBubbleProps) {
   const { t } = useTranslation('assistant');
   if (message.author === 'user')
     return (
@@ -39,6 +41,7 @@ export function MessageBubble({ message, fresh }: MessageBubbleProps) {
           </div>
         )}
         <AssistantCards cards={message.cards} />
+        {actions}
       </div>
     </li>
   );

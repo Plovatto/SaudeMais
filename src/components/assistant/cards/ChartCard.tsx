@@ -7,13 +7,31 @@ import { CardFrame } from './CardFrame';
 
 type Series = AssistantChartCard['series'];
 
-function Legend({ series }: { series: Series }) {
+interface SeriesStyle {
+  color: string;
+  dashed: boolean;
+}
+
+type StyleOf = (index: number) => SeriesStyle;
+
+const COMPARED_STYLE: SeriesStyle = { color: 'var(--text-muted)', dashed: true };
+
+const styleFor =
+  (comparison: boolean): StyleOf =>
+  (index) =>
+    comparison && index > 0 ? COMPARED_STYLE : { color: seriesColor(index), dashed: false };
+
+function Legend({ series, styleOf }: { series: Series; styleOf: StyleOf }) {
   if (series.length < 2) return null;
   return (
     <ul aria-hidden className="text-text-secondary flex flex-wrap gap-x-4 gap-y-1 text-xs">
       {series.map((line, index) => (
         <li key={`${line.label}-${index}`} className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full" style={{ backgroundColor: seriesColor(index) }} />
+          {styleOf(index).dashed ? (
+            <span className="w-3 border-t-2 border-dashed" style={{ borderColor: styleOf(index).color }} />
+          ) : (
+            <span className="size-2 rounded-full" style={{ backgroundColor: styleOf(index).color }} />
+          )}
           {line.label}
         </li>
       ))}
@@ -21,7 +39,7 @@ function Legend({ series }: { series: Series }) {
   );
 }
 
-function Lines({ series, top }: { series: Series; top: number }) {
+function Lines({ series, top, styleOf }: { series: Series; top: number; styleOf: StyleOf }) {
   const y = (value: number) => 100 - (value / top) * 100;
   return (
     <>
@@ -30,22 +48,25 @@ function Lines({ series, top }: { series: Series; top: number }) {
         preserveAspectRatio="none"
         className="motion-safe:animate-wipe-x absolute inset-0 size-full overflow-visible"
       >
-        {series.map((line, index) => (
-          <path
-            key={`${line.label}-${index}`}
-            d={smoothPath(
-              line.points.map(
-                (point, at) => [(at / Math.max(line.points.length - 1, 1)) * 100, y(point.value)] as const,
-              ),
-            )}
-            fill="none"
-            stroke={seriesColor(index)}
-            strokeWidth="2"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
+        {series
+          .map((line, index) => (
+            <path
+              key={`${line.label}-${index}`}
+              d={smoothPath(
+                line.points.map(
+                  (point, at) => [(at / Math.max(line.points.length - 1, 1)) * 100, y(point.value)] as const,
+                ),
+              )}
+              fill="none"
+              stroke={styleOf(index).color}
+              strokeDasharray={styleOf(index).dashed ? '4 4' : undefined}
+              strokeWidth={styleOf(index).dashed ? '1.5' : '2'}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))
+          .reverse()}
       </svg>
       {series.map((line, index) => {
         const last = line.points.at(-1);
@@ -53,7 +74,7 @@ function Lines({ series, top }: { series: Series; top: number }) {
           <span
             key={`dot-${line.label}-${index}`}
             className="motion-safe:animate-badge absolute end-0 -mt-[4px] size-2 translate-x-1/2 rounded-full shadow-[0_0_0_2px_var(--surface)] motion-safe:[animation-delay:500ms]"
-            style={{ top: `${y(last.value)}%`, backgroundColor: seriesColor(index) }}
+            style={{ top: `${y(last.value)}%`, backgroundColor: styleOf(index).color }}
           />
         ) : null;
       })}
@@ -90,9 +111,10 @@ export function ChartCard({ card }: { card: AssistantChartCard }) {
   const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, index) => top - index * step);
   const edges = [labels[0], labels.length > 1 ? labels.at(-1) : undefined];
   const bars = card.kind === 'bar';
+  const styleOf = styleFor(!bars && card.series.length === 2);
   return (
     <CardFrame title={card.title}>
-      <Legend series={card.series} />
+      <Legend series={card.series} styleOf={styleOf} />
       <div aria-hidden className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2">
         <div className="text-text-muted flex h-32 flex-col justify-between text-end text-[0.6875rem] tabular-nums">
           {ticks.map((tick) => (
@@ -112,7 +134,7 @@ export function ChartCard({ card }: { card: AssistantChartCard }) {
           {bars ? (
             <Bars series={card.series} top={top} labels={labels} />
           ) : (
-            <Lines series={card.series} top={top} />
+            <Lines series={card.series} top={top} styleOf={styleOf} />
           )}
         </div>
         <div

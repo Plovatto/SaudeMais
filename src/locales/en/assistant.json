@@ -98,5 +98,39 @@
   "files": {
     "exam-result": "result-{{id}}.pdf",
     "clinical-document": "document-{{id}}.pdf"
+  },
+  "reports": {
+    "title": "Ask your data",
+    "open": "Ask your data",
+    "openShort": "Ask",
+    "subtitle": "Plain-language analytics",
+    "collapse": "Collapse the questions panel",
+    "period": "Page period: {{period}}",
+    "usage": "{{used}} of {{limit}}",
+    "usageLabel": "Questions used today: {{used}} of {{limit}}",
+    "welcome": {
+      "heading": "What do you want to know?",
+      "intro": "Ask about bookings, no-shows, ratings and demand. Numbers come from the reports, calculated on the server, and follow the page period."
+    },
+    "start": {
+      "changed": "What changed in this period?",
+      "compare": "Compare this month’s appointments with last month",
+      "doctors": "Which doctors have the most no-shows?"
+    },
+    "summary": {
+      "title": "What changed in this period",
+      "intro": "Highlights for {{period}} compared with the previous period.",
+      "generate": "Generate summary",
+      "generating": "Generating the period summary",
+      "explore": "Explore",
+      "empty": "No relevant changes in this period.",
+      "consent": "Accept the assistant notice to generate the summary.",
+      "limit": "Today's limit is used up. You can generate the summary tomorrow."
+    },
+    "copy": "Copy",
+    "copyLabel": "Copy the answer",
+    "copied": "Answer copied.",
+    "copyFailed": "Could not copy. Select the text and copy it manually.",
+    "applied": "Report updated to {{period}}."
   }
 }

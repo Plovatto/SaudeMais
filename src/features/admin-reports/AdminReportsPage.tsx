@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuDownload, LuFileText } from 'react-icons/lu';
 import { PageHeader } from '@components/layout/PageHeader';
@@ -24,9 +24,11 @@ import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
 import { saveFile } from '@lib/save-file';
 import { OperationsTables } from './OperationsTables';
+import { ReportsAssistant, ReportsAssistantLayout, ReportsAssistantToggle } from './ReportsAssistant';
 import { InsightTables } from './ReportInsights';
 import { ReportSummary } from './ReportSummary';
 import { ReportTables, SeriesCard } from './ReportTables';
+import { useReportsAssistant } from './useReportsAssistant';
 
 const NO_ERRORS = {};
 
@@ -53,7 +55,9 @@ function ReportSkeleton() {
 
 export function AdminReportsPage() {
   const { t } = useTranslation('reports');
-  const { period } = usePeriod(REPORT_PERIODS);
+  const { period, setPeriod } = usePeriod(REPORT_PERIODS);
+  const assistant = useReportsAssistant();
+  const assistantToggleRef = useRef<HTMLButtonElement>(null);
   const { show } = useToast();
   const leaving = useLeaveSignal();
   const query = useQuery({
@@ -105,27 +109,40 @@ export function AdminReportsPage() {
   });
 
   return (
-    <>
+    <ReportsAssistantLayout
+      control={assistant}
+      aside={
+        <ReportsAssistant
+          control={assistant}
+          period={period}
+          onApplyPeriod={setPeriod}
+          toggleRef={assistantToggleRef}
+        />
+      }
+    >
       <PageHeader
         title={t('page.title')}
         subtitle={t('page.subtitle')}
-        action={EXPORTS.map(({ format, label: labelKey, icon, primary }) => {
-          const label = t(`page.${labelKey}`);
-          const busy = exporting.isPending && exporting.variables.format === format;
-          return (
-            <Button
-              key={format}
-              variant={primary ? 'primary' : 'secondary'}
-              icon={icon}
-              loading={busy}
-              disabled={!ready || (exporting.isPending && !busy)}
-              loadingLabel={label}
-              onClick={() => data && exporting.mutate({ format, report: data })}
-            >
-              {busy ? t('page.generating') : label}
-            </Button>
-          );
-        })}
+        action={[
+          <ReportsAssistantToggle key="assistant" control={assistant} buttonRef={assistantToggleRef} />,
+          ...EXPORTS.map(({ format, label: labelKey, icon, primary }) => {
+            const label = t(`page.${labelKey}`);
+            const busy = exporting.isPending && exporting.variables.format === format;
+            return (
+              <Button
+                key={format}
+                variant={primary ? 'primary' : 'secondary'}
+                icon={icon}
+                loading={busy}
+                disabled={!ready || (exporting.isPending && !busy)}
+                loadingLabel={label}
+                onClick={() => data && exporting.mutate({ format, report: data })}
+              >
+                {busy ? t('page.generating') : label}
+              </Button>
+            );
+          }),
+        ]}
       />
       <div className={cx(PANEL, 'flex flex-col gap-4 lg:gap-5')}>
         <PeriodControls config={REPORT_PERIODS} errors={fieldErrors ?? NO_ERRORS} />
@@ -180,6 +197,6 @@ export function AdminReportsPage() {
           )}
         </Swap>
       </div>
-    </>
+    </ReportsAssistantLayout>
   );
 }
