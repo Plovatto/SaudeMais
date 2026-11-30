@@ -2953,6 +2953,11 @@ export interface components {
                 /** @example SP */
                 uf: string;
             };
+            /**
+             * @description Se você já teve uma consulta concluída com este médico. Só então dá para marcar um retorno (`follow_up`) sem um retorno sugerido.
+             * @example true
+             */
+            seenBefore: boolean;
         };
         DoctorPage: {
             items: components["schemas"]["Doctor"][];
@@ -12509,7 +12514,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), unidade fechada no dia (`UNIT_CLOSED`), limite de agendamentos ativos (`ACTIVE_LIMIT`), especialidade que o médico não atende (`SPECIALTY_MISMATCH`), consulta consigo mesmo (`SELF_BOOKING`), retorno sugerido que não está em aberto (`FOLLOW_UP_UNAVAILABLE`) ou consulta de retorno com outro tipo (`FOLLOW_UP_VISIT_TYPE`). Conta sem CPF, sexo ou data de nascimento não agenda (`PATIENT_IDENTITY_INCOMPLETE`); veja `identityComplete` em `GET /api/me`. */
+            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), unidade fechada no dia (`UNIT_CLOSED`), limite de agendamentos ativos (`ACTIVE_LIMIT`), especialidade que o médico não atende (`SPECIALTY_MISMATCH`), consulta consigo mesmo (`SELF_BOOKING`), retorno sugerido que não está em aberto (`FOLLOW_UP_UNAVAILABLE`) consulta de retorno com outro tipo (`FOLLOW_UP_VISIT_TYPE`) ou retorno com um médico com quem o paciente nunca teve consulta concluída, sem um retorno sugerido (`FOLLOW_UP_WITHOUT_VISIT`). Conta sem CPF, sexo ou data de nascimento não agenda (`PATIENT_IDENTITY_INCOMPLETE`); veja `identityComplete` em `GET /api/me`. */
             422: {
                 headers: {
                     [name: string]: unknown;

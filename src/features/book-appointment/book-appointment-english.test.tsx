@@ -17,6 +17,7 @@ const doctors = [
     specialties: [{ id: 's1', name: 'Cardiologia', council: 'CRM', rqe: '4521' }],
     unit: unit(),
     registry: { number: '123456', uf: 'SP' },
+    seenBefore: false,
   },
 ];
 
@@ -67,7 +68,7 @@ describe('book appointment in English', { timeout: 20_000 }, () => {
     await user.type(screen.getByRole('searchbox', { name: 'Search doctors' }), 'zzz');
     expect(await screen.findByText('No doctors found for "zzz".')).toBeVisible();
 
-    await pick(user, 'Visit type', 'Follow-up');
-    expect(dropdown('Visit type')).toHaveTextContent('Follow-up');
+    await pick(user, 'Visit type', 'Routine');
+    expect(dropdown('Visit type')).toHaveTextContent('Routine');
   });
 });

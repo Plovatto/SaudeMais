@@ -33,6 +33,7 @@ const doctors = [
     ],
     unit: unit(),
     registry: { number: '123456', uf: 'SP' },
+    seenBefore: false,
   },
   {
     id: 'd2',
@@ -41,6 +42,7 @@ const doctors = [
     specialties: [{ id: 's2', name: 'Nutrição', council: 'CRN', rqe: null }],
     unit: unit(),
     registry: { number: '654321', uf: 'SP' },
+    seenBefore: true,
   },
 ];
 
@@ -221,10 +223,35 @@ describe('book appointment', { timeout: 20_000 }, () => {
       await screen.findByRole('option', { name: /Cardiologia\s*Consultas de 30 minutos/ }),
     ).toBeVisible();
     await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('radio', { name: /Beatriz Lima/ }));
     await user.click(dropdown('Tipo de consulta'));
     expect(
       await screen.findByRole('option', { name: /Retorno\s*Volta depois de uma consulta recente/ }),
     ).toBeVisible();
+  });
+
+  it('offers a follow-up only with a doctor the patient has already seen', async () => {
+    serve();
+    const { user } = await start();
+    const visitTypes = async () => {
+      await user.click(dropdown('Tipo de consulta'));
+      const names = screen.getAllByRole('option').map((option) => option.textContent);
+      await user.keyboard('{Escape}');
+      return names;
+    };
+
+    expect(await visitTypes()).not.toContainEqual(expect.stringContaining('Retorno'));
+    await user.click(screen.getByRole('radio', { name: /Carlos Mendes/ }));
+    expect(await visitTypes()).not.toContainEqual(expect.stringContaining('Retorno'));
+    await pick(user, 'Especialidade', 'Nutrição');
+    await user.click(await screen.findByRole('radio', { name: /Beatriz Lima/ }));
+    await pick(user, 'Tipo de consulta', 'Retorno');
+    await pick(user, 'Especialidade', 'Cardiologia');
+
+    await waitFor(() =>
+      expect(dropdown('Tipo de consulta')).toHaveAccessibleName('Tipo de consulta Escolha o tipo'),
+    );
+    expect(await visitTypes()).not.toContainEqual(expect.stringContaining('Retorno'));
   });
 
   it('shows the total of doctors and how to find the ones beyond the first page', async () => {
@@ -599,6 +626,7 @@ describe('book appointment', { timeout: 20_000 }, () => {
     serve();
     const { user } = await start();
 
+    await user.click(screen.getByRole('radio', { name: /Beatriz Lima/ }));
     await pick(user, 'Tipo de consulta', 'Retorno');
 
     expect(dropdown('Tipo de consulta')).toHaveAccessibleName('Tipo de consulta Retorno');
