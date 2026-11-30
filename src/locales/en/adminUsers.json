@@ -103,15 +103,13 @@
   },
   "doctor": {
     "sectionTitle": "Professional details",
-    "hintEdit": "The specialty or unit can only change when there are no future appointments.",
+    "hintEdit": "Specialties with upcoming appointments cannot be removed, and the unit only changes without upcoming appointments.",
     "hintCreate": "Fill in the professional details to give this account a doctor profile.",
     "updated": "Doctor profile updated.",
     "created": "{{name}} now has a doctor profile.",
     "removeTitle": "Remove doctor profile",
     "removeMeta": "The account stays active as a patient.",
     "fields": {
-      "specialty": "Specialty",
-      "specialtyPlaceholder": "Choose the specialty",
       "councilNumber": "{{council}} number",
       "registryNumber": "Professional registration number",
       "registryPlaceholder": "E.g.: 123456",
@@ -121,13 +119,36 @@
       "unit": "Unit",
       "unitPlaceholder": "Choose the unit"
     },
-    "inactiveOption": "{{name}} (inactive)"
+    "inactiveOption": "{{name}} (inactive)",
+    "specialties": {
+      "title": "Specialties",
+      "count_one": "{{count}} of {{limit}}",
+      "count_other": "{{count}} of {{limit}}",
+      "primary": "Primary",
+      "rqe": "RQE",
+      "rqeLabel": "{{name}} RQE",
+      "rqePlaceholder": "Optional",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "remove": "Remove {{name}}",
+      "add": "Add specialty",
+      "choose": "Choose the specialty",
+      "limitReached": "Specialty limit reached",
+      "hint": "The first one is the primary. RQE optional.",
+      "hintCouncil": "Only {{council}} specialties. The first one is the primary. RQE optional.",
+      "aboveLimit_one": "Has {{count}}, above the limit of {{limit}}. Keeps the current one but cannot add.",
+      "aboveLimit_other": "Has {{count}}, above the limit of {{limit}}. Keeps the current ones but cannot add.",
+      "moved": "{{name}} is now in position {{position}}.",
+      "removed": "{{name}} left the list.",
+      "added": "{{name}} joined the list."
+    }
   },
   "validation": {
-    "specialty": "Choose the specialty.",
+    "specialty": "Choose at least one specialty.",
     "registryNumber": "Enter only the registration digits, with no leading zeros (up to 10 digits).",
     "registryUf": "Choose the registration state.",
-    "unit": "Choose the unit."
+    "unit": "Choose the unit.",
+    "rqe": "Numbers only, up to 6 digits, no leading zero."
   },
   "dialogs": {
     "impact": {
@@ -172,5 +193,7 @@
     "notFound": "This user no longer exists. Go back to the list.",
     "inactive": "The account is deactivated. Reactivate it before making this change.",
     "anonymized": "This account was deleted by its owner; it cannot be reactivated or changed."
-  }
+  },
+  "specialtyLimit": "Specialties above the limit",
+  "specialtyLimitShort": "Above the limit"
 }

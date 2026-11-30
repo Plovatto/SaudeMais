@@ -91,6 +91,7 @@ function ChipGroup({
   scroll = false,
   selected,
   variant = 'chip',
+  hideLegend = false,
   children,
 }: {
   legend: string;
@@ -98,6 +99,7 @@ function ChipGroup({
   scroll?: boolean;
   selected?: string | undefined;
   variant?: ChipVariant;
+  hideLegend?: boolean;
   children: (name: string, errorId: string | undefined) => ReactNode;
 }) {
   const name = useId();
@@ -113,7 +115,12 @@ function ChipGroup({
   }, [scroll, selected]);
   return (
     <fieldset className="flex min-w-0 flex-col gap-2" aria-describedby={error ? errorId : undefined}>
-      <legend className={cx('mb-2', variant === 'segment' ? overline : 'text-text text-sm font-semibold')}>
+      <legend
+        className={cx(
+          hideLegend ? 'sr-only' : 'mb-2',
+          variant === 'segment' ? overline : 'text-text text-sm font-semibold',
+        )}
+      >
         {legend}
       </legend>
       <div
@@ -141,6 +148,7 @@ export interface RadioChipsProps<T extends string> {
   onValueChange: (value: T) => void;
   scroll?: boolean;
   variant?: ChipVariant;
+  hideLegend?: boolean;
 }
 
 export function RadioChips<T extends string>({
@@ -150,9 +158,10 @@ export function RadioChips<T extends string>({
   onValueChange,
   scroll = false,
   variant = 'chip',
+  hideLegend = false,
 }: RadioChipsProps<T>) {
   return (
-    <ChipGroup legend={legend} scroll={scroll} selected={value} variant={variant}>
+    <ChipGroup legend={legend} scroll={scroll} selected={value} variant={variant} hideLegend={hideLegend}>
       {(name) =>
         options.map((option) => (
           <Chip

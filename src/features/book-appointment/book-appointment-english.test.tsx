@@ -14,6 +14,7 @@ const doctors = [
     id: 'd1',
     fullName: 'Carlos Mendes',
     specialty: { id: 's1', name: 'Cardiologia', council: 'CRM' },
+    specialties: [{ id: 's1', name: 'Cardiologia', council: 'CRM', rqe: '4521' }],
     unit: unit(),
     registry: { number: '123456', uf: 'SP' },
   },

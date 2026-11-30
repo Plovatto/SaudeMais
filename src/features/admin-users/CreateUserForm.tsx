@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Controller, useController, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { LuMail, LuUserCog } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
@@ -10,6 +10,7 @@ import { useFormSubmit } from '@hooks/useFormSubmit';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import { DoctorProfileFields } from './DoctorProfileFields';
 import { ROLE_META } from './role-meta';
+import { specialtyFieldProps } from './specialty-field';
 import { useDoctorCatalog } from './useDoctorCatalog';
 import { syncUser } from './user-cache';
 import { userMessages } from './user-messages';
@@ -62,7 +63,8 @@ export function CreateUserForm({ onClose, onSubmittingChange }: CreateUserFormPr
     ALIASES,
   );
   const role = useWatch({ control, name: 'role' });
-  const catalog = useDoctorCatalog(null, useWatch({ control, name: 'doctorProfile.specialtyId' }));
+  const catalog = useDoctorCatalog(null);
+  const { field: specialties } = useController({ control, name: 'doctorProfile.specialties' });
   const doctorErrors = errors.doctorProfile;
   useReportSubmitting(isSubmitting, onSubmittingChange);
 
@@ -127,11 +129,11 @@ export function CreateUserForm({ onClose, onSubmittingChange }: CreateUserFormPr
               catalog={catalog}
               form={{ register, control }}
               names={{
-                specialtyId: 'doctorProfile.specialtyId',
                 registryNumber: 'doctorProfile.registryNumber',
                 registryUf: 'doctorProfile.registryUf',
                 unitId: 'doctorProfile.unitId',
               }}
+              specialties={specialtyFieldProps(specialties, doctorErrors?.specialties)}
               registryNumberError={doctorErrors?.registryNumber?.message}
             />
           </div>

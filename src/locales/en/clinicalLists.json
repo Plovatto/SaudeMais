@@ -1,0 +1,211 @@
+{
+  "reported": "Reported by patient",
+  "removeDescription": "The entry leaves the lists but stays in the history with who removed it and when.",
+  "categories": {
+    "medication": "Medication",
+    "food": "Food",
+    "environment": "Environment",
+    "other": "Other"
+  },
+  "severities": {
+    "mild": "Mild",
+    "moderate": "Moderate",
+    "severe": "Severe"
+  },
+  "verification": {
+    "hypothesis": "Hypothesis",
+    "confirmed": "Confirmed"
+  },
+  "problemStatus": {
+    "active": "Active",
+    "resolved": "Resolved"
+  },
+  "medicationStatus": {
+    "in_use": "In use",
+    "stopped": "Stopped"
+  },
+  "actions": {
+    "label": "Actions for {{name}}",
+    "confirm": "Confirm report",
+    "edit": "Edit",
+    "remove": "Remove",
+    "resolve": "Mark as resolved"
+  },
+  "allergyState": {
+    "has_allergies": "Has allergies",
+    "no_known_allergies": "No known allergies",
+    "unknown": "Allergies not informed",
+    "saved": {
+      "no_known_allergies": "Recorded that there are no allergies.",
+      "unknown": "Allergy status is back to not informed."
+    },
+    "prompt": {
+      "doctor": {
+        "denied": "The patient denies allergies.",
+        "unknown": "Nobody has said yet whether the patient has allergies."
+      },
+      "patient": {
+        "denied": "You said you have no allergies.",
+        "unknown": "Tell your doctors if you have any allergy."
+      }
+    },
+    "action": {
+      "doctor": {
+        "deny": "Patient denies allergies",
+        "undo": "Undo"
+      },
+      "patient": {
+        "deny": "I have no allergies",
+        "undo": "Undo"
+      }
+    }
+  },
+  "allergies": {
+    "title": "Allergies",
+    "description": {
+      "doctor": "From doctors or reported by the patient.",
+      "patient": "Reports stay marked until confirmed."
+    },
+    "add": {
+      "doctor": "New allergy",
+      "patient": "Report allergy"
+    },
+    "edit": "Edit allergy",
+    "pages": "Allergy pages",
+    "added": "Allergy recorded.",
+    "updated": "Allergy updated.",
+    "removed": "Allergy removed.",
+    "confirmed": "Allergy confirmed.",
+    "removeTitle": "Remove the allergy to {{name}}?"
+  },
+  "medications": {
+    "title": "Medications in use",
+    "description": {
+      "doctor": "In use now, with the instructions.",
+      "patient": "What you take today."
+    },
+    "add": {
+      "doctor": "New medication",
+      "patient": "Report medication"
+    },
+    "edit": "Edit medication",
+    "empty": "No medication in use.",
+    "pages": "Medication pages",
+    "added": "Medication recorded.",
+    "updated": "Medication updated.",
+    "removed": "Medication removed.",
+    "confirmed": "Medication confirmed.",
+    "removeTitle": "Remove {{name}}?",
+    "since": "Since {{date}}",
+    "stoppedOn": "Stopped on {{date}}",
+    "noDetails": "No instructions given"
+  },
+  "problems": {
+    "title": "Active problems",
+    "description": "{{confirmed}} confirmed · {{hypotheses}} as hypothesis",
+    "add": "New problem",
+    "edit": "Edit problem",
+    "empty": "No active problems.",
+    "pages": "Problem pages",
+    "added": "Problem recorded.",
+    "updated": "Problem updated.",
+    "removed": "Problem removed.",
+    "confirmed": "Problem confirmed.",
+    "resolved": "Problem marked as resolved.",
+    "removeTitle": "Remove {{name}}?",
+    "code": "ICD {{code}}",
+    "since": "Since {{date}}",
+    "resolvedOn": "Resolved on {{date}}"
+  },
+  "form": {
+    "substance": "Substance or food",
+    "substanceHint": "Such as dipyrone, shrimp or latex.",
+    "category": "Type",
+    "severity": "Severity",
+    "reaction": "Reaction",
+    "name": "Medication",
+    "dose": "Dose",
+    "doseHint": "Such as 50 mg.",
+    "startedOn": "Started on",
+    "instructions": "How to take",
+    "instructionsHint": "Such as 1 tablet in the morning.",
+    "stopped": "Stopped taking",
+    "stoppedOn": "Stopped on",
+    "stoppedOnHint": "Blank means today.",
+    "icd": "Diagnosis (ICD-10)",
+    "verification": "Verification",
+    "onsetOn": "Started on",
+    "resolved": "Resolved",
+    "resolvedOn": "Resolved on",
+    "resolvedOnHint": "Blank means today."
+  },
+  "validation": {
+    "substance": "Enter the substance, up to {{max}} characters.",
+    "name": "Enter the medication, up to {{max}} characters.",
+    "date": "Use a valid date.",
+    "future": "The date cannot be after today.",
+    "order": "The end date cannot be before the start date.",
+    "icd": "Choose an ICD-10 code from the list.",
+    "severity": "Choose the severity."
+  },
+  "icd": {
+    "inputHint": "Search by code, such as I10, or by name, such as hipertensão. Names are the official Portuguese ones.",
+    "hint": "Type at least 2 characters.",
+    "loading": "Searching codes",
+    "error": "The search failed. Try again.",
+    "empty": "No code found.",
+    "count_one": "{{count}} code found",
+    "count_other": "{{count}} codes found",
+    "results": "ICD-10 codes",
+    "change": "Change"
+  },
+  "banner": {
+    "label": "Patient allergies",
+    "title": "Allergies",
+    "list": "Recorded allergies",
+    "reported": "reported",
+    "error": "Allergies could not be loaded.",
+    "retry": "Try again",
+    "entry": "{{substance}} · {{severity}}"
+  },
+  "pending": {
+    "title": "Pending items",
+    "description_one": "{{count}} open item",
+    "description_other": "{{count}} open items",
+    "empty": "Nothing pending.",
+    "requested": "Requested on {{date}} by {{doctor}}",
+    "examStatus": {
+      "requested": "Not booked",
+      "scheduled": "Booked",
+      "awaiting_result": "Awaiting result"
+    },
+    "followUp": "Follow-up in {{specialty}}",
+    "due": "By {{date}}",
+    "overdue": "Overdue",
+    "open": "Open"
+  },
+  "lastVisit": {
+    "title": "Last visit",
+    "when": "{{date}} · {{specialty}}",
+    "withYou": "With you",
+    "with": "With {{doctor}}",
+    "showNote": "Show note",
+    "hideNote": "Hide note",
+    "noNote": "No clinical note recorded.",
+    "hidden": "The note belongs to another doctor and only shows to doctors who saw the patient in the last 30 days.",
+    "none": "No completed visit yet.",
+    "fields": {
+      "chiefComplaint": "Chief complaint",
+      "findings": "Findings",
+      "plan": "Plan",
+      "patientInstructions": "Patient instructions"
+    }
+  },
+  "myHealth": {
+    "title": "My health",
+    "subtitle": "What your doctors see about you.",
+    "problems": "Health problems",
+    "problemsHint": "Diagnoses confirmed by your doctors.",
+    "noProblems": "No health problems recorded."
+  }
+}

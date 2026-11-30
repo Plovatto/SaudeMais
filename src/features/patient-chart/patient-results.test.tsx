@@ -9,7 +9,9 @@ import type { ExamResult } from '@lib/api/models';
 
 const PATIENT = '0190c2a0-0000-7000-8000-0000000000aa';
 const PATH = `/api/doctor/patients/${PATIENT}/exam-results`;
-const PAGE = `/medico/pacientes/${PATIENT}/exames`;
+const RESULTS_VIEW = '?vista=resultados';
+const TAB = `/medico/pacientes/${PATIENT}/exames`;
+const PAGE = `${TAB}${RESULTS_VIEW}`;
 const OTHER = '0190c2a0-0000-7000-8000-0000000000bb';
 const NO_LINK =
   'Você só vê os resultados de um paciente com quem tem uma consulta de avaliação de exames confirmada ou concluída nos últimos 30 dias.';
@@ -87,7 +89,7 @@ describe('patient results for the doctor', { timeout: 15_000 }, () => {
     serve(() => ({ status: 403, body: { code: 'FORBIDDEN_NO_LINK', message: 'Sem vínculo.' } }));
     renderRouter(
       createMemoryRouter(routes, {
-        initialEntries: [{ pathname: PAGE, state: { patientName: 'Andreia Soares' } }],
+        initialEntries: [{ pathname: TAB, search: RESULTS_VIEW, state: { patientName: 'Andreia Soares' } }],
       }),
     );
 
@@ -126,7 +128,9 @@ describe('patient results for the doctor', { timeout: 15_000 }, () => {
       ),
     );
     await act(() =>
-      router.navigate(`/medico/pacientes/${OTHER}/exames`, { state: { patientName: 'Bruno Lima' } }),
+      router.navigate(`/medico/pacientes/${OTHER}/exames${RESULTS_VIEW}`, {
+        state: { patientName: 'Bruno Lima' },
+      }),
     );
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Bruno Lima' })).toBeVisible();
@@ -143,7 +147,7 @@ describe('patient results for the doctor', { timeout: 15_000 }, () => {
       within(screen.getByRole('navigation', { name: 'Paginação' })).getByRole('button', { name: 'Página 2' }),
     );
 
-    expect(router.state.location.search).toBe('?pagina=2');
+    expect(router.state.location.search).toBe(`${RESULTS_VIEW}&pagina=2`);
     await waitFor(() => expect(calls.at(-1)?.url.searchParams.get('page')).toBe('2'));
     expect(calls.at(-1)?.url.searchParams.get('pageSize')).toBe('10');
   });

@@ -21,6 +21,9 @@ test('a new patient signs up, confirms the e-mail and books an appointment', asy
   await expectAccessible(page);
   await page.getByRole('textbox', { name: 'Nome completo' }).fill(patient.fullName);
   await page.getByRole('textbox', { name: 'E-mail' }).fill(patient.email);
+  await page.getByRole('textbox', { name: 'CPF' }).fill(patient.cpf);
+  await pickOption(page.locator('form'), 'Sexo', 'Feminino');
+  await page.getByLabel('Data de nascimento').fill('1990-01-01');
   await page.getByLabel('Senha', { exact: true }).fill(patient.password);
   await page.getByLabel('Confirmar senha', { exact: true }).fill(patient.password);
   await page.getByRole('checkbox', { name: /Aceito os termos de uso/ }).check();

@@ -498,13 +498,13 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     for (const name of ['Carla Dias', 'Davi Lima', 'Eva Rocha', 'Fábio Reis'])
       expect((await detailOf(name)).queryByRole('link', RESULTS_LINK)).not.toBeInTheDocument();
     const jair = await linkIn('Jair Oliveira');
-    expect(jair).toHaveAttribute('href', '/medico/pacientes/p2/exames');
+    expect(jair).toHaveAttribute('href', '/medico/pacientes/p2/exames?vista=resultados');
     expect(jair).toHaveAccessibleName(/^Ver exames do paciente: Jair Oliveira/);
     expect(
       (await detailOf('Jair Oliveira')).getByRole('link', { name: /^Histórico do paciente/ }),
     ).toHaveAttribute('href', '/medico/pacientes/p2');
     const andreia = await linkIn('Andreia Soares');
-    expect(andreia).toHaveAttribute('href', '/medico/pacientes/p-a1/exames');
+    expect(andreia).toHaveAttribute('href', '/medico/pacientes/p-a1/exames?vista=resultados');
 
     serveApi(['doctor'], {
       '/api/doctor/patients/p-a1/exam-results': () => ({

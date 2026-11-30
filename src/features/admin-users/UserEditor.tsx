@@ -7,6 +7,7 @@ import { LuKeyRound, LuPower, LuSend, LuShieldCheck, LuShieldOff } from 'react-i
 import { FormShell } from '@components/forms/FormShell';
 import { FormTabs } from '@components/forms/FormTabs';
 import { IdentityHeader } from '@components/forms/IdentityHeader';
+import { MaskedCpfField } from '@components/forms/IdentityFields';
 import { PersonalDataFields } from '@components/forms/PersonalDataFields';
 import { Button, FormAlert, Reveal, SettingRow, StatusChip, Switch, useToast } from '@components/ui';
 import { tile } from '@components/ui/styles';
@@ -14,6 +15,7 @@ import { useFormSubmit } from '@hooks/useFormSubmit';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import { formatCivilDate } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors';
+import { specialtyNames } from '@lib/specialty-names';
 import {
   personalDataBody,
   personalDataSchema,
@@ -95,7 +97,7 @@ function RolesSection({
             <span key={profile ? 'doctor' : 'none'} className="motion-safe:animate-fade-quick">
               {profile
                 ? t('editor.roles.doctorSummary', {
-                    specialty: profile.specialtyName,
+                    specialty: specialtyNames(profile.specialties),
                     council: profile.council,
                     number: profile.registryNumber,
                     uf: profile.registryUf,
@@ -312,6 +314,7 @@ export function UserEditor({
                   locked={locks.isInactive}
                   ownAccount={false}
                 />
+                <MaskedCpfField cpf={user.cpf} />
                 <Reveal value={alert} className="[--reveal-gap:--spacing(3)]">
                   {(message) => <FormAlert>{message}</FormAlert>}
                 </Reveal>

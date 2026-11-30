@@ -91,6 +91,10 @@ export function testUser(roles: Role[] = ['patient']) {
     phone: null,
     locale: 'pt' as const,
     roles,
+    birthDate: '1986-03-12',
+    cpf: '52998224725',
+    sex: 'female' as const,
+    identityComplete: true,
   };
 }
 

@@ -7,8 +7,22 @@ import type { CreateUserInput } from './users-api';
 
 const ufs: readonly string[] = UFS;
 
+const RQE = /^([1-9][0-9]{0,5})?$/;
+
+export const doctorSpecialtySchema = z.object({
+  specialtyId: z.string().min(1),
+  rqe: z
+    .string()
+    .trim()
+    .regex(RQE, { error: () => i18n.t('adminUsers:validation.rqe') }),
+});
+
+export type DoctorSpecialtyValue = z.infer<typeof doctorSpecialtySchema>;
+
 export const doctorProfileSchema = z.object({
-  specialtyId: z.string().min(1, { error: () => i18n.t('adminUsers:validation.specialty') }),
+  specialties: z
+    .array(doctorSpecialtySchema)
+    .min(1, { error: () => i18n.t('adminUsers:validation.specialty') }),
   registryNumber: z
     .string()
     .trim()
@@ -22,7 +36,7 @@ export const doctorProfileSchema = z.object({
 export type DoctorProfileValues = z.infer<typeof doctorProfileSchema>;
 
 export const DOCTOR_FIELDS = [
-  'specialtyId',
+  'specialties',
   'registryNumber',
   'registryUf',
   'unitId',
@@ -31,7 +45,7 @@ export const DOCTOR_FIELDS = [
 export const USER_ROLES = ['patient', 'doctor', 'admin'] as const satisfies readonly Role[];
 
 const draftProfile = z.object({
-  specialtyId: z.string(),
+  specialties: z.array(z.object({ specialtyId: z.string(), rqe: z.string() })),
   registryNumber: z.string(),
   registryUf: z.string(),
   unitId: z.string(),
@@ -58,8 +72,21 @@ export const emptyCreateUser: CreateUserValues = {
   email: '',
   phone: '',
   role: 'patient',
-  doctorProfile: { specialtyId: '', registryNumber: '', registryUf: '', unitId: '' },
+  doctorProfile: { specialties: [], registryNumber: '', registryUf: '', unitId: '' },
 };
+
+export const specialtyValues = (
+  specialties: readonly { id: string; rqe: string | null }[],
+): DoctorSpecialtyValue[] => specialties.map(({ id, rqe }) => ({ specialtyId: id, rqe: rqe ?? '' }));
+
+export const specialtiesBody = (specialties: DoctorSpecialtyValue[]) =>
+  specialties.map(({ specialtyId, rqe }) => ({ specialtyId, rqe: rqe.trim() || null }));
+
+export const doctorProfileBody = ({ specialties, registryNumber, ...profile }: DoctorProfileValues) => ({
+  ...profile,
+  specialties: specialtiesBody(specialties),
+  registryNumber: registryNumber.trim(),
+});
 
 export const createUserBody = ({
   fullName,
@@ -72,7 +99,5 @@ export const createUserBody = ({
   email,
   ...(phone && { phone }),
   role,
-  ...(role === 'doctor' && {
-    doctorProfile: { ...doctorProfile, registryNumber: doctorProfile.registryNumber.trim() },
-  }),
+  ...(role === 'doctor' && { doctorProfile: doctorProfileBody(doctorProfile) }),
 });

@@ -3,14 +3,16 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { LuPencil, LuPhone, LuUser } from 'react-icons/lu';
+import { IdentityFields } from '@components/forms/IdentityFields';
 import { NewPasswordFields } from '@components/forms/NewPasswordFields';
 import { Button, Checkbox, FormAlert, Input, Reveal, TextLink } from '@components/ui';
 import { cx } from '@lib/cx';
+import { hasIncompleteDate } from '@lib/form-errors';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { useLocalizedPath } from '@hooks/useLocalizedPath';
 import { track } from '@lib/analytics';
 import { register as createAccount } from './auth-api';
-import { registerSchema, type RegisterValues } from './auth-schemas';
+import { registerSchema, type RegisterBody, type RegisterValues } from './auth-schemas';
 import { authStagger } from './auth-motion';
 import { AuthFooterLink } from './AuthFooterLink';
 import { AuthSubmit } from './AuthSubmit';
@@ -20,7 +22,19 @@ import { EmailInput } from './EmailInput';
 import { EmailSent } from './EmailSent';
 import { useEmailLink } from './useEmailLink';
 
-const apiFields = ['fullName', 'email', 'phone', 'password', 'passwordConfirmation', 'acceptTerms'] as const;
+const apiFields = [
+  'fullName',
+  'email',
+  'phone',
+  'cpf',
+  'sex',
+  'birthDate',
+  'password',
+  'passwordConfirmation',
+  'acceptTerms',
+] as const;
+
+const IDENTITY_NAMES = { cpf: 'cpf', sex: 'sex', birthDate: 'birthDate' } as const;
 
 export function RegisterPage() {
   const { t } = useTranslation(['auth', 'common', 'nav']);
@@ -35,19 +49,23 @@ export function RegisterPage() {
     trigger,
     setFocus,
     getValues,
+    control,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterValues>({
+  } = useForm<RegisterValues, unknown, RegisterBody>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       fullName: '',
       email: '',
       phone: '',
+      cpf: '',
+      sex: '',
+      birthDate: '',
       password: '',
       passwordConfirmation: '',
       acceptTerms: false,
     },
   });
-  const { alert, run } = useFormSubmit({ getErrors, setError, trigger }, apiFields);
+  const { alert, run, setLocalError } = useFormSubmit({ getErrors, setError, trigger }, apiFields);
 
   useEffect(() => {
     if (link.edited) setFocus('email');
@@ -72,7 +90,7 @@ export function RegisterPage() {
     >
       <EmailSent
         link={link}
-        send={() => createAccount(getValues())}
+        send={() => createAccount(registerSchema.parse(getValues()))}
         actions={
           <Button variant="ghost" size="lg" fullWidth icon={<LuPencil />} onClick={link.edit}>
             {t('register.fixEmail')}
@@ -85,7 +103,15 @@ export function RegisterPage() {
         <form
           noValidate
           inert={link.form.leaving}
-          onSubmit={(event) => void onSubmit(event)}
+          onSubmit={(event) => {
+            if (hasIncompleteDate(event.currentTarget, 'birthDate')) {
+              event.preventDefault();
+              setLocalError('birthDate', 'identity:validation.incompleteBirthDate', { shouldFocus: true });
+              shake();
+              return;
+            }
+            void onSubmit(event);
+          }}
           className={cx(
             'flex flex-col gap-4 xl:grid xl:grid-cols-2 xl:gap-x-4',
             authStagger(link.form.leaving, 4),
@@ -111,6 +137,11 @@ export function RegisterPage() {
             icon={<LuPhone />}
             error={errors.phone?.message}
             {...register('phone')}
+          />
+          <IdentityFields
+            form={{ register, control }}
+            names={IDENTITY_NAMES}
+            errors={{ cpf: errors.cpf?.message, birthDate: errors.birthDate?.message }}
           />
           <NewPasswordFields
             variant="create"

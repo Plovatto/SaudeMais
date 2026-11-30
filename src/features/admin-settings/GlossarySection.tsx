@@ -1,7 +1,16 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuLanguages, LuPencil, LuPower, LuPowerOff, LuRotateCcw, LuTrash2 } from 'react-icons/lu';
-import { Button, Dropdown, type DropdownOption, SearchInput, SettingRow, StatusChip } from '@components/ui';
+import {
+  Button,
+  CardAddButton,
+  Dropdown,
+  type DropdownOption,
+  ItemList,
+  SearchInput,
+  SettingRow,
+  StatusChip,
+} from '@components/ui';
 import { softTones, tile, type SoftTone } from '@components/ui/styles';
 import { useSearchDraft } from '@hooks/useSearchDraft';
 import { useSearchParam } from '@hooks/useSearchParam';
@@ -18,7 +27,6 @@ import {
   type GlossaryLanguage,
 } from './glossary-entry';
 import { GlossaryForm } from './GlossaryForm';
-import { ItemList } from './ItemList';
 import { PagedList } from './PagedList';
 import {
   glossaryApi,
@@ -26,9 +34,9 @@ import {
   type GlossaryListParams,
   type GlossaryOrigin,
 } from './settings-api';
-import { actionRow, CardAddButton, rowActions, SettingsCard } from './SettingsCard';
-import { useCatalogEditor } from './useCatalogEditor';
-import { useConfirmedAction } from './useConfirmedAction';
+import { actionRow, rowActions, SettingsCard } from './SettingsCard';
+import { useCatalogEditor } from '@hooks/useCatalogEditor';
+import { useConfirmedAction } from '@hooks/useConfirmedAction';
 
 const SEARCH_PARAM = 'busca-glossario';
 const ORIGIN_PARAM = 'origem-glossario';

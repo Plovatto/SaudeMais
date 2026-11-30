@@ -22,9 +22,11 @@ const person = (id: string, fullName: string, overrides: Partial<AdminUser> = {}
   phone: null,
   locale: null,
   roles: ['patient'],
+  cpf: null,
   deactivatedAt: null,
   anonymizedAt: null,
   createdAt: '2026-11-01T12:00:00.000Z',
+  exceedsSpecialtyLimit: false,
   ...overrides,
 });
 
@@ -47,6 +49,7 @@ const detail = (user: AdminUser, doctorProfile: Record<string, unknown> | null =
 const catalog: Record<string, ApiRoute> = {
   '/api/specialties': () =>
     ok([{ id: 'cardio', name: 'Cardiologia', council: 'CRM', appointmentDurationMin: 30, isActive: true }]),
+  '/api/admin/policy': () => ok({ maxDoctorSpecialties: 2 }),
   '/api/units': () =>
     ok([
       {
@@ -161,7 +164,7 @@ describe('doctor profile in English', () => {
     expect(
       within(dialog).getByText('Fill in the professional details to give this account a doctor profile.'),
     ).toBeInTheDocument();
-    await chooseOption(user, within(dialog).getByRole('button', { name: /^Specialty/ }), 'Cardiologia');
+    await chooseOption(user, within(dialog).getByRole('button', { name: /^Add specialty/ }), 'Cardiologia');
     await user.type(within(dialog).getByRole('textbox', { name: 'CRM number' }), '0123');
     await user.click(within(dialog).getByRole('button', { name: 'Make doctor' }));
 
@@ -172,8 +175,7 @@ describe('doctor profile in English', () => {
 
   it('shows the existing profile and the removal dialog in English', async () => {
     const profile = {
-      specialtyId: 'cardio',
-      specialtyName: 'Cardiologia',
+      specialties: [{ id: 'cardio', name: 'Cardiologia', council: 'CRM', rqe: '4521' }],
       council: 'CRM',
       unitId: 'central',
       unitName: 'Unidade Central',
@@ -192,10 +194,13 @@ describe('doctor profile in English', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Doctor profile' });
     expect(
       await within(dialog).findByText(
-        'The specialty or unit can only change when there are no future appointments.',
+        'Specialties with upcoming appointments cannot be removed, and the unit only changes without upcoming appointments.',
       ),
     ).toBeInTheDocument();
     expect(within(dialog).getByText('The account stays active as a patient.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Primary')).toBeInTheDocument();
+    expect(within(dialog).getByRole('textbox', { name: 'Cardiologia RQE' })).toHaveValue('4521');
+    expect(within(dialog).getByText('1 of 2')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Remove doctor profile' }));
 
     const confirm = await screen.findByRole('dialog', { name: "Remove João Silveira's doctor profile?" });
@@ -228,9 +233,9 @@ describe('create user in English', () => {
       'Sees patients and manages their own schedule',
     );
     await user.click(screen.getByRole('option', { name: /^Doctor/ }));
-    await waitFor(() => expect(within(form).getByRole('button', { name: /^Specialty/ })).toBeEnabled());
+    await waitFor(() => expect(within(form).getByRole('button', { name: /^Add specialty/ })).toBeEnabled());
 
     await user.click(within(form).getByRole('button', { name: 'Create user' }));
-    expect(await within(form).findAllByText('Choose the specialty.')).not.toHaveLength(0);
+    expect(await within(form).findAllByText('Choose at least one specialty.')).not.toHaveLength(0);
   });
 });

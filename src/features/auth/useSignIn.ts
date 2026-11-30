@@ -32,6 +32,9 @@ export function useSignIn() {
         track('login');
         queryClient.setQueryData(sessionQuery.queryKey, {
           birthDate: null,
+          cpf: null,
+          sex: null,
+          identityComplete: false,
           passwordChangedAt: null,
           ...session.user,
         });

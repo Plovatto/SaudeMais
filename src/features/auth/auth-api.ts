@@ -1,14 +1,12 @@
 import { apiFetch } from '@lib/api/api-fetch';
-import type { EmailLinkValues, LoginValues, RegisterValues, ResetPasswordValues } from './auth-schemas';
+import type { EmailLinkValues, LoginValues, RegisterBody, ResetPasswordValues } from './auth-schemas';
 
 export function login(values: LoginValues) {
   return apiFetch('post', '/api/users/login', { body: values });
 }
 
-export function register({ fullName, email, phone, password, passwordConfirmation }: RegisterValues) {
-  return apiFetch('post', '/api/users/register', {
-    body: { fullName, email, phone, password, passwordConfirmation, acceptTerms: true },
-  });
+export function register({ acceptTerms: _accepted, ...values }: RegisterBody) {
+  return apiFetch('post', '/api/users/register', { body: { ...values, acceptTerms: true } });
 }
 
 export function requestPasswordReset(body: EmailLinkValues) {

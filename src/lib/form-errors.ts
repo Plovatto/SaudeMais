@@ -37,3 +37,8 @@ export function setApiFieldErrors<T extends FieldValues>(
     setError(field, { message: error.fields[name] ?? '' }, { shouldFocus: index === 0 });
   });
 }
+
+export function hasIncompleteDate(form: HTMLFormElement, name: string): boolean {
+  const field = form.elements.namedItem(name);
+  return field instanceof HTMLInputElement && field.validity.badInput;
+}

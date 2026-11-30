@@ -43,6 +43,7 @@ export const queryKeys = {
     examResult: (bookingId: string) => ['patient', 'exam-result', bookingId] as const,
     examResults: (params: object) => ['patient', 'exam-results', params] as const,
     carePlan: ['patient', 'care-plan'] as const,
+    health: ['patient', 'health'] as const,
   },
   notifications: {
     all: ['notifications'] as const,
@@ -57,12 +58,17 @@ export const queryKeys = {
     patientResults: (patientId: string, page: number) =>
       ['doctor', 'patient-results', patientId, page] as const,
     patientSummary: (patientId: string) => ['doctor', 'patient-summary', patientId] as const,
-    patientTimeline: (patientId: string, cursor: string) =>
-      ['doctor', 'patient-timeline', patientId, cursor] as const,
+    patientEncounters: (patientId: string, filter: string, cursor: string) =>
+      ['doctor', 'patient-encounters', patientId, filter, cursor] as const,
+    patientExams: (patientId: string, status: string, cursor: string) =>
+      ['doctor', 'patient-exams', patientId, status, cursor] as const,
     insights: (days: string) => ['doctor', 'insights', days] as const,
     visitRecord: (appointmentId: string) => ['doctor', 'visit-record', appointmentId] as const,
     noteHistory: (appointmentId: string) => ['doctor', 'note-history', appointmentId] as const,
-    patientTimelines: ['doctor', 'patient-timeline'] as const,
+    patientEncounterLists: ['doctor', 'patient-encounters'] as const,
+    clinicalSummaries: ['doctor', 'clinical-summary'] as const,
+    clinicalSummary: (patientId: string) => ['doctor', 'clinical-summary', patientId] as const,
+    icdSearch: (search: string) => ['doctor', 'icd-search', search] as const,
   },
   documents: {
     all: ['documents'] as const,

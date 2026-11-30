@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { AnimatedList, ListMessage, Reveal } from '@components/ui';
+import { AnimatedList } from './AnimatedList';
+import { ListMessage } from './ListRow';
+import { Reveal } from './Reveal';
 
 export interface ItemListProps<T> {
   items: readonly T[];

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router';
 import { PageColumn } from '@components/layout/PageColumn';
 import { PageHeader } from '@components/layout/PageHeader';
 import { useAreaRole } from '@components/layout/route-handle';
@@ -8,6 +9,7 @@ import { stagger, TabPanel, Tabs } from '@components/ui';
 import { areas, TAB_PARAM } from '@constants/areas';
 import { useSearchParam } from '@hooks/useSearchParam';
 import { useCurrentUser } from '@lib/auth/useSession';
+import { returnPathOf } from '@lib/identity-return';
 import { AppearanceSection } from './AppearanceSection';
 import { ConsentsSection } from './ConsentsSection';
 import { DangerZoneSection } from './DangerZoneSection';
@@ -40,9 +42,15 @@ export function ProfilePage() {
   const user = useCurrentUser();
   const role = useAreaRole();
   const logout = useSignOutConfirm();
-  const [panel, setPanel] = useState<Panel>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const withIdentity = role === 'patient';
+  const [returnTo] = useState(() => (withIdentity ? returnPathOf(location.state) : null));
+  const [panel, setPanel] = useState<Panel>(returnTo && !user.identityComplete ? 'edit' : null);
   const close = () => setPanel(null);
-  const withBirthDate = role === 'patient';
+  useEffect(() => {
+    if (returnPathOf(location.state)) void navigate(location, { replace: true, state: null });
+  }, [location, navigate]);
   const Area = areas[role];
   const [tabParam, setTab] = useSearchParam(TAB_PARAM, TABS[0].value);
   const tab = isTab(tabParam) ? tabParam : TABS[0].value;
@@ -77,7 +85,7 @@ export function ProfilePage() {
               {tab === 'dados' && (
                 <PersonalDataSection
                   user={user}
-                  withBirthDate={withBirthDate}
+                  withIdentity={withIdentity}
                   onEdit={() => setPanel('edit')}
                 />
               )}
@@ -112,8 +120,11 @@ export function ProfilePage() {
         open={panel === 'edit'}
         user={user}
         role={role}
-        withBirthDate={withBirthDate}
+        withIdentity={withIdentity}
         onClose={close}
+        onSaved={(updated) => {
+          if (returnTo && updated.identityComplete) void navigate(returnTo);
+        }}
       />
       <PasswordDrawer open={panel === 'password'} onClose={close} />
       {logout.dialog}

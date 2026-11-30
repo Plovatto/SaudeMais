@@ -45,6 +45,7 @@ const record = (overrides: Partial<VisitRecord> = {}): VisitRecord => ({
     assessment: null,
     plan: 'Pedir hemograma',
     patientInstructions: 'Beber água',
+    diagnoses: [],
     version: 1,
     edited: false,
     createdAt: PAST,

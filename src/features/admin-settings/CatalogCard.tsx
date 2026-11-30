@@ -1,12 +1,12 @@
+import { CardAddButton, ItemList } from '@components/ui';
 import type { QueryKey } from '@tanstack/react-query';
 import { useRef, type ReactNode } from 'react';
 import type { Page } from '@lib/api/page';
 import { CatalogRow } from './CatalogRow';
 import { catalogMessages } from './catalog-messages';
-import { ItemList } from './ItemList';
 import { PagedList } from './PagedList';
-import { CardAddButton, SettingsCard } from './SettingsCard';
-import { useCatalogEditor } from './useCatalogEditor';
+import { SettingsCard } from './SettingsCard';
+import { useCatalogEditor } from '@hooks/useCatalogEditor';
 
 interface CatalogItem {
   id: string;
