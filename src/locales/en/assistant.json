@@ -124,7 +124,8 @@
       "generating": "Generating the period summary",
       "explore": "Explore",
       "empty": "No relevant changes in this period.",
-      "consent": "Accept the assistant notice to generate the summary."
+      "consent": "Accept the assistant notice to generate the summary.",
+      "limit": "Today's limit is used up. You can generate the summary tomorrow."
     },
     "copy": "Copy",
     "copyLabel": "Copy the answer",

@@ -369,4 +369,16 @@ describe('reports assistant', { timeout: 15_000 }, () => {
     expect(await dock()).toBeTruthy();
     expect(toggle).toHaveFocus();
   });
+
+  it('explains why the summary is locked once the daily limit is used up', async () => {
+    serveReports(state({ usage: { used: 30, limit: 30 } }));
+    renderApp('/admin/relatorios');
+    const panel = await dock();
+    const block = within(panel.getByRole('region', { name: 'O que mudou neste período' }));
+
+    const generate = block.getByRole('button', { name: 'Gerar resumo' });
+
+    expect(generate).toBeDisabled();
+    expect(generate).toHaveAccessibleDescription('O limite de hoje acabou. Você pode gerar o resumo amanhã.');
+  });
 });

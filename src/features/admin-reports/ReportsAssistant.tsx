@@ -119,7 +119,13 @@ function ReportsAssistantBody({ conversation, period, onApplyPeriod, inputRef, c
             scope={REPORTS_SCOPE}
             period={period}
             locked={consentRequired || exhausted || conversation.sending}
-            lockedHint={consentRequired ? t('reports.summary.consent') : undefined}
+            lockedHint={
+              consentRequired
+                ? t('reports.summary.consent')
+                : exhausted
+                  ? t('reports.summary.limit')
+                  : undefined
+            }
           />
         }
         messageActions={(message) =>

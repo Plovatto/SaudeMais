@@ -36,8 +36,10 @@ export interface ReportsAssistantSummaryProps {
 export function ReportsAssistantSummary({ scope, period, locked, lockedHint }: ReportsAssistantSummaryProps) {
   const { t } = useTranslation('assistant');
   const titleId = useId();
+  const hintId = useId();
   const { insights, generate, generating, error } = useReportsSummary(scope, period);
   const range = formatPeriod(period);
+  const hint = locked ? lockedHint : undefined;
   return (
     <section
       aria-labelledby={titleId}
@@ -72,10 +74,21 @@ export function ReportsAssistantSummary({ scope, period, locked, lockedHint }: R
         <SummarySkeleton />
       ) : (
         <div className="flex flex-col items-start gap-2">
-          <Button size="sm" variant="soft" icon={<LuSparkles />} disabled={locked} onClick={generate}>
+          <Button
+            size="sm"
+            variant="soft"
+            icon={<LuSparkles />}
+            disabled={locked}
+            aria-describedby={hint ? hintId : undefined}
+            onClick={generate}
+          >
             {t('reports.summary.generate')}
           </Button>
-          {locked && lockedHint && <p className="text-text-muted text-xs">{lockedHint}</p>}
+          {hint && (
+            <p id={hintId} className="text-text-muted text-xs">
+              {hint}
+            </p>
+          )}
         </div>
       )}
       {error !== null && <FormAlert>{assistantError(error)}</FormAlert>}

@@ -124,7 +124,8 @@
       "generating": "Gerando o resumo do período",
       "explore": "Explorar",
       "empty": "Nenhuma mudança relevante neste período.",
-      "consent": "Confirme o aviso do assistente para gerar o resumo."
+      "consent": "Confirme o aviso do assistente para gerar o resumo.",
+      "limit": "O limite de hoje acabou. Você pode gerar o resumo amanhã."
     },
     "copy": "Copiar",
     "copyLabel": "Copiar a resposta",
