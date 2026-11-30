@@ -2844,6 +2844,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/assistant/reports/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resumir o que mudou nos relatórios
+         * @description Compara os principais indicadores do período (consultas, exames, taxas de cancelamento e de faltas, contas novas, nota média, ocupação da grade, antecedência mediana e remarcações) com o período anterior de mesmo tamanho, escolhe no servidor as maiores variações e pede ao modelo, sem ferramentas, que as escreva em 3 a 5 tópicos no idioma da requisição. Os números são sempre calculados no servidor e o tom (positivo, negativo ou neutro) vem da direção boa de cada indicador; se o modelo falhar ou responder fora do formato, os tópicos saem de um texto padrão. A resposta vira uma mensagem com o cartão `insights` na conversa de relatórios. O resumo fica em memória por período, idioma e dia de São Paulo: repetir no mesmo dia não chama o modelo nem conta no limite; um resumo novo conta 1 no limite diário de 30 dos relatórios, devolvido se a gravação falhar. Só para administradores com o aviso aceito. Limite: 20 resumos por minuto por conta.
+         */
+        post: operations["summarizeAssistantReports"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -9421,6 +9441,31 @@ export interface components {
         AssistantActionResult: {
             /** @description Mensagem do assistente com o cartão de resultado. */
             messages: components["schemas"]["AssistantMessage"][];
+        };
+        /**
+         * @description Período do resumo, no fuso de São Paulo, com no máximo 366 dias e terminando até hoje.
+         * @example {
+         *       "from": "2026-11-01",
+         *       "to": "2026-11-20"
+         *     }
+         */
+        AssistantReportsSummaryRequest: {
+            /**
+             * Format: date
+             * @description Primeiro dia, no fuso de São Paulo.
+             * @example 2026-11-23
+             */
+            from: string;
+            /**
+             * Format: date
+             * @description Último dia, incluído.
+             * @example 2026-11-27
+             */
+            to: string;
+        };
+        AssistantReportsSummary: {
+            message: components["schemas"]["AssistantMessage"] & unknown;
+            usage: components["schemas"]["AssistantUsage"];
         };
     };
     responses: never;
@@ -28930,6 +28975,141 @@ export interface operations {
                      * @example {
                      *       "message": "Erro interno do servidor.",
                      *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    summarizeAssistantReports: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AssistantReportsSummaryRequest"];
+            };
+        };
+        responses: {
+            /** @description Mensagem com o resumo e uso do dia. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantReportsSummary"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Falta aceitar o aviso de primeiro uso (`ASSISTANT_CONSENT_REQUIRED`), outra mensagem da conversa de relatórios ainda está em andamento (`ASSISTANT_BUSY`) ou a conversa foi apagada durante o resumo (`ASSISTANT_CONVERSATION_RESET`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Leia e aceite o aviso do assistente antes de conversar.",
+                     *       "code": "ASSISTANT_CONSENT_REQUIRED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de mensagens do dia atingido (`ASSISTANT_DAILY_LIMIT`) ou muitas requisições seguidas (`TOO_MANY_REQUESTS`). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você chegou ao limite de mensagens de hoje. Amanhã dá para conversar de novo.",
+                     *       "code": "ASSISTANT_DAILY_LIMIT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description O assistente está desligado no servidor (`ASSISTANT_DISABLED`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O Assistente Saúde+ está desligado no momento.",
+                     *       "code": "ASSISTANT_DISABLED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];

@@ -14331,6 +14331,55 @@
         "required": [
           "messages"
         ]
+      },
+      "AssistantReportsSummaryRequest": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "Primeiro dia, no fuso de São Paulo.",
+            "example": "2026-11-23"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Último dia, incluído.",
+            "example": "2026-11-27"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false,
+        "description": "Período do resumo, no fuso de São Paulo, com no máximo 366 dias e terminando até hoje.",
+        "example": {
+          "from": "2026-11-01",
+          "to": "2026-11-20"
+        }
+      },
+      "AssistantReportsSummary": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AssistantMessage"
+              },
+              {
+                "description": "Mensagem do assistente com o cartão `insights`."
+              }
+            ]
+          },
+          "usage": {
+            "$ref": "#/components/schemas/AssistantUsage"
+          }
+        },
+        "required": [
+          "message",
+          "usage"
+        ]
       }
     },
     "parameters": {
@@ -36594,6 +36643,148 @@
                 "example": {
                   "message": "Erro interno do servidor.",
                   "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/reports/summary": {
+      "post": {
+        "operationId": "summarizeAssistantReports",
+        "summary": "Resumir o que mudou nos relatórios",
+        "description": "Compara os principais indicadores do período (consultas, exames, taxas de cancelamento e de faltas, contas novas, nota média, ocupação da grade, antecedência mediana e remarcações) com o período anterior de mesmo tamanho, escolhe no servidor as maiores variações e pede ao modelo, sem ferramentas, que as escreva em 3 a 5 tópicos no idioma da requisição. Os números são sempre calculados no servidor e o tom (positivo, negativo ou neutro) vem da direção boa de cada indicador; se o modelo falhar ou responder fora do formato, os tópicos saem de um texto padrão. A resposta vira uma mensagem com o cartão `insights` na conversa de relatórios. O resumo fica em memória por período, idioma e dia de São Paulo: repetir no mesmo dia não chama o modelo nem conta no limite; um resumo novo conta 1 no limite diário de 30 dos relatórios, devolvido se a gravação falhar. Só para administradores com o aviso aceito. Limite: 20 resumos por minuto por conta.",
+        "tags": [
+          "Assistente"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantReportsSummaryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mensagem com o resumo e uso do dia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantReportsSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão ou com sessão expirada (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Sua sessão expirou. Entre novamente.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A conta não tem o perfil exigido (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você não tem acesso a esta área.",
+                  "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Falta aceitar o aviso de primeiro uso (`ASSISTANT_CONSENT_REQUIRED`), outra mensagem da conversa de relatórios ainda está em andamento (`ASSISTANT_BUSY`) ou a conversa foi apagada durante o resumo (`ASSISTANT_CONVERSATION_RESET`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Leia e aceite o aviso do assistente antes de conversar.",
+                  "code": "ASSISTANT_CONSENT_REQUIRED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de mensagens do dia atingido (`ASSISTANT_DAILY_LIMIT`) ou muitas requisições seguidas (`TOO_MANY_REQUESTS`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Você chegou ao limite de mensagens de hoje. Amanhã dá para conversar de novo.",
+                  "code": "ASSISTANT_DAILY_LIMIT"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "O assistente está desligado no servidor (`ASSISTANT_DISABLED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "O Assistente Saúde+ está desligado no momento.",
+                  "code": "ASSISTANT_DISABLED"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
