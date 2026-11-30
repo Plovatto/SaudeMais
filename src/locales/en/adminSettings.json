@@ -199,7 +199,8 @@
     "groups": {
       "booking": "Scheduling",
       "routines": "Reminders",
-      "retention": "Data retention"
+      "retention": "Data retention",
+      "doctors": "Doctors"
     },
     "units": {
       "minute_one": "{{count}} minute",
@@ -217,7 +218,9 @@
       "appointment_one": "{{count}} appointment",
       "appointment_other": "{{count}} appointments",
       "exam_one": "{{count}} exam",
-      "exam_other": "{{count}} exams"
+      "exam_other": "{{count}} exams",
+      "specialty_one": "{{count}} specialty",
+      "specialty_other": "{{count}} specialties"
     },
     "hints": {
       "recommended": "Recommended",
@@ -239,7 +242,8 @@
       "oneYear": "One year",
       "untilScheduled": "Up to the scheduled time",
       "cancelAndRebook": "Only by canceling and booking again",
-      "weekBefore": "One week before"
+      "weekBefore": "One week before",
+      "brazilRule": "CFM rule for advertising"
     },
     "rows": {
       "minLeadMinutes": {
@@ -285,6 +289,10 @@
       "auditRetentionDays": {
         "title": "Audit logs",
         "description": "How long the history of administrative actions is kept."
+      },
+      "maxDoctorSpecialties": {
+        "title": "Specialties per doctor",
+        "description": "Lowering the limit removes no one's specialties: it only stops doctors above it from getting new ones."
       }
     }
   },

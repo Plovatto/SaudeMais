@@ -19,7 +19,8 @@ import { POLICY_CARD_ID, POLICY_FORM_ID, type PolicySettings } from './usePolicy
 
 type HintKey = keyof typeof adminSettings.policy.hints;
 
-type CountUnit = 'minute' | 'hour' | 'day' | 'year' | 'time' | 'booking' | 'appointment' | 'exam';
+type CountUnit =
+  'minute' | 'hour' | 'day' | 'year' | 'time' | 'booking' | 'appointment' | 'exam' | 'specialty';
 
 interface PolicyRow {
   name: keyof PolicyValues;
@@ -119,8 +120,17 @@ const RETENTION_ROWS: readonly PolicyRow[] = [
   },
 ];
 
+const DOCTOR_ROWS: readonly PolicyRow[] = [
+  {
+    name: 'maxDoctorSpecialties',
+    label: (value) => count('specialty', value),
+    presets: [[1], [2, 'brazilRule'], [3], [5], [10, 'max']],
+  },
+];
+
 const GROUPS = [
   { id: POLICY_CARD_ID, key: 'booking', rows: BOOKING_ROWS },
+  { id: 'medicos', key: 'doctors', rows: DOCTOR_ROWS },
   { id: 'rotinas', key: 'routines', rows: ROUTINE_ROWS },
   { id: 'retencao', key: 'retention', rows: RETENTION_ROWS },
 ] as const;

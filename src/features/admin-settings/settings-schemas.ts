@@ -111,6 +111,7 @@ export const policySchema = z.object({
   reminderLeadHours: wholeNumber(1, 168, rangeMessage('hoursRange', 1, 168)),
   notificationRetentionDays: wholeNumber(7, 730, rangeMessage('daysRange', 7, 730)),
   auditRetentionDays: wholeNumber(30, 1825, rangeMessage('daysRange', 30, 1825)),
+  maxDoctorSpecialties: wholeNumber(1, 10, rangeMessage('range', 1, 10)),
 });
 
 export const integrationSchema = z.object({ name: catalogName });

@@ -175,5 +175,6 @@
     "expired": "Not confirmed",
     "pending": "Pending",
     "pendingDoctor": "To confirm"
-  }
+  },
+  "specialtyWithRqe": "{{name}} (RQE {{rqe}})"
 }

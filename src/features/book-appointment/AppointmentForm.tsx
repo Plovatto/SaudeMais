@@ -24,6 +24,7 @@ import { VISIT_TYPES, visitTypeHints, visitTypeLabels } from '@constants/visit-t
 import { useActiveSpecialties } from '@hooks/useActiveCatalog';
 import { SEARCH_DELAY_MS, useDebouncedValue } from '@hooks/useDebouncedValue';
 import { whenText } from '@lib/date';
+import { specialtyNames } from '@lib/specialty-names';
 import { queryKeys } from '@lib/query-keys';
 import { bookingApi, type Appointment } from './booking-api';
 import { bookingSchema, emptyBooking } from './booking-schema';
@@ -105,7 +106,8 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
   const pickDoctor = (next: Doctor) => {
     setChosen(next);
     setValue('doctorId', next.id);
-    setValue('specialtyId', next.specialty.id);
+    if (!next.specialties.some((item) => item.id === specialtyId))
+      setValue('specialtyId', next.specialties[0]?.id ?? '');
     clearErrors(['doctorId', 'specialtyId']);
     booking.clearDay();
   };
@@ -140,7 +142,7 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
                 boxed: !doctor,
                 label: t('appointment.summary.doctor'),
                 value: doctor?.fullName ?? '—',
-                hint: doctor?.specialty.name,
+                hint: doctor && specialtyNames(doctor.specialties),
               },
               {
                 key: 'unit',
@@ -197,7 +199,7 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
                 error={fieldState.error?.message}
                 onChange={(next) => {
                   field.onChange(next);
-                  if (doctor && doctor.specialty.id !== next) {
+                  if (doctor && !doctor.specialties.some((item) => item.id === next)) {
                     setValue('doctorId', '');
                     booking.clearDay();
                   }

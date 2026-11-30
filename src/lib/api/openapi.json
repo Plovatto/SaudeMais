@@ -135,6 +135,38 @@
           "status": "ok"
         }
       },
+      "DoctorSpecialty": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.",
+            "example": "Nutrição"
+          },
+          "council": {
+            "type": "string",
+            "example": "CRN"
+          },
+          "rqe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Registro de Qualificação de Especialista, quando informado.",
+            "example": "12345"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "council",
+          "rqe"
+        ]
+      },
       "Doctor": {
         "type": "object",
         "properties": {
@@ -167,7 +199,15 @@
               "id",
               "name",
               "council"
-            ]
+            ],
+            "description": "Especialidade principal: a primeira de `specialties`, ou seja, a primeira especialidade ativa do médico."
+          },
+          "specialties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoctorSpecialty"
+            },
+            "description": "Especialidades ativas que o médico atende, na ordem definida; a primeira é a principal."
           },
           "unit": {
             "type": "object",
@@ -219,6 +259,7 @@
           "id",
           "fullName",
           "specialty",
+          "specialties",
           "unit",
           "registry"
         ]
@@ -1581,13 +1622,46 @@
           "user"
         ]
       },
-      "DoctorProfileInput": {
+      "DoctorSpecialtyInput": {
         "type": "object",
         "properties": {
           "specialtyId": {
             "type": "string",
             "format": "uuid",
             "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+          },
+          "rqe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[1-9][0-9]{0,5}$",
+            "description": "Registro de Qualificação de Especialista; opcional.",
+            "example": "12345"
+          }
+        },
+        "required": [
+          "specialtyId"
+        ],
+        "additionalProperties": false
+      },
+      "DoctorProfileInput": {
+        "type": "object",
+        "properties": {
+          "specialties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoctorSpecialtyInput"
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "Especialidades do médico, em ordem; a primeira é a principal. Todas precisam ser do mesmo conselho, e o total não pode passar de `maxDoctorSpecialties` da política quando a lista ganha uma especialidade nova.",
+            "example": [
+              {
+                "specialtyId": "0190f6a1-0000-7000-8000-000000000001",
+                "rqe": "12345"
+              }
+            ]
           },
           "unitId": {
             "type": "string",
@@ -1605,7 +1679,7 @@
           }
         },
         "required": [
-          "specialtyId",
+          "specialties",
           "unitId",
           "registryNumber",
           "registryUf"
@@ -1657,7 +1731,7 @@
                 "$ref": "#/components/schemas/DoctorProfileInput"
               },
               {
-                "description": "Especialidade, unidade e registro. Obrigatório quando `role` é `doctor`; proibido nos outros perfis."
+                "description": "Especialidades, unidade e registro. Obrigatório quando `role` é `doctor`; proibido nos outros perfis."
               }
             ]
           }
@@ -1674,7 +1748,12 @@
           "phone": "(11) 98765-4321",
           "role": "doctor",
           "doctorProfile": {
-            "specialtyId": "0190f6a1-0000-7000-8000-000000000001",
+            "specialties": [
+              {
+                "specialtyId": "0190f6a1-0000-7000-8000-000000000001",
+                "rqe": "12345"
+              }
+            ],
             "unitId": "0190f6a1-0000-7000-8000-000000000002",
             "registryNumber": "123456",
             "registryUf": "SP"
@@ -1684,10 +1763,20 @@
       "UpdateDoctorProfileInput": {
         "type": "object",
         "properties": {
-          "specialtyId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+          "specialties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoctorSpecialtyInput"
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "Especialidades do médico, em ordem; a primeira é a principal. Todas precisam ser do mesmo conselho, e o total não pode passar de `maxDoctorSpecialties` da política quando a lista ganha uma especialidade nova.",
+            "example": [
+              {
+                "specialtyId": "0190f6a1-0000-7000-8000-000000000001",
+                "rqe": "12345"
+              }
+            ]
           },
           "unitId": {
             "type": "string",
@@ -1709,14 +1798,12 @@
       "DoctorProfile": {
         "type": "object",
         "properties": {
-          "specialtyId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "specialtyName": {
-            "type": "string",
-            "example": "Cardiologia",
-            "description": "Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original."
+          "specialties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoctorSpecialty"
+            },
+            "description": "Todas as especialidades do médico, em ordem; a primeira é a principal."
           },
           "council": {
             "type": "string",
@@ -1741,8 +1828,7 @@
           }
         },
         "required": [
-          "specialtyId",
-          "specialtyName",
+          "specialties",
           "council",
           "unitId",
           "unitName",
@@ -1776,12 +1862,17 @@
               "createdAt": {
                 "type": "string",
                 "format": "date-time"
+              },
+              "exceedsSpecialtyLimit": {
+                "type": "boolean",
+                "description": "Verdadeiro quando o médico tem mais especialidades que o limite atual da política (o limite foi reduzido depois); ele mantém as que tem, mas não pode ganhar novas."
               }
             },
             "required": [
               "deactivatedAt",
               "anonymizedAt",
-              "createdAt"
+              "createdAt",
+              "exceedsSpecialtyLimit"
             ]
           }
         ]
@@ -2636,7 +2727,7 @@
             "type": "string",
             "format": "uuid",
             "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30",
-            "description": "Especialidade escolhida; precisa ser a do médico."
+            "description": "Especialidade escolhida; precisa ser uma das especialidades ativas do médico, e fica gravada no agendamento."
           },
           "visitType": {
             "type": "string",
@@ -4421,6 +4512,13 @@
             "maximum": 1825,
             "description": "Dias em que os registros de auditoria são mantidos antes de serem apagados pela rotina de limpeza.",
             "example": 180
+          },
+          "maxDoctorSpecialties": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Quantas especialidades cada médico pode ter. Baixar o limite não tira especialidades de ninguém: só impede que um médico acima dele ganhe novas.",
+            "example": 2
           }
         },
         "required": [
@@ -4515,6 +4613,13 @@
             "description": "Dias em que os registros de auditoria são mantidos antes de serem apagados pela rotina de limpeza.",
             "example": 180
           },
+          "maxDoctorSpecialties": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Quantas especialidades cada médico pode ter. Baixar o limite não tira especialidades de ninguém: só impede que um médico acima dele ganhe novas.",
+            "example": 2
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time"
@@ -4532,6 +4637,7 @@
           "reminderLeadHours",
           "notificationRetentionDays",
           "auditRetentionDays",
+          "maxDoctorSpecialties",
           "updatedAt"
         ]
       },
@@ -12293,14 +12399,14 @@
             }
           },
           "422": {
-            "description": "Especialidade ou unidade inativa ou inexistente (`SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE`).",
+            "description": "Especialidade nova ou unidade inativa ou inexistente (`SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE`), especialidades de conselhos diferentes (`SPECIALTY_COUNCIL_MISMATCH`) ou especialidade nova numa lista acima do limite da política (`SPECIALTY_LIMIT`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "Escolha uma especialidade ativa.",
+                  "message": "Escolha só especialidades ativas.",
                   "code": "SPECIALTY_UNAVAILABLE",
                   "fields": {
-                    "doctorProfile.specialtyId": "Escolha uma especialidade ativa."
+                    "doctorProfile.specialties": "Escolha só especialidades ativas."
                   }
                 },
                 "schema": {
@@ -13512,7 +13618,7 @@
       "post": {
         "operationId": "adminCreateDoctorProfile",
         "summary": "Tornar médico",
-        "description": "Cria o perfil médico com especialidade, unidade e registro profissional, e concede o perfil de médico. O conselho vem da especialidade.",
+        "description": "Cria o perfil médico com as especialidades (em ordem, a primeira é a principal, cada uma com RQE opcional), unidade e registro profissional, e concede o perfil de médico. O conselho vem das especialidades, que precisam ser todas do mesmo conselho, e a lista não pode passar de `maxDoctorSpecialties` da política.",
         "tags": [
           "Administração"
         ],
@@ -13633,14 +13739,14 @@
             }
           },
           "422": {
-            "description": "Especialidade ou unidade inativa ou inexistente (`SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE`).",
+            "description": "Especialidade nova ou unidade inativa ou inexistente (`SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE`), especialidades de conselhos diferentes (`SPECIALTY_COUNCIL_MISMATCH`) ou especialidade nova numa lista acima do limite da política (`SPECIALTY_LIMIT`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "Escolha uma especialidade ativa.",
+                  "message": "Escolha só especialidades ativas.",
                   "code": "SPECIALTY_UNAVAILABLE",
                   "fields": {
-                    "specialtyId": "Escolha uma especialidade ativa."
+                    "specialties": "Escolha só especialidades ativas."
                   }
                 },
                 "schema": {
@@ -13682,7 +13788,7 @@
       "patch": {
         "operationId": "adminUpdateDoctorProfile",
         "summary": "Alterar perfil médico",
-        "description": "Altera só os campos enviados. Trocar especialidade ou unidade é recusado enquanto o médico tiver consultas futuras.",
+        "description": "Altera só os campos enviados. `specialties` substitui a lista inteira, na ordem enviada (a primeira passa a ser a principal); especialidades que o médico já tem continuam valendo mesmo se desativadas no catálogo, e as novas precisam estar ativas. Acrescentar especialidade é recusado quando a lista fica acima de `maxDoctorSpecialties` (um médico que já está acima do limite pode reordenar ou remover, mas não ganhar novas). Remover uma especialidade com consultas futuras dele nela é recusado (`SPECIALTY_HAS_FUTURE_APPOINTMENTS`), e trocar a unidade é recusado enquanto houver consultas futuras.",
         "tags": [
           "Administração"
         ],
@@ -13786,7 +13892,7 @@
             }
           },
           "409": {
-            "description": "Conflito com o estado atual (`REGISTRY_TAKEN`, `HAS_FUTURE_APPOINTMENTS`, `ACCOUNT_ANONYMIZED`).",
+            "description": "Conflito com o estado atual (`REGISTRY_TAKEN`, `HAS_FUTURE_APPOINTMENTS`, `SPECIALTY_HAS_FUTURE_APPOINTMENTS`, `ACCOUNT_ANONYMIZED`).",
             "content": {
               "application/json": {
                 "example": {
@@ -13803,14 +13909,14 @@
             }
           },
           "422": {
-            "description": "Especialidade ou unidade inativa ou inexistente (`SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE`).",
+            "description": "Especialidade nova ou unidade inativa ou inexistente (`SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE`), especialidades de conselhos diferentes (`SPECIALTY_COUNCIL_MISMATCH`) ou especialidade nova numa lista acima do limite da política (`SPECIALTY_LIMIT`).",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "Escolha uma especialidade ativa.",
+                  "message": "Escolha só especialidades ativas.",
                   "code": "SPECIALTY_UNAVAILABLE",
                   "fields": {
-                    "specialtyId": "Escolha uma especialidade ativa."
+                    "specialties": "Escolha só especialidades ativas."
                   }
                 },
                 "schema": {
@@ -14630,7 +14736,7 @@
       "post": {
         "operationId": "bookAppointment",
         "summary": "Pedir uma consulta",
-        "description": "Cria o pedido de consulta do paciente logado, que nasce pendente (`pending`) até o médico confirmar, e avisa o médico. `startsAt` precisa ser o início de uma vaga devolvida por `GET /api/doctors/{id}/availability`; o fim vem da duração atual da especialidade. A unidade e a especialidade gravadas são as do perfil do médico. Os limites de agendamentos ativos futuros da política valem para todo paciente, sem exceção: no máximo `maxActiveAppointments` consultas e `maxActiveBookings` agendamentos somando consultas e exames (`ACTIVE_LIMIT`). Se duas pessoas pedem a mesma vaga ao mesmo tempo, só uma consegue; a outra recebe `SLOT_TAKEN`. Com `followUpId`, a consulta atende, na mesma transação, um retorno sugerido em aberto do paciente (veja `GET /api/patient/care-plan`): o tipo precisa ser `follow_up` (`FOLLOW_UP_VISIT_TYPE`) e a especialidade a do retorno; retorno de outra pessoa, já agendado ou de outra especialidade responde `FOLLOW_UP_UNAVAILABLE` e nada é gravado. Limite: 60 requisições por minuto por IP.",
+        "description": "Cria o pedido de consulta do paciente logado, que nasce pendente (`pending`) até o médico confirmar, e avisa o médico. `startsAt` precisa ser o início de uma vaga devolvida por `GET /api/doctors/{id}/availability`; o fim vem da duração atual de consulta do médico (a escolhida por ele ou, sem escolha, a da especialidade principal), igual para todas as especialidades dele. A unidade gravada é a do perfil do médico; a especialidade gravada é a escolhida em `specialtyId`, que precisa ser uma das especialidades ativas do médico (`SPECIALTY_MISMATCH`). Os limites de agendamentos ativos futuros da política valem para todo paciente, sem exceção: no máximo `maxActiveAppointments` consultas e `maxActiveBookings` agendamentos somando consultas e exames (`ACTIVE_LIMIT`). Se duas pessoas pedem a mesma vaga ao mesmo tempo, só uma consegue; a outra recebe `SLOT_TAKEN`. Com `followUpId`, a consulta atende, na mesma transação, um retorno sugerido em aberto do paciente (veja `GET /api/patient/care-plan`): o tipo precisa ser `follow_up` (`FOLLOW_UP_VISIT_TYPE`) e a especialidade a do retorno; retorno de outra pessoa, já agendado ou de outra especialidade responde `FOLLOW_UP_UNAVAILABLE` e nada é gravado. Limite: 60 requisições por minuto por IP.",
         "tags": [
           "Agendamento"
         ],
@@ -18959,7 +19065,7 @@
       "get": {
         "operationId": "listDoctors",
         "summary": "Listar médicos",
-        "description": "Médicos que atendem, em ordem alfabética, com especialidade, unidade e registro profissional. `specialtyId` restringe a uma especialidade, `id` traz um médico só e `search` procura no nome, sem distinguir acentos nem maiúsculas. Só aparecem contas ativas com perfil médico em especialidade e unidade ativas. Limite: 120 requisições por minuto por IP.",
+        "description": "Médicos que atendem, em ordem alfabética, com todas as especialidades ativas (na ordem do médico, a principal primeiro, cada uma com o RQE quando informado), unidade e registro profissional. `specialtyId` traz os médicos que atendem essa especialidade entre qualquer uma das suas, `id` traz um médico só e `search` procura no nome, sem distinguir acentos nem maiúsculas. Só aparecem contas ativas com perfil médico, ao menos uma especialidade ativa e unidade ativa. Limite: 120 requisições por minuto por IP.",
         "tags": [
           "Agendamento"
         ],
@@ -18995,10 +19101,10 @@
               "type": "string",
               "format": "uuid",
               "example": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30",
-              "description": "Só médicos desta especialidade."
+              "description": "Só médicos que atendem esta especialidade, entre todas as dele."
             },
             "required": false,
-            "description": "Só médicos desta especialidade.",
+            "description": "Só médicos que atendem esta especialidade, entre todas as dele.",
             "name": "specialtyId",
             "in": "query"
           },

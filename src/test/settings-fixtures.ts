@@ -21,6 +21,7 @@ export const policy = {
   reminderLeadHours: 24,
   notificationRetentionDays: 90,
   auditRetentionDays: 180,
+  maxDoctorSpecialties: 2,
   updatedAt: '2026-11-20T12:00:00.000Z',
 };
 
