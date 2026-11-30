@@ -103,15 +103,13 @@
   },
   "doctor": {
     "sectionTitle": "Dados profissionais",
-    "hintEdit": "Mudar a especialidade ou a unidade só é possível sem consultas futuras.",
+    "hintEdit": "Especialidades com consultas futuras não podem ser removidas, e a unidade só muda sem consultas futuras.",
     "hintCreate": "Preencha os dados profissionais para dar o perfil de médico a esta conta.",
     "updated": "Perfil de médico atualizado.",
     "created": "{{name}} agora tem perfil de médico.",
     "removeTitle": "Remover perfil de médico",
     "removeMeta": "A conta continua ativa como paciente.",
     "fields": {
-      "specialty": "Especialidade",
-      "specialtyPlaceholder": "Escolha a especialidade",
       "councilNumber": "Número do {{council}}",
       "registryNumber": "Número do registro profissional",
       "registryPlaceholder": "Ex.: 123456",
@@ -121,13 +119,36 @@
       "unit": "Unidade",
       "unitPlaceholder": "Escolha a unidade"
     },
-    "inactiveOption": "{{name}} (desativada)"
+    "inactiveOption": "{{name}} (desativada)",
+    "specialties": {
+      "title": "Especialidades",
+      "count_one": "{{count}} de {{limit}}",
+      "count_other": "{{count}} de {{limit}}",
+      "primary": "Principal",
+      "rqe": "RQE",
+      "rqeLabel": "RQE de {{name}}",
+      "rqePlaceholder": "Opcional",
+      "moveUp": "Subir {{name}}",
+      "moveDown": "Descer {{name}}",
+      "remove": "Remover {{name}}",
+      "add": "Adicionar especialidade",
+      "choose": "Escolha a especialidade",
+      "limitReached": "Limite de especialidades atingido",
+      "hint": "A primeira é a principal. RQE opcional.",
+      "hintCouncil": "Só especialidades do {{council}}. A primeira é a principal. RQE opcional.",
+      "aboveLimit_one": "Tem {{count}}, acima do limite de {{limit}}. Mantém a atual, mas não pode adicionar.",
+      "aboveLimit_other": "Tem {{count}}, acima do limite de {{limit}}. Mantém as atuais, mas não pode adicionar.",
+      "moved": "{{name}} agora está na posição {{position}}.",
+      "removed": "{{name}} saiu da lista.",
+      "added": "{{name}} entrou na lista."
+    }
   },
   "validation": {
-    "specialty": "Escolha a especialidade.",
+    "specialty": "Escolha ao menos uma especialidade.",
     "registryNumber": "Informe só os números do registro, sem zeros à esquerda (até 10 dígitos).",
     "registryUf": "Escolha a UF do registro.",
-    "unit": "Escolha a unidade."
+    "unit": "Escolha a unidade.",
+    "rqe": "Só números, até 6 dígitos, sem zero à esquerda."
   },
   "dialogs": {
     "impact": {
@@ -172,5 +193,7 @@
     "notFound": "Este usuário não existe mais. Volte para a lista.",
     "inactive": "A conta está desativada. Reative-a antes de fazer essa alteração.",
     "anonymized": "A pessoa excluiu esta conta; ela não pode ser reativada nem alterada."
-  }
+  },
+  "specialtyLimit": "Especialidades acima do limite",
+  "specialtyLimitShort": "Acima do limite"
 }

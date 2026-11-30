@@ -15,6 +15,7 @@ import { useFormSubmit } from '@hooks/useFormSubmit';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import { formatCivilDate } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors';
+import { specialtyNames } from '@lib/specialty-names';
 import {
   personalDataBody,
   personalDataSchema,
@@ -96,7 +97,7 @@ function RolesSection({
             <span key={profile ? 'doctor' : 'none'} className="motion-safe:animate-fade-quick">
               {profile
                 ? t('editor.roles.doctorSummary', {
-                    specialty: profile.specialtyName,
+                    specialty: specialtyNames(profile.specialties),
                     council: profile.council,
                     number: profile.registryNumber,
                     uf: profile.registryUf,

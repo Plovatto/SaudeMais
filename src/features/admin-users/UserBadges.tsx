@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LuTriangleAlert } from 'react-icons/lu';
 import { StatusChip } from '@components/ui';
 import type { Role } from '@constants/areas';
 import { cx } from '@lib/cx';
@@ -15,6 +16,18 @@ export function StatusBadge({ inactive, deleted = false }: { inactive: boolean; 
   const { t } = useTranslation('adminUsers');
   const status: Status = deleted ? 'deleted' : inactive ? 'inactive' : 'active';
   return <StatusChip tone={STATUS_TONES[status]}>{t(`status.${status}`)}</StatusChip>;
+}
+
+export function SpecialtyLimitBadge() {
+  const { t } = useTranslation('adminUsers');
+  return (
+    <StatusChip tone="warning" icon={<LuTriangleAlert />}>
+      <span className="sm:hidden" aria-hidden>
+        {t('specialtyLimitShort')}
+      </span>
+      <span className="max-sm:sr-only">{t('specialtyLimit')}</span>
+    </StatusChip>
+  );
 }
 
 export function RoleSummary({ roles, className }: { roles: readonly Role[]; className?: string }) {

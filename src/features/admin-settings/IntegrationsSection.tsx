@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
+import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { LuKeyRound } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
-import { Button, Input, SettingRow, StatusChip } from '@components/ui';
+import { Button, Input, RadioChips, SettingRow, StatusChip } from '@components/ui';
 import { softTones, tile } from '@components/ui/styles';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import { cx } from '@lib/cx';
@@ -13,7 +14,7 @@ import { integrationMessages } from './catalog-messages';
 import { ItemList } from './ItemList';
 import { PagedList } from './PagedList';
 import { integrationsApi, type IntegrationClient } from './settings-api';
-import { integrationSchema } from './settings-schemas';
+import { INTEGRATION_SCOPES, integrationSchema } from './settings-schemas';
 import { CardAddButton, SettingsCard } from './SettingsCard';
 import { useCatalogEditor } from './useCatalogEditor';
 import { useCatalogForm } from './useCatalogForm';
@@ -33,8 +34,8 @@ function IntegrationForm({
   const { t } = useTranslation('adminSettings');
   const form = useCatalogForm({
     schema: integrationSchema,
-    defaultValues: { name: '' },
-    fields: ['name'],
+    defaultValues: { name: '', scope: 'lab' as const },
+    fields: ['name', 'scope'],
     save: async (values) => onCreated((await integrationsApi.create(values)).apiKey),
     invalidate: [queryKeys.catalog.integrations],
     success: t('integrations.created'),
@@ -58,9 +59,23 @@ function IntegrationForm({
         error={errors.name?.message}
         {...form.register('name')}
       />
+      <Controller
+        control={form.control}
+        name="scope"
+        render={({ field }) => (
+          <RadioChips
+            legend={t('integrations.scopeLegend')}
+            options={INTEGRATION_SCOPES.map((value) => ({ value, label: t(`integrations.scopes.${value}`) }))}
+            value={field.value}
+            onValueChange={field.onChange}
+          />
+        )}
+      />
     </FormShell>
   );
 }
+
+const KEY_PREFIXES: Record<IntegrationClient['scope'], string> = { lab: 'slab', signature: 'ssig' };
 
 const separated = "not-last:after:text-text-muted not-last:after:ms-1.5 not-last:after:content-['·']";
 
@@ -68,7 +83,7 @@ function ClientDetails({ client }: { client: IntegrationClient }) {
   const { t } = useTranslation('adminSettings');
   return (
     <span className="flex flex-wrap gap-x-1.5">
-      <span className="text-text basis-full font-mono">{`slab_${client.keyPrefix}_…`}</span>
+      <span className="text-text basis-full font-mono">{`${KEY_PREFIXES[client.scope]}_${client.keyPrefix}_…`}</span>
       <span className={separated}>
         {t('integrations.createdAt', { date: formatDateTime(client.createdAt) })}
       </span>
@@ -138,6 +153,9 @@ export function IntegrationsSection() {
                 title={
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="min-w-0 break-words">{client.name}</span>
+                    <StatusChip tone="info" dot={false}>
+                      {t(`integrations.scopes.${client.scope}`)}
+                    </StatusChip>
                     <StatusChip tone={client.revokedAt ? 'neutral' : 'success'}>
                       {client.revokedAt ? t('integrations.statusRevoked') : t('integrations.statusActive')}
                     </StatusChip>

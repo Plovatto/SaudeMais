@@ -29,7 +29,10 @@
     "revoked": "Revogado",
     "revokedReason": "Revogado em {{date}}. Motivo: {{reason}}",
     "download": "Baixar {{kind}} em PDF",
-    "revoke": "Revogar {{kind}} {{code}}"
+    "revoke": "Revogar {{kind}} {{code}}",
+    "validUntil": "Válida até {{date}}",
+    "heldUntilSigned": "Disponível para baixar depois da assinatura digital.",
+    "downloadHeld": "{{kind}} disponível depois da assinatura digital"
   },
   "prescription": {
     "title": "Nova receita",
@@ -47,7 +50,8 @@
     "remove": "Remover o medicamento {{number}}",
     "count": "{{count}} de {{max}} medicamentos",
     "submit": "Emitir receita",
-    "issued": "Receita emitida. O paciente já pode baixar."
+    "issued": "Receita emitida. O paciente já pode baixar.",
+    "issuedHeld": "Receita emitida. Ela chega ao paciente assim que a assinatura digital for concluída."
   },
   "certificate": {
     "title": "Novo atestado",
@@ -96,13 +100,17 @@
     "cidFormat": "Use um código CID-10, como J11 ou J11.1.",
     "time": "Informe o horário.",
     "endAfterStart": "A saída precisa ser depois da chegada.",
-    "reason": "Informe o motivo, com até {{max}} caracteres."
+    "reason": "Informe o motivo, com até {{max}} caracteres.",
+    "patientAge": "Informe a idade em anos, de {{min}} a {{max}}.",
+    "patientSex": "Escolha o sexo do paciente.",
+    "patientAddress": "Informe o endereço completo, com {{min}} a {{max}} caracteres."
   },
   "codes": {
     "INVALID_STATE": "Esta consulta não aceita mais documentos. Atualize a agenda.",
     "DOCUMENT_LIMIT": "Esta consulta já tem o máximo de documentos.",
     "ALREADY_REVOKED": "Este documento já foi revogado.",
-    "NOT_FOUND": "Este documento não existe mais."
+    "NOT_FOUND": "Este documento não existe mais.",
+    "SIGNATURE_PENDING": "Esta receita fica disponível depois da assinatura digital do médico."
   },
   "verify": {
     "title": "Verificar documento",
@@ -116,12 +124,76 @@
     "validText": "Este documento foi emitido pelo Saúde+ e continua válido.",
     "revoked": "Documento revogado",
     "revokedText": "O médico revogou este documento. Ele não tem mais validade.",
+    "tampered": "Documento alterado",
+    "tamperedText": "A assinatura digital não confere com o conteúdo registrado. Não aceite este documento.",
+    "awaiting": "Aguardando assinatura",
+    "awaitingText": "Confira de novo depois que o médico assinar.",
     "notFound": "Código não encontrado",
     "notFoundText": "Confira se o código foi digitado como aparece no documento.",
     "kind": "Tipo",
     "issuedOn": "Emitido em",
     "doctor": "Médico",
-    "privacy": "A verificação não mostra dados do paciente nem o conteúdo do documento.",
-    "signature": "Os documentos do Saúde+ não têm assinatura digital ICP-Brasil; a validade é conferida por este código."
+    "patientCpf": "CPF do paciente",
+    "patientCpfHint": "Mascarado: compare os dígitos visíveis com os do documento.",
+    "privacy": "A verificação mostra só o CPF do paciente mascarado, sem o nome nem o conteúdo do documento.",
+    "signature": "Receitas e atestados recebem assinatura digital no padrão ICP-Brasil, simulada em ambiente de demonstração; declarações são conferidas só pelo código.",
+    "signatureTitle": "Assinatura digital",
+    "signatureStates": {
+      "valid": "Assinatura válida",
+      "invalid": "Assinatura inválida",
+      "pending": "Assinatura pendente",
+      "unsigned": "Sem assinatura digital",
+      "cancelled": "Sem assinatura digital",
+      "unverifiable": "Assinatura não conferida"
+    },
+    "signatureTexts": {
+      "valid": "O certificado é da AC Demonstração Saúde+ e o conteúdo não mudou desde a assinatura.",
+      "invalid": "A assinatura não confere ou o conteúdo foi alterado depois de assinado.",
+      "pending": "O documento aguarda a assinatura digital do médico.",
+      "unsigned": "Este documento é conferido só pelo código de verificação.",
+      "cancelled": "O documento foi revogado antes de ser assinado.",
+      "unverifiable": "Esta instalação não tem a chave da autoridade certificadora para conferir a assinatura."
+    },
+    "certificate": "Certificado",
+    "issuer": "Autoridade certificadora",
+    "signedAt": "Assinado em",
+    "demo": "Ambiente de demonstração"
+  },
+  "prescriptionType": {
+    "legend": "Tipo de receita",
+    "options": {
+      "simple": "Simples",
+      "antimicrobial": "Antimicrobiano",
+      "special_control": "Controle especial"
+    },
+    "titles": {
+      "antimicrobial": "Receita de antimicrobiano",
+      "special_control": "Receita de controle especial"
+    },
+    "simpleHint": "Uma via, sem prazo de validade impresso.",
+    "copies": "Duas vias no PDF",
+    "validity_one": "Validade de {{count}} dia",
+    "validity_other": "Validade de {{count}} dias",
+    "signatureFirst": "O paciente só recebe depois da assinatura digital.",
+    "patientAge": "Idade do paciente",
+    "patientSex": "Sexo do paciente",
+    "sexes": {
+      "female": "Feminino",
+      "male": "Masculino"
+    },
+    "patientAddress": "Endereço do paciente",
+    "patientAddressPlaceholder": "Ex.: Rua das Flores, 120, Centro, São Paulo/SP",
+    "patientAddressHint": "Endereço completo, como pede a receita de controle especial."
+  },
+  "signature": {
+    "pending": "Aguardando assinatura",
+    "signed": "Assinado digitalmente",
+    "details": "Detalhes da assinatura",
+    "subject": "Certificado",
+    "issuer": "Autoridade certificadora",
+    "serial": "Série {{serial}}",
+    "serialLabel": "Número de série",
+    "signedAt": "Assinado em",
+    "demo": "Ambiente de demonstração: assinatura no padrão ICP-Brasil simulada, sem validade jurídica."
   }
 }

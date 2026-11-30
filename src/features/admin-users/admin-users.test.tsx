@@ -29,6 +29,7 @@ const person = (id: string, fullName: string, overrides: Partial<AdminUser> = {}
   deactivatedAt: null,
   anonymizedAt: null,
   createdAt: '2026-11-01T12:00:00.000Z',
+  exceedsSpecialtyLimit: false,
   ...overrides,
 });
 
@@ -37,7 +38,10 @@ const ana = person('ana', 'Ana Ferreira', { phone: '+5511987654321' });
 const me = person(SELF_ID, 'Ana Maria Silva', { roles: ['patient', 'admin'] });
 const bia = person('bia', 'Bia Admin', { roles: ['patient', 'admin'] });
 
-const cardiology = { specialtyId: 'cardio', specialtyName: 'Cardiologia', council: 'CRM' };
+const cardiology = {
+  specialties: [{ id: 'cardio', name: 'Cardiologia', council: 'CRM', rqe: null }],
+  council: 'CRM',
+};
 const detail = (user: AdminUser, doctorProfile: Record<string, unknown> | null = null) => ({
   ...user,
   doctorProfile,
@@ -54,6 +58,8 @@ const specialties = [
   { id: 'cardio', name: 'Cardiologia', council: 'CRM', appointmentDurationMin: 30, isActive: true },
   { id: 'nutri', name: 'Nutrição', council: 'CRN', appointmentDurationMin: 30, isActive: true },
   { id: 'old', name: 'Antiga', council: 'CRM', appointmentDurationMin: 30, isActive: false },
+  { id: 'geral', name: 'Clínica Geral', council: 'CRM', appointmentDurationMin: 30, isActive: true },
+  { id: 'derma', name: 'Dermatologia', council: 'CRM', appointmentDurationMin: 20, isActive: true },
 ];
 const unit = (id: string, name: string) => ({
   id,
@@ -67,6 +73,7 @@ const units = [unit('central', 'Unidade Central'), unit('norte', 'Unidade Norte'
 const catalog: Record<string, ApiRoute> = {
   '/api/specialties': () => ok(specialties),
   '/api/units': () => ok(units),
+  '/api/admin/policy': () => ok({ maxDoctorSpecialties: 2 }),
 };
 
 const page = (items: unknown[], total = items.length) => ({ items, page: 1, pageSize: 20, total });
@@ -613,13 +620,14 @@ describe('doctor profile', () => {
     expect(searchOf(router)).toEqual({ usuario: 'ana', secao: 'medico' });
     expect(await within(dialog).findByText('Dados profissionais')).toBeInTheDocument();
     expect(within(dialog).queryByRole('textbox', { name: 'Nome' })).not.toBeInTheDocument();
-    const specialty = within(dialog).getByRole('button', { name: /^Especialidade/ });
+    const specialty = within(dialog).getByRole('button', { name: /^Adicionar especialidade/ });
     await user.click(specialty);
     expect(
       within(await screen.findByRole('listbox')).queryByRole('option', { name: 'Antiga' }),
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole('option', { name: 'Cardiologia' }));
     expect(within(dialog).getByRole('textbox', { name: 'Número do CRM' })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Remover Cardiologia' }));
     await chooseOption(user, specialty, 'Nutrição');
     const registry = within(dialog).getByRole('textbox', { name: 'Número do CRN' });
 
@@ -639,7 +647,7 @@ describe('doctor profile', () => {
 
     expect(await screen.findByText('Ana Ferreira agora tem perfil de médico.')).toBeInTheDocument();
     expect(created).toHaveBeenLastCalledWith({
-      specialtyId: 'nutri',
+      specialties: [{ specialtyId: 'nutri', rqe: null }],
       registryNumber: '4568',
       registryUf: 'RS',
       unitId: 'norte',
@@ -657,7 +665,11 @@ describe('doctor profile', () => {
     });
     const { user } = renderApp('/admin/usuarios?usuario=ana&secao=medico');
 
-    await chooseOption(user, await screen.findByRole('button', { name: /^Especialidade/ }), 'Cardiologia');
+    await chooseOption(
+      user,
+      await screen.findByRole('button', { name: /^Adicionar especialidade/ }),
+      'Cardiologia',
+    );
     await user.type(screen.getByRole('textbox', { name: 'Número do CRM' }), '0123');
     await user.click(screen.getByRole('button', { name: 'Tornar médico' }));
 
@@ -676,7 +688,7 @@ describe('doctor profile', () => {
     const { user } = renderApp('/admin/usuarios?usuario=ana&secao=medico');
 
     const dialog = await panel('Tornar médico');
-    await within(dialog).findByRole('button', { name: /^Especialidade/ });
+    await within(dialog).findByRole('button', { name: /^Adicionar especialidade/ });
     await user.click(within(dialog).getByRole('button', { name: 'Fechar' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await user.click(await rowOf('João Silveira'));
@@ -746,8 +758,7 @@ describe('doctor profile', () => {
     const changes = vi.fn();
     const legacy = {
       ...joaoProfile,
-      specialtyId: 'old',
-      specialtyName: 'Antiga',
+      specialties: [{ id: 'old', name: 'Antiga', council: 'CRM', rqe: null }],
       unitId: 'velha',
       unitName: 'Unidade Velha',
     };
@@ -762,8 +773,7 @@ describe('doctor profile', () => {
     });
     const { user } = renderApp('/admin/usuarios?usuario=joao&secao=medico');
 
-    const specialty = await screen.findByRole('button', { name: /^Especialidade/ });
-    expect(specialty).toHaveTextContent('Antiga (desativada)');
+    expect(await screen.findByText('Antiga (desativada)')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Unidade/ })).toHaveTextContent('Unidade Velha');
 
     const registry = screen.getByRole('textbox', { name: 'Número do CRM' });
@@ -777,7 +787,7 @@ describe('doctor profile', () => {
 
   it.each([
     ['REGISTRY_TAKEN', 409, 'registryNumber', 'Número do CRM'],
-    ['SPECIALTY_UNAVAILABLE', 422, 'specialtyId', 'Especialidade'],
+    ['SPECIALTY_UNAVAILABLE', 422, 'specialties', 'Adicionar especialidade'],
     ['UNIT_UNAVAILABLE', 422, 'unitId', 'Unidade'],
   ])('shows %s next to its field', async (code, status, field, label) => {
     serve({
@@ -823,7 +833,11 @@ describe('doctor profile', () => {
     });
     const { user } = renderApp('/admin/usuarios?usuario=ana&secao=medico');
 
-    await chooseOption(user, await screen.findByRole('button', { name: /^Especialidade/ }), 'Cardiologia');
+    await chooseOption(
+      user,
+      await screen.findByRole('button', { name: /^Adicionar especialidade/ }),
+      'Cardiologia',
+    );
     await user.type(screen.getByRole('textbox', { name: 'Número do CRM' }), '4567');
     await chooseOption(user, screen.getByRole('button', { name: /^UF/ }), 'SP');
     await chooseOption(user, screen.getByRole('button', { name: /^Unidade/ }), 'Unidade Central');
@@ -844,7 +858,9 @@ describe('doctor profile', () => {
 
     const dialog = await panel('Tornar médico');
     expect(await within(dialog).findByRole('button', { name: 'Tornar médico' })).toBeDisabled();
-    expect(within(dialog).queryByRole('button', { name: /^Especialidade/ })).not.toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole('button', { name: /^Adicionar especialidade/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('keeps the form disabled when the catalog cannot be loaded', async () => {
@@ -856,9 +872,164 @@ describe('doctor profile', () => {
     });
     renderApp('/admin/usuarios?usuario=ana&secao=medico');
 
-    expect(await screen.findByRole('button', { name: /^Especialidade/ })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: /^Adicionar especialidade/ })).toBeDisabled();
     expect(screen.getByRole('textbox', { name: 'Número do registro profissional' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Tornar médico' })).toBeDisabled();
+  });
+});
+
+describe('doctor specialties', () => {
+  const twoSpecialties = {
+    ...joaoProfile,
+    specialties: [
+      { id: 'cardio', name: 'Cardiologia', council: 'CRM', rqe: '4521' },
+      { id: 'geral', name: 'Clínica Geral', council: 'CRM', rqe: null },
+    ],
+  };
+  const withLimit = (limit: number, profile: Record<string, unknown> = twoSpecialties) => {
+    const changes = vi.fn();
+    const api = serve({
+      ...catalog,
+      '/api/admin/policy': () => ok({ maxDoctorSpecialties: limit }),
+      '/api/admin/users': listOf(joao),
+      '/api/admin/users/joao': () => ok(detail(joao, profile)),
+      '/api/admin/users/joao/doctor-profile': (method, body) => {
+        changes(method, body);
+        return ok(detail(joao, profile));
+      },
+    });
+    return { ...api, changes };
+  };
+  const rows = () =>
+    within(screen.getByRole('list', { name: 'Especialidades' }))
+      .getAllByRole('listitem')
+      .filter((row) => !row.hasAttribute('inert'));
+
+  it('reorders, edits the RQE, removes and adds specialties and sends the whole list in order', async () => {
+    const { changes } = withLimit(3);
+    const { user } = renderApp('/admin/usuarios?usuario=joao&secao=medico');
+
+    expect(await screen.findByText('2 de 3')).toBeInTheDocument();
+    expect(within(rows()[0] ?? document.body).getByText('Principal')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'RQE de Cardiologia' })).toHaveValue('4521');
+    expect(
+      screen.getByText('Só especialidades do CRM. A primeira é a principal. RQE opcional.'),
+    ).toBeInTheDocument();
+
+    const up = screen.getByRole('button', { name: 'Subir Clínica Geral' });
+    await user.click(up);
+    expect(rows()[0]).toHaveTextContent('Clínica Geral');
+    expect(within(rows()[0] ?? document.body).getByText('Principal')).toBeInTheDocument();
+    expect(screen.getByText('Clínica Geral agora está na posição 1.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Descer Clínica Geral' })).toHaveFocus();
+
+    await user.type(screen.getByRole('textbox', { name: 'RQE de Clínica Geral' }), '77');
+    await user.click(screen.getByRole('button', { name: 'Remover Cardiologia' }));
+    await chooseOption(
+      user,
+      screen.getByRole('button', { name: /^Adicionar especialidade/ }),
+      'Dermatologia',
+    );
+    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+
+    expect(await screen.findByText('Perfil de médico atualizado.')).toBeInTheDocument();
+    expect(changes).toHaveBeenCalledWith('PATCH', {
+      specialties: [
+        { specialtyId: 'geral', rqe: '77' },
+        { specialtyId: 'derma', rqe: null },
+      ],
+    });
+  });
+
+  it('offers only specialties of the same council and blocks adding at the limit', async () => {
+    withLimit(2);
+    const { user } = renderApp('/admin/usuarios?usuario=joao&secao=medico');
+
+    const add = await screen.findByRole('button', { name: /^Adicionar especialidade/ });
+    expect(add).toBeDisabled();
+    expect(add).toHaveTextContent('Limite de especialidades atingido');
+    expect(screen.getByText('2 de 2')).toBeInTheDocument();
+    expect(screen.queryByText(/acima do limite de/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Remover Clínica Geral' }));
+    await user.click(add);
+    const options = await screen.findByRole('listbox');
+    expect(within(options).getByRole('option', { name: /^Dermatologia/ })).toBeInTheDocument();
+    expect(within(options).queryByRole('option', { name: /^Nutrição/ })).not.toBeInTheDocument();
+    expect(within(options).queryByRole('option', { name: /^Cardiologia/ })).not.toBeInTheDocument();
+  });
+
+  it('warns about a doctor above a lowered limit and still lets the list be reordered', async () => {
+    const { changes } = withLimit(1);
+    const { user } = renderApp('/admin/usuarios?usuario=joao&secao=medico');
+
+    expect(
+      await screen.findByText('Tem 2, acima do limite de 1. Mantém as atuais, mas não pode adicionar.'),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Descer Cardiologia' }));
+    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+
+    await waitFor(() =>
+      expect(changes).toHaveBeenCalledWith('PATCH', {
+        specialties: [
+          { specialtyId: 'geral', rqe: null },
+          { specialtyId: 'cardio', rqe: '4521' },
+        ],
+      }),
+    );
+  });
+
+  it('checks the RQE format and requires a specialty before calling the API', async () => {
+    const { changes } = withLimit(3);
+    const { user } = renderApp('/admin/usuarios?usuario=joao&secao=medico');
+
+    const rqe = await screen.findByRole('textbox', { name: 'RQE de Clínica Geral' });
+    await user.type(rqe, '0123');
+    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+
+    expect(await screen.findByText('Só números, até 6 dígitos, sem zero à esquerda.')).toBeInTheDocument();
+    expect(rqe).toHaveAttribute('aria-invalid', 'true');
+    await user.click(screen.getByRole('button', { name: 'Remover Cardiologia' }));
+    await user.click(screen.getByRole('button', { name: 'Remover Clínica Geral' }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /^Adicionar especialidade/ })).toHaveFocus(),
+    );
+    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+
+    expect(await screen.findByText('Escolha ao menos uma especialidade.')).toBeInTheDocument();
+    expect(changes).not.toHaveBeenCalled();
+  });
+
+  it('shows the limit error from the server on the specialty list', async () => {
+    serve({
+      ...catalog,
+      '/api/admin/users': listOf(joao),
+      '/api/admin/users/joao': () => ok(detail(joao, joaoProfile)),
+      '/api/admin/users/joao/doctor-profile': () =>
+        conflict('SPECIALTY_LIMIT', { specialties: 'Cada médico pode ter no máximo 2 especialidades.' }, 422),
+    });
+    const { user } = renderApp('/admin/usuarios?usuario=joao&secao=medico');
+
+    await chooseOption(
+      user,
+      await screen.findByRole('button', { name: /^Adicionar especialidade/ }),
+      'Dermatologia',
+    );
+    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+
+    expect(await screen.findByText('Cada médico pode ter no máximo 2 especialidades.')).toBeInTheDocument();
+  });
+
+  it('flags doctors above the limit in the users list', async () => {
+    serve({ '/api/admin/users': listOf({ ...joao, exceedsSpecialtyLimit: true }, ana) });
+    renderApp('/admin/usuarios');
+
+    expect(
+      within(await rowOf('João Silveira')).getByText('Especialidades acima do limite'),
+    ).toBeInTheDocument();
+    expect(
+      within(await rowOf('Ana Ferreira')).queryByText('Especialidades acima do limite'),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -892,7 +1063,7 @@ describe('create user', () => {
   async function fillDoctor(user: ReturnType<typeof renderApp>['user'], form: HTMLElement) {
     await chooseOption(
       user,
-      await within(form).findByRole('button', { name: /^Especialidade/ }),
+      await within(form).findByRole('button', { name: /^Adicionar especialidade/ }),
       'Cardiologia',
     );
     await user.type(within(form).getByRole('textbox', { name: 'Número do CRM' }), '123456');
@@ -913,7 +1084,7 @@ describe('create user', () => {
     expect(searchOf(router)).toEqual({ usuario: 'novo' });
     expect(within(form).getByRole('form', { name: 'Novo usuário' })).toBeInTheDocument();
     expect(within(form).getByRole('button', { name: /^Perfil/ })).toHaveTextContent('Paciente');
-    expect(within(form).queryByRole('button', { name: /^Especialidade/ })).not.toBeInTheDocument();
+    expect(within(form).queryByRole('button', { name: /^Adicionar especialidade/ })).not.toBeInTheDocument();
 
     await fillPerson(user, form);
     await user.type(within(form).getByRole('textbox', { name: /Telefone/ }), '(11) 98765-4321');
@@ -977,7 +1148,12 @@ describe('create user', () => {
       fullName: 'Carla Mendes',
       email: 'carla@email.com',
       role: 'doctor',
-      doctorProfile: { specialtyId: 'cardio', registryNumber: '123456', registryUf: 'SP', unitId: 'norte' },
+      doctorProfile: {
+        specialties: [{ specialtyId: 'cardio', rqe: null }],
+        registryNumber: '123456',
+        registryUf: 'SP',
+        unitId: 'norte',
+      },
     });
   });
 
@@ -992,14 +1168,14 @@ describe('create user', () => {
     await chooseRole(user, form, 'Médico');
 
     expect(submit).toBeDisabled();
-    expect(within(form).queryByRole('button', { name: /^Especialidade/ })).not.toBeInTheDocument();
+    expect(within(form).queryByRole('button', { name: /^Adicionar especialidade/ })).not.toBeInTheDocument();
   });
 
   it('checks the required fields before calling the API', async () => {
     const { calls, user, form } = await openForm({});
 
     await chooseRole(user, form, 'Médico');
-    await within(form).findByRole('button', { name: /^Especialidade/ });
+    await within(form).findByRole('button', { name: /^Adicionar especialidade/ });
     await user.click(within(form).getByRole('button', { name: 'Criar usuário' }));
 
     expect(await within(form).findByText('Informe seu e-mail.')).toBeInTheDocument();
@@ -1007,7 +1183,7 @@ describe('create user', () => {
       'aria-invalid',
       'true',
     );
-    expect(within(form).getByRole('button', { name: /^Especialidade/ })).toHaveAttribute(
+    expect(within(form).getByRole('button', { name: /^Adicionar especialidade/ })).toHaveAttribute(
       'aria-invalid',
       'true',
     );
@@ -1036,7 +1212,7 @@ describe('create user', () => {
   it.each([
     ['REGISTRY_TAKEN', 409, 'doctorProfile.registryNumber', 'Número do CRM'],
     ['REGISTRY_TAKEN', 409, 'registryNumber', 'Número do CRM'],
-    ['SPECIALTY_UNAVAILABLE', 422, 'doctorProfile.specialtyId', 'Especialidade'],
+    ['SPECIALTY_UNAVAILABLE', 422, 'doctorProfile.specialties', 'Adicionar especialidade'],
     ['UNIT_UNAVAILABLE', 422, 'doctorProfile.unitId', 'Unidade'],
   ])('shows %s from %s on the doctor field', async (code, status, field, label) => {
     const { user, form } = await openForm({

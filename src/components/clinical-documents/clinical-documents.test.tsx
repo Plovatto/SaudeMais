@@ -29,9 +29,24 @@ const prescription = (id: string, overrides: Partial<ClinicalDocument> = {}): Cl
     revokeReason: null,
     appointmentStartsAt: PAST,
     doctor,
-    content: { items: [{ medication: 'Dipirona', dosage: 'Se dor', instructions: null, quantity: null }] },
+    signature: { status: 'pending', signedAt: null, certificate: null },
+    content: {
+      type: 'simple',
+      items: [{ medication: 'Dipirona', dosage: 'Se dor', instructions: null, quantity: null }],
+    },
+    validUntil: null,
     ...overrides,
   }) as ClinicalDocument;
+
+const SIGNED: ClinicalDocument['signature'] = {
+  status: 'signed',
+  signedAt: '2020-01-10T13:25:00.000Z',
+  certificate: {
+    subject: 'CN=Dra. Helena Duarte:CRM 123456/SP, OU=Certificado de demonstração',
+    issuer: 'AC Demonstração Saúde+',
+    serial: '9f2c4e1a7b3d5f6081a2c3d4e5f60718',
+  },
+};
 
 const page = (items: ClinicalDocument[]) => ({ items, page: 1, pageSize: 10, total: items.length });
 
@@ -94,6 +109,7 @@ describe('DocumentsSection', { timeout: 15_000 }, () => {
     expect(posted(calls, LIST)[0]?.body).toEqual({
       kind: 'prescription',
       content: {
+        type: 'simple',
         items: [
           {
             medication: 'Amoxicilina 500 mg',
@@ -104,6 +120,80 @@ describe('DocumentsSection', { timeout: 15_000 }, () => {
         ],
       },
     });
+  });
+
+  it('reveals the fields of each prescription type and sends them', async () => {
+    const { calls } = serveDoctor([]);
+    const { user } = renderSection();
+
+    await user.click(await screen.findByRole('button', { name: 'Receita' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Nova receita' }));
+    expect(sheet.queryByLabelText('Idade do paciente')).toBeNull();
+    await user.click(sheet.getByRole('radio', { name: 'Antimicrobiano' }));
+    expect(await sheet.findByText('Validade de 10 dias')).toBeVisible();
+    await user.type(sheet.getByLabelText('Medicamento'), 'Amoxicilina 500 mg');
+    await user.type(sheet.getByLabelText('Posologia'), '8/8 h');
+    await user.click(sheet.getByRole('button', { name: 'Emitir receita' }));
+    expect(await sheet.findByText('Informe a idade em anos, de 0 a 130.')).toBeVisible();
+    expect(sheet.getByText('Escolha o sexo do paciente.')).toBeVisible();
+    await user.type(sheet.getByLabelText('Idade do paciente'), '34');
+    await user.click(sheet.getByRole('radio', { name: 'Feminino' }));
+    await user.click(sheet.getByRole('radio', { name: 'Controle especial' }));
+    expect(await sheet.findByLabelText('Endereço do paciente')).toBeVisible();
+    await user.click(sheet.getByRole('radio', { name: 'Antimicrobiano' }));
+    await user.click(sheet.getByRole('button', { name: 'Emitir receita' }));
+
+    await waitFor(() => expect(posted(calls, LIST)).toHaveLength(1));
+    expect(posted(calls, LIST)[0]?.body).toMatchObject({
+      content: { type: 'antimicrobial', patientAge: 34, patientSex: 'female' },
+    });
+  });
+
+  it('issues a special control prescription held until it is signed', async () => {
+    const { calls } = serveDoctor([]);
+    const { user } = renderSection();
+
+    await user.click(await screen.findByRole('button', { name: 'Receita' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Nova receita' }));
+    await user.click(sheet.getByRole('radio', { name: 'Controle especial' }));
+    await user.type(sheet.getByLabelText('Medicamento'), 'Clonazepam 2 mg');
+    await user.type(sheet.getByLabelText('Posologia'), '1 à noite');
+    await user.click(sheet.getByRole('button', { name: 'Emitir receita' }));
+    expect(await sheet.findByText(/Informe o endereço/)).toBeVisible();
+    await user.type(sheet.getByLabelText('Endereço do paciente'), 'Rua das Flores, 123');
+    await user.click(sheet.getByRole('button', { name: 'Emitir receita' }));
+
+    await waitFor(() => expect(posted(calls, LIST)).toHaveLength(1));
+    expect(posted(calls, LIST)[0]?.body).toMatchObject({
+      content: { type: 'special_control', patientAddress: 'Rua das Flores, 123' },
+    });
+    expect(
+      await screen.findByText(
+        'Receita emitida. Ela chega ao paciente assim que a assinatura digital for concluída.',
+      ),
+    ).toBeVisible();
+  });
+
+  it('shows the signature state, the validity and the seal details', async () => {
+    serveDoctor([
+      prescription('d1', {
+        signature: SIGNED,
+        content: { type: 'antimicrobial', patientAge: 34, patientSex: 'female', items: [] },
+        validUntil: '2020-01-19',
+      }),
+      prescription('d2', { verificationCode: 'DOC-8G4M3R' }),
+    ]);
+    const { user } = renderSection();
+
+    expect(await screen.findByText('Receita de antimicrobiano')).toBeVisible();
+    expect(screen.getByText('Assinado digitalmente')).toBeVisible();
+    expect(screen.getByText('Aguardando assinatura')).toBeVisible();
+    expect(screen.getByText('Válida até 19/01/2020')).toBeVisible();
+    const details = screen.getByRole('button', { name: 'Detalhes da assinatura' });
+    expect(details).toHaveAttribute('aria-expanded', 'false');
+    await user.click(details);
+    expect(await screen.findByText('AC Demonstração Saúde+')).toBeVisible();
+    expect(screen.getByText('9f2c4e1a7b3d5f6081a2c3d4e5f60718')).toBeVisible();
   });
 
   it('asks for the CID only when the patient allows it', async () => {
@@ -197,6 +287,31 @@ describe('PatientDocuments', { timeout: 15_000 }, () => {
     expect(
       calls.find((call) => call.url.pathname === '/api/patient/documents')?.url.searchParams.get('bookingId'),
     ).toBe('a1');
+  });
+
+  it('holds a special control prescription until it is signed', async () => {
+    serveApi(['patient'], {
+      '/api/patient/documents': () => ({
+        status: 200,
+        body: page([
+          prescription('d1', {
+            content: { type: 'special_control', items: [] },
+            validUntil: '2020-02-08',
+          }),
+        ]),
+      }),
+    });
+    renderRouter(createMemoryRouter([{ path: '/', element: <PatientDocuments bookingId="a1" /> }]), {
+      signedInAs: ['patient'],
+    });
+
+    expect(await screen.findByText('Receita de controle especial')).toBeVisible();
+    expect(screen.getByText('Disponível para baixar depois da assinatura digital.')).toBeVisible();
+    expect(
+      screen.getByRole('button', {
+        name: 'Receita de controle especial disponível depois da assinatura digital',
+      }),
+    ).toBeDisabled();
   });
 
   it('stays hidden while the appointment has no documents', async () => {

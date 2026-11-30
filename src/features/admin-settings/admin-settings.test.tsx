@@ -362,6 +362,7 @@ describe('admin settings', () => {
       autoCompleteAfterHours: 72,
       notificationRetentionDays: 90,
       auditRetentionDays: 180,
+      maxDoctorSpecialties: 2,
     });
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Salvar' })).not.toBeInTheDocument());
   });
@@ -438,7 +439,32 @@ describe('admin settings', () => {
       autoCompleteAfterHours: 72,
       notificationRetentionDays: 90,
       auditRetentionDays: 180,
+      maxDoctorSpecialties: 2,
     });
+  });
+
+  it('saves the specialty limit per doctor in its own group, explaining the default', async () => {
+    stubMatchMedia((query) => query === DESKTOP_QUERY);
+    const { calls } = serve({
+      '/api/admin/policy': (method, body) =>
+        method === 'PUT'
+          ? { status: 200, body: { ...policy, ...(body as object) } }
+          : { status: 200, body: policy },
+    });
+    const { user } = renderApp('/admin/configuracoes');
+
+    const doctors = await screen.findByRole('region', { name: 'Médicos' });
+    await user.click(
+      within(doctors).getByRole('button', { name: /^Especialidades por médico 2 especialidades/ }),
+    );
+    expect(
+      screen.getByRole('option', { name: /^2 especialidades\s*Regra do CFM para divulgação/ }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('option', { name: /^3 especialidades/ }));
+    await user.click(screen.getByRole('button', { name: 'Salvar configurações' }));
+
+    expect(await screen.findByText('Configurações salvas.')).toBeInTheDocument();
+    expect(calls.find((call) => call.method === 'PUT')?.body).toMatchObject({ maxDoctorSpecialties: 3 });
   });
 
   it('groups the reminders, routines and data retention and saves them with the policy', async () => {

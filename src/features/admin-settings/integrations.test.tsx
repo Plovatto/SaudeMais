@@ -11,6 +11,7 @@ const client = (id: string, overrides: Record<string, unknown> = {}) => ({
   id,
   name: `Laboratório ${id}`,
   keyPrefix: 'ab12cd34',
+  scope: 'lab',
   createdAt: '2026-11-10T12:00:00.000Z',
   lastUsedAt: null,
   revokedAt: null,
@@ -75,7 +76,10 @@ describe('admin integrations', () => {
     const { user, queryClient } = await createIntegration('Laboratório Central');
 
     const keyDialog = await screen.findByRole('dialog', { name: 'Chave da integração' });
-    expect(calls.find((call) => call.method === 'POST')?.body).toEqual({ name: 'Laboratório Central' });
+    expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
+      name: 'Laboratório Central',
+      scope: 'lab',
+    });
     expect(within(keyDialog).getByLabelText('Chave de API')).toHaveValue(API_KEY);
     expect(within(keyDialog).getByText(/não será exibida de novo/)).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Nova integração' })).not.toBeInTheDocument();
@@ -111,6 +115,34 @@ describe('admin integrations', () => {
         .map((mutation) => mutation.state.data),
     ];
     expect(JSON.stringify(cached)).not.toContain(API_KEY);
+  });
+
+  it('creates a signature key and shows its scope and prefix', async () => {
+    let created = false;
+    const { calls } = serve({
+      '/api/admin/integration-clients': (method, body) => {
+        if (method === 'POST') {
+          created = true;
+          return { status: 201, body: { ...client('N', body as Record<string, unknown>), apiKey: API_KEY } };
+        }
+        return {
+          status: 200,
+          body: page(created ? [client('N', { name: 'Provedor de Assinatura', scope: 'signature' })] : []),
+        };
+      },
+    });
+    const { user } = renderApp(PATH);
+    await user.click(await screen.findByRole('button', { name: 'Adicionar integração' }));
+    const panel = await screen.findByRole('dialog', { name: 'Nova integração' });
+    await user.type(within(panel).getByLabelText('Nome'), 'Provedor de Assinatura');
+    await user.click(within(panel).getByRole('radio', { name: 'Assinatura digital' }));
+    await user.click(within(panel).getByRole('button', { name: 'Criar integração' }));
+
+    await screen.findByRole('dialog', { name: 'Chave da integração' });
+    expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
+      name: 'Provedor de Assinatura',
+      scope: 'signature',
+    });
   });
 
   it('selects the key for a manual copy when the clipboard fails', async () => {
