@@ -15,9 +15,10 @@
   "note": {
     "chiefComplaint": "Queixa principal",
     "findings": "Achados do exame",
+    "assessment": "Avaliação",
     "plan": "Conduta",
     "patientInstructions": "Orientações ao paciente",
-    "privateHint": "Queixa, achados e conduta ficam só para médicos.",
+    "privateHint": "Queixa, achados, avaliação e conduta ficam só para médicos.",
     "instructionsHint": "O paciente vê este texto no agendamento."
   },
   "exams": {
@@ -44,7 +45,8 @@
   "errors": {
     "daysFormat": "Informe o prazo em dias inteiros.",
     "daysRange": "O retorno é de {{min}} a {{max}} dias.",
-    "noteRequired": "Preencha pelo menos um campo da evolução."
+    "noteRequired": "Preencha pelo menos um campo da evolução.",
+    "diagnosesNeedText": "Escreva a avaliação para gravar os códigos CID-10."
   },
   "record": {
     "title": "Registro do atendimento",

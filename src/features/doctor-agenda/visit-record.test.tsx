@@ -10,8 +10,11 @@ import {
   unrecorded,
   type User,
 } from '@/test/doctor-fixtures';
+import { clinicalSummary, icdCode } from '@/test/clinical-fixtures';
 import { queryKeys } from '@lib/query-keys';
 import type { VisitRecord } from './doctor-api';
+
+const diabetes = icdCode('E11.9', 'Diabetes mellitus não-insulino-dependente - sem complicações');
 
 const AWAITING_URL = '/medico/agenda?aba=consultas&situacao=aguardando-registro';
 const HISTORY_URL = '/medico/agenda?aba=consultas&situacao=historico';
@@ -41,11 +44,16 @@ const record = (overrides: Partial<VisitRecord> = {}): VisitRecord => ({
   note: {
     chiefComplaint: 'Dor de cabeça',
     findings: null,
+    assessment: null,
     plan: 'Pedir hemograma',
     patientInstructions: 'Beber água',
+    diagnoses: [],
+    version: 1,
+    edited: false,
     createdAt: PAST,
     updatedAt: PAST,
   },
+  addenda: [],
   examRequests: [
     { id: 'r1', examType: { id: 'e1', name: 'Hemograma' }, note: 'Em jejum', status: 'scheduled' },
   ],
@@ -57,6 +65,7 @@ const record = (overrides: Partial<VisitRecord> = {}): VisitRecord => ({
   },
   editableUntil: '2099-01-01T12:00:00.000Z',
   canEdit: true,
+  canAddend: false,
   ...overrides,
 });
 
@@ -83,7 +92,8 @@ describe('visit record', { timeout: 20_000 }, () => {
     await user.click(dialog.getByRole('button', { name: 'Próximo' }));
     const complaint = await dialog.findByRole('textbox', { name: 'Queixa principal' });
     await waitFor(() => expect(complaint).toHaveFocus());
-    expect(dialog.getByText('Queixa, achados e conduta ficam só para médicos.')).toBeVisible();
+    expect(dialog.getByText('Queixa, achados, avaliação e conduta ficam só para médicos.')).toBeVisible();
+    await user.type(dialog.getByRole('textbox', { name: 'Avaliação' }), 'Cefaleia tensional');
     await user.type(complaint, 'Dor de cabeça');
     await user.type(dialog.getByRole('textbox', { name: /^Orientações ao paciente/ }), 'Beber água');
 
@@ -101,7 +111,11 @@ describe('visit record', { timeout: 20_000 }, () => {
     expect(completeCall(calls)?.body).toEqual({
       startsAt: PAST,
       record: {
-        note: { chiefComplaint: 'Dor de cabeça', patientInstructions: 'Beber água' },
+        note: {
+          chiefComplaint: 'Dor de cabeça',
+          assessment: 'Cefaleia tensional',
+          patientInstructions: 'Beber água',
+        },
         examRequests: [{ examTypeId: 'e1', note: 'Em jejum' }],
         followUp: { inDays: 30 },
       },
@@ -126,6 +140,84 @@ describe('visit record', { timeout: 20_000 }, () => {
     await waitFor(() => expect(days).toHaveFocus());
     expect(days).toHaveAccessibleDescription(expect.stringContaining('O retorno é de 7 a 365 dias.'));
     expect(completeCall(calls)).toBeUndefined();
+  });
+
+  it('records ICD-10 codes with the assessment, each with its verification and problem list choice', async () => {
+    const { calls } = serve({
+      lists: { awaiting: [unrecorded('a1')] },
+      action: () => ({ status: 200, body: {} }),
+      routes: {
+        '/api/icd-codes': () => ({
+          status: 200,
+          body: { items: [icdCode(), diabetes], page: 1, pageSize: 8, total: 2 },
+        }),
+      },
+    });
+    const { user } = renderApp(AWAITING_URL);
+    const dialog = await openComplete(user, await openDetail(user));
+    await user.click(dialog.getByRole('button', { name: 'Evolução' }));
+
+    const search = await dialog.findByRole('combobox', { name: 'Diagnóstico (CID-10)' });
+    await user.type(search, 'hiper');
+    await user.click(await dialog.findByRole('option', { name: /^I10/ }));
+    await user.type(search, 'diab');
+    await user.click(await dialog.findByRole('option', { name: /^E11\.9/ }));
+    const codes = within(dialog.getByRole('list', { name: 'Códigos CID-10 da avaliação' }));
+    const [, second] = codes.getAllByRole('listitem');
+    await user.click(within(second!).getByRole('radio', { name: 'Hipótese' }));
+    await user.click(within(second!).getByRole('checkbox', { name: 'Adicionar à lista de problemas' }));
+
+    await user.click(dialog.getByRole('button', { name: 'Concluir consulta' }));
+    const assessment = await dialog.findByRole('textbox', { name: 'Avaliação' });
+    await waitFor(() => expect(assessment).toHaveFocus());
+    expect(assessment).toHaveAccessibleDescription(
+      expect.stringContaining('Escreva a avaliação para gravar os códigos CID-10.'),
+    );
+    expect(completeCall(calls)).toBeUndefined();
+
+    await user.type(assessment, 'Hipertensão sem controle');
+    await user.click(dialog.getByRole('button', { name: 'Concluir consulta' }));
+    expect(await screen.findByText('Consulta concluída.')).toBeVisible();
+    expect(completeCall(calls)?.body).toEqual({
+      startsAt: PAST,
+      record: {
+        note: {
+          assessment: 'Hipertensão sem controle',
+          diagnoses: [
+            { icdCodeId: 'icd-I10', verification: 'confirmed', addToProblems: true },
+            { icdCodeId: 'icd-E11.9', verification: 'hypothesis', addToProblems: false },
+          ],
+        },
+      },
+    });
+  });
+
+  it('shows the codes of the note and sends them only when changed in the edit', async () => {
+    const coded = record({
+      note: { ...record().note!, diagnoses: [{ icd: icdCode(), verification: 'confirmed' }] },
+    });
+    const { calls } = serve({
+      lists: { history: [appointment('a1', { status: 'completed', startsAt: PAST, actions: actions() })] },
+      routes: {
+        '/api/appointments/a1/record': () => ({ status: 200, body: coded }),
+        '/api/appointments/a1/record/note': () => ({ status: 200, body: coded }),
+      },
+    });
+    const { user } = renderApp(HISTORY_URL);
+    const detail = await openDetail(user);
+    const section = within(await detail.findByRole('region', { name: 'Registro do atendimento' }));
+
+    expect(await section.findByText('Hipertensão essencial (primária)')).toBeVisible();
+    await user.click(section.getByRole('button', { name: 'Editar evolução' }));
+    const edit = within(screen.getByRole('dialog', { name: 'Editar evolução' }));
+    expect(edit.queryByRole('checkbox', { name: 'Adicionar à lista de problemas' })).not.toBeInTheDocument();
+    await user.click(edit.getByRole('radio', { name: 'Hipótese' }));
+    await user.click(edit.getByRole('button', { name: 'Salvar evolução' }));
+
+    expect(await screen.findByText('Evolução salva.')).toBeVisible();
+    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({
+      diagnoses: [{ icdCodeId: 'icd-I10', verification: 'hypothesis', addToProblems: false }],
+    });
   });
 
   it('shows the record of a completed appointment and edits the note within the window', async () => {
@@ -170,5 +262,86 @@ describe('visit record', { timeout: 20_000 }, () => {
 
     expect(await section.findByText('Somente leitura')).toBeVisible();
     expect(section.queryByRole('button', { name: 'Editar evolução' })).not.toBeInTheDocument();
+  });
+  it('flags an edited note, lists its versions and adds an addendum after the window', async () => {
+    const addendum = {
+      id: 'ad1',
+      author: { id: 'd1', fullName: 'Dra. Helena Prado' },
+      text: 'Hemograma sem alterações.',
+      createdAt: PAST,
+    };
+    const edited = record({
+      note: { ...record().note!, assessment: 'Cefaleia tensional', version: 2, edited: true },
+      canEdit: false,
+      canAddend: true,
+    });
+    const { calls } = serve({
+      lists: { history: [appointment('a1', { status: 'completed', startsAt: PAST, actions: actions() })] },
+      routes: {
+        '/api/appointments/a1/record': () => ({ status: 200, body: edited }),
+        '/api/appointments/a1/record/history': () => ({
+          status: 200,
+          body: {
+            versions: [
+              { ...edited.note!, version: 2, author: addendum.author, createdAt: PAST },
+              { ...edited.note!, assessment: null, version: 1, author: addendum.author, createdAt: PAST },
+            ],
+            addenda: [],
+          },
+        }),
+        '/api/appointments/a1/record/addenda': () => ({
+          status: 201,
+          body: { ...edited, addenda: [addendum], canAddend: true },
+        }),
+      },
+    });
+    const { user } = renderApp(HISTORY_URL);
+    const detail = await openDetail(user);
+    const section = within(await detail.findByRole('region', { name: 'Registro do atendimento' }));
+
+    expect(await section.findByText('Editada')).toBeVisible();
+    expect(section.getByText('Cefaleia tensional')).toBeVisible();
+    expect(section.queryByRole('button', { name: 'Editar evolução' })).not.toBeInTheDocument();
+
+    await user.click(section.getByRole('button', { name: 'Histórico' }));
+    const history = within(await screen.findByRole('dialog', { name: 'Histórico da evolução' }));
+    expect(await history.findByText('Versão 2')).toBeVisible();
+    expect(history.getByText('Versão 1')).toBeInTheDocument();
+    expect(history.getByText('Atual')).toBeVisible();
+    expect(history.getByText('Nenhum adendo.')).toBeVisible();
+    await user.keyboard('{Escape}');
+
+    await user.click(section.getByRole('button', { name: 'Adicionar adendo' }));
+    const form = within(await screen.findByRole('dialog', { name: 'Adicionar adendo' }));
+    await user.click(form.getByRole('button', { name: 'Salvar adendo' }));
+    expect(await form.findByText('Escreva o adendo.')).toBeVisible();
+    await user.type(form.getByRole('textbox', { name: 'Adendo' }), 'Hemograma sem alterações.');
+    await user.click(form.getByRole('button', { name: 'Salvar adendo' }));
+
+    expect(await screen.findByText('Adendo salvo.')).toBeVisible();
+    expect(calls.find((call) => call.url.pathname.endsWith('/addenda'))?.body).toEqual({
+      text: 'Hemograma sem alterações.',
+    });
+    expect(await section.findByText('Hemograma sem alterações.')).toBeVisible();
+    expect(section.getByText(/^Dra\. Helena Prado · /)).toBeVisible();
+  });
+
+  it('opens the patient summary beside the record form', async () => {
+    serve({
+      lists: { awaiting: [unrecorded('a1')] },
+      routes: {
+        '/api/doctor/patients/p-a1/clinical-summary': () => ({ status: 200, body: clinicalSummary() }),
+      },
+    });
+    const { user } = renderApp(AWAITING_URL);
+    const dialog = await openComplete(user, await openDetail(user));
+
+    await user.click(dialog.getByRole('button', { name: 'Resumo do paciente' }));
+    const summary = within(await screen.findByRole('dialog', { name: 'Resumo do paciente' }));
+
+    expect(await summary.findByText('Dipirona')).toBeVisible();
+    expect(summary.getByText('Hipertensão essencial (primária)')).toBeVisible();
+    expect(summary.getByText('Losartana', { exact: false })).toBeVisible();
+    expect(summary.getByText('Dor no peito')).toBeVisible();
   });
 });

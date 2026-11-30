@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { IcdCodeTile } from '@components/clinical-lists/IcdCodeTile';
 import type { Problem } from '@components/clinical-lists/clinical-types';
 import { FormShell } from '@components/forms/FormShell';
 import { Collapse, Input, RadioChips, Switch, useToast } from '@components/ui';
@@ -48,12 +49,7 @@ export function ProblemForm({ entry, onSave, onClose }: ProblemFormProps) {
       submitDisabled={entry !== null && !isDirty}
     >
       {entry ? (
-        <div className="rounded-tile border-border bg-surface-muted flex items-center gap-3 border p-3">
-          <span className="bg-role-soft text-role-text rounded-md px-2 py-1 text-xs font-semibold tabular-nums">
-            {entry.icd.code}
-          </span>
-          <span className="text-text min-w-0 flex-1 text-sm break-words">{entry.icd.name}</span>
-        </div>
+        <IcdCodeTile icd={entry.icd} />
       ) : (
         <Controller
           control={form.control}

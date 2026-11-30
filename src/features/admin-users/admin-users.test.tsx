@@ -353,6 +353,85 @@ describe('edit user', () => {
     expect(cpf).toHaveAccessibleDescription('Mascarado: só o paciente vê o CPF completo.');
   });
 
+  it('corrects the CPF with the mask, checks its digits and shows the new masked value', async () => {
+    const patch = vi.fn();
+    serve({
+      '/api/admin/users': listOf(ana),
+      '/api/admin/users/ana': (method, body) => {
+        if (method !== 'PATCH') return ok(detail({ ...ana, cpf: '***.111.222-**' }));
+        patch(body);
+        return ok(detail({ ...ana, cpf: '***.982.247-**' }));
+      },
+    });
+    const { user } = renderApp('/admin/usuarios?usuario=ana');
+
+    const dialog = await panel('Editar usuário');
+    const correct = await within(dialog).findByRole('button', { name: 'Corrigir CPF' });
+    expect(correct).toHaveAttribute('aria-expanded', 'false');
+    await user.click(correct);
+    const field = await within(dialog).findByRole('textbox', { name: 'CPF correto' });
+    expect(within(dialog).getByRole('button', { name: 'Manter o CPF atual' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await user.type(field, '52998224724');
+    expect(field).toHaveValue('529.982.247-24');
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar alterações' }));
+
+    expect(await within(dialog).findByText('Confira o CPF: os dígitos não batem.')).toBeInTheDocument();
+    expect(patch).not.toHaveBeenCalled();
+
+    await user.clear(field);
+    await user.type(field, '52998224725');
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar alterações' }));
+
+    expect(await screen.findByText('Usuário atualizado.')).toBeInTheDocument();
+    expect(patch).toHaveBeenCalledWith({
+      fullName: 'Ana Ferreira',
+      phone: '(11) 98765-4321',
+      cpf: '529.982.247-25',
+    });
+  });
+
+  it('shows a CPF that belongs to another account next to the field', async () => {
+    serve({
+      '/api/admin/users': listOf(ana),
+      '/api/admin/users/ana': (method) =>
+        method === 'PATCH'
+          ? conflict('CPF_TAKEN', { cpf: 'Este CPF já pertence a outra conta.' })
+          : ok(detail(ana)),
+    });
+    const { user } = renderApp('/admin/usuarios?usuario=ana');
+
+    const dialog = await panel('Editar usuário');
+    await user.click(await within(dialog).findByRole('button', { name: 'Corrigir CPF' }));
+    const field = await within(dialog).findByRole('textbox', { name: 'CPF correto' });
+    await user.type(field, '52998224725');
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar alterações' }));
+
+    expect(await within(dialog).findByText('Este CPF já pertence a outra conta.')).toBeInTheDocument();
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('drops the typed CPF when the correction is cancelled', async () => {
+    serve({
+      '/api/admin/users': listOf(ana),
+      '/api/admin/users/ana': () => ok(detail(ana)),
+    });
+    const { user } = renderApp('/admin/usuarios?usuario=ana');
+
+    const dialog = await panel('Editar usuário');
+    await user.click(await within(dialog).findByRole('button', { name: 'Corrigir CPF' }));
+    await user.type(await within(dialog).findByRole('textbox', { name: 'CPF correto' }), '529');
+    expect(within(dialog).getByRole('button', { name: 'Salvar alterações' })).toBeEnabled();
+    await user.click(within(dialog).getByRole('button', { name: 'Manter o CPF atual' }));
+
+    await waitFor(() =>
+      expect(within(dialog).queryByRole('textbox', { name: 'CPF correto' })).not.toBeInTheDocument(),
+    );
+    expect(within(dialog).getByRole('button', { name: 'Salvar alterações' })).toBeDisabled();
+  });
+
   it('keeps the panel open while the changes are saved', async () => {
     const { fetchMock } = serve({
       '/api/admin/users': listOf(ana),
