@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Avatar, ListRow } from '@components/ui';
-import { RoleSummary, StatusBadge } from './UserBadges';
+import { RoleSummary, SpecialtyLimitBadge, StatusBadge } from './UserBadges';
 import { deletedOn, shownName } from './user-identity';
 import type { AdminUser } from './users-api';
 
@@ -35,6 +35,7 @@ export function UserRow({ user, isSelf, onOpen }: UserRowProps) {
       trailing={
         <>
           <RoleSummary roles={user.roles} className="max-sm:hidden" />
+          {user.exceedsSpecialtyLimit && <SpecialtyLimitBadge />}
           {inactive && <StatusBadge inactive deleted={deleted !== null} />}
         </>
       }

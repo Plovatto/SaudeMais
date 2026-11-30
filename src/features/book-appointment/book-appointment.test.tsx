@@ -19,6 +19,7 @@ import { apiError, holdRequests, renderApp, serveApi, type MockResponse } from '
 const specialties = [
   { id: 's1', name: 'Cardiologia', council: 'CRM', appointmentDurationMin: 30, isActive: true },
   { id: 's2', name: 'Nutrição', council: 'CRN', appointmentDurationMin: 30, isActive: true },
+  { id: 's3', name: 'Clínica Geral', council: 'CRM', appointmentDurationMin: 30, isActive: true },
 ];
 
 const doctors = [
@@ -26,6 +27,10 @@ const doctors = [
     id: 'd1',
     fullName: 'Carlos Mendes',
     specialty: { id: 's1', name: 'Cardiologia', council: 'CRM' },
+    specialties: [
+      { id: 's1', name: 'Cardiologia', council: 'CRM', rqe: '4521' },
+      { id: 's3', name: 'Clínica Geral', council: 'CRM', rqe: null },
+    ],
     unit: unit(),
     registry: { number: '123456', uf: 'SP' },
   },
@@ -33,6 +38,7 @@ const doctors = [
     id: 'd2',
     fullName: 'Beatriz Lima',
     specialty: { id: 's2', name: 'Nutrição', council: 'CRN' },
+    specialties: [{ id: 's2', name: 'Nutrição', council: 'CRN', rqe: null }],
     unit: unit(),
     registry: { number: '654321', uf: 'SP' },
   },
@@ -81,7 +87,8 @@ function serve(
       const search = url.searchParams.get('search')?.toLowerCase() ?? '';
       const items = doctors.filter(
         (item) =>
-          (!specialtyId || item.specialty.id === specialtyId) && item.fullName.toLowerCase().includes(search),
+          (!specialtyId || item.specialties.some((specialty) => specialty.id === specialtyId)) &&
+          item.fullName.toLowerCase().includes(search),
       );
       return { status: 200, body: { items, page: 1, pageSize: 50, total: items.length } };
     },
@@ -180,6 +187,29 @@ describe('book appointment', { timeout: 20_000 }, () => {
     await waitFor(() => expect(doctorNames()).toEqual(['Carlos Mendes']));
     expect(screen.getByRole('radio', { name: /Carlos Mendes/ })).toHaveAttribute('aria-checked', 'false');
     expect(calls.some((call) => call.url.searchParams.get('specialtyId') === 's1')).toBe(true);
+  });
+
+  it('shows every specialty of each doctor with the RQE and keeps the one chosen first', async () => {
+    const { calls } = serve();
+    const { user } = await start();
+    const carlos = screen.getByRole('radio', { name: /Carlos Mendes/ });
+    expect(carlos).toHaveTextContent('Cardiologia (RQE 4521) e Clínica Geral');
+
+    await pick(user, 'Especialidade', 'Clínica Geral');
+    await waitFor(() => expect(doctorNames()).toEqual(['Carlos Mendes']));
+    await user.click(screen.getByRole('radio', { name: /Carlos Mendes/ }));
+    expect(dropdown('Especialidade')).toHaveTextContent('Clínica Geral');
+    await pick(user, 'Tipo de consulta', 'Rotina');
+    await pickDay(user, MONDAY);
+    await pickTime(user, '14:30');
+    await submit(user);
+
+    await waitFor(() =>
+      expect(calls.find((call) => call.method === 'POST')?.body).toMatchObject({
+        doctorId: 'd1',
+        specialtyId: 's3',
+      }),
+    );
   });
 
   it('shows the duration of each specialty and the meaning of each visit type', async () => {

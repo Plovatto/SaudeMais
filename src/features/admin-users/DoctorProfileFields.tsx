@@ -4,10 +4,11 @@ import { FormDropdown } from '@components/forms/FormFields';
 import { FormAlert, Input, Reveal, Skeleton, Swap } from '@components/ui';
 import { UFS } from '@constants/ufs';
 import { errorMessage } from '@lib/messages/errors';
+import { SpecialtyListField, type SpecialtyListFieldProps } from './SpecialtyListField';
 import type { DoctorCatalog } from './useDoctorCatalog';
 import type { DoctorProfileValues } from './user-schemas';
 
-type DoctorField = keyof DoctorProfileValues;
+type DoctorField = Exclude<keyof DoctorProfileValues, 'specialties'>;
 
 const UF_OPTIONS = UFS.map((uf) => ({ value: uf, label: uf }));
 
@@ -18,6 +19,7 @@ export interface DoctorProfileFieldsProps<T extends FieldValues> {
   catalog: DoctorCatalog;
   form: Pick<UseFormReturn<T>, 'register' | 'control'>;
   names: Record<DoctorField, Path<T>>;
+  specialties: Pick<SpecialtyListFieldProps, 'value' | 'onChange' | 'error' | 'rqeErrors' | 'focusRef'>;
   registryNumberError: string | undefined;
   disabled?: boolean;
   autoFocus?: boolean;
@@ -27,6 +29,7 @@ export function DoctorProfileFields<T extends FieldValues>({
   catalog,
   form,
   names,
+  specialties,
   registryNumberError,
   disabled = false,
   autoFocus = false,
@@ -34,8 +37,8 @@ export function DoctorProfileFields<T extends FieldValues>({
   const { t } = useTranslation('adminUsers');
   const loading = catalog.loading && !catalog.error;
   const locked = disabled || catalog.error !== null;
-  const specialtyOptions = toOptions(catalog.specialties);
   const unitOptions = toOptions(catalog.units);
+  const council = catalog.councilOf(specialties.value[0]?.specialtyId ?? '');
   return (
     <Swap state={loading ? 'loading' : 'ready'}>
       {loading ? (
@@ -44,26 +47,16 @@ export function DoctorProfileFields<T extends FieldValues>({
         </div>
       ) : (
         <>
-          <FormDropdown
-            control={form.control}
-            name={names.specialtyId}
-            label={t('doctor.fields.specialty')}
-            placeholder={t('doctor.fields.specialtyPlaceholder')}
-            options={specialtyOptions}
-            disabled={locked}
-            autoFocus={autoFocus}
-          />
+          <SpecialtyListField {...specialties} catalog={catalog} disabled={locked} autoFocus={autoFocus} />
           <div className="grid gap-5 sm:grid-cols-[1fr_8rem]">
             <Input
               label={
-                catalog.council
-                  ? t('doctor.fields.councilNumber', { council: catalog.council })
-                  : t('doctor.fields.registryNumber')
+                council ? t('doctor.fields.councilNumber', { council }) : t('doctor.fields.registryNumber')
               }
               inputMode="numeric"
               autoComplete="off"
               placeholder={t('doctor.fields.registryPlaceholder')}
-              hint={catalog.council ? undefined : t('doctor.fields.registryHint')}
+              hint={council ? undefined : t('doctor.fields.registryHint')}
               disabled={locked}
               error={registryNumberError}
               {...form.register(names.registryNumber)}
