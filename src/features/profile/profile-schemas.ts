@@ -1,8 +1,11 @@
 import { z } from 'zod';
+import { SEXES, type Sex } from '@constants/sexes';
+import { formatCpf } from '@lib/cpf';
 import { i18n } from '@lib/i18n';
-import { addYears, isDateWithin, todayInSaoPaulo, type DateLimits } from '@lib/date';
 import {
+  birthDateField,
   confirmationMatches,
+  cpfField,
   hasLettersAndNumbers,
   newPasswordFields,
   PASSWORD_MAX,
@@ -10,6 +13,7 @@ import {
   personalDataBody,
   personalDataSchema,
   personalDataValues,
+  sexField,
 } from '@lib/validation/account-fields';
 import type { ProfileBody } from './profile-api';
 
@@ -46,32 +50,41 @@ export const deletionSchema = z.object({
 
 export type DeletionValues = z.infer<typeof deletionSchema>;
 
-export const MAX_AGE_YEARS = 120;
+export const profileSchema = (withIdentity: boolean, cpfLocked: boolean) =>
+  personalDataSchema.extend({
+    cpf: withIdentity && !cpfLocked ? cpfField : z.string(),
+    sex: withIdentity ? sexField : z.string(),
+    birthDate: withIdentity ? birthDateField : z.string(),
+  });
 
-export function birthDateLimits(today = todayInSaoPaulo()): DateLimits {
-  return { min: addYears(today, -MAX_AGE_YEARS), max: today };
-}
-
-export const profileSchema = personalDataSchema.extend({
-  birthDate: z.string().refine((value) => value === '' || isDateWithin(value, birthDateLimits()), {
-    error: () => i18n.t('profile:validation.birthDateRange', { years: MAX_AGE_YEARS }),
-  }),
-});
-
-export type ProfileValues = z.infer<typeof profileSchema>;
+export type ProfileValues = z.input<ReturnType<typeof profileSchema>>;
 
 interface ProfileData {
   fullName: string;
   phone: string | null;
+  cpf: string | null;
+  sex: Sex | null;
   birthDate: string | null;
 }
 
 export const profileValues = (user: ProfileData): ProfileValues => ({
   ...personalDataValues(user),
+  cpf: user.cpf ? formatCpf(user.cpf) : '',
+  sex: user.sex ?? '',
   birthDate: user.birthDate ?? '',
 });
 
-export const profileBody = (values: ProfileValues, withBirthDate: boolean): ProfileBody => ({
+const isSex = (value: string): value is Sex => SEXES.some((sex) => sex === value);
+
+export const profileBody = (
+  values: ProfileValues,
+  user: ProfileData,
+  withIdentity: boolean,
+): ProfileBody => ({
   ...personalDataBody(values),
-  ...(withBirthDate && { birthDate: values.birthDate || null }),
+  ...(withIdentity && {
+    ...(!user.cpf && { cpf: values.cpf }),
+    ...(isSex(values.sex) && { sex: values.sex }),
+    birthDate: values.birthDate,
+  }),
 });

@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import type userEvent from '@testing-library/user-event';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Role } from '@constants/areas';
+import { chooseOption } from '@/test/dropdown';
 import { holdRequests, mockApi, renderApp, requestBody, TEST_TOKEN, testUser } from '@/test/render-app';
 import { EXAMPLE_ALL_PROFILES } from '@constants/example-accounts';
 import { i18n, LANGUAGE_STORAGE_KEY } from '@lib/i18n';
@@ -191,6 +192,9 @@ describe('register', () => {
     await user.type(await screen.findByLabelText('Nome completo'), 'Ana Maria Silva');
     await user.type(screen.getByLabelText('E-mail'), 'ana@email.com');
     await user.type(screen.getByLabelText(/Telefone/), '(11) 98765-4321');
+    await user.type(screen.getByLabelText('CPF'), '52998224725');
+    await chooseOption(user, screen.getByRole('button', { name: /^Sexo/ }), /^Feminino/);
+    await user.type(screen.getByLabelText('Data de nascimento'), '1990-02-03');
     await user.type(screen.getByLabelText('Senha'), 'senha-segura-123');
     await user.type(screen.getByLabelText('Confirmar senha'), 'senha-segura-123');
     await user.click(screen.getByRole('checkbox'));
@@ -241,6 +245,9 @@ describe('register', () => {
     expect(requestBody(fetchMock)).toMatchObject({
       fullName: 'Ana Maria Silva',
       email: 'ana@email.com',
+      cpf: '529.982.247-25',
+      sex: 'female',
+      birthDate: '1990-02-03',
       acceptTerms: true,
     });
   });
@@ -306,6 +313,14 @@ describe('register', () => {
     ],
     ['a phone starting with zero', /Telefone/, '011987654321', 'Informe um telefone válido com DDD.'],
     ['a password over 128 characters', 'Senha', 'a'.repeat(129), 'A senha pode ter até 128 caracteres.'],
+    ['a CPF with wrong check digits', 'CPF', '529.982.247-24', 'Confira o CPF: os dígitos não batem.'],
+    ['a CPF with repeated digits', 'CPF', '111.111.111-11', 'Confira o CPF: os dígitos não batem.'],
+    [
+      'a birth date in the future',
+      'Data de nascimento',
+      '2999-01-01',
+      'Informe uma data de nascimento de até 120 anos atrás, sem passar de hoje.',
+    ],
   ])('rejects %s before calling the API', async (_case, label, value, message) => {
     const fetchMock = mockApi();
     const { user } = renderAt('/cadastro');
@@ -316,6 +331,28 @@ describe('register', () => {
 
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('requires the CPF, the sex and the birth date', async () => {
+    const fetchMock = mockApi();
+    const { user } = renderAt('/cadastro');
+
+    await user.click(await screen.findByRole('button', { name: 'Cadastrar-se' }));
+
+    expect(await screen.findByText('Informe seu CPF.')).toBeInTheDocument();
+    expect(screen.getByText('Escolha o sexo.')).toBeInTheDocument();
+    expect(screen.getByText('Informe a data de nascimento.')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('formats the CPF while it is typed', async () => {
+    const { user } = renderAt('/cadastro');
+
+    const cpf = await screen.findByLabelText('CPF');
+    await user.type(cpf, '5299822');
+    expect(cpf).toHaveValue('529.982.2');
+    await user.type(cpf, '4725999');
+    expect(cpf).toHaveValue('529.982.247-25');
   });
 
   it('accepts international phones the API accepts and sends an empty phone as empty', async () => {

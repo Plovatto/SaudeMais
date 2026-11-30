@@ -133,7 +133,9 @@
     "kind": "Tipo",
     "issuedOn": "Emitido em",
     "doctor": "Médico",
-    "privacy": "A verificação não mostra dados do paciente nem o conteúdo do documento.",
+    "patientCpf": "CPF do paciente",
+    "patientCpfHint": "Mascarado: compare os dígitos visíveis com os do documento.",
+    "privacy": "A verificação mostra só o CPF do paciente mascarado, sem o nome nem o conteúdo do documento.",
     "signature": "Receitas e atestados recebem assinatura digital no padrão ICP-Brasil, simulada em ambiente de demonstração; declarações são conferidas só pelo código.",
     "signatureTitle": "Assinatura digital",
     "signatureStates": {

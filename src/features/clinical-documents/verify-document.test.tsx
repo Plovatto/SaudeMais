@@ -5,11 +5,16 @@ import { i18n } from '@lib/i18n';
 
 const UNSIGNED = { status: 'unsigned', intact: null, signedAt: null, certificate: null, environment: null };
 
-const verification = (status: 'valid' | 'revoked', signature: Record<string, unknown> = UNSIGNED) => ({
+const verification = (
+  status: 'valid' | 'revoked',
+  signature: Record<string, unknown> = UNSIGNED,
+  patientCpf: string | null = null,
+) => ({
   status,
   kind: 'certificate',
   issuedOn: '2026-11-20',
   doctor: { fullName: 'Dra. Helena Duarte', council: 'CRM', registryNumber: '123456', registryUf: 'SP' },
+  patientCpf,
   signature,
 });
 
@@ -48,7 +53,16 @@ describe('VerifyDocumentPage', { timeout: 15_000 }, () => {
     expect(screen.getByText('Atestado')).toBeVisible();
     expect(screen.getByText('Dra. Helena Duarte')).toBeVisible();
     expect(screen.getByText('CRM 123456/SP')).toBeVisible();
+    expect(screen.queryByText('CPF do paciente')).not.toBeInTheDocument();
     expect(paths).toContain('/api/documents/verify/DOC-7F3K2Q');
+  });
+
+  it('shows the masked CPF of the patient when the API sends it', async () => {
+    serve({ status: 200, body: verification('valid', UNSIGNED, '***.982.247-**') });
+    renderApp('/verificar?codigo=DOC-7F3K2Q');
+
+    expect(await screen.findByText('***.982.247-**')).toBeVisible();
+    expect(screen.getByText('CPF do paciente')).toBeVisible();
   });
 
   it('confirms a valid signature with the certificate', async () => {

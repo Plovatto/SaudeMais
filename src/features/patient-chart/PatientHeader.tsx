@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { LuMail, LuPhone } from 'react-icons/lu';
 import { Avatar, Card, Skeleton, Swap } from '@components/ui';
 import { buttonClass } from '@components/ui/styles';
+import { sexLabels } from '@constants/sexes';
 import { formatCount } from '@lib/number';
 import type { PatientSummary } from './chart-api';
 
@@ -21,8 +22,21 @@ export function PatientHeader({ summary, name }: { summary: PatientSummary | und
         <div className="flex min-w-0 flex-col gap-1">
           <Swap state={patient ? 'ready' : 'loading'}>
             {patient ? (
-              <p className="text-text-secondary text-sm">
-                {patient.age === null ? t('header.noAge') : t('header.age', { count: patient.age })}
+              <p className="text-text-secondary flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
+                <span>
+                  {[
+                    patient.sex && sexLabels[patient.sex],
+                    patient.age === null ? t('header.noAge') : t('header.age', { count: patient.age }),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+                {patient.cpf && (
+                  <span className="text-text-secondary bg-surface-strong rounded-full px-2 text-xs tabular-nums">
+                    <span aria-hidden>{t('header.cpf', { cpf: patient.cpf })}</span>
+                    <span className="sr-only">{t('header.cpfLabel')}</span>
+                  </span>
+                )}
               </p>
             ) : (
               <Skeleton className="h-4 w-20" />

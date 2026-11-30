@@ -4,6 +4,7 @@ import { SESSION_STORAGE_KEY } from '@lib/auth/token-store';
 import { i18n } from '@lib/i18n';
 import { THEME_STORAGE_KEY } from '@lib/theme';
 import { passwordSchema } from './profile-schemas';
+import { chooseOption } from '@/test/dropdown';
 import {
   holdRequests,
   renderApp,
@@ -39,8 +40,14 @@ const preferences = [
   { topic: 'exam_result', role: 'patient', enabled: false },
 ];
 
-type ServedUser = Omit<ReturnType<typeof testUser>, 'phone'> & {
+type ServedUser = Omit<
+  ReturnType<typeof testUser>,
+  'phone' | 'cpf' | 'sex' | 'birthDate' | 'identityComplete'
+> & {
   phone: string | null;
+  cpf?: string | null;
+  sex?: 'female' | 'male' | 'intersex' | null;
+  identityComplete?: boolean;
   birthDate?: string | null;
   passwordChangedAt?: string | null;
 };
@@ -129,7 +136,12 @@ describe('profile page', () => {
     await user.click(drawer.getByRole('button', { name: 'Salvar alterações' }));
 
     expect(await screen.findByText('Dados atualizados.')).toBeInTheDocument();
-    expect(patch).toHaveBeenCalledWith('PATCH', { fullName: 'Ana Souza', phone: null, birthDate: null });
+    expect(patch).toHaveBeenCalledWith('PATCH', {
+      fullName: 'Ana Souza',
+      phone: null,
+      sex: 'female',
+      birthDate: '1986-03-12',
+    });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(screen.getAllByText('Ana Souza').length).toBeGreaterThan(0);
   });
@@ -154,7 +166,7 @@ describe('profile page', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
-  it('saves the birth date for patients', async () => {
+  it('saves the birth date and the sex for patients and keeps the saved CPF locked', async () => {
     const patch = vi.fn((method: string, body: unknown) =>
       method === 'PATCH' ? { status: 200, body: { ...testUser(), ...(body as object) } } : undefined,
     );
@@ -162,17 +174,78 @@ describe('profile page', () => {
     const { user } = openProfile();
 
     const drawer = await openDrawer(user, 'Editar perfil');
-    await user.type(drawer.getByLabelText('Data de nascimento'), '1986-03-12');
+    expect(drawer.getByLabelText('CPF')).toHaveValue('529.982.247-25');
+    expect(drawer.getByLabelText('CPF')).toHaveAttribute('readonly');
+    expect(drawer.getByLabelText('CPF')).toHaveAccessibleDescription(
+      'O CPF não muda depois de salvo. Para corrigir, fale com a equipe da clínica.',
+    );
+    await user.clear(drawer.getByLabelText('Data de nascimento'));
+    await user.type(drawer.getByLabelText('Data de nascimento'), '1987-04-13');
+    await chooseOption(user, drawer.getByRole('button', { name: /^Sexo/ }), /^Intersexo/);
     await user.click(drawer.getByRole('button', { name: 'Salvar alterações' }));
 
     await waitFor(() =>
       expect(patch).toHaveBeenCalledWith('PATCH', {
         fullName: 'Ana Maria Silva',
         phone: null,
-        birthDate: '1986-03-12',
+        sex: 'intersex',
+        birthDate: '1987-04-13',
       }),
     );
-    expect(await screen.findByText(/12\/03\/1986/)).toBeInTheDocument();
+    expect(await screen.findByText(/13\/04\/1987/)).toBeInTheDocument();
+    expect(screen.getByText('Intersexo')).toBeInTheDocument();
+  });
+
+  it('shows the full CPF, the sex and what is missing in the personal data', async () => {
+    serve({ ...testUser(), cpf: null, sex: null, birthDate: null, identityComplete: false });
+    openProfile();
+
+    expect(await screen.findByText('CPF')).toBeInTheDocument();
+    expect(screen.getAllByText('Falta completar')).toHaveLength(3);
+  });
+
+  it('shows the saved identity formatted', async () => {
+    serve(testUser());
+    openProfile();
+
+    expect(await screen.findByText('529.982.247-25')).toBeInTheDocument();
+    expect(screen.getByText('Feminino')).toBeInTheDocument();
+  });
+
+  it('sends the CPF once while the account has none and shows the API refusal on the field', async () => {
+    const patch = vi.fn((method: string) =>
+      method === 'PATCH'
+        ? {
+            status: 409,
+            body: {
+              message: 'Este CPF não pode ser usado nesta conta.',
+              code: 'CPF_UNAVAILABLE',
+              fields: {
+                cpf: 'Este CPF não pode ser usado nesta conta. Se ele é seu, fale com a equipe da clínica.',
+              },
+            },
+          }
+        : undefined,
+    );
+    serve({ ...testUser(), cpf: null, identityComplete: false }, { '/api/me': patch });
+    const { user } = openProfile();
+
+    const drawer = await openDrawer(user, 'Editar perfil');
+    await user.type(drawer.getByLabelText('CPF'), '11144477735');
+    await user.click(drawer.getByRole('button', { name: 'Salvar alterações' }));
+
+    await waitFor(() =>
+      expect(drawer.getByLabelText('CPF')).toHaveAccessibleDescription(
+        /^Este CPF não pode ser usado nesta conta\. Se ele é seu, fale com a equipe da clínica\./,
+      ),
+    );
+    expect(patch).toHaveBeenCalledWith('PATCH', {
+      fullName: 'Ana Maria Silva',
+      phone: null,
+      cpf: '111.444.777-35',
+      sex: 'female',
+      birthDate: '1986-03-12',
+    });
   });
 
   it('rejects a birth date in the future', async () => {
@@ -181,6 +254,7 @@ describe('profile page', () => {
     const { user } = openProfile();
 
     const drawer = await openDrawer(user, 'Editar perfil');
+    await user.clear(drawer.getByLabelText('Data de nascimento'));
     await user.type(drawer.getByLabelText('Data de nascimento'), '2999-01-01');
     await user.click(drawer.getByRole('button', { name: 'Salvar alterações' }));
 
@@ -199,6 +273,7 @@ describe('profile page', () => {
 
     const drawer = await openDrawer(user, 'Editar perfil');
     expect(drawer.queryByLabelText('Data de nascimento')).not.toBeInTheDocument();
+    expect(drawer.queryByLabelText('CPF')).not.toBeInTheDocument();
     await user.type(drawer.getByLabelText('Telefone'), '11987654321');
     await user.click(drawer.getByRole('button', { name: 'Salvar alterações' }));
 
@@ -207,7 +282,7 @@ describe('profile page', () => {
     );
   });
 
-  it('refuses an incomplete birth date instead of removing it', async () => {
+  it('refuses an incomplete birth date', async () => {
     const patch = vi.fn(() => undefined);
     serve({ ...testUser(), birthDate: '1986-03-12' }, { '/api/me': patch });
     const { user } = openProfile();
@@ -219,9 +294,7 @@ describe('profile page', () => {
     await user.type(drawer.getByLabelText('Nome completo'), ' Souza');
     await user.click(drawer.getByRole('button', { name: 'Salvar alterações' }));
 
-    expect(
-      await drawer.findByText('Complete a data de nascimento ou deixe o campo em branco.'),
-    ).toBeInTheDocument();
+    expect(await drawer.findByText('Complete a data de nascimento.')).toBeInTheDocument();
     expect(patch).not.toHaveBeenCalledWith('PATCH', expect.anything());
   });
 
@@ -235,13 +308,11 @@ describe('profile page', () => {
     });
     await user.type(drawer.getByLabelText('Nome completo'), ' Souza');
     await user.click(drawer.getByRole('button', { name: 'Salvar alterações' }));
-    const portuguese = 'Complete a data de nascimento ou deixe o campo em branco.';
+    const portuguese = 'Complete a data de nascimento.';
     expect(await drawer.findByText(portuguese)).toBeInTheDocument();
 
     await act(() => i18n.changeLanguage('en'));
-    expect(
-      await drawer.findByText('Complete the date of birth or leave the field blank.'),
-    ).toBeInTheDocument();
+    expect(await drawer.findByText('Complete the date of birth.')).toBeInTheDocument();
     expect(drawer.queryByText(portuguese)).not.toBeInTheDocument();
 
     await act(() => i18n.changeLanguage('pt'));
@@ -263,7 +334,8 @@ describe('profile page', () => {
       expect(patch).toHaveBeenCalledWith('PATCH', {
         fullName: 'Ana Maria Silva',
         phone: null,
-        birthDate: null,
+        sex: 'female',
+        birthDate: '1986-03-12',
       }),
     );
   });

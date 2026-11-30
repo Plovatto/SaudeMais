@@ -1,0 +1,44 @@
+{
+  "fields": {
+    "cpf": "CPF",
+    "cpfPlaceholder": "000.000.000-00",
+    "cpfHint": "Só os números já bastam. Depois de salvo, não pode ser trocado por aqui.",
+    "cpfLockedHint": "O CPF não muda depois de salvo. Para corrigir, fale com a equipe da clínica.",
+    "sex": "Sexo",
+    "sexPlaceholder": "Escolha",
+    "sexHint": "Sexo biológico, usado na leitura de exames e nas prescrições.",
+    "birthDate": "Data de nascimento",
+    "birthDateHint": "Usamos para calcular a idade no atendimento.",
+    "maskedHint": "Mascarado: só o paciente vê o CPF completo.",
+    "notInformed": "Não informado"
+  },
+  "sexes": {
+    "female": "Feminino",
+    "male": "Masculino",
+    "intersex": "Intersexo"
+  },
+  "sexHints": {
+    "female": "Sexo biológico feminino.",
+    "male": "Sexo biológico masculino.",
+    "intersex": "Características sexuais que não seguem um único padrão biológico."
+  },
+  "validation": {
+    "cpfRequired": "Informe seu CPF.",
+    "cpfInvalid": "Confira o CPF: os dígitos não batem.",
+    "sexRequired": "Escolha o sexo.",
+    "birthDateRequired": "Informe a data de nascimento.",
+    "birthDateRange": "Informe uma data de nascimento de até {{years}} anos atrás, sem passar de hoje.",
+    "incompleteBirthDate": "Complete a data de nascimento."
+  },
+  "section": {
+    "title": "Identificação",
+    "missing": "Falta completar"
+  },
+  "gate": {
+    "title": "Complete seu cadastro para agendar",
+    "description": "A clínica precisa do seu CPF, do sexo e da data de nascimento para abrir o seu prontuário. Leva menos de um minuto.",
+    "missing": "Falta informar",
+    "action": "Completar perfil"
+  },
+  "saved": "Cadastro completo. Agora é só agendar."
+}

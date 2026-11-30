@@ -9,6 +9,8 @@
     "age_one": "{{count}} year old",
     "age_other": "{{count}} years old",
     "noAge": "Age not provided",
+    "cpf": "CPF {{cpf}}",
+    "cpfLabel": "Masked CPF",
     "call": "Call",
     "email": "Email",
     "counts": "Appointments at the clinic",

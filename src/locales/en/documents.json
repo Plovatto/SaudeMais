@@ -133,7 +133,9 @@
     "kind": "Type",
     "issuedOn": "Issued on",
     "doctor": "Doctor",
-    "privacy": "The verification shows neither patient data nor the content of the document.",
+    "patientCpf": "Patient CPF",
+    "patientCpfHint": "Masked: compare the visible digits with the ones on the document.",
+    "privacy": "The verification shows only the masked CPF of the patient, without the name or the content of the document.",
     "signature": "Prescriptions and certificates get an ICP-Brasil style digital signature, simulated in a demonstration environment; declarations are checked by the code only.",
     "signatureTitle": "Digital signature",
     "signatureStates": {

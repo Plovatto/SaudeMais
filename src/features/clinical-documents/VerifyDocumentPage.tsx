@@ -8,6 +8,7 @@ import {
   LuFileText,
   LuHash,
   LuHourglass,
+  LuIdCard,
   LuSearch,
   LuShieldAlert,
   LuShieldQuestion,
@@ -135,6 +136,18 @@ function ResultCard({
               value: doctor.fullName,
               hint: `${doctor.council} ${doctor.registryNumber}/${doctor.registryUf}`,
             },
+            ...(verification.patientCpf
+              ? [
+                  {
+                    key: 'cpf',
+                    icon: <LuIdCard />,
+                    label: t('verify.patientCpf'),
+                    boxed: false,
+                    value: verification.patientCpf,
+                    hint: t('verify.patientCpfHint'),
+                  },
+                ]
+              : []),
           ]}
         />
       )}

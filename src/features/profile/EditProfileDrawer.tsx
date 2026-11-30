@@ -1,74 +1,85 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
-import { LuCake, LuLock } from 'react-icons/lu';
+import { LuLock } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
+import { IdentityFields } from '@components/forms/IdentityFields';
 import { IdentityHeader } from '@components/forms/IdentityHeader';
 import { PersonalDataFields, ReadOnlyEmailField } from '@components/forms/PersonalDataFields';
-import { Drawer, Input, useToast } from '@components/ui';
+import { Drawer, useToast } from '@components/ui';
+import { overline } from '@components/ui/styles';
 import { areas, type Role } from '@constants/areas';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import type { CurrentUser } from '@lib/auth/useSession';
+import { hasIncompleteDate } from '@lib/form-errors';
 import { queryKeys } from '@lib/query-keys';
 import { updateProfile } from './profile-api';
-import {
-  birthDateLimits,
-  profileBody,
-  profileSchema,
-  profileValues,
-  type ProfileValues,
-} from './profile-schemas';
+import { profileBody, profileSchema, profileValues } from './profile-schemas';
 
-function hasIncompleteBirthDate(form: HTMLFormElement): boolean {
-  const field = form.elements.namedItem('birthDate');
-  return field instanceof HTMLInputElement && field.validity.badInput;
-}
+const IDENTITY_NAMES = { cpf: 'cpf', sex: 'sex', birthDate: 'birthDate' } as const;
 
 interface EditProfileFormProps {
   user: CurrentUser;
   role: Role;
-  withBirthDate: boolean;
+  withIdentity: boolean;
   onClose: () => void;
+  onSaved?: ((user: CurrentUser) => void) | undefined;
   onSubmittingChange: (submitting: boolean) => void;
 }
 
-function EditProfileForm({ user, role, withBirthDate, onClose, onSubmittingChange }: EditProfileFormProps) {
-  const { t } = useTranslation('profile');
+function EditProfileForm({
+  user,
+  role,
+  withIdentity,
+  onClose,
+  onSaved,
+  onSubmittingChange,
+}: EditProfileFormProps) {
+  const { t } = useTranslation(['profile', 'identity']);
+  const identityTitleId = useId();
   const queryClient = useQueryClient();
   const { show } = useToast();
   const {
     register,
+    control,
     handleSubmit,
     setError,
     getErrors,
     trigger,
     formState: { errors, isSubmitting, isDirty },
-  } = useForm<ProfileValues>({ resolver: zodResolver(profileSchema), defaultValues: profileValues(user) });
+  } = useForm({
+    resolver: zodResolver(profileSchema(withIdentity, user.cpf !== null)),
+    defaultValues: profileValues(user),
+  });
   const { alert, run, setLocalError } = useFormSubmit({ getErrors, setError, trigger }, [
     'fullName',
     'phone',
+    'cpf',
+    'sex',
     'birthDate',
   ]);
   useReportSubmitting(isSubmitting, onSubmittingChange);
 
   const submit = handleSubmit((values) =>
     run(async () => {
-      const updated = await updateProfile(profileBody(values, withBirthDate));
+      const updated = await updateProfile(profileBody(values, user, withIdentity));
       queryClient.setQueryData(queryKeys.session, updated);
       onClose();
-      show({ message: t('edit.saved'), tone: 'success' });
+      const completed = !user.identityComplete && updated.identityComplete;
+      show({ message: completed ? t('identity:saved') : t('edit.saved'), tone: 'success' });
+      onSaved?.(updated);
     }),
   );
 
   return (
     <FormShell
       onSubmit={async (event) => {
-        if (hasIncompleteBirthDate(event.currentTarget)) {
+        if (withIdentity && hasIncompleteDate(event.currentTarget, 'birthDate')) {
           event.preventDefault();
-          setLocalError('birthDate', 'profile:validation.incompleteBirthDate', { shouldFocus: true });
+          setLocalError('birthDate', 'identity:validation.incompleteBirthDate', { shouldFocus: true });
           return;
         }
         await submit(event);
@@ -86,23 +97,28 @@ function EditProfileForm({ user, role, withBirthDate, onClose, onSubmittingChang
         errors={{ fullName: errors.fullName?.message, phone: errors.phone?.message }}
         ownAccount
       />
-      {withBirthDate && (
-        <Input
-          label={t('edit.birthDate')}
-          type="date"
-          autoComplete="bday"
-          icon={<LuCake />}
-          hint={t('edit.birthDateHint')}
-          {...birthDateLimits()}
-          error={errors.birthDate?.message}
-          {...register('birthDate')}
-        />
-      )}
       <ReadOnlyEmailField
         email={user.email}
         end={<LuLock aria-hidden className="text-text-muted me-3.5 shrink-0" />}
         hint={t('edit.emailHint')}
       />
+      {withIdentity && (
+        <div
+          role="group"
+          aria-labelledby={identityTitleId}
+          className="border-border flex flex-col gap-4 border-t pt-5"
+        >
+          <p id={identityTitleId} className={overline}>
+            {t('identity:section.title')}
+          </p>
+          <IdentityFields
+            form={{ register, control }}
+            names={IDENTITY_NAMES}
+            errors={{ cpf: errors.cpf?.message, birthDate: errors.birthDate?.message }}
+            lockedCpf={user.cpf}
+          />
+        </div>
+      )}
     </FormShell>
   );
 }
