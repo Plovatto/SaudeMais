@@ -76,7 +76,7 @@ function ContextBar({
         <p className="text-text-muted flex shrink-0 items-center gap-2 text-xs tabular-nums">
           <span aria-hidden className="bg-surface-strong h-1 w-10 overflow-hidden rounded-full">
             <span
-              className="bg-role-strong block h-full rounded-full transition-[width] duration-(--duration-base) ease-out"
+              className="bg-role-strong block h-full rounded-full motion-safe:transition-[width] motion-safe:duration-(--duration-base) motion-safe:ease-out"
               style={{ width: `${Math.min(100, (usage.used / Math.max(usage.limit, 1)) * 100)}%` }}
             />
           </span>
