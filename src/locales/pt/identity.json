@@ -20,7 +20,7 @@
   "sexHints": {
     "female": "Sexo biológico feminino.",
     "male": "Sexo biológico masculino.",
-    "intersex": "Características sexuais que não se encaixam só em feminino ou masculino."
+    "intersex": "Características sexuais que não seguem um único padrão biológico."
   },
   "validation": {
     "cpfRequired": "Informe seu CPF.",
