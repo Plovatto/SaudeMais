@@ -114,6 +114,7 @@ export function Dialog({
       {...sheet.dialogProps}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         if (dismissible) void closeAnimated(ref.current);
       }}

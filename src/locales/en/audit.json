@@ -244,7 +244,8 @@
     "startsOn": "First day",
     "endsOn": "Last day",
     "cancelledBookings": "Cancelled bookings",
-    "units": "Locations"
+    "units": "Locations",
+    "cpf": "CPF"
   },
   "values": {
     "yes": "Yes",

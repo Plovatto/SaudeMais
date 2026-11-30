@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useId, type ReactNode, type RefObject } from 'react';
+import { useId, useState, type ReactNode, type RefObject } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { LuKeyRound, LuPower, LuSend, LuShieldCheck, LuShieldOff } from 'react-icons/lu';
+import { LuKeyRound, LuPencil, LuPower, LuSend, LuShieldCheck, LuShieldOff, LuUndo2 } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
 import { FormTabs } from '@components/forms/FormTabs';
 import { IdentityHeader } from '@components/forms/IdentityHeader';
-import { MaskedCpfField } from '@components/forms/IdentityFields';
+import { CpfInput, MaskedCpfField } from '@components/forms/IdentityFields';
 import { PersonalDataFields } from '@components/forms/PersonalDataFields';
 import { Button, FormAlert, Reveal, SettingRow, StatusChip, Switch, useToast } from '@components/ui';
 import { tile } from '@components/ui/styles';
@@ -16,14 +16,9 @@ import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import { formatCivilDate } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors';
 import { specialtyNames } from '@lib/specialty-names';
-import {
-  personalDataBody,
-  personalDataSchema,
-  personalDataValues,
-  type PersonalDataValues,
-} from '@lib/validation/account-fields';
 import { syncUser, type UserLocks } from './user-cache';
 import { userMessages } from './user-messages';
+import { userEditorBody, userEditorSchema, userEditorValues, type UserEditorValues } from './user-schemas';
 import { ROLE_META } from './role-meta';
 import { StatusBadge } from './UserBadges';
 import { deletedOn, shownName } from './user-identity';
@@ -238,20 +233,23 @@ export function UserEditor({
   const { t } = useTranslation('adminUsers');
   const queryClient = useQueryClient();
   const { show } = useToast();
+  const cpfFieldId = useId();
+  const [correctingCpf, setCorrectingCpf] = useState(false);
   const {
     register,
     handleSubmit,
     setError,
     getErrors,
     trigger,
+    resetField,
     formState: { errors, isSubmitting, isDirty, submitCount },
-  } = useForm<PersonalDataValues>({
-    resolver: zodResolver(personalDataSchema),
-    defaultValues: personalDataValues(user),
+  } = useForm<UserEditorValues>({
+    resolver: zodResolver(userEditorSchema),
+    defaultValues: userEditorValues(user),
   });
   const { alert, run } = useFormSubmit(
     { getErrors, setError, trigger },
-    ['fullName', 'phone'],
+    ['fullName', 'phone', 'cpf'],
     undefined,
     userMessages,
   );
@@ -259,7 +257,7 @@ export function UserEditor({
 
   const onSubmit = handleSubmit((values) =>
     run(async () => {
-      syncUser(queryClient, await usersApi.update(user.id, personalDataBody(values)));
+      syncUser(queryClient, await usersApi.update(user.id, userEditorBody(values)));
       show({ message: t('editor.updated'), tone: 'success' });
       onClose();
     }),
@@ -304,7 +302,7 @@ export function UserEditor({
           {
             value: 'dados',
             label: t('editor.tabs.personal'),
-            invalid: Boolean(errors.fullName ?? errors.phone),
+            invalid: Boolean(errors.fullName ?? errors.phone ?? errors.cpf),
             content: (
               <>
                 <PersonalDataFields
@@ -314,7 +312,36 @@ export function UserEditor({
                   locked={locks.isInactive}
                   ownAccount={false}
                 />
-                <MaskedCpfField cpf={user.cpf} />
+                <div className="flex flex-col gap-1.5">
+                  <MaskedCpfField cpf={user.cpf} />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon={correctingCpf ? <LuUndo2 /> : <LuPencil />}
+                    disabled={locks.isInactive}
+                    aria-expanded={correctingCpf}
+                    aria-controls={correctingCpf ? cpfFieldId : undefined}
+                    className="-ms-3 self-start"
+                    onClick={() => {
+                      if (correctingCpf) resetField('cpf');
+                      setCorrectingCpf(!correctingCpf);
+                    }}
+                  >
+                    {t(correctingCpf ? 'editor.cpf.keep' : 'editor.cpf.correct')}
+                  </Button>
+                </div>
+                <Reveal value={correctingCpf || null} className="[--reveal-gap:--spacing(1)]">
+                  {() => (
+                    <div id={cpfFieldId}>
+                      <CpfInput
+                        registration={register('cpf')}
+                        label={t('editor.cpf.label')}
+                        hint={t('editor.cpf.hint')}
+                        error={errors.cpf?.message}
+                      />
+                    </div>
+                  )}
+                </Reveal>
                 <Reveal value={alert} className="[--reveal-gap:--spacing(3)]">
                   {(message) => <FormAlert>{message}</FormAlert>}
                 </Reveal>
