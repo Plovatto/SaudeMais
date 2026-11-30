@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { LuTrash2 } from 'react-icons/lu';
 import { Button, Dialog, FormAlert, Input, PasswordInput, Reveal } from '@components/ui';
 import { footerBar } from '@components/ui/styles';
+import type { Role } from '@constants/areas';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import { endSession } from '@lib/auth/session';
@@ -14,7 +15,14 @@ import { i18n } from '@lib/i18n';
 import { deleteAccount } from './profile-api';
 import { deletionSchema, deletionWord, type DeletionValues } from './profile-schemas';
 
-const CONSEQUENCES = ['data', 'bookings', 'records', 'access'] as const;
+const CONSEQUENCES = {
+  patient: ['data', 'bookings', 'records', 'access'],
+  doctor: ['contact', 'visits', 'authorship', 'access'],
+  staff: ['data', 'access'],
+} as const;
+
+const consequencesOf = (roles: readonly Role[]) =>
+  CONSEQUENCES[roles.includes('doctor') ? 'doctor' : roles.includes('patient') ? 'patient' : 'staff'];
 
 const deletionMessages = liveLabels({}, ['ACCOUNT_DELETION_NOT_ALLOWED'] as const, () =>
   i18n.t('privacy:messages.notAllowed'),
@@ -23,12 +31,13 @@ const deletionMessages = liveLabels({}, ['ACCOUNT_DELETION_NOT_ALLOWED'] as cons
 const emptyDeletion: DeletionValues = { currentPassword: '', confirmation: '' };
 
 interface DeletionFormProps {
+  roles: readonly Role[];
   onClose: () => void;
   onSubmittingChange: (submitting: boolean) => void;
   firstFieldRef: RefObject<HTMLInputElement | null>;
 }
 
-function DeletionForm({ onClose, onSubmittingChange, firstFieldRef }: DeletionFormProps) {
+function DeletionForm({ roles, onClose, onSubmittingChange, firstFieldRef }: DeletionFormProps) {
   const { t } = useTranslation(['privacy', 'common']);
   const {
     register,
@@ -66,7 +75,7 @@ function DeletionForm({ onClose, onSubmittingChange, firstFieldRef }: DeletionFo
           {t('dialog.consequencesLabel')}
         </h3>
         <ul className="text-text-secondary marker:text-danger-text flex list-disc flex-col gap-1.5 ps-5 text-[0.8125rem]/[1.5]">
-          {CONSEQUENCES.map((key) => (
+          {consequencesOf(roles).map((key) => (
             <li key={key}>{t(`dialog.consequences.${key}`)}</li>
           ))}
         </ul>
@@ -118,11 +127,12 @@ function DeletionForm({ onClose, onSubmittingChange, firstFieldRef }: DeletionFo
 
 export interface DeleteAccountDialogProps {
   open: boolean;
+  roles: readonly Role[];
   onClose: () => void;
   fallbackFocus: RefObject<HTMLElement | null>;
 }
 
-export function DeleteAccountDialog({ open, onClose, fallbackFocus }: DeleteAccountDialogProps) {
+export function DeleteAccountDialog({ open, roles, onClose, fallbackFocus }: DeleteAccountDialogProps) {
   const { t } = useTranslation('privacy');
   const [submitting, setSubmitting] = useState(false);
   const firstFieldRef = useRef<HTMLInputElement>(null);
@@ -139,7 +149,12 @@ export function DeleteAccountDialog({ open, onClose, fallbackFocus }: DeleteAcco
       initialFocus={firstFieldRef}
     >
       {open && (
-        <DeletionForm onClose={onClose} onSubmittingChange={setSubmitting} firstFieldRef={firstFieldRef} />
+        <DeletionForm
+          roles={roles}
+          onClose={onClose}
+          onSubmittingChange={setSubmitting}
+          firstFieldRef={firstFieldRef}
+        />
       )}
     </Dialog>
   );

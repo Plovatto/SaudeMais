@@ -89,16 +89,33 @@ describe('privacy and data', () => {
     expect(await screen.findByText(/Muitas tentativas/)).toBeInTheDocument();
   });
 
-  it('points staff accounts to the administration instead of offering deletion', async () => {
+  it('lets a doctor delete the account and explains what happens to the visits and records', async () => {
     serve(['doctor', 'patient']);
-    openPrivacy('/medico');
+    const { user } = openPrivacy('/medico');
+
+    const dialog = await openDeletion(user);
 
     expect(
-      await screen.findByText(
-        'Contas com perfil de médico ou de administrador são excluídas pela administração da clínica.',
+      dialog.getByText('Suas consultas futuras são canceladas e cada paciente é avisado.'),
+    ).toBeInTheDocument();
+    expect(
+      dialog.getByText(
+        'Seu nome e registro continuam nos atendimentos e documentos que você assinou, como exige o prontuário.',
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Excluir conta' })).not.toBeInTheDocument();
+    expect(dialog.queryByText(/Seu nome, e-mail/)).not.toBeInTheDocument();
+  });
+
+  it('lets an administrator delete the account with only the steps that apply', async () => {
+    serve(['admin']);
+    const { user } = openPrivacy('/admin');
+
+    const dialog = await openDeletion(user);
+
+    expect(dialog.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Seu nome, e-mail, telefone e data de nascimento são apagados.',
+      'Você sai de todos os aparelhos e não consegue mais entrar com este e-mail.',
+    ]);
   });
 
   it('asks for the password and the confirmation word before deleting', async () => {
@@ -135,9 +152,9 @@ describe('privacy and data', () => {
   });
 
   it('explains in the active language when the account cannot be deleted', async () => {
-    serve(['patient'], { '/api/me/deletion': () => apiError(409, 'ACCOUNT_DELETION_NOT_ALLOWED') }, 'en');
+    serve(['admin'], { '/api/me/deletion': () => apiError(409, 'ACCOUNT_DELETION_NOT_ALLOWED') }, 'en');
     await act(() => i18n.changeLanguage('en'));
-    const { user } = openPrivacy();
+    const { user } = openPrivacy('/admin');
     await user.click(await screen.findByRole('button', { name: 'Delete account' }));
     const dialog = within(await screen.findByRole('dialog', { name: 'Delete your account?' }));
 
@@ -147,7 +164,7 @@ describe('privacy and data', () => {
 
     expect(
       await dialog.findByText(
-        'Accounts with a doctor or administrator role cannot be deleted here. Please contact the clinic administration.',
+        'You are the only active administrator. Give the administrator role to someone else before deleting your account.',
       ),
     ).toBeInTheDocument();
   });
