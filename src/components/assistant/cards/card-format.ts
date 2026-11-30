@@ -23,10 +23,19 @@ export const formatValue = (value: number, format?: AssistantFormat) => formatte
 export const formatCell = (value: string | number | null, format?: AssistantFormat) =>
   value === null ? '—' : typeof value === 'number' ? formatValue(value, format) : value;
 
+const DELTA_COLUMN = /^change/;
+
+export const isDeltaColumn = (key: string) => DELTA_COLUMN.test(key);
+
 export const formatPeriod = ({ from, to }: AssistantPeriod) =>
   i18n.t('assistant:cards.period', { from: formatDate(from), to: formatDate(to) });
 
 const sign = (value: number) => (value > 0 ? '+' : value < 0 ? '−' : '');
+
+export const formatDeltaCell = (value: string | number | null, format?: AssistantFormat) =>
+  typeof value === 'number'
+    ? `${sign(value)}${formatValue(Math.abs(value), format)}`
+    : formatCell(value, format);
 
 export function metricDelta({ delta, format, better }: AssistantMetricCard): StatDelta | undefined {
   if (!delta) return undefined;

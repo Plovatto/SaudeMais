@@ -1,7 +1,7 @@
 import { dataTable } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import type { AssistantTableCard } from '../assistant-types';
-import { formatCell } from './card-format';
+import { formatCell, formatDeltaCell, isDeltaColumn } from './card-format';
 import { CardFrame } from './CardFrame';
 
 export function TableCard({ card }: { card: AssistantTableCard }) {
@@ -41,7 +41,10 @@ export function TableCard({ card }: { card: AssistantTableCard }) {
                       row[column.key] === null && dataTable.zero,
                     )}
                   >
-                    {formatCell(row[column.key] ?? null, column.format)}
+                    {(isDeltaColumn(column.key) ? formatDeltaCell : formatCell)(
+                      row[column.key] ?? null,
+                      column.format,
+                    )}
                   </td>
                 ))}
               </tr>

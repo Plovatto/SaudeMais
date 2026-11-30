@@ -128,6 +128,27 @@ describe('assistant cards', () => {
     expect(within(table).getByText('75%')).toBeVisible();
   });
 
+  it('signs the change columns of a table', () => {
+    renderCards([
+      {
+        type: 'table',
+        title: 'Faltas por especialidade',
+        columns: [
+          { key: 'label', label: 'Especialidade' },
+          { key: 'value', label: 'Faltas', format: 'count' },
+          { key: 'change', label: 'Variação', format: 'count' },
+        ],
+        rows: [
+          { label: 'Dermatologia', value: 14, change: 5 },
+          { label: 'Cardiologia', value: 9, change: -2 },
+        ],
+      },
+    ]);
+    const table = screen.getByRole('table', { name: 'Faltas por especialidade' });
+    expect(within(table).getByText('+5')).toBeVisible();
+    expect(within(table).getByText('−2')).toBeVisible();
+  });
+
   it('describes a chart as a table for screen readers', () => {
     renderCards([
       {
