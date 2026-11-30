@@ -58,6 +58,12 @@
     "registered": "Joined {{date}}",
     "inactiveNote": "This account is deactivated. Reactivate it to change details and roles.",
     "deletedNote": "This person deleted the account on {{date}}. Personal data was erased and the clinical history is kept; the account cannot be reactivated or changed.",
+    "cpf": {
+      "correct": "Correct CPF",
+      "keep": "Keep the current CPF",
+      "label": "Correct CPF",
+      "hint": "Check it against one of the person's documents. The old and new CPF are kept in the audit log, masked."
+    },
     "updated": "User updated.",
     "tabsLabel": "User sections",
     "tabs": {

@@ -1,8 +1,19 @@
 import { useTranslation } from 'react-i18next';
 import { StatusChip } from '@components/ui';
+import type { SoftTone } from '@components/ui/styles';
 import type { AssistantListCard } from '../assistant-types';
 import { ActionButtons } from './ActionButtons';
 import { CardFrame } from './CardFrame';
+
+type BadgeTone = NonNullable<AssistantListCard['items'][number]['badge']>['tone'];
+
+const BADGE_TONES: Record<BadgeTone, SoftTone> = {
+  neutral: 'neutral',
+  info: 'info',
+  success: 'success',
+  warning: 'warning',
+  error: 'danger',
+};
 
 export function ListCard({ card }: { card: AssistantListCard }) {
   const { t } = useTranslation('assistant');
@@ -25,7 +36,7 @@ export function ListCard({ card }: { card: AssistantListCard }) {
                   {item.meta && <p className="text-text-muted text-xs tabular-nums">{item.meta}</p>}
                 </div>
                 {item.badge && (
-                  <StatusChip tone={item.badge.tone} className="mt-px">
+                  <StatusChip tone={BADGE_TONES[item.badge.tone]} className="mt-px">
                     {item.badge.label}
                   </StatusChip>
                 )}

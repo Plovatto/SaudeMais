@@ -116,7 +116,8 @@ export const pill = {
 export const segment = {
   track: 'bg-surface-strong rounded-[10px] p-[3px]',
   item: 'has-[:focus-visible]:outline-focus pressable:scale-97 relative flex min-h-11 cursor-pointer items-center justify-center rounded-[7px] text-[0.8125rem] font-semibold whitespace-nowrap transition-[color,scale,background-color,box-shadow] duration-(--duration-fast) ease-out has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 lg:min-h-8',
-  thumb: 'bg-surface rounded-[7px] shadow-[0_1px_2px_rgb(16_42_41/0.08),0_0_0_1px_var(--border)]',
+  thumb:
+    'bg-surface rounded-[7px] shadow-[0_1px_2px_rgb(16_42_41/0.08),0_0_0_1px_var(--border)] dark:bg-border-strong dark:shadow-[0_1px_2px_rgb(0_0_0/0.4),0_0_0_1px_var(--border-field)]',
   idle: 'text-text-secondary can-hover:text-text',
 };
 

@@ -2,8 +2,16 @@ import { z } from 'zod';
 import type { Role } from '@constants/areas';
 import { UFS } from '@constants/ufs';
 import { i18n } from '@lib/i18n';
-import { emailField, fullNameField, phoneField } from '@lib/validation/account-fields';
-import type { CreateUserInput } from './users-api';
+import {
+  cpfField,
+  emailField,
+  fullNameField,
+  personalDataBody,
+  personalDataSchema,
+  personalDataValues,
+  phoneField,
+} from '@lib/validation/account-fields';
+import type { AdminUserDetail, CreateUserInput } from './users-api';
 
 const ufs: readonly string[] = UFS;
 
@@ -100,4 +108,18 @@ export const createUserBody = ({
   ...(phone && { phone }),
   role,
   ...(role === 'doctor' && { doctorProfile: doctorProfileBody(doctorProfile) }),
+});
+
+export const userEditorSchema = personalDataSchema.extend({ cpf: z.literal('').or(cpfField) });
+
+export type UserEditorValues = z.infer<typeof userEditorSchema>;
+
+export const userEditorValues = (user: AdminUserDetail): UserEditorValues => ({
+  ...personalDataValues(user),
+  cpf: '',
+});
+
+export const userEditorBody = ({ cpf, ...values }: UserEditorValues) => ({
+  ...personalDataBody(values),
+  ...(cpf && { cpf }),
 });

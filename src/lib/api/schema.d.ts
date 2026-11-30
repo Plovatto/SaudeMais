@@ -166,8 +166,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Alterar nome ou telefone
-         * @description Altera só os campos enviados. O e-mail não muda, e o administrador nunca vê nem define senhas.
+         * Alterar nome, telefone ou CPF
+         * @description Altera só os campos enviados. O e-mail não muda, e o administrador nunca vê nem define senhas. `cpf` corrige o CPF da pessoa (ou registra o primeiro, em contas criadas pelo administrador): precisa ser válido e não pertencer a outra conta (`CPF_TAKEN`); a auditoria (`user.updated`) guarda só os valores antigo e novo mascarados, e enviar o CPF já salvo não muda nada. A conta de exemplo não corrige CPF (`EXAMPLE_ACCOUNT_RESTRICTED`).
          */
         patch: operations["adminUpdateUser"];
         trace?: never;
@@ -463,7 +463,7 @@ export interface paths {
         put?: never;
         /**
          * Concluir uma consulta
-         * @description Muda uma consulta confirmada (`confirmed`) que já começou para `completed` e registra o evento `completed` com o médico como autor; ninguém é avisado sobre a mudança de situação. Só o médico que atende a consulta registra, e só a partir do horário de início; a única exceção é concluir um atendimento já iniciado em `POST /api/appointments/{id}/start`, que vale mesmo antes do horário. Nenhuma consulta é concluída automaticamente: a confirmada cujo horário passou fica aguardando registro até o médico concluir ou registrar a falta. Envie em `startsAt` o início que a tela mostrava: se a consulta está confirmada com esse horário, mas ainda não começou, a resposta é `NOT_STARTED`; se o horário mudou, se ela não está confirmada ou se já foi concluída ou marcada como falta, a resposta é `INVALID_STATE`. Nos dois casos nada muda. Conclusão e falta disputam a mesma consulta, e só a primeira vale. Em `metrics`, o médico pode registrar a pressão (sistólica e diastólica juntas), o peso ou os dois, gravados na mesma transação da conclusão; se a conclusão é recusada, nada é gravado. As medidas aparecem no detalhe da consulta e nos cartões do início do paciente, e nunca vão para logs, auditoria ou notificações. Em `record`, o médico pode gravar, na mesma transação, o registro do atendimento: a evolução clínica (queixa, achados e conduta, privados aos médicos, e orientações, que o paciente vê no detalhe da consulta), até 10 exames pedidos, um por tipo de exame ativo (`EXAM_TYPE_UNAVAILABLE`), e um retorno sugerido em 7 a 365 dias na mesma especialidade. O paciente recebe `exam_requested` e `follow_up_suggested` depois do commit. A evolução pode ser editada por 24 horas em `PATCH /api/appointments/{id}/record/note`. Responde o detalhe atualizado; para os demais médicos, responde como inexistente. Limite: 60 requisições por minuto por IP.
+         * @description Muda uma consulta confirmada (`confirmed`) que já começou para `completed` e registra o evento `completed` com o médico como autor; ninguém é avisado sobre a mudança de situação. Só o médico que atende a consulta registra, e só a partir do horário de início; a única exceção é concluir um atendimento já iniciado em `POST /api/appointments/{id}/start`, que vale mesmo antes do horário. Nenhuma consulta é concluída automaticamente: a confirmada cujo horário passou fica aguardando registro até o médico concluir ou registrar a falta. Envie em `startsAt` o início que a tela mostrava: se a consulta está confirmada com esse horário, mas ainda não começou, a resposta é `NOT_STARTED`; se o horário mudou, se ela não está confirmada ou se já foi concluída ou marcada como falta, a resposta é `INVALID_STATE`. Nos dois casos nada muda. Conclusão e falta disputam a mesma consulta, e só a primeira vale. Em `metrics`, o médico pode registrar a pressão (sistólica e diastólica juntas), o peso ou os dois, gravados na mesma transação da conclusão; se a conclusão é recusada, nada é gravado. As medidas aparecem no detalhe da consulta e nos cartões do início do paciente, e nunca vão para logs, auditoria ou notificações. Em `record`, o médico pode gravar, na mesma transação, o registro do atendimento: a evolução clínica (queixa, achados, avaliação com até 3 códigos CID-10 e conduta, privados aos médicos, e orientações, que o paciente vê no detalhe da consulta; cada código entra por padrão na lista de problemas do paciente, sem duplicar um problema ativo com o mesmo código, `ICD_CODE_UNAVAILABLE` se o código não existe), até 10 exames pedidos, um por tipo de exame ativo (`EXAM_TYPE_UNAVAILABLE`), e um retorno sugerido em 7 a 365 dias na mesma especialidade. O paciente recebe `exam_requested` e `follow_up_suggested` depois do commit. A evolução pode ser editada por 24 horas em `PATCH /api/appointments/{id}/record/note`. Responde o detalhe atualizado; para os demais médicos, responde como inexistente. Limite: 60 requisições por minuto por IP.
          */
         post: operations["completeAppointment"];
         delete?: never;
@@ -2161,7 +2161,7 @@ export interface paths {
         };
         /**
          * Ver o registro de uma consulta
-         * @description Registro do atendimento: evolução clínica completa (queixa, achados e conduta, privados, e as orientações ao paciente), exames pedidos e retorno sugerido, cada um com a situação calculada pelo agendamento ligado. Abre para o médico que atendeu a consulta e para outro médico que tenha com o paciente uma consulta confirmada ou concluída que começou, ou cujo atendimento já foi iniciado, há no máximo 30 dias, a mesma regra dos resultados de exame sem exigir o tipo avaliação de exames; para os demais, responde como inexistente. `canEdit` só é verdadeiro para quem atendeu, até 24 horas depois da conclusão. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, e cada gravação como `clinical_note.created` ou `clinical_note.updated`, só com a consulta, nunca com o texto. Limite: 120 requisições por minuto por IP.
+         * @description Registro do atendimento: evolução clínica completa (queixa, achados e conduta, privados, e as orientações ao paciente), exames pedidos e retorno sugerido, cada um com a situação calculada pelo agendamento ligado. A evolução vem na versão atual, com `edited` verdadeiro quando foi editada, e os adendos vêm em ordem de gravação. Abre para o médico que atendeu a consulta e para outro médico que tenha com o paciente uma consulta confirmada ou concluída que começou, ou cujo atendimento já foi iniciado, há no máximo 30 dias, a mesma regra dos resultados de exame sem exigir o tipo avaliação de exames; para os demais, responde como inexistente. `canEdit` só é verdadeiro para quem atendeu, até 24 horas depois da conclusão; `canAddend`, para quem atendeu, depois desse prazo. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 120 requisições por minuto por IP.
          */
         get: operations["getVisitRecord"];
         put?: never;
@@ -2187,7 +2187,7 @@ export interface paths {
         head?: never;
         /**
          * Editar a evolução de uma consulta
-         * @description Cria ou muda a evolução de uma consulta concluída. Só o médico que a atendeu edita, até 24 horas depois da conclusão; depois disso, ou se a consulta não foi concluída, a resposta é `NOTE_LOCKED` e nada muda. Campo ausente fica como está e texto vazio apaga o campo, mas a evolução precisa continuar com pelo menos um campo. O idioma do texto é detectado na gravação para a tradução na leitura. Pedidos de exame e retorno não mudam por aqui. Responde o registro atualizado; para os demais médicos, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, e cada gravação como `clinical_note.created` ou `clinical_note.updated`, só com a consulta, nunca com o texto. Limite: 60 requisições por minuto por IP.
+         * @description Cria a evolução de uma consulta concluída ou grava uma nova versão dela; a versão anterior nunca é sobrescrita e continua no histórico, com autor e data. Enviar os mesmos textos e códigos da versão atual não cria versão. Só o médico que a atendeu edita, até 24 horas depois da conclusão; depois disso, ou se a consulta não foi concluída, a resposta é `NOTE_LOCKED` e nada muda (depois do prazo, use um adendo). A evolução tem no máximo 20 versões (`NOTE_VERSION_LIMIT`). Campo ausente fica como está e texto vazio apaga o campo, mas a evolução precisa continuar com pelo menos um campo. O idioma do texto é detectado na gravação para a tradução na leitura. Em `diagnoses`, até 3 códigos CID-10 (hipótese ou confirmado) substituem os da versão atual; cada código com `addToProblems` (padrão) entra na lista de problemas do paciente, sem duplicar um problema ativo com o mesmo código. Pedidos de exame e retorno não mudam por aqui. Responde o registro atualizado; para os demais médicos, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 60 requisições por minuto por IP.
          */
         patch: operations["updateClinicalNote"];
         trace?: never;
@@ -2679,6 +2679,166 @@ export interface paths {
          */
         post: operations["startAppointmentVisit"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}/record/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver o histórico da evolução
+         * @description Todas as versões da evolução de uma consulta, da mais nova para a mais antiga, cada uma com autor, data e os textos completos, e os adendos com autor e data. Os textos livres vêm traduzidos para o idioma pedido. Abre para o médico que atendeu a consulta e para outro médico que tenha com o paciente uma consulta confirmada ou concluída que começou, ou cujo atendimento já foi iniciado, há no máximo 30 dias, a mesma regra dos resultados de exame sem exigir o tipo avaliação de exames; para os demais, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["getClinicalNoteHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}/record/addenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acrescentar um adendo à evolução
+         * @description Grava um adendo imutável (autor, data e texto) à evolução de uma consulta concluída. Só o médico que a atendeu acrescenta, e só depois de encerrado o prazo de edição de 24 horas (ou antes, se a evolução já chegou a 20 versões), sem prazo final; sem evolução registrada, antes disso ou se a consulta não foi concluída, a resposta é `ADDENDUM_LOCKED`. No máximo 20 adendos por consulta (`ADDENDUM_LIMIT`). O idioma do texto é detectado na gravação para a tradução na leitura. Responde o registro atualizado; para os demais médicos, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["addClinicalNoteAddendum"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Abrir o assistente
+         * @description Estado do assistente para a área aberta: se está ligado, se falta aceitar o aviso de primeiro uso, o uso do dia, as últimas mensagens da conversa e as sugestões da última resposta. Com o assistente desligado no servidor, responde `enabled: false` sem mensagens. `role` precisa ser um perfil da conta e `mode=reports` só vale com `role=admin`. Os cartões de confirmação trazem o estado atual da ação. Limite diário por conta: 50 mensagens na ajuda e 30 nos relatórios, contados no dia de São Paulo. Limite: 120 leituras por minuto por IP.
+         */
+        get: operations["getAssistantState"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aceitar o aviso do assistente
+         * @description Guarda que a conta leu o aviso de primeiro uso (as mensagens vão para o Gemini do Google, no plano gratuito, sem dados clínicos nem de contato). Vale para todos os modos e perfis da conta e repetir não tem efeito. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["acceptAssistantNotice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enviar uma mensagem ao assistente
+         * @description Envia a mensagem e devolve a do usuário e a resposta do assistente, sem streaming. O assistente lê as últimas 20 mensagens da conversa e pode usar até 3 rodadas de até 5 ferramentas; leituras viram cartões e alterações viram um cartão de confirmação, que só é executado em `/api/assistant/actions/{id}/confirm` e vence em 15 minutos. Links são removidos do texto: telas, downloads e ações vêm como botões. Exige o aviso aceito (`ASSISTANT_CONSENT_REQUIRED`) e uma mensagem por vez em cada conversa (`ASSISTANT_BUSY`). Cada mensagem conta no limite do dia, e a contagem é devolvida quando o modelo falha ou a conversa some. Limite diário por conta: 50 mensagens na ajuda e 30 nos relatórios, contados no dia de São Paulo. Limite: 20 mensagens por minuto por conta.
+         */
+        post: operations["sendAssistantMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant/actions/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirmar uma ação proposta
+         * @description Executa a ação do cartão de confirmação, sem chamar o modelo e sem contar no limite do dia. A confirmação é atômica e vale uma vez; o perfil da conta é conferido de novo na hora. Devolve a mensagem com o cartão de resultado: sucesso, falha (com o motivo) ou vencida, quando passaram 15 minutos. Ação de outra conta responde como inexistente. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["confirmAssistantAction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant/actions/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancelar uma ação proposta
+         * @description Descarta a ação do cartão de confirmação, sem chamar o modelo e sem contar no limite do dia. Devolve a mensagem com o cartão de cancelada, ou de vencida se o prazo já tinha passado. Ação de outra conta responde como inexistente. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["cancelAssistantAction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant/conversation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Começar uma nova conversa
+         * @description Apaga a conversa da área aberta, com as mensagens e as ações pendentes; o uso do dia não volta. Sem conversa, não tem efeito. Conversas paradas há 30 dias são apagadas sozinhas. Funciona mesmo com o assistente desligado. Limite: 60 requisições por minuto por IP.
+         */
+        delete: operations["resetAssistantConversation"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6677,6 +6837,10 @@ export interface components {
                 plan: string | null;
                 /** @description Orientações ao paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
                 patientInstructions: string | null;
+                /** @description Avaliação. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                assessment: string | null;
+                /** @description Se a evolução foi editada depois de gravada. */
+                edited: boolean;
                 /**
                  * Format: date-time
                  * @description Última edição da evolução.
@@ -7888,6 +8052,31 @@ export interface components {
              * @example Beber bastante água e evitar sal.
              */
             patientInstructions?: string;
+            /**
+             * @description Avaliação: hipóteses e diagnósticos, o "A" do SOAP. Privada: só médicos veem.
+             * @example Hipertensão arterial sem controle; descartar causa secundária.
+             */
+            assessment?: string;
+            /** @description Até 3 códigos CID-10 da avaliação. */
+            diagnoses?: {
+                /**
+                 * Format: uuid
+                 * @description Código CID-10 da busca `GET /api/icd-codes`.
+                 * @example 0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30
+                 */
+                icdCodeId: string;
+                /**
+                 * @description Hipótese (`hypothesis`) ou diagnóstico confirmado (`confirmed`).
+                 * @example hypothesis
+                 * @enum {string}
+                 */
+                verification: "hypothesis" | "confirmed";
+                /**
+                 * @description Se o código entra na lista de problemas do paciente (padrão: sim), com a mesma verificação. Um problema ativo com o mesmo código não é duplicado.
+                 * @example true
+                 */
+                addToProblems?: boolean;
+            }[];
         };
         /** @description Campos da evolução a mudar. Campo ausente fica como está; texto vazio apaga o campo. A evolução precisa continuar com pelo menos um campo preenchido. */
         UpdateClinicalNoteRequest: {
@@ -7911,6 +8100,31 @@ export interface components {
              * @example Beber bastante água e evitar sal.
              */
             patientInstructions?: string;
+            /**
+             * @description Avaliação: hipóteses e diagnósticos, o "A" do SOAP. Privada: só médicos veem.
+             * @example Hipertensão arterial sem controle; descartar causa secundária.
+             */
+            assessment?: string;
+            /** @description Os códigos CID-10 da avaliação, até 3; ausente mantém os atuais e lista vazia tira todos. */
+            diagnoses?: {
+                /**
+                 * Format: uuid
+                 * @description Código CID-10 da busca `GET /api/icd-codes`.
+                 * @example 0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30
+                 */
+                icdCodeId: string;
+                /**
+                 * @description Hipótese (`hypothesis`) ou diagnóstico confirmado (`confirmed`).
+                 * @example hypothesis
+                 * @enum {string}
+                 */
+                verification: "hypothesis" | "confirmed";
+                /**
+                 * @description Se o código entra na lista de problemas do paciente (padrão: sim), com a mesma verificação. Um problema ativo com o mesmo código não é duplicado.
+                 * @example true
+                 */
+                addToProblems?: boolean;
+            }[];
         };
         /** @description Registro do atendimento: evolução clínica, pedidos de exame e retorno sugerido, gravados na mesma transação da conclusão. */
         VisitRecordInput: {
@@ -7943,7 +8157,7 @@ export interface components {
                 note?: string;
             };
         };
-        /** @description Evolução clínica; só médicos veem os campos privados. */
+        /** @description Versão atual da evolução clínica; só médicos veem os campos privados. */
         ClinicalNote: {
             /** @description Queixa principal. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
             chiefComplaint: string | null;
@@ -7955,8 +8169,29 @@ export interface components {
             patientInstructions: string | null;
             /** Format: date-time */
             createdAt: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Quando a versão atual foi gravada.
+             */
             updatedAt: string;
+            /** @description Avaliação. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            assessment: string | null;
+            /** @description Códigos CID-10 da avaliação, na ordem informada. */
+            diagnoses: {
+                icd: components["schemas"]["IcdCode"];
+                /**
+                 * @example confirmed
+                 * @enum {string}
+                 */
+                verification: "hypothesis" | "confirmed";
+            }[];
+            /**
+             * @description Versão atual da evolução, a partir de 1.
+             * @example 2
+             */
+            version: number;
+            /** @description Se a evolução foi editada depois de gravada (versão maior que 1). */
+            edited: boolean;
         };
         VisitRecord: {
             /** @description Evolução; nula quando não foi registrada. */
@@ -8016,6 +8251,10 @@ export interface components {
             editableUntil: string | null;
             /** @description Se quem vê pode editar a evolução agora. */
             canEdit: boolean;
+            /** @description Adendos à evolução, do mais antigo para o mais novo. */
+            addenda: components["schemas"]["ClinicalNoteAddendum"][];
+            /** @description Se quem vê pode acrescentar um adendo agora: só quem atendeu, com a evolução registrada, depois do prazo de edição ou do limite de versões, até 20 adendos. */
+            canAddend: boolean;
         };
         CarePlan: {
             /** @description Exames pedidos e ainda não agendados, do mais novo para o mais antigo. */
@@ -8195,6 +8434,11 @@ export interface components {
              * @example (11) 98765-4321
              */
             phone?: null | "" | string;
+            /**
+             * @description Correção do CPF da pessoa, com ou sem pontuação; precisa ser válido e não pertencer a outra conta. A auditoria guarda só os valores antigo e novo mascarados.
+             * @example 529.982.247-25
+             */
+            cpf?: string;
         };
         IcdCode: {
             /** Format: uuid */
@@ -8699,6 +8943,8 @@ export interface components {
                     plan: string | null;
                     /** @description Orientações ao paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
                     patientInstructions: string | null;
+                    /** @description Avaliação. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                    assessment: string | null;
                 } | null;
                 /** @description Se existe evolução que o médico logado não pode ler (regra de `GET /api/appointments/{id}/record`). */
                 noteHidden: boolean;
@@ -8719,6 +8965,462 @@ export interface components {
             problems: components["schemas"]["Problem"][];
             /** @description Medicamentos em uso. */
             medications: components["schemas"]["Medication"][];
+        };
+        /** @description Adendo à evolução: texto imutável com autor e data, acrescentado depois do prazo de edição. */
+        ClinicalNoteAddendum: {
+            /** Format: uuid */
+            id: string;
+            author: {
+                /** Format: uuid */
+                id: string;
+                /** @example Dr. Carlos Mendes */
+                fullName: string;
+            };
+            /** @description Texto do adendo. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            text: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ClinicalNoteHistory: {
+            /** @description Todas as versões da evolução, da mais nova para a mais antiga. */
+            versions: {
+                /**
+                 * @description Número da versão, a partir de 1.
+                 * @example 2
+                 */
+                version: number;
+                author: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @example Dr. Carlos Mendes */
+                    fullName: string;
+                };
+                /** @description Queixa principal. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                chiefComplaint: string | null;
+                /** @description Achados. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                findings: string | null;
+                /** @description Conduta. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                plan: string | null;
+                /** @description Orientações ao paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                patientInstructions: string | null;
+                /** @description Avaliação. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                assessment: string | null;
+                /** @description Códigos CID-10 da avaliação, na ordem informada. */
+                diagnoses: {
+                    icd: components["schemas"]["IcdCode"];
+                    /**
+                     * @example confirmed
+                     * @enum {string}
+                     */
+                    verification: "hypothesis" | "confirmed";
+                }[];
+                /**
+                 * Format: date-time
+                 * @description Quando esta versão foi gravada.
+                 */
+                createdAt: string;
+            }[];
+            /** @description Adendos, do mais antigo para o mais novo. */
+            addenda: components["schemas"]["ClinicalNoteAddendum"][];
+        };
+        ClinicalNoteAddendumInput: {
+            /**
+             * @description Texto do adendo. Depois de gravado, não muda nem sai.
+             * @example Paciente retornou com o resultado do hemograma, sem alterações.
+             */
+            text: string;
+        };
+        /** @description O que o botão faz: abrir uma tela (`navigate`), baixar um arquivo (`download`), enviar um texto como nova mensagem (`prompt`) ou aplicar o período na página de relatórios (`apply-period`, só em relatórios). */
+        AssistantButtonAction: {
+            /** @enum {string} */
+            type: "navigate";
+            /**
+             * @description Chave da tela no cliente, nunca uma URL. Paciente: `patient.*`; médico: `doctor.*`; administrador: `admin.*`; todos: `notifications`. As telas de um registro (`patient.reschedule-appointment`, `patient.reschedule-exam`, `patient.exam-result`, `doctor.patient`, `admin.user`) recebem `params.id`.
+             * @example patient.bookings
+             * @enum {string}
+             */
+            screen: "patient.home" | "patient.bookings" | "patient.new-appointment" | "patient.new-exam" | "patient.health" | "patient.profile" | "patient.reschedule-appointment" | "patient.reschedule-exam" | "patient.exam-result" | "doctor.home" | "doctor.agenda" | "doctor.availability" | "doctor.profile" | "doctor.patient" | "admin.home" | "admin.users" | "admin.user" | "admin.reports" | "admin.settings" | "admin.audit" | "admin.profile" | "notifications";
+            /**
+             * @description Parâmetros da tela, como `id`.
+             * @example {
+             *       "id": "0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30"
+             *     }
+             */
+            params?: {
+                [key: string]: string;
+            };
+        } | {
+            /** @enum {string} */
+            type: "download";
+            /**
+             * @example exam-result
+             * @enum {string}
+             */
+            resource: "exam-result" | "clinical-document";
+            /**
+             * Format: uuid
+             * @example 0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30
+             */
+            id: string;
+        } | {
+            /** @enum {string} */
+            type: "prompt";
+            /**
+             * @description Enviado como nova mensagem do usuário.
+             * @example Quais horários há amanhã?
+             */
+            text: string;
+        } | {
+            /** @enum {string} */
+            type: "apply-period";
+            /**
+             * Format: date
+             * @description Primeiro dia, no fuso de São Paulo.
+             * @example 2026-11-23
+             */
+            from: string;
+            /**
+             * Format: date
+             * @description Último dia, incluído.
+             * @example 2026-11-27
+             */
+            to: string;
+        };
+        AssistantButton: {
+            /** @example Ver agendamentos */
+            label: string;
+            action: components["schemas"]["AssistantButtonAction"];
+        };
+        /** @description Grupo de botões de ação. */
+        AssistantButtonsCard: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "buttons";
+            buttons: components["schemas"]["AssistantButton"][];
+        };
+        /** @description Ação proposta pelo assistente, que só acontece quando o usuário confirma. */
+        AssistantConfirmCard: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "confirm";
+            /**
+             * Format: uuid
+             * @description Ação a confirmar ou cancelar.
+             */
+            actionId: string;
+            /** @example Agendar consulta */
+            title: string;
+            /**
+             * @example [
+             *       {
+             *         "label": "Data",
+             *         "value": "25/11/2026 às 14:00"
+             *       }
+             *     ]
+             */
+            fields: {
+                label: string;
+                value: string;
+            }[];
+            /**
+             * @description Estado atual da ação, lido na hora: pendente (`pending`), confirmada (`confirmed`), cancelada (`cancelled`), vencida (`expired`) ou com falha (`failed`).
+             * @example pending
+             * @enum {string}
+             */
+            state: "pending" | "confirmed" | "cancelled" | "expired" | "failed";
+        };
+        /** @description Resultado de uma ação confirmada, cancelada ou vencida. */
+        AssistantResultCard: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "result";
+            /**
+             * @example success
+             * @enum {string}
+             */
+            tone: "success" | "error" | "info";
+            /** @example Consulta agendada */
+            title: string;
+            text?: string;
+            buttons?: components["schemas"]["AssistantButton"][];
+        };
+        /** @description Lista de registros, como agendamentos ou avisos. */
+        AssistantListCard: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "list";
+            title: string;
+            items: {
+                id: string;
+                title: string;
+                subtitle?: string;
+                meta?: string;
+                badge?: {
+                    label: string;
+                    /** @enum {string} */
+                    tone: "neutral" | "info" | "success" | "warning" | "error";
+                };
+                buttons?: components["schemas"]["AssistantButton"][];
+            }[];
+            /** @description Texto para a lista vazia. */
+            empty?: string;
+        };
+        /** @description Número de um período, calculado no servidor, com a comparação opcional. */
+        AssistantMetricCard: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "metric";
+            title: string;
+            /**
+             * @description Como mostrar o número: contagem (`count`), porcentagem de 0 a 100 (`percent`), nota de 1 a 5 (`rating`), horas (`hours`) ou dias (`days`).
+             * @example count
+             * @enum {string}
+             */
+            format: "count" | "percent" | "rating" | "hours" | "days";
+            value: number;
+            current: {
+                /**
+                 * Format: date
+                 * @description Primeiro dia, no fuso de São Paulo.
+                 * @example 2026-11-23
+                 */
+                from: string;
+                /**
+                 * Format: date
+                 * @description Último dia, incluído.
+                 * @example 2026-11-27
+                 */
+                to: string;
+            };
+            previous?: {
+                /**
+                 * Format: date
+                 * @description Primeiro dia, no fuso de São Paulo.
+                 * @example 2026-11-23
+                 */
+                from: string;
+                /**
+                 * Format: date
+                 * @description Último dia, incluído.
+                 * @example 2026-11-27
+                 */
+                to: string;
+                value: number;
+            };
+            /** @description Variação contra o período anterior; `percent` é nulo quando o anterior é zero. */
+            delta?: {
+                absolute: number;
+                percent: number | null;
+            };
+            /**
+             * @description Se subir é bom (`up`) ou ruim (`down`).
+             * @enum {string}
+             */
+            better: "up" | "down";
+        };
+        /** @description Gráfico de linhas ou barras. */
+        AssistantChartCard: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "chart";
+            title: string;
+            /** @enum {string} */
+            kind: "line" | "bar";
+            /**
+             * @description Como mostrar o número: contagem (`count`), porcentagem de 0 a 100 (`percent`), nota de 1 a 5 (`rating`), horas (`hours`) ou dias (`days`).
+             * @example count
+             * @enum {string}
+             */
+            format: "count" | "percent" | "rating" | "hours" | "days";
+            series: {
+                label: string;
+                points: {
+                    label: string;
+                    value: number;
+                }[];
+            }[];
+        };
+        /** @description Tabela; cada linha usa as chaves de `columns`. */
+        AssistantTableCard: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "table";
+            title: string;
+            columns: {
+                key: string;
+                label: string;
+                /**
+                 * @description Como mostrar o número: contagem (`count`), porcentagem de 0 a 100 (`percent`), nota de 1 a 5 (`rating`), horas (`hours`) ou dias (`days`).
+                 * @example count
+                 * @enum {string}
+                 */
+                format?: "count" | "percent" | "rating" | "hours" | "days";
+            }[];
+            rows: {
+                [key: string]: string | number | null;
+            }[];
+        };
+        /** @description O que mudou no período, em tópicos. */
+        AssistantInsightsCard: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "insights";
+            period: {
+                /**
+                 * Format: date
+                 * @description Primeiro dia, no fuso de São Paulo.
+                 * @example 2026-11-23
+                 */
+                from: string;
+                /**
+                 * Format: date
+                 * @description Último dia, incluído.
+                 * @example 2026-11-27
+                 */
+                to: string;
+            };
+            items: {
+                /** @enum {string} */
+                tone: "positive" | "negative" | "neutral";
+                title: string;
+                text: string;
+                /** @description Pergunta para detalhar o ponto. */
+                prompt: string;
+            }[];
+        };
+        /** @description Cartão mostrado junto da resposta; o tipo vem em `type`. */
+        AssistantCard: components["schemas"]["AssistantButtonsCard"] | components["schemas"]["AssistantConfirmCard"] | components["schemas"]["AssistantResultCard"] | components["schemas"]["AssistantListCard"] | components["schemas"]["AssistantMetricCard"] | components["schemas"]["AssistantChartCard"] | components["schemas"]["AssistantTableCard"] | components["schemas"]["AssistantInsightsCard"];
+        /**
+         * @example {
+         *       "mode": "help",
+         *       "role": "patient",
+         *       "text": "Quais são meus próximos agendamentos?",
+         *       "context": {
+         *         "screen": "patient.home"
+         *       }
+         *     }
+         */
+        SendAssistantMessageRequest: {
+            /**
+             * @description Ajuda geral (`help`) ou perguntas sobre os relatórios (`reports`, só administradores).
+             * @example help
+             * @enum {string}
+             */
+            mode: "help" | "reports";
+            /**
+             * @description Perfil da área aberta no cliente; precisa ser um perfil da conta.
+             * @example patient
+             * @enum {string}
+             */
+            role: "patient" | "doctor" | "admin";
+            /**
+             * @description Pergunta ou pedido do usuário.
+             * @example Quais são meus próximos agendamentos?
+             */
+            text: string;
+            /** @description O que o usuário está vendo, para o assistente entender a pergunta. */
+            context?: {
+                /**
+                 * @description Tela aberta no cliente.
+                 * @example patient.home
+                 * @enum {string}
+                 */
+                screen?: "patient.home" | "patient.bookings" | "patient.new-appointment" | "patient.new-exam" | "patient.health" | "patient.profile" | "patient.reschedule-appointment" | "patient.reschedule-exam" | "patient.exam-result" | "doctor.home" | "doctor.agenda" | "doctor.availability" | "doctor.profile" | "doctor.patient" | "admin.home" | "admin.users" | "admin.user" | "admin.reports" | "admin.settings" | "admin.audit" | "admin.profile" | "notifications";
+                /** @description Período aberto na página de relatórios. */
+                period?: {
+                    /**
+                     * Format: date
+                     * @description Primeiro dia, no fuso de São Paulo.
+                     * @example 2026-11-23
+                     */
+                    from: string;
+                    /**
+                     * Format: date
+                     * @description Último dia, incluído.
+                     * @example 2026-11-27
+                     */
+                    to: string;
+                };
+            };
+        };
+        /** @description Uso do dia; confirmar e cancelar ações não contam. */
+        AssistantUsage: {
+            /**
+             * @description Mensagens enviadas hoje neste modo (dia no fuso de São Paulo).
+             * @example 3
+             */
+            used: number;
+            /**
+             * @description Limite diário de mensagens deste modo.
+             * @example 50
+             */
+            limit: number;
+        };
+        AssistantMessage: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Quem escreveu: o usuário (`user`) ou o assistente (`model`).
+             * @enum {string}
+             */
+            author: "user" | "model";
+            /**
+             * @description Texto em markdown simples, sem links; pode ser vazio quando a mensagem só traz cartões.
+             * @example Você tem uma consulta amanhã às 14:00.
+             */
+            text: string;
+            cards: components["schemas"]["AssistantCard"][];
+            /**
+             * @description Até 3 respostas sugeridas para o usuário tocar.
+             * @example [
+             *       "Remarcar"
+             *     ]
+             */
+            suggestions: string[];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AssistantState: {
+            /**
+             * @description Se o assistente está ligado no servidor.
+             * @example true
+             */
+            enabled: boolean;
+            /**
+             * @description Se o usuário ainda precisa aceitar o aviso de primeiro uso.
+             * @example false
+             */
+            consentRequired: boolean;
+            usage: components["schemas"]["AssistantUsage"];
+            /** @description Últimas 50 mensagens da conversa, da mais antiga para a mais nova. */
+            messages: components["schemas"]["AssistantMessage"][];
+            /** @description Sugestões da última resposta do assistente; com a conversa vazia, perguntas iniciais do perfil no idioma da requisição. */
+            suggestions: string[];
+        };
+        AssistantReply: {
+            /** @description Mensagens novas: a do usuário e a resposta do assistente. */
+            messages: components["schemas"]["AssistantMessage"][];
+            usage: components["schemas"]["AssistantUsage"];
+        };
+        AssistantActionResult: {
+            /** @description Mensagem do assistente com o cartão de resultado. */
+            messages: components["schemas"]["AssistantMessage"][];
         };
     };
     responses: never;
@@ -8778,7 +9480,7 @@ export interface operations {
                 /** @description Último dia, incluído, no fuso de São Paulo. */
                 to?: string;
                 /** @description Só registros desta ação, entre as do catálogo. */
-                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "user.data_exported" | "user.anonymized" | "patient_chart.read" | "unit_closure.created" | "unit_closure.deleted" | "unit_closure.bookings_cancelled" | "clinical_document.issued" | "clinical_document.revoked" | "clinical_document.read" | "clinical_note.created" | "clinical_note.updated" | "clinical_note.read" | "allergy.created" | "allergy.updated" | "allergy.confirmed" | "allergy.removed" | "allergy_statement.updated" | "problem.created" | "problem.updated" | "problem.removed" | "medication.created" | "medication.updated" | "medication.confirmed" | "medication.removed" | "clinical_document.signed" | "appointment.arrived" | "appointment.arrival_undone" | "appointment.started";
+                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "user.data_exported" | "user.anonymized" | "patient_chart.read" | "unit_closure.created" | "unit_closure.deleted" | "unit_closure.bookings_cancelled" | "clinical_document.issued" | "clinical_document.revoked" | "clinical_document.read" | "clinical_note.created" | "clinical_note.updated" | "clinical_note.read" | "clinical_note.history_read" | "clinical_note.addendum_created" | "allergy.created" | "allergy.updated" | "allergy.confirmed" | "allergy.removed" | "allergy_statement.updated" | "problem.created" | "problem.updated" | "problem.removed" | "medication.created" | "medication.updated" | "medication.confirmed" | "medication.removed" | "clinical_document.signed" | "appointment.arrived" | "appointment.arrival_undone" | "appointment.started";
                 /** @description Só ações feitas por esta conta. */
                 actorId?: string;
                 /** @description Só registros deste tipo de item, como `user`, `unit` ou `settings`. */
@@ -9738,7 +10440,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`) ou é a conta de exemplo, que não faz alterações que a restauração diária não desfaz (`EXAMPLE_ACCOUNT_RESTRICTED`). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -9746,8 +10448,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Você não tem acesso a esta área.",
-                     *       "code": "FORBIDDEN"
+                     *       "message": "A conta de exemplo não pode fazer alterações que a restauração diária não desfaz.",
+                     *       "code": "EXAMPLE_ACCOUNT_RESTRICTED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -9768,7 +10470,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflito com o estado atual (`ACCOUNT_ANONYMIZED`). */
+            /** @description Conflito com o estado atual (`ACCOUNT_ANONYMIZED`, `CPF_TAKEN`). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -12301,7 +13003,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Um dos exames pedidos não está ativo no catálogo (`EXAM_TYPE_UNAVAILABLE`); nada é gravado. */
+            /** @description Um dos exames pedidos não está ativo no catálogo (`EXAM_TYPE_UNAVAILABLE`) ou um código CID-10 não existe (`ICD_CODE_UNAVAILABLE`); nada é gravado. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -23361,7 +24063,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflito com o estado atual (`NOTE_LOCKED`). */
+            /** @description Conflito com o estado atual (`NOTE_LOCKED`, `NOTE_VERSION_LIMIT`). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -23379,7 +24081,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description A evolução ficaria sem nenhum campo (`NOTE_REQUIRED`). */
+            /** @description A evolução ficaria sem nenhum campo (`NOTE_REQUIRED`) ou um código CID-10 não existe (`ICD_CODE_UNAVAILABLE`). */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -27248,6 +27950,956 @@ export interface operations {
                      *       "fields": {
                      *         "_root": "Esta consulta mudou ou o atendimento já avançou. Atualize a página."
                      *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getClinicalNoteHistory: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Histórico da evolução. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClinicalNoteHistory"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Consulta não encontrada.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    addClinicalNoteAddendum: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ClinicalNoteAddendumInput"];
+            };
+        };
+        responses: {
+            /** @description Adendo gravado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitRecord"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Consulta não encontrada.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ADDENDUM_LOCKED`, `ADDENDUM_LIMIT`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Só quem atendeu acrescenta adendos a uma evolução já registrada, depois do prazo de edição ou do limite de versões.",
+                     *       "code": "ADDENDUM_LOCKED",
+                     *       "fields": {
+                     *         "_root": "Só quem atendeu acrescenta adendos a uma evolução já registrada, depois do prazo de edição ou do limite de versões."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getAssistantState: {
+        parameters: {
+            query: {
+                /** @description Ajuda geral (`help`) ou perguntas sobre os relatórios (`reports`, só administradores). */
+                mode: "help" | "reports";
+                /** @description Perfil da área aberta no cliente; precisa ser um perfil da conta. */
+                role: "patient" | "doctor" | "admin";
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Estado do assistente. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantState"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    acceptAssistantNotice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Aviso aceito. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description O assistente está desligado no servidor (`ASSISTANT_DISABLED`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O Assistente Saúde+ está desligado no momento.",
+                     *       "code": "ASSISTANT_DISABLED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    sendAssistantMessage: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SendAssistantMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Mensagens novas e uso do dia. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantReply"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Falta aceitar o aviso de primeiro uso (`ASSISTANT_CONSENT_REQUIRED`), outra mensagem desta conversa ainda está em andamento (`ASSISTANT_BUSY`) ou a conversa foi apagada enquanto a resposta era gerada (`ASSISTANT_CONVERSATION_RESET`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Leia e aceite o aviso do assistente antes de conversar.",
+                     *       "code": "ASSISTANT_CONSENT_REQUIRED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de mensagens do dia atingido (`ASSISTANT_DAILY_LIMIT`) ou muitas requisições seguidas (`TOO_MANY_REQUESTS`). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você chegou ao limite de mensagens de hoje. Amanhã dá para conversar de novo.",
+                     *       "code": "ASSISTANT_DAILY_LIMIT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Os dois modelos falharam, por exemplo por cota esgotada (`ASSISTANT_UNAVAILABLE`), ou o assistente está desligado (`ASSISTANT_DISABLED`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O assistente está muito procurado agora. Tente de novo em alguns minutos.",
+                     *       "code": "ASSISTANT_UNAVAILABLE"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    confirmAssistantAction: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Mensagem com o resultado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantActionResult"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Ação não encontrada.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A ação já foi confirmada, cancelada ou vencida (`ASSISTANT_ACTION_RESOLVED`), outra mensagem desta conversa ainda está em andamento (`ASSISTANT_BUSY`) ou a conversa foi apagada (`ASSISTANT_CONVERSATION_RESET`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Esta ação já foi resolvida.",
+                     *       "code": "ASSISTANT_ACTION_RESOLVED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description O assistente está desligado no servidor (`ASSISTANT_DISABLED`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O Assistente Saúde+ está desligado no momento.",
+                     *       "code": "ASSISTANT_DISABLED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancelAssistantAction: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Mensagem com o resultado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantActionResult"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Ação não encontrada.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A ação já foi confirmada, cancelada ou vencida (`ASSISTANT_ACTION_RESOLVED`), outra mensagem desta conversa ainda está em andamento (`ASSISTANT_BUSY`) ou a conversa foi apagada (`ASSISTANT_CONVERSATION_RESET`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Esta ação já foi resolvida.",
+                     *       "code": "ASSISTANT_ACTION_RESOLVED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description O assistente está desligado no servidor (`ASSISTANT_DISABLED`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O Assistente Saúde+ está desligado no momento.",
+                     *       "code": "ASSISTANT_DISABLED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    resetAssistantConversation: {
+        parameters: {
+            query: {
+                /** @description Ajuda geral (`help`) ou perguntas sobre os relatórios (`reports`, só administradores). */
+                mode: "help" | "reports";
+                /** @description Perfil da área aberta no cliente; precisa ser um perfil da conta. */
+                role: "patient" | "doctor" | "admin";
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Conversa apagada. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];

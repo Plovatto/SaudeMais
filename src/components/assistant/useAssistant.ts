@@ -52,10 +52,16 @@ export function useAssistantConversation(scope: AssistantScope) {
     client.setQueryData<AssistantState>(key, (current) => current && change(current));
 
   const append = (messages: AssistantMessage[]) =>
-    update((current) => ({
-      ...current,
-      messages: [...current.messages.filter((message) => !isPendingMessage(message)), ...messages],
-    }));
+    update((current) => {
+      const added = new Set(messages.map((message) => message.id));
+      return {
+        ...current,
+        messages: [
+          ...current.messages.filter((message) => !isPendingMessage(message) && !added.has(message.id)),
+          ...messages,
+        ],
+      };
+    });
 
   const refreshWhenStale = (error: unknown) => {
     if (error instanceof ApiError && STALE_CODES.has(error.code))

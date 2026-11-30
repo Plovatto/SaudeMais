@@ -33,4 +33,9 @@ describe('Markdown', () => {
     expect(container.textContent).toBe('Veja o site aqui alert(1)');
     expect(container.textContent).not.toContain('https://');
   });
+
+  it('drops tags rebuilt from nested fragments', () => {
+    const { container } = render(<Markdown text={'oi <<b>script>alert(1)'} />);
+    expect(container.textContent).toBe('oi alert(1)');
+  });
 });

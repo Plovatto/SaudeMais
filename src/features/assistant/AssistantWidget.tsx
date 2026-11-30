@@ -80,6 +80,7 @@ export function AssistantWidget({ role, flow = false }: AssistantWidgetProps) {
       <button
         ref={launcherRef}
         type="button"
+        data-assistant-launcher
         aria-label={floating ? t('launcher.close') : t('launcher.open')}
         aria-expanded={open}
         aria-haspopup="dialog"

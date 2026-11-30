@@ -1,0 +1,41 @@
+{
+  "edited": "Edited",
+  "diagnoses": {
+    "title": "ICD-10",
+    "list": "ICD-10 codes of the assessment",
+    "remove": "Remove {{code}}",
+    "addToProblems": "Add to the problem list",
+    "limit": "Up to {{max}} codes per note."
+  },
+  "history": {
+    "action": "History",
+    "title": "Clinical note history",
+    "description": "Every edit creates a new version; none is ever deleted.",
+    "versions": "Versions",
+    "addenda": "Addenda",
+    "version": "Version {{version}}",
+    "current": "Current",
+    "byOn": "{{author}} · {{date}}",
+    "noAddenda": "No addenda.",
+    "loading": "Loading the history."
+  },
+  "addendum": {
+    "action": "Add addendum",
+    "title": "Add addendum",
+    "description": "The editing window is over. The addendum keeps your name and the date and cannot be changed.",
+    "label": "Addendum",
+    "required": "Write the addendum.",
+    "save": "Save addendum",
+    "saving": "Saving",
+    "saved": "Addendum saved.",
+    "cancel": "Cancel",
+    "list": "Addenda",
+    "byOn": "{{author}} · {{date}}"
+  },
+  "context": {
+    "title": "Patient summary",
+    "open": "Patient summary",
+    "show": "Show the patient summary",
+    "hide": "Hide the patient summary"
+  }
+}

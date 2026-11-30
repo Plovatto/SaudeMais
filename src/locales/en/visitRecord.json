@@ -15,9 +15,10 @@
   "note": {
     "chiefComplaint": "Chief complaint",
     "findings": "Exam findings",
+    "assessment": "Assessment",
     "plan": "Plan",
     "patientInstructions": "Instructions for the patient",
-    "privateHint": "Complaint, findings and plan are visible only to doctors.",
+    "privateHint": "Complaint, findings, assessment and plan are visible only to doctors.",
     "instructionsHint": "The patient sees this text on the booking."
   },
   "exams": {
@@ -44,7 +45,8 @@
   "errors": {
     "daysFormat": "Enter the time frame in whole days.",
     "daysRange": "The follow-up is {{min}} to {{max}} days away.",
-    "noteRequired": "Fill in at least one field of the clinical note."
+    "noteRequired": "Fill in at least one field of the clinical note.",
+    "diagnosesNeedText": "Write the assessment to save the ICD-10 codes."
   },
   "record": {
     "title": "Visit record",

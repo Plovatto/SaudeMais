@@ -3,7 +3,15 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { AssistantCard, AssistantMessage, AssistantState } from '@components/assistant/assistant-types';
 import type * as EnvModule from '@config/env';
-import { apiError, renderApp, serveApi, type ApiRoute, type MockResponse } from '@/test/render-app';
+import { queryKeys } from '@lib/query-keys';
+import {
+  apiError,
+  holdRequests,
+  renderApp,
+  serveApi,
+  type ApiRoute,
+  type MockResponse,
+} from '@/test/render-app';
 
 vi.mock('@config/env', async (importOriginal) => {
   const actual = await importOriginal<typeof EnvModule>();
@@ -311,5 +319,66 @@ describe('assistant widget', { timeout: 15_000 }, () => {
       expect(screen.queryByRole('dialog', { name: 'Assistente Saúde+' })).not.toBeInTheDocument(),
     );
     expect(screen.getByRole('button', { name: 'Abrir o Assistente Saúde+' })).toHaveFocus();
+  });
+
+  it('stays hidden without errors when the API has no assistant yet', async () => {
+    const { calls } = serveAssistant(state(), {
+      '/api/assistant/state': () => apiError(404, 'NOT_FOUND'),
+    });
+    renderApp('/paciente/perfil');
+    await waitFor(() => expect(calls.some(({ url }) => url.pathname === '/api/assistant/state')).toBe(true), {
+      timeout: 10_000,
+    });
+    expect(screen.queryByRole('button', { name: 'Abrir o Assistente Saúde+' })).not.toBeInTheDocument();
+  });
+
+  it('shows each message once when the conversation reloads while a reply is on the way', async () => {
+    let current = state();
+    const { calls, fetchMock } = serveAssistant(current, {
+      '/api/assistant/state': () => ok(current),
+      '/api/assistant/messages': () =>
+        ok({ messages: [question('m1', 'Oi'), reply('m2', 'Olá!')], usage: { used: 4, limit: 50 } }),
+    });
+    const held = holdRequests(
+      fetchMock,
+      (path, method) => method === 'POST' && path === '/api/assistant/messages',
+    );
+    const { queryClient } = renderApp('/paciente/perfil');
+    const assistant = await openAssistant();
+    await userEvent.type(assistant.getByRole('textbox', { name: 'Mensagem para o assistente' }), 'Oi{Enter}');
+    await waitFor(() => expect(held).toHaveLength(1));
+
+    current = state({ messages: [question('m1', 'Oi'), reply('m2', 'Olá!')] });
+    const loads = calls.filter(({ url }) => url.pathname === '/api/assistant/state').length;
+    await queryClient.invalidateQueries({ queryKey: queryKeys.assistant.all });
+    expect(calls.filter(({ url }) => url.pathname === '/api/assistant/state').length).toBeGreaterThan(loads);
+    held[0]?.release();
+
+    const log = within(await assistant.findByRole('list', { name: 'Conversa com o assistente' }));
+    await waitFor(() => expect(log.getAllByRole('listitem')).toHaveLength(2));
+    expect(log.getAllByText('Olá!')).toHaveLength(1);
+  });
+
+  it('keeps the draft and sends nothing while a new conversation is starting', async () => {
+    const { calls, fetchMock } = serveAssistant(
+      state({ messages: [question('m1', 'Oi'), reply('m2', 'Olá!')] }),
+      {
+        '/api/assistant/conversation': () => ok(),
+      },
+    );
+    const held = holdRequests(
+      fetchMock,
+      (path, method) => method === 'DELETE' && path === '/api/assistant/conversation',
+    );
+    renderApp('/paciente/perfil');
+    const assistant = await openAssistant();
+    await userEvent.click(assistant.getByRole('button', { name: 'Nova conversa' }));
+    await waitFor(() => expect(held).toHaveLength(1));
+
+    const input = assistant.getByRole('textbox', { name: 'Mensagem para o assistente' });
+    await userEvent.type(input, 'Outra pergunta{Enter}');
+    expect(input).toHaveValue('Outra pergunta');
+    expect(calls.some(({ url }) => url.pathname === '/api/assistant/messages')).toBe(false);
+    held[0]?.release();
   });
 });

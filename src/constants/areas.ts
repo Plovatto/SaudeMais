@@ -69,6 +69,7 @@ function defineArea(role: Role, fields: AreaFields): Area {
 const PROFILE = 'perfil';
 export const BOOK_APPOINTMENT_PATH = 'consultas/nova';
 export const BOOK_EXAM_PATH = 'exames/novo';
+export const MY_HEALTH_PAGE = 'saude';
 
 const profilePage: AreaPage = { path: PROFILE, title: 'pages.profile' };
 
@@ -104,7 +105,7 @@ export const areas: Record<Role, Area> = {
         nav: { label: 'pages.bookExam', icon: LuFlaskConical },
       },
       {
-        path: 'saude',
+        path: MY_HEALTH_PAGE,
         title: 'pages.myHealth',
         parent: '',
         nav: { label: 'pages.myHealth', short: 'pages.myHealthShort', icon: LuClipboardList },
@@ -246,7 +247,7 @@ export const notificationsUrl = (role: Role) => `${NOTIFICATIONS_PATH}?${AREA_PA
 
 export const PATIENT_BOOKINGS_PATH = `${areas.patient.base}/agendamentos`;
 
-export const MY_HEALTH_PATH = `${areas.patient.base}/saude`;
+export const MY_HEALTH_PATH = `${areas.patient.base}/${MY_HEALTH_PAGE}`;
 
 export const TAB_PARAM = 'aba';
 

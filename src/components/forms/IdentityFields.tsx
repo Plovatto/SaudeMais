@@ -1,4 +1,4 @@
-import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
+import type { FieldValues, Path, UseFormRegisterReturn, UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { LuCake, LuIdCard, LuLock, LuPersonStanding } from 'react-icons/lu';
 import { FormDropdown } from '@components/forms/FormFields';
@@ -36,24 +36,7 @@ export function IdentityFields<T extends FieldValues>({
           hint={t('fields.cpfLockedHint')}
         />
       ) : (
-        <Input
-          label={t('fields.cpf')}
-          inputMode="numeric"
-          autoComplete="off"
-          placeholder={t('fields.cpfPlaceholder')}
-          hint={t('fields.cpfHint')}
-          icon={<LuIdCard />}
-          error={errors.cpf}
-          {...cpf}
-          onChange={(event) => {
-            const input = event.target;
-            const typed = cpfDigits(input.value.slice(0, input.selectionStart ?? input.value.length)).length;
-            input.value = formatCpf(input.value);
-            const caret = caretAfterDigits(input.value, typed);
-            input.setSelectionRange(caret, caret);
-            void cpf.onChange(event);
-          }}
-        />
+        <CpfInput registration={cpf} label={t('fields.cpf')} hint={t('fields.cpfHint')} error={errors.cpf} />
       )}
       <FormDropdown
         control={form.control}
@@ -75,6 +58,37 @@ export function IdentityFields<T extends FieldValues>({
         {...form.register(names.birthDate)}
       />
     </>
+  );
+}
+
+export interface CpfInputProps {
+  registration: UseFormRegisterReturn;
+  label: string;
+  hint: string;
+  error: string | undefined;
+}
+
+export function CpfInput({ registration, label, hint, error }: CpfInputProps) {
+  const { t } = useTranslation('identity');
+  return (
+    <Input
+      label={label}
+      inputMode="numeric"
+      autoComplete="off"
+      placeholder={t('fields.cpfPlaceholder')}
+      hint={hint}
+      icon={<LuIdCard />}
+      error={error}
+      {...registration}
+      onChange={(event) => {
+        const input = event.target;
+        const typed = cpfDigits(input.value.slice(0, input.selectionStart ?? input.value.length)).length;
+        input.value = formatCpf(input.value);
+        const caret = caretAfterDigits(input.value, typed);
+        input.setSelectionRange(caret, caret);
+        void registration.onChange(event);
+      }}
+    />
   );
 }
 

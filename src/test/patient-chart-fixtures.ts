@@ -99,7 +99,9 @@ export const encounters: Encounter[] = [
       chiefComplaint: 'Dor no peito ao subir escadas',
       findings: null,
       plan: 'Pedir hemograma e retorno em 40 dias',
+      assessment: null,
       patientInstructions: 'Caminhar 30 minutos por dia',
+      edited: false,
       updatedAt: '2026-11-10T13:40:00.000Z',
     },
     examRequests: [
