@@ -154,13 +154,13 @@ export function ReportsAssistant({ control, period, onApplyPeriod, toggleRef }: 
   const { open, docked, setOpen } = control;
   const dockOpen = open && docked;
   const presence = usePresence(dockOpen, MOTION_MS.baseExit);
-  const wasOpen = useRef<boolean | undefined>(undefined);
+  const previous = useRef<{ open: boolean; docked: boolean } | undefined>(undefined);
 
   useEffect(() => {
     if (!control.available) return;
-    const before = wasOpen.current;
-    wasOpen.current = dockOpen;
-    if (before === undefined || before === dockOpen || !docked) return;
+    const before = previous.current;
+    previous.current = { open: dockOpen, docked };
+    if (!before?.docked || !docked || before.open === dockOpen) return;
     const target = dockOpen ? (consentRef.current ?? inputRef.current) : toggleRef.current;
     target?.focus({ preventScroll: true });
   }, [control.available, dockOpen, docked, toggleRef]);
