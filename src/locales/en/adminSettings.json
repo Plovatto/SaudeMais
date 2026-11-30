@@ -470,7 +470,9 @@
   },
   "integrations": {
     "title": "Integrations",
-    "description": "API keys for the lab to send exam results.",
+    "description": "API keys for the lab to send exam results and for the digital signature provider to sign prescriptions and certificates.",
+    "scopeLegend": "What the key can do",
+    "scopes": { "lab": "Lab", "signature": "Digital signature" },
     "add": "Add integration",
     "create": "New integration",
     "pages": "Integration pages",

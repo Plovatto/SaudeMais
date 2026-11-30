@@ -22,6 +22,11 @@ const ISSUED = {
   attendance_declaration: 'declaration.issued',
 } as const satisfies Record<DocumentKind, string>;
 
+const issuedKey = (body: IssueDocumentBody) =>
+  body.kind === 'prescription' && body.content.type === 'special_control'
+    ? 'prescription.issuedHeld'
+    : ISSUED[body.kind];
+
 export interface IssueDocumentDrawerProps {
   appointment: DoctorAppointment;
   kind: DocumentKind | null;
@@ -51,7 +56,7 @@ export function IssueDocumentDrawer({
       await documentsApi.issue(appointment.id, body);
       onIssued();
       onClose();
-      show({ tone: 'success', message: t(ISSUED[body.kind]) });
+      show({ tone: 'success', message: t(issuedKey(body)) });
     } finally {
       setSubmitting(false);
       await queryClient.invalidateQueries({ queryKey: queryKeys.documents.appointmentAll(appointment.id) });
