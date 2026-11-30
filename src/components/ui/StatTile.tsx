@@ -137,7 +137,6 @@ export function StatTile({
           className={cx(
             'text-text leading-[1.15] font-[650] tracking-[-0.02em] tabular-nums',
             compact ? 'text-[1.375rem]' : 'text-[1.75rem] max-[560px]:text-[1.375rem]',
-            !sparkline && bar === undefined && 'mt-auto',
           )}
         >
           {typeof value === 'number' ? <AnimatedNumber value={value} format={format} /> : value}
