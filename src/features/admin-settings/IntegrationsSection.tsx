@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuKeyRound } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
-import { Button, Input, SettingRow, StatusChip } from '@components/ui';
+import { Button, CardAddButton, Input, ItemList, SettingRow, StatusChip } from '@components/ui';
 import { softTones, tile } from '@components/ui/styles';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import { cx } from '@lib/cx';
@@ -10,14 +10,13 @@ import { formatDateTime, formatRelative } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
 import { ApiKeyDialog } from './ApiKeyDialog';
 import { integrationMessages } from './catalog-messages';
-import { ItemList } from './ItemList';
 import { PagedList } from './PagedList';
 import { integrationsApi, type IntegrationClient } from './settings-api';
 import { integrationSchema } from './settings-schemas';
-import { CardAddButton, SettingsCard } from './SettingsCard';
-import { useCatalogEditor } from './useCatalogEditor';
+import { SettingsCard } from './SettingsCard';
+import { useCatalogEditor } from '@hooks/useCatalogEditor';
 import { useCatalogForm } from './useCatalogForm';
-import { useConfirmedAction } from './useConfirmedAction';
+import { useConfirmedAction } from '@hooks/useConfirmedAction';
 
 const idOf = (client: IntegrationClient) => client.id;
 

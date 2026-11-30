@@ -5,9 +5,11 @@ import { LuBuilding2, LuFlaskConical } from 'react-icons/lu';
 import { ActiveField, FormDropdown } from '@components/forms/FormFields';
 import { FormShell } from '@components/forms/FormShell';
 import {
+  CardAddButton,
   CardFooter,
   Dropdown,
   Input,
+  ItemList,
   ListMessage,
   ListSkeleton,
   Pagination,
@@ -23,7 +25,6 @@ import { cx } from '@lib/cx';
 import { queryKeys } from '@lib/query-keys';
 import { catalogMessages } from './catalog-messages';
 import { CatalogRow } from './CatalogRow';
-import { ItemList } from './ItemList';
 import {
   examTypesApi,
   MAX_PAGE_SIZE,
@@ -34,8 +35,8 @@ import {
   type ExamType,
 } from './settings-api';
 import { offerSchema } from './settings-schemas';
-import { CardAddButton, SettingsCard } from './SettingsCard';
-import { useCatalogEditor } from './useCatalogEditor';
+import { SettingsCard } from './SettingsCard';
+import { useCatalogEditor } from '@hooks/useCatalogEditor';
 import { useCatalogForm } from './useCatalogForm';
 
 const PAGE_PARAM = 'pagina-ofertas';
