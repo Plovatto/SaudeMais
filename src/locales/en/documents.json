@@ -29,7 +29,10 @@
     "revoked": "Revoked",
     "revokedReason": "Revoked on {{date}}. Reason: {{reason}}",
     "download": "Download {{kind}} as PDF",
-    "revoke": "Revoke {{kind}} {{code}}"
+    "revoke": "Revoke {{kind}} {{code}}",
+    "validUntil": "Valid until {{date}}",
+    "heldUntilSigned": "Available to download after the digital signature.",
+    "downloadHeld": "{{kind}} available after the digital signature"
   },
   "prescription": {
     "title": "New prescription",
@@ -47,7 +50,8 @@
     "remove": "Remove medication {{number}}",
     "count": "{{count}} of {{max}} medications",
     "submit": "Issue prescription",
-    "issued": "Prescription issued. The patient can download it now."
+    "issued": "Prescription issued. The patient can download it now.",
+    "issuedHeld": "Prescription issued. It reaches the patient as soon as the digital signature is done."
   },
   "certificate": {
     "title": "New medical certificate",
@@ -96,13 +100,17 @@
     "cidFormat": "Use an ICD-10 code, such as J11 or J11.1.",
     "time": "Enter the time.",
     "endAfterStart": "The departure must be after the arrival.",
-    "reason": "Enter the reason, up to {{max}} characters."
+    "reason": "Enter the reason, up to {{max}} characters.",
+    "patientAge": "Enter the age in years, from {{min}} to {{max}}.",
+    "patientSex": "Choose the patient's sex.",
+    "patientAddress": "Enter the full address, with {{min}} to {{max}} characters."
   },
   "codes": {
     "INVALID_STATE": "This appointment no longer accepts documents. Refresh the schedule.",
     "DOCUMENT_LIMIT": "This appointment already has the maximum number of documents.",
     "ALREADY_REVOKED": "This document has already been revoked.",
-    "NOT_FOUND": "This document no longer exists."
+    "NOT_FOUND": "This document no longer exists.",
+    "SIGNATURE_PENDING": "This prescription becomes available after the doctor's digital signature."
   },
   "verify": {
     "title": "Verify a document",
@@ -116,12 +124,74 @@
     "validText": "This document was issued by Saúde+ and is still valid.",
     "revoked": "Revoked document",
     "revokedText": "The doctor revoked this document. It is no longer valid.",
+    "tampered": "Altered document",
+    "tamperedText": "The digital signature does not match the recorded content. Do not accept this document.",
+    "awaiting": "Awaiting signature",
+    "awaitingText": "Check again after the doctor signs it.",
     "notFound": "Code not found",
     "notFoundText": "Check that the code was typed as it appears on the document.",
     "kind": "Type",
     "issuedOn": "Issued on",
     "doctor": "Doctor",
     "privacy": "The verification shows neither patient data nor the content of the document.",
-    "signature": "Saúde+ documents carry no ICP-Brasil digital signature; their validity is checked with this code."
+    "signature": "Prescriptions and certificates get an ICP-Brasil style digital signature, simulated in a demonstration environment; declarations are checked by the code only.",
+    "signatureTitle": "Digital signature",
+    "signatureStates": {
+      "valid": "Valid signature",
+      "invalid": "Invalid signature",
+      "pending": "Signature pending",
+      "unsigned": "No digital signature",
+      "cancelled": "No digital signature",
+      "unverifiable": "Signature not checked"
+    },
+    "signatureTexts": {
+      "valid": "The certificate comes from AC Demonstração Saúde+ and the content has not changed since signing.",
+      "invalid": "The signature does not match or the content was changed after signing.",
+      "pending": "The document is awaiting the doctor's digital signature.",
+      "unsigned": "This document is checked only by its verification code.",
+      "cancelled": "The document was revoked before it was signed.",
+      "unverifiable": "This installation does not have the certificate authority's key to check the signature."
+    },
+    "certificate": "Certificate",
+    "issuer": "Certificate authority",
+    "signedAt": "Signed on",
+    "demo": "Demonstration environment"
+  },
+  "prescriptionType": {
+    "legend": "Prescription type",
+    "options": {
+      "simple": "Simple",
+      "antimicrobial": "Antimicrobial",
+      "special_control": "Special control"
+    },
+    "titles": {
+      "antimicrobial": "Antimicrobial prescription",
+      "special_control": "Special control prescription"
+    },
+    "simpleHint": "One copy, with no validity date printed.",
+    "copies": "Two copies in the PDF",
+    "validity_one": "Valid for {{count}} day",
+    "validity_other": "Valid for {{count}} days",
+    "signatureFirst": "The patient only receives it after the digital signature.",
+    "patientAge": "Patient age",
+    "patientSex": "Patient sex",
+    "sexes": {
+      "female": "Female",
+      "male": "Male"
+    },
+    "patientAddress": "Patient address",
+    "patientAddressPlaceholder": "E.g. 120 Flores Street, Centro, São Paulo/SP",
+    "patientAddressHint": "Full address, as the special control prescription requires."
+  },
+  "signature": {
+    "pending": "Awaiting signature",
+    "signed": "Digitally signed",
+    "details": "Signature details",
+    "subject": "Certificate",
+    "issuer": "Certificate authority",
+    "serial": "Serial {{serial}}",
+    "serialLabel": "Serial number",
+    "signedAt": "Signed on",
+    "demo": "Demonstration environment: simulated ICP-Brasil style signature with no legal validity."
   }
 }

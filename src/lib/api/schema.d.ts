@@ -1155,7 +1155,7 @@ export interface paths {
         put?: never;
         /**
          * Criar integração
-         * @description Cria um cliente de integração e gera a chave de API (`slab_`, 8 letras ou números do prefixo, `_` e 43 caracteres do segredo de 32 bytes). A chave completa aparece só nesta resposta: a API guarda apenas o hash SHA-256. A criação fica na auditoria. Limite: 120 requisições por minuto por IP.
+         * @description Cria um cliente de integração e gera a chave de API do escopo `scope` (`slab_` para laboratório ou `ssig_` para assinatura, 8 letras ou números do prefixo, `_` e 43 caracteres do segredo de 32 bytes). A chave completa aparece só nesta resposta: a API guarda apenas o hash SHA-256. A criação fica na auditoria. Limite: 120 requisições por minuto por IP.
          */
         post: operations["adminCreateIntegrationClient"];
         delete?: never;
@@ -1961,7 +1961,7 @@ export interface paths {
         };
         /**
          * Baixar um documento emitido em PDF
-         * @description Gera o PDF de um documento emitido pelo médico logado. O PDF traz o cabeçalho da unidade, o médico com conselho, registro e UF, o nome do paciente, o conteúdo do documento, a data de emissão, o código de verificação com o endereço público de conferência e o aviso de que não há assinatura digital ICP-Brasil. O CID do atestado só aparece quando o paciente autorizou. Documento revogado sai com o aviso de revogação e o motivo. Os textos do médico ficam exatamente como foram escritos, sem tradução automática; só os rótulos do PDF seguem o idioma da requisição. Cada PDF gerado fica na auditoria como `clinical_document.read`. Documento de outro médico responde como inexistente. Limite: 20 PDFs por minuto por IP.
+         * @description Gera o PDF de um documento emitido pelo médico logado. O PDF traz o cabeçalho da unidade, o médico com conselho, registro e UF, o nome do paciente, o conteúdo do documento, a data de emissão e o código de verificação com o endereço público de conferência. Documento com assinatura digital válida sai com o selo da assinatura (titular, certificado, AC emissora e horário, em ambiente de demonstração); sem ela, com o aviso de que não há assinatura digital ICP-Brasil. Receitas de antimicrobiano e de controle especial saem em duas vias, com a validade. O CID do atestado só aparece quando o paciente autorizou. Documento revogado sai com o aviso de revogação e o motivo. Os textos do médico ficam exatamente como foram escritos, sem tradução automática; só os rótulos do PDF seguem o idioma da requisição. Cada PDF gerado fica na auditoria como `clinical_document.read`. Documento de outro médico responde como inexistente. Limite: 20 PDFs por minuto por IP.
          */
         get: operations["downloadDoctorClinicalDocumentPdf"];
         put?: never;
@@ -1981,7 +1981,7 @@ export interface paths {
         };
         /**
          * Listar os documentos médicos
-         * @description Receitas, atestados e declarações emitidos para o paciente logado, do mais recente para o mais antigo, com o médico, a consulta e a revogação, se houver. Com `bookingId`, só os da consulta. Limite: 120 requisições por minuto por IP.
+         * @description Receitas, atestados e declarações emitidos para o paciente logado, do mais recente para o mais antigo, com o médico, a consulta, a revogação, se houver, e a situação da assinatura digital. Receita de controle especial ainda sem assinatura vem sem os medicamentos e sem o endereço (`items` vazio) até ser assinada. Com `bookingId`, só os da consulta. Limite: 120 requisições por minuto por IP.
          */
         get: operations["listPatientClinicalDocuments"];
         put?: never;
@@ -2001,7 +2001,7 @@ export interface paths {
         };
         /**
          * Baixar um documento médico em PDF
-         * @description Gera o PDF de um documento emitido para o paciente logado. O PDF traz o cabeçalho da unidade, o médico com conselho, registro e UF, o nome do paciente, o conteúdo do documento, a data de emissão, o código de verificação com o endereço público de conferência e o aviso de que não há assinatura digital ICP-Brasil. O CID do atestado só aparece quando o paciente autorizou. Documento revogado sai com o aviso de revogação e o motivo. Os textos do médico ficam exatamente como foram escritos, sem tradução automática; só os rótulos do PDF seguem o idioma da requisição. Cada PDF gerado fica na auditoria como `clinical_document.read`. Documento de outra pessoa responde como inexistente. Limite: 20 PDFs por minuto por IP.
+         * @description Gera o PDF de um documento emitido para o paciente logado. O PDF traz o cabeçalho da unidade, o médico com conselho, registro e UF, o nome do paciente, o conteúdo do documento, a data de emissão e o código de verificação com o endereço público de conferência. Documento com assinatura digital válida sai com o selo da assinatura (titular, certificado, AC emissora e horário, em ambiente de demonstração); sem ela, com o aviso de que não há assinatura digital ICP-Brasil. Receitas de antimicrobiano e de controle especial saem em duas vias, com a validade. O CID do atestado só aparece quando o paciente autorizou. Documento revogado sai com o aviso de revogação e o motivo. Os textos do médico ficam exatamente como foram escritos, sem tradução automática; só os rótulos do PDF seguem o idioma da requisição. Cada PDF gerado fica na auditoria como `clinical_document.read`. Receita de controle especial só sai depois de assinada digitalmente, com a assinatura gravada e o conteúdo intacto (`SIGNATURE_PENDING`). Documento de outra pessoa responde como inexistente. Limite: 20 PDFs por minuto por IP.
          */
         get: operations["downloadPatientClinicalDocumentPdf"];
         put?: never;
@@ -2021,7 +2021,7 @@ export interface paths {
         };
         /**
          * Conferir um documento pelo código
-         * @description Confere o código de verificação impresso em uma receita, atestado ou declaração. Não exige login e responde só se o documento é válido ou foi revogado, o tipo, o dia da emissão e o médico com conselho, registro e UF; nunca traz dados do paciente nem o conteúdo. Código inexistente responde 404. O código aceita letras minúsculas. Limite: 10 consultas por minuto e 100 por dia por IP.
+         * @description Confere o código de verificação impresso em uma receita, atestado ou declaração. Não exige login e responde só se o documento é válido ou foi revogado, o tipo, o dia da emissão, o médico com conselho, registro e UF e a assinatura digital: a API recalcula o resumo SHA-256 do documento e confere a assinatura e o certificado da AC a cada consulta, então qualquer alteração aparece como `invalid` com `intact` falso. Nunca traz dados do paciente nem o conteúdo. Código inexistente responde 404. O código aceita letras minúsculas. Limite: 10 consultas por minuto e 100 por dia por IP.
          */
         get: operations["verifyClinicalDocument"];
         put?: never;
@@ -2186,6 +2186,46 @@ export interface paths {
         get: operations["getPatientCarePlan"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/signature/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver os documentos que aguardam assinatura
+         * @description Até 50 pedidos de assinatura pendentes, do mais antigo para o mais novo: receitas e atestados emitidos que ainda não foram assinados nem revogados. Cada pedido traz o `documentId`, o tipo, o resumo SHA-256 do documento e o médico que precisa assinar (nome, conselho, registro e UF), sem dados do paciente nem o conteúdo. Limite: 60 requisições por minuto por chave.
+         */
+        get: operations["getSignatureRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/signature/signatures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enviar a assinatura de um documento
+         * @description Grava a assinatura Ed25519 do resumo do documento `documentId` com o certificado emitido pela AC Demonstração Saúde+. Antes de aceitar, a API confere que o certificado foi assinado pela AC fixada na configuração e vale por no máximo 1 dia (`INVALID_CERTIFICATE`), que o titular é o médico que emitiu o documento (`SIGNER_MISMATCH`), que `signedAt` cai na validade do certificado, não antes de 5 minutos do pedido e no máximo 5 minutos à frente do relógio da API (`SIGNED_AT_OUT_OF_RANGE`), que o documento não mudou desde a emissão (`DOCUMENT_ALTERED`) e que a assinatura confere (`INVALID_SIGNATURE`). A primeira assinatura válida responde 201 e fica na auditoria como `clinical_document.signed`; receita de controle especial só é liberada ao paciente, com a notificação `document_issued`, depois dela. Reenviar a mesma assinatura e o mesmo certificado não muda nada (200, `unchanged`); outra assinatura para um documento já assinado é recusada (`ALREADY_SIGNED`), assim como reaproveitar um certificado (`CERTIFICATE_REUSED`) ou assinar um documento revogado (`DOCUMENT_REVOKED`). Sem a chave da AC configurada, responde 503 (`SIGNING_NOT_CONFIGURED`). Envios simultâneos do mesmo documento são feitos um de cada vez. Limite: 60 requisições por minuto por chave.
+         */
+        post: operations["submitDocumentSignature"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4926,6 +4966,12 @@ export interface components {
         CreateIntegrationClientRequest: {
             /** @example Laboratório Central */
             name: string;
+            /**
+             * @description O que a chave pode fazer: `lab` (chaves `slab_`) publica resultados de exames; `signature` (chaves `ssig_`) assina documentos clínicos como provedor de assinatura digital.
+             * @default lab
+             * @enum {string}
+             */
+            scope: "lab" | "signature";
         };
         IntegrationClient: {
             /** Format: uuid */
@@ -4949,6 +4995,11 @@ export interface components {
              * @description Quando a chave foi revogada; nulo se ativa.
              */
             revokedAt: string | null;
+            /**
+             * @description O que a chave pode fazer: `lab` (chaves `slab_`) publica resultados de exames; `signature` (chaves `ssig_`) assina documentos clínicos como provedor de assinatura digital.
+             * @enum {string}
+             */
+            scope: "lab" | "signature";
         };
         CreatedIntegrationClient: components["schemas"]["IntegrationClient"] & {
             /**
@@ -6662,6 +6713,29 @@ export interface components {
             /** @enum {string} */
             kind: "prescription";
             content: {
+                /**
+                 * @description `simple` (receita comum), `antimicrobial` (antimicrobiano: 2 vias, validade de 10 dias, pede idade e sexo do paciente) ou `special_control` (controle especial: 2 vias, validade de 30 dias, pede o endereço do paciente e só é liberada ao paciente depois de assinada).
+                 * @default simple
+                 * @example simple
+                 * @enum {string}
+                 */
+                type: "simple" | "antimicrobial" | "special_control";
+                /**
+                 * @description Idade do paciente em anos. Só é obrigatória em `antimicrobial`.
+                 * @example 34
+                 */
+                patientAge?: number;
+                /**
+                 * @description Sexo do paciente. Só é obrigatório em `antimicrobial`.
+                 * @example female
+                 * @enum {string}
+                 */
+                patientSex?: "female" | "male";
+                /**
+                 * @description Endereço completo do paciente. Só é obrigatório em `special_control`.
+                 * @example Rua das Flores, 120, Centro, São Paulo/SP
+                 */
+                patientAddress?: string;
                 /** @description De 1 a 20 medicamentos, na ordem da receita. */
                 items: {
                     /** @example Amoxicilina 500 mg */
@@ -6765,16 +6839,29 @@ export interface components {
                 /** @example SP */
                 registryUf: string;
             };
+            signature: components["schemas"]["DocumentSignature"];
             /** @enum {string} */
             kind: "prescription";
             content: {
+                /** @enum {string} */
+                type: "simple" | "antimicrobial" | "special_control";
                 items: {
                     medication: string;
                     dosage: string;
                     instructions: string | null;
                     quantity: string | null;
                 }[];
+                patientAge?: number;
+                /** @enum {string} */
+                patientSex?: "female" | "male";
+                patientAddress?: string;
             };
+            /**
+             * Format: date
+             * @description Último dia de validade, no fuso de São Paulo; nulo na receita simples.
+             * @example 2026-11-29
+             */
+            validUntil: string | null;
         } | {
             /** Format: uuid */
             id: string;
@@ -6811,6 +6898,7 @@ export interface components {
                 /** @example SP */
                 registryUf: string;
             };
+            signature: components["schemas"]["DocumentSignature"];
             /** @enum {string} */
             kind: "certificate";
             content: {
@@ -6858,6 +6946,7 @@ export interface components {
                 /** @example SP */
                 registryUf: string;
             };
+            signature: components["schemas"]["DocumentSignature"];
             /** @enum {string} */
             kind: "attendance_declaration";
             content: {
@@ -6905,6 +6994,7 @@ export interface components {
                 /** @example SP */
                 registryUf: string;
             };
+            signature: components["schemas"]["DocumentSignatureCheck"];
         };
         AdminOperations: {
             period: {
@@ -7455,6 +7545,106 @@ export interface components {
                 note: string | null;
             }[];
         };
+        SignatureRequests: {
+            /** Format: uuid */
+            documentId: string;
+            /**
+             * @example prescription
+             * @enum {string}
+             */
+            kind: "prescription" | "certificate";
+            /**
+             * @description SHA-256 do documento, em hexadecimal.
+             * @example a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1
+             */
+            digest: string;
+            /** @enum {string} */
+            digestAlgorithm: "SHA-256";
+            /** Format: date-time */
+            requestedAt: string;
+            signer: {
+                /** @example Dra. Helena Duarte */
+                fullName: string;
+                /** @example CRM */
+                council: string;
+                /** @example 123456 */
+                registryNumber: string;
+                /** @example SP */
+                registryUf: string;
+            };
+        }[];
+        DocumentSignatureRequest: {
+            /** Format: uuid */
+            documentId: string;
+            /**
+             * @description Assinatura Ed25519 (64 bytes, base64) da mensagem `saude-mais/clinical-document-signature/v1\n<digest>`.
+             * @example AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ==
+             */
+            signature: string;
+            /**
+             * @description Certificado da AC Demonstração Saúde+: dados em JSON e assinatura da AC, ambos em base64url, separados por ponto.
+             * @example eyJ2IjoxfQ.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+             */
+            certificate: string;
+            /**
+             * Format: date-time
+             * @description Momento da assinatura no provedor.
+             * @example 2026-11-23T11:00:00.000Z
+             */
+            signedAt: string;
+        };
+        DocumentSignatureReceipt: {
+            /** Format: uuid */
+            documentId: string;
+            /**
+             * @description `signed` quando a assinatura foi aceita agora e `unchanged` no reenvio da mesma assinatura.
+             * @enum {string}
+             */
+            outcome: "signed" | "unchanged";
+        };
+        DocumentSignature: {
+            /**
+             * @description `unsigned` para declarações e documentos anteriores à assinatura digital, `pending` enquanto o provedor não assina, `signed` com a assinatura gravada e `cancelled` quando o documento foi revogado antes de assinar.
+             * @example signed
+             * @enum {string}
+             */
+            status: "unsigned" | "pending" | "signed" | "cancelled";
+            /** Format: date-time */
+            signedAt: string | null;
+            certificate: {
+                /** @example CN=Dra. Helena Duarte:CRM 123456/SP, OU=Certificado de demonstração, O=ICP-Brasil (demonstração), C=BR */
+                subject: string;
+                /** @example AC Demonstração Saúde+ */
+                issuer: string;
+                /** @example 9f2c4e1a7b3d5f6081a2c3d4e5f60718 */
+                serial: string;
+            } | null;
+        };
+        DocumentSignatureCheck: {
+            /**
+             * @description `valid` quando o certificado é da AC fixada, a assinatura confere e o documento não mudou; `invalid` se algo falhar; `unverifiable` quando a API não tem a chave da AC configurada.
+             * @example valid
+             * @enum {string}
+             */
+            status: "unsigned" | "pending" | "cancelled" | "valid" | "invalid" | "unverifiable";
+            /** @description Se o conteúdo atual tem o mesmo resumo SHA-256 que foi assinado; nulo sem assinatura. */
+            intact: boolean | null;
+            /** Format: date-time */
+            signedAt: string | null;
+            certificate: {
+                /** @example CN=Dra. Helena Duarte:CRM 123456/SP, OU=Certificado de demonstração, O=ICP-Brasil (demonstração), C=BR */
+                subject: string;
+                /** @example AC Demonstração Saúde+ */
+                issuer: string;
+                /** @example 9f2c4e1a7b3d5f6081a2c3d4e5f60718 */
+                serial: string;
+            } | null;
+            /**
+             * @description Sempre ambiente de demonstração.
+             * @enum {string|null}
+             */
+            environment: "demonstration" | null;
+        };
     };
     responses: never;
     parameters: {
@@ -7513,7 +7703,7 @@ export interface operations {
                 /** @description Último dia, incluído, no fuso de São Paulo. */
                 to?: string;
                 /** @description Só registros desta ação, entre as do catálogo. */
-                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "user.data_exported" | "user.anonymized" | "patient_chart.read" | "unit_closure.created" | "unit_closure.deleted" | "unit_closure.bookings_cancelled" | "clinical_document.issued" | "clinical_document.revoked" | "clinical_document.read" | "clinical_note.created" | "clinical_note.updated" | "clinical_note.read";
+                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "user.data_exported" | "user.anonymized" | "patient_chart.read" | "unit_closure.created" | "unit_closure.deleted" | "unit_closure.bookings_cancelled" | "clinical_document.issued" | "clinical_document.revoked" | "clinical_document.read" | "clinical_note.created" | "clinical_note.updated" | "clinical_note.read" | "clinical_document.signed";
                 /** @description Só ações feitas por esta conta. */
                 actorId?: string;
                 /** @description Só registros deste tipo de item, como `user`, `unit` ou `settings`. */
@@ -21081,6 +21271,24 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Conflito com o estado atual (`SIGNATURE_PENDING`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Esta receita de controle especial fica disponível depois da assinatura digital do médico.",
+                     *       "code": "SIGNATURE_PENDING",
+                     *       "fields": {
+                     *         "_root": "Esta receita de controle especial fica disponível depois da assinatura digital do médico."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
             429: {
                 headers: {
@@ -22092,6 +22300,262 @@ export interface operations {
                      * @example {
                      *       "message": "Erro interno do servidor.",
                      *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getSignatureRequests: {
+        parameters: {
+            query?: {
+                /** @description Quantos pedidos devolver, de 1 a 50. */
+                limit?: number;
+                /** @description Continua a fila depois deste `documentId`, para pular pedidos que o provedor não conseguiu assinar. */
+                after?: string;
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pedidos pendentes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignatureRequests"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Chave de API ausente, inválida ou revogada (`INVALID_API_KEY`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Chave de API ausente, inválida ou revogada.",
+                     *       "code": "INVALID_API_KEY"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    submitDocumentSignature: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DocumentSignatureRequest"];
+            };
+        };
+        responses: {
+            /** @description Reenvio sem efeito. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSignatureReceipt"];
+                };
+            };
+            /** @description Assinatura aceita. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSignatureReceipt"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Chave de API ausente, inválida ou revogada (`INVALID_API_KEY`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Chave de API ausente, inválida ou revogada.",
+                     *       "code": "INVALID_API_KEY"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Nenhum pedido de assinatura tem este documentId.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ALREADY_SIGNED`, `DOCUMENT_REVOKED`, `DOCUMENT_ALTERED`, `CERTIFICATE_REUSED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este documento já foi assinado com outra assinatura.",
+                     *       "code": "ALREADY_SIGNED",
+                     *       "fields": {
+                     *         "signature": "Este documento já foi assinado com outra assinatura."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Certificado fora da AC fixada (`INVALID_CERTIFICATE`), de outro titular (`SIGNER_MISMATCH`), horário fora do intervalo (`SIGNED_AT_OUT_OF_RANGE`) ou assinatura que não confere (`INVALID_SIGNATURE`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A assinatura não confere com o resumo do documento e o certificado.",
+                     *       "code": "INVALID_SIGNATURE",
+                     *       "fields": {
+                     *         "signature": "A assinatura não confere com o resumo do documento e o certificado."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A chave pública da AC não está configurada (`SIGNING_NOT_CONFIGURED`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A verificação de assinaturas não está configurada nesta API.",
+                     *       "code": "SIGNING_NOT_CONFIGURED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
