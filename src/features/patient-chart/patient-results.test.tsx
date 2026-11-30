@@ -15,6 +15,7 @@ const PAGE = `${TAB}${RESULTS_VIEW}`;
 const OTHER = '0190c2a0-0000-7000-8000-0000000000bb';
 const NO_LINK =
   'Você só vê os resultados de um paciente com quem tem uma consulta de avaliação de exames confirmada ou concluída nos últimos 30 dias.';
+const STAGES_HINT = 'A etapa de cada exame continua visível em Todos.';
 
 const result = (id: string, name: string): ExamResult => ({
   booking: {
@@ -72,16 +73,13 @@ describe('patient results for the doctor', { timeout: 15_000 }, () => {
     expect(screen.getByRole('rowheader', { name: 'Hemoglobina' })).toBeVisible();
   });
 
-  it('explains the missing link with a way back to the agenda', async () => {
+  it('explains inline why the results are restricted, without leaving the chart', async () => {
     serve(() => ({ status: 403, body: { code: 'FORBIDDEN_NO_LINK', message: 'Sem vínculo.' } }));
     renderApp(PAGE);
 
-    expect(await screen.findByText(NO_LINK)).toBeVisible();
-    expect(screen.getByText('Sem acesso aos exames deste paciente')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Voltar para a agenda' })).toHaveAttribute(
-      'href',
-      '/medico/agenda',
-    );
+    expect(await screen.findByText(`${NO_LINK} ${STAGES_HINT}`)).toBeVisible();
+    expect(screen.getByText('Resultados restritos')).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Voltar para a agenda' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Tentar de novo' })).not.toBeInTheDocument();
   });
 
@@ -93,7 +91,7 @@ describe('patient results for the doctor', { timeout: 15_000 }, () => {
       }),
     );
 
-    expect(await screen.findByText(NO_LINK)).toBeVisible();
+    expect(await screen.findByText('Resultados restritos')).toBeVisible();
     expect(screen.getByRole('heading', { level: 1, name: 'Andreia Soares' })).toBeVisible();
   });
 

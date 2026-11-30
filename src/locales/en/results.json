@@ -41,8 +41,8 @@
     "versionAmended": "Amendment issued on {{date}}"
   },
   "patientResults": {
-    "deniedTitle": "No access to this patient's exams",
-    "backToAgenda": "Back to the agenda",
+    "deniedTitle": "Results restricted",
+    "deniedHint": "The stage of each exam is still shown under All.",
     "emptyTitle": "No exam results",
     "emptyText": "This patient's results show up here once the lab sends them.",
     "found_zero": "{{count}} results",

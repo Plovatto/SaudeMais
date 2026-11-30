@@ -5,8 +5,7 @@ import { LuFileX, LuLock } from 'react-icons/lu';
 import { ExpandableCard } from '@components/bookings/ExpandableCard';
 import { ExamResultView } from '@components/exam-results/ExamResultView';
 import { PagedResults } from '@components/bookings/PagedResults';
-import { AnimatedList, ButtonLink, Card, EmptyState, Swap } from '@components/ui';
-import { doctorAgendaUrl } from '@constants/doctor-agenda';
+import { AnimatedList, Card, EmptyState, Swap } from '@components/ui';
 import { useClampedPage, usePageParam } from '@hooks/usePageParam';
 import { formatDateTime } from '@lib/date';
 import { noLinkMessage } from '@lib/messages/errors';
@@ -32,12 +31,7 @@ export function PatientResults({ patientId: id }: { patientId: string }) {
           <EmptyState
             icon={<LuLock />}
             title={t('patientResults.deniedTitle')}
-            description={noLinkMessage()}
-            action={
-              <ButtonLink to={doctorAgendaUrl()} variant="secondary">
-                {t('patientResults.backToAgenda')}
-              </ButtonLink>
-            }
+            description={`${noLinkMessage()} ${t('patientResults.deniedHint')}`}
           />
         </Card>
       ) : (
