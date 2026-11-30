@@ -32,7 +32,7 @@ export interface AgendaParams {
   pageSize?: number;
 }
 
-type DecisionPath = `/api/appointments/{id}/${'confirm' | 'no-show'}`;
+type DecisionPath = `/api/appointments/{id}/${'confirm' | 'no-show' | 'arrival' | 'arrival/undo' | 'start'}`;
 
 const decide =
   (path: DecisionPath) =>
@@ -59,6 +59,9 @@ export const doctorApi = {
       body: { text },
     }),
   noShow: decide('/api/appointments/{id}/no-show'),
+  arrive: decide('/api/appointments/{id}/arrival'),
+  undoArrival: decide('/api/appointments/{id}/arrival/undo'),
+  start: decide('/api/appointments/{id}/start'),
 };
 
 export const nextAppointmentQuery = (today: string) => {

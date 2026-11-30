@@ -145,6 +145,7 @@
     "averageLead": "Average lead time",
     "noRatings": "No ratings in the period.",
     "noComments": "No comments in the period.",
-    "exam": "Exam"
+    "exam": "Exam",
+    "awaitingRecord": "Awaiting record"
   }
 }

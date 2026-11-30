@@ -463,7 +463,7 @@ export interface paths {
         put?: never;
         /**
          * Concluir uma consulta
-         * @description Muda uma consulta confirmada (`confirmed`) que já começou para `completed` e registra o evento `completed` com o médico como autor; ninguém é avisado sobre a mudança de situação. Só o médico que atende a consulta registra, e só a partir do horário de início. Envie em `startsAt` o início que a tela mostrava: se a consulta está confirmada com esse horário, mas ainda não começou, a resposta é `NOT_STARTED`; se o horário mudou, se ela não está confirmada ou se já foi concluída ou marcada como falta, a resposta é `INVALID_STATE`. Nos dois casos nada muda. Conclusão e falta disputam a mesma consulta, e só a primeira vale. Em `metrics`, o médico pode registrar a pressão (sistólica e diastólica juntas), o peso ou os dois, gravados na mesma transação da conclusão; se a conclusão é recusada, nada é gravado. As medidas aparecem no detalhe da consulta e nos cartões do início do paciente, e nunca vão para logs, auditoria ou notificações. Em `record`, o médico pode gravar, na mesma transação, o registro do atendimento: a evolução clínica (queixa, achados, avaliação com até 3 códigos CID-10 e conduta, privados aos médicos, e orientações, que o paciente vê no detalhe da consulta; cada código entra por padrão na lista de problemas do paciente, sem duplicar um problema ativo com o mesmo código, `ICD_CODE_UNAVAILABLE` se o código não existe), até 10 exames pedidos, um por tipo de exame ativo (`EXAM_TYPE_UNAVAILABLE`), e um retorno sugerido em 7 a 365 dias na mesma especialidade. O paciente recebe `exam_requested` e `follow_up_suggested` depois do commit. A evolução pode ser editada por 24 horas em `PATCH /api/appointments/{id}/record/note`. Responde o detalhe atualizado; para os demais médicos, responde como inexistente. Limite: 60 requisições por minuto por IP.
+         * @description Muda uma consulta confirmada (`confirmed`) que já começou para `completed` e registra o evento `completed` com o médico como autor; ninguém é avisado sobre a mudança de situação. Só o médico que atende a consulta registra, e só a partir do horário de início; a única exceção é concluir um atendimento já iniciado em `POST /api/appointments/{id}/start`, que vale mesmo antes do horário. Nenhuma consulta é concluída automaticamente: a confirmada cujo horário passou fica aguardando registro até o médico concluir ou registrar a falta. Envie em `startsAt` o início que a tela mostrava: se a consulta está confirmada com esse horário, mas ainda não começou, a resposta é `NOT_STARTED`; se o horário mudou, se ela não está confirmada ou se já foi concluída ou marcada como falta, a resposta é `INVALID_STATE`. Nos dois casos nada muda. Conclusão e falta disputam a mesma consulta, e só a primeira vale. Em `metrics`, o médico pode registrar a pressão (sistólica e diastólica juntas), o peso ou os dois, gravados na mesma transação da conclusão; se a conclusão é recusada, nada é gravado. As medidas aparecem no detalhe da consulta e nos cartões do início do paciente, e nunca vão para logs, auditoria ou notificações. Em `record`, o médico pode gravar, na mesma transação, o registro do atendimento: a evolução clínica (queixa, achados, avaliação com até 3 códigos CID-10 e conduta, privados aos médicos, e orientações, que o paciente vê no detalhe da consulta; cada código entra por padrão na lista de problemas do paciente, sem duplicar um problema ativo com o mesmo código, `ICD_CODE_UNAVAILABLE` se o código não existe), até 10 exames pedidos, um por tipo de exame ativo (`EXAM_TYPE_UNAVAILABLE`), e um retorno sugerido em 7 a 365 dias na mesma especialidade. O paciente recebe `exam_requested` e `follow_up_suggested` depois do commit. A evolução pode ser editada por 24 horas em `PATCH /api/appointments/{id}/record/note`. Responde o detalhe atualizado; para os demais médicos, responde como inexistente. Limite: 60 requisições por minuto por IP.
          */
         post: operations["completeAppointment"];
         delete?: never;
@@ -483,7 +483,7 @@ export interface paths {
         put?: never;
         /**
          * Registrar falta em uma consulta
-         * @description Muda uma consulta confirmada (`confirmed`) que já começou para `no_show` e registra o evento `no_show` com o médico como autor; ninguém é avisado sobre a mudança de situação. Só o médico que atende a consulta registra, e só a partir do horário de início. Envie em `startsAt` o início que a tela mostrava: se a consulta está confirmada com esse horário, mas ainda não começou, a resposta é `NOT_STARTED`; se o horário mudou, se ela não está confirmada ou se já foi concluída ou marcada como falta, a resposta é `INVALID_STATE`. Nos dois casos nada muda. Conclusão e falta disputam a mesma consulta, e só a primeira vale. Responde o detalhe atualizado; para os demais médicos, responde como inexistente. Limite: 60 requisições por minuto por IP.
+         * @description Muda uma consulta confirmada (`confirmed`) que já começou para `no_show` e registra o evento `no_show` com o médico como autor; ninguém é avisado sobre a mudança de situação. Só o médico que atende a consulta registra, e só a partir do horário de início; a única exceção é concluir um atendimento já iniciado em `POST /api/appointments/{id}/start`, que vale mesmo antes do horário. Nenhuma consulta é concluída automaticamente: a confirmada cujo horário passou fica aguardando registro até o médico concluir ou registrar a falta. Envie em `startsAt` o início que a tela mostrava: se a consulta está confirmada com esse horário, mas ainda não começou, a resposta é `NOT_STARTED`; se o horário mudou, se ela não está confirmada ou se já foi concluída ou marcada como falta, a resposta é `INVALID_STATE`. Nos dois casos nada muda. Conclusão e falta disputam a mesma consulta, e só a primeira vale. Se o médico registrou a chegada do paciente, a falta é recusada com `PATIENT_ARRIVED` até ele desfazer a chegada em `POST /api/appointments/{id}/arrival/undo`. Responde o detalhe atualizado; para os demais médicos, responde como inexistente. Limite: 60 requisições por minuto por IP.
          */
         post: operations["recordAppointmentNoShow"];
         delete?: never;
@@ -797,7 +797,7 @@ export interface paths {
         };
         /**
          * Ver o início do médico
-         * @description O resumo das consultas de hoje no fuso de São Paulo, os 3 próximos pedidos a confirmar, as 3 consultas mais antigas que aguardam registro, os totais das abas da agenda e o aviso mais recente do perfil de médico. Cada consulta traz as ações permitidas, como na agenda. Os totais e as listas saem de uma mesma leitura consistente. Limite: 120 requisições por minuto por IP.
+         * @description O resumo das consultas de hoje no fuso de São Paulo, os 3 próximos pedidos a confirmar, os totais das abas da agenda e o aviso mais recente do perfil de médico. Cada consulta traz as ações permitidas, como na agenda. Os totais e as listas saem de uma mesma leitura consistente. Limite: 120 requisições por minuto por IP.
          */
         get: operations["getDoctorHome"];
         put?: never;
@@ -1129,7 +1129,7 @@ export interface paths {
         };
         /**
          * Ver os resultados de exame de um paciente
-         * @description Resultados de exame do paciente `patientId`, do exame mais recente para o mais antigo, cada um com a versão atual e as anteriores. Exige que o médico logado tenha com o paciente uma consulta do tipo avaliação de exames (`exam_review`) confirmada ou concluída que já começou há no máximo 30 dias; sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada resultado devolvido fica na auditoria como `exam_result.read`, só com o exame e a versão atual, nunca com o conteúdo. Limite: 120 requisições por minuto por IP.
+         * @description Resultados de exame do paciente `patientId`, do exame mais recente para o mais antigo, cada um com a versão atual e as anteriores. Exige que o médico logado tenha com o paciente uma consulta do tipo avaliação de exames (`exam_review`) confirmada ou concluída que já começou, ou cujo atendimento já foi iniciado, há no máximo 30 dias; sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada resultado devolvido fica na auditoria como `exam_result.read`, só com o exame e a versão atual, nunca com o conteúdo. Limite: 120 requisições por minuto por IP.
          */
         get: operations["listDoctorPatientExamResults"];
         put?: never;
@@ -2161,7 +2161,7 @@ export interface paths {
         };
         /**
          * Ver o registro de uma consulta
-         * @description Registro do atendimento: evolução clínica completa (queixa, achados e conduta, privados, e as orientações ao paciente), exames pedidos e retorno sugerido, cada um com a situação calculada pelo agendamento ligado. A evolução vem na versão atual, com `edited` verdadeiro quando foi editada, e os adendos vêm em ordem de gravação. Abre para o médico que atendeu a consulta e para outro médico que tenha com o paciente uma consulta confirmada ou concluída que começou há no máximo 30 dias, a mesma regra dos resultados de exame sem exigir o tipo avaliação de exames; para os demais, responde como inexistente. `canEdit` só é verdadeiro para quem atendeu, até 24 horas depois da conclusão; `canAddend`, para quem atendeu, depois desse prazo. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 120 requisições por minuto por IP.
+         * @description Registro do atendimento: evolução clínica completa (queixa, achados e conduta, privados, e as orientações ao paciente), exames pedidos e retorno sugerido, cada um com a situação calculada pelo agendamento ligado. A evolução vem na versão atual, com `edited` verdadeiro quando foi editada, e os adendos vêm em ordem de gravação. Abre para o médico que atendeu a consulta e para outro médico que tenha com o paciente uma consulta confirmada ou concluída que começou, ou cujo atendimento já foi iniciado, há no máximo 30 dias, a mesma regra dos resultados de exame sem exigir o tipo avaliação de exames; para os demais, responde como inexistente. `canEdit` só é verdadeiro para quem atendeu, até 24 horas depois da conclusão; `canAddend`, para quem atendeu, depois desse prazo. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 120 requisições por minuto por IP.
          */
         get: operations["getVisitRecord"];
         put?: never;
@@ -2624,6 +2624,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/appointments/{id}/arrival": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Registrar a chegada do paciente
+         * @description Grava em `arrivedAt` a chegada do paciente a uma consulta confirmada (`confirmed`) ainda sem chegada. Vale no dia da consulta, no fuso de São Paulo, a partir de 60 minutos antes do início: a recepção costuma pedir que o paciente chegue de 15 a 30 minutos antes, e a margem cobre quem chega mais cedo sem permitir marcar a chegada horas antes, o que travaria o cancelamento do paciente. Fora dessa janela, a resposta é `ARRIVAL_NOT_OPEN`. Depois da chegada, o paciente não cancela nem reagenda, a falta é recusada e o tempo de espera aparece na agenda. Registra o evento `arrived` com o médico como autor e a auditoria `appointment.arrived`, só com a consulta; ninguém é avisado. Só o médico que atende a consulta registra. Envie em `startsAt` o início que a tela mostrava. Ações simultâneas na mesma consulta disputam a mesma linha, e só a primeira vale; nas outras nada muda. Responde o detalhe atualizado; para os demais médicos, responde como inexistente. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["recordAppointmentArrival"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}/arrival/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Desfazer a chegada do paciente
+         * @description Apaga a chegada registrada por engano, enquanto o atendimento não foi iniciado; `arrivedAt` volta a nulo e as ações voltam a ser as de antes da chegada. Registra o evento `arrival_undone` com o médico como autor e a auditoria `appointment.arrival_undone`, só com a consulta; ninguém é avisado. Só o médico que atende a consulta registra. Envie em `startsAt` o início que a tela mostrava. Ações simultâneas na mesma consulta disputam a mesma linha, e só a primeira vale; nas outras nada muda. Responde o detalhe atualizado; para os demais médicos, responde como inexistente. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["undoAppointmentArrival"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Iniciar o atendimento
+         * @description Grava em `startedAt` o início do atendimento de uma consulta confirmada com chegada registrada e ainda não iniciada. Um atendimento iniciado pode ser concluído mesmo antes do horário de início e não aceita mais desfazer a chegada nem registrar falta. Registra o evento `started` com o médico como autor e a auditoria `appointment.started`, só com a consulta; ninguém é avisado. Só o médico que atende a consulta registra. Envie em `startsAt` o início que a tela mostrava. Ações simultâneas na mesma consulta disputam a mesma linha, e só a primeira vale; nas outras nada muda. Responde o detalhe atualizado; para os demais médicos, responde como inexistente. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["startAppointmentVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/appointments/{id}/record/history": {
         parameters: {
             query?: never;
@@ -2633,7 +2693,7 @@ export interface paths {
         };
         /**
          * Ver o histórico da evolução
-         * @description Todas as versões da evolução de uma consulta, da mais nova para a mais antiga, cada uma com autor, data e os textos completos, e os adendos com autor e data. Os textos livres vêm traduzidos para o idioma pedido. Abre para o médico que atendeu a consulta e para outro médico que tenha com o paciente uma consulta confirmada ou concluída que começou há no máximo 30 dias, a mesma regra dos resultados de exame sem exigir o tipo avaliação de exames; para os demais, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 120 requisições por minuto por IP.
+         * @description Todas as versões da evolução de uma consulta, da mais nova para a mais antiga, cada uma com autor, data e os textos completos, e os adendos com autor e data. Os textos livres vêm traduzidos para o idioma pedido. Abre para o médico que atendeu a consulta e para outro médico que tenha com o paciente uma consulta confirmada ou concluída que começou, ou cujo atendimento já foi iniciado, há no máximo 30 dias, a mesma regra dos resultados de exame sem exigir o tipo avaliação de exames; para os demais, responde como inexistente. Cada leitura de uma evolução fica na auditoria como `clinical_note.read`, cada gravação como `clinical_note.created` ou `clinical_note.updated` com o número da versão, cada adendo como `clinical_note.addendum_created` e cada leitura do histórico como `clinical_note.history_read`, só com a consulta, nunca com o texto. Limite: 120 requisições por minuto por IP.
          */
         get: operations["getClinicalNoteHistory"];
         put?: never;
@@ -4106,7 +4166,7 @@ export interface components {
              */
             lateCancellation: boolean;
             /**
-             * @description Por que não dá para cancelar: já começou (`started`) ou já foi encerrado (`closed`). Nulo quando `canCancel` é verdadeiro.
+             * @description Por que não dá para cancelar: já começou ou o médico já registrou a chegada do paciente (`started`), ou já foi encerrado (`closed`). Nulo quando `canCancel` é verdadeiro.
              * @example null
              * @enum {string|null}
              */
@@ -4141,20 +4201,35 @@ export interface components {
              */
             canConfirm: boolean;
             /**
-             * @description Se o médico pode cancelar, com motivo: pendente ou confirmada que ainda não começou.
+             * @description Se o médico pode cancelar, com motivo: pendente ou confirmada que ainda não começou e sem chegada registrada.
              * @example true
              */
             canCancel: boolean;
             /**
-             * @description Se o médico pode concluir: confirmada que já começou e aguarda registro.
+             * @description Se o médico pode concluir: confirmada que já começou e aguarda registro, ou cujo atendimento já foi iniciado, mesmo antes do horário.
              * @example false
              */
             canComplete: boolean;
             /**
-             * @description Se o médico pode registrar falta: confirmada que já começou e aguarda registro.
+             * @description Se o médico pode registrar falta: confirmada que já começou, aguarda registro e não tem chegada registrada.
              * @example false
              */
             canNoShow: boolean;
+            /**
+             * @description Se o médico pode registrar a chegada: confirmada, sem chegada, no dia da consulta no fuso de São Paulo e a partir de 60 minutos antes do início.
+             * @example false
+             */
+            canMarkArrival: boolean;
+            /**
+             * @description Se o médico pode desfazer a chegada: confirmada, com chegada e sem atendimento iniciado.
+             * @example false
+             */
+            canUndoArrival: boolean;
+            /**
+             * @description Se o médico pode iniciar o atendimento: confirmada, com chegada e sem atendimento iniciado.
+             * @example false
+             */
+            canStart: boolean;
         };
         /** @description Pressão e peso registrados ao concluir a consulta; o que não foi medido vem nulo. */
         HealthMetrics: {
@@ -4183,7 +4258,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /**
-             * @description Situação da consulta. Pedido pendente cujo horário já chegou aparece como `expired`.
+             * @description Situação da consulta. Pedido pendente cujo horário já chegou aparece como `expired`. Confirmada cujo horário já chegou continua `confirmed` até o médico concluir ou registrar a falta: nada é concluído automaticamente.
              * @example pending
              * @enum {string}
              */
@@ -4277,7 +4352,7 @@ export interface components {
                  * @example created
                  * @enum {string}
                  */
-                type: "created" | "rescheduled" | "confirmed" | "cancelled" | "completed" | "no_show" | "expired" | "result_received" | "attendance_confirmed";
+                type: "created" | "rescheduled" | "confirmed" | "cancelled" | "completed" | "no_show" | "expired" | "result_received" | "attendance_confirmed" | "arrived" | "arrival_undone" | "started";
                 /**
                  * @example patient
                  * @enum {string}
@@ -4327,6 +4402,18 @@ export interface components {
              * @example Beber bastante água e evitar sal.
              */
             patientInstructions: string | null;
+            /**
+             * Format: date-time
+             * @description Quando o médico registrou a chegada do paciente à unidade, no dia da consulta e a partir de 60 minutos antes do início; nulo enquanto não chegou, se a chegada foi desfeita e sempre em exames.
+             * @example 2026-11-23T10:52:00.000Z
+             */
+            arrivedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Quando o médico iniciou o atendimento, sempre depois da chegada; nulo enquanto não iniciou e sempre em exames. Consulta confirmada com chegada e sem início está na sala de espera; com início, em atendimento.
+             * @example null
+             */
+            startedAt: string | null;
         };
         CreateSpecialtyRequest: {
             /** @example Cardiologia */
@@ -4796,11 +4883,6 @@ export interface components {
              */
             reminderLeadHours?: number;
             /**
-             * @description Horas após o início de uma consulta confirmada sem registro de desfecho para a rotina concluí-la automaticamente.
-             * @example 72
-             */
-            autoCompleteAfterHours?: number;
-            /**
              * @description Dias em que as notificações são mantidas antes de serem apagadas pela rotina de limpeza.
              * @example 90
              */
@@ -4862,11 +4944,6 @@ export interface components {
              * @example 24
              */
             reminderLeadHours: number;
-            /**
-             * @description Horas após o início de uma consulta confirmada sem registro de desfecho para a rotina concluí-la automaticamente.
-             * @example 72
-             */
-            autoCompleteAfterHours: number;
             /**
              * @description Dias em que as notificações são mantidas antes de serem apagadas pela rotina de limpeza.
              * @example 90
@@ -4946,7 +5023,7 @@ export interface components {
                 cancelledAt: string;
             } | null;
             /**
-             * @description Situação da consulta. Pedido pendente cujo horário já chegou aparece como `expired`; consulta `confirmed` no histórico já começou e aguarda o registro do médico.
+             * @description Situação da consulta. Pedido pendente cujo horário já chegou aparece como `expired`; consulta `confirmed` no histórico já começou e aguarda o registro do médico. `arrivedAt` e `startedAt` mostram se o paciente está na sala de espera ou em atendimento.
              * @example pending
              * @enum {string}
              */
@@ -4969,6 +5046,18 @@ export interface components {
              * @example null
              */
             attendanceConfirmedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Quando o médico registrou a chegada do paciente à unidade, no dia da consulta e a partir de 60 minutos antes do início; nulo enquanto não chegou, se a chegada foi desfeita e sempre em exames.
+             * @example 2026-11-23T10:52:00.000Z
+             */
+            arrivedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Quando o médico iniciou o atendimento, sempre depois da chegada; nulo enquanto não iniciou e sempre em exames. Consulta confirmada com chegada e sem início está na sala de espera; com início, em atendimento.
+             * @example null
+             */
+            startedAt: string | null;
         };
         DoctorAppointmentPage: {
             items: components["schemas"]["DoctorAppointment"][];
@@ -4988,7 +5077,7 @@ export interface components {
                  */
                 confirmed: number;
                 /**
-                 * @description Confirmadas que já começaram e aguardam registro; também contam no histórico.
+                 * @description Registros pendentes: confirmadas que já começaram e aguardam o médico concluir ou registrar a falta, porque nada é concluído automaticamente; também contam no histórico.
                  * @example 1
                  */
                 awaiting: number;
@@ -5051,8 +5140,6 @@ export interface components {
             };
             /** @description Os próximos pedidos a confirmar, do mais próximo para o mais distante. */
             pending: components["schemas"]["DoctorAppointment"][];
-            /** @description As consultas mais antigas que aguardam registro, da mais antiga para a mais recente. */
-            awaitingRecord: components["schemas"]["DoctorAppointment"][];
             /** @description Totais das abas da agenda, sem os filtros `from`, `to` e `search`. */
             counts: {
                 /**
@@ -5066,7 +5153,7 @@ export interface components {
                  */
                 confirmed: number;
                 /**
-                 * @description Confirmadas que já começaram e aguardam registro; também contam no histórico.
+                 * @description Registros pendentes: confirmadas que já começaram e aguardam o médico concluir ou registrar a falta, porque nada é concluído automaticamente; também contam no histórico.
                  * @example 1
                  */
                 awaiting: number;
@@ -5396,7 +5483,7 @@ export interface components {
                  * @example created
                  * @enum {string}
                  */
-                type: "created" | "rescheduled" | "confirmed" | "cancelled" | "completed" | "no_show" | "expired" | "result_received" | "attendance_confirmed";
+                type: "created" | "rescheduled" | "confirmed" | "cancelled" | "completed" | "no_show" | "expired" | "result_received" | "attendance_confirmed" | "arrived" | "arrival_undone" | "started";
                 /**
                  * @example patient
                  * @enum {string}
@@ -5946,6 +6033,18 @@ export interface components {
              * @example null
              */
             rateUntil: string | null;
+            /**
+             * Format: date-time
+             * @description Quando o médico registrou a chegada do paciente à unidade, no dia da consulta e a partir de 60 minutos antes do início; nulo enquanto não chegou, se a chegada foi desfeita e sempre em exames.
+             * @example 2026-11-23T10:52:00.000Z
+             */
+            arrivedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Quando o médico iniciou o atendimento, sempre depois da chegada; nulo enquanto não iniciou e sempre em exames. Consulta confirmada com chegada e sem início está na sala de espera; com início, em atendimento.
+             * @example null
+             */
+            startedAt: string | null;
         };
         PatientBookingPage: {
             items: components["schemas"]["PatientBooking"][];
@@ -6315,6 +6414,11 @@ export interface components {
                  * @example 0.708
                  */
                 occupancyRate: number | null;
+                /**
+                 * @description Consultas confirmadas que já passaram e ainda aguardam o médico concluir ou registrar a falta; não contam como atendidas nem entram nas taxas.
+                 * @example 1
+                 */
+                awaitingRecord: number;
             };
             /** @description Totais e taxas de um período. */
             previous: {
@@ -6398,6 +6502,11 @@ export interface components {
                  * @example 0.708
                  */
                 occupancyRate: number | null;
+                /**
+                 * @description Consultas confirmadas que já passaram e ainda aguardam o médico concluir ou registrar a falta; não contam como atendidas nem entram nas taxas.
+                 * @example 1
+                 */
+                awaitingRecord: number;
             };
             /** @description Um ponto por dia do período, do mais antigo para o mais recente, para os minigráficos. */
             series: {
@@ -6451,6 +6560,11 @@ export interface components {
                  * @example 20
                  */
                 returningPatients: number;
+                /**
+                 * @description Consultas confirmadas que já passaram e ainda aguardam o médico concluir ou registrar a falta; não contam como atendidas nem entram nas taxas.
+                 * @example 1
+                 */
+                awaitingRecord: number;
             }[];
         };
         DoctorPatientSummary: {
@@ -7551,6 +7665,11 @@ export interface components {
                      */
                     total: number;
                 }[];
+                /**
+                 * @description Consultas confirmadas que já começaram e aguardam o médico concluir ou registrar a falta; nunca contam como concluídas nem entram na taxa de faltas.
+                 * @example 2
+                 */
+                awaitingRecord: number;
             }[];
             /** @description Unidades com vagas ou agendamentos no período. Ocupação e faltas contam as consultas dos médicos da unidade; cancelamentos tardios e satisfação contam consultas e exames. Da maior para a menor ocupação; empates pelo nome. */
             units: {
@@ -7630,6 +7749,11 @@ export interface components {
                      */
                     total: number;
                 }[];
+                /**
+                 * @description Consultas confirmadas que já começaram e aguardam o médico concluir ou registrar a falta; nunca contam como concluídas nem entram na taxa de faltas.
+                 * @example 2
+                 */
+                awaitingRecord: number;
             }[];
             /** @description Antecedência média por tipo, consultas primeiro. */
             leadTime: {
@@ -8839,7 +8963,7 @@ export interface operations {
                 /** @description Último dia, incluído, no fuso de São Paulo. */
                 to?: string;
                 /** @description Só registros desta ação, entre as do catálogo. */
-                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "user.data_exported" | "user.anonymized" | "patient_chart.read" | "unit_closure.created" | "unit_closure.deleted" | "unit_closure.bookings_cancelled" | "clinical_document.issued" | "clinical_document.revoked" | "clinical_document.read" | "clinical_note.created" | "clinical_note.updated" | "clinical_note.read" | "clinical_note.history_read" | "clinical_note.addendum_created" | "allergy.created" | "allergy.updated" | "allergy.confirmed" | "allergy.removed" | "allergy_statement.updated" | "problem.created" | "problem.updated" | "problem.removed" | "medication.created" | "medication.updated" | "medication.confirmed" | "medication.removed" | "clinical_document.signed";
+                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "user.data_exported" | "user.anonymized" | "patient_chart.read" | "unit_closure.created" | "unit_closure.deleted" | "unit_closure.bookings_cancelled" | "clinical_document.issued" | "clinical_document.revoked" | "clinical_document.read" | "clinical_note.created" | "clinical_note.updated" | "clinical_note.read" | "clinical_note.history_read" | "clinical_note.addendum_created" | "allergy.created" | "allergy.updated" | "allergy.confirmed" | "allergy.removed" | "allergy_statement.updated" | "problem.created" | "problem.updated" | "problem.removed" | "medication.created" | "medication.updated" | "medication.confirmed" | "medication.removed" | "clinical_document.signed" | "appointment.arrived" | "appointment.arrival_undone" | "appointment.started";
                 /** @description Só ações feitas por esta conta. */
                 actorId?: string;
                 /** @description Só registros deste tipo de item, como `user`, `unit` ou `settings`. */
@@ -12344,7 +12468,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description O `startsAt` enviado está desatualizado, a consulta não está confirmada ou já foi registrada (`INVALID_STATE`), ou ela ainda não começou (`NOT_STARTED`). */
+            /** @description O `startsAt` enviado está desatualizado, a consulta não está confirmada ou já foi registrada (`INVALID_STATE`), ela ainda não começou nem teve o atendimento iniciado (`NOT_STARTED`), ou, na falta, o paciente tem chegada registrada (`PATIENT_ARRIVED`). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -12502,7 +12626,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description O `startsAt` enviado está desatualizado, a consulta não está confirmada ou já foi registrada (`INVALID_STATE`), ou ela ainda não começou (`NOT_STARTED`). */
+            /** @description O `startsAt` enviado está desatualizado, a consulta não está confirmada ou já foi registrada (`INVALID_STATE`), ela ainda não começou nem teve o atendimento iniciado (`NOT_STARTED`), ou, na falta, o paciente tem chegada registrada (`PATIENT_ARRIVED`). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -26889,6 +27013,426 @@ export interface operations {
                      * @example {
                      *       "message": "Você não tem acesso a esta área.",
                      *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    recordAppointmentArrival: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RecordAppointmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Chegada registrada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Appointment"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Consulta não encontrada.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description O `startsAt` enviado está desatualizado, a consulta não está confirmada ou já tem chegada (`INVALID_STATE`), ou ainda não é o dia da consulta ou falta mais do que a janela para o início (`ARRIVAL_NOT_OPEN`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Esta consulta mudou ou o atendimento já avançou. Atualize a página.",
+                     *       "code": "INVALID_STATE",
+                     *       "fields": {
+                     *         "_root": "Esta consulta mudou ou o atendimento já avançou. Atualize a página."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    undoAppointmentArrival: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RecordAppointmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Chegada desfeita. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Appointment"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Consulta não encontrada.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description O `startsAt` enviado está desatualizado, a consulta não está confirmada, não tem chegada ou o atendimento já foi iniciado (`INVALID_STATE`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Esta consulta mudou ou o atendimento já avançou. Atualize a página.",
+                     *       "code": "INVALID_STATE",
+                     *       "fields": {
+                     *         "_root": "Esta consulta mudou ou o atendimento já avançou. Atualize a página."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    startAppointmentVisit: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RecordAppointmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Atendimento iniciado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Appointment"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Consulta não encontrada.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description O `startsAt` enviado está desatualizado, a consulta não está confirmada, ainda não tem chegada ou o atendimento já foi iniciado (`INVALID_STATE`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Esta consulta mudou ou o atendimento já avançou. Atualize a página.",
+                     *       "code": "INVALID_STATE",
+                     *       "fields": {
+                     *         "_root": "Esta consulta mudou ou o atendimento já avançou. Atualize a página."
+                     *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];

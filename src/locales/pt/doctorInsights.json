@@ -22,6 +22,8 @@
     "occupancy": "{{booked}} de {{offered}} horários",
     "confirm": "Mediana entre pedido e confirmação",
     "noShow_one": "{{value}} falta",
-    "noShow_other": "{{value}} faltas"
+    "noShow_other": "{{value}} faltas",
+    "awaitingRecord_one": "{{value}} aguardando registro, fora da conta",
+    "awaitingRecord_other": "{{value}} aguardando registro, fora da conta"
   }
 }

@@ -41,6 +41,9 @@ import { groupBy } from '@lib/group';
 import { cx } from '@lib/cx';
 import { queryKeys } from '@lib/query-keys';
 import { AgendaRow, AgendaRows } from './AgendaRows';
+import type { DecisionState } from './DecisionButton';
+import { visitStepOf } from './visit-progress';
+import { VisitStep } from './VisitStep';
 import { AppointmentDetail } from './AppointmentDetail';
 import { agendaRangeQuery, doctorApi, type AgendaParams } from './doctor-api';
 import { useAppointmentActions } from './useAppointmentActions';
@@ -57,7 +60,7 @@ const STATUS_TABS = [
   { value: AGENDA_TABS.all, tab: 'all', label: 'agenda.status.all' },
   { value: AGENDA_TABS.pending, tab: 'pending', label: 'common:bookingStatus.pendingDoctor' },
   { value: AGENDA_TABS.confirmed, tab: 'confirmed', label: 'agenda.status.confirmed' },
-  { value: AGENDA_TABS.awaiting, tab: 'awaiting', label: 'common:bookingStatus.awaiting' },
+  { value: AGENDA_TABS.awaiting, tab: 'awaiting', label: 'agenda.status.awaiting' },
   { value: AGENDA_TABS.history, tab: 'history', label: 'agenda.status.history' },
 ] as const;
 
@@ -73,9 +76,10 @@ interface SelectionProps {
   desktop: boolean;
   now: Date;
   onView: (appointment: DoctorAppointment) => void;
+  decisions: (appointment: DoctorAppointment) => DecisionState;
 }
 
-function rowFor({ selectedId, desktop, now, onView }: SelectionProps) {
+function rowFor({ selectedId, desktop, now, onView, decisions }: SelectionProps) {
   return (appointment: DoctorAppointment) => (
     <AgendaRow
       appointment={appointment}
@@ -83,6 +87,11 @@ function rowFor({ selectedId, desktop, now, onView }: SelectionProps) {
       selected={desktop && appointment.id === selectedId}
       opensDialog={!desktop}
       onView={onView}
+      step={
+        visitStepOf(appointment) && !(desktop && appointment.id === selectedId) ? (
+          <VisitStep appointment={appointment} {...decisions(appointment)} />
+        ) : undefined
+      }
     />
   );
 }
@@ -142,7 +151,17 @@ export function DoctorAgendaPage() {
     visible,
     (items) => items.find(({ startsAt }) => new Date(startsAt) >= now) ?? items[0],
   );
-  const row = rowFor({ selectedId: selected?.id, desktop, now, onView: select });
+  const row = rowFor({
+    selectedId: selected?.id,
+    desktop,
+    now,
+    onView: select,
+    decisions: (appointment) => ({
+      pending: actions.pendingFor(appointment.id),
+      busy: actions.busy,
+      onDecide: actions.decide,
+    }),
+  });
   const pickDay = (next: string) => setDay(next, { reset: RESET_SELECTION });
   const weekCount = week.data?.length;
   const periodLabel = (appointment: DoctorAppointment) =>

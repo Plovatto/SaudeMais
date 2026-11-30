@@ -53,7 +53,8 @@
     "closures": "Location closures",
     "clinicalDocuments": "Clinical documents",
     "clinicalNotes": "Medical records",
-    "clinicalLists": "Clinical lists"
+    "clinicalLists": "Clinical lists",
+    "visits": "Visits"
   },
   "actions": {
     "user": {
@@ -162,6 +163,11 @@
       "updated": "Medication changed",
       "confirmed": "Medication confirmed",
       "removed": "Medication removed"
+    },
+    "appointment": {
+      "arrived": "Patient arrival recorded",
+      "arrival_undone": "Patient arrival undone",
+      "started": "Visit started"
     }
   },
   "entities": {
@@ -180,7 +186,8 @@
     "clinical_note": "Clinical note",
     "allergy": "Allergy",
     "problem": "Problem",
-    "medication": "Medication"
+    "medication": "Medication",
+    "appointment": "Appointment"
   },
   "fields": {
     "fields": "Changed fields",

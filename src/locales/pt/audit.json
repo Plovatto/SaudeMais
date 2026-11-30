@@ -53,7 +53,8 @@
     "closures": "Fechamentos de unidades",
     "clinicalDocuments": "Documentos clínicos",
     "clinicalNotes": "Prontuário",
-    "clinicalLists": "Listas clínicas"
+    "clinicalLists": "Listas clínicas",
+    "visits": "Atendimentos"
   },
   "actions": {
     "user": {
@@ -162,6 +163,11 @@
       "updated": "Medicamento alterado",
       "confirmed": "Medicamento confirmado",
       "removed": "Medicamento removido"
+    },
+    "appointment": {
+      "arrived": "Chegada do paciente registrada",
+      "arrival_undone": "Chegada do paciente desfeita",
+      "started": "Atendimento iniciado"
     }
   },
   "entities": {
@@ -180,7 +186,8 @@
     "clinical_note": "Evolução clínica",
     "allergy": "Alergia",
     "problem": "Problema",
-    "medication": "Medicamento"
+    "medication": "Medicamento",
+    "appointment": "Consulta"
   },
   "fields": {
     "fields": "Campos alterados",

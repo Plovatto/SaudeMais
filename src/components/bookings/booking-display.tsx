@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import {
+  LuArmchair,
   LuCalendarClock,
   LuCalendarX,
   LuCircleCheck,
   LuCircleCheckBig,
   LuCircleX,
   LuHourglass,
+  LuStethoscope,
   LuUserX,
 } from 'react-icons/lu';
 import type { StatusChipProps } from '@components/ui';
@@ -25,17 +27,38 @@ type BookingStatus = PatientBooking['status'];
 
 export type StatusKey = BookingStatus | 'awaiting';
 
-const statuses: Record<Exclude<StatusKey, 'pending'>, Omit<StatusDisplay, 'label'>> = {
+export type VisitStateKey = 'arrived' | 'in_progress';
+
+type ShownKey = Exclude<StatusKey | VisitStateKey, 'pending' | 'awaiting'>;
+
+const statuses: Record<ShownKey, Omit<StatusDisplay, 'label'>> = {
   confirmed: { tone: 'success', icon: <LuCircleCheck /> },
-  awaiting: { tone: 'info', icon: <LuCalendarClock /> },
+  arrived: { tone: 'warning', icon: <LuArmchair /> },
+  in_progress: { tone: 'accent', icon: <LuStethoscope /> },
   completed: { tone: 'info', icon: <LuCircleCheckBig /> },
   cancelled: { tone: 'danger', icon: <LuCircleX /> },
   no_show: { tone: 'neutral', icon: <LuUserX /> },
   expired: { tone: 'neutral', icon: <LuCalendarX /> },
 };
 
-export function statusDisplay(key: StatusKey, viewer: Role): StatusDisplay {
-  if (key !== 'pending') return { ...statuses[key], label: i18n.t(`common:bookingStatus.${key}`) };
+const patientLabels = { arrived: 'arrivedPatient', awaiting: 'awaitingPatient' } as const;
+
+const labelOf = (key: Exclude<StatusKey | VisitStateKey, 'pending'>, viewer: Role) =>
+  i18n.t(
+    `common:bookingStatus.${viewer === 'patient' && (key === 'arrived' || key === 'awaiting') ? patientLabels[key] : key}`,
+  );
+
+export function statusDisplay(key: StatusKey | VisitStateKey, viewer: Role): StatusDisplay {
+  if (key === 'awaiting') {
+    return {
+      label: labelOf(key, viewer),
+      tone: viewer === 'patient' ? 'neutral' : 'warning',
+      icon: <LuCalendarClock />,
+    };
+  }
+  if (key === 'arrived' && viewer === 'patient')
+    return { ...statuses[key], tone: 'neutral', label: labelOf(key, viewer) };
+  if (key !== 'pending') return { ...statuses[key], label: labelOf(key, viewer) };
   return {
     label: i18n.t(
       viewer === 'doctor' ? 'common:bookingStatus.pendingDoctor' : 'common:bookingStatus.pending',
@@ -50,12 +73,27 @@ export const hasStarted = (startsAt: string, now = Date.now()) => new Date(start
 export const isMuted = (booking: Pick<PatientBooking, 'startsAt' | 'status'>) =>
   hasStarted(booking.startsAt) || booking.status === 'cancelled';
 
+export interface VisitProgress {
+  arrivedAt?: string | null;
+  startedAt?: string | null;
+}
+
+export function statusKey(
+  { status, startsAt, arrivedAt, startedAt }: { status: BookingStatus; startsAt: string } & VisitProgress,
+  now = Date.now(),
+): StatusKey | VisitStateKey {
+  if (status !== 'confirmed') return status;
+  if (startedAt) return 'in_progress';
+  if (arrivedAt) return 'arrived';
+  return hasStarted(startsAt, now) ? 'awaiting' : status;
+}
+
 export function bookingStatus(
-  { status, startsAt }: { status: BookingStatus; startsAt: string },
+  booking: { status: BookingStatus; startsAt: string } & VisitProgress,
   viewer: Role,
   now = Date.now(),
 ): StatusDisplay {
-  return statusDisplay(status === 'confirmed' && hasStarted(startsAt, now) ? 'awaiting' : status, viewer);
+  return statusDisplay(statusKey(booking, now), viewer);
 }
 
 export function bookingTitle({ kind, doctor, specialty, examType, visitType }: PatientBooking) {

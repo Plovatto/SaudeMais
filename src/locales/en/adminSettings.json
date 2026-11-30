@@ -193,13 +193,12 @@
     "formLabel": "Clinic rules",
     "saved": "Settings saved.",
     "before": "{{time}} before",
-    "after": "{{time}} after",
     "noDeadline": "No deadline",
     "noLead": "No lead time",
     "notAllowed": "Don't allow",
     "groups": {
       "booking": "Scheduling",
-      "routines": "Reminders and routines",
+      "routines": "Reminders",
       "retention": "Data retention",
       "doctors": "Doctors"
     },
@@ -210,8 +209,6 @@
       "hour_other": "{{count}} hours",
       "day_one": "{{count}} day",
       "day_other": "{{count}} days",
-      "week_one": "{{count}} week",
-      "week_other": "{{count}} weeks",
       "year_one": "{{count}} year",
       "year_other": "{{count}} years",
       "time_one": "{{count}} time",
@@ -284,10 +281,6 @@
       "reminderLeadHours": {
         "title": "Email reminder",
         "description": "How long before the time the patient gets a reminder about a confirmed booking."
-      },
-      "autoCompleteAfterHours": {
-        "title": "Automatic completion",
-        "description": "How long after the start a confirmed appointment with no doctor record is marked as completed."
       },
       "notificationRetentionDays": {
         "title": "Notifications",

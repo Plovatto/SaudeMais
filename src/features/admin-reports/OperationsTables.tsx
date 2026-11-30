@@ -80,6 +80,7 @@ function OccupancyCard({ operations }: { operations: AdminOperations }) {
     t('operations.occupancy'),
     outcomeLabel('noShow'),
     t('operations.noShowRate'),
+    t('operations.awaitingRecord'),
     t('operations.lateCancellations'),
   ];
   const rowsOf = (items: OperationRow[]) =>
@@ -92,6 +93,7 @@ function OccupancyCard({ operations }: { operations: AdminOperations }) {
         share(row.occupancy),
         formatCount(row.noShow),
         share(row.noShowRate),
+        formatCount(row.awaitingRecord),
         formatCount(row.lateCancellations),
       ],
     }));

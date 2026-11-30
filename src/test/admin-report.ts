@@ -127,6 +127,7 @@ const operationRow = (
   completed: 24,
   noShow: 2,
   noShowRate: 0.077,
+  awaitingRecord: 3,
   lateCancellations: 1,
   average: 4.5,
   ratings: 4,

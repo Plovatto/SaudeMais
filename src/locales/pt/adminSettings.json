@@ -193,13 +193,12 @@
     "formLabel": "Regras da clínica",
     "saved": "Configurações salvas.",
     "before": "{{time}} antes",
-    "after": "{{time}} depois",
     "noDeadline": "Sem prazo",
     "noLead": "Sem antecedência",
     "notAllowed": "Não permitir",
     "groups": {
       "booking": "Agendamento",
-      "routines": "Lembretes e rotinas",
+      "routines": "Lembretes",
       "retention": "Retenção de dados",
       "doctors": "Médicos"
     },
@@ -210,8 +209,6 @@
       "hour_other": "{{count}} horas",
       "day_one": "{{count}} dia",
       "day_other": "{{count}} dias",
-      "week_one": "{{count}} semana",
-      "week_other": "{{count}} semanas",
       "year_one": "{{count}} ano",
       "year_other": "{{count}} anos",
       "time_one": "{{count}} vez",
@@ -284,10 +281,6 @@
       "reminderLeadHours": {
         "title": "Lembrete por e-mail",
         "description": "Quanto tempo antes do horário o paciente recebe o lembrete de um agendamento confirmado."
-      },
-      "autoCompleteAfterHours": {
-        "title": "Conclusão automática",
-        "description": "Quanto tempo depois do início uma consulta confirmada sem registro do médico passa a concluída."
       },
       "notificationRetentionDays": {
         "title": "Notificações",

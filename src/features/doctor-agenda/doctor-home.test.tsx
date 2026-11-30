@@ -68,10 +68,10 @@ describe('doctor home', { timeout: 15_000 }, () => {
     serve({
       homeData: home({
         pending: [appointment('a1', { startsAt: TOMORROW })],
-        awaitingRecord: [unrecorded('a2', { patient: patient('p2', 'Beatriz Neves') })],
         counts: { ...counts, pending: 5, awaiting: 1 },
       }),
       lists: {
+        awaiting: [unrecorded('a2', { patient: patient('p2', 'Beatriz Neves') })],
         confirmed: [confirmed('a3', { patient: patient('p3', 'Carlos Pereira'), visitType: 'follow_up' })],
       },
     });
@@ -92,7 +92,7 @@ describe('doctor home', { timeout: 15_000 }, () => {
       '/medico/disponibilidade',
     );
 
-    const awaiting = await region('Aguardando registro');
+    const awaiting = await region('Registros pendentes');
     expect(within(awaiting).getByText('1 no total')).toBeInTheDocument();
     expect(within(awaiting).getByRole('button', { name: /^Beatriz Neves, ver detalhes/ })).toHaveTextContent(
       'Rotina · Sex, 10/01 às 10:00',
@@ -142,7 +142,7 @@ describe('doctor home', { timeout: 15_000 }, () => {
     expect(await screen.findByText('Tudo confirmado')).toBeVisible();
     expect(screen.getByText('Novos pedidos de consulta aparecem aqui.')).toBeVisible();
     expect(await screen.findByText('Sem consultas hoje.')).toBeVisible();
-    expect(screen.queryByRole('region', { name: 'Aguardando registro' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Registros pendentes' })).not.toBeInTheDocument();
     expect(within(await region('Agenda de hoje')).getByText('0 consultas')).toBeVisible();
   });
 
@@ -201,7 +201,7 @@ describe('doctor home', { timeout: 15_000 }, () => {
     await within(today).findByText('4 consultas');
     expect(rows(today)).toEqual([
       expect.stringMatching(/^.*Lúcia Fernandes08:00 · RotinaConcluída$/),
-      expect.stringMatching(/Beatriz Neves09:00 · RotinaAguardando registro$/),
+      expect.stringMatching(/Beatriz Neves09:00 · RotinaRegistro pendente$/),
       'Agora · 09:42',
       expect.stringMatching(/Carlos Pereira10:00 · RotinaConfirmado$/),
       expect.stringMatching(/Paulo Oliveira14:00 · RotinaA confirmar$/),
@@ -328,12 +328,12 @@ describe('doctor home', { timeout: 15_000 }, () => {
 
   it('completes an awaiting appointment with the metrics dialog', async () => {
     const { calls } = serve({
-      homeData: home({ awaitingRecord: [unrecorded('a1')], counts: { ...counts, awaiting: 1 } }),
+      lists: { awaiting: [unrecorded('a1')] },
       action: () => ({ status: 200, body: {} }),
     });
     const { user } = renderApp('/medico');
 
-    const awaiting = await region('Aguardando registro');
+    const awaiting = await region('Registros pendentes');
     const dialog = await openComplete(user, within(awaiting));
     expect(dialog.getByRole('textbox', { name: 'Peso (kg)' })).toBeInTheDocument();
     await user.click(dialog.getByRole('button', { name: 'Concluir consulta' }));
@@ -345,12 +345,12 @@ describe('doctor home', { timeout: 15_000 }, () => {
 
   it('asks before registering a no-show of an awaiting appointment', async () => {
     const { calls } = serve({
-      homeData: home({ awaitingRecord: [unrecorded('a1')], counts: { ...counts, awaiting: 1 } }),
+      lists: { awaiting: [unrecorded('a1')] },
       action: () => ({ status: 200, body: {} }),
     });
     const { user } = renderApp('/medico');
 
-    const awaiting = await region('Aguardando registro');
+    const awaiting = await region('Registros pendentes');
     await user.click(within(awaiting).getByRole('button', { name: /^Não compareceu/ }));
     expect(posts(calls)).toHaveLength(0);
     const dialog = screen.getByRole('dialog', { name: 'Registrar falta?' });
@@ -365,17 +365,94 @@ describe('doctor home', { timeout: 15_000 }, () => {
     serve({
       homeData: home({
         pending: [appointment('a1', { actions: actions({ canConfirm: true }) })],
-        awaitingRecord: [unrecorded('a2', { actions: actions({ canNoShow: true }) })],
         counts: { ...counts, pending: 1, awaiting: 1 },
       }),
+      lists: { awaiting: [unrecorded('a2', { actions: actions({ canNoShow: true }) })] },
     });
     renderApp('/medico');
 
     const requests = await region('Pedidos a confirmar');
     expect(within(requests).queryByRole('button', { name: /^Recusar/ })).not.toBeInTheDocument();
-    const awaiting = await region('Aguardando registro');
+    const awaiting = await region('Registros pendentes');
     expect(within(awaiting).queryByRole('button', { name: /^Concluir/ })).not.toBeInTheDocument();
     expect(within(awaiting).getByRole('button', { name: /^Não compareceu/ })).toBeVisible();
+  });
+
+  it('pages the pending records in the card footer, five at a time', async () => {
+    const { calls } = serve({
+      lists: {
+        awaiting: Array.from({ length: 5 }, (_, index) =>
+          unrecorded(`p${index}`, { patient: patient(`pp${index}`, `Paciente ${index}`) }),
+        ),
+      },
+      totals: { awaiting: 7 },
+    });
+    const { user } = renderApp('/medico');
+
+    const pending = await region('Registros pendentes');
+    expect(within(pending).getByText('7 no total')).toBeInTheDocument();
+    const pages = within(pending).getByRole('navigation', { name: 'Páginas dos registros pendentes' });
+    await user.click(within(pages).getByRole('button', { name: 'Página 2' }));
+
+    await waitFor(() =>
+      expect(
+        calls.some(
+          (call) =>
+            call.url.searchParams.get('tab') === 'awaiting' && call.url.searchParams.get('page') === '2',
+        ),
+      ).toBe(true),
+    );
+    expect(
+      calls.find((call) => call.url.searchParams.get('tab') === 'awaiting')?.url.searchParams.get('pageSize'),
+    ).toBe('5');
+  });
+
+  it('marks the arrival from the agenda of today and shows the waiting time and the next step', async () => {
+    const { calls } = serve({
+      lists: {
+        confirmed: [
+          confirmed('a1', {
+            startsAt: '2030-01-10T13:00:00.000Z',
+            actions: actions({ canCancel: true, canMarkArrival: true }),
+          }),
+          confirmed('a2', {
+            startsAt: '2030-01-10T12:30:00.000Z',
+            patient: patient('p2', 'Beatriz Neves'),
+            arrivedAt: '2030-01-10T12:30:00.000Z',
+            actions: actions({ canStart: true, canUndoArrival: true }),
+          }),
+          confirmed('a3', {
+            startsAt: STARTED,
+            patient: patient('p3', 'Carlos Pereira'),
+            arrivedAt: STARTED,
+            startedAt: '2030-01-10T12:02:00.000Z',
+            actions: actions({ canComplete: true }),
+          }),
+        ],
+      },
+      action: () => ({ status: 200, body: {} }),
+    });
+    const { user } = renderApp('/medico');
+
+    const today = await region('Agenda de hoje');
+    await within(today).findByText('3 consultas');
+    expect(rows(today)).toEqual([
+      expect.stringMatching(/Carlos Pereira09:00 · RotinaEm atendimento há 40 minutosEm atendimento/),
+      expect.stringMatching(
+        /Beatriz Neves09:30 · RotinaEsperando há 12 minutosNa sala de espera.*Iniciar atendimento/,
+      ),
+      'Agora · 09:42',
+      expect.stringMatching(/Andreia Soares10:00 · RotinaConfirmado.*Paciente chegou/),
+    ]);
+    expect(
+      within(today).queryByRole('button', { name: /^Iniciar atendimento: Carlos/ }),
+    ).not.toBeInTheDocument();
+
+    await user.click(within(today).getByRole('button', { name: /^Paciente chegou: Andreia Soares/ }));
+
+    expect(await screen.findByText('Chegada registrada.')).toBeVisible();
+    expect(posts(calls)[0]?.url.pathname).toBe('/api/appointments/a1/arrival');
+    expect(posts(calls)[0]?.body).toEqual({ startsAt: '2030-01-10T13:00:00.000Z' });
   });
 
   it('shows the last notification above the home', async () => {
@@ -411,10 +488,10 @@ describe('doctor home in English', { timeout: 15_000 }, () => {
     serve({
       homeData: home({
         pending: [appointment('a1', { startsAt: TOMORROW })],
-        awaitingRecord: [unrecorded('a2', { patient: patient('p2', 'Beatriz Neves') })],
         counts: { ...counts, pending: 5, awaiting: 1 },
       }),
       lists: {
+        awaiting: [unrecorded('a2', { patient: patient('p2', 'Beatriz Neves') })],
         confirmed: [confirmed('a3', { patient: patient('p3', 'Carlos Pereira'), visitType: 'follow_up' })],
       },
       locale: 'en',
@@ -430,7 +507,7 @@ describe('doctor home in English', { timeout: 15_000 }, () => {
     expect(within(shortcuts).getByRole('link', { name: /Open agenda/ })).toBeVisible();
     expect(within(shortcuts).getByRole('link', { name: /Office hours/ })).toBeVisible();
 
-    const awaiting = await region('Awaiting record');
+    const awaiting = await region('Pending records');
     expect(within(awaiting).getByText('1 in total')).toBeInTheDocument();
     expect(within(awaiting).getByRole('button', { name: /^Beatriz Neves, view details/ })).toHaveTextContent(
       'Routine · Fri, 01/10 at 10:00 AM',
