@@ -54,8 +54,8 @@ export function Switch({
       >
         <span
           className={cx(
-            'absolute start-[3px] top-[3px] size-[18px] rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-(--duration-fast) ease-in-out',
-            checked && 'translate-x-4 rtl:-translate-x-4',
+            'absolute start-[3px] top-[3px] size-[18px] rounded-full shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-[translate,background-color] duration-(--duration-fast) ease-in-out',
+            checked ? 'bg-on-role translate-x-4 rtl:-translate-x-4' : 'bg-white',
           )}
         />
       </span>
