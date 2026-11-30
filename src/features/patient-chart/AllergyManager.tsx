@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuPencil } from 'react-icons/lu';
 import { AllergiesCard } from '@components/clinical-lists/ReportedListCards';
-import { Button, Drawer, DrawerBody } from '@components/ui';
+import { Button, Drawer } from '@components/ui';
 import { usePresence } from '@hooks/usePresence';
 import { MOTION_MS } from '@lib/motion';
 import { queryKeys } from '@lib/query-keys';
@@ -33,16 +33,15 @@ export function AllergyManager({ patientId, allergies }: AllergyManagerProps) {
       </Button>
       <Drawer open={open} onClose={() => setOpen(false)} title={t('banner.label')} side>
         {presence.mounted && (
-          <DrawerBody>
-            <AllergiesCard
-              audience="doctor"
-              items={allergies.items}
-              state={allergies.state}
-              api={api}
-              invalidate={[queryKeys.doctor.clinicalSummary(patientId)]}
-              confirm={api.confirmAllergy}
-            />
-          </DrawerBody>
+          <AllergiesCard
+            bare
+            audience="doctor"
+            items={allergies.items}
+            state={allergies.state}
+            api={api}
+            invalidate={[queryKeys.doctor.clinicalSummary(patientId)]}
+            confirm={api.confirmAllergy}
+          />
         )}
       </Drawer>
     </>

@@ -10,6 +10,7 @@ export interface SectionCardProps extends Omit<ComponentProps<'section'>, 'title
   action?: ReactNode;
   flush?: boolean;
   raised?: boolean;
+  bare?: boolean;
 }
 
 export function SectionCard({
@@ -19,6 +20,7 @@ export function SectionCard({
   action,
   flush = false,
   raised = false,
+  bare = false,
   className,
   children,
   ...props
@@ -30,8 +32,9 @@ export function SectionCard({
     <section
       aria-labelledby={titleId}
       className={cx(
-        'rounded-card border-border bg-surface flex min-w-0 flex-col border',
-        raised ? 'shadow-raised' : 'shadow-card',
+        'flex min-w-0 flex-col',
+        !bare && 'rounded-card border-border bg-surface border',
+        !bare && (raised ? 'shadow-raised' : 'shadow-card'),
         className,
       )}
       {...props}
@@ -45,7 +48,10 @@ export function SectionCard({
       >
         <h2
           id={titleId}
-          className="text-text self-center text-[0.9375rem]/[1.35] font-semibold tracking-[-0.01em]"
+          className={cx(
+            'text-text self-center text-[0.9375rem]/[1.35] font-semibold tracking-[-0.01em]',
+            bare && 'sr-only',
+          )}
         >
           {title}
           {optional && (
@@ -64,7 +70,7 @@ export function SectionCard({
           <p
             className={cx(
               'text-text-muted col-span-2 col-start-1 text-[0.8125rem]',
-              hasAction && 'sm:col-span-1',
+              hasAction && (bare ? 'col-span-1 row-start-1 self-center' : 'sm:col-span-1'),
             )}
           >
             {description}
