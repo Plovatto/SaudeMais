@@ -99,10 +99,12 @@ describe('assistant cards', () => {
             badge: { label: 'Confirmada', tone: 'success' },
             buttons: [{ label: 'Remarcar', action: { type: 'prompt', text: 'Remarcar cardiologia' } }],
           },
+          { id: 'b2', title: 'Dermatologia', badge: { label: 'Cancelada', tone: 'error' } },
         ],
       },
     ]);
     expect(screen.getByText('Confirmada')).toBeVisible();
+    expect(screen.getByText('Cancelada')).toHaveClass('text-danger-text');
     await userEvent.click(screen.getByRole('button', { name: 'Remarcar' }));
     expect(actions.run).toHaveBeenCalledWith({ type: 'prompt', text: 'Remarcar cardiologia' });
   });
