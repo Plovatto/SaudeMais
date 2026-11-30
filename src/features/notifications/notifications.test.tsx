@@ -9,6 +9,7 @@ import { mockFetch, renderApp, serveApi, testUser, type ApiCall, type MockRespon
 
 const FUTURE = '2030-07-19T18:30:00.000Z';
 const HOUR_MS = 3_600_000;
+const NOW = new Date('2026-11-18T15:00:00.000Z');
 const POLL_MS = 120_000;
 const FAILURE = { status: 500, body: { code: 'INTERNAL_ERROR', message: 'Falha ao marcar.' } };
 
@@ -90,6 +91,14 @@ const setVisibility = (state: DocumentVisibilityState) => {
   document.dispatchEvent(new Event('visibilitychange', { bubbles: true }));
 };
 
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('notifications', { timeout: 15_000 }, () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -123,7 +132,7 @@ describe('notifications', { timeout: 15_000 }, () => {
   });
 
   it('polls the counter every two minutes only while the tab is visible', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: NOW });
     const { calls } = serve({ count: 1 });
     renderApp('/paciente/exames/e1/resultado');
     await bell('Notificações, 1 não lida');
@@ -180,7 +189,7 @@ describe('notifications', { timeout: 15_000 }, () => {
   });
 
   it('polls once per interval on the page even with more counter observers', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: NOW });
     const { calls } = serve({ count: 1 });
     renderApp('/notificacoes?perfil=paciente');
     await screen.findByRole('button', { name: 'Marcar todas como lidas' });

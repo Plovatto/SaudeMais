@@ -14,6 +14,8 @@ export type DoctorHome = ResponseOf<'/api/doctor/home', 'get'>;
 
 export type VisitRecord = ResponseOf<'/api/appointments/{id}/record', 'get'>;
 
+export type NoteHistory = ResponseOf<'/api/appointments/{id}/record/history', 'get'>;
+
 export interface CompletionInput {
   metrics?: HealthMetricsInput | undefined;
   record?: VisitRecordInput | undefined;
@@ -51,6 +53,11 @@ export const doctorApi = {
     }),
   updateNote: (appointmentId: string, body: ClinicalNoteInput) =>
     apiFetch('patch', '/api/appointments/{id}/record/note', { params: { id: appointmentId }, body }),
+  addAddendum: (appointmentId: string, text: string) =>
+    apiFetch('post', '/api/appointments/{id}/record/addenda', {
+      params: { id: appointmentId },
+      body: { text },
+    }),
   noShow: decide('/api/appointments/{id}/no-show'),
   arrive: decide('/api/appointments/{id}/arrival'),
   undoArrival: decide('/api/appointments/{id}/arrival/undo'),
@@ -93,4 +100,11 @@ export const visitRecordQuery = (appointmentId: string) =>
     queryKey: queryKeys.doctor.visitRecord(appointmentId),
     queryFn: ({ signal }) =>
       apiFetch('get', '/api/appointments/{id}/record', { params: { id: appointmentId }, signal }),
+  });
+
+export const noteHistoryQuery = (appointmentId: string) =>
+  queryOptions({
+    queryKey: queryKeys.doctor.noteHistory(appointmentId),
+    queryFn: ({ signal }) =>
+      apiFetch('get', '/api/appointments/{id}/record/history', { params: { id: appointmentId }, signal }),
   });
