@@ -130,7 +130,6 @@ export function useAssistantConversation(scope: AssistantScope) {
       send.mutate({ ...scope, text, ...(context && { context }) }, { onError }),
     sending: send.isPending,
     sendError: send.error,
-    dismissError: () => send.reset(),
     consent: () => consent.mutate(),
     consenting: consent.isPending,
     consentError: consent.error,
