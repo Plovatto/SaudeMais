@@ -252,6 +252,7 @@ const FIELDS = [
   'endsOn',
   'cancelledBookings',
   'units',
+  'cpf',
 ] as const;
 
 const LABELS: Readonly<Record<string, string>> = liveLabels({}, FIELDS, (field) =>
@@ -305,7 +306,11 @@ function scalarText(key: string, value: unknown): string {
   return value;
 }
 
+const isChange = (value: unknown): value is { from: unknown; to: unknown } =>
+  typeof value === 'object' && value !== null && 'from' in value && 'to' in value;
+
 function valueText(key: string, value: unknown): string {
+  if (isChange(value)) return `${scalarText(key, value.from)} → ${scalarText(key, value.to)}`;
   if (!Array.isArray(value)) return scalarText(key, value);
   if (value.length === 0) return '—';
   if (key === 'fields') return value.map((item) => fieldLabel(String(item))).join(', ');

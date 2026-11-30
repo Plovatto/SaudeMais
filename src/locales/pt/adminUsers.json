@@ -58,6 +58,12 @@
     "registered": "Cadastro em {{date}}",
     "inactiveNote": "Esta conta está desativada. Reative-a para alterar dados e perfis.",
     "deletedNote": "A pessoa excluiu esta conta em {{date}}. Os dados pessoais foram apagados e o histórico clínico fica guardado; a conta não pode ser reativada nem alterada.",
+    "cpf": {
+      "correct": "Corrigir CPF",
+      "keep": "Manter o CPF atual",
+      "label": "CPF correto",
+      "hint": "Confira com um documento da pessoa. O CPF antigo e o novo ficam na auditoria, mascarados."
+    },
     "updated": "Usuário atualizado.",
     "tabsLabel": "Seções do usuário",
     "tabs": {

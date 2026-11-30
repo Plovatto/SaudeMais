@@ -57,6 +57,7 @@ describe('admin audit log', () => {
         severity: 'critical',
         isActive: false,
         endsAt: null,
+        cpf: { from: null, to: '***.982.247-**' },
       }).map(({ label, value }) => `${label}: ${value}`),
     ).toEqual([
       'Lembrete por e-mail: 1 hora',
@@ -67,6 +68,7 @@ describe('admin audit log', () => {
       'Importância: Crítico',
       'Ativo: Não',
       'Fim: —',
+      'CPF: — → ***.982.247-**',
     ]);
   });
 

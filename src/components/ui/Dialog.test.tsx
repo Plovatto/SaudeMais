@@ -185,6 +185,26 @@ describe('Dialog', () => {
     expect(screen.getByRole('dialog', { name: 'Notificações' })).toBeInTheDocument();
   });
 
+  it('closes only the top-most of two nested dialogs on Escape', () => {
+    const closeParent = vi.fn();
+    render(
+      <Dialog open onClose={closeParent} title="Consulta">
+        <Dialog open onClose={() => undefined} title="Receita" />
+      </Dialog>,
+    );
+    const parent = screen.getByRole('dialog', { name: 'Consulta', hidden: true });
+    const child = screen.getByRole('dialog', { name: 'Receita', hidden: true });
+
+    const cancel = new Event('cancel', { cancelable: true });
+    act(() => {
+      child.dispatchEvent(cancel);
+    });
+
+    expect(cancel.defaultPrevented).toBe(true);
+    expect(parent).toHaveAttribute('open');
+    expect(closeParent).not.toHaveBeenCalled();
+  });
+
   it('reports a native close, as triggered by the Escape key', async () => {
     const { onClose, dialog } = await openDialog();
 
