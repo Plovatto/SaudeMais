@@ -98,5 +98,38 @@
   "files": {
     "exam-result": "laudo-{{id}}.pdf",
     "clinical-document": "documento-{{id}}.pdf"
+  },
+  "reports": {
+    "title": "Pergunte aos dados",
+    "open": "Perguntar aos dados",
+    "openShort": "Perguntar",
+    "subtitle": "Análises em linguagem natural",
+    "collapse": "Recolher o painel de perguntas",
+    "period": "Período da página: {{period}}",
+    "usage": "{{used}} de {{limit}}",
+    "usageLabel": "Perguntas usadas hoje: {{used}} de {{limit}}",
+    "welcome": {
+      "heading": "O que você quer saber?",
+      "intro": "Pergunte sobre agendamentos, faltas, avaliações e demanda. Os números vêm dos relatórios, calculados no servidor, e consideram o período da página."
+    },
+    "start": {
+      "changed": "O que mudou neste período?",
+      "compare": "Compare as consultas deste mês com o mês passado",
+      "doctors": "Quais médicos têm mais faltas?"
+    },
+    "summary": {
+      "title": "O que mudou neste período",
+      "intro": "Destaques de {{period}} comparados ao período anterior.",
+      "generate": "Gerar resumo",
+      "generating": "Gerando o resumo do período",
+      "explore": "Explorar",
+      "empty": "Nenhuma mudança relevante neste período.",
+      "consent": "Confirme o aviso do assistente para gerar o resumo."
+    },
+    "copy": "Copiar",
+    "copyLabel": "Copiar a resposta",
+    "copied": "Resposta copiada.",
+    "copyFailed": "Não foi possível copiar. Selecione o texto e copie manualmente.",
+    "applied": "Relatório atualizado para {{period}}."
   }
 }
