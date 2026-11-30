@@ -8202,12 +8202,19 @@
                 "minimum": 0,
                 "description": "Consultas pendentes ou confirmadas que ainda não começaram.",
                 "example": 1
+              },
+              "awaitingRecord": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Consultas confirmadas cujo horário já passou e que ainda não foram concluídas nem marcadas como falta, inclusive as em atendimento.",
+                "example": 0
               }
             },
             "required": [
               "completed",
               "noShow",
-              "upcoming"
+              "upcoming",
+              "awaitingRecord"
             ],
             "description": "Totais das consultas do paciente na clínica."
           },

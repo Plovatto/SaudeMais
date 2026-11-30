@@ -19,7 +19,9 @@
     "noShow_one": "no-show",
     "noShow_other": "no-shows",
     "upcoming_one": "upcoming",
-    "upcoming_other": "upcoming"
+    "upcoming_other": "upcoming",
+    "awaitingRecord_one": "record pending",
+    "awaitingRecord_other": "records pending"
   },
   "trends": {
     "bloodPressure": "Blood pressure",

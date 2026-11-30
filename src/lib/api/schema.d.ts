@@ -6611,6 +6611,11 @@ export interface components {
                  * @example 1
                  */
                 upcoming: number;
+                /**
+                 * @description Consultas confirmadas cujo horário já passou e que ainda não foram concluídas nem marcadas como falta, inclusive as em atendimento.
+                 * @example 0
+                 */
+                awaitingRecord: number;
             };
             /** @description As medidas mais recentes registradas nas consultas. */
             metrics: {

@@ -19,7 +19,9 @@
     "noShow_one": "falta",
     "noShow_other": "faltas",
     "upcoming_one": "próxima",
-    "upcoming_other": "próximas"
+    "upcoming_other": "próximas",
+    "awaitingRecord_one": "registro pendente",
+    "awaitingRecord_other": "registros pendentes"
   },
   "trends": {
     "bloodPressure": "Pressão",
