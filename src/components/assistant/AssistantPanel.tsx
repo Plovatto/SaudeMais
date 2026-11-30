@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { FormAlert, Spinner } from '@components/ui';
 import type { Role } from '@constants/areas';
 import { motionAllowed } from '@lib/motion';
-import type { AssistantPeriod, AssistantSendBody } from './assistant-types';
+import type { AssistantMessage, AssistantPeriod, AssistantSendBody } from './assistant-types';
 import { CardActionsContext } from './cards/card-context';
+import { plainText } from './cards/card-text';
 import { Composer } from './Composer';
 import { ConsentNotice } from './ConsentNotice';
 import { MessageBubble } from './MessageBubble';
@@ -12,6 +13,8 @@ import { SuggestionChips } from './SuggestionChips';
 import { TypingIndicator } from './TypingIndicator';
 import { assistantError, isPendingMessage, type AssistantConversation } from './useAssistant';
 import { useButtonAction } from './useButtonAction';
+
+export const SHEET_PANEL_HEIGHT = 'h-[calc(min(88dvh,760px)-91px)]';
 
 const SCROLL_GAP_PX = 16;
 const USAGE_WARNING_SHARE = 0.2;
@@ -21,6 +24,8 @@ export interface AssistantPanelProps {
   conversation: AssistantConversation;
   role: Role;
   welcome: ReactNode;
+  lead?: ReactNode;
+  messageActions?: (message: AssistantMessage) => ReactNode;
   starters: readonly string[];
   context?: AssistantSendBody['context'];
   onNavigate?: () => void;
@@ -28,8 +33,6 @@ export interface AssistantPanelProps {
   inputRef?: RefObject<HTMLTextAreaElement | null>;
   consentRef?: RefObject<HTMLButtonElement | null>;
 }
-
-const plainText = (text: string) => text.replace(/[*_]/g, '');
 
 function UsageNote({ used, limit }: { used: number; limit: number }) {
   const { t } = useTranslation('assistant');
@@ -46,6 +49,8 @@ export function AssistantPanel({
   conversation,
   role,
   welcome,
+  lead,
+  messageActions,
   starters,
   context,
   onNavigate,
@@ -116,6 +121,7 @@ export function AssistantPanel({
           ref={scrollRef}
           className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-5"
         >
+          {lead}
           {messages.length === 0 ? (
             <div className="flex flex-col gap-5">
               {welcome}
@@ -134,6 +140,7 @@ export function AssistantPanel({
                   key={message.id}
                   message={message}
                   fresh={!initialIds.has(message.id) || isPendingMessage(message)}
+                  actions={messageActions?.(message)}
                 />
               ))}
             </ul>
