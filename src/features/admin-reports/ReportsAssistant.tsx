@@ -14,7 +14,7 @@ import { cx } from '@lib/cx';
 import { MOTION_MS } from '@lib/motion';
 import { CopyAnswerButton } from './CopyAnswerButton';
 import { ReportsAssistantSummary } from './ReportsAssistantSummary';
-import { REPORTS_SCOPE, type ReportsAssistantControl } from './useReportsAssistant';
+import { REPORTS_ASSISTANT_ID, REPORTS_SCOPE, type ReportsAssistantControl } from './useReportsAssistant';
 
 const STARTER_KEYS = ['reports.start.changed', 'reports.start.compare', 'reports.start.doctors'] as const;
 
@@ -36,9 +36,10 @@ export function ReportsAssistantToggle({ control, buttonRef }: ReportsAssistantT
     <Button
       ref={buttonRef}
       variant={pressed ? 'soft' : 'secondary'}
-      icon={<LuSparkles />}
+      icon={pressed ? <LuPanelRightClose /> : <LuSparkles />}
       aria-label={t('reports.open')}
       aria-expanded={control.open}
+      aria-controls={pressed ? REPORTS_ASSISTANT_ID : undefined}
       aria-haspopup={control.docked ? undefined : 'dialog'}
       onClick={() => control.setOpen(!pressed)}
     >
@@ -203,6 +204,7 @@ export function ReportsAssistant({ control, period, onApplyPeriod, toggleRef }: 
 
   return (
     <aside
+      id={REPORTS_ASSISTANT_ID}
       aria-labelledby={titleId}
       inert={presence.leaving}
       className={cx(

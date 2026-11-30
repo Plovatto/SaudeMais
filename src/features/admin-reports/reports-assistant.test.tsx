@@ -148,6 +148,7 @@ describe('reports assistant', { timeout: 15_000 }, () => {
     const panel = await dock();
     const toggle = screen.getByRole('button', { name: 'Perguntar aos dados' });
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(toggle).toHaveAttribute('aria-controls', 'pergunte-aos-dados');
 
     await user.click(panel.getByRole('button', { name: 'Recolher o painel de perguntas' }));
 

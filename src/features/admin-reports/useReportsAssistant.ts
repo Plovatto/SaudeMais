@@ -7,6 +7,8 @@ import { useStoredFlag } from '@hooks/useStoredFlag';
 
 export const REPORTS_SCOPE: AssistantScope = { mode: 'reports', role: 'admin' };
 
+export const REPORTS_ASSISTANT_ID = 'pergunte-aos-dados';
+
 export const DOCK_QUERY = '(width >= 80rem)';
 
 export const DOCK_STORAGE_KEY = 'saudemais:v1:reports-assistant';
