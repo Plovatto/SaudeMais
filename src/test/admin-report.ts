@@ -93,6 +93,7 @@ export function adminInsights(overrides: Partial<AdminInsights> = {}): AdminInsi
         cancelled: 5,
       },
     ],
+    specialties: [{ id: 's1', name: 'Cardiologia', total: 25, completed: 20, noShow: 2, cancelled: 3 }],
     signups: {
       total: 18,
       series: [
