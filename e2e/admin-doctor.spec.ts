@@ -37,7 +37,7 @@ test('the admin makes a user a doctor and patients can book the new free slots',
   await panel.getByRole('button', { name: 'Tornar médico' }).click();
 
   const doctorForm = page.getByRole('dialog', { name: 'Tornar médico' });
-  await pickOption(doctorForm, 'Especialidade', 'Dermatologia');
+  await pickOption(doctorForm, 'Adicionar especialidade', 'Dermatologia');
   await doctorForm
     .getByRole('textbox', { name: 'Número do CRM' })
     .fill(String(randomInt(100_000, 1_000_000)));
