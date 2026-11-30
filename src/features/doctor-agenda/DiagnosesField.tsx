@@ -1,11 +1,14 @@
-import type { RefCallback } from 'react';
+import { useRef, type RefCallback } from 'react';
 import { useController, type Control, type FieldPathByValue, type FieldValues } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { LuX } from 'react-icons/lu';
 import { AnimatedList, Checkbox, FieldError, IconButton, RadioChips } from '@components/ui';
+import { IcdCodeTile } from '@components/clinical-lists/IcdCodeTile';
+import type { IcdCode } from '@components/clinical-lists/clinical-types';
 import { overline } from '@components/ui/styles';
 import { IcdCombobox } from '@features/patient-chart/IcdCombobox';
 import { VERIFICATIONS } from '@features/patient-chart/problem-schemas';
+import { cx } from '@lib/cx';
 import { MAX_DIAGNOSES, type DiagnosisValue } from './record-schema';
 
 export interface DiagnosesFieldProps {
@@ -17,9 +20,21 @@ export interface DiagnosesFieldProps {
 
 export function DiagnosesField({ value, onChange, error, inputRef }: DiagnosesFieldProps) {
   const { t } = useTranslation(['visitAssessment', 'clinicalLists']);
+  const searchRef = useRef<HTMLInputElement | null>(null);
+  const limitRef = useRef<HTMLParagraphElement>(null);
   const full = value.length >= MAX_DIAGNOSES;
   const update = (id: string, change: Partial<DiagnosisValue>) =>
     onChange(value.map((item) => (item.icd.id === id ? { ...item, ...change } : item)));
+  const add = (code: IcdCode | null) => {
+    if (!code || value.some((item) => item.icd.id === code.id)) return;
+    const next = [...value, { icd: code, verification: 'confirmed' as const, addToProblems: true }];
+    onChange(next);
+    if (next.length >= MAX_DIAGNOSES) requestAnimationFrame(() => limitRef.current?.focus());
+  };
+  const remove = (id: string) => {
+    onChange(value.filter((item) => item.icd.id !== id));
+    requestAnimationFrame(() => searchRef.current?.focus());
+  };
   return (
     <div className="flex flex-col gap-3">
       <AnimatedList
@@ -30,18 +45,16 @@ export function DiagnosesField({ value, onChange, error, inputRef }: DiagnosesFi
         className="flex flex-col gap-2"
         aria-label={t('diagnoses.list')}
         renderItem={(item) => (
-          <div className="rounded-tile border-border bg-surface-muted flex flex-col gap-2 border p-3">
-            <div className="flex items-start gap-3">
-              <span className="bg-role-soft text-role-text rounded-md px-2 py-1 text-xs font-semibold tabular-nums">
-                {item.icd.code}
-              </span>
-              <span className="text-text min-w-0 flex-1 pt-0.5 text-sm break-words">{item.icd.name}</span>
+          <IcdCodeTile
+            icd={item.icd}
+            action={
               <IconButton
                 label={t('diagnoses.remove', { code: item.icd.code })}
                 icon={<LuX />}
-                onClick={() => onChange(value.filter((other) => other.icd.id !== item.icd.id))}
+                onClick={() => remove(item.icd.id)}
               />
-            </div>
+            }
+          >
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <RadioChips
                 legend={t('clinicalLists:form.verification')}
@@ -62,23 +75,25 @@ export function DiagnosesField({ value, onChange, error, inputRef }: DiagnosesFi
                 />
               )}
             </div>
-          </div>
+          </IcdCodeTile>
         )}
       />
       {full ? (
         <>
-          <p className={overline}>{t('diagnoses.limit', { max: MAX_DIAGNOSES })}</p>
+          <p ref={limitRef} tabIndex={-1} className={cx(overline, 'focus-visible:outline-none')}>
+            {t('diagnoses.limit', { max: MAX_DIAGNOSES })}
+          </p>
           <FieldError>{error}</FieldError>
         </>
       ) : (
         <IcdCombobox
           value={null}
           error={error}
-          inputRef={inputRef}
-          onChange={(code) => {
-            if (code && !value.some((item) => item.icd.id === code.id))
-              onChange([...value, { icd: code, verification: 'confirmed', addToProblems: true }]);
+          inputRef={(node) => {
+            searchRef.current = node;
+            inputRef?.(node);
           }}
+          onChange={add}
         />
       )}
     </div>
