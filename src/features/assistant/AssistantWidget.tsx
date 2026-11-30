@@ -63,7 +63,9 @@ export function AssistantWidget({ role, flow = false }: AssistantWidgetProps) {
     <IconButton
       label={t('header.newConversation')}
       icon={<LuSquarePen />}
-      disabled={empty || conversation.resetting || conversation.sending}
+      disabled={
+        empty || conversation.resetting || conversation.sending || conversation.resolving !== undefined
+      }
       onClick={reset}
     />
   );

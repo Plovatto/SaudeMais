@@ -63,7 +63,8 @@ export function AssistantPanel({
   const exhausted = usage.used >= usage.limit;
   const consentRequired = data?.consentRequired ?? false;
   const { sending } = conversation;
-  const locked = sending || exhausted || consentRequired;
+  const busy = sending || conversation.resetting;
+  const locked = busy || exhausted || consentRequired;
 
   const sendText = (text: string) => {
     if (locked) return;
@@ -175,7 +176,7 @@ export function AssistantPanel({
                   setDraft('');
                   sendText(text);
                 }}
-                sending={sending}
+                sending={busy}
                 disabled={exhausted}
                 {...(inputRef && { inputRef })}
               />
