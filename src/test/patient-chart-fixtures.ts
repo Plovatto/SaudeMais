@@ -1,5 +1,6 @@
 import type { EntryOf, PatientSummary, TimelineEntry, TimelinePage } from '@features/patient-chart/chart-api';
 import type { DoctorInsights } from '@features/doctor-agenda/insights-api';
+import { clinicalSummary } from './clinical-fixtures';
 import type { ApiRoute } from './render-app';
 
 export const CHART_PATIENT = '0190c2a0-0000-7000-8000-0000000000aa';
@@ -9,6 +10,9 @@ export const summaryPath = (patientId = CHART_PATIENT) => `/api/doctor/patients/
 export const timelinePath = (patientId = CHART_PATIENT) => `/api/doctor/patients/${patientId}/timeline`;
 
 export const INSIGHTS = '/api/doctor/insights';
+
+export const clinicalSummaryPath = (patientId = CHART_PATIENT) =>
+  `/api/doctor/patients/${patientId}/clinical-summary`;
 
 export const patientSummary = (overrides: Partial<PatientSummary> = {}): PatientSummary => ({
   patient: {
@@ -146,9 +150,11 @@ export const timelinePage = (items = timelineEntries, nextCursor: string | null 
 export const chartRoutes = ({
   summary = () => ({ status: 200, body: patientSummary() }),
   timeline = () => ({ status: 200, body: timelinePage() }),
-}: { summary?: ApiRoute; timeline?: ApiRoute } = {}): Record<string, ApiRoute> => ({
+  clinical = () => ({ status: 200, body: clinicalSummary() }),
+}: { summary?: ApiRoute; timeline?: ApiRoute; clinical?: ApiRoute } = {}): Record<string, ApiRoute> => ({
   [summaryPath()]: summary,
   [timelinePath()]: timeline,
+  [clinicalSummaryPath()]: clinical,
 });
 
 const totals = (overrides: Partial<DoctorInsights['current']> = {}): DoctorInsights['current'] => ({

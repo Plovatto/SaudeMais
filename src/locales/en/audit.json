@@ -52,7 +52,8 @@
     "patientCharts": "Patient charts",
     "closures": "Location closures",
     "clinicalDocuments": "Clinical documents",
-    "clinicalNotes": "Medical records"
+    "clinicalNotes": "Medical records",
+    "clinicalLists": "Clinical lists"
   },
   "actions": {
     "user": {
@@ -138,6 +139,26 @@
       "created": "Clinical note recorded",
       "updated": "Clinical note changed",
       "read": "Clinical note viewed"
+    },
+    "allergy": {
+      "created": "Allergy recorded",
+      "updated": "Allergy changed",
+      "confirmed": "Allergy confirmed",
+      "removed": "Allergy removed"
+    },
+    "allergy_statement": {
+      "updated": "Allergy status changed"
+    },
+    "problem": {
+      "created": "Problem recorded",
+      "updated": "Problem changed",
+      "removed": "Problem removed"
+    },
+    "medication": {
+      "created": "Medication recorded",
+      "updated": "Medication changed",
+      "confirmed": "Medication confirmed",
+      "removed": "Medication removed"
     }
   },
   "entities": {
@@ -153,7 +174,10 @@
     "translation_glossary": "Glossary entry",
     "unit_closure": "Location closure",
     "clinical_document": "Clinical document",
-    "clinical_note": "Clinical note"
+    "clinical_note": "Clinical note",
+    "allergy": "Allergy",
+    "problem": "Problem",
+    "medication": "Medication"
   },
   "fields": {
     "fields": "Changed fields",

@@ -11,6 +11,7 @@ import {
 import { renderApp, serveApi } from '@/test/render-app';
 
 const PAGE = `/medico/pacientes/${CHART_PATIENT}`;
+const VISITS = `${PAGE}/atendimentos`;
 const RESULTS = `/api/doctor/patients/${CHART_PATIENT}/exam-results`;
 
 const serve = (routes: Parameters<typeof chartRoutes>[0] = {}) =>
@@ -44,7 +45,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
 
   it('lists the timeline newest first with a description for each type', async () => {
     serve();
-    renderApp(PAGE);
+    renderApp(VISITS);
 
     const timeline = await screen.findByRole('region', { name: 'Linha do tempo do paciente' });
     const items = within(timeline).getAllByRole('article');
@@ -63,7 +64,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
 
   it('shows the visit records with their author, status and an expandable summary of the note', async () => {
     serve({ timeline: () => ({ status: 200, body: timelinePage(careRecordEntries) }) });
-    const { user } = renderApp(PAGE);
+    const { user } = renderApp(VISITS);
 
     const timeline = await screen.findByRole('region', { name: 'Linha do tempo do paciente' });
     const items = within(timeline).getAllByRole('article');
@@ -106,7 +107,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
           ? { status: 200, body: timelinePage([appointmentEntry('old', '2025-01-10T13:00:00.000Z')]) }
           : { status: 200, body: timelinePage(undefined, 'c2') },
     });
-    const { user, router } = renderApp(PAGE);
+    const { user, router } = renderApp(VISITS);
 
     const pages = await screen.findByRole('navigation', { name: 'Páginas da linha do tempo' });
     await user.click(within(pages).getByRole('button', { name: 'Página 2' }));
@@ -138,7 +139,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
       }),
       timeline: () => ({ status: 200, body: timelinePage([]) }),
     });
-    renderApp(PAGE);
+    renderApp(VISITS);
 
     expect(await screen.findByText('Nada no histórico ainda')).toBeVisible();
     expect(screen.getByRole('region', { name: 'Peso' })).toHaveTextContent('Sem registro');

@@ -3,6 +3,7 @@ import type { IconType } from 'react-icons';
 import {
   LuCalendarCheck,
   LuCalendarDays,
+  LuClipboardList,
   LuClock,
   LuFlaskConical,
   LuHeart,
@@ -101,6 +102,12 @@ export const areas: Record<Role, Area> = {
         parent: '',
         flow: true,
         nav: { label: 'pages.bookExam', icon: LuFlaskConical },
+      },
+      {
+        path: 'saude',
+        title: 'pages.myHealth',
+        parent: '',
+        nav: { label: 'pages.myHealth', short: 'pages.myHealthShort', icon: LuClipboardList },
       },
       profilePage,
       {
@@ -238,6 +245,8 @@ export function roleFromSlug(slug: string | null): Role | undefined {
 export const notificationsUrl = (role: Role) => `${NOTIFICATIONS_PATH}?${AREA_PARAM}=${areaSlug(role)}`;
 
 export const PATIENT_BOOKINGS_PATH = `${areas.patient.base}/agendamentos`;
+
+export const MY_HEALTH_PATH = `${areas.patient.base}/saude`;
 
 export const TAB_PARAM = 'aba';
 

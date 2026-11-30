@@ -28,6 +28,7 @@
   },
   "tabs": {
     "label": "Prontuário",
+    "summary": "Resumo",
     "timeline": "Linha do tempo",
     "exams": "Exames"
   },

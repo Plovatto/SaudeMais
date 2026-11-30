@@ -1,0 +1,1 @@
+export { MyHealthPage } from './MyHealthPage';

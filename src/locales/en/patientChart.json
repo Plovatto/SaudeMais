@@ -28,6 +28,7 @@
   },
   "tabs": {
     "label": "Patient chart",
+    "summary": "Summary",
     "timeline": "Timeline",
     "exams": "Tests"
   },

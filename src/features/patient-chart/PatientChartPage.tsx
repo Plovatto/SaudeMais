@@ -5,9 +5,18 @@ import { useLocation, useNavigate, useParams } from 'react-router';
 import { PageHeader } from '@components/layout/PageHeader';
 import { ButtonLink, Card, EmptyState, QueryError, stagger, Swap, TabPanel, Tabs } from '@components/ui';
 import { doctorAgendaUrl } from '@constants/doctor-agenda';
-import { EXAMS_TAB, patientChartUrl, type ResultsLinkState } from '@constants/patient-results';
+import {
+  EXAMS_TAB,
+  patientChartUrl,
+  VISITS_TAB,
+  type ChartSegment,
+  type ResultsLinkState,
+} from '@constants/patient-results';
 import { queryKeys } from '@lib/query-keys';
+import { AllergyBanner } from './AllergyBanner';
 import { fetchPatientSummary, isDenied } from './chart-api';
+import { fetchClinicalSummary } from './clinical-api';
+import { ClinicalSummaryTab } from './ClinicalSummaryTab';
 import { MetricTrends } from './MetricTrends';
 import { PatientHeader } from './PatientHeader';
 import { PatientResults } from './PatientResults';
@@ -15,7 +24,16 @@ import { PatientTimeline } from './PatientTimeline';
 
 const TABS_ID = 'patient-chart';
 
-type ChartTab = 'timeline' | 'exams';
+type ChartTab = 'summary' | 'timeline' | 'exams';
+
+const SEGMENTS: Record<ChartTab, ChartSegment | undefined> = {
+  summary: undefined,
+  timeline: VISITS_TAB,
+  exams: EXAMS_TAB,
+};
+
+const tabOf = (pathname: string): ChartTab =>
+  pathname.endsWith(`/${EXAMS_TAB}`) ? 'exams' : pathname.endsWith(`/${VISITS_TAB}`) ? 'timeline' : 'summary';
 
 function linkText(state: unknown, key: keyof ResultsLinkState) {
   const value = (state as Partial<ResultsLinkState> | null)?.[key];
@@ -27,10 +45,15 @@ export function PatientChartPage() {
   const { id = '' } = useParams();
   const { pathname, state } = useLocation() as { pathname: string; state: unknown };
   const navigate = useNavigate();
-  const tab: ChartTab = pathname.endsWith(`/${EXAMS_TAB}`) ? 'exams' : 'timeline';
+  const tab = tabOf(pathname);
   const summary = useQuery({
     queryKey: queryKeys.doctor.patientSummary(id),
     queryFn: ({ signal }) => fetchPatientSummary(id, signal),
+  });
+  const clinical = useQuery({
+    queryKey: queryKeys.doctor.clinicalSummary(id),
+    queryFn: ({ signal }) => fetchClinicalSummary(id, signal),
+    enabled: !isDenied(summary.error),
   });
   const denied = isDenied(summary.error);
   const name = summary.data?.patient.fullName ?? linkText(state, 'patientName');
@@ -67,6 +90,13 @@ export function PatientChartPage() {
             <div className={stagger(0)}>
               <PatientHeader summary={summary.data} name={name ?? t('page.title')} />
             </div>
+            <div className={stagger(1)}>
+              <AllergyBanner
+                summary={clinical.data}
+                failed={clinical.isError}
+                onRetry={() => void clinical.refetch()}
+              />
+            </div>
             <MetricTrends summary={summary.data} />
             <div className={stagger(3)}>
               <Tabs<ChartTab>
@@ -74,19 +104,26 @@ export function PatientChartPage() {
                 label={t('tabs.label')}
                 variant="line"
                 items={[
+                  { value: 'summary', label: t('tabs.summary') },
                   { value: 'timeline', label: t('tabs.timeline') },
                   { value: 'exams', label: t('tabs.exams') },
                 ]}
                 value={tab}
                 onValueChange={(next) =>
-                  void navigate(patientChartUrl(id, next === 'exams' ? EXAMS_TAB : undefined), {
+                  void navigate(patientChartUrl(id, SEGMENTS[next]), {
                     replace: true,
                     state,
                   })
                 }
               />
               <TabPanel tabsId={TABS_ID} value={tab} className="mt-4 focus:outline-none">
-                {tab === 'timeline' ? <PatientTimeline patientId={id} /> : <PatientResults patientId={id} />}
+                {tab === 'summary' ? (
+                  <ClinicalSummaryTab patientId={id} summary={clinical} />
+                ) : tab === 'timeline' ? (
+                  <PatientTimeline patientId={id} />
+                ) : (
+                  <PatientResults patientId={id} />
+                )}
               </TabPanel>
             </div>
           </div>

@@ -22,6 +22,7 @@
   },
   "health": {
     "title": "My health",
+    "open": "See all",
     "bloodPressure": "Blood pressure",
     "weight": "Weight",
     "noRecord": "No record",

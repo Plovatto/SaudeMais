@@ -52,7 +52,8 @@
     "patientCharts": "Prontuários",
     "closures": "Fechamentos de unidades",
     "clinicalDocuments": "Documentos clínicos",
-    "clinicalNotes": "Prontuário"
+    "clinicalNotes": "Prontuário",
+    "clinicalLists": "Listas clínicas"
   },
   "actions": {
     "user": {
@@ -138,6 +139,26 @@
       "created": "Evolução registrada",
       "updated": "Evolução alterada",
       "read": "Evolução vista"
+    },
+    "allergy": {
+      "created": "Alergia registrada",
+      "updated": "Alergia alterada",
+      "confirmed": "Alergia confirmada",
+      "removed": "Alergia removida"
+    },
+    "allergy_statement": {
+      "updated": "Situação de alergias alterada"
+    },
+    "problem": {
+      "created": "Problema registrado",
+      "updated": "Problema alterado",
+      "removed": "Problema removido"
+    },
+    "medication": {
+      "created": "Medicamento registrado",
+      "updated": "Medicamento alterado",
+      "confirmed": "Medicamento confirmado",
+      "removed": "Medicamento removido"
     }
   },
   "entities": {
@@ -153,7 +174,10 @@
     "translation_glossary": "Termo do glossário",
     "unit_closure": "Fechamento de unidade",
     "clinical_document": "Documento clínico",
-    "clinical_note": "Evolução clínica"
+    "clinical_note": "Evolução clínica",
+    "allergy": "Alergia",
+    "problem": "Problema",
+    "medication": "Medicamento"
   },
   "fields": {
     "fields": "Campos alterados",

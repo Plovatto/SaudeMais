@@ -8,6 +8,7 @@ import type audit from '@/locales/pt/audit.json';
 import type auth from '@/locales/pt/auth.json';
 import type booking from '@/locales/pt/booking.json';
 import type bookings from '@/locales/pt/bookings.json';
+import type clinicalLists from '@/locales/pt/clinicalLists.json';
 import type closures from '@/locales/pt/closures.json';
 import type common from '@/locales/pt/common.json';
 import type doctorAgenda from '@/locales/pt/doctorAgenda.json';
@@ -44,6 +45,7 @@ declare module 'i18next' {
       auth: typeof auth;
       booking: typeof booking;
       bookings: typeof bookings;
+      clinicalLists: typeof clinicalLists;
       closures: typeof closures;
       common: typeof common;
       doctorAgenda: typeof doctorAgenda;
