@@ -1,0 +1,136 @@
+{
+  "title": "Assistente Saúde+",
+  "launcher": {
+    "open": "Abrir o Assistente Saúde+",
+    "close": "Fechar o Assistente Saúde+"
+  },
+  "header": {
+    "patient": "Consultas, exames e resultados",
+    "doctor": "Agenda e atendimentos",
+    "admin": "Usuários e configurações",
+    "newConversation": "Nova conversa"
+  },
+  "welcome": {
+    "heading": "Como posso ajudar?",
+    "intro": "Pergunte com suas palavras. Eu mostro o caminho, busco o que você precisa e preparo ações para você confirmar.",
+    "canDo": "Por aqui eu posso",
+    "patient": {
+      "book": "Marcar, remarcar ou cancelar consultas e exames",
+      "results": "Encontrar seus resultados e documentos",
+      "guide": "Explicar como usar o Saúde+"
+    },
+    "doctor": {
+      "agenda": "Resumir sua agenda do dia ou da semana",
+      "status": "Confirmar, concluir ou registrar faltas",
+      "timeOff": "Organizar folgas e horários"
+    },
+    "admin": {
+      "users": "Encontrar usuários e abrir cadastros",
+      "settings": "Explicar as configurações do sistema",
+      "guide": "Mostrar onde fica cada recurso"
+    },
+    "starters": "Sugestões para começar",
+    "start": {
+      "patient": {
+        "next": "Qual é minha próxima consulta?",
+        "book": "Quero marcar uma consulta",
+        "results": "Meus resultados de exame saíram?"
+      },
+      "doctor": {
+        "today": "Como está minha agenda hoje?",
+        "pending": "Tenho pedidos para confirmar?",
+        "timeOff": "Quero marcar uma folga"
+      },
+      "admin": {
+        "users": "Buscar um usuário",
+        "settings": "Como funcionam os limites de agendamento?",
+        "reports": "Onde vejo os relatórios?"
+      }
+    }
+  },
+  "conversation": {
+    "label": "Conversa com o assistente",
+    "you": "Você",
+    "assistant": "Assistente",
+    "typing": "O assistente está escrevendo",
+    "suggestions": "Sugestões de resposta"
+  },
+  "composer": {
+    "label": "Mensagem para o assistente",
+    "placeholder": "Escreva sua pergunta",
+    "send": "Enviar mensagem",
+    "left_one": "Falta {{count}} caractere",
+    "left_other": "Faltam {{count}} caracteres"
+  },
+  "usage": {
+    "left_one": "Resta {{count}} mensagem hoje",
+    "left_other": "Restam {{count}} mensagens hoje",
+    "none": "Você usou todas as mensagens de hoje"
+  },
+  "consent": {
+    "title": "Antes de começar",
+    "text": "As mensagens são processadas pelo Gemini, serviço de IA do Google, no plano gratuito, que pode usar o conteúdo para melhorar os modelos. Não escreva CPF, contatos nem detalhes de exames ou diagnósticos. As respostas podem ter erros e não substituem orientação médica.",
+    "accept": "Entendi"
+  },
+  "errors": {
+    "unavailable": "O assistente está indisponível agora. Tente de novo em alguns minutos.",
+    "dailyLimit": "Você usou todas as mensagens de hoje. O limite volta amanhã.",
+    "busy": "Ainda estou respondendo a mensagem anterior. Aguarde um instante.",
+    "reset": "Esta conversa foi reiniciada em outra janela. Envie sua mensagem de novo.",
+    "consent": "Confirme o aviso abaixo para continuar."
+  },
+  "cards": {
+    "confirm": "Confirmar",
+    "cancel": "Cancelar",
+    "state": {
+      "pending": "Aguardando confirmação",
+      "confirmed": "Confirmado",
+      "cancelled": "Cancelado",
+      "expired": "Expirado",
+      "failed": "Não concluído"
+    },
+    "period": "{{from}} a {{to}}",
+    "previous": "Antes: {{value}} ({{period}})",
+    "empty": "Nada para mostrar.",
+    "insights": "O que mudou",
+    "ask": "Perguntar sobre isso"
+  },
+  "files": {
+    "exam-result": "laudo-{{id}}.pdf",
+    "clinical-document": "documento-{{id}}.pdf"
+  },
+  "reports": {
+    "title": "Pergunte aos dados",
+    "open": "Perguntar aos dados",
+    "openShort": "Perguntar",
+    "subtitle": "Análises em linguagem natural",
+    "collapse": "Recolher o painel de perguntas",
+    "period": "Período da página: {{period}}",
+    "usage": "{{used}} de {{limit}}",
+    "usageLabel": "Perguntas usadas hoje: {{used}} de {{limit}}",
+    "welcome": {
+      "heading": "O que você quer saber?",
+      "intro": "Pergunte sobre agendamentos, faltas, avaliações e demanda. Os números vêm dos relatórios, calculados no servidor, e consideram o período da página."
+    },
+    "start": {
+      "changed": "O que mudou neste período?",
+      "compare": "Compare as consultas deste mês com o mês passado",
+      "doctors": "Quais médicos têm mais faltas?"
+    },
+    "summary": {
+      "title": "O que mudou neste período",
+      "intro": "Destaques de {{period}} comparados ao período anterior.",
+      "generate": "Gerar resumo",
+      "generating": "Gerando o resumo do período",
+      "explore": "Explorar",
+      "empty": "Nenhuma mudança relevante neste período.",
+      "consent": "Confirme o aviso do assistente para gerar o resumo.",
+      "limit": "O limite de hoje acabou. Você pode gerar o resumo amanhã."
+    },
+    "copy": "Copiar",
+    "copyLabel": "Copiar a resposta",
+    "copied": "Resposta copiada.",
+    "copyFailed": "Não foi possível copiar. Selecione o texto e copie manualmente.",
+    "applied": "Relatório atualizado para {{period}}."
+  }
+}

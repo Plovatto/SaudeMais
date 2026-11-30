@@ -6,7 +6,15 @@ describe('parseEnv', () => {
     expect(parseEnv({ VITE_API_URL: 'https://api.example.com/' })).toEqual({
       apiUrl: 'https://api.example.com',
       analytics: { ga: false, clarity: false },
+      assistant: true,
     });
+  });
+
+  it('turns the assistant off only when asked to', () => {
+    const api = 'https://api.example.com';
+
+    expect(parseEnv({ VITE_API_URL: api, VITE_ASSISTANT_ENABLED: 'false' }).assistant).toBe(false);
+    expect(parseEnv({ VITE_API_URL: api, VITE_ASSISTANT_ENABLED: 'true' }).assistant).toBe(true);
   });
 
   it('turns analytics on only for well-formed ids', () => {

@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { scrollFadeClass, useScrollFade } from '@hooks/useScrollFade';
 import { cx } from '@lib/cx';
+import { revealInRow } from '@lib/scroll-row';
 import { rovingIndex } from '@lib/roving-index';
 import { CountBadge } from './CountBadge';
 import { pill } from './styles';
@@ -119,10 +120,9 @@ export function Tabs<T extends string>({
       .join('|'),
   );
   useLayoutEffect(() => {
-    if (variant !== 'chip' && variant !== 'line') return;
-    listRef.current
-      ?.querySelector('[aria-selected="true"]')
-      ?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
+    const list = listRef.current;
+    if ((variant !== 'chip' && variant !== 'line') || !list) return;
+    revealInRow(list, list.querySelector('[aria-selected="true"]'));
   }, [value, variant]);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const current = items.findIndex((item) => item.value === value);

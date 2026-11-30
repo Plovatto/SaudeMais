@@ -9,6 +9,7 @@ import { Dropdown } from './Dropdown';
 import { Pagination } from './Pagination';
 import { paginationRange } from './pagination-range';
 import { Popover } from './Popover';
+import { RadioChips } from './RadioChips';
 import { SectionCard } from './SectionCard';
 import { Switch } from './Switch';
 import { SWAP_ENTER } from './swap-motion';
@@ -126,6 +127,32 @@ describe('Tabs', () => {
     );
   }
 
+  it('brings the selected tab into its own row without scrolling the page', () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+    const scrollLeft = vi.spyOn(Element.prototype, 'scrollLeft', 'set');
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const selected = this.getAttribute('aria-selected') === 'true';
+      return DOMRect.fromRect(selected ? { x: 250, width: 70 } : { x: 0, width: 200 });
+    });
+    render(
+      <Tabs
+        id="filtros"
+        label="Filtros"
+        variant="line"
+        value="historico"
+        onValueChange={() => undefined}
+        items={[
+          { value: 'confirmadas', label: 'Confirmadas' },
+          { value: 'historico', label: 'Histórico' },
+        ]}
+      />,
+    );
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(scrollLeft).toHaveBeenCalledWith(120);
+    vi.restoreAllMocks();
+  });
+
   it('links the selected tab to its panel', () => {
     render(<Harness />);
 
@@ -205,6 +232,34 @@ describe('Tabs', () => {
     await user.click(screen.getByRole('tab', { name: 'Semana' }));
     expect(indicator()).toHaveStyle({ left: '88px', width: '32px' });
     expect(indicator()).toHaveClass('transition-[left]');
+    vi.restoreAllMocks();
+  });
+});
+
+describe('RadioChips', () => {
+  it('brings the checked chip into its own row without scrolling the page', () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+    const scrollLeft = vi.spyOn(Element.prototype, 'scrollLeft', 'set');
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const checked = this.tagName === 'LABEL' && this.querySelector('input:checked') !== null;
+      return DOMRect.fromRect(checked ? { x: 230, width: 60 } : { x: 0, width: 200 });
+    });
+    render(
+      <RadioChips
+        scroll
+        legend="Período"
+        value="365"
+        onValueChange={() => undefined}
+        options={[
+          { value: '7', label: '7 dias' },
+          { value: '365', label: '12 meses' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole('radio', { name: '12 meses' })).toBeChecked();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(scrollLeft).toHaveBeenCalledWith(90);
     vi.restoreAllMocks();
   });
 });

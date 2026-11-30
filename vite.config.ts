@@ -44,7 +44,7 @@ export default defineConfig(({ command, mode }) => {
     test: {
       environment: 'jsdom',
       setupFiles: ['./src/test/animation-event.ts', './src/test/setup.ts'],
-      env: { VITE_API_URL: 'http://localhost:3001' },
+      env: { VITE_API_URL: 'http://localhost:3001', VITE_ASSISTANT_ENABLED: 'false' },
       include: ['src/**/*.test.{ts,tsx}', 'seo/**/*.test.ts'],
       css: true,
     },

@@ -6,6 +6,7 @@ import { Card } from './Card';
 import { MeterBar } from './MeterList';
 import { AnimatedNumber } from './AnimatedNumber';
 import { Skeleton } from './Skeleton';
+import { smoothPath } from './smooth-path';
 
 export interface StatDelta {
   text: string;
@@ -47,15 +48,9 @@ function Sparkline({ values }: { values: readonly number[] }) {
   const low = Math.min(...values);
   const high = Math.max(...values);
   const y = (value: number) => 30 - ((value - low) / (high - low || 1)) * 24;
-  const points = values.map((value, index) => [(index / Math.max(values.length - 1, 1)) * 100, y(value)]);
-  const path = points
-    .map(([x = 0, py = 0], index) => {
-      if (index === 0) return `M${x.toFixed(2)},${py.toFixed(2)}`;
-      const [px = 0, ppy = 0] = points[index - 1] ?? [];
-      const mid = ((px + x) / 2).toFixed(2);
-      return `C${mid},${ppy.toFixed(2)} ${mid},${py.toFixed(2)} ${x.toFixed(2)},${py.toFixed(2)}`;
-    })
-    .join(' ');
+  const path = smoothPath(
+    values.map((value, index) => [(index / Math.max(values.length - 1, 1)) * 100, y(value)] as const),
+  );
   const last = values.at(-1) ?? 0;
   return (
     <div aria-hidden className="mt-auto pt-2.5 max-[560px]:pt-2">

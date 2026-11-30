@@ -4,6 +4,7 @@ import { cx } from '@lib/cx';
 import { formatCount } from '@lib/number';
 import { Button } from './Button';
 import { Drawer, DrawerBody } from './Drawer';
+import { axisTop } from './chart-axis';
 import { dataTable } from './styles';
 
 export interface ChartSeries<K extends string> {
@@ -27,20 +28,12 @@ export interface StackedColumnsProps<K extends string> {
   table?: ReactNode;
 }
 
-const TICKS = 4;
 const DENSE_ROWS = 31;
 const STAGGER_MS = 20;
 const STAGGER_SPAN_MS = 240;
 
 const growDelay = (index: number, count: number) =>
   `${Math.round(index * Math.min(STAGGER_MS, STAGGER_SPAN_MS / Math.max(count - 1, 1)))}ms`;
-
-function axisTop(max: number) {
-  const raw = Math.max(1, max / TICKS);
-  const magnitude = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 5, 10].map((factor) => factor * magnitude).find((value) => value >= raw) ?? raw;
-  return { step, top: step * Math.max(1, Math.ceil(max / step)) };
-}
 
 export function StackedColumns<K extends string>({
   label,

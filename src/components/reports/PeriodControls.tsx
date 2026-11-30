@@ -52,7 +52,7 @@ function CustomPeriodForm({ config, period, errors, onApply }: CustomPeriodProps
     <form
       noValidate
       aria-label={t('period.customAria')}
-      className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-x-2 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] xl:w-auto xl:grid-cols-[10.5rem_auto_10.5rem_auto]"
+      className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-x-2 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] @min-[56rem]/period:w-auto @min-[56rem]/period:grid-cols-[10.5rem_auto_10.5rem_auto]"
       onSubmit={(event) => {
         event.preventDefault();
         const found = validate(draft, config, t);
@@ -110,24 +110,26 @@ export function PeriodControls<T extends string>({ errors, config }: PeriodContr
   const { t } = useTranslation('reports');
   const { period, preset, setPreset, setPeriod } = usePeriod(config);
   return (
-    <Card className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between xl:gap-6">
-      <RadioChips
-        scroll
-        variant="segment"
-        legend={t('period.legend')}
-        options={config.presets}
-        value={preset}
-        onValueChange={setPreset}
-      />
-      <div className="border-border border-t pt-4 xl:border-0 xl:pt-0">
-        <CustomPeriodForm
-          key={`${period.from}|${period.to}`}
-          config={config}
-          period={period}
-          errors={errors}
-          onApply={(next) => setPeriod(next)}
+    <div className="@container/period">
+      <Card className="flex flex-col gap-4 @min-[56rem]/period:flex-row @min-[56rem]/period:items-end @min-[56rem]/period:justify-between @min-[56rem]/period:gap-6">
+        <RadioChips
+          scroll
+          variant="segment"
+          legend={t('period.legend')}
+          options={config.presets}
+          value={preset}
+          onValueChange={setPreset}
         />
-      </div>
-    </Card>
+        <div className="border-border border-t pt-4 @min-[56rem]/period:border-0 @min-[56rem]/period:pt-0">
+          <CustomPeriodForm
+            key={`${period.from}|${period.to}`}
+            config={config}
+            period={period}
+            errors={errors}
+            onApply={(next) => setPeriod(next)}
+          />
+        </div>
+      </Card>
+    </div>
   );
 }

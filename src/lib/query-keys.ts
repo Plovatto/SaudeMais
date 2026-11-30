@@ -78,6 +78,12 @@ export const queryKeys = {
     booking: (bookingId: string, page: number) => ['documents', 'booking', bookingId, page] as const,
     verify: (code: string) => ['documents', 'verify', code] as const,
   },
+  assistant: {
+    all: ['assistant'] as const,
+    state: (mode: string, role: string) => ['assistant', 'state', mode, role] as const,
+    summary: (from: string, to: string, language: string) =>
+      ['assistant', 'summary', from, to, language] as const,
+  },
   catalog: {
     all: ['catalog'] as const,
     specialties: ['catalog', 'specialties'] as const,
