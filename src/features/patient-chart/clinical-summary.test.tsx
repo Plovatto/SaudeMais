@@ -59,7 +59,7 @@ describe('clinical summary', { timeout: 20_000 }, () => {
     ).toBeVisible();
   });
 
-  it('separates hypotheses and lists medications, pending items and the last visit', async () => {
+  it('separates hypotheses and lists medications, open orders and the last visit', async () => {
     serve();
     const { user } = renderApp(PAGE);
 
@@ -68,7 +68,8 @@ describe('clinical summary', { timeout: 20_000 }, () => {
     expect(within(problems).getByText('Hipótese')).toBeVisible();
     expect(within(problems).getByText('CID I10 · Desde 10/03/2025')).toBeVisible();
     expect(within(await card('Medicamentos em uso')).getByText('Losartana · 50 mg')).toBeVisible();
-    const pending = await card('Pendências');
+    const pending = await card('Pedidos em aberto');
+    expect(within(pending).getByText(/pedidos? de exame ou retorno$/)).toBeVisible();
     expect(within(pending).getByText('Atrasado')).toBeVisible();
     expect(within(pending).getByText('Não agendado')).toBeVisible();
     const visit = await card('Última consulta');

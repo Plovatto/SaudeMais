@@ -170,10 +170,10 @@
     "manageLabel": "Gerenciar alergias"
   },
   "pending": {
-    "title": "Pendências",
-    "description_one": "{{count}} item em aberto",
-    "description_other": "{{count}} itens em aberto",
-    "empty": "Nenhuma pendência.",
+    "title": "Pedidos em aberto",
+    "description_one": "{{count}} pedido de exame ou retorno",
+    "description_other": "{{count}} pedidos de exame ou retorno",
+    "empty": "Nenhum pedido em aberto.",
     "requested": "Pedido em {{date}} por {{doctor}}",
     "examStatus": {
       "requested": "Não agendado",

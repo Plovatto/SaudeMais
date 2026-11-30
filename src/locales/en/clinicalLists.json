@@ -170,10 +170,10 @@
     "manageLabel": "Manage allergies"
   },
   "pending": {
-    "title": "Pending items",
-    "description_one": "{{count}} open item",
-    "description_other": "{{count}} open items",
-    "empty": "Nothing pending.",
+    "title": "Open orders",
+    "description_one": "{{count}} exam or follow-up order",
+    "description_other": "{{count}} exam or follow-up orders",
+    "empty": "No open orders.",
     "requested": "Requested on {{date}} by {{doctor}}",
     "examStatus": {
       "requested": "Not booked",
