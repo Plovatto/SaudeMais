@@ -1,0 +1,136 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import type { AssistantCard } from '../assistant-types';
+import { AssistantCards } from './AssistantCards';
+import { CardActionsContext, type CardActions } from './card-context';
+
+function renderCards(cards: AssistantCard[], overrides: Partial<CardActions> = {}) {
+  const actions: CardActions = {
+    run: vi.fn(),
+    isBusy: () => false,
+    resolve: vi.fn(),
+    resolving: undefined,
+    locked: false,
+    ...overrides,
+  };
+  render(
+    <CardActionsContext value={actions}>
+      <AssistantCards cards={cards} />
+    </CardActionsContext>,
+  );
+  return actions;
+}
+
+const period = { from: '2026-11-01', to: '2026-11-30' };
+
+describe('assistant cards', () => {
+  it('shows a metric with the change colored by what is better', () => {
+    renderCards([
+      {
+        type: 'metric',
+        title: 'Faltas',
+        format: 'count',
+        value: 12,
+        current: period,
+        previous: { from: '2026-10-01', to: '2026-10-31', value: 8 },
+        delta: { absolute: 4, percent: 0.5 },
+        better: 'down',
+      },
+    ]);
+    const metric = within(screen.getByRole('region', { name: 'Faltas' }));
+    const delta = metric.getByText('+50%');
+    expect(delta.className).toContain('text-danger-text');
+    expect(screen.getByText(/Antes: 8/)).toBeVisible();
+  });
+
+  it('lists items with badges and runs their buttons', async () => {
+    const actions = renderCards([
+      {
+        type: 'list',
+        title: 'Próximas consultas',
+        items: [
+          {
+            id: 'b1',
+            title: 'Cardiologia',
+            subtitle: 'Dra. Joana',
+            badge: { label: 'Confirmada', tone: 'success' },
+            buttons: [{ label: 'Remarcar', action: { type: 'prompt', text: 'Remarcar cardiologia' } }],
+          },
+        ],
+      },
+    ]);
+    expect(screen.getByText('Confirmada')).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Remarcar' }));
+    expect(actions.run).toHaveBeenCalledWith({ type: 'prompt', text: 'Remarcar cardiologia' });
+  });
+
+  it('shows the empty text of a list', () => {
+    renderCards([{ type: 'list', title: 'Resultados', items: [], empty: 'Nenhum resultado ainda.' }]);
+    expect(screen.getByText('Nenhum resultado ainda.')).toBeVisible();
+  });
+
+  it('formats table cells by column', () => {
+    renderCards([
+      {
+        type: 'table',
+        title: 'Ocupação',
+        columns: [
+          { key: 'unit', label: 'Unidade' },
+          { key: 'rate', label: 'Taxa', format: 'percent' },
+        ],
+        rows: [{ unit: 'Centro', rate: 0.75 }],
+      },
+    ]);
+    const table = screen.getByRole('table', { name: 'Ocupação' });
+    expect(within(table).getByText('75%')).toBeVisible();
+  });
+
+  it('describes a chart as a table for screen readers', () => {
+    renderCards([
+      {
+        type: 'chart',
+        title: 'Consultas por semana',
+        kind: 'line',
+        format: 'count',
+        series: [
+          {
+            label: 'Consultas',
+            points: [
+              { label: 'S1', value: 10 },
+              { label: 'S2', value: 14 },
+            ],
+          },
+        ],
+      },
+    ]);
+    const table = screen.getByRole('table', { name: 'Consultas por semana' });
+    expect(within(table).getByRole('rowheader', { name: 'S2' })).toBeInTheDocument();
+    expect(within(table).getByText('14')).toBeInTheDocument();
+  });
+
+  it('turns an insight into a question', async () => {
+    const actions = renderCards([
+      {
+        type: 'insights',
+        period,
+        items: [
+          {
+            tone: 'negative',
+            title: 'Mais faltas',
+            text: 'Subiram 20%.',
+            prompt: 'Por que as faltas subiram?',
+          },
+        ],
+      },
+    ]);
+    await userEvent.click(screen.getByRole('button', { name: 'Perguntar sobre isso' }));
+    expect(actions.run).toHaveBeenCalledWith({ type: 'prompt', text: 'Por que as faltas subiram?' });
+  });
+
+  it('shows the state of a confirmation that is already resolved', () => {
+    renderCards([{ type: 'confirm', actionId: 'a1', title: 'Marcar folga', fields: [], state: 'expired' }]);
+    expect(screen.getByText('Expirado')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Confirmar' })).not.toBeInTheDocument();
+  });
+});
