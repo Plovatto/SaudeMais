@@ -34,11 +34,12 @@ export const isDailyLimit = (error: unknown) =>
 
 export const isPendingMessage = (message: AssistantMessage) => message.id.startsWith(PENDING_PREFIX);
 
-export function useAssistantState(scope: AssistantScope) {
+export function useAssistantState(scope: AssistantScope, enabled = true) {
   return useQuery({
     queryKey: queryKeys.assistant.state(scope.mode, scope.role),
     queryFn: ({ signal }) => assistantApi.state(scope, signal),
     refetchOnWindowFocus: false,
+    enabled,
   });
 }
 

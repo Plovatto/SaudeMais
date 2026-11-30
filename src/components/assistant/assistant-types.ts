@@ -167,6 +167,11 @@ export interface AssistantActionResult {
   messages: AssistantMessage[];
 }
 
+export interface AssistantSummaryResult {
+  message: AssistantMessage;
+  usage: AssistantUsage;
+}
+
 type Json<Body> = { content: { 'application/json': Body } };
 type NoContent = { content?: never };
 type Query<Values> = { query: Values; header?: never; path?: never; cookie?: never };
@@ -207,6 +212,13 @@ declare module '@lib/api/schema' {
     };
     '/api/assistant/actions/{id}/confirm': ActionRoute;
     '/api/assistant/actions/{id}/cancel': ActionRoute;
+    '/api/assistant/reports/summary': Omit<Route, 'post'> & {
+      post: {
+        parameters: NoParameters;
+        requestBody: Json<AssistantPeriod>;
+        responses: { 200: Json<AssistantSummaryResult> };
+      };
+    };
     '/api/assistant/conversation': Omit<Route, 'delete'> & {
       delete: { parameters: Query<AssistantScope>; responses: { 204: NoContent } };
     };
