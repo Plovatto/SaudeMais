@@ -125,6 +125,8 @@ const ACTIONS = Object.keys({
   'clinical_note.created': true,
   'clinical_note.updated': true,
   'clinical_note.read': true,
+  'clinical_note.history_read': true,
+  'clinical_note.addendum_created': true,
   'clinical_document.signed': true,
   'allergy.created': true,
   'allergy.updated': true,

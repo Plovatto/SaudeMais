@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useId, useRef, useState, type KeyboardEvent, type RefCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Input, Spinner } from '@components/ui';
+import { IcdCodeTile } from '@components/clinical-lists/IcdCodeTile';
 import type { IcdCode } from '@components/clinical-lists/clinical-types';
 import { useDebouncedValue } from '@hooks/useDebouncedValue';
 import { cx } from '@lib/cx';
@@ -63,22 +64,22 @@ export function IcdCombobox({ value, onChange, error, inputRef: fieldRef }: IcdC
     return (
       <div className="flex flex-col gap-1.5">
         <span className="text-text text-sm font-medium">{t('form.icd')}</span>
-        <div className="rounded-tile border-border bg-surface-muted motion-safe:animate-fade flex items-center gap-3 border p-3">
-          <span className="bg-role-soft text-role-text rounded-md px-2 py-1 text-xs font-semibold tabular-nums">
-            {value.code}
-          </span>
-          <span className="text-text min-w-0 flex-1 text-sm break-words">{value.name}</span>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              onChange(null);
-              requestAnimationFrame(() => inputRef.current?.focus());
-            }}
-          >
-            {t('icd.change')}
-          </Button>
-        </div>
+        <IcdCodeTile
+          icd={value}
+          className="motion-safe:animate-fade"
+          action={
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                onChange(null);
+                requestAnimationFrame(() => inputRef.current?.focus());
+              }}
+            >
+              {t('icd.change')}
+            </Button>
+          }
+        />
       </div>
     );
   }

@@ -6,6 +6,7 @@ import {
   type UseFormRegister,
   type UseFormRegisterReturn,
 } from 'react-hook-form';
+import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnimatedList, CheckChips, Input, Reveal, RadioChips, Textarea } from '@components/ui';
 import { overline } from '@components/ui/styles';
@@ -79,9 +80,10 @@ export function StepProgress({ step, onStep }: { step: number; onStep: (step: nu
 export interface NoteFieldsProps {
   field: (key: NoteKey) => UseFormRegisterReturn;
   error: (key: NoteKey) => string | undefined;
+  diagnoses: ReactNode;
 }
 
-export function NoteFields({ field, error }: NoteFieldsProps) {
+export function NoteFields({ field, error, diagnoses }: NoteFieldsProps) {
   const { t } = useTranslation('visitRecord');
   const textarea = (key: NoteKey) => (
     <Textarea
@@ -98,7 +100,12 @@ export function NoteFields({ field, error }: NoteFieldsProps) {
     <div className="flex flex-col gap-4">
       <fieldset className="flex min-w-0 flex-col gap-4">
         <legend className="text-text-secondary mb-4 text-[0.8125rem]">{t('note.privateHint')}</legend>
-        {PRIVATE_NOTE_KEYS.map(textarea)}
+        {PRIVATE_NOTE_KEYS.map((key) => (
+          <Fragment key={key}>
+            {textarea(key)}
+            {key === 'assessment' && diagnoses}
+          </Fragment>
+        ))}
       </fieldset>
       {textarea('patientInstructions')}
     </div>

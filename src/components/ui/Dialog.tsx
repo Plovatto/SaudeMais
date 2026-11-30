@@ -23,7 +23,7 @@ export interface DialogProps {
   bare?: boolean;
   centered?: boolean;
   placement?: 'center' | 'side' | 'sheet' | 'drawer';
-  wide?: boolean;
+  wide?: boolean | 'split';
   closeLabel?: string;
   dismissible?: boolean;
   fallbackFocus?: RefObject<HTMLElement | null> | undefined;
@@ -132,7 +132,9 @@ export function Dialog({
         (placement === 'side' || placement === 'drawer') &&
           'max-w-lg lg:me-0 lg:h-dvh lg:max-h-dvh lg:w-full lg:rounded-e-none lg:border-y-0 lg:border-e-0',
         placement === 'drawer' && 'lg:max-w-[440px]',
-        wide && 'sm:max-w-2xl lg:max-w-[760px]',
+        wide &&
+          'motion-safe:transition-[max-width] motion-safe:duration-(--duration-base) motion-safe:ease-out sm:max-w-2xl lg:max-w-[760px]',
+        wide === 'split' && 'lg:max-w-[1080px]',
       )}
     >
       {draggable && <SheetGrab {...sheet.grabProps} />}
