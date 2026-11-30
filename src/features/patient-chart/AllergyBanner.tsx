@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuShieldAlert, LuShieldCheck, LuShieldQuestion, LuShieldX } from 'react-icons/lu';
 import { SEVERITY_TONE, type Allergy } from '@components/clinical-lists/clinical-types';
@@ -48,9 +49,10 @@ export interface AllergyBannerProps {
   summary: ClinicalSummary | undefined;
   failed: boolean;
   onRetry: () => void;
+  action?: ReactNode;
 }
 
-export function AllergyBanner({ summary, failed, onRetry }: AllergyBannerProps) {
+export function AllergyBanner({ summary, failed, onRetry, action }: AllergyBannerProps) {
   const { t } = useTranslation('clinicalLists');
   const allergies = summary?.allergies;
   const state: BannerState = allergies?.state ?? (failed ? 'error' : 'loading');
@@ -78,7 +80,7 @@ export function AllergyBanner({ summary, failed, onRetry }: AllergyBannerProps) 
                 : 'text-warning-text',
         )}
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
         <h2 className="text-text shrink-0 text-sm font-semibold">{t('banner.title')}</h2>
         <Swap state={state}>
           {state === 'loading' ? (
@@ -99,6 +101,7 @@ export function AllergyBanner({ summary, failed, onRetry }: AllergyBannerProps) 
           )}
         </Swap>
       </div>
+      {action}
     </section>
   );
 }

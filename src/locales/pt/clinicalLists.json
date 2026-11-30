@@ -165,7 +165,9 @@
     "reported": "relato",
     "error": "Não foi possível carregar as alergias.",
     "retry": "Tentar de novo",
-    "entry": "{{substance}} · {{severity}}"
+    "entry": "{{substance}} · {{severity}}",
+    "manage": "Gerenciar",
+    "manageLabel": "Gerenciar alergias"
   },
   "pending": {
     "title": "Pendências",

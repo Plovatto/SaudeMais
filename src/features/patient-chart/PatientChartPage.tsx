@@ -14,6 +14,7 @@ import {
 } from '@constants/patient-results';
 import { queryKeys } from '@lib/query-keys';
 import { AllergyBanner } from './AllergyBanner';
+import { AllergyManager } from './AllergyManager';
 import { fetchPatientSummary, isDenied } from './chart-api';
 import { fetchClinicalSummary } from './clinical-api';
 import { ClinicalSummaryTab } from './ClinicalSummaryTab';
@@ -95,6 +96,9 @@ export function PatientChartPage() {
                 summary={clinical.data}
                 failed={clinical.isError}
                 onRetry={() => void clinical.refetch()}
+                action={
+                  clinical.data && <AllergyManager patientId={id} allergies={clinical.data.allergies} />
+                }
               />
             </div>
             <MetricTrends summary={summary.data} />

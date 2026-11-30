@@ -165,7 +165,9 @@
     "reported": "reported",
     "error": "Allergies could not be loaded.",
     "retry": "Try again",
-    "entry": "{{substance}} · {{severity}}"
+    "entry": "{{substance}} · {{severity}}",
+    "manage": "Manage",
+    "manageLabel": "Manage allergies"
   },
   "pending": {
     "title": "Pending items",
