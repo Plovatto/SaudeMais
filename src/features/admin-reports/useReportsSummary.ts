@@ -8,20 +8,31 @@ import type {
   AssistantState,
 } from '@components/assistant/assistant-types';
 import { isDailyLimit } from '@components/assistant/useAssistant';
+import { currentLanguage } from '@lib/i18n';
 import { queryKeys } from '@lib/query-keys';
+
+interface SummaryRequest {
+  period: AssistantPeriod;
+  language: string;
+}
 
 const isInsights = (card: AssistantMessage['cards'][number]): card is AssistantInsightsCard =>
   card.type === 'insights';
 
-const samePeriod = (one: AssistantPeriod, other: AssistantPeriod | undefined) =>
-  one.from === other?.from && one.to === other.to;
+const summaryKey = ({ period, language }: SummaryRequest) =>
+  queryKeys.assistant.summary(period.from, period.to, language);
+
+const sameRequest = (one: SummaryRequest, other: SummaryRequest | undefined) =>
+  one.period.from === other?.period.from &&
+  one.period.to === other.period.to &&
+  one.language === other.language;
 
 export function useReportsSummary(scope: AssistantScope, period: AssistantPeriod) {
   const client = useQueryClient();
   const stateKey = queryKeys.assistant.state(scope.mode, scope.role);
-  const summaryKey = (of: AssistantPeriod) => queryKeys.assistant.summary(of.from, of.to);
+  const request: SummaryRequest = { period, language: currentLanguage() };
   const cached = useQuery<AssistantMessage>({
-    queryKey: summaryKey(period),
+    queryKey: summaryKey(request),
     queryFn: skipToken,
     staleTime: Infinity,
   });
@@ -33,7 +44,7 @@ export function useReportsSummary(scope: AssistantScope, period: AssistantPeriod
     );
 
   const generate = useMutation({
-    mutationFn: (of: AssistantPeriod) => assistantApi.summary(of),
+    mutationFn: ({ period: of }: SummaryRequest) => assistantApi.summary(of),
     onSuccess: ({ message, usage }, of) => {
       client.setQueryData(summaryKey(of), message);
       updateUsage(() => usage);
@@ -43,10 +54,10 @@ export function useReportsSummary(scope: AssistantScope, period: AssistantPeriod
     },
   });
 
-  const current = samePeriod(period, generate.variables);
+  const current = sameRequest(request, generate.variables);
   return {
     insights: cached.data?.cards.find(isInsights),
-    generate: () => generate.mutate(period),
+    generate: () => generate.mutate(request),
     generating: generate.isPending && current,
     error: current ? generate.error : null,
   };

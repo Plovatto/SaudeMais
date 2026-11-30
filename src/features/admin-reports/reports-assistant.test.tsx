@@ -1,10 +1,11 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AssistantCard, AssistantMessage, AssistantState } from '@components/assistant/assistant-types';
 import type * as EnvModule from '@config/env';
+import { i18n } from '@lib/i18n';
 import { adminInsights, adminOperations, adminReport } from '@/test/admin-report';
 import { stubMatchMedia } from '@/test/match-media';
-import { renderApp, serveApi, type ApiRoute, type MockResponse } from '@/test/render-app';
+import { holdRequests, renderApp, serveApi, type ApiRoute, type MockResponse } from '@/test/render-app';
 import { DOCK_QUERY, DOCK_STORAGE_KEY } from './useReportsAssistant';
 
 vi.mock('@config/env', async (importOriginal) => {
@@ -61,6 +62,27 @@ const answered = state({
     reply('m2', 'As faltas **subiram**.', [noShows, applySeptember]),
   ],
 });
+
+const summary = reply('s1', 'Faltas: subiram.', [
+  {
+    type: 'insights',
+    period: PAGE_PERIOD,
+    items: [
+      {
+        tone: 'negative',
+        title: 'Mais faltas',
+        text: 'A taxa subiu 2 pontos.',
+        prompt: 'Por que as faltas subiram?',
+      },
+      {
+        tone: 'positive',
+        title: 'Agenda mais cheia',
+        text: 'Consultas cresceram 12%.',
+        prompt: 'Quais especialidades cresceram?',
+      },
+    ],
+  },
+]);
 
 function serveReports(initial: AssistantState, routes: Record<string, ApiRoute> = {}) {
   return serveApi(['admin'], {
@@ -166,26 +188,6 @@ describe('reports assistant', { timeout: 15_000 }, () => {
   });
 
   it('generates the period summary and explores an insight', async () => {
-    const summary = reply('s1', 'Faltas: subiram.', [
-      {
-        type: 'insights',
-        period: PAGE_PERIOD,
-        items: [
-          {
-            tone: 'negative',
-            title: 'Mais faltas',
-            text: 'A taxa subiu 2 pontos.',
-            prompt: 'Por que as faltas subiram?',
-          },
-          {
-            tone: 'positive',
-            title: 'Agenda mais cheia',
-            text: 'Consultas cresceram 12%.',
-            prompt: 'Quais especialidades cresceram?',
-          },
-        ],
-      },
-    ]);
     const { calls } = serveReports(state(), {
       '/api/assistant/reports/summary': () => ok({ message: summary, usage: { used: 4, limit: 30 } }),
       '/api/assistant/messages': () =>
@@ -257,11 +259,114 @@ describe('reports assistant', { timeout: 15_000 }, () => {
     serveReports(answered);
     const { user, router } = renderApp('/admin/relatorios');
 
-    await user.click(await screen.findByRole('button', { name: 'Perguntar aos dados' }, { timeout: 10_000 }));
+    const toggle = await screen.findByRole('button', { name: 'Perguntar aos dados' }, { timeout: 10_000 });
+    await user.click(toggle);
     const drawer = within(await screen.findByRole('dialog', { name: 'Pergunte aos dados' }));
     await user.click(await drawer.findByRole('button', { name: 'Aplicar na página' }));
 
     await waitFor(() => expect(router.state.location.search).toBe('?de=2026-09-01&ate=2026-09-30'));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Pergunte aos dados' })).toBeNull());
+    await waitFor(() => expect(toggle).toHaveFocus());
+  });
+
+  it('keeps a summary that arrives after the period changed out of the new period', async () => {
+    const { fetchMock } = serveReports(answered, {
+      '/api/assistant/reports/summary': () => ok({ message: summary, usage: { used: 4, limit: 30 } }),
+    });
+    const held = holdRequests(fetchMock, (path) => path === '/api/assistant/reports/summary');
+    const { user } = renderApp('/admin/relatorios');
+    const panel = await dock();
+    const block = within(panel.getByRole('region', { name: 'O que mudou neste período' }));
+
+    await user.click(block.getByRole('button', { name: 'Gerar resumo' }));
+    await waitFor(() => expect(held).toHaveLength(1));
+    await user.click(await panel.findByRole('button', { name: 'Aplicar na página' }));
+    expect(
+      await block.findByText('Destaques de 01/09/2026 a 30/09/2026 comparados ao período anterior.'),
+    ).toBeInTheDocument();
+    act(() => held[0]!.release());
+
+    await waitFor(() => expect(panel.getByText('Perguntas usadas hoje: 4 de 30')).toBeInTheDocument());
+    expect(block.queryByText('Mais faltas')).toBeNull();
+    expect(block.getByRole('button', { name: 'Gerar resumo' })).toBeEnabled();
+  });
+
+  it('asks for a new summary after the interface language changes', async () => {
+    serveReports(state(), {
+      '/api/assistant/reports/summary': () => ok({ message: summary, usage: { used: 4, limit: 30 } }),
+    });
+    const { user } = renderApp('/admin/relatorios');
+    const panel = await dock();
+    await user.click(panel.getByRole('button', { name: 'Gerar resumo' }));
+    expect(await panel.findByText('Mais faltas')).toBeInTheDocument();
+
+    try {
+      await act(() => i18n.changeLanguage('en'));
+
+      expect(await panel.findByRole('button', { name: 'Generate summary' })).toBeInTheDocument();
+      expect(panel.queryByText('Mais faltas')).toBeNull();
+    } finally {
+      await act(() => i18n.changeLanguage('pt'));
+    }
+  });
+
+  it('stays out of the page when the assistant routes are missing', async () => {
+    const { calls } = serveReports(state(), {
+      '/api/assistant/state': () => ({ status: 404, body: { error: { code: 'NOT_FOUND', message: 'x' } } }),
+    });
+    renderApp('/admin/relatorios');
+
+    expect(await screen.findByRole('heading', { name: 'Relatórios', level: 1 })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(calls.filter(({ url }) => url.pathname === '/api/assistant/state')).not.toHaveLength(0),
+    );
+    expect(screen.queryByRole('button', { name: 'Perguntar aos dados' })).toBeNull();
+    expect(screen.queryByRole('complementary', { name: 'Pergunte aos dados' })).toBeNull();
+  });
+
+  it('tells the admin to copy by hand when the clipboard refuses', async () => {
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(
+      new DOMException('denied', 'NotAllowedError'),
+    );
+    serveReports(answered);
+    const { user } = renderApp('/admin/relatorios');
+    const panel = await dock();
+
+    await user.click(await panel.findByRole('button', { name: 'Copiar a resposta' }));
+
+    expect(
+      await screen.findByText('Não foi possível copiar. Selecione o texto e copie manualmente.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Resposta copiada.')).toBeNull();
+  });
+
+  it('leaves focus alone when the window narrows and widens again', async () => {
+    let wide = true;
+    const listeners = new Set<() => void>();
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: query === DOCK_QUERY && wide,
+        media: query,
+        addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
+        removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
+      })),
+    );
+    const resize = (next: boolean) =>
+      act(() => {
+        wide = next;
+        listeners.forEach((listener) => listener());
+      });
+    serveReports(state());
+    renderApp('/admin/relatorios');
+    await dock();
+    const toggle = screen.getByRole('button', { name: 'Perguntar aos dados' });
+    toggle.focus();
+
+    resize(false);
+    resize(true);
+
+    expect(await dock()).toBeTruthy();
+    expect(toggle).toHaveFocus();
   });
 });

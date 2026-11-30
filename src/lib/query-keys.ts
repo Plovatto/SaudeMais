@@ -81,7 +81,8 @@ export const queryKeys = {
   assistant: {
     all: ['assistant'] as const,
     state: (mode: string, role: string) => ['assistant', 'state', mode, role] as const,
-    summary: (from: string, to: string) => ['assistant', 'summary', from, to] as const,
+    summary: (from: string, to: string, language: string) =>
+      ['assistant', 'summary', from, to, language] as const,
   },
   catalog: {
     all: ['catalog'] as const,
