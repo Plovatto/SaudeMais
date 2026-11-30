@@ -2,7 +2,12 @@ import type { StatDelta } from '@components/ui';
 import { formatDate } from '@lib/date';
 import { i18n } from '@lib/i18n';
 import { formatCount, formatDays, formatHours, formatPercent, formatPoints, formatScore } from '@lib/number';
-import type { AssistantFormat, AssistantMetricCard, AssistantPeriod } from '../assistant-types';
+import type {
+  AssistantFormat,
+  AssistantMetricCard,
+  AssistantPeriod,
+  AssistantTableCard,
+} from '../assistant-types';
 
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
@@ -23,19 +28,26 @@ export const formatValue = (value: number, format?: AssistantFormat) => formatte
 export const formatCell = (value: string | number | null, format?: AssistantFormat) =>
   value === null ? '—' : typeof value === 'number' ? formatValue(value, format) : value;
 
-const DELTA_COLUMN = /^change/;
-
-export const isDeltaColumn = (key: string) => DELTA_COLUMN.test(key);
-
 export const formatPeriod = ({ from, to }: AssistantPeriod) =>
   i18n.t('assistant:cards.period', { from: formatDate(from), to: formatDate(to) });
 
 const sign = (value: number) => (value > 0 ? '+' : value < 0 ? '−' : '');
 
-export const formatDeltaCell = (value: string | number | null, format?: AssistantFormat) =>
-  typeof value === 'number'
-    ? `${sign(value)}${formatValue(Math.abs(value), format)}`
-    : formatCell(value, format);
+const DELTA_COLUMN = /^change/;
+
+const RELATIVE_CHANGE_COLUMN = 'changePercent';
+
+export function formatColumnCell(
+  value: string | number | null,
+  { key, format }: Pick<AssistantTableCard['columns'][number], 'key' | 'format'>,
+): string {
+  if (!DELTA_COLUMN.test(key) || typeof value !== 'number') return formatCell(value, format);
+  const size =
+    format === 'percent' && key !== RELATIVE_CHANGE_COLUMN
+      ? formatPoints(Math.abs(value))
+      : formatValue(Math.abs(value), format);
+  return `${sign(value)}${size}`;
+}
 
 export function metricDelta({ delta, format, better }: AssistantMetricCard): StatDelta | undefined {
   if (!delta) return undefined;

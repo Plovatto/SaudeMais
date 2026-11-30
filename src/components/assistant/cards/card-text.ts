@@ -1,6 +1,6 @@
 import { i18n } from '@lib/i18n';
 import type { AssistantCard, AssistantMessage } from '../assistant-types';
-import { formatCell, formatPeriod, formatValue, metricDelta } from './card-format';
+import { formatColumnCell, formatPeriod, formatValue, metricDelta } from './card-format';
 
 const MARKDOWN_MARKS = /[*_]/g;
 
@@ -48,7 +48,7 @@ function cardText(card: AssistantCard): string {
         card.title,
         card.columns.map((column) => column.label).join(' | '),
         ...card.rows.map((row) =>
-          card.columns.map((column) => formatCell(row[column.key] ?? null, column.format)).join(' | '),
+          card.columns.map((column) => formatColumnCell(row[column.key] ?? null, column)).join(' | '),
         ),
       );
     case 'insights':

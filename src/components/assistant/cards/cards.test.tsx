@@ -137,16 +137,21 @@ describe('assistant cards', () => {
           { key: 'label', label: 'Especialidade' },
           { key: 'value', label: 'Faltas', format: 'count' },
           { key: 'change', label: 'Variação', format: 'count' },
+          { key: 'rate', label: 'Taxa', format: 'percent' },
+          { key: 'changeRate', label: 'Variação da taxa', format: 'percent' },
+          { key: 'changePercent', label: 'Variação %', format: 'percent' },
         ],
         rows: [
-          { label: 'Dermatologia', value: 14, change: 5 },
-          { label: 'Cardiologia', value: 9, change: -2 },
+          { label: 'Dermatologia', value: 14, change: 5, rate: 18.2, changeRate: 6.8, changePercent: 59.6 },
+          { label: 'Cardiologia', value: 9, change: -2, rate: 11.1, changeRate: -1.2, changePercent: -9.8 },
         ],
       },
     ]);
     const table = screen.getByRole('table', { name: 'Faltas por especialidade' });
     expect(within(table).getByText('+5')).toBeVisible();
     expect(within(table).getByText('−2')).toBeVisible();
+    expect(within(table).getByText('+6,8 p.p.')).toBeVisible();
+    expect(within(table).getByText('−9,8%')).toBeVisible();
   });
 
   it('describes a chart as a table for screen readers', () => {
