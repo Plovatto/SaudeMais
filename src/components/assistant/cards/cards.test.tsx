@@ -34,7 +34,7 @@ describe('assistant cards', () => {
         value: 12,
         current: period,
         previous: { from: '2026-10-01', to: '2026-10-31', value: 8 },
-        delta: { absolute: 4, percent: 0.5 },
+        delta: { absolute: 4, percent: 50 },
         better: 'down',
       },
     ]);
@@ -42,6 +42,48 @@ describe('assistant cards', () => {
     const delta = metric.getByText('+50%');
     expect(delta.className).toContain('text-danger-text');
     expect(screen.getByText(/Antes: 8/)).toBeVisible();
+  });
+
+  it('reads percent metrics on a 0 to 100 scale with the change in points', () => {
+    renderCards([
+      {
+        type: 'metric',
+        title: 'Taxa de faltas',
+        format: 'percent',
+        value: 12.5,
+        current: period,
+        delta: { absolute: -2.5, percent: -16.7 },
+        better: 'down',
+      },
+    ]);
+    const metric = within(screen.getByRole('region', { name: 'Taxa de faltas' }));
+    expect(metric.getByText('12,5%')).toBeVisible();
+    expect(metric.getByText('−2,5 p.p.').className).toContain('text-success-text');
+  });
+
+  it('shows a relative change for counts and the raw change when there is no previous value', () => {
+    renderCards([
+      {
+        type: 'metric',
+        title: 'Consultas',
+        format: 'count',
+        value: 110,
+        current: period,
+        delta: { absolute: -10, percent: -8.3 },
+        better: 'up',
+      },
+      {
+        type: 'metric',
+        title: 'Exames',
+        format: 'count',
+        value: 5,
+        current: period,
+        delta: { absolute: 5, percent: null },
+        better: 'up',
+      },
+    ]);
+    expect(within(screen.getByRole('region', { name: 'Consultas' })).getByText('−8,3%')).toBeVisible();
+    expect(within(screen.getByRole('region', { name: 'Exames' })).getByText('+5')).toBeVisible();
   });
 
   it('lists items with badges and runs their buttons', async () => {
@@ -79,7 +121,7 @@ describe('assistant cards', () => {
           { key: 'unit', label: 'Unidade' },
           { key: 'rate', label: 'Taxa', format: 'percent' },
         ],
-        rows: [{ unit: 'Centro', rate: 0.75 }],
+        rows: [{ unit: 'Centro', rate: 75 }],
       },
     ]);
     const table = screen.getByRole('table', { name: 'Ocupação' });

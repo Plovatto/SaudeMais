@@ -6,11 +6,11 @@ import type { AssistantFormat, AssistantMetricCard, AssistantPeriod } from '../a
 
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
-const PERCENT_POINTS = 100;
+const PERCENT_SCALE = 100;
 
 const FORMATTERS: Record<AssistantFormat, (value: number) => string> = {
   count: formatCount,
-  percent: formatPercent,
+  percent: (value) => formatPercent(value / PERCENT_SCALE),
   rating: formatScore,
   hours: (value) => formatHours(value * MINUTES_PER_HOUR),
   days: (value) => formatDays(value * HOURS_PER_DAY),
@@ -33,10 +33,10 @@ export function metricDelta({ delta, format, better }: AssistantMetricCard): Sta
   const { absolute, percent } = delta;
   const size =
     format === 'percent'
-      ? formatPoints(Math.abs(absolute) * PERCENT_POINTS)
+      ? formatPoints(Math.abs(absolute))
       : percent === null
         ? formatValue(Math.abs(absolute), format)
-        : formatPercent(Math.abs(percent));
+        : formatPercent(Math.abs(percent) / PERCENT_SCALE);
   return {
     text: `${sign(absolute)}${size}`,
     rising: absolute >= 0,
