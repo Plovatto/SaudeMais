@@ -37,7 +37,7 @@ afterEach(() => {
 
 describe('role areas', () => {
   it.each([
-    ['/paciente', ['Início', 'Meus agendamentos', 'Agendar consulta', 'Agendar exame']],
+    ['/paciente', ['Início', 'Meus agendamentos', 'Agendar consulta', 'Agendar exame', 'Minha saúde']],
     ['/medico', ['Início', 'Agenda', 'Horários de atendimento']],
     ['/admin', ['Painel', 'Usuários', 'Relatórios', 'Configurações', 'Auditoria']],
   ])('lists the menu of %s and marks the current page', async (path, labels) => {
