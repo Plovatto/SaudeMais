@@ -1183,7 +1183,7 @@ describe('create user', () => {
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Novo usuário' })).not.toBeInTheDocument(),
     );
-    expect(open).toHaveFocus();
+    await waitFor(() => expect(open).toHaveFocus());
     await waitFor(() => expect(lists()).toBeGreaterThan(before));
   });
 
