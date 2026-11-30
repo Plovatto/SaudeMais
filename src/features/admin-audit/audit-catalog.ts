@@ -2,6 +2,7 @@ import type { IconType } from 'react-icons';
 import {
   LuBuilding2,
   LuCalendarOff,
+  LuClipboardList,
   LuFileHeart,
   LuFlaskConical,
   LuHeartPulse,
@@ -39,7 +40,8 @@ type AreaKey =
   | 'patientCharts'
   | 'closures'
   | 'clinicalDocuments'
-  | 'clinicalNotes';
+  | 'clinicalNotes'
+  | 'clinicalLists';
 
 const auditArea = <const Subjects extends readonly Subject[]>(
   key: AreaKey,
@@ -61,6 +63,12 @@ export const AUDIT_AREAS = [
   auditArea('closures', LuCalendarOff, 'warning', ['unit_closure']),
   auditArea('clinicalDocuments', LuFileHeart, 'success', ['clinical_document']),
   auditArea('clinicalNotes', LuNotebookPen, 'accent', ['clinical_note']),
+  auditArea('clinicalLists', LuClipboardList, 'danger', [
+    'allergy',
+    'allergy_statement',
+    'problem',
+    'medication',
+  ]),
 ] as const;
 
 const ACTIONS = Object.keys({
@@ -115,6 +123,18 @@ const ACTIONS = Object.keys({
   'clinical_note.updated': true,
   'clinical_note.read': true,
   'clinical_document.signed': true,
+  'allergy.created': true,
+  'allergy.updated': true,
+  'allergy.confirmed': true,
+  'allergy.removed': true,
+  'allergy_statement.updated': true,
+  'problem.created': true,
+  'problem.updated': true,
+  'problem.removed': true,
+  'medication.created': true,
+  'medication.updated': true,
+  'medication.confirmed': true,
+  'medication.removed': true,
 } satisfies Record<AuditAction, true>) as AuditAction[];
 
 export const ACTION_LABELS: Readonly<Record<AuditAction, string>> = liveLabels({}, ACTIONS, (action) =>
@@ -135,6 +155,9 @@ const ENTITIES = [
   'unit_closure',
   'clinical_document',
   'clinical_note',
+  'allergy',
+  'problem',
+  'medication',
 ] as const;
 
 export const ENTITY_LABELS: Readonly<Record<string, string>> = liveLabels({}, ENTITIES, (entity) =>

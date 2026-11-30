@@ -10,6 +10,7 @@ import {
 import { renderApp, serveApi } from '@/test/render-app';
 
 const PAGE = `/medico/pacientes/${CHART_PATIENT}`;
+const VISITS = `${PAGE}/atendimentos`;
 const RESULTS = `/api/doctor/patients/${CHART_PATIENT}/exam-results`;
 
 const serve = (routes: Parameters<typeof chartRoutes>[0] = {}) =>
@@ -54,7 +55,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
 
   it('lists one card per encounter newest first, grouped by month', async () => {
     serve();
-    renderApp(PAGE);
+    renderApp(VISITS);
 
     const list = await screen.findByRole('region', { name: 'Atendimentos do paciente' });
     const items = await within(list).findAllByRole('article');
@@ -74,7 +75,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
 
   it('summarizes an encounter with badges and expands the note and the linked items', async () => {
     serve();
-    const { user } = renderApp(PAGE);
+    const { user } = renderApp(VISITS);
 
     const list = await screen.findByRole('region', { name: 'Atendimentos do paciente' });
     const visit = (await within(list).findAllByRole('article'))[2] as HTMLElement;
@@ -110,7 +111,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
 
   it('shows the cancellation reason, the restricted notice and keeps plain encounters closed', async () => {
     serve();
-    const { user } = renderApp(PAGE);
+    const { user } = renderApp(VISITS);
 
     const list = await screen.findByRole('region', { name: 'Atendimentos do paciente' });
     const [upcoming, exam, , cancelled, restricted] = await within(list).findAllByRole('article');
@@ -137,7 +138,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
           ? { status: 200, body: encounterPage([]) }
           : { status: 200, body: encounterPage() },
     });
-    const { user, router } = renderApp(`${PAGE}?pagina=2`);
+    const { user, router } = renderApp(`${VISITS}?pagina=2`);
 
     await user.click(await screen.findByRole('radio', { name: 'Meus' }));
 
@@ -155,7 +156,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
           ? { status: 200, body: encounterPage([appointmentEncounter('old', '2025-01-10T13:00:00.000Z')]) }
           : { status: 200, body: encounterPage(undefined, 'c2') },
     });
-    const { user, router } = renderApp(PAGE);
+    const { user, router } = renderApp(VISITS);
 
     const pages = await screen.findByRole('navigation', { name: 'Páginas de atendimentos' });
     await user.click(within(pages).getByRole('button', { name: 'Página 2' }));
@@ -175,7 +176,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
           ? { status: 500, body: { code: 'INTERNAL_ERROR', message: 'x' } }
           : { status: 200, body: encounterPage() },
     });
-    const { user } = renderApp(PAGE);
+    const { user } = renderApp(VISITS);
 
     const retry = await screen.findByRole('button', { name: 'Tentar de novo' });
     fail = false;
@@ -205,7 +206,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
       }),
       encounters: () => ({ status: 200, body: encounterPage([]) }),
     });
-    renderApp(PAGE);
+    renderApp(VISITS);
 
     expect(await screen.findByText('Nenhum atendimento ainda')).toBeVisible();
     expect(screen.getByRole('region', { name: 'Peso' })).toHaveTextContent('Sem registro');

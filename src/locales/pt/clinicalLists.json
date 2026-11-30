@@ -1,0 +1,211 @@
+{
+  "reported": "Relato do paciente",
+  "removeDescription": "O registro sai das listas, mas continua guardado no histórico com quem removeu e quando.",
+  "categories": {
+    "medication": "Medicamento",
+    "food": "Alimento",
+    "environment": "Ambiente",
+    "other": "Outro"
+  },
+  "severities": {
+    "mild": "Leve",
+    "moderate": "Moderada",
+    "severe": "Grave"
+  },
+  "verification": {
+    "hypothesis": "Hipótese",
+    "confirmed": "Confirmado"
+  },
+  "problemStatus": {
+    "active": "Ativo",
+    "resolved": "Resolvido"
+  },
+  "medicationStatus": {
+    "in_use": "Em uso",
+    "stopped": "Suspenso"
+  },
+  "actions": {
+    "label": "Ações de {{name}}",
+    "confirm": "Confirmar relato",
+    "edit": "Editar",
+    "remove": "Remover",
+    "resolve": "Marcar como resolvido"
+  },
+  "allergyState": {
+    "has_allergies": "Tem alergias",
+    "no_known_allergies": "Nega alergias",
+    "unknown": "Alergias não informadas",
+    "saved": {
+      "no_known_allergies": "Registrado que não há alergias.",
+      "unknown": "Situação de alergias voltou para não informada."
+    },
+    "prompt": {
+      "doctor": {
+        "denied": "O paciente nega alergias.",
+        "unknown": "Ninguém informou ainda se o paciente tem alergias."
+      },
+      "patient": {
+        "denied": "Você informou que não tem alergias.",
+        "unknown": "Conte para seus médicos se você tem alguma alergia."
+      }
+    },
+    "action": {
+      "doctor": {
+        "deny": "Paciente nega alergias",
+        "undo": "Desfazer"
+      },
+      "patient": {
+        "deny": "Não tenho alergias",
+        "undo": "Desfazer"
+      }
+    }
+  },
+  "allergies": {
+    "title": "Alergias",
+    "description": {
+      "doctor": "Do médico ou relatadas pelo paciente.",
+      "patient": "Relatos ficam marcados até a confirmação."
+    },
+    "add": {
+      "doctor": "Nova alergia",
+      "patient": "Informar alergia"
+    },
+    "edit": "Editar alergia",
+    "pages": "Páginas de alergias",
+    "added": "Alergia registrada.",
+    "updated": "Alergia atualizada.",
+    "removed": "Alergia removida.",
+    "confirmed": "Alergia confirmada.",
+    "removeTitle": "Remover a alergia a {{name}}?"
+  },
+  "medications": {
+    "title": "Medicamentos em uso",
+    "description": {
+      "doctor": "Em uso agora, com a posologia.",
+      "patient": "O que você usa hoje."
+    },
+    "add": {
+      "doctor": "Novo medicamento",
+      "patient": "Informar medicamento"
+    },
+    "edit": "Editar medicamento",
+    "empty": "Nenhum medicamento em uso.",
+    "pages": "Páginas de medicamentos",
+    "added": "Medicamento registrado.",
+    "updated": "Medicamento atualizado.",
+    "removed": "Medicamento removido.",
+    "confirmed": "Medicamento confirmado.",
+    "removeTitle": "Remover {{name}}?",
+    "since": "Desde {{date}}",
+    "stoppedOn": "Suspenso em {{date}}",
+    "noDetails": "Sem posologia informada"
+  },
+  "problems": {
+    "title": "Problemas ativos",
+    "description": "{{confirmed}} confirmados · {{hypotheses}} em hipótese",
+    "add": "Novo problema",
+    "edit": "Editar problema",
+    "empty": "Nenhum problema ativo.",
+    "pages": "Páginas de problemas",
+    "added": "Problema registrado.",
+    "updated": "Problema atualizado.",
+    "removed": "Problema removido.",
+    "confirmed": "Problema confirmado.",
+    "resolved": "Problema marcado como resolvido.",
+    "removeTitle": "Remover {{name}}?",
+    "code": "CID {{code}}",
+    "since": "Desde {{date}}",
+    "resolvedOn": "Resolvido em {{date}}"
+  },
+  "form": {
+    "substance": "Substância ou alimento",
+    "substanceHint": "Como dipirona, camarão ou látex.",
+    "category": "Tipo",
+    "severity": "Gravidade",
+    "reaction": "Reação",
+    "name": "Medicamento",
+    "dose": "Dose",
+    "doseHint": "Como 50 mg.",
+    "startedOn": "Começou em",
+    "instructions": "Como usar",
+    "instructionsHint": "Como 1 comprimido pela manhã.",
+    "stopped": "Parou de usar",
+    "stoppedOn": "Parou em",
+    "stoppedOnHint": "Em branco, vale hoje.",
+    "icd": "Diagnóstico (CID-10)",
+    "verification": "Verificação",
+    "onsetOn": "Começou em",
+    "resolved": "Resolvido",
+    "resolvedOn": "Resolvido em",
+    "resolvedOnHint": "Em branco, vale hoje."
+  },
+  "validation": {
+    "substance": "Informe a substância, com até {{max}} caracteres.",
+    "name": "Informe o medicamento, com até {{max}} caracteres.",
+    "date": "Use uma data válida.",
+    "future": "A data não pode ser depois de hoje.",
+    "order": "A data de fim não pode ser antes da data de início.",
+    "icd": "Escolha um código CID-10 da lista.",
+    "severity": "Escolha a gravidade."
+  },
+  "icd": {
+    "inputHint": "Busque pelo código, como I10, ou pelo nome, como hipertensão.",
+    "hint": "Digite pelo menos 2 caracteres.",
+    "loading": "Buscando códigos",
+    "error": "Não foi possível buscar agora. Tente de novo.",
+    "empty": "Nenhum código encontrado.",
+    "count_one": "{{count}} código encontrado",
+    "count_other": "{{count}} códigos encontrados",
+    "results": "Códigos CID-10",
+    "change": "Trocar"
+  },
+  "banner": {
+    "label": "Alergias do paciente",
+    "title": "Alergias",
+    "list": "Alergias registradas",
+    "reported": "relato",
+    "error": "Não foi possível carregar as alergias.",
+    "retry": "Tentar de novo",
+    "entry": "{{substance}} · {{severity}}"
+  },
+  "pending": {
+    "title": "Pendências",
+    "description_one": "{{count}} item em aberto",
+    "description_other": "{{count}} itens em aberto",
+    "empty": "Nenhuma pendência.",
+    "requested": "Pedido em {{date}} por {{doctor}}",
+    "examStatus": {
+      "requested": "Não agendado",
+      "scheduled": "Agendado",
+      "awaiting_result": "Aguardando resultado"
+    },
+    "followUp": "Retorno em {{specialty}}",
+    "due": "Até {{date}}",
+    "overdue": "Atrasado",
+    "open": "Em aberto"
+  },
+  "lastVisit": {
+    "title": "Última consulta",
+    "when": "{{date}} · {{specialty}}",
+    "withYou": "Com você",
+    "with": "Com {{doctor}}",
+    "showNote": "Ver evolução",
+    "hideNote": "Ocultar evolução",
+    "noNote": "Sem evolução registrada.",
+    "hidden": "A evolução é de outro médico e só aparece para quem atendeu o paciente nos últimos 30 dias.",
+    "none": "Nenhuma consulta concluída ainda.",
+    "fields": {
+      "chiefComplaint": "Queixa principal",
+      "findings": "Achados",
+      "plan": "Conduta",
+      "patientInstructions": "Orientações ao paciente"
+    }
+  },
+  "myHealth": {
+    "title": "Minha saúde",
+    "subtitle": "O que seus médicos veem sobre você.",
+    "problems": "Problemas de saúde",
+    "problemsHint": "Diagnósticos confirmados pelos seus médicos.",
+    "noProblems": "Nenhum problema de saúde registrado."
+  }
+}

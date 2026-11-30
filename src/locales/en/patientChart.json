@@ -30,6 +30,7 @@
   },
   "tabs": {
     "label": "Patient chart",
+    "summary": "Summary",
     "timeline": "Encounters",
     "exams": "Tests"
   },

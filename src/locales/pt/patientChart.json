@@ -30,6 +30,7 @@
   },
   "tabs": {
     "label": "Prontuário",
+    "summary": "Resumo",
     "timeline": "Atendimentos",
     "exams": "Exames"
   },
