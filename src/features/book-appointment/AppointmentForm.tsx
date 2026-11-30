@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
@@ -37,8 +37,8 @@ const fieldByCode = {
   SELF_BOOKING: 'doctorId',
 } as const;
 
-const visitOptions = () =>
-  VISIT_TYPES.map((value) => ({
+const visitOptions = (followUpAllowed: boolean) =>
+  VISIT_TYPES.filter((value) => followUpAllowed || value !== 'follow_up').map((value) => ({
     value,
     label: visitTypeLabels[value],
     hint: visitTypeHints[value],
@@ -101,6 +101,12 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
     enabled: doctorId !== '' && !listed && doctors.isSuccess,
   });
   const doctor = listed ?? prefilled.data ?? undefined;
+  const linkedFollowUp = followUpId !== '' && specialtyId === followUpSpecialty;
+  const followUpAllowed = linkedFollowUp || doctor?.seenBefore === true;
+  const followUpRefused = !linkedFollowUp && (doctorId === '' || doctor?.seenBefore === false);
+  useEffect(() => {
+    if (visitType === 'follow_up' && followUpRefused) setValue('visitType', '');
+  }, [visitType, followUpRefused, setValue]);
   const specialty = specialties.data?.find((item) => item.id === specialtyId);
   const catalogError = specialties.error ?? doctors.error;
   const pickDoctor = (next: Doctor) => {
@@ -169,10 +175,7 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
         )}
       </Presence>
       <SectionCard title={t('appointment.care.title')}>
-        <Presence
-          value={followUpId && specialtyId === followUpSpecialty && visitType === 'follow_up'}
-          className="[--reveal-gap:--spacing(4)]"
-        >
+        <Presence value={linkedFollowUp && visitType === 'follow_up'} className="[--reveal-gap:--spacing(4)]">
           {() => (
             <FormAlert tone="info" role="note">
               {t('visitRecord:linked.followUp')}
@@ -216,7 +219,7 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
                 label={t('appointment.care.visitType')}
                 placeholder={t('appointment.care.visitTypePlaceholder')}
                 icon={<LuFileText />}
-                options={visitOptions()}
+                options={visitOptions(followUpAllowed)}
                 value={field.value}
                 error={fieldState.error?.message}
                 onChange={field.onChange}
