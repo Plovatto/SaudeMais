@@ -200,7 +200,8 @@
     "groups": {
       "booking": "Agendamento",
       "routines": "Lembretes e rotinas",
-      "retention": "Retenção de dados"
+      "retention": "Retenção de dados",
+      "doctors": "Médicos"
     },
     "units": {
       "minute_one": "{{count}} minuto",
@@ -220,7 +221,9 @@
       "appointment_one": "{{count}} consulta",
       "appointment_other": "{{count}} consultas",
       "exam_one": "{{count}} exame",
-      "exam_other": "{{count}} exames"
+      "exam_other": "{{count}} exames",
+      "specialty_one": "{{count}} especialidade",
+      "specialty_other": "{{count}} especialidades"
     },
     "hints": {
       "recommended": "Recomendado",
@@ -242,7 +245,8 @@
       "oneYear": "Um ano",
       "untilScheduled": "Até o horário marcado",
       "cancelAndRebook": "Só cancelando e agendando de novo",
-      "weekBefore": "Uma semana antes"
+      "weekBefore": "Uma semana antes",
+      "brazilRule": "Regra do CFM para divulgação"
     },
     "rows": {
       "minLeadMinutes": {
@@ -292,6 +296,10 @@
       "auditRetentionDays": {
         "title": "Registros de auditoria",
         "description": "Por quanto tempo o histórico de ações administrativas fica guardado."
+      },
+      "maxDoctorSpecialties": {
+        "title": "Especialidades por médico",
+        "description": "Baixar o limite não tira especialidades de ninguém: só impede que quem está acima ganhe novas."
       }
     }
   },
@@ -462,7 +470,9 @@
   },
   "integrations": {
     "title": "Integrações",
-    "description": "Chaves de API para o laboratório enviar resultados de exame.",
+    "description": "Chaves de API para o laboratório enviar resultados de exame e para o provedor de assinatura digital assinar receitas e atestados.",
+    "scopeLegend": "O que a chave pode fazer",
+    "scopes": { "lab": "Laboratório", "signature": "Assinatura digital" },
     "add": "Adicionar integração",
     "create": "Nova integração",
     "pages": "Páginas de integrações",

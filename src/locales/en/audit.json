@@ -133,7 +133,8 @@
     "clinical_document": {
       "issued": "Clinical document issued",
       "revoked": "Clinical document revoked",
-      "read": "Clinical document downloaded"
+      "read": "Clinical document downloaded",
+      "signed": "Clinical document digitally signed"
     },
     "clinical_note": {
       "created": "Clinical note recorded",

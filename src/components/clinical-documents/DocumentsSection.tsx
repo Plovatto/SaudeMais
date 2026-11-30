@@ -6,7 +6,7 @@ import { Button, IconButton, IconSlot } from '@components/ui';
 import { overline } from '@components/ui/styles';
 import { DOCUMENT_KINDS } from '@constants/documents';
 import type { DoctorAppointment } from '@lib/api/models';
-import { canIssueDocuments, DOCUMENT_ICONS } from './document-display';
+import { canIssueDocuments, DOCUMENT_ICONS, documentTitleKey } from './document-display';
 import { DocumentList } from './DocumentList';
 import { appointmentDocumentsQuery, type ClinicalDocument, type DocumentKind } from './documents-api';
 import { IssueDocumentDrawer } from './IssueDocumentDrawer';
@@ -58,7 +58,10 @@ export function DocumentsSection({ appointment }: { appointment: DoctorAppointme
         actions={(document) =>
           document.revokedAt ? null : (
             <IconButton
-              label={t('row.revoke', { kind: t(`kinds.${document.kind}`), code: document.verificationCode })}
+              label={t('row.revoke', {
+                kind: t(documentTitleKey(document)),
+                code: document.verificationCode,
+              })}
               icon={<LuBan />}
               className="text-danger-text"
               onClick={(event) => {

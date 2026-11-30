@@ -133,7 +133,8 @@
     "clinical_document": {
       "issued": "Documento clínico emitido",
       "revoked": "Documento clínico revogado",
-      "read": "Documento clínico baixado"
+      "read": "Documento clínico baixado",
+      "signed": "Documento clínico assinado digitalmente"
     },
     "clinical_note": {
       "created": "Evolução registrada",

@@ -1,18 +1,26 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { useForm, useWatch } from 'react-hook-form';
+import { useController, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { LuTrash2 } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
 import { IdentityHeader } from '@components/forms/IdentityHeader';
 import { Button, SettingRow, useToast } from '@components/ui';
 import { DoctorProfileFields } from './DoctorProfileFields';
+import { specialtyFieldProps } from './specialty-field';
 import { useDoctorCatalog } from './useDoctorCatalog';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import { syncUser } from './user-cache';
 import { userMessages } from './user-messages';
-import { DOCTOR_FIELDS, doctorProfileSchema, type DoctorProfileValues } from './user-schemas';
+import {
+  DOCTOR_FIELDS,
+  doctorProfileBody,
+  doctorProfileSchema,
+  specialtiesBody,
+  specialtyValues,
+  type DoctorProfileValues,
+} from './user-schemas';
 import { usersApi, type AdminUserDetail } from './users-api';
 
 export interface DoctorProfileFormProps {
@@ -45,7 +53,7 @@ export function DoctorProfileForm({
   } = useForm<DoctorProfileValues>({
     resolver: zodResolver(doctorProfileSchema),
     defaultValues: {
-      specialtyId: profile?.specialtyId ?? '',
+      specialties: specialtyValues(profile?.specialties ?? []),
       registryNumber: profile?.registryNumber ?? '',
       registryUf: profile?.registryUf ?? '',
       unitId: profile?.unitId ?? '',
@@ -58,7 +66,8 @@ export function DoctorProfileForm({
     userMessages,
   );
   useReportSubmitting(isSubmitting, onSubmittingChange);
-  const catalog = useDoctorCatalog(profile, useWatch({ control, name: 'specialtyId' }));
+  const catalog = useDoctorCatalog(profile);
+  const { field: specialties } = useController({ control, name: 'specialties' });
 
   const finish = (updated: AdminUserDetail, message: string) => {
     syncUser(queryClient, updated);
@@ -69,13 +78,24 @@ export function DoctorProfileForm({
   const onSubmit = handleSubmit((values) =>
     run(async () => {
       if (profile) {
-        const changes = Object.fromEntries(
-          DOCTOR_FIELDS.filter((field) => dirtyFields[field]).map((field) => [field, values[field]]),
-        );
-        finish(await usersApi.updateDoctorProfile(user.id, changes), t('doctor.updated'));
+        const body = doctorProfileBody(values);
+        const listChanged =
+          JSON.stringify(body.specialties) !==
+          JSON.stringify(specialtiesBody(specialtyValues(profile.specialties)));
+        const changes = {
+          ...Object.fromEntries(
+            DOCTOR_FIELDS.filter((field) => field !== 'specialties' && dirtyFields[field]).map((field) => [
+              field,
+              body[field],
+            ]),
+          ),
+          ...(listChanged && { specialties: body.specialties }),
+        };
+        if (Object.keys(changes).length === 0) onBack();
+        else finish(await usersApi.updateDoctorProfile(user.id, changes), t('doctor.updated'));
       } else
         finish(
-          await usersApi.createDoctorProfile(user.id, values),
+          await usersApi.createDoctorProfile(user.id, doctorProfileBody(values)),
           t('doctor.created', { name: user.fullName }),
         );
     }),
@@ -102,11 +122,11 @@ export function DoctorProfileForm({
           catalog={catalog}
           form={{ register, control }}
           names={{
-            specialtyId: 'specialtyId',
             registryNumber: 'registryNumber',
             registryUf: 'registryUf',
             unitId: 'unitId',
           }}
+          specialties={specialtyFieldProps(specialties, errors.specialties)}
           registryNumberError={errors.registryNumber?.message}
           disabled={locked}
           autoFocus

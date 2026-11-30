@@ -181,14 +181,14 @@ describe('clinical summary', { timeout: 20_000 }, () => {
     );
   });
 
-  it('keeps the timeline in the visits segment', async () => {
+  it('keeps the encounters in the atendimentos segment', async () => {
     serve();
     const { user, router } = renderApp(PAGE);
 
-    await user.click(await screen.findByRole('tab', { name: 'Linha do tempo' }));
+    await user.click(await screen.findByRole('tab', { name: 'Atendimentos' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe(`${PAGE}/atendimentos`));
-    expect(await screen.findByRole('region', { name: 'Linha do tempo do paciente' })).toBeVisible();
+    expect(await screen.findByRole('region', { name: 'Atendimentos do paciente' })).toBeVisible();
     expect(clinicalSummaryPath()).toBe(`${BASE}/clinical-summary`);
   });
 });

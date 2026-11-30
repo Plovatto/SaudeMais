@@ -8,6 +8,7 @@ import type { z } from 'zod';
 import { Button, Dialog, FormAlert, Reveal, Textarea, useToast } from '@components/ui';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { queryKeys } from '@lib/query-keys';
+import { documentTitleKey } from './document-display';
 import { documentsApi, type ClinicalDocument } from './documents-api';
 import { LIMITS, revokeSchema, type RevokeValues } from './documents-schemas';
 import { documentMessages } from './issue-form';
@@ -103,7 +104,7 @@ export function RevokeDialog({ document, fallbackFocus, onClose }: RevokeDialogP
       icon={<LuBan />}
       description={
         document &&
-        t('revoke.description', { kind: t(`kinds.${document.kind}`), code: document.verificationCode })
+        t('revoke.description', { kind: t(documentTitleKey(document)), code: document.verificationCode })
       }
       dismissible={!submitting}
       initialFocus={firstFieldRef}

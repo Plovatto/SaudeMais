@@ -9,6 +9,7 @@ import { AnimatedList, Button, FieldError, IconButton, Input, Textarea } from '@
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import type { FieldAliases } from '@lib/form-errors';
 import { documentMessages, type IssueFormProps } from './issue-form';
+import { PrescriptionTypeFields } from './PrescriptionTypeFields';
 import {
   emptyItem,
   LIMITS,
@@ -21,11 +22,14 @@ type Item = PrescriptionValues['items'][number];
 
 const ITEM_FIELDS = ['medication', 'dosage', 'quantity', 'instructions'] as const;
 
-const ALIASES: FieldAliases<PrescriptionValues> = Object.fromEntries(
-  Array.from({ length: LIMITS.items.max }, (_, index) =>
+const TYPE_FIELDS = ['patientAge', 'patientSex', 'patientAddress'] as const;
+
+const ALIASES: FieldAliases<PrescriptionValues> = Object.fromEntries([
+  ...Array.from({ length: LIMITS.items.max }, (_, index) =>
     ITEM_FIELDS.map((field) => [`content.items.${index}.${field}`, `items.${index}.${field}`] as const),
   ).flat(),
-);
+  ...TYPE_FIELDS.map((field) => [`content.${field}`, field] as const),
+]);
 
 interface ItemFieldsProps {
   form: UseFormReturn<PrescriptionValues, unknown, z.output<typeof prescriptionSchema>>;
@@ -100,7 +104,7 @@ export function PrescriptionForm({ submitting, onSubmit, onCancel }: IssueFormPr
   const { t } = useTranslation('documents');
   const form = useForm<PrescriptionValues, unknown, z.output<typeof prescriptionSchema>>({
     resolver: zodResolver(prescriptionSchema),
-    defaultValues: { items: [emptyItem] },
+    defaultValues: { type: 'simple', patientAge: '', patientSex: '', patientAddress: '', items: [emptyItem] },
   });
   const { control, handleSubmit, setError, getErrors, trigger, setFocus, formState } = form;
   const { fields, append, remove } = useFieldArray({ control, name: 'items' });
@@ -110,7 +114,7 @@ export function PrescriptionForm({ submitting, onSubmit, onCancel }: IssueFormPr
   const removed = useRef<number | null>(null);
   const { alert, run } = useFormSubmit(
     { getErrors, setError, trigger },
-    ['items'],
+    ['items', ...TYPE_FIELDS],
     undefined,
     documentMessages(),
     ALIASES,
@@ -146,6 +150,7 @@ export function PrescriptionForm({ submitting, onSubmit, onCancel }: IssueFormPr
       onCancel={onCancel}
       submitLabel={t('prescription.submit')}
     >
+      <PrescriptionTypeFields form={form} />
       <p className="text-text-secondary text-[0.8125rem]">{t('prescription.intro')}</p>
       <div ref={listRef}>
         <AnimatedList

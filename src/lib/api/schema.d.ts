@@ -287,7 +287,7 @@ export interface paths {
         put?: never;
         /**
          * Tornar médico
-         * @description Cria o perfil médico com especialidade, unidade e registro profissional, e concede o perfil de médico. O conselho vem da especialidade.
+         * @description Cria o perfil médico com as especialidades (em ordem, a primeira é a principal, cada uma com RQE opcional), unidade e registro profissional, e concede o perfil de médico. O conselho vem das especialidades, que precisam ser todas do mesmo conselho, e a lista não pode passar de `maxDoctorSpecialties` da política.
          */
         post: operations["adminCreateDoctorProfile"];
         /**
@@ -299,7 +299,7 @@ export interface paths {
         head?: never;
         /**
          * Alterar perfil médico
-         * @description Altera só os campos enviados. Trocar especialidade ou unidade é recusado enquanto o médico tiver consultas futuras.
+         * @description Altera só os campos enviados. `specialties` substitui a lista inteira, na ordem enviada (a primeira passa a ser a principal); especialidades que o médico já tem continuam valendo mesmo se desativadas no catálogo, e as novas precisam estar ativas. Acrescentar especialidade é recusado quando a lista fica acima de `maxDoctorSpecialties` (um médico que já está acima do limite pode reordenar ou remover, mas não ganhar novas). Remover uma especialidade com consultas futuras dele nela é recusado (`SPECIALTY_HAS_FUTURE_APPOINTMENTS`), e trocar a unidade é recusado enquanto houver consultas futuras.
          */
         patch: operations["adminUpdateDoctorProfile"];
         trace?: never;
@@ -383,7 +383,7 @@ export interface paths {
         put?: never;
         /**
          * Pedir uma consulta
-         * @description Cria o pedido de consulta do paciente logado, que nasce pendente (`pending`) até o médico confirmar, e avisa o médico. `startsAt` precisa ser o início de uma vaga devolvida por `GET /api/doctors/{id}/availability`; o fim vem da duração atual da especialidade. A unidade e a especialidade gravadas são as do perfil do médico. Os limites de agendamentos ativos futuros da política valem para todo paciente, sem exceção: no máximo `maxActiveAppointments` consultas e `maxActiveBookings` agendamentos somando consultas e exames (`ACTIVE_LIMIT`). Se duas pessoas pedem a mesma vaga ao mesmo tempo, só uma consegue; a outra recebe `SLOT_TAKEN`. Com `followUpId`, a consulta atende, na mesma transação, um retorno sugerido em aberto do paciente (veja `GET /api/patient/care-plan`): o tipo precisa ser `follow_up` (`FOLLOW_UP_VISIT_TYPE`) e a especialidade a do retorno; retorno de outra pessoa, já agendado ou de outra especialidade responde `FOLLOW_UP_UNAVAILABLE` e nada é gravado. Limite: 60 requisições por minuto por IP.
+         * @description Cria o pedido de consulta do paciente logado, que nasce pendente (`pending`) até o médico confirmar, e avisa o médico. `startsAt` precisa ser o início de uma vaga devolvida por `GET /api/doctors/{id}/availability`; o fim vem da duração atual de consulta do médico (a escolhida por ele ou, sem escolha, a da especialidade principal), igual para todas as especialidades dele. A unidade gravada é a do perfil do médico; a especialidade gravada é a escolhida em `specialtyId`, que precisa ser uma das especialidades ativas do médico (`SPECIALTY_MISMATCH`). Os limites de agendamentos ativos futuros da política valem para todo paciente, sem exceção: no máximo `maxActiveAppointments` consultas e `maxActiveBookings` agendamentos somando consultas e exames (`ACTIVE_LIMIT`). Se duas pessoas pedem a mesma vaga ao mesmo tempo, só uma consegue; a outra recebe `SLOT_TAKEN`. Com `followUpId`, a consulta atende, na mesma transação, um retorno sugerido em aberto do paciente (veja `GET /api/patient/care-plan`): o tipo precisa ser `follow_up` (`FOLLOW_UP_VISIT_TYPE`) e a especialidade a do retorno; retorno de outra pessoa, já agendado ou de outra especialidade responde `FOLLOW_UP_UNAVAILABLE` e nada é gravado. Limite: 60 requisições por minuto por IP.
          */
         post: operations["bookAppointment"];
         delete?: never;
@@ -905,7 +905,7 @@ export interface paths {
         };
         /**
          * Listar médicos
-         * @description Médicos que atendem, em ordem alfabética, com especialidade, unidade e registro profissional. `specialtyId` restringe a uma especialidade, `id` traz um médico só e `search` procura no nome, sem distinguir acentos nem maiúsculas. Só aparecem contas ativas com perfil médico em especialidade e unidade ativas. Limite: 120 requisições por minuto por IP.
+         * @description Médicos que atendem, em ordem alfabética, com todas as especialidades ativas (na ordem do médico, a principal primeiro, cada uma com o RQE quando informado), unidade e registro profissional. `specialtyId` traz os médicos que atendem essa especialidade entre qualquer uma das suas, `id` traz um médico só e `search` procura no nome, sem distinguir acentos nem maiúsculas. Só aparecem contas ativas com perfil médico, ao menos uma especialidade ativa e unidade ativa. Limite: 120 requisições por minuto por IP.
          */
         get: operations["listDoctors"];
         put?: never;
@@ -1155,7 +1155,7 @@ export interface paths {
         put?: never;
         /**
          * Criar integração
-         * @description Cria um cliente de integração e gera a chave de API (`slab_`, 8 letras ou números do prefixo, `_` e 43 caracteres do segredo de 32 bytes). A chave completa aparece só nesta resposta: a API guarda apenas o hash SHA-256. A criação fica na auditoria. Limite: 120 requisições por minuto por IP.
+         * @description Cria um cliente de integração e gera a chave de API do escopo `scope` (`slab_` para laboratório ou `ssig_` para assinatura, 8 letras ou números do prefixo, `_` e 43 caracteres do segredo de 32 bytes). A chave completa aparece só nesta resposta: a API guarda apenas o hash SHA-256. A criação fica na auditoria. Limite: 120 requisições por minuto por IP.
          */
         post: operations["adminCreateIntegrationClient"];
         delete?: never;
@@ -1740,7 +1740,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/doctor/patients/{patientId}/timeline": {
+    "/api/doctor/patients/{patientId}/encounters": {
         parameters: {
             query?: never;
             header?: never;
@@ -1748,10 +1748,30 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Ver a linha do tempo de um paciente
-         * @description Histórico do paciente `patientId`, do mais recente para o mais antigo, juntando consultas com qualquer médico da clínica (data, especialidade, médico, tipo e situação), exames agendados, chegadas de resultados (sem os valores, que seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`) medidas registradas nas consultas, registros de atendimento (queixa, achados, plano e orientações, com o médico autor), pedidos de exame (tipo, situação `requested`, `scheduled` ou `done` e o exame que os atendeu) e recomendações de retorno (data prevista e situação). Os textos livres vêm traduzidos para o idioma pedido. Registros, pedidos e retornos de outros médicos só aparecem para quem atendeu o paciente nos últimos 30 dias (a mesma regra de `GET /api/appointments/{id}/record`); os do próprio médico aparecem sempre. Cada registro mostrado fica na auditoria como `clinical_note.read`. Cada item traz `type` e os campos do tipo. Os dados de cancelamento só aparecem nas consultas do médico logado. A paginação é por cursor, estável mesmo com novos registros: envie em `cursor` o `nextCursor` da resposta anterior até ele vir nulo; cursor alterado responde 400. Até 10 itens por resposta. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.
+         * Ver os atendimentos de um paciente
+         * @description Histórico do paciente `patientId` agrupado por atendimento, do mais recente para o mais antigo: um item por consulta com qualquer médico da clínica (data, tipo, especialidade, médico e situação) com o que foi registrado nela (evolução SOAP, exames pedidos com a situação de cada um, retorno sugerido, medidas e, nas consultas do médico logado, os documentos emitidos, sem o conteúdo) e um item por exame agendado, com a chegada do resultado (sem os valores). Evoluções, pedidos de exame e retornos de outros médicos só aparecem para quem atendeu o paciente nos últimos 30 dias (a mesma regra de `GET /api/appointments/{id}/record`); os do próprio médico aparecem sempre. Os textos livres vêm traduzidos para o idioma pedido. Consulta de outro médico sem esse vínculo vem com `restricted` e sem os registros. Cada evolução mostrada fica na auditoria como `clinical_note.read`. Os dados de cancelamento só aparecem nas consultas do médico logado. Filtro `filter`: todos, só as consultas com o médico logado ou só as das especialidades dele. A paginação é por cursor, estável mesmo com novos registros: envie em `cursor` o `nextCursor` da resposta anterior até ele vir nulo; cursor alterado responde 400. Até 10 itens por resposta. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.
          */
-        get: operations["listDoctorPatientTimeline"];
+        get: operations["listDoctorPatientEncounters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctor/patients/{patientId}/exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver os exames de um paciente
+         * @description Exames do paciente `patientId`, do mais recente para o mais antigo: cada pedido de exame com a etapa (em aberto, agendado ou com resultado), o médico e a consulta que pediram, o exame agendado que o atende e a chegada do resultado, e os exames agendados sem pedido. Exames cancelados sem pedido ficam de fora. Os valores do resultado seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`. Evoluções, pedidos de exame e retornos de outros médicos só aparecem para quem atendeu o paciente nos últimos 30 dias (a mesma regra de `GET /api/appointments/{id}/record`); os do próprio médico aparecem sempre. Os textos livres vêm traduzidos para o idioma pedido. Filtro `status` pela etapa. A paginação é por cursor, estável mesmo com novos registros: envie em `cursor` o `nextCursor` da resposta anterior até ele vir nulo; cursor alterado responde 400. Até 10 itens por resposta. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["listDoctorPatientExams"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1961,7 +1981,7 @@ export interface paths {
         };
         /**
          * Baixar um documento emitido em PDF
-         * @description Gera o PDF de um documento emitido pelo médico logado. O PDF traz o cabeçalho da unidade, o médico com conselho, registro e UF, o nome do paciente, o conteúdo do documento, a data de emissão, o código de verificação com o endereço público de conferência e o aviso de que não há assinatura digital ICP-Brasil. O CID do atestado só aparece quando o paciente autorizou. Documento revogado sai com o aviso de revogação e o motivo. Os textos do médico ficam exatamente como foram escritos, sem tradução automática; só os rótulos do PDF seguem o idioma da requisição. Cada PDF gerado fica na auditoria como `clinical_document.read`. Documento de outro médico responde como inexistente. Limite: 20 PDFs por minuto por IP.
+         * @description Gera o PDF de um documento emitido pelo médico logado. O PDF traz o cabeçalho da unidade, o médico com conselho, registro e UF, o nome do paciente, o conteúdo do documento, a data de emissão e o código de verificação com o endereço público de conferência. Documento com assinatura digital válida sai com o selo da assinatura (titular, certificado, AC emissora e horário, em ambiente de demonstração); sem ela, com o aviso de que não há assinatura digital ICP-Brasil. Receitas de antimicrobiano e de controle especial saem em duas vias, com a validade. O CID do atestado só aparece quando o paciente autorizou. Documento revogado sai com o aviso de revogação e o motivo. Os textos do médico ficam exatamente como foram escritos, sem tradução automática; só os rótulos do PDF seguem o idioma da requisição. Cada PDF gerado fica na auditoria como `clinical_document.read`. Documento de outro médico responde como inexistente. Limite: 20 PDFs por minuto por IP.
          */
         get: operations["downloadDoctorClinicalDocumentPdf"];
         put?: never;
@@ -1981,7 +2001,7 @@ export interface paths {
         };
         /**
          * Listar os documentos médicos
-         * @description Receitas, atestados e declarações emitidos para o paciente logado, do mais recente para o mais antigo, com o médico, a consulta e a revogação, se houver. Com `bookingId`, só os da consulta. Limite: 120 requisições por minuto por IP.
+         * @description Receitas, atestados e declarações emitidos para o paciente logado, do mais recente para o mais antigo, com o médico, a consulta, a revogação, se houver, e a situação da assinatura digital. Receita de controle especial ainda sem assinatura vem sem os medicamentos e sem o endereço (`items` vazio) até ser assinada. Com `bookingId`, só os da consulta. Limite: 120 requisições por minuto por IP.
          */
         get: operations["listPatientClinicalDocuments"];
         put?: never;
@@ -2001,7 +2021,7 @@ export interface paths {
         };
         /**
          * Baixar um documento médico em PDF
-         * @description Gera o PDF de um documento emitido para o paciente logado. O PDF traz o cabeçalho da unidade, o médico com conselho, registro e UF, o nome do paciente, o conteúdo do documento, a data de emissão, o código de verificação com o endereço público de conferência e o aviso de que não há assinatura digital ICP-Brasil. O CID do atestado só aparece quando o paciente autorizou. Documento revogado sai com o aviso de revogação e o motivo. Os textos do médico ficam exatamente como foram escritos, sem tradução automática; só os rótulos do PDF seguem o idioma da requisição. Cada PDF gerado fica na auditoria como `clinical_document.read`. Documento de outra pessoa responde como inexistente. Limite: 20 PDFs por minuto por IP.
+         * @description Gera o PDF de um documento emitido para o paciente logado. O PDF traz o cabeçalho da unidade, o médico com conselho, registro e UF, o nome do paciente, o conteúdo do documento, a data de emissão e o código de verificação com o endereço público de conferência. Documento com assinatura digital válida sai com o selo da assinatura (titular, certificado, AC emissora e horário, em ambiente de demonstração); sem ela, com o aviso de que não há assinatura digital ICP-Brasil. Receitas de antimicrobiano e de controle especial saem em duas vias, com a validade. O CID do atestado só aparece quando o paciente autorizou. Documento revogado sai com o aviso de revogação e o motivo. Os textos do médico ficam exatamente como foram escritos, sem tradução automática; só os rótulos do PDF seguem o idioma da requisição. Cada PDF gerado fica na auditoria como `clinical_document.read`. Receita de controle especial só sai depois de assinada digitalmente, com a assinatura gravada e o conteúdo intacto (`SIGNATURE_PENDING`). Documento de outra pessoa responde como inexistente. Limite: 20 PDFs por minuto por IP.
          */
         get: operations["downloadPatientClinicalDocumentPdf"];
         put?: never;
@@ -2021,7 +2041,7 @@ export interface paths {
         };
         /**
          * Conferir um documento pelo código
-         * @description Confere o código de verificação impresso em uma receita, atestado ou declaração. Não exige login e responde só se o documento é válido ou foi revogado, o tipo, o dia da emissão e o médico com conselho, registro e UF; nunca traz dados do paciente nem o conteúdo. Código inexistente responde 404. O código aceita letras minúsculas. Limite: 10 consultas por minuto e 100 por dia por IP.
+         * @description Confere o código de verificação impresso em uma receita, atestado ou declaração. Não exige login e responde só se o documento é válido ou foi revogado, o tipo, o dia da emissão, o médico com conselho, registro e UF e a assinatura digital: a API recalcula o resumo SHA-256 do documento e confere a assinatura e o certificado da AC a cada consulta, então qualquer alteração aparece como `invalid` com `intact` falso. Nunca traz dados do paciente nem o conteúdo. Código inexistente responde 404. O código aceita letras minúsculas. Limite: 10 consultas por minuto e 100 por dia por IP.
          */
         get: operations["verifyClinicalDocument"];
         put?: never;
@@ -2186,6 +2206,46 @@ export interface paths {
         get: operations["getPatientCarePlan"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/signature/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver os documentos que aguardam assinatura
+         * @description Até 50 pedidos de assinatura pendentes, do mais antigo para o mais novo: receitas e atestados emitidos que ainda não foram assinados nem revogados. Cada pedido traz o `documentId`, o tipo, o resumo SHA-256 do documento e o médico que precisa assinar (nome, conselho, registro e UF), sem dados do paciente nem o conteúdo. Limite: 60 requisições por minuto por chave.
+         */
+        get: operations["getSignatureRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/signature/signatures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enviar a assinatura de um documento
+         * @description Grava a assinatura Ed25519 do resumo do documento `documentId` com o certificado emitido pela AC Demonstração Saúde+. Antes de aceitar, a API confere que o certificado foi assinado pela AC fixada na configuração e vale por no máximo 1 dia (`INVALID_CERTIFICATE`), que o titular é o médico que emitiu o documento (`SIGNER_MISMATCH`), que `signedAt` cai na validade do certificado, não antes de 5 minutos do pedido e no máximo 5 minutos à frente do relógio da API (`SIGNED_AT_OUT_OF_RANGE`), que o documento não mudou desde a emissão (`DOCUMENT_ALTERED`) e que a assinatura confere (`INVALID_SIGNATURE`). A primeira assinatura válida responde 201 e fica na auditoria como `clinical_document.signed`; receita de controle especial só é liberada ao paciente, com a notificação `document_issued`, depois dela. Reenviar a mesma assinatura e o mesmo certificado não muda nada (200, `unchanged`); outra assinatura para um documento já assinado é recusada (`ALREADY_SIGNED`), assim como reaproveitar um certificado (`CERTIFICATE_REUSED`) ou assinar um documento revogado (`DOCUMENT_REVOKED`). Sem a chave da AC configurada, responde 503 (`SIGNING_NOT_CONFIGURED`). Envios simultâneos do mesmo documento são feitos um de cada vez. Limite: 60 requisições por minuto por chave.
+         */
+        post: operations["submitDocumentSignature"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2599,11 +2659,28 @@ export interface components {
             /** @enum {string} */
             status: "ok";
         };
+        DoctorSpecialty: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+             * @example Nutrição
+             */
+            name: string;
+            /** @example CRN */
+            council: string;
+            /**
+             * @description Registro de Qualificação de Especialista, quando informado.
+             * @example 12345
+             */
+            rqe: string | null;
+        };
         Doctor: {
             /** Format: uuid */
             id: string;
             /** @example Dra. Ana Ferreira */
             fullName: string;
+            /** @description Especialidade principal: a primeira de `specialties`, ou seja, a primeira especialidade ativa do médico. */
             specialty: {
                 /** Format: uuid */
                 id: string;
@@ -2615,6 +2692,8 @@ export interface components {
                 /** @example CRN */
                 council: string;
             };
+            /** @description Especialidades ativas que o médico atende, na ordem definida; a primeira é a principal. */
+            specialties: components["schemas"]["DoctorSpecialty"][];
             unit: {
                 /** Format: uuid */
                 id: string;
@@ -3328,12 +3407,29 @@ export interface components {
             expiresAt: string;
             user: components["schemas"]["User"];
         };
-        DoctorProfileInput: {
+        DoctorSpecialtyInput: {
             /**
              * Format: uuid
              * @example 0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30
              */
             specialtyId: string;
+            /**
+             * @description Registro de Qualificação de Especialista; opcional.
+             * @example 12345
+             */
+            rqe?: string | null;
+        };
+        DoctorProfileInput: {
+            /**
+             * @description Especialidades do médico, em ordem; a primeira é a principal. Todas precisam ser do mesmo conselho, e o total não pode passar de `maxDoctorSpecialties` da política quando a lista ganha uma especialidade nova.
+             * @example [
+             *       {
+             *         "specialtyId": "0190f6a1-0000-7000-8000-000000000001",
+             *         "rqe": "12345"
+             *       }
+             *     ]
+             */
+            specialties: components["schemas"]["DoctorSpecialtyInput"][];
             /**
              * Format: uuid
              * @example 0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30
@@ -3351,7 +3447,12 @@ export interface components {
          *       "phone": "(11) 98765-4321",
          *       "role": "doctor",
          *       "doctorProfile": {
-         *         "specialtyId": "0190f6a1-0000-7000-8000-000000000001",
+         *         "specialties": [
+         *           {
+         *             "specialtyId": "0190f6a1-0000-7000-8000-000000000001",
+         *             "rqe": "12345"
+         *           }
+         *         ],
          *         "unitId": "0190f6a1-0000-7000-8000-000000000002",
          *         "registryNumber": "123456",
          *         "registryUf": "SP"
@@ -3381,10 +3482,15 @@ export interface components {
         };
         UpdateDoctorProfileInput: {
             /**
-             * Format: uuid
-             * @example 0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30
+             * @description Especialidades do médico, em ordem; a primeira é a principal. Todas precisam ser do mesmo conselho, e o total não pode passar de `maxDoctorSpecialties` da política quando a lista ganha uma especialidade nova.
+             * @example [
+             *       {
+             *         "specialtyId": "0190f6a1-0000-7000-8000-000000000001",
+             *         "rqe": "12345"
+             *       }
+             *     ]
              */
-            specialtyId?: string;
+            specialties?: components["schemas"]["DoctorSpecialtyInput"][];
             /**
              * Format: uuid
              * @example 0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30
@@ -3396,13 +3502,8 @@ export interface components {
             registryUf?: string;
         };
         DoctorProfile: {
-            /** Format: uuid */
-            specialtyId: string;
-            /**
-             * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
-             * @example Cardiologia
-             */
-            specialtyName: string;
+            /** @description Todas as especialidades do médico, em ordem; a primeira é a principal. */
+            specialties: components["schemas"]["DoctorSpecialty"][];
             /** @example CRM */
             council: string;
             /** Format: uuid */
@@ -3427,6 +3528,8 @@ export interface components {
             anonymizedAt: string | null;
             /** Format: date-time */
             createdAt: string;
+            /** @description Verdadeiro quando o médico tem mais especialidades que o limite atual da política (o limite foi reduzido depois); ele mantém as que tem, mas não pode ganhar novas. */
+            exceedsSpecialtyLimit: boolean;
         };
         AdminUserDetail: components["schemas"]["AdminUser"] & {
             doctorProfile: components["schemas"]["DoctorProfile"] | null;
@@ -3804,7 +3907,7 @@ export interface components {
             doctorId: string;
             /**
              * Format: uuid
-             * @description Especialidade escolhida; precisa ser a do médico.
+             * @description Especialidade escolhida; precisa ser uma das especialidades ativas do médico, e fica gravada no agendamento.
              * @example 0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30
              */
             specialtyId: string;
@@ -4620,6 +4723,11 @@ export interface components {
              * @example 180
              */
             auditRetentionDays?: number;
+            /**
+             * @description Quantas especialidades cada médico pode ter. Baixar o limite não tira especialidades de ninguém: só impede que um médico acima dele ganhe novas.
+             * @example 2
+             */
+            maxDoctorSpecialties?: number;
         };
         Policy: {
             /**
@@ -4682,6 +4790,11 @@ export interface components {
              * @example 180
              */
             auditRetentionDays: number;
+            /**
+             * @description Quantas especialidades cada médico pode ter. Baixar o limite não tira especialidades de ninguém: só impede que um médico acima dele ganhe novas.
+             * @example 2
+             */
+            maxDoctorSpecialties: number;
             /** Format: date-time */
             updatedAt: string;
         };
@@ -5245,6 +5358,12 @@ export interface components {
         CreateIntegrationClientRequest: {
             /** @example Laboratório Central */
             name: string;
+            /**
+             * @description O que a chave pode fazer: `lab` (chaves `slab_`) publica resultados de exames; `signature` (chaves `ssig_`) assina documentos clínicos como provedor de assinatura digital.
+             * @default lab
+             * @enum {string}
+             */
+            scope: "lab" | "signature";
         };
         IntegrationClient: {
             /** Format: uuid */
@@ -5268,6 +5387,11 @@ export interface components {
              * @description Quando a chave foi revogada; nulo se ativa.
              */
             revokedAt: string | null;
+            /**
+             * @description O que a chave pode fazer: `lab` (chaves `slab_`) publica resultados de exames; `signature` (chaves `ssig_`) assina documentos clínicos como provedor de assinatura digital.
+             * @enum {string}
+             */
+            scope: "lab" | "signature";
         };
         CreatedIntegrationClient: components["schemas"]["IntegrationClient"] & {
             /**
@@ -6291,20 +6415,20 @@ export interface components {
                 weight: components["schemas"]["WeightReading"][];
             };
         };
-        PatientTimelineEntry: {
+        PatientEncounter: {
             /**
-             * @description Consulta com qualquer médico da clínica, no horário marcado.
+             * @description Consulta com qualquer médico da clínica.
              * @enum {string}
              */
-            type: "appointment";
+            kind: "appointment";
             /**
-             * @description Identificador do registro, único dentro do tipo.
-             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
+             * Format: uuid
+             * @description A consulta.
              */
             id: string;
             /**
              * Format: date-time
-             * @description Momento que ordena a linha do tempo.
+             * @description Horário marcado, que ordena a lista.
              */
             at: string;
             /**
@@ -6366,20 +6490,141 @@ export interface components {
                 /** Format: date-time */
                 cancelledAt: string;
             } | null;
+            /**
+             * @description Verdadeiro quando a consulta é de outro médico e o médico logado não atendeu o paciente nos últimos 30 dias: a evolução, os pedidos de exame e o retorno vêm vazios, sem revelar se existem.
+             * @example false
+             */
+            restricted: boolean;
+            /** @description Evolução clínica (SOAP) registrada na consulta; nula sem registro ou com `restricted`. */
+            note: {
+                /** @description Queixa principal. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                chiefComplaint: string | null;
+                /** @description Achados. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                findings: string | null;
+                /** @description Conduta. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                plan: string | null;
+                /** @description Orientações ao paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                patientInstructions: string | null;
+                /**
+                 * Format: date-time
+                 * @description Última edição da evolução.
+                 */
+                updatedAt: string;
+            } | null;
+            /** @description Exames pedidos na consulta. */
+            examRequests: {
+                /** Format: uuid */
+                id: string;
+                examType: {
+                    /** Format: uuid */
+                    id: string;
+                    /**
+                     * @description `lab` para exames laboratoriais, `imaging` para imagem.
+                     * @enum {string}
+                     */
+                    kind: "lab" | "imaging";
+                    /**
+                     * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                     * @example Hemograma
+                     */
+                    name: string;
+                };
+                /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                note: string | null;
+                /**
+                 * @description Situação, calculada pelo agendamento ligado: em aberto (`requested`, também quando o agendamento foi cancelado, expirou ou teve falta), agendado (`scheduled`) ou realizado (`done`).
+                 * @example requested
+                 * @enum {string}
+                 */
+                status: "requested" | "scheduled" | "done";
+                /**
+                 * Format: uuid
+                 * @description O exame agendado que atende o pedido; nulo enquanto está em aberto.
+                 */
+                fulfilledExamId: string | null;
+            }[];
+            /** @description Retorno sugerido na consulta; nulo sem sugestão ou com `restricted`. */
+            followUp: {
+                specialty: {
+                    /** Format: uuid */
+                    id: string;
+                    /**
+                     * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                     * @example Cardiologia
+                     */
+                    name: string;
+                };
+                /**
+                 * Format: date
+                 * @description Data limite sugerida para o retorno.
+                 * @example 2026-12-20
+                 */
+                dueOn: string;
+                /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                note: string | null;
+                /**
+                 * @description Situação, calculada pelo agendamento ligado: em aberto (`requested`, também quando o agendamento foi cancelado, expirou ou teve falta), agendado (`scheduled`) ou realizado (`done`).
+                 * @example requested
+                 * @enum {string}
+                 */
+                status: "requested" | "scheduled" | "done";
+                /**
+                 * Format: uuid
+                 * @description A consulta de retorno agendada; nula enquanto está em aberto.
+                 */
+                fulfilledAppointmentId: string | null;
+            } | null;
+            /** @description Documentos emitidos na consulta, sem o conteúdo; só nas consultas do médico logado. */
+            documents: {
+                /** Format: uuid */
+                id: string;
+                /**
+                 * @example prescription
+                 * @enum {string}
+                 */
+                kind: "prescription" | "certificate" | "attendance_declaration";
+                /** Format: date-time */
+                issuedAt: string;
+                /**
+                 * @description Se o documento foi revogado.
+                 * @example false
+                 */
+                revoked: boolean;
+            }[];
+            /** @description Medidas registradas ao concluir a consulta; nulas sem registro. */
+            metrics: {
+                /**
+                 * @description Pressão sistólica, em mmHg.
+                 * @example 120
+                 */
+                systolic: number | null;
+                /**
+                 * @description Pressão diastólica, em mmHg.
+                 * @example 80
+                 */
+                diastolic: number | null;
+                /**
+                 * @description Peso, em kg, com até duas casas decimais.
+                 * @example 72.4
+                 */
+                weightKg: number | null;
+                /** Format: date-time */
+                recordedAt: string;
+            } | null;
         } | {
             /**
-             * @description Exame agendado, no horário marcado.
+             * @description Exame agendado numa unidade.
              * @enum {string}
              */
-            type: "exam";
+            kind: "exam";
             /**
-             * @description Identificador do registro, único dentro do tipo.
-             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
+             * Format: uuid
+             * @description O exame.
              */
             id: string;
             /**
              * Format: date-time
-             * @description Momento que ordena a linha do tempo.
+             * @description Horário marcado, que ordena a lista.
              */
             at: string;
             /**
@@ -6410,287 +6655,126 @@ export interface components {
                  */
                 name: string;
             };
-            /**
-             * @description Se o laboratório já publicou o resultado.
-             * @example true
-             */
-            hasResult: boolean;
-        } | {
-            /**
-             * @description Chegada de uma versão de resultado de exame, sem o conteúdo; os valores ficam na rota de resultados.
-             * @enum {string}
-             */
-            type: "result";
-            /**
-             * @description Identificador do registro, único dentro do tipo.
-             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
-             */
-            id: string;
-            /**
-             * Format: date-time
-             * @description Momento que ordena a linha do tempo.
-             */
-            at: string;
-            /**
-             * Format: uuid
-             * @description O exame do resultado.
-             */
-            examId: string;
-            examType: {
-                /** Format: uuid */
-                id: string;
+            /** @description A versão atual do resultado, sem os valores, que seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`; nulo sem resultado. */
+            result: {
+                /** @example 1 */
+                version: number;
                 /**
-                 * @description `lab` para exames laboratoriais, `imaging` para imagem.
-                 * @enum {string}
+                 * @description Se a versão atual retifica uma anterior.
+                 * @example false
                  */
-                kind: "lab" | "imaging";
+                amended: boolean;
                 /**
-                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
-                 * @example Hemograma
+                 * Format: date-time
+                 * @description Quando a versão atual chegou do laboratório.
                  */
-                name: string;
-            };
-            /** @example 1 */
-            version: number;
-            /**
-             * @description Se a versão retifica uma anterior.
-             * @example false
-             */
-            amended: boolean;
-        } | {
-            /**
-             * @description Medidas registradas ao concluir uma consulta.
-             * @enum {string}
-             */
-            type: "metric";
-            /**
-             * @description Identificador do registro, único dentro do tipo.
-             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
-             */
-            id: string;
-            /**
-             * Format: date-time
-             * @description Momento que ordena a linha do tempo.
-             */
-            at: string;
-            /**
-             * Format: uuid
-             * @description A consulta em que as medidas foram registradas.
-             */
-            appointmentId: string;
-            /**
-             * @description Pressão sistólica, em mmHg.
-             * @example 120
-             */
-            systolic: number | null;
-            /**
-             * @description Pressão diastólica, em mmHg.
-             * @example 80
-             */
-            diastolic: number | null;
-            /**
-             * @description Peso, em kg, com até duas casas decimais.
-             * @example 72.4
-             */
-            weightKg: number | null;
-        } | {
-            /**
-             * @description Evolução clínica registrada na consulta, com os campos privados que só médicos com vínculo veem.
-             * @enum {string}
-             */
-            type: "clinical_note";
-            /**
-             * @description Identificador do registro, único dentro do tipo.
-             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
-             */
-            id: string;
-            /**
-             * Format: date-time
-             * @description Momento que ordena a linha do tempo.
-             */
-            at: string;
-            /**
-             * Format: uuid
-             * @description A consulta em que o registro foi feito.
-             */
-            appointmentId: string;
-            /**
-             * @description Médico que atendeu e fez o registro.
-             * @example {
-             *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
-             *       "fullName": "Dr. Carlos Mendes"
-             *     }
-             */
-            doctor: {
-                /** Format: uuid */
-                id: string;
-                /** @example Ana Maria Silva */
-                fullName: string;
-            };
-            /**
-             * @description Se o registro é do médico logado.
-             * @example false
-             */
-            own: boolean;
-            specialty: {
-                /** Format: uuid */
-                id: string;
-                /**
-                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
-                 * @example Cardiologia
-                 */
-                name: string;
-            };
-            /** @description Queixa principal. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
-            chiefComplaint: string | null;
-            /** @description Achados. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
-            findings: string | null;
-            /** @description Conduta. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
-            plan: string | null;
-            /** @description Orientações ao paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
-            patientInstructions: string | null;
-            /**
-             * Format: date-time
-             * @description Última edição da evolução.
-             */
-            updatedAt: string;
-        } | {
-            /**
-             * @description Exame pedido ao paciente numa consulta.
-             * @enum {string}
-             */
-            type: "exam_request";
-            /**
-             * @description Identificador do registro, único dentro do tipo.
-             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
-             */
-            id: string;
-            /**
-             * Format: date-time
-             * @description Momento que ordena a linha do tempo.
-             */
-            at: string;
-            /**
-             * Format: uuid
-             * @description A consulta em que o registro foi feito.
-             */
-            appointmentId: string;
-            /**
-             * @description Médico que atendeu e fez o registro.
-             * @example {
-             *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
-             *       "fullName": "Dr. Carlos Mendes"
-             *     }
-             */
-            doctor: {
-                /** Format: uuid */
-                id: string;
-                /** @example Ana Maria Silva */
-                fullName: string;
-            };
-            /**
-             * @description Se o registro é do médico logado.
-             * @example false
-             */
-            own: boolean;
-            examType: {
-                /** Format: uuid */
-                id: string;
-                /**
-                 * @description `lab` para exames laboratoriais, `imaging` para imagem.
-                 * @enum {string}
-                 */
-                kind: "lab" | "imaging";
-                /**
-                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
-                 * @example Hemograma
-                 */
-                name: string;
-            };
-            /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
-            note: string | null;
-            /**
-             * @description Situação, calculada pelo agendamento ligado: em aberto (`requested`, também quando o agendamento foi cancelado, expirou ou teve falta), agendado (`scheduled`) ou realizado (`done`).
-             * @example requested
-             * @enum {string}
-             */
-            status: "requested" | "scheduled" | "done";
-            /**
-             * Format: uuid
-             * @description O exame agendado que atende o pedido; nulo enquanto está em aberto.
-             */
-            fulfilledExamId: string | null;
-        } | {
-            /**
-             * @description Retorno sugerido ao paciente numa consulta.
-             * @enum {string}
-             */
-            type: "follow_up";
-            /**
-             * @description Identificador do registro, único dentro do tipo.
-             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
-             */
-            id: string;
-            /**
-             * Format: date-time
-             * @description Momento que ordena a linha do tempo.
-             */
-            at: string;
-            /**
-             * Format: uuid
-             * @description A consulta em que o registro foi feito.
-             */
-            appointmentId: string;
-            /**
-             * @description Médico que atendeu e fez o registro.
-             * @example {
-             *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
-             *       "fullName": "Dr. Carlos Mendes"
-             *     }
-             */
-            doctor: {
-                /** Format: uuid */
-                id: string;
-                /** @example Ana Maria Silva */
-                fullName: string;
-            };
-            /**
-             * @description Se o registro é do médico logado.
-             * @example false
-             */
-            own: boolean;
-            specialty: {
-                /** Format: uuid */
-                id: string;
-                /**
-                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
-                 * @example Cardiologia
-                 */
-                name: string;
-            };
-            /**
-             * Format: date
-             * @description Data limite sugerida para o retorno.
-             * @example 2026-12-20
-             */
-            dueOn: string;
-            /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
-            note: string | null;
-            /**
-             * @description Situação, calculada pelo agendamento ligado: em aberto (`requested`, também quando o agendamento foi cancelado, expirou ou teve falta), agendado (`scheduled`) ou realizado (`done`).
-             * @example requested
-             * @enum {string}
-             */
-            status: "requested" | "scheduled" | "done";
-            /**
-             * Format: uuid
-             * @description A consulta de retorno agendada; nula enquanto está em aberto.
-             */
-            fulfilledAppointmentId: string | null;
+                receivedAt: string;
+            } | null;
         };
-        PatientTimelinePage: {
-            items: components["schemas"]["PatientTimelineEntry"][];
-            /** @description Envie em `cursor` para buscar os registros seguintes. Nulo quando não há mais. */
+        PatientEncounterPage: {
+            items: components["schemas"]["PatientEncounter"][];
+            /** @description Envie em `cursor` para buscar os itens seguintes. Nulo quando não há mais. */
+            nextCursor: string | null;
+        };
+        PatientChartExam: {
+            /**
+             * Format: uuid
+             * @description O pedido de exame ou, sem pedido, o exame agendado.
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Momento que ordena a lista: quando o exame foi pedido ou, sem pedido, o horário do exame.
+             */
+            at: string;
+            /**
+             * @description Etapa: pedido em aberto (`requested`, também quando o exame que o atendia foi cancelado), agendado ou realizado sem resultado (`scheduled`) ou com resultado (`resulted`).
+             * @example resulted
+             * @enum {string}
+             */
+            progress: "requested" | "scheduled" | "resulted";
+            examType: {
+                /** Format: uuid */
+                id: string;
+                /**
+                 * @description `lab` para exames laboratoriais, `imaging` para imagem.
+                 * @enum {string}
+                 */
+                kind: "lab" | "imaging";
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Hemograma
+                 */
+                name: string;
+            };
+            /** @description O pedido; nulo para exames agendados sem pedido. */
+            request: {
+                /**
+                 * Format: uuid
+                 * @description A consulta em que o exame foi pedido.
+                 */
+                appointmentId: string;
+                /**
+                 * @description Médico que pediu o exame.
+                 * @example {
+                 *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+                 *       "fullName": "Dr. Carlos Mendes"
+                 *     }
+                 */
+                doctor: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @example Ana Maria Silva */
+                    fullName: string;
+                };
+                /**
+                 * @description Se o pedido é do médico logado.
+                 * @example true
+                 */
+                own: boolean;
+                /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                note: string | null;
+            } | null;
+            /** @description O exame agendado; nulo enquanto o pedido está em aberto. */
+            booking: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                startsAt: string;
+                /**
+                 * @example completed
+                 * @enum {string}
+                 */
+                status: "pending" | "confirmed" | "cancelled" | "completed" | "no_show" | "expired";
+                unit: {
+                    /** Format: uuid */
+                    id: string;
+                    /**
+                     * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                     * @example Unidade Central
+                     */
+                    name: string;
+                };
+            } | null;
+            /** @description A versão atual do resultado, sem os valores, que seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`; nulo sem resultado. */
+            result: {
+                /** @example 1 */
+                version: number;
+                /**
+                 * @description Se a versão atual retifica uma anterior.
+                 * @example false
+                 */
+                amended: boolean;
+                /**
+                 * Format: date-time
+                 * @description Quando a versão atual chegou do laboratório.
+                 */
+                receivedAt: string;
+            } | null;
+        };
+        PatientChartExamPage: {
+            items: components["schemas"]["PatientChartExam"][];
+            /** @description Envie em `cursor` para buscar os itens seguintes. Nulo quando não há mais. */
             nextCursor: string | null;
         };
         /**
@@ -6981,6 +7065,29 @@ export interface components {
             /** @enum {string} */
             kind: "prescription";
             content: {
+                /**
+                 * @description `simple` (receita comum), `antimicrobial` (antimicrobiano: 2 vias, validade de 10 dias, pede idade e sexo do paciente) ou `special_control` (controle especial: 2 vias, validade de 30 dias, pede o endereço do paciente e só é liberada ao paciente depois de assinada).
+                 * @default simple
+                 * @example simple
+                 * @enum {string}
+                 */
+                type: "simple" | "antimicrobial" | "special_control";
+                /**
+                 * @description Idade do paciente em anos. Só é obrigatória em `antimicrobial`.
+                 * @example 34
+                 */
+                patientAge?: number;
+                /**
+                 * @description Sexo do paciente. Só é obrigatório em `antimicrobial`.
+                 * @example female
+                 * @enum {string}
+                 */
+                patientSex?: "female" | "male";
+                /**
+                 * @description Endereço completo do paciente. Só é obrigatório em `special_control`.
+                 * @example Rua das Flores, 120, Centro, São Paulo/SP
+                 */
+                patientAddress?: string;
                 /** @description De 1 a 20 medicamentos, na ordem da receita. */
                 items: {
                     /** @example Amoxicilina 500 mg */
@@ -7084,16 +7191,29 @@ export interface components {
                 /** @example SP */
                 registryUf: string;
             };
+            signature: components["schemas"]["DocumentSignature"];
             /** @enum {string} */
             kind: "prescription";
             content: {
+                /** @enum {string} */
+                type: "simple" | "antimicrobial" | "special_control";
                 items: {
                     medication: string;
                     dosage: string;
                     instructions: string | null;
                     quantity: string | null;
                 }[];
+                patientAge?: number;
+                /** @enum {string} */
+                patientSex?: "female" | "male";
+                patientAddress?: string;
             };
+            /**
+             * Format: date
+             * @description Último dia de validade, no fuso de São Paulo; nulo na receita simples.
+             * @example 2026-11-29
+             */
+            validUntil: string | null;
         } | {
             /** Format: uuid */
             id: string;
@@ -7130,6 +7250,7 @@ export interface components {
                 /** @example SP */
                 registryUf: string;
             };
+            signature: components["schemas"]["DocumentSignature"];
             /** @enum {string} */
             kind: "certificate";
             content: {
@@ -7177,6 +7298,7 @@ export interface components {
                 /** @example SP */
                 registryUf: string;
             };
+            signature: components["schemas"]["DocumentSignature"];
             /** @enum {string} */
             kind: "attendance_declaration";
             content: {
@@ -7224,6 +7346,7 @@ export interface components {
                 /** @example SP */
                 registryUf: string;
             };
+            signature: components["schemas"]["DocumentSignatureCheck"];
         };
         AdminOperations: {
             period: {
@@ -7773,6 +7896,106 @@ export interface components {
                 /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
                 note: string | null;
             }[];
+        };
+        SignatureRequests: {
+            /** Format: uuid */
+            documentId: string;
+            /**
+             * @example prescription
+             * @enum {string}
+             */
+            kind: "prescription" | "certificate";
+            /**
+             * @description SHA-256 do documento, em hexadecimal.
+             * @example a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1
+             */
+            digest: string;
+            /** @enum {string} */
+            digestAlgorithm: "SHA-256";
+            /** Format: date-time */
+            requestedAt: string;
+            signer: {
+                /** @example Dra. Helena Duarte */
+                fullName: string;
+                /** @example CRM */
+                council: string;
+                /** @example 123456 */
+                registryNumber: string;
+                /** @example SP */
+                registryUf: string;
+            };
+        }[];
+        DocumentSignatureRequest: {
+            /** Format: uuid */
+            documentId: string;
+            /**
+             * @description Assinatura Ed25519 (64 bytes, base64) da mensagem `saude-mais/clinical-document-signature/v1\n<digest>`.
+             * @example AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ==
+             */
+            signature: string;
+            /**
+             * @description Certificado da AC Demonstração Saúde+: dados em JSON e assinatura da AC, ambos em base64url, separados por ponto.
+             * @example eyJ2IjoxfQ.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+             */
+            certificate: string;
+            /**
+             * Format: date-time
+             * @description Momento da assinatura no provedor.
+             * @example 2026-11-23T11:00:00.000Z
+             */
+            signedAt: string;
+        };
+        DocumentSignatureReceipt: {
+            /** Format: uuid */
+            documentId: string;
+            /**
+             * @description `signed` quando a assinatura foi aceita agora e `unchanged` no reenvio da mesma assinatura.
+             * @enum {string}
+             */
+            outcome: "signed" | "unchanged";
+        };
+        DocumentSignature: {
+            /**
+             * @description `unsigned` para declarações e documentos anteriores à assinatura digital, `pending` enquanto o provedor não assina, `signed` com a assinatura gravada e `cancelled` quando o documento foi revogado antes de assinar.
+             * @example signed
+             * @enum {string}
+             */
+            status: "unsigned" | "pending" | "signed" | "cancelled";
+            /** Format: date-time */
+            signedAt: string | null;
+            certificate: {
+                /** @example CN=Dra. Helena Duarte:CRM 123456/SP, OU=Certificado de demonstração, O=ICP-Brasil (demonstração), C=BR */
+                subject: string;
+                /** @example AC Demonstração Saúde+ */
+                issuer: string;
+                /** @example 9f2c4e1a7b3d5f6081a2c3d4e5f60718 */
+                serial: string;
+            } | null;
+        };
+        DocumentSignatureCheck: {
+            /**
+             * @description `valid` quando o certificado é da AC fixada, a assinatura confere e o documento não mudou; `invalid` se algo falhar; `unverifiable` quando a API não tem a chave da AC configurada.
+             * @example valid
+             * @enum {string}
+             */
+            status: "unsigned" | "pending" | "cancelled" | "valid" | "invalid" | "unverifiable";
+            /** @description Se o conteúdo atual tem o mesmo resumo SHA-256 que foi assinado; nulo sem assinatura. */
+            intact: boolean | null;
+            /** Format: date-time */
+            signedAt: string | null;
+            certificate: {
+                /** @example CN=Dra. Helena Duarte:CRM 123456/SP, OU=Certificado de demonstração, O=ICP-Brasil (demonstração), C=BR */
+                subject: string;
+                /** @example AC Demonstração Saúde+ */
+                issuer: string;
+                /** @example 9f2c4e1a7b3d5f6081a2c3d4e5f60718 */
+                serial: string;
+            } | null;
+            /**
+             * @description Sempre ambiente de demonstração.
+             * @enum {string|null}
+             */
+            environment: "demonstration" | null;
         };
         IcdCode: {
             /** Format: uuid */
@@ -8356,7 +8579,7 @@ export interface operations {
                 /** @description Último dia, incluído, no fuso de São Paulo. */
                 to?: string;
                 /** @description Só registros desta ação, entre as do catálogo. */
-                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "user.data_exported" | "user.anonymized" | "patient_chart.read" | "unit_closure.created" | "unit_closure.deleted" | "unit_closure.bookings_cancelled" | "clinical_document.issued" | "clinical_document.revoked" | "clinical_document.read" | "clinical_note.created" | "clinical_note.updated" | "clinical_note.read" | "allergy.created" | "allergy.updated" | "allergy.confirmed" | "allergy.removed" | "allergy_statement.updated" | "problem.created" | "problem.updated" | "problem.removed" | "medication.created" | "medication.updated" | "medication.confirmed" | "medication.removed";
+                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "user.data_exported" | "user.anonymized" | "patient_chart.read" | "unit_closure.created" | "unit_closure.deleted" | "unit_closure.bookings_cancelled" | "clinical_document.issued" | "clinical_document.revoked" | "clinical_document.read" | "clinical_note.created" | "clinical_note.updated" | "clinical_note.read" | "allergy.created" | "allergy.updated" | "allergy.confirmed" | "allergy.removed" | "allergy_statement.updated" | "problem.created" | "problem.updated" | "problem.removed" | "medication.created" | "medication.updated" | "medication.confirmed" | "medication.removed" | "clinical_document.signed";
                 /** @description Só ações feitas por esta conta. */
                 actorId?: string;
                 /** @description Só registros deste tipo de item, como `user`, `unit` ou `settings`. */
@@ -9073,7 +9296,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Especialidade ou unidade inativa ou inexistente (`SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE`). */
+            /** @description Especialidade nova ou unidade inativa ou inexistente (`SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE`), especialidades de conselhos diferentes (`SPECIALTY_COUNCIL_MISMATCH`) ou especialidade nova numa lista acima do limite da política (`SPECIALTY_LIMIT`). */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -9081,10 +9304,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Escolha uma especialidade ativa.",
+                     *       "message": "Escolha só especialidades ativas.",
                      *       "code": "SPECIALTY_UNAVAILABLE",
                      *       "fields": {
-                     *         "doctorProfile.specialtyId": "Escolha uma especialidade ativa."
+                     *         "doctorProfile.specialties": "Escolha só especialidades ativas."
                      *       }
                      *     }
                      */
@@ -10302,7 +10525,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Especialidade ou unidade inativa ou inexistente (`SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE`). */
+            /** @description Especialidade nova ou unidade inativa ou inexistente (`SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE`), especialidades de conselhos diferentes (`SPECIALTY_COUNCIL_MISMATCH`) ou especialidade nova numa lista acima do limite da política (`SPECIALTY_LIMIT`). */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -10310,10 +10533,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Escolha uma especialidade ativa.",
+                     *       "message": "Escolha só especialidades ativas.",
                      *       "code": "SPECIALTY_UNAVAILABLE",
                      *       "fields": {
-                     *         "specialtyId": "Escolha uma especialidade ativa."
+                     *         "specialties": "Escolha só especialidades ativas."
                      *       }
                      *     }
                      */
@@ -10578,7 +10801,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Conflito com o estado atual (`REGISTRY_TAKEN`, `HAS_FUTURE_APPOINTMENTS`, `ACCOUNT_ANONYMIZED`). */
+            /** @description Conflito com o estado atual (`REGISTRY_TAKEN`, `HAS_FUTURE_APPOINTMENTS`, `SPECIALTY_HAS_FUTURE_APPOINTMENTS`, `ACCOUNT_ANONYMIZED`). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -10596,7 +10819,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Especialidade ou unidade inativa ou inexistente (`SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE`). */
+            /** @description Especialidade nova ou unidade inativa ou inexistente (`SPECIALTY_UNAVAILABLE`, `UNIT_UNAVAILABLE`), especialidades de conselhos diferentes (`SPECIALTY_COUNCIL_MISMATCH`) ou especialidade nova numa lista acima do limite da política (`SPECIALTY_LIMIT`). */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -10604,10 +10827,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Escolha uma especialidade ativa.",
+                     *       "message": "Escolha só especialidades ativas.",
                      *       "code": "SPECIALTY_UNAVAILABLE",
                      *       "fields": {
-                     *         "specialtyId": "Escolha uma especialidade ativa."
+                     *         "specialties": "Escolha só especialidades ativas."
                      *       }
                      *     }
                      */
@@ -15041,7 +15264,7 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Só médicos desta especialidade. */
+                /** @description Só médicos que atendem esta especialidade, entre todas as dele. */
                 specialtyId?: string;
                 /** @description Só este médico, por exemplo o do retorno sugerido. */
                 id?: string;
@@ -20066,13 +20289,15 @@ export interface operations {
             };
         };
     };
-    listDoctorPatientTimeline: {
+    listDoctorPatientEncounters: {
         parameters: {
             query?: {
-                /** @description O `nextCursor` da resposta anterior, para buscar os registros mais antigos. Valor opaco. */
+                /** @description O `nextCursor` da resposta anterior, para buscar os itens mais antigos. Valor opaco. */
                 cursor?: string;
-                /** @description Quantos registros por resposta, de 1 a 10. */
+                /** @description Quantos itens por resposta, de 1 a 10. */
                 limit?: number;
+                /** @description Quais atendimentos: todos (`all`), só as consultas com o médico logado (`mine`) ou só as consultas nas especialidades dele (`specialties`). Os filtros `mine` e `specialties` deixam de fora os exames. */
+                filter?: "all" | "mine" | "specialties";
             };
             header?: {
                 /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
@@ -20085,13 +20310,123 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Página da linha do tempo. */
+            /** @description Página de atendimentos. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PatientTimelinePage"];
+                    "application/json": components["schemas"]["PatientEncounterPage"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listDoctorPatientExams: {
+        parameters: {
+            query?: {
+                /** @description O `nextCursor` da resposta anterior, para buscar os itens mais antigos. Valor opaco. */
+                cursor?: string;
+                /** @description Quantos itens por resposta, de 1 a 10. */
+                limit?: number;
+                /** @description Filtra pela etapa: pedido em aberto (`requested`), agendado ou realizado sem resultado (`scheduled`) ou com resultado (`resulted`). */
+                status?: "all" | "requested" | "scheduled" | "resulted";
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de exames. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientChartExamPage"];
                 };
             };
             /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
@@ -21924,6 +22259,24 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Conflito com o estado atual (`SIGNATURE_PENDING`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Esta receita de controle especial fica disponível depois da assinatura digital do médico.",
+                     *       "code": "SIGNATURE_PENDING",
+                     *       "fields": {
+                     *         "_root": "Esta receita de controle especial fica disponível depois da assinatura digital do médico."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
             429: {
                 headers: {
@@ -22935,6 +23288,262 @@ export interface operations {
                      * @example {
                      *       "message": "Erro interno do servidor.",
                      *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getSignatureRequests: {
+        parameters: {
+            query?: {
+                /** @description Quantos pedidos devolver, de 1 a 50. */
+                limit?: number;
+                /** @description Continua a fila depois deste `documentId`, para pular pedidos que o provedor não conseguiu assinar. */
+                after?: string;
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pedidos pendentes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignatureRequests"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Chave de API ausente, inválida ou revogada (`INVALID_API_KEY`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Chave de API ausente, inválida ou revogada.",
+                     *       "code": "INVALID_API_KEY"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    submitDocumentSignature: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DocumentSignatureRequest"];
+            };
+        };
+        responses: {
+            /** @description Reenvio sem efeito. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSignatureReceipt"];
+                };
+            };
+            /** @description Assinatura aceita. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSignatureReceipt"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Chave de API ausente, inválida ou revogada (`INVALID_API_KEY`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Chave de API ausente, inválida ou revogada.",
+                     *       "code": "INVALID_API_KEY"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Nenhum pedido de assinatura tem este documentId.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ALREADY_SIGNED`, `DOCUMENT_REVOKED`, `DOCUMENT_ALTERED`, `CERTIFICATE_REUSED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este documento já foi assinado com outra assinatura.",
+                     *       "code": "ALREADY_SIGNED",
+                     *       "fields": {
+                     *         "signature": "Este documento já foi assinado com outra assinatura."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Certificado fora da AC fixada (`INVALID_CERTIFICATE`), de outro titular (`SIGNER_MISMATCH`), horário fora do intervalo (`SIGNED_AT_OUT_OF_RANGE`) ou assinatura que não confere (`INVALID_SIGNATURE`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A assinatura não confere com o resumo do documento e o certificado.",
+                     *       "code": "INVALID_SIGNATURE",
+                     *       "fields": {
+                     *         "signature": "A assinatura não confere com o resumo do documento e o certificado."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A chave pública da AC não está configurada (`SIGNING_NOT_CONFIGURED`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A verificação de assinaturas não está configurada nesta API.",
+                     *       "code": "SIGNING_NOT_CONFIGURED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];

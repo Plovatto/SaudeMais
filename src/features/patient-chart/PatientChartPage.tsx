@@ -19,8 +19,8 @@ import { fetchClinicalSummary } from './clinical-api';
 import { ClinicalSummaryTab } from './ClinicalSummaryTab';
 import { MetricTrends } from './MetricTrends';
 import { PatientHeader } from './PatientHeader';
-import { PatientResults } from './PatientResults';
-import { PatientTimeline } from './PatientTimeline';
+import { PatientEncounters } from './PatientEncounters';
+import { PatientExams } from './PatientExams';
 
 const TABS_ID = 'patient-chart';
 
@@ -120,9 +120,9 @@ export function PatientChartPage() {
                 {tab === 'summary' ? (
                   <ClinicalSummaryTab patientId={id} summary={clinical} />
                 ) : tab === 'timeline' ? (
-                  <PatientTimeline patientId={id} />
+                  <PatientEncounters patientId={id} />
                 ) : (
-                  <PatientResults patientId={id} />
+                  <PatientExams patientId={id} />
                 )}
               </TabPanel>
             </div>
