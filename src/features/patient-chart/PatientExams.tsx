@@ -1,20 +1,29 @@
 import { useTranslation } from 'react-i18next';
 import { LuClipboardList } from 'react-icons/lu';
-import { EmptyState, RadioChips, Segmented, Swap } from '@components/ui';
+import { EmptyState, Segmented, Swap } from '@components/ui';
 import { EXAM_VIEW_PARAM, EXAM_VIEWS } from '@constants/patient-results';
-import { RESET_PAGE, resetPageAnd } from '@hooks/usePageParam';
+import { resetPageAnd } from '@hooks/usePageParam';
 import { useChoiceParam } from '@hooks/useSearchParam';
 import { queryKeys } from '@lib/query-keys';
-import { EXAM_FILTERS, fetchPatientExams, type ChartExam } from './chart-api';
+import { EXAM_FILTERS, fetchPatientExams, type ChartExam, type ExamFilter } from './chart-api';
 import { ChartCursorList } from './ChartCursorList';
 import { ExamProgressRow } from './ExamProgressRow';
 import { PatientResults } from './PatientResults';
 
 const STATUS_PARAM = 'etapa';
 
-function ExamTracking({ patientId, onSeeResults }: { patientId: string; onSeeResults: () => void }) {
+type TrackedStage = Exclude<ExamFilter, 'resulted'>;
+
+function ExamTracking({
+  patientId,
+  status,
+  onSeeResults,
+}: {
+  patientId: string;
+  status: TrackedStage;
+  onSeeResults: () => void;
+}) {
   const { t } = useTranslation('encounters');
-  const [status, setStatus] = useChoiceParam(STATUS_PARAM, EXAM_FILTERS);
   const filtered = status !== 'all';
   return (
     <ChartCursorList<ChartExam>
@@ -28,16 +37,6 @@ function ExamTracking({ patientId, onSeeResults }: { patientId: string; onSeeRes
       label={t('exams.label')}
       pagesLabel={t('exams.pages')}
       announcement={(page) => t('exams.pageAnnouncement', { page })}
-      filters={
-        <RadioChips
-          legend={t('exams.filter')}
-          options={EXAM_FILTERS.map((value) => ({ value, label: t(`exams.filters.${value}`) }))}
-          value={status}
-          onValueChange={(next) => setStatus(next, RESET_PAGE)}
-          scroll
-          hideLegend
-        />
-      }
       empty={
         <EmptyState
           icon={<LuClipboardList />}
@@ -52,21 +51,26 @@ function ExamTracking({ patientId, onSeeResults }: { patientId: string; onSeeRes
 export function PatientExams({ patientId }: { patientId: string }) {
   const { t } = useTranslation('encounters');
   const [view, setView] = useChoiceParam(EXAM_VIEW_PARAM, EXAM_VIEWS);
-  const show = (next: (typeof EXAM_VIEWS)[number]) => setView(next, resetPageAnd([STATUS_PARAM]));
+  const [status, setStatus] = useChoiceParam(STATUS_PARAM, EXAM_FILTERS);
+  const choice: ExamFilter = view === 'resultados' ? 'resulted' : status;
+  const choose = (next: ExamFilter) =>
+    next === 'resulted'
+      ? setView('resultados', resetPageAnd([STATUS_PARAM]))
+      : setStatus(next, resetPageAnd([EXAM_VIEW_PARAM]));
   return (
     <div className="flex flex-col gap-4">
       <Segmented
-        label={t('exams.views.label')}
-        options={EXAM_VIEWS.map((value) => ({ value, label: t(`exams.views.${value}`) }))}
-        value={view}
-        onValueChange={show}
-        className="max-sm:w-full sm:w-80 sm:self-start"
+        label={t('exams.filter')}
+        options={EXAM_FILTERS.map((value) => ({ value, label: t(`exams.filters.${value}`) }))}
+        value={choice}
+        onValueChange={choose}
+        className="max-sm:w-full sm:w-[26rem] sm:self-start"
       />
-      <Swap state={view}>
-        {view === 'pedidos' ? (
-          <ExamTracking patientId={patientId} onSeeResults={() => show('resultados')} />
-        ) : (
+      <Swap state={choice === 'resulted' ? 'results' : 'tracking'}>
+        {choice === 'resulted' ? (
           <PatientResults patientId={patientId} />
+        ) : (
+          <ExamTracking patientId={patientId} status={choice} onSeeResults={() => choose('resulted')} />
         )}
       </Swap>
     </div>
