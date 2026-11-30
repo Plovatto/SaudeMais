@@ -24,8 +24,7 @@
     "title": "Delete account",
     "row": "Delete my account",
     "meta": "Erases your personal data and ends your access. This cannot be undone.",
-    "action": "Delete account",
-    "staffNote": "Accounts with a doctor or administrator role are deleted by the clinic administration."
+    "action": "Delete account"
   },
   "dialog": {
     "title": "Delete your account?",
@@ -35,7 +34,10 @@
       "data": "Your name, email, phone number and date of birth are erased.",
       "bookings": "Upcoming appointments and exams are canceled and the doctor is notified.",
       "records": "Appointments, exams and results already recorded are kept without your contact details, for the period the law requires for medical records.",
-      "access": "You are signed out everywhere and can no longer sign in with this email."
+      "access": "You are signed out everywhere and can no longer sign in with this email.",
+      "contact": "Your email, phone number, CPF and date of birth are erased.",
+      "visits": "Your upcoming appointments are canceled and each patient is notified.",
+      "authorship": "Your name and registration stay on the visits and documents you signed, as medical records require."
     },
     "exportHint": "Want to keep a copy? Download your data before you continue.",
     "password": "Current password",
@@ -47,7 +49,7 @@
     "confirmation": "Type {{word}} to confirm."
   },
   "messages": {
-    "notAllowed": "Accounts with a doctor or administrator role cannot be deleted here. Please contact the clinic administration."
+    "notAllowed": "You are the only active administrator. Give the administrator role to someone else before deleting your account."
   },
   "goodbye": {
     "title": "Your account was deleted",

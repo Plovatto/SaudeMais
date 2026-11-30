@@ -2143,7 +2143,7 @@ export interface paths {
         put?: never;
         /**
          * Excluir a própria conta
-         * @description Exclui a conta de quem só tem o perfil de paciente, como prevê a LGPD. Exige a senha atual e a palavra de confirmação (`EXCLUIR` ou `DELETE`). Numa só transação: cancela os agendamentos futuros (como cancelamento do paciente, com motivo do sistema e aviso ao médico), apaga nome, e-mail, telefone, nascimento, idioma e senha, encerra todas as sessões e remove preferências de e-mail, notificações, links pendentes e links de confirmação de presença. Consultas, exames, resultados e medidas já registrados ficam guardados, ligados à conta pseudonimizada, pelo prazo legal do prontuário. Um e-mail de despedida vai para o endereço antigo. Depois disso, o login com o e-mail antigo responde como e-mail inexistente. Contas com perfil de médico ou de administrador recebem 409 e devem falar com a administração. Fica na auditoria como `user.anonymized`. Limites: 10 tentativas por IP e 5 senhas atuais erradas por conta a cada 15 minutos.
+         * @description Exclui a conta de quem está logado, de qualquer perfil, como prevê a LGPD. Exige a senha atual e a palavra de confirmação (`EXCLUIR` ou `DELETE`). Numa só transação: cancela os agendamentos futuros como paciente (como cancelamento do paciente, com motivo do sistema e aviso ao médico) e, para quem é médico, as consultas futuras que ia atender (como cancelamento do médico, com motivo do sistema e aviso a cada paciente); apaga nome, e-mail, telefone, nascimento, idioma e senha, encerra todas as sessões e remove preferências de e-mail, notificações, links pendentes e links de confirmação de presença. Consultas, exames, resultados e medidas já registrados ficam guardados, ligados à conta pseudonimizada, pelo prazo legal do prontuário. O nome de quem é médico continua nos atendimentos e documentos que assinou, como exige o prontuário; os dados de contato e de acesso são apagados do mesmo jeito. Um e-mail de despedida vai para o endereço antigo. Depois disso, o login com o e-mail antigo responde como e-mail inexistente. O único administrador ativo recebe 409 e precisa dar o perfil de administrador a outra pessoa antes. Fica na auditoria como `user.anonymized`. Limites: 10 tentativas por IP e 5 senhas atuais erradas por conta a cada 15 minutos.
          */
         post: operations["deleteAccount"];
         delete?: never;
@@ -23865,10 +23865,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Contas com perfil de médico ou de administrador não podem ser excluídas por aqui. Fale com a administração da clínica.",
+                     *       "message": "Você é o único administrador ativo. Dê o perfil de administrador a outra pessoa antes de excluir sua conta.",
                      *       "code": "ACCOUNT_DELETION_NOT_ALLOWED",
                      *       "fields": {
-                     *         "_root": "Contas com perfil de médico ou de administrador não podem ser excluídas por aqui. Fale com a administração da clínica."
+                     *         "_root": "Você é o único administrador ativo. Dê o perfil de administrador a outra pessoa antes de excluir sua conta."
                      *       }
                      *     }
                      */
