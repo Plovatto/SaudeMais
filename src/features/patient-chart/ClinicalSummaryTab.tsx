@@ -5,11 +5,12 @@ import { LuCircleCheck } from 'react-icons/lu';
 import { ClinicalListCard } from '@components/clinical-lists/ClinicalListCard';
 import { ProblemRow } from '@components/clinical-lists/ClinicalRows';
 import type { Problem } from '@components/clinical-lists/clinical-types';
-import { AllergiesCard, MedicationsCard } from '@components/clinical-lists/ReportedListCards';
+import { MedicationsCard } from '@components/clinical-lists/ReportedListCards';
 import { useEntryActions } from '@components/clinical-lists/useEntryActions';
 import { CardAddButton, Card, ListSkeleton, QueryError, stagger, Swap } from '@components/ui';
 import { useConfirmedAction } from '@hooks/useConfirmedAction';
 import { useRefreshQueries } from '@hooks/useRefreshQueries';
+import { cx } from '@lib/cx';
 import { queryKeys } from '@lib/query-keys';
 import { clinicalApi, type ClinicalApi, type ClinicalSummary } from './clinical-api';
 import { LastVisitCard } from './LastVisitCard';
@@ -102,6 +103,8 @@ function ProblemsCard({
   );
 }
 
+const column = 'contents lg:flex lg:flex-col lg:gap-5';
+
 function SummarySkeleton() {
   return (
     <div className="grid gap-4 lg:grid-cols-2 lg:gap-5" aria-hidden>
@@ -128,32 +131,27 @@ export function ClinicalSummaryTab({ patientId, summary }: ClinicalSummaryTabPro
     <Swap state={data ? 'ready' : summary.isError ? 'error' : 'loading'}>
       {data ? (
         <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
-          <ProblemsCard
-            className={stagger(0)}
-            problems={data.problems}
-            api={api}
-            patientId={patientId}
-            originAppointmentId={originAppointmentId}
-          />
-          <MedicationsCard
-            className={stagger(1)}
-            audience="doctor"
-            items={data.medications}
-            api={api}
-            invalidate={invalidate}
-            confirm={api.confirmMedication}
-          />
-          <AllergiesCard
-            className={stagger(2)}
-            audience="doctor"
-            items={data.allergies.items}
-            state={data.allergies.state}
-            api={api}
-            invalidate={invalidate}
-            confirm={api.confirmAllergy}
-          />
-          <PendingCard className={stagger(3)} pending={data.pending} />
-          <LastVisitCard className={`${stagger(4)} lg:col-span-2`} visit={data.lastVisit} />
+          <div className={column}>
+            <ProblemsCard
+              className={stagger(0)}
+              problems={data.problems}
+              api={api}
+              patientId={patientId}
+              originAppointmentId={originAppointmentId}
+            />
+            <PendingCard className={cx(stagger(2), 'max-lg:order-3')} pending={data.pending} />
+          </div>
+          <div className={column}>
+            <MedicationsCard
+              className={cx(stagger(1), 'max-lg:order-2')}
+              audience="doctor"
+              items={data.medications}
+              api={api}
+              invalidate={invalidate}
+              confirm={api.confirmMedication}
+            />
+            <LastVisitCard className={cx(stagger(3), 'max-lg:order-4')} visit={data.lastVisit} />
+          </div>
         </div>
       ) : summary.isError ? (
         <Card>

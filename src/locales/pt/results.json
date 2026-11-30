@@ -41,8 +41,8 @@
     "versionAmended": "Retificação emitida em {{date}}"
   },
   "patientResults": {
-    "deniedTitle": "Sem acesso aos exames deste paciente",
-    "backToAgenda": "Voltar para a agenda",
+    "deniedTitle": "Resultados restritos",
+    "deniedHint": "A etapa de cada exame continua visível em Todos.",
     "emptyTitle": "Nenhum resultado de exame",
     "emptyText": "Os resultados deste paciente aparecem aqui quando o laboratório os enviar.",
     "found_zero": "{{count}} resultados",

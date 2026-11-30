@@ -12,6 +12,13 @@ const serve = (clinical?: ApiRoute, extra: Record<string, ApiRoute> = {}) =>
 
 const card = (name: string) => screen.findByRole('region', { name });
 
+async function openAllergies(user: ReturnType<typeof renderApp>['user']) {
+  await user.click(await screen.findByRole('button', { name: 'Gerenciar alergias' }));
+  return within(await screen.findByRole('dialog', { name: 'Alergias do paciente' })).findByRole('region', {
+    name: 'Alergias',
+  });
+}
+
 describe('clinical summary', { timeout: 20_000 }, () => {
   it('opens on the summary tab with the allergy banner highlighting severe allergies', async () => {
     serve();
@@ -21,6 +28,8 @@ describe('clinical summary', { timeout: 20_000 }, () => {
     expect(await within(banner).findByText('Dipirona · grave')).toBeVisible();
     expect(within(banner).getByText(/Camarão/)).toHaveTextContent('Camarão · moderada (Relato do paciente)');
     expect(screen.getByRole('tab', { name: 'Resumo' })).toHaveAttribute('aria-selected', 'true');
+    expect(await card('Problemas ativos')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Alergias' })).not.toBeInTheDocument();
   });
 
   it('keeps the banner when the allergies fail to load and retries', async () => {
@@ -41,16 +50,16 @@ describe('clinical summary', { timeout: 20_000 }, () => {
 
   it('shows the not informed and the denied allergy states', async () => {
     serve(() => ({ status: 200, body: emptySummary() }));
-    renderApp(PAGE);
+    const { user } = renderApp(PAGE);
 
     const banner = await screen.findByRole('region', { name: 'Alergias do paciente' });
     expect(await within(banner).findByText('Alergias não informadas')).toBeVisible();
     expect(
-      within(await card('Alergias')).getByText('Ninguém informou ainda se o paciente tem alergias.'),
+      within(await openAllergies(user)).getByText('Ninguém informou ainda se o paciente tem alergias.'),
     ).toBeVisible();
   });
 
-  it('separates hypotheses and lists medications, pending items and the last visit', async () => {
+  it('separates hypotheses and lists medications, open orders and the last visit', async () => {
     serve();
     const { user } = renderApp(PAGE);
 
@@ -59,7 +68,8 @@ describe('clinical summary', { timeout: 20_000 }, () => {
     expect(within(problems).getByText('Hipótese')).toBeVisible();
     expect(within(problems).getByText('CID I10 · Desde 10/03/2025')).toBeVisible();
     expect(within(await card('Medicamentos em uso')).getByText('Losartana · 50 mg')).toBeVisible();
-    const pending = await card('Pendências');
+    const pending = await card('Pedidos em aberto');
+    expect(within(pending).getByText(/pedidos? de exame ou retorno$/)).toBeVisible();
     expect(within(pending).getByText('Atrasado')).toBeVisible();
     expect(within(pending).getByText('Não agendado')).toBeVisible();
     const visit = await card('Última consulta');
@@ -90,7 +100,7 @@ describe('clinical summary', { timeout: 20_000 }, () => {
     });
     const { user } = renderApp(PAGE);
 
-    const allergies = await card('Alergias');
+    const allergies = await openAllergies(user);
     expect(within(allergies).getByText('Relato do paciente')).toBeVisible();
     await user.click(within(allergies).getByRole('button', { name: 'Ações de Camarão' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Confirmar relato' }));
@@ -174,7 +184,9 @@ describe('clinical summary', { timeout: 20_000 }, () => {
     });
     const { user } = renderApp(PAGE);
 
-    await user.click(within(await card('Alergias')).getByRole('button', { name: 'Paciente nega alergias' }));
+    await user.click(
+      within(await openAllergies(user)).getByRole('button', { name: 'Paciente nega alergias' }),
+    );
 
     await waitFor(() =>
       expect(calls.find((call) => call.method === 'PUT')?.body).toEqual({ status: 'no_known_allergies' }),

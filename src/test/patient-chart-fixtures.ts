@@ -33,7 +33,7 @@ export const patientSummary = (overrides: Partial<PatientSummary> = {}): Patient
     phone: '+5511987654321',
     email: 'andreia@email.com',
   },
-  counts: { completed: 4, noShow: 1, upcoming: 1 },
+  counts: { completed: 4, noShow: 1, upcoming: 1, awaitingRecord: 0 },
   metrics: {
     bloodPressure: { systolic: 121, diastolic: 79, recordedAt: '2026-11-10T13:20:00.000Z' },
     weight: { kg: 72.4, recordedAt: '2026-11-10T13:20:00.000Z' },

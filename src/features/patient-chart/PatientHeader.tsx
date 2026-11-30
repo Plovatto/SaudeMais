@@ -6,7 +6,10 @@ import { sexLabels } from '@constants/sexes';
 import { formatCount } from '@lib/number';
 import type { PatientSummary } from './chart-api';
 
-const COUNTS = ['completed', 'noShow', 'upcoming'] as const;
+const COUNTS = ['completed', 'noShow', 'awaitingRecord', 'upcoming'] as const;
+
+const shownCounts = (counts: PatientSummary['counts']) =>
+  COUNTS.filter((key) => key !== 'awaitingRecord' || counts[key] > 0);
 
 export function PatientHeader({ summary, name }: { summary: PatientSummary | undefined; name: string }) {
   const { t } = useTranslation('patientChart');
@@ -45,7 +48,7 @@ export function PatientHeader({ summary, name }: { summary: PatientSummary | und
           <Swap state={summary ? 'ready' : 'loading'}>
             {summary ? (
               <ul aria-label={t('header.counts')} className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                {COUNTS.map((key) => (
+                {shownCounts(summary.counts).map((key) => (
                   <li key={key} className="text-text-secondary">
                     <b className="text-text font-semibold tabular-nums">{formatCount(summary.counts[key])}</b>{' '}
                     {t(`header.${key}`, { count: summary.counts[key] })}

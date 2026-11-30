@@ -43,6 +43,17 @@ describe('patient chart', { timeout: 15_000 }, () => {
     ).toBeInTheDocument();
   });
 
+  it('adds the visits awaiting the record to the counts only when there are some', async () => {
+    const counts = { completed: 4, noShow: 1, upcoming: 1, awaitingRecord: 2 };
+    serve({ summary: () => ({ status: 200, body: patientSummary({ counts }) }) });
+    renderApp(PAGE);
+
+    const header = await screen.findByRole('region', { name: 'Dados do paciente' });
+    expect(await within(header).findByRole('list', { name: 'Consultas na clínica' })).toHaveTextContent(
+      '4 concluídas1 falta2 registros pendentes1 próxima',
+    );
+  });
+
   it('shows only the age when the patient has not given the sex or the CPF yet', async () => {
     const patient = { ...patientSummary().patient, sex: null, cpf: null };
     serve({ summary: () => ({ status: 200, body: patientSummary({ patient }) }) });

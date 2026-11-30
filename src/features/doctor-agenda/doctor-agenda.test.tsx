@@ -78,7 +78,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     const { user, router } = renderApp(`/medico/agenda?dia=${DAY}`);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Agenda' })).toBeVisible();
-    expect(await screen.findByText('3 consultas nesta semana')).toBeVisible();
+    expect(await screen.findByText('3 consultas de 07/01 a 13/01')).toBeVisible();
     const range = listCalls(calls)[0]?.url.searchParams;
     expect(range?.get('tab')).toBe('all');
     expect(range?.get('from')).toBe('2030-01-07');
@@ -148,7 +148,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     expect(router.state.location.search).toBe('?aba=consultas');
     const consultas = screen.getByRole('tab', { name: 'Consultas' });
     expect(consultas).toHaveAttribute('aria-selected', 'true');
-    await waitFor(() => expect(consultas).toHaveTextContent('Consultas2'));
+    expect(await screen.findByText('2 consultas de hoje em diante')).toBeVisible();
     expect(screen.getByRole('tab', { name: 'Todas' })).toHaveAttribute('aria-selected', 'true');
     const all = listCalls(calls).at(-1)?.url.searchParams;
     expect(all?.get('tab')).toBe('all');
@@ -161,15 +161,17 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     expect(screen.getByRole('tab', { name: 'A confirmar 1' })).toBeVisible();
   });
 
-  it('counts on the appointments tab only what the list from today shows', async () => {
+  it('names the scope of the count of the appointment list instead of a bare tab badge', async () => {
     serve({
       lists: { pending: [appointment('a1')], all: [appointment('a1'), confirmed('a2')] },
       totals: { history: 5 },
     });
-    renderApp('/medico/agenda');
+    const { user } = renderApp('/medico/agenda');
 
-    const consultas = await screen.findByRole('tab', { name: /^Consultas/ });
-    await waitFor(() => expect(consultas).toHaveTextContent('Consultas2'));
+    const consultas = await screen.findByRole('tab', { name: 'Consultas' });
+    expect(consultas).toHaveTextContent(/^Consultas$/);
+    await user.click(consultas);
+    expect(await screen.findByText('2 consultas de hoje em diante')).toBeVisible();
   });
 
   it('opens the awaiting status from the URL', async () => {
@@ -1021,7 +1023,7 @@ describe('doctor agenda in English', { timeout: 15_000 }, () => {
     const { user } = renderApp(`/medico/agenda?dia=${DAY}`);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Agenda' })).toBeVisible();
-    expect(await screen.findByText('2 appointments this week')).toBeVisible();
+    expect(await screen.findByText('2 appointments from 01/07 to 01/13')).toBeVisible();
     expect(screen.getByRole('tab', { name: /^Appointments/ })).toBeVisible();
     const week = screen.getByRole('region', { name: 'Week' });
     expect(within(week).getByRole('button', { name: /January 10, 2 appointments$/ })).toHaveAttribute(

@@ -36,7 +36,7 @@ export function QuickActions({ label, actions }: QuickActionsProps) {
             <span
               className={cx(
                 '@min-[640px]:rounded-card grid size-11 shrink-0 place-items-center rounded-[13px] @min-[640px]:size-[52px]',
-                primary ? 'text-on-role bg-white/16' : softTones.info,
+                primary ? 'text-on-role bg-on-role/16' : softTones.info,
               )}
             >
               <Icon aria-hidden className="size-[22px]" />

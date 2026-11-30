@@ -22,6 +22,7 @@ interface ReportedCardProps<T> {
   invalidate: readonly QueryKey[];
   confirm?: ((id: string) => Promise<unknown>) | undefined;
   className?: string | undefined;
+  bare?: boolean;
 }
 
 const unconfirmed = (entry: { confirmedBy: unknown }) => entry.confirmedBy === null;
@@ -88,6 +89,7 @@ export function AllergiesCard({
   invalidate,
   confirm,
   className,
+  bare = false,
 }: ReportedCardProps<Allergy> & { state: AllergyState }) {
   const { t } = useTranslation('clinicalLists');
   const cardRef = useRef<HTMLElement>(null);
@@ -106,6 +108,7 @@ export function AllergiesCard({
     <ClinicalListCard
       ref={cardRef}
       className={className}
+      bare={bare}
       title={t('allergies.title')}
       description={t(`allergies.description.${audience}`)}
       action={

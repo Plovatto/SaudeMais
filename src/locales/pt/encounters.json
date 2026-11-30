@@ -44,20 +44,15 @@
     "restricted": "Os registros desta consulta só aparecem para quem atendeu o paciente nos últimos 30 dias."
   },
   "exams": {
-    "views": {
-      "label": "Ver exames",
-      "pedidos": "Pedidos e exames",
-      "resultados": "Resultados"
-    },
     "label": "Exames do paciente",
     "pages": "Páginas de exames",
     "pageAnnouncement": "Página {{page}} dos exames",
-    "filter": "Etapa",
+    "filter": "Ver exames",
     "filters": {
       "all": "Todos",
       "requested": "Em aberto",
       "scheduled": "Agendados",
-      "resulted": "Com resultado"
+      "resulted": "Resultados"
     },
     "progress": {
       "requested": "Em aberto",

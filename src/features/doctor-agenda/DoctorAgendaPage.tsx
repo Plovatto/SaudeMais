@@ -31,6 +31,7 @@ import {
   addYears,
   civilDateInSaoPaulo,
   clampDate,
+  formatDate,
   formatLongDay,
   isDateWithin,
   middayOf,
@@ -185,8 +186,14 @@ export function DoctorAgendaPage() {
           current === AGENDA_VIEWS.week
             ? weekCount === undefined
               ? t('agenda.weekSubtitle')
-              : t('agenda.thisWeek', { count: weekCount })
-            : t('agenda.listSubtitle')
+              : t('agenda.weekRange', {
+                  count: weekCount,
+                  from: formatDate(days[0] ?? day, { year: false }),
+                  to: formatDate(days[6] ?? day, { year: false }),
+                })
+            : allCount === undefined
+              ? t('agenda.listSubtitle')
+              : t('agenda.fromToday', { count: allCount })
         }
       />
       <Tabs<View>
@@ -195,7 +202,7 @@ export function DoctorAgendaPage() {
         variant="line"
         items={[
           { value: AGENDA_VIEWS.week, label: t('agenda.weekView') },
-          { value: AGENDA_VIEWS.list, label: t('agenda.listView'), count: allCount },
+          { value: AGENDA_VIEWS.list, label: t('agenda.listView') },
         ]}
         value={current}
         onValueChange={(next) => setView(next, { reset: [...RESET_SELECTION, DAY_PARAM] })}

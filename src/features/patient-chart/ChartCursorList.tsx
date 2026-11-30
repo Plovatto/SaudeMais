@@ -35,7 +35,7 @@ export interface ChartCursorListProps<T> {
   label: string;
   pagesLabel: string;
   announcement: (page: number) => string;
-  filters: ReactNode;
+  filters?: ReactNode;
   empty: ReactNode;
 }
 
@@ -87,9 +87,11 @@ export function ChartCursorList<T>({
         aria-busy={query.isPending || query.isPlaceholderData}
         className="flex flex-col overflow-hidden focus:outline-none"
       >
-        <div className={cx(headerBar, 'border-border flex-wrap border-b py-2.5')}>
-          <div className="min-w-0 flex-1">{filters}</div>
-        </div>
+        {filters && (
+          <div className={cx(headerBar, 'border-border flex-wrap border-b py-2.5')}>
+            <div className="min-w-0 flex-1">{filters}</div>
+          </div>
+        )}
         <Loaded when={!query.isPending} fallback={<ListSkeleton />}>
           <Swap state={state}>
             {showError ? (

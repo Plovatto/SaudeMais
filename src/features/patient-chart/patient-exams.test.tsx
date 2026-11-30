@@ -19,7 +19,8 @@ describe('patient exams tracking', { timeout: 15_000 }, () => {
 
     const list = await screen.findByRole('region', { name: 'Exames do paciente' });
     const [open, resulted, booked] = await within(list).findAllByRole('article');
-    expect(screen.getByRole('radio', { name: 'Pedidos e exames' })).toBeChecked();
+    expect(screen.getByRole('radiogroup', { name: 'Ver exames' })).toBeVisible();
+    expect(screen.getByRole('radio', { name: 'Todos' })).toBeChecked();
     expect(open).toHaveTextContent('Glicemia');
     expect(open).toHaveTextContent('Pedido por você em 22/11/2026');
     expect(open).toHaveTextContent('Jejum de 8 horas');
@@ -52,13 +53,26 @@ describe('patient exams tracking', { timeout: 15_000 }, () => {
 
   it('opens the results view from a resulted exam', async () => {
     serve();
-    const { user, router } = renderApp(`${PAGE}?etapa=resulted`);
+    const { user, router } = renderApp(PAGE);
 
     await user.click(await screen.findByRole('button', { name: 'Ver resultados' }));
 
     expect(router.state.location.search).toBe('?vista=resultados');
     expect(await screen.findByText('Nenhum resultado de exame')).toBeVisible();
     expect(screen.getByRole('radio', { name: 'Resultados' })).toBeChecked();
+  });
+
+  it('shows the results in the same filter row and goes back to a stage', async () => {
+    serve();
+    const { user, router } = renderApp(`${PAGE}?etapa=resulted`);
+
+    expect(await screen.findByText('Nenhum resultado de exame')).toBeVisible();
+    expect(screen.getByRole('radio', { name: 'Resultados' })).toBeChecked();
+
+    await user.click(screen.getByRole('radio', { name: 'Agendados' }));
+
+    expect(router.state.location.search).toBe('?etapa=scheduled');
+    expect(await screen.findByRole('region', { name: 'Exames do paciente' })).toBeVisible();
   });
 
   it('explains an empty list', async () => {

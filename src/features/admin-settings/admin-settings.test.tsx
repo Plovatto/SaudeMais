@@ -109,6 +109,17 @@ describe('admin settings', () => {
     expect(document.getElementById('integracoes')).not.toHaveFocus();
   });
 
+  it('switches the section from the picker used below the desktop width', async () => {
+    serve({});
+    const { router, user } = renderApp('/admin/configuracoes');
+
+    await user.click(await screen.findByRole('button', { name: /^Seções das configurações Agendamento/ }));
+    await user.click(screen.getByRole('option', { name: 'Comunicados' }));
+
+    expect(router.state.location.pathname).toBe('/admin/configuracoes/comunicados');
+    expect(screen.getByRole('tab', { name: 'Comunicados' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('focuses the card of a deep link and leaves unknown sections', async () => {
     serve({});
     const { router } = renderApp('/admin/configuracoes/exames');

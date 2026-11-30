@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { PageColumn } from '@components/layout/PageColumn';
 import { PageHeader } from '@components/layout/PageHeader';
-import { Button, CtaBar, ctaButton, stagger, TabPanel, Tabs } from '@components/ui';
+import { Button, CtaBar, ctaButton, Dropdown, stagger, TabPanel, Tabs } from '@components/ui';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
 import { usePresence } from '@hooks/usePresence';
 import { cx } from '@lib/cx';
@@ -105,6 +105,13 @@ export function AdminSettingsPage() {
     </Button>
   );
 
+  const tabItems = TABS.map((value) => ({ value, label: t(`page.tabs.${value}`) }));
+  const showTab = (next: string) =>
+    void navigate(next === 'agendamento' ? BASE : `${BASE}/${next}`, {
+      replace: true,
+      state: { fromTab: true },
+    });
+
   const panel = (value: TabValue, children: ReactNode) => (
     <TabPanel
       tabsId={TABS_ID}
@@ -132,18 +139,24 @@ export function AdminSettingsPage() {
           }
         />
         <div className={cx('flex flex-col gap-4 lg:gap-5', stagger(0))}>
+          <Dropdown
+            label={t('page.tabsLabel')}
+            labelHidden
+            icon={<LuSlidersHorizontal />}
+            placeholder={t('page.tabsLabel')}
+            options={tabItems}
+            value={tab}
+            onChange={showTab}
+            className="sm:max-w-xs lg:hidden"
+          />
           <Tabs<TabValue>
             id={TABS_ID}
             label={t('page.tabsLabel')}
             variant="line"
-            items={TABS.map((value) => ({ value, label: t(`page.tabs.${value}`) }))}
+            items={tabItems}
             value={tab}
-            onValueChange={(next) =>
-              void navigate(next === 'agendamento' ? BASE : `${BASE}/${next}`, {
-                replace: true,
-                state: { fromTab: true },
-              })
-            }
+            onValueChange={showTab}
+            className="max-lg:hidden"
           />
           {panel('agendamento', <PolicySection policy={policy} />)}
           {panel(

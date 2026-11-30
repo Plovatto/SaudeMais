@@ -44,20 +44,15 @@
     "restricted": "The records of this appointment are only shown to doctors who saw the patient in the last 30 days."
   },
   "exams": {
-    "views": {
-      "label": "Show tests",
-      "pedidos": "Requests and tests",
-      "resultados": "Results"
-    },
     "label": "Patient tests",
     "pages": "Test pages",
     "pageAnnouncement": "Page {{page}} of the tests",
-    "filter": "Stage",
+    "filter": "Show tests",
     "filters": {
       "all": "All",
       "requested": "Open",
       "scheduled": "Scheduled",
-      "resulted": "With result"
+      "resulted": "Results"
     },
     "progress": {
       "requested": "Open",

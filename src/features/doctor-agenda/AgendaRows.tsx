@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
 import { bookingStatus, hasStarted } from '@components/bookings/booking-display';
-import { DateTile } from '@components/bookings/DateTile';
 import { AnimatedList, ListRow, StatusChip } from '@components/ui';
 import { groupHeader, overline } from '@components/ui/styles';
 import { visitTypeLabels } from '@constants/visit-types';
@@ -51,20 +50,29 @@ export function AgendaRow({
       aria-haspopup={opensDialog ? 'dialog' : undefined}
       selected={selected}
       leading={
-        <DateTile startsAt={appointment.startsAt} muted={hasStarted(appointment.startsAt, now.getTime())} />
+        <span
+          aria-hidden
+          className={cx(
+            'w-[52px] shrink-0 self-start text-[0.9375rem]/[1.2rem] font-bold tracking-[-0.01em] tabular-nums',
+            hasStarted(appointment.startsAt, now.getTime()) ? 'text-text-secondary' : 'text-text',
+          )}
+        >
+          {formatTime(appointment.startsAt)}
+        </span>
       }
       title={appointment.patient.fullName}
       meta={
         <>
-          <time dateTime={appointment.startsAt} className="text-text font-semibold">
-            {formatTime(appointment.startsAt)}
-          </time>{' '}
-          · {visitTypeLabels[appointment.visitType]}
+          <time dateTime={appointment.startsAt} className="sr-only">
+            {formatTime(appointment.startsAt)} ·{' '}
+          </time>
+          {visitTypeLabels[appointment.visitType]}
           {timing && <span className="text-text-secondary block">{timing}</span>}
         </>
       }
+      trailingBelow
       trailing={
-        <span className="flex items-center gap-1.5">
+        <span className="flex flex-wrap items-center gap-1.5">
           {appointment.attendanceConfirmedAt && !appointment.arrivedAt && (
             <AttendanceBadge confirmedAt={appointment.attendanceConfirmedAt} compact />
           )}

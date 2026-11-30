@@ -61,11 +61,11 @@ describe('patient results in English', { timeout: 15_000 }, () => {
     expect(screen.getByText(/once the lab sends them/)).toBeVisible();
   });
 
-  it('explains the missing link with the way back', async () => {
+  it('explains why the results are restricted', async () => {
     serve(403, { code: 'FORBIDDEN_NO_LINK', message: 'x' });
     renderApp(PAGE);
 
-    expect(await screen.findByText("No access to this patient's exams")).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Back to the agenda' })).toBeVisible();
+    expect(await screen.findByText('Results restricted')).toBeVisible();
+    expect(screen.getByText(/The stage of each exam is still shown under All\./)).toBeVisible();
   });
 });
