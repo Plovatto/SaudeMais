@@ -9,7 +9,13 @@ const TAG = /<\/?[a-z][^>]*>/gi;
 const BOLD = /\*\*(.+?)\*\*|__(.+?)__/g;
 
 function clean(text: string): string {
-  return text.replace(LINK, '$1').replace(TAG, '');
+  let result = text.replace(LINK, '$1');
+  let previous: string;
+  do {
+    previous = result;
+    result = result.replace(TAG, '');
+  } while (result !== previous);
+  return result;
 }
 
 function blocksOf(text: string): Block[] {
