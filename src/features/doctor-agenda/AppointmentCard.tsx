@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { LuCircleX, LuClock, LuFileText, LuHistory, LuMapPin, LuPhone } from 'react-icons/lu';
+import { LuCircleX, LuClock, LuDoorOpen, LuFileText, LuHistory, LuMapPin, LuPhone } from 'react-icons/lu';
 import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
 import { CancellationNote, Note, PhoneLink } from '@components/bookings/BookingDetails';
 import { bookingStatus, hasStarted } from '@components/bookings/booking-display';
@@ -8,10 +8,12 @@ import { Button, ButtonLink, InfoList, Morph, Reveal, StatusChip } from '@compon
 import { footerBar } from '@components/ui/styles';
 import { chartLink, patientMorph, resultsLink } from '@constants/patient-results';
 import { visitTypeLabels } from '@constants/visit-types';
+import { useNow } from '@hooks/useNow';
 import type { DoctorAppointment } from '@lib/api/models';
 import { cx } from '@lib/cx';
 import { formatDuration, formatLongDay, formatTime } from '@lib/date';
 import { availableActions } from './appointment-actions';
+import { visitTiming } from './visit-progress';
 import { ActionTarget, DecisionButton, type DecisionState } from './DecisionButton';
 
 export interface AppointmentActionsProps extends DecisionState {
@@ -34,7 +36,7 @@ export function AppointmentStatus({
       <StatusChip tone={status.tone} icon={status.icon}>
         {status.label}
       </StatusChip>
-      {appointment.attendanceConfirmedAt && (
+      {appointment.attendanceConfirmedAt && !appointment.arrivedAt && (
         <AttendanceBadge confirmedAt={appointment.attendanceConfirmedAt} />
       )}
     </span>
@@ -76,11 +78,26 @@ export function AppointmentHeading({
 
 export function AppointmentInfo({ appointment }: { appointment: DoctorAppointment }) {
   const { t } = useTranslation(['doctorAgenda', 'common']);
-  const { patient, unit, notes, cancellation, startsAt, endsAt } = appointment;
+  const { patient, unit, notes, cancellation, startsAt, endsAt, arrivedAt, startedAt } = appointment;
+  const timing = visitTiming(appointment, useNow());
   return (
     <>
       <InfoList
         items={[
+          ...(arrivedAt
+            ? [
+                {
+                  key: 'visit',
+                  icon: <LuDoorOpen />,
+                  label: t('visit.arrivedAt'),
+                  boxed: false,
+                  value: <span className="tabular-nums">{formatTime(arrivedAt)}</span>,
+                  hint: startedAt
+                    ? `${t('visit.startedAt')} ${formatTime(startedAt)}${timing ? ` · ${timing}` : ''}`
+                    : timing,
+                },
+              ]
+            : []),
           {
             key: 'when',
             icon: <LuClock />,

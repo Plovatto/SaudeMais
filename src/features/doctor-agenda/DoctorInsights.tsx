@@ -56,6 +56,13 @@ function tilesOf(t: TFunction<['doctorInsights', 'reports']>, data: Insights | u
       icon: <LuCheck />,
       value: current?.completed,
       delta: current && countDelta(current.completed, previous?.completed),
+      foot:
+        current && current.awaitingRecord > 0
+          ? t('feet.awaitingRecord', {
+              count: current.awaitingRecord,
+              value: formatCount(current.awaitingRecord),
+            })
+          : undefined,
       trend: series.map((day) => day.completed),
     },
     {

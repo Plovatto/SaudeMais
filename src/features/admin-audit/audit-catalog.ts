@@ -2,6 +2,7 @@ import type { IconType } from 'react-icons';
 import {
   LuBuilding2,
   LuCalendarOff,
+  LuDoorOpen,
   LuFileHeart,
   LuFlaskConical,
   LuHeartPulse,
@@ -39,7 +40,8 @@ type AreaKey =
   | 'patientCharts'
   | 'closures'
   | 'clinicalDocuments'
-  | 'clinicalNotes';
+  | 'clinicalNotes'
+  | 'visits';
 
 const auditArea = <const Subjects extends readonly Subject[]>(
   key: AreaKey,
@@ -61,6 +63,7 @@ export const AUDIT_AREAS = [
   auditArea('closures', LuCalendarOff, 'warning', ['unit_closure']),
   auditArea('clinicalDocuments', LuFileHeart, 'success', ['clinical_document']),
   auditArea('clinicalNotes', LuNotebookPen, 'accent', ['clinical_note']),
+  auditArea('visits', LuDoorOpen, 'info', ['appointment']),
 ] as const;
 
 const ACTIONS = Object.keys({
@@ -114,6 +117,9 @@ const ACTIONS = Object.keys({
   'clinical_note.created': true,
   'clinical_note.updated': true,
   'clinical_note.read': true,
+  'appointment.arrived': true,
+  'appointment.arrival_undone': true,
+  'appointment.started': true,
 } satisfies Record<AuditAction, true>) as AuditAction[];
 
 export const ACTION_LABELS: Readonly<Record<AuditAction, string>> = liveLabels({}, ACTIONS, (action) =>
@@ -134,6 +140,7 @@ const ENTITIES = [
   'unit_closure',
   'clinical_document',
   'clinical_note',
+  'appointment',
 ] as const;
 
 export const ENTITY_LABELS: Readonly<Record<string, string>> = liveLabels({}, ENTITIES, (entity) =>

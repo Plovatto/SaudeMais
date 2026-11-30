@@ -10,6 +10,7 @@ import type { DoctorAppointment } from '@lib/api/models';
 import { cx } from '@lib/cx';
 import { formatTime } from '@lib/date';
 import { groupConsecutive } from '@lib/group';
+import { visitTiming } from './visit-progress';
 
 type Entry =
   | { key: string; kind: 'now' }
@@ -31,6 +32,7 @@ export interface AgendaRowProps {
   selected?: boolean;
   opensDialog?: boolean;
   onView: (appointment: DoctorAppointment) => void;
+  step?: ReactNode;
 }
 
 export function AgendaRow({
@@ -39,9 +41,11 @@ export function AgendaRow({
   selected = false,
   opensDialog = true,
   onView,
+  step,
 }: AgendaRowProps) {
   const status = bookingStatus(appointment, 'doctor', now.getTime());
-  return (
+  const timing = visitTiming(appointment, now);
+  const row = (
     <ListRow
       onClick={() => onView(appointment)}
       aria-haspopup={opensDialog ? 'dialog' : undefined}
@@ -56,17 +60,25 @@ export function AgendaRow({
             {formatTime(appointment.startsAt)}
           </time>{' '}
           · {visitTypeLabels[appointment.visitType]}
+          {timing && <span className="text-text-secondary block">{timing}</span>}
         </>
       }
       trailing={
         <span className="flex items-center gap-1.5">
-          {appointment.attendanceConfirmedAt && (
+          {appointment.attendanceConfirmedAt && !appointment.arrivedAt && (
             <AttendanceBadge confirmedAt={appointment.attendanceConfirmedAt} compact />
           )}
           <StatusChip tone={status.tone}>{status.label}</StatusChip>
         </span>
       }
     />
+  );
+  if (!step) return row;
+  return (
+    <div className={cx('flex flex-col pb-3', selected && 'bg-role-soft/60')}>
+      {row}
+      <div className="ps-[82px] pe-4 lg:ps-[86px] lg:pe-5">{step}</div>
+    </div>
   );
 }
 

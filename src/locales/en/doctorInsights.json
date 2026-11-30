@@ -22,6 +22,8 @@
     "occupancy": "{{booked}} of {{offered}} slots",
     "confirm": "Median from request to confirmation",
     "noShow_one": "{{value}} no-show",
-    "noShow_other": "{{value}} no-shows"
+    "noShow_other": "{{value}} no-shows",
+    "awaitingRecord_one": "{{value}} awaiting record, not counted",
+    "awaitingRecord_other": "{{value}} awaiting record, not counted"
   }
 }

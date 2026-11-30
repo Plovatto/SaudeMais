@@ -52,7 +52,8 @@
     "patientCharts": "Patient charts",
     "closures": "Location closures",
     "clinicalDocuments": "Clinical documents",
-    "clinicalNotes": "Medical records"
+    "clinicalNotes": "Medical records",
+    "visits": "Visits"
   },
   "actions": {
     "user": {
@@ -138,6 +139,11 @@
       "created": "Clinical note recorded",
       "updated": "Clinical note changed",
       "read": "Clinical note viewed"
+    },
+    "appointment": {
+      "arrived": "Patient arrival recorded",
+      "arrival_undone": "Patient arrival undone",
+      "started": "Visit started"
     }
   },
   "entities": {
@@ -153,7 +159,8 @@
     "translation_glossary": "Glossary entry",
     "unit_closure": "Location closure",
     "clinical_document": "Clinical document",
-    "clinical_note": "Clinical note"
+    "clinical_note": "Clinical note",
+    "appointment": "Appointment"
   },
   "fields": {
     "fields": "Changed fields",

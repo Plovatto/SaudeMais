@@ -164,7 +164,11 @@
   },
   "bookingStatus": {
     "confirmed": "Confirmed",
-    "awaiting": "Awaiting record",
+    "awaiting": "Record pending",
+    "awaitingPatient": "Awaiting conclusion",
+    "arrived": "In the waiting room",
+    "arrivedPatient": "Checked in",
+    "in_progress": "In progress",
     "completed": "Completed",
     "cancelled": "Cancelled",
     "no_show": "No-show",

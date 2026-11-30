@@ -359,7 +359,6 @@ describe('admin settings', () => {
       maxActiveAppointments: 5,
       maxActiveExams: 5,
       reminderLeadHours: 24,
-      autoCompleteAfterHours: 72,
       notificationRetentionDays: 90,
       auditRetentionDays: 180,
     });
@@ -435,7 +434,6 @@ describe('admin settings', () => {
       maxActiveAppointments: 1,
       maxActiveExams: 50,
       reminderLeadHours: 24,
-      autoCompleteAfterHours: 72,
       notificationRetentionDays: 90,
       auditRetentionDays: 180,
     });
@@ -451,12 +449,11 @@ describe('admin settings', () => {
     });
     const { user } = renderApp('/admin/configuracoes');
 
-    const routines = await screen.findByRole('region', { name: 'Lembretes e rotinas' });
+    const routines = await screen.findByRole('region', { name: 'Lembretes' });
     const retention = screen.getByRole('region', { name: 'Retenção de dados' });
     await user.click(within(routines).getByRole('button', { name: /^Lembrete por e-mail 24 horas antes/ }));
     await user.click(screen.getByRole('option', { name: /^48 horas antes/ }));
-    await user.click(within(routines).getByRole('button', { name: /^Conclusão automática 3 dias depois/ }));
-    await user.click(screen.getByRole('option', { name: /^1 semana depois/ }));
+    expect(within(routines).queryByRole('button', { name: /^Conclusão automática/ })).not.toBeInTheDocument();
     await user.click(within(retention).getByRole('button', { name: /^Notificações 90 dias/ }));
     await user.click(screen.getByRole('option', { name: /^1 ano/ }));
     await user.click(within(retention).getByRole('button', { name: /^Registros de auditoria 400 dias/ }));
@@ -467,7 +464,6 @@ describe('admin settings', () => {
     expect(await screen.findByText('Configurações salvas.')).toBeInTheDocument();
     expect(calls.find((call) => call.method === 'PUT')?.body).toMatchObject({
       reminderLeadHours: 48,
-      autoCompleteAfterHours: 168,
       notificationRetentionDays: 365,
       auditRetentionDays: 1825,
     });
@@ -716,7 +712,8 @@ describe('admin settings in English', () => {
     expect(screen.getByRole('button', { name: /^Appointment cancellation deadline/ })).toHaveTextContent(
       '24 hours before',
     );
-    expect(screen.getByRole('button', { name: /^Automatic completion/ })).toHaveTextContent('3 days after');
+    expect(screen.getByRole('region', { name: 'Reminders' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Automatic completion/ })).not.toBeInTheDocument();
     expect(screen.getByText('Choose a location to see the exams it offers.')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Add location' }));

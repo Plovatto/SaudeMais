@@ -12,7 +12,6 @@ import {
   ListSkeleton,
   QueryError,
   QuickActions,
-  Reveal,
   stagger,
   Swap,
   type QuickAction,
@@ -26,12 +25,14 @@ import type { DoctorAppointment } from '@lib/api/models';
 import { civilDateInSaoPaulo, formatShortDay, formatTime, MINUTE_MS, whenText } from '@lib/date';
 import { cx } from '@lib/cx';
 import { AppointmentQueue } from './AppointmentQueue';
-import { COMPLETE, CONFIRM, NO_SHOW } from './decisions';
+import { CONFIRM } from './decisions';
 import { ActionTarget, DecisionButton } from './DecisionButton';
 import { agendaRangeQuery, nextAppointmentQuery } from './doctor-api';
 import { DoctorInsights } from './DoctorInsights';
+import { PendingRecords } from './PendingRecords';
 import { TodayAgenda } from './TodayAgenda';
 import { useAppointmentActions } from './useAppointmentActions';
+import { visitTiming } from './visit-progress';
 
 const DOCTOR = areas.doctor.base;
 
@@ -70,17 +71,22 @@ export function DoctorHomePage() {
   const requests = useRef<HTMLElement>(null);
   const actions = useAppointmentActions(requests);
   const data = home.data;
-  const decisionProps = (appointment: DoctorAppointment) => ({
+  const decisionState = (appointment: DoctorAppointment) => ({
     pending: actions.pendingFor(appointment.id),
     busy: actions.busy,
     onDecide: actions.decide,
+  });
+  const decisionProps = (appointment: DoctorAppointment) => ({
+    ...decisionState(appointment),
     appointment,
     size: 'sm' as const,
   });
   const when = (iso: string) =>
     dayOf(iso) === today ? t('home.todayAt', { time: formatTime(iso) }) : whenText(iso);
-  const meta = ({ visitType, startsAt }: DoctorAppointment) =>
-    `${visitTypeLabels[visitType]} · ${when(startsAt)}`;
+  const meta = (appointment: DoctorAppointment) =>
+    [visitTypeLabels[appointment.visitType], when(appointment.startsAt), visitTiming(appointment, now)]
+      .filter(Boolean)
+      .join(' · ');
 
   const nextItem = (appointment: DoctorAppointment): NextItem => {
     const isToday = dayOf(appointment.startsAt) === today;
@@ -123,41 +129,12 @@ export function DoctorHomePage() {
             <div className={stagger(1)}>
               <QuickActions label={t('home.shortcuts')} actions={quickActions(t)} />
             </div>
-            <Reveal
-              value={data && data.awaitingRecord.length > 0 ? data.awaitingRecord : null}
-              className="[--reveal-gap:--spacing(4)]"
-            >
-              {(awaiting) => (
-                <div className={stagger(2)}>
-                  <AppointmentQueue
-                    title={t('common:bookingStatus.awaiting')}
-                    total={data?.counts.awaiting}
-                    items={awaiting}
-                    more={doctorAgendaUrl(AGENDA_TABS.awaiting)}
-                    meta={meta}
-                    onView={actions.view}
-                    badge="bg-surface-strong text-text-secondary"
-                    placeholder={null}
-                    actions={(appointment) => (
-                      <>
-                        <DecisionButton
-                          decision={NO_SHOW}
-                          variant="secondary"
-                          icon={null}
-                          {...decisionProps(appointment)}
-                        />
-                        <DecisionButton
-                          decision={COMPLETE}
-                          variant="primary"
-                          icon={null}
-                          {...decisionProps(appointment)}
-                        />
-                      </>
-                    )}
-                  />
-                </div>
-              )}
-            </Reveal>
+            <PendingRecords
+              className={stagger(2)}
+              meta={meta}
+              onView={actions.view}
+              decisions={decisionState}
+            />
             <div className={cx(stagger(3), 'flex flex-1 flex-col *:flex-1')}>
               <AppointmentQueue
                 sectionRef={requests}
@@ -208,7 +185,7 @@ export function DoctorHomePage() {
             </div>
           </div>
           <div className={cx(stagger(4), 'flex flex-col *:flex-1')}>
-            <TodayAgenda query={day} now={now} onView={actions.view} />
+            <TodayAgenda query={day} now={now} onView={actions.view} decisions={decisionState} />
           </div>
         </div>
       </div>

@@ -19,7 +19,7 @@ import { POLICY_CARD_ID, POLICY_FORM_ID, type PolicySettings } from './usePolicy
 
 type HintKey = keyof typeof adminSettings.policy.hints;
 
-type CountUnit = 'minute' | 'hour' | 'day' | 'week' | 'year' | 'time' | 'booking' | 'appointment' | 'exam';
+type CountUnit = 'minute' | 'hour' | 'day' | 'year' | 'time' | 'booking' | 'appointment' | 'exam';
 
 interface PolicyRow {
   name: keyof PolicyValues;
@@ -39,12 +39,6 @@ const leadTime = (minutes: number) => {
   if (minutes === 0) return i18n.t('adminSettings:policy.noLead');
   if (minutes % 60 !== 0) return count('minute', minutes);
   return count('hour', minutes / 60);
-};
-
-const hoursAfter = (hours: number) => {
-  if (hours % 168 === 0) return i18n.t('adminSettings:policy.after', { time: count('week', hours / 168) });
-  if (hours % 24 === 0) return i18n.t('adminSettings:policy.after', { time: count('day', hours / 24) });
-  return i18n.t('adminSettings:policy.after', { time: count('hour', hours) });
 };
 
 const keptFor = (days: number) => (days % 365 === 0 ? count('year', days / 365) : count('day', days));
@@ -109,11 +103,6 @@ const ROUTINE_ROWS: readonly PolicyRow[] = [
     name: 'reminderLeadHours',
     label: hoursBefore,
     presets: [[1], [2], [6], [12], [24, 'recommended'], [48], [72], [168, 'weekBefore']],
-  },
-  {
-    name: 'autoCompleteAfterHours',
-    label: hoursAfter,
-    presets: [[24], [48], [72, 'recommended'], [168], [336], [720, 'max']],
   },
 ];
 

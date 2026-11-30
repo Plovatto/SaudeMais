@@ -12,14 +12,18 @@ import {
 import { doctorAgendaUrl } from '@constants/doctor-agenda';
 import type { DoctorAppointment } from '@lib/api/models';
 import { AgendaRow, AgendaRows } from './AgendaRows';
+import type { DecisionState } from './DecisionButton';
+import { visitStepOf } from './visit-progress';
+import { VisitStep } from './VisitStep';
 
 export interface TodayAgendaProps {
   query: UseQueryResult<DoctorAppointment[]>;
   now: Date;
   onView: (appointment: DoctorAppointment) => void;
+  decisions: (appointment: DoctorAppointment) => DecisionState;
 }
 
-export function TodayAgenda({ query, now, onView }: TodayAgendaProps) {
+export function TodayAgenda({ query, now, onView, decisions }: TodayAgendaProps) {
   const { t } = useTranslation('doctorAgenda');
   const items = query.data;
 
@@ -50,7 +54,18 @@ export function TodayAgenda({ query, now, onView }: TodayAgendaProps) {
               items={items}
               now={now}
               showNow
-              row={(appointment) => <AgendaRow appointment={appointment} now={now} onView={onView} />}
+              row={(appointment) => (
+                <AgendaRow
+                  appointment={appointment}
+                  now={now}
+                  onView={onView}
+                  step={
+                    visitStepOf(appointment) ? (
+                      <VisitStep appointment={appointment} {...decisions(appointment)} />
+                    ) : undefined
+                  }
+                />
+              )}
             />
           )}
         </Swap>

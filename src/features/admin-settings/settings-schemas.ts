@@ -109,7 +109,6 @@ export const policySchema = z.object({
   maxActiveAppointments: wholeNumber(1, 50, rangeMessage('range', 1, 50)),
   maxActiveExams: wholeNumber(1, 50, rangeMessage('range', 1, 50)),
   reminderLeadHours: wholeNumber(1, 168, rangeMessage('hoursRange', 1, 168)),
-  autoCompleteAfterHours: wholeNumber(1, 720, rangeMessage('hoursRange', 1, 720)),
   notificationRetentionDays: wholeNumber(7, 730, rangeMessage('daysRange', 7, 730)),
   auditRetentionDays: wholeNumber(30, 1825, rangeMessage('daysRange', 30, 1825)),
 });

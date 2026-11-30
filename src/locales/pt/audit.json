@@ -52,7 +52,8 @@
     "patientCharts": "Prontuários",
     "closures": "Fechamentos de unidades",
     "clinicalDocuments": "Documentos clínicos",
-    "clinicalNotes": "Prontuário"
+    "clinicalNotes": "Prontuário",
+    "visits": "Atendimentos"
   },
   "actions": {
     "user": {
@@ -138,6 +139,11 @@
       "created": "Evolução registrada",
       "updated": "Evolução alterada",
       "read": "Evolução vista"
+    },
+    "appointment": {
+      "arrived": "Chegada do paciente registrada",
+      "arrival_undone": "Chegada do paciente desfeita",
+      "started": "Atendimento iniciado"
     }
   },
   "entities": {
@@ -153,7 +159,8 @@
     "translation_glossary": "Termo do glossário",
     "unit_closure": "Fechamento de unidade",
     "clinical_document": "Documento clínico",
-    "clinical_note": "Evolução clínica"
+    "clinical_note": "Evolução clínica",
+    "appointment": "Consulta"
   },
   "fields": {
     "fields": "Campos alterados",
