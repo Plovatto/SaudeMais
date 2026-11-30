@@ -53,6 +53,7 @@
     "closures": "Location closures",
     "clinicalDocuments": "Clinical documents",
     "clinicalNotes": "Medical records",
+    "clinicalLists": "Clinical lists",
     "visits": "Visits"
   },
   "actions": {
@@ -133,12 +134,33 @@
     "clinical_document": {
       "issued": "Clinical document issued",
       "revoked": "Clinical document revoked",
-      "read": "Clinical document downloaded"
+      "read": "Clinical document downloaded",
+      "signed": "Clinical document digitally signed"
     },
     "clinical_note": {
       "created": "Clinical note recorded",
       "updated": "Clinical note changed",
       "read": "Clinical note viewed"
+    },
+    "allergy": {
+      "created": "Allergy recorded",
+      "updated": "Allergy changed",
+      "confirmed": "Allergy confirmed",
+      "removed": "Allergy removed"
+    },
+    "allergy_statement": {
+      "updated": "Allergy status changed"
+    },
+    "problem": {
+      "created": "Problem recorded",
+      "updated": "Problem changed",
+      "removed": "Problem removed"
+    },
+    "medication": {
+      "created": "Medication recorded",
+      "updated": "Medication changed",
+      "confirmed": "Medication confirmed",
+      "removed": "Medication removed"
     },
     "appointment": {
       "arrived": "Patient arrival recorded",
@@ -160,6 +182,9 @@
     "unit_closure": "Location closure",
     "clinical_document": "Clinical document",
     "clinical_note": "Clinical note",
+    "allergy": "Allergy",
+    "problem": "Problem",
+    "medication": "Medication",
     "appointment": "Appointment"
   },
   "fields": {

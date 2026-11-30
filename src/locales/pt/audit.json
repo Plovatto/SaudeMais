@@ -53,6 +53,7 @@
     "closures": "Fechamentos de unidades",
     "clinicalDocuments": "Documentos clínicos",
     "clinicalNotes": "Prontuário",
+    "clinicalLists": "Listas clínicas",
     "visits": "Atendimentos"
   },
   "actions": {
@@ -133,12 +134,33 @@
     "clinical_document": {
       "issued": "Documento clínico emitido",
       "revoked": "Documento clínico revogado",
-      "read": "Documento clínico baixado"
+      "read": "Documento clínico baixado",
+      "signed": "Documento clínico assinado digitalmente"
     },
     "clinical_note": {
       "created": "Evolução registrada",
       "updated": "Evolução alterada",
       "read": "Evolução vista"
+    },
+    "allergy": {
+      "created": "Alergia registrada",
+      "updated": "Alergia alterada",
+      "confirmed": "Alergia confirmada",
+      "removed": "Alergia removida"
+    },
+    "allergy_statement": {
+      "updated": "Situação de alergias alterada"
+    },
+    "problem": {
+      "created": "Problema registrado",
+      "updated": "Problema alterado",
+      "removed": "Problema removido"
+    },
+    "medication": {
+      "created": "Medicamento registrado",
+      "updated": "Medicamento alterado",
+      "confirmed": "Medicamento confirmado",
+      "removed": "Medicamento removido"
     },
     "appointment": {
       "arrived": "Chegada do paciente registrada",
@@ -160,6 +182,9 @@
     "unit_closure": "Fechamento de unidade",
     "clinical_document": "Documento clínico",
     "clinical_note": "Evolução clínica",
+    "allergy": "Alergia",
+    "problem": "Problema",
+    "medication": "Medicamento",
     "appointment": "Consulta"
   },
   "fields": {

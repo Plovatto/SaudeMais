@@ -2,7 +2,15 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCalendarPlus, LuTrash2 } from 'react-icons/lu';
 import { CLOSURE_KIND_DISPLAY, closurePeriod } from '@components/closures/closure-display';
-import { Button, Dropdown, type DropdownOption, SettingRow, StatusChip } from '@components/ui';
+import {
+  Button,
+  CardAddButton,
+  Dropdown,
+  type DropdownOption,
+  ItemList,
+  SettingRow,
+  StatusChip,
+} from '@components/ui';
 import { softTones, tile } from '@components/ui/styles';
 import { useSearchParam } from '@hooks/useSearchParam';
 import { useToday } from '@hooks/useToday';
@@ -13,12 +21,11 @@ import { queryKeys } from '@lib/query-keys';
 import { closureMessages } from './catalog-messages';
 import { ClosureForm } from './ClosureForm';
 import { HolidaysImport } from './HolidaysImport';
-import { ItemList } from './ItemList';
 import { PagedList } from './PagedList';
 import { closuresApi, type Closure, type ClosureWhen } from './settings-api';
-import { actionRow, CardAddButton, rowActions, SettingsCard } from './SettingsCard';
-import { useCatalogEditor } from './useCatalogEditor';
-import { useConfirmedAction } from './useConfirmedAction';
+import { actionRow, rowActions, SettingsCard } from './SettingsCard';
+import { useCatalogEditor } from '@hooks/useCatalogEditor';
+import { useConfirmedAction } from '@hooks/useConfirmedAction';
 
 const WHEN_PARAM = 'fechamentos';
 const PAGE_PARAM = 'pagina-fechamentos';

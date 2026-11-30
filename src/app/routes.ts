@@ -74,6 +74,7 @@ const areaScreens: Record<string, typeof placeholder> = {
   ),
   'exames/:id/reagendar': lazyComponent(async () => (await import('@features/book-exam')).RescheduleExamPage),
   'exames/:id/resultado': lazyComponent(async () => (await import('@features/exam-result')).ExamResultPage),
+  saude: lazyComponent(async () => (await import('@features/my-health')).MyHealthPage),
 };
 
 const homeScreens: Partial<Record<Area['role'], typeof placeholder>> = {

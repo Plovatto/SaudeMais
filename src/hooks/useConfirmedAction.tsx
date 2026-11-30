@@ -1,6 +1,7 @@
-import { useQueryClient, type QueryKey } from '@tanstack/react-query';
+import type { QueryKey } from '@tanstack/react-query';
 import { ConfirmDialog } from '@components/ui';
 import { usePendingMutation } from '@hooks/usePendingMutation';
+import { useRefreshQueries } from '@hooks/useRefreshQueries';
 import { ApiError } from '@lib/api/api-error';
 import type { MessageOverrides } from '@lib/messages/errors';
 
@@ -9,7 +10,7 @@ export interface ConfirmedActionOptions<P> {
   run: (payload: P) => Promise<unknown>;
   invalidate: readonly QueryKey[];
   success: (payload: P) => string;
-  confirm: (payload: P | null) => { title: string; description: string; confirmLabel: string };
+  confirm?: (payload: P | null) => { title: string; description: string; confirmLabel: string };
   messages: MessageOverrides;
 }
 
@@ -21,9 +22,7 @@ export function useConfirmedAction<P>({
   confirm,
   messages,
 }: ConfirmedActionOptions<P>) {
-  const queryClient = useQueryClient();
-  const refresh = () =>
-    Promise.all(invalidate.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+  const refresh = useRefreshQueries(invalidate);
   const { mutation, pending, ask, close } = usePendingMutation({
     run,
     success,
@@ -32,7 +31,7 @@ export function useConfirmedAction<P>({
     onError: (error) => error instanceof ApiError && error.code === 'NOT_FOUND' && refresh(),
   });
 
-  const confirmation = (
+  const confirmation = confirm ? (
     <ConfirmDialog
       open={pending !== null}
       onClose={close}
@@ -40,7 +39,7 @@ export function useConfirmedAction<P>({
       loading={mutation.isPending}
       onConfirm={() => pending !== null && mutation.mutate(pending)}
     />
-  );
+  ) : null;
 
   const isBusy = (payload: P) =>
     mutation.isPending && mutation.variables !== undefined && keyOf(mutation.variables) === keyOf(payload);

@@ -37,3 +37,10 @@ export function useSearchParam(name: string, fallback = '') {
   );
   return [value, setValue] as const;
 }
+
+export function useChoiceParam<T extends string>(name: string, choices: readonly [T, ...T[]]) {
+  const [raw, setRaw] = useSearchParam(name, choices[0]);
+  const value = choices.find((choice) => choice === raw) ?? choices[0];
+  const setValue: (next: T, options?: SetOptions) => void = setRaw;
+  return [value, setValue] as const;
+}

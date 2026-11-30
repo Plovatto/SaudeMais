@@ -114,7 +114,9 @@ export const policySchema = z.object({
   maxDoctorSpecialties: wholeNumber(1, 10, rangeMessage('range', 1, 10)),
 });
 
-export const integrationSchema = z.object({ name: catalogName });
+export const INTEGRATION_SCOPES = ['lab', 'signature'] as const;
+
+export const integrationSchema = z.object({ name: catalogName, scope: z.enum(INTEGRATION_SCOPES) });
 
 const announcementTitle = boundedText(1, 80, message('announcementTitle'));
 

@@ -18,9 +18,10 @@ import {
 import { softTones } from '@components/ui/styles';
 import type { Page } from '@lib/api/page';
 import { cx } from '@lib/cx';
-import { formatCivilDate, formatDateTime } from '@lib/date';
-import { DOCUMENT_ICONS } from './document-display';
-import { DOCUMENTS_PAGE_SIZE, type ClinicalDocument } from './documents-api';
+import { formatCivilDate, formatDateTime, middayOf } from '@lib/date';
+import { DOCUMENT_ICONS, documentTitleKey } from './document-display';
+import { DOCUMENTS_PAGE_SIZE, isWithheld, type ClinicalDocument } from './documents-api';
+import { SealDetails, SignatureChip } from './SignatureStatus';
 import { useDocumentDownload, type DocumentViewer } from './useDocumentDownload';
 
 interface DocumentRowProps {
@@ -33,10 +34,12 @@ interface DocumentRowProps {
 
 function DocumentRow({ document, viewer, downloading, onDownload, actions }: DocumentRowProps) {
   const { t } = useTranslation('documents');
-  const { kind, verificationCode, issuedAt, revokedAt, revokeReason, doctor } = document;
-  const kindName = t(`kinds.${kind}`);
+  const { kind, verificationCode, issuedAt, revokedAt, revokeReason, doctor, signature } = document;
+  const kindName = t(documentTitleKey(document));
   const date = formatDateTime(issuedAt);
   const revoked = revokedAt && revokeReason ? { at: revokedAt, reason: revokeReason } : null;
+  const validUntil = document.kind === 'prescription' ? document.validUntil : null;
+  const held = viewer === 'patient' && isWithheld(document);
 
   return (
     <div className="flex items-start gap-3 py-3">
@@ -58,7 +61,11 @@ function DocumentRow({ document, viewer, downloading, onDownload, actions }: Doc
           >
             {kindName}
           </span>
-          {revoked && <StatusChip tone="danger">{t('row.revoked')}</StatusChip>}
+          {revoked ? (
+            <StatusChip tone="danger">{t('row.revoked')}</StatusChip>
+          ) : (
+            <SignatureChip signature={signature} />
+          )}
         </p>
         <p className="text-text-secondary text-[0.8125rem] tabular-nums">
           {viewer === 'patient' ? (
@@ -69,6 +76,13 @@ function DocumentRow({ document, viewer, downloading, onDownload, actions }: Doc
             </>
           )}
         </p>
+        {validUntil && !revoked && (
+          <p className="text-text-secondary text-[0.8125rem] tabular-nums">
+            {t('row.validUntil', { date: formatCivilDate(middayOf(validUntil)) })}
+          </p>
+        )}
+        {held && !revoked && <p className="text-text-muted text-[0.8125rem]">{t('row.heldUntilSigned')}</p>}
+        {!revoked && <SealDetails signature={signature} />}
         <Reveal value={revoked} className="[--reveal-gap:--spacing(1)]">
           {({ at, reason }) => (
             <p className="text-danger-text text-[0.8125rem] break-words whitespace-pre-line">
@@ -79,9 +93,10 @@ function DocumentRow({ document, viewer, downloading, onDownload, actions }: Doc
       </div>
       <div className="-me-2 flex shrink-0 items-center">
         <IconButton
-          label={t('row.download', { kind: kindName })}
+          label={held ? t('row.downloadHeld', { kind: kindName }) : t('row.download', { kind: kindName })}
           icon={downloading ? <Spinner /> : <LuDownload />}
           aria-busy={downloading || undefined}
+          disabled={held}
           onClick={() => {
             if (!downloading) onDownload();
           }}

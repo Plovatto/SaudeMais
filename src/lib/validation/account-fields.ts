@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { SEXES } from '@constants/sexes';
+import { isValidCpf } from '@lib/cpf';
+import { addYears, isDateWithin, todayInSaoPaulo, type DateLimits } from '@lib/date';
 import { i18n } from '@lib/i18n';
 import { formatPhone } from '@lib/phone';
 import { boundedText } from './text';
@@ -45,6 +48,31 @@ export const personalDataBody = ({ fullName, phone }: PersonalDataValues) => ({
   fullName,
   phone: phone === '' ? null : phone,
 });
+
+export const MAX_AGE_YEARS = 120;
+
+export function birthDateLimits(today = todayInSaoPaulo()): DateLimits {
+  return { min: addYears(today, -MAX_AGE_YEARS), max: today };
+}
+
+export const cpfField = z
+  .string()
+  .trim()
+  .min(1, { error: () => i18n.t('identity:validation.cpfRequired') })
+  .refine(isValidCpf, { error: () => i18n.t('identity:validation.cpfInvalid') });
+
+const sexRequired = { error: () => i18n.t('identity:validation.sexRequired') };
+
+export const sexField = z.string().min(1, sexRequired).pipe(z.enum(SEXES, sexRequired));
+
+export const birthDateField = z
+  .string()
+  .min(1, { error: () => i18n.t('identity:validation.birthDateRequired') })
+  .refine((value) => isDateWithin(value, birthDateLimits()), {
+    error: () => i18n.t('identity:validation.birthDateRange', { years: MAX_AGE_YEARS }),
+  });
+
+export const identityFields = { cpf: cpfField, sex: sexField, birthDate: birthDateField };
 
 export const hasLettersAndNumbers = (value: string) => /[A-Za-z]/.test(value) && /[0-9]/.test(value);
 

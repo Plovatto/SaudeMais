@@ -1155,7 +1155,7 @@ export interface paths {
         put?: never;
         /**
          * Criar integração
-         * @description Cria um cliente de integração e gera a chave de API (`slab_`, 8 letras ou números do prefixo, `_` e 43 caracteres do segredo de 32 bytes). A chave completa aparece só nesta resposta: a API guarda apenas o hash SHA-256. A criação fica na auditoria. Limite: 120 requisições por minuto por IP.
+         * @description Cria um cliente de integração e gera a chave de API do escopo `scope` (`slab_` para laboratório ou `ssig_` para assinatura, 8 letras ou números do prefixo, `_` e 43 caracteres do segredo de 32 bytes). A chave completa aparece só nesta resposta: a API guarda apenas o hash SHA-256. A criação fica na auditoria. Limite: 120 requisições por minuto por IP.
          */
         post: operations["adminCreateIntegrationClient"];
         delete?: never;
@@ -1395,7 +1395,7 @@ export interface paths {
         put?: never;
         /**
          * Pedir a criação de uma conta
-         * @description Recebe o pedido de uma conta de paciente. A resposta é sempre 202, sem corpo, antes de qualquer consulta, exista ou não uma conta com o e-mail, para não revelar quem tem conta; o e-mail é comparado sem distinguir maiúsculas. Nenhuma conta é criada aqui: o pedido fica guardado com os próprios dados (nome, telefone, senha e aceite dos termos de uso e da política de privacidade em vigor) e o e-mail recebe um link válido por 24 horas para `POST /api/users/verify-email`. Cada pedido tem o seu link, e um novo pedido para o mesmo e-mail nunca altera os dados de outro. Se o e-mail já tem conta, nada muda nela e o dono recebe um aviso com o endereço de entrada e o da página "Esqueci a senha". Para pedir outro link, basta enviar o cadastro de novo. Os e-mails não repetem nada do que foi digitado e seguem limites por destinatário, contados à parte para confirmações e avisos (no máximo 2 por dia para cada endereço vindos da mesma rede (/24 no IPv4, /64 no IPv6), 10 por dia para cada endereço no total e um por minuto); fora deles nada é enviado nem guardado. Pedidos não confirmados são apagados depois que vencem. Limite: 10 pedidos por hora por IP.
+         * @description Recebe o pedido de uma conta de paciente. A resposta é sempre 202, sem corpo, antes de qualquer consulta, exista ou não uma conta com o e-mail, para não revelar quem tem conta; o e-mail é comparado sem distinguir maiúsculas. Nenhuma conta é criada aqui: o pedido fica guardado com os próprios dados (nome, telefone, CPF, sexo, data de nascimento, senha e aceite dos termos de uso e da política de privacidade em vigor) e o e-mail recebe um link válido por 24 horas para `POST /api/users/verify-email`. Cada pedido tem o seu link, e um novo pedido para o mesmo e-mail nunca altera os dados de outro. Se o e-mail já tem conta, nada muda nela e o dono recebe um aviso com o endereço de entrada e o da página "Esqueci a senha". Para pedir outro link, basta enviar o cadastro de novo. A data de nascimento não pode ser no futuro (fuso de São Paulo) nem de mais de 120 anos atrás; esse erro volta como 400, sem consultar nenhuma conta. Se o CPF já pertence a outra conta, a resposta e o e-mail são os mesmos, e só a confirmação deixa de valer. Os e-mails não repetem nada do que foi digitado e seguem limites por destinatário, contados à parte para confirmações e avisos (no máximo 2 por dia para cada endereço vindos da mesma rede (/24 no IPv4, /64 no IPv6), 10 por dia para cada endereço no total e um por minuto); fora deles nada é enviado nem guardado. Pedidos não confirmados são apagados depois que vencem. Limite: 10 pedidos por hora por IP.
          */
         post: operations["registerUser"];
         delete?: never;
@@ -1415,7 +1415,7 @@ export interface paths {
         put?: never;
         /**
          * Confirmar o e-mail, criar a conta e entrar
-         * @description Cria a conta de paciente com os dados do pedido do link e já abre uma sessão, como o login sem "Lembrar de mim". Basta o link: a senha é a escolhida naquele pedido. Os outros pedidos pendentes do mesmo e-mail deixam de valer. Os administradores recebem o aviso `user_registered`. Se o e-mail já tem conta, o link não vale. Limite: 20 tentativas por IP a cada 15 minutos.
+         * @description Cria a conta de paciente com os dados do pedido do link e já abre uma sessão, como o login sem "Lembrar de mim". Basta o link: a senha é a escolhida naquele pedido. Os outros pedidos pendentes do mesmo e-mail deixam de valer. Os administradores recebem o aviso `user_registered`. Se o e-mail já tem conta, ou se o CPF do pedido passou a pertencer a outra conta, o link não vale, com a mesma resposta de link vencido, para não revelar quem tem conta. Limite: 20 tentativas por IP a cada 15 minutos.
          */
         post: operations["verifyEmail"];
         delete?: never;
@@ -1530,8 +1530,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Alterar nome, telefone ou nascimento
-         * @description Altera só os campos enviados. A data de nascimento não pode ser no futuro (fuso de São Paulo) nem antes de 1900. O e-mail não pode ser alterado nesta versão. Limite: 120 requisições de perfil por minuto por IP.
+         * Alterar dados pessoais e de identificação
+         * @description Altera só os campos enviados; se um deles é recusado, nada muda. A data de nascimento não pode ser no futuro (fuso de São Paulo) nem antes de 1900, e não pode ser removida. O CPF só pode ser informado enquanto a conta não tem um: depois de salvo, só a equipe da clínica corrige, para que a conta não troque de identidade. O sexo pode ser corrigido, mas não removido. O e-mail não pode ser alterado nesta versão. Limites: 120 requisições de perfil por minuto por IP e 10 alterações recusadas por conta a cada hora.
          */
         patch: operations["updateProfile"];
         trace?: never;
@@ -1740,7 +1740,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/doctor/patients/{patientId}/timeline": {
+    "/api/doctor/patients/{patientId}/encounters": {
         parameters: {
             query?: never;
             header?: never;
@@ -1748,10 +1748,30 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Ver a linha do tempo de um paciente
-         * @description Histórico do paciente `patientId`, do mais recente para o mais antigo, juntando consultas com qualquer médico da clínica (data, especialidade, médico, tipo e situação), exames agendados, chegadas de resultados (sem os valores, que seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`) medidas registradas nas consultas, registros de atendimento (queixa, achados, plano e orientações, com o médico autor), pedidos de exame (tipo, situação `requested`, `scheduled` ou `done` e o exame que os atendeu) e recomendações de retorno (data prevista e situação). Os textos livres vêm traduzidos para o idioma pedido. Registros, pedidos e retornos de outros médicos só aparecem para quem atendeu o paciente nos últimos 30 dias (a mesma regra de `GET /api/appointments/{id}/record`); os do próprio médico aparecem sempre. Cada registro mostrado fica na auditoria como `clinical_note.read`. Cada item traz `type` e os campos do tipo. Os dados de cancelamento só aparecem nas consultas do médico logado. A paginação é por cursor, estável mesmo com novos registros: envie em `cursor` o `nextCursor` da resposta anterior até ele vir nulo; cursor alterado responde 400. Até 10 itens por resposta. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.
+         * Ver os atendimentos de um paciente
+         * @description Histórico do paciente `patientId` agrupado por atendimento, do mais recente para o mais antigo: um item por consulta com qualquer médico da clínica (data, tipo, especialidade, médico e situação) com o que foi registrado nela (evolução SOAP, exames pedidos com a situação de cada um, retorno sugerido, medidas e, nas consultas do médico logado, os documentos emitidos, sem o conteúdo) e um item por exame agendado, com a chegada do resultado (sem os valores). Evoluções, pedidos de exame e retornos de outros médicos só aparecem para quem atendeu o paciente nos últimos 30 dias (a mesma regra de `GET /api/appointments/{id}/record`); os do próprio médico aparecem sempre. Os textos livres vêm traduzidos para o idioma pedido. Consulta de outro médico sem esse vínculo vem com `restricted` e sem os registros. Cada evolução mostrada fica na auditoria como `clinical_note.read`. Os dados de cancelamento só aparecem nas consultas do médico logado. Filtro `filter`: todos, só as consultas com o médico logado ou só as das especialidades dele. A paginação é por cursor, estável mesmo com novos registros: envie em `cursor` o `nextCursor` da resposta anterior até ele vir nulo; cursor alterado responde 400. Até 10 itens por resposta. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.
          */
-        get: operations["listDoctorPatientTimeline"];
+        get: operations["listDoctorPatientEncounters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctor/patients/{patientId}/exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver os exames de um paciente
+         * @description Exames do paciente `patientId`, do mais recente para o mais antigo: cada pedido de exame com a etapa (em aberto, agendado ou com resultado), o médico e a consulta que pediram, o exame agendado que o atende e a chegada do resultado, e os exames agendados sem pedido. Exames cancelados sem pedido ficam de fora. Os valores do resultado seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`. Evoluções, pedidos de exame e retornos de outros médicos só aparecem para quem atendeu o paciente nos últimos 30 dias (a mesma regra de `GET /api/appointments/{id}/record`); os do próprio médico aparecem sempre. Os textos livres vêm traduzidos para o idioma pedido. Filtro `status` pela etapa. A paginação é por cursor, estável mesmo com novos registros: envie em `cursor` o `nextCursor` da resposta anterior até ele vir nulo; cursor alterado responde 400. Até 10 itens por resposta. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (ou que ainda vai começar); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`, sem revelar se o paciente existe. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida, nunca com dados de saúde. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["listDoctorPatientExams"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1961,7 +1981,7 @@ export interface paths {
         };
         /**
          * Baixar um documento emitido em PDF
-         * @description Gera o PDF de um documento emitido pelo médico logado. O PDF traz o cabeçalho da unidade, o médico com conselho, registro e UF, o nome do paciente, o conteúdo do documento, a data de emissão, o código de verificação com o endereço público de conferência e o aviso de que não há assinatura digital ICP-Brasil. O CID do atestado só aparece quando o paciente autorizou. Documento revogado sai com o aviso de revogação e o motivo. Os textos do médico ficam exatamente como foram escritos, sem tradução automática; só os rótulos do PDF seguem o idioma da requisição. Cada PDF gerado fica na auditoria como `clinical_document.read`. Documento de outro médico responde como inexistente. Limite: 20 PDFs por minuto por IP.
+         * @description Gera o PDF de um documento emitido pelo médico logado. O PDF traz o cabeçalho da unidade, o médico com conselho, registro e UF, o nome do paciente, o conteúdo do documento, a data de emissão e o código de verificação com o endereço público de conferência. Documento com assinatura digital válida sai com o selo da assinatura (titular, certificado, AC emissora e horário, em ambiente de demonstração); sem ela, com o aviso de que não há assinatura digital ICP-Brasil. Receitas de antimicrobiano e de controle especial saem em duas vias, com a validade. O CID do atestado só aparece quando o paciente autorizou. Documento revogado sai com o aviso de revogação e o motivo. Os textos do médico ficam exatamente como foram escritos, sem tradução automática; só os rótulos do PDF seguem o idioma da requisição. Cada PDF gerado fica na auditoria como `clinical_document.read`. Documento de outro médico responde como inexistente. Limite: 20 PDFs por minuto por IP.
          */
         get: operations["downloadDoctorClinicalDocumentPdf"];
         put?: never;
@@ -1981,7 +2001,7 @@ export interface paths {
         };
         /**
          * Listar os documentos médicos
-         * @description Receitas, atestados e declarações emitidos para o paciente logado, do mais recente para o mais antigo, com o médico, a consulta e a revogação, se houver. Com `bookingId`, só os da consulta. Limite: 120 requisições por minuto por IP.
+         * @description Receitas, atestados e declarações emitidos para o paciente logado, do mais recente para o mais antigo, com o médico, a consulta, a revogação, se houver, e a situação da assinatura digital. Receita de controle especial ainda sem assinatura vem sem os medicamentos e sem o endereço (`items` vazio) até ser assinada. Com `bookingId`, só os da consulta. Limite: 120 requisições por minuto por IP.
          */
         get: operations["listPatientClinicalDocuments"];
         put?: never;
@@ -2001,7 +2021,7 @@ export interface paths {
         };
         /**
          * Baixar um documento médico em PDF
-         * @description Gera o PDF de um documento emitido para o paciente logado. O PDF traz o cabeçalho da unidade, o médico com conselho, registro e UF, o nome do paciente, o conteúdo do documento, a data de emissão, o código de verificação com o endereço público de conferência e o aviso de que não há assinatura digital ICP-Brasil. O CID do atestado só aparece quando o paciente autorizou. Documento revogado sai com o aviso de revogação e o motivo. Os textos do médico ficam exatamente como foram escritos, sem tradução automática; só os rótulos do PDF seguem o idioma da requisição. Cada PDF gerado fica na auditoria como `clinical_document.read`. Documento de outra pessoa responde como inexistente. Limite: 20 PDFs por minuto por IP.
+         * @description Gera o PDF de um documento emitido para o paciente logado. O PDF traz o cabeçalho da unidade, o médico com conselho, registro e UF, o nome do paciente, o conteúdo do documento, a data de emissão e o código de verificação com o endereço público de conferência. Documento com assinatura digital válida sai com o selo da assinatura (titular, certificado, AC emissora e horário, em ambiente de demonstração); sem ela, com o aviso de que não há assinatura digital ICP-Brasil. Receitas de antimicrobiano e de controle especial saem em duas vias, com a validade. O CID do atestado só aparece quando o paciente autorizou. Documento revogado sai com o aviso de revogação e o motivo. Os textos do médico ficam exatamente como foram escritos, sem tradução automática; só os rótulos do PDF seguem o idioma da requisição. Cada PDF gerado fica na auditoria como `clinical_document.read`. Receita de controle especial só sai depois de assinada digitalmente, com a assinatura gravada e o conteúdo intacto (`SIGNATURE_PENDING`). Documento de outra pessoa responde como inexistente. Limite: 20 PDFs por minuto por IP.
          */
         get: operations["downloadPatientClinicalDocumentPdf"];
         put?: never;
@@ -2021,7 +2041,7 @@ export interface paths {
         };
         /**
          * Conferir um documento pelo código
-         * @description Confere o código de verificação impresso em uma receita, atestado ou declaração. Não exige login e responde só se o documento é válido ou foi revogado, o tipo, o dia da emissão e o médico com conselho, registro e UF; nunca traz dados do paciente nem o conteúdo. Código inexistente responde 404. O código aceita letras minúsculas. Limite: 10 consultas por minuto e 100 por dia por IP.
+         * @description Confere o código de verificação impresso em uma receita, atestado ou declaração. Não exige login e responde só se o documento é válido ou foi revogado, o tipo, o dia da emissão, o médico com conselho, registro e UF, o CPF do paciente mascarado e a assinatura digital: a API recalcula o resumo SHA-256 do documento e confere a assinatura e o certificado da AC a cada consulta, então qualquer alteração aparece como `invalid` com `intact` falso. Nunca traz o nome, o CPF completo nem outros dados do paciente, nem o conteúdo. Código inexistente responde 404. O código aceita letras minúsculas. Limite: 10 consultas por minuto e 100 por dia por IP.
          */
         get: operations["verifyClinicalDocument"];
         put?: never;
@@ -2184,6 +2204,418 @@ export interface paths {
          * @description Exames pedidos pelos médicos e retornos sugeridos que o paciente logado ainda não agendou, com o tipo de exame ou a especialidade, o médico, o prazo e a observação. Um pedido volta para a lista quando o agendamento que o atendia é cancelado, expira ou tem falta. Pedidos de exame ou especialidades desativados no catálogo não aparecem. Nunca traz a evolução clínica. Envie `id` como `examRequestId` em `POST /api/exam-bookings` ou como `followUpId` em `POST /api/appointments`. Até 50 itens de cada tipo. Limite: 120 requisições por minuto por IP.
          */
         get: operations["getPatientCarePlan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/signature/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver os documentos que aguardam assinatura
+         * @description Até 50 pedidos de assinatura pendentes, do mais antigo para o mais novo: receitas e atestados emitidos que ainda não foram assinados nem revogados. Cada pedido traz o `documentId`, o tipo, o resumo SHA-256 do documento e o médico que precisa assinar (nome, conselho, registro e UF), sem dados do paciente nem o conteúdo. Limite: 60 requisições por minuto por chave.
+         */
+        get: operations["getSignatureRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/signature/signatures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enviar a assinatura de um documento
+         * @description Grava a assinatura Ed25519 do resumo do documento `documentId` com o certificado emitido pela AC Demonstração Saúde+. Antes de aceitar, a API confere que o certificado foi assinado pela AC fixada na configuração e vale por no máximo 1 dia (`INVALID_CERTIFICATE`), que o titular é o médico que emitiu o documento (`SIGNER_MISMATCH`), que `signedAt` cai na validade do certificado, não antes de 5 minutos do pedido e no máximo 5 minutos à frente do relógio da API (`SIGNED_AT_OUT_OF_RANGE`), que o documento não mudou desde a emissão (`DOCUMENT_ALTERED`) e que a assinatura confere (`INVALID_SIGNATURE`). A primeira assinatura válida responde 201 e fica na auditoria como `clinical_document.signed`; receita de controle especial só é liberada ao paciente, com a notificação `document_issued`, depois dela. Reenviar a mesma assinatura e o mesmo certificado não muda nada (200, `unchanged`); outra assinatura para um documento já assinado é recusada (`ALREADY_SIGNED`), assim como reaproveitar um certificado (`CERTIFICATE_REUSED`) ou assinar um documento revogado (`DOCUMENT_REVOKED`). Sem a chave da AC configurada, responde 503 (`SIGNING_NOT_CONFIGURED`). Envios simultâneos do mesmo documento são feitos um de cada vez. Limite: 60 requisições por minuto por chave.
+         */
+        post: operations["submitDocumentSignature"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctor/patients/{patientId}/clinical-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver o resumo clínico de um paciente
+         * @description Lista de problemas do prontuário: situação de alergias e alergias (as graves primeiro), problemas ativos com as hipóteses separadas dos confirmados, medicamentos em uso, pendências (exames pedidos ainda sem resultado e retornos sugeridos não agendados, com o atraso) e a última consulta concluída com a evolução. Até 100 itens por lista. Pedidos, retornos e evoluções de outros médicos seguem a regra de `GET /api/appointments/{id}/record`: só aparecem para quem atendeu o paciente nos últimos 30 dias; sem essa permissão, a evolução vem nula com `noteHidden`. Cada evolução mostrada fica na auditoria como `clinical_note.read`. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["getClinicalSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctor/patients/{patientId}/allergies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar as alergias de um paciente
+         * @description Alergias registradas por médicos ou relatadas pelo paciente, as graves primeiro. Até 10 por página. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["listPatientAllergies"];
+        put?: never;
+        /**
+         * Registrar uma alergia
+         * @description Registra uma alergia confirmada pelo médico logado. Se o paciente estava marcado como "nega alergias", a marcação sai. A mesma substância não pode estar duas vezes na lista, sem distinguir maiúsculas. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["createPatientAllergy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctor/patients/{patientId}/allergies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remover uma alergia registrada por engano
+         * @description A remoção corrige um registro feito por engano: ele sai das leituras, mas continua guardado com quem removeu e quando, e aparece na exportação de dados do paciente. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        delete: operations["removePatientAllergy"];
+        options?: never;
+        head?: never;
+        /**
+         * Mudar uma alergia
+         * @description Muda os campos enviados de uma alergia do paciente, inclusive de um relato do paciente. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        patch: operations["updatePatientAllergy"];
+        trace?: never;
+    };
+    "/api/doctor/patients/{patientId}/allergies/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirmar uma alergia relatada pelo paciente
+         * @description Marca um relato do paciente como confirmado pelo médico logado. Registro já confirmado fica como está. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["confirmPatientAllergy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctor/patients/{patientId}/allergy-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Marcar se o paciente nega alergias
+         * @description Registra que o paciente nega alergias (`no_known_allergies`) ou volta para não informado (`unknown`). Negar alergias só vale sem alergias na lista. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        put: operations["setPatientAllergyStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctor/patients/{patientId}/problems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar os problemas de um paciente
+         * @description Problemas e hipóteses com o código CID-10, os ativos primeiro. Até 10 por página. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["listPatientProblems"];
+        put?: never;
+        /**
+         * Registrar um problema
+         * @description Registra um problema ativo com um código CID-10 de `GET /api/icd-codes`, como hipótese ou confirmado. O mesmo código não pode estar ativo duas vezes. O paciente só vê os problemas confirmados. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["createPatientProblem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctor/patients/{patientId}/problems/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remover um problema registrado por engano
+         * @description A remoção corrige um registro feito por engano: ele sai das leituras, mas continua guardado com quem removeu e quando, e aparece na exportação de dados do paciente. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        delete: operations["removePatientProblem"];
+        options?: never;
+        head?: never;
+        /**
+         * Mudar ou resolver um problema
+         * @description Muda a verificação, o início ou a situação. Resolver grava `resolvedOn` (hoje se não for enviado); reativar apaga a data e falha se o mesmo código já estiver ativo. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        patch: operations["updatePatientProblem"];
+        trace?: never;
+    };
+    "/api/doctor/patients/{patientId}/medications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar os medicamentos de um paciente
+         * @description Medicamentos em uso e suspensos, os em uso primeiro. Até 10 por página. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada leitura fica na auditoria como `patient_chart.read`, só com o paciente e a parte lida. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["listPatientMedications"];
+        put?: never;
+        /**
+         * Registrar um medicamento em uso
+         * @description Registra um medicamento em uso confirmado pelo médico logado. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["createPatientMedication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctor/patients/{patientId}/medications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remover um medicamento registrado por engano
+         * @description A remoção corrige um registro feito por engano: ele sai das leituras, mas continua guardado com quem removeu e quando, e aparece na exportação de dados do paciente. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        delete: operations["removePatientMedication"];
+        options?: never;
+        head?: never;
+        /**
+         * Mudar ou suspender um medicamento
+         * @description Muda os campos enviados. Suspender grava `stoppedOn` (hoje se não for enviado); voltar ao uso apaga a data. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        patch: operations["updatePatientMedication"];
+        trace?: never;
+    };
+    "/api/doctor/patients/{patientId}/medications/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirmar um medicamento relatado pelo paciente
+         * @description Marca um relato do paciente como confirmado pelo médico logado. Registro já confirmado fica como está. Exige que o médico logado tenha com o paciente um pedido de consulta a confirmar que ainda não começou ou uma consulta confirmada ou concluída que começou há no máximo 30 dias (a mesma regra de `GET /api/doctor/patients/{patientId}/summary`); sem esse vínculo, inclusive com um paciente inexistente, a resposta é 403 `FORBIDDEN_NO_LINK`. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["confirmPatientMedication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patient/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver minha saúde
+         * @description Situação de alergias e alergias (confirmadas e relatadas pelo paciente, com `source` e `confirmedBy`), problemas ativos confirmados pelos médicos (nunca as hipóteses) e medicamentos em uso. Até 100 itens por lista. Limite: 120 requisições por minuto por IP.
+         */
+        get: operations["getMyHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patient/health/allergies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Relatar uma alergia
+         * @description Registra uma alergia relatada pelo paciente, que fica como relato até um médico confirmar. Tira a marcação "nego alergias". Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["reportMyAllergy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patient/health/allergies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remover uma alergia relatada
+         * @description A remoção corrige um registro feito por engano: ele sai das leituras, mas continua guardado com quem removeu e quando, e aparece na exportação de dados do paciente. Só vale para os próprios relatos ainda não confirmados por um médico; depois da confirmação a resposta é `ENTRY_CONFIRMED`. Registros de médicos e de outros pacientes respondem como inexistentes. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        delete: operations["removeMyAllergy"];
+        options?: never;
+        head?: never;
+        /**
+         * Mudar uma alergia relatada
+         * @description Muda os campos enviados. Só vale para os próprios relatos ainda não confirmados por um médico; depois da confirmação a resposta é `ENTRY_CONFIRMED`. Registros de médicos e de outros pacientes respondem como inexistentes. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        patch: operations["updateMyAllergy"];
+        trace?: never;
+    };
+    "/api/patient/health/allergy-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Informar que não tenho alergias
+         * @description Registra que o paciente nega alergias (`no_known_allergies`) ou volta para não informado (`unknown`). Negar alergias só vale sem alergias na lista. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        put: operations["setMyAllergyStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patient/health/medications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Relatar um medicamento em uso
+         * @description Registra um medicamento relatado pelo paciente, que fica como relato até um médico confirmar. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        post: operations["reportMyMedication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patient/health/medications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remover um medicamento relatado
+         * @description A remoção corrige um registro feito por engano: ele sai das leituras, mas continua guardado com quem removeu e quando, e aparece na exportação de dados do paciente. Só vale para os próprios relatos ainda não confirmados por um médico; depois da confirmação a resposta é `ENTRY_CONFIRMED`. Registros de médicos e de outros pacientes respondem como inexistentes. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        delete: operations["removeMyMedication"];
+        options?: never;
+        head?: never;
+        /**
+         * Mudar um medicamento relatado
+         * @description Muda os campos enviados, inclusive a suspensão. Só vale para os próprios relatos ainda não confirmados por um médico; depois da confirmação a resposta é `ENTRY_CONFIRMED`. Registros de médicos e de outros pacientes respondem como inexistentes. Cada gravação fica na auditoria com o registro e o paciente, nunca com o conteúdo. Limite: 60 requisições por minuto por IP.
+         */
+        patch: operations["updateMyMedication"];
+        trace?: never;
+    };
+    "/api/icd-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Buscar códigos CID-10
+         * @description Busca na lista oficial CID-10 do DATASUS (versão `DATASUS-2008`, categorias e subcategorias) pelo começo do código ou por parte do nome, sem distinguir acentos nem maiúsculas. O código exato vem primeiro, depois os códigos que começam pelo texto e por fim os nomes que o contêm, em ordem de código. Os nomes são os oficiais em português nos dois idiomas, para não arriscar uma tradução automática de termos clínicos. Até 20 itens por página. Limite: 60 requisições por minuto por IP.
+         */
+        get: operations["searchIcdCodes"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2932,6 +3364,23 @@ export interface components {
              * @enum {boolean}
              */
             acceptTerms: true;
+            /**
+             * @description CPF com ou sem pontuação; é gravado só com os 11 dígitos, depois de conferir os dígitos verificadores.
+             * @example 529.982.247-25
+             */
+            cpf: string;
+            /**
+             * @description Sexo clínico, usado na leitura de exames e na prescrição: `female` (feminino), `male` (masculino) ou `intersex` (intersexo). Não é identidade de gênero.
+             * @example female
+             * @enum {string}
+             */
+            sex: "female" | "male" | "intersex";
+            /**
+             * Format: date
+             * @description Data de nascimento (AAAA-MM-DD), de no máximo 120 anos atrás até hoje no fuso de São Paulo.
+             * @example 1986-03-12
+             */
+            birthDate: string;
         };
         UpdateProfileRequest: {
             /**
@@ -2945,16 +3394,28 @@ export interface components {
              */
             phone?: null | "" | string;
             /**
-             * @description Data de nascimento (AAAA-MM-DD), de no máximo 120 anos atrás até hoje no fuso de São Paulo. Uma data já salva continua aceita. Envie `null` para remover.
+             * Format: date
+             * @description Data de nascimento (AAAA-MM-DD), de no máximo 120 anos atrás até hoje no fuso de São Paulo. Uma data já salva continua aceita. Não pode ser removida.
              * @example 1986-03-12
              */
-            birthDate?: null | "" | string;
+            birthDate?: string;
             /**
              * @description Idioma escolhido para a interface, os e-mails e as exportações: `pt` (português) ou `en` (inglês).
              * @example en
              * @enum {string}
              */
             locale?: "pt" | "en";
+            /**
+             * @description CPF com ou sem pontuação. Só pode ser informado enquanto a conta não tem CPF; depois de salvo, reenviar o mesmo número não muda nada e outro número é recusado.
+             * @example 529.982.247-25
+             */
+            cpf?: string;
+            /**
+             * @description Sexo clínico, usado na leitura de exames e na prescrição: `female` (feminino), `male` (masculino) ou `intersex` (intersexo). Não é identidade de gênero.
+             * @example female
+             * @enum {string}
+             */
+            sex?: "female" | "male" | "intersex";
         };
         ChangePasswordRequest: {
             /** @example senha-segura-123 */
@@ -3019,6 +3480,19 @@ export interface components {
              * @example 1986-03-12
              */
             birthDate: string | null;
+            /**
+             * @description CPF completo, só com os 11 dígitos; nulo se a conta ainda não tem CPF.
+             * @example 52998224725
+             */
+            cpf: string | null;
+            /**
+             * @description Sexo clínico; nulo se ainda não informado.
+             * @example female
+             * @enum {string|null}
+             */
+            sex: "female" | "male" | "intersex" | null;
+            /** @description Se a conta já tem CPF, sexo e data de nascimento. Sem eles, agendar consultas e exames é recusado com `PATIENT_IDENTITY_INCOMPLETE`. */
+            identityComplete: boolean;
             /**
              * Format: date-time
              * @description Última troca de senha; nula se a senha nunca foi trocada.
@@ -3147,6 +3621,11 @@ export interface components {
             registryUf: string;
         };
         AdminUser: components["schemas"]["User"] & {
+            /**
+             * @description CPF mascarado, com só os seis dígitos do meio à mostra (`***.982.247-**`); nulo enquanto a conta não tem CPF.
+             * @example ***.982.247-**
+             */
+            cpf: string | null;
             /** Format: date-time */
             deactivatedAt: string | null;
             /**
@@ -5013,6 +5492,12 @@ export interface components {
         CreateIntegrationClientRequest: {
             /** @example Laboratório Central */
             name: string;
+            /**
+             * @description O que a chave pode fazer: `lab` (chaves `slab_`) publica resultados de exames; `signature` (chaves `ssig_`) assina documentos clínicos como provedor de assinatura digital.
+             * @default lab
+             * @enum {string}
+             */
+            scope: "lab" | "signature";
         };
         IntegrationClient: {
             /** Format: uuid */
@@ -5036,6 +5521,11 @@ export interface components {
              * @description Quando a chave foi revogada; nulo se ativa.
              */
             revokedAt: string | null;
+            /**
+             * @description O que a chave pode fazer: `lab` (chaves `slab_`) publica resultados de exames; `signature` (chaves `ssig_`) assina documentos clínicos como provedor de assinatura digital.
+             * @enum {string}
+             */
+            scope: "lab" | "signature";
         };
         CreatedIntegrationClient: components["schemas"]["IntegrationClient"] & {
             /**
@@ -6052,6 +6542,17 @@ export interface components {
                 phone: string | null;
                 /** @example ana.silva@email.com */
                 email: string;
+                /**
+                 * @description Sexo clínico: `female`, `male` ou `intersex`; nulo enquanto o paciente não informou.
+                 * @example female
+                 * @enum {string|null}
+                 */
+                sex: "female" | "male" | "intersex" | null;
+                /**
+                 * @description CPF mascarado, com só os seis dígitos do meio à mostra (`***.982.247-**`); nulo enquanto a conta não tem CPF.
+                 * @example ***.982.247-**
+                 */
+                cpf: string | null;
             };
             /** @description Totais das consultas do paciente na clínica. */
             counts: {
@@ -6086,20 +6587,20 @@ export interface components {
                 weight: components["schemas"]["WeightReading"][];
             };
         };
-        PatientTimelineEntry: {
+        PatientEncounter: {
             /**
-             * @description Consulta com qualquer médico da clínica, no horário marcado.
+             * @description Consulta com qualquer médico da clínica.
              * @enum {string}
              */
-            type: "appointment";
+            kind: "appointment";
             /**
-             * @description Identificador do registro, único dentro do tipo.
-             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
+             * Format: uuid
+             * @description A consulta.
              */
             id: string;
             /**
              * Format: date-time
-             * @description Momento que ordena a linha do tempo.
+             * @description Horário marcado, que ordena a lista.
              */
             at: string;
             /**
@@ -6161,20 +6662,141 @@ export interface components {
                 /** Format: date-time */
                 cancelledAt: string;
             } | null;
+            /**
+             * @description Verdadeiro quando a consulta é de outro médico e o médico logado não atendeu o paciente nos últimos 30 dias: a evolução, os pedidos de exame e o retorno vêm vazios, sem revelar se existem.
+             * @example false
+             */
+            restricted: boolean;
+            /** @description Evolução clínica (SOAP) registrada na consulta; nula sem registro ou com `restricted`. */
+            note: {
+                /** @description Queixa principal. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                chiefComplaint: string | null;
+                /** @description Achados. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                findings: string | null;
+                /** @description Conduta. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                plan: string | null;
+                /** @description Orientações ao paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                patientInstructions: string | null;
+                /**
+                 * Format: date-time
+                 * @description Última edição da evolução.
+                 */
+                updatedAt: string;
+            } | null;
+            /** @description Exames pedidos na consulta. */
+            examRequests: {
+                /** Format: uuid */
+                id: string;
+                examType: {
+                    /** Format: uuid */
+                    id: string;
+                    /**
+                     * @description `lab` para exames laboratoriais, `imaging` para imagem.
+                     * @enum {string}
+                     */
+                    kind: "lab" | "imaging";
+                    /**
+                     * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                     * @example Hemograma
+                     */
+                    name: string;
+                };
+                /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                note: string | null;
+                /**
+                 * @description Situação, calculada pelo agendamento ligado: em aberto (`requested`, também quando o agendamento foi cancelado, expirou ou teve falta), agendado (`scheduled`) ou realizado (`done`).
+                 * @example requested
+                 * @enum {string}
+                 */
+                status: "requested" | "scheduled" | "done";
+                /**
+                 * Format: uuid
+                 * @description O exame agendado que atende o pedido; nulo enquanto está em aberto.
+                 */
+                fulfilledExamId: string | null;
+            }[];
+            /** @description Retorno sugerido na consulta; nulo sem sugestão ou com `restricted`. */
+            followUp: {
+                specialty: {
+                    /** Format: uuid */
+                    id: string;
+                    /**
+                     * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                     * @example Cardiologia
+                     */
+                    name: string;
+                };
+                /**
+                 * Format: date
+                 * @description Data limite sugerida para o retorno.
+                 * @example 2026-12-20
+                 */
+                dueOn: string;
+                /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                note: string | null;
+                /**
+                 * @description Situação, calculada pelo agendamento ligado: em aberto (`requested`, também quando o agendamento foi cancelado, expirou ou teve falta), agendado (`scheduled`) ou realizado (`done`).
+                 * @example requested
+                 * @enum {string}
+                 */
+                status: "requested" | "scheduled" | "done";
+                /**
+                 * Format: uuid
+                 * @description A consulta de retorno agendada; nula enquanto está em aberto.
+                 */
+                fulfilledAppointmentId: string | null;
+            } | null;
+            /** @description Documentos emitidos na consulta, sem o conteúdo; só nas consultas do médico logado. */
+            documents: {
+                /** Format: uuid */
+                id: string;
+                /**
+                 * @example prescription
+                 * @enum {string}
+                 */
+                kind: "prescription" | "certificate" | "attendance_declaration";
+                /** Format: date-time */
+                issuedAt: string;
+                /**
+                 * @description Se o documento foi revogado.
+                 * @example false
+                 */
+                revoked: boolean;
+            }[];
+            /** @description Medidas registradas ao concluir a consulta; nulas sem registro. */
+            metrics: {
+                /**
+                 * @description Pressão sistólica, em mmHg.
+                 * @example 120
+                 */
+                systolic: number | null;
+                /**
+                 * @description Pressão diastólica, em mmHg.
+                 * @example 80
+                 */
+                diastolic: number | null;
+                /**
+                 * @description Peso, em kg, com até duas casas decimais.
+                 * @example 72.4
+                 */
+                weightKg: number | null;
+                /** Format: date-time */
+                recordedAt: string;
+            } | null;
         } | {
             /**
-             * @description Exame agendado, no horário marcado.
+             * @description Exame agendado numa unidade.
              * @enum {string}
              */
-            type: "exam";
+            kind: "exam";
             /**
-             * @description Identificador do registro, único dentro do tipo.
-             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
+             * Format: uuid
+             * @description O exame.
              */
             id: string;
             /**
              * Format: date-time
-             * @description Momento que ordena a linha do tempo.
+             * @description Horário marcado, que ordena a lista.
              */
             at: string;
             /**
@@ -6205,287 +6827,126 @@ export interface components {
                  */
                 name: string;
             };
-            /**
-             * @description Se o laboratório já publicou o resultado.
-             * @example true
-             */
-            hasResult: boolean;
-        } | {
-            /**
-             * @description Chegada de uma versão de resultado de exame, sem o conteúdo; os valores ficam na rota de resultados.
-             * @enum {string}
-             */
-            type: "result";
-            /**
-             * @description Identificador do registro, único dentro do tipo.
-             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
-             */
-            id: string;
-            /**
-             * Format: date-time
-             * @description Momento que ordena a linha do tempo.
-             */
-            at: string;
-            /**
-             * Format: uuid
-             * @description O exame do resultado.
-             */
-            examId: string;
-            examType: {
-                /** Format: uuid */
-                id: string;
+            /** @description A versão atual do resultado, sem os valores, que seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`; nulo sem resultado. */
+            result: {
+                /** @example 1 */
+                version: number;
                 /**
-                 * @description `lab` para exames laboratoriais, `imaging` para imagem.
-                 * @enum {string}
+                 * @description Se a versão atual retifica uma anterior.
+                 * @example false
                  */
-                kind: "lab" | "imaging";
+                amended: boolean;
                 /**
-                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
-                 * @example Hemograma
+                 * Format: date-time
+                 * @description Quando a versão atual chegou do laboratório.
                  */
-                name: string;
-            };
-            /** @example 1 */
-            version: number;
-            /**
-             * @description Se a versão retifica uma anterior.
-             * @example false
-             */
-            amended: boolean;
-        } | {
-            /**
-             * @description Medidas registradas ao concluir uma consulta.
-             * @enum {string}
-             */
-            type: "metric";
-            /**
-             * @description Identificador do registro, único dentro do tipo.
-             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
-             */
-            id: string;
-            /**
-             * Format: date-time
-             * @description Momento que ordena a linha do tempo.
-             */
-            at: string;
-            /**
-             * Format: uuid
-             * @description A consulta em que as medidas foram registradas.
-             */
-            appointmentId: string;
-            /**
-             * @description Pressão sistólica, em mmHg.
-             * @example 120
-             */
-            systolic: number | null;
-            /**
-             * @description Pressão diastólica, em mmHg.
-             * @example 80
-             */
-            diastolic: number | null;
-            /**
-             * @description Peso, em kg, com até duas casas decimais.
-             * @example 72.4
-             */
-            weightKg: number | null;
-        } | {
-            /**
-             * @description Evolução clínica registrada na consulta, com os campos privados que só médicos com vínculo veem.
-             * @enum {string}
-             */
-            type: "clinical_note";
-            /**
-             * @description Identificador do registro, único dentro do tipo.
-             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
-             */
-            id: string;
-            /**
-             * Format: date-time
-             * @description Momento que ordena a linha do tempo.
-             */
-            at: string;
-            /**
-             * Format: uuid
-             * @description A consulta em que o registro foi feito.
-             */
-            appointmentId: string;
-            /**
-             * @description Médico que atendeu e fez o registro.
-             * @example {
-             *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
-             *       "fullName": "Dr. Carlos Mendes"
-             *     }
-             */
-            doctor: {
-                /** Format: uuid */
-                id: string;
-                /** @example Ana Maria Silva */
-                fullName: string;
-            };
-            /**
-             * @description Se o registro é do médico logado.
-             * @example false
-             */
-            own: boolean;
-            specialty: {
-                /** Format: uuid */
-                id: string;
-                /**
-                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
-                 * @example Cardiologia
-                 */
-                name: string;
-            };
-            /** @description Queixa principal. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
-            chiefComplaint: string | null;
-            /** @description Achados. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
-            findings: string | null;
-            /** @description Conduta. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
-            plan: string | null;
-            /** @description Orientações ao paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
-            patientInstructions: string | null;
-            /**
-             * Format: date-time
-             * @description Última edição da evolução.
-             */
-            updatedAt: string;
-        } | {
-            /**
-             * @description Exame pedido ao paciente numa consulta.
-             * @enum {string}
-             */
-            type: "exam_request";
-            /**
-             * @description Identificador do registro, único dentro do tipo.
-             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
-             */
-            id: string;
-            /**
-             * Format: date-time
-             * @description Momento que ordena a linha do tempo.
-             */
-            at: string;
-            /**
-             * Format: uuid
-             * @description A consulta em que o registro foi feito.
-             */
-            appointmentId: string;
-            /**
-             * @description Médico que atendeu e fez o registro.
-             * @example {
-             *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
-             *       "fullName": "Dr. Carlos Mendes"
-             *     }
-             */
-            doctor: {
-                /** Format: uuid */
-                id: string;
-                /** @example Ana Maria Silva */
-                fullName: string;
-            };
-            /**
-             * @description Se o registro é do médico logado.
-             * @example false
-             */
-            own: boolean;
-            examType: {
-                /** Format: uuid */
-                id: string;
-                /**
-                 * @description `lab` para exames laboratoriais, `imaging` para imagem.
-                 * @enum {string}
-                 */
-                kind: "lab" | "imaging";
-                /**
-                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
-                 * @example Hemograma
-                 */
-                name: string;
-            };
-            /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
-            note: string | null;
-            /**
-             * @description Situação, calculada pelo agendamento ligado: em aberto (`requested`, também quando o agendamento foi cancelado, expirou ou teve falta), agendado (`scheduled`) ou realizado (`done`).
-             * @example requested
-             * @enum {string}
-             */
-            status: "requested" | "scheduled" | "done";
-            /**
-             * Format: uuid
-             * @description O exame agendado que atende o pedido; nulo enquanto está em aberto.
-             */
-            fulfilledExamId: string | null;
-        } | {
-            /**
-             * @description Retorno sugerido ao paciente numa consulta.
-             * @enum {string}
-             */
-            type: "follow_up";
-            /**
-             * @description Identificador do registro, único dentro do tipo.
-             * @example 019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f
-             */
-            id: string;
-            /**
-             * Format: date-time
-             * @description Momento que ordena a linha do tempo.
-             */
-            at: string;
-            /**
-             * Format: uuid
-             * @description A consulta em que o registro foi feito.
-             */
-            appointmentId: string;
-            /**
-             * @description Médico que atendeu e fez o registro.
-             * @example {
-             *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
-             *       "fullName": "Dr. Carlos Mendes"
-             *     }
-             */
-            doctor: {
-                /** Format: uuid */
-                id: string;
-                /** @example Ana Maria Silva */
-                fullName: string;
-            };
-            /**
-             * @description Se o registro é do médico logado.
-             * @example false
-             */
-            own: boolean;
-            specialty: {
-                /** Format: uuid */
-                id: string;
-                /**
-                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
-                 * @example Cardiologia
-                 */
-                name: string;
-            };
-            /**
-             * Format: date
-             * @description Data limite sugerida para o retorno.
-             * @example 2026-12-20
-             */
-            dueOn: string;
-            /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
-            note: string | null;
-            /**
-             * @description Situação, calculada pelo agendamento ligado: em aberto (`requested`, também quando o agendamento foi cancelado, expirou ou teve falta), agendado (`scheduled`) ou realizado (`done`).
-             * @example requested
-             * @enum {string}
-             */
-            status: "requested" | "scheduled" | "done";
-            /**
-             * Format: uuid
-             * @description A consulta de retorno agendada; nula enquanto está em aberto.
-             */
-            fulfilledAppointmentId: string | null;
+                receivedAt: string;
+            } | null;
         };
-        PatientTimelinePage: {
-            items: components["schemas"]["PatientTimelineEntry"][];
-            /** @description Envie em `cursor` para buscar os registros seguintes. Nulo quando não há mais. */
+        PatientEncounterPage: {
+            items: components["schemas"]["PatientEncounter"][];
+            /** @description Envie em `cursor` para buscar os itens seguintes. Nulo quando não há mais. */
+            nextCursor: string | null;
+        };
+        PatientChartExam: {
+            /**
+             * Format: uuid
+             * @description O pedido de exame ou, sem pedido, o exame agendado.
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Momento que ordena a lista: quando o exame foi pedido ou, sem pedido, o horário do exame.
+             */
+            at: string;
+            /**
+             * @description Etapa: pedido em aberto (`requested`, também quando o exame que o atendia foi cancelado), agendado ou realizado sem resultado (`scheduled`) ou com resultado (`resulted`).
+             * @example resulted
+             * @enum {string}
+             */
+            progress: "requested" | "scheduled" | "resulted";
+            examType: {
+                /** Format: uuid */
+                id: string;
+                /**
+                 * @description `lab` para exames laboratoriais, `imaging` para imagem.
+                 * @enum {string}
+                 */
+                kind: "lab" | "imaging";
+                /**
+                 * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                 * @example Hemograma
+                 */
+                name: string;
+            };
+            /** @description O pedido; nulo para exames agendados sem pedido. */
+            request: {
+                /**
+                 * Format: uuid
+                 * @description A consulta em que o exame foi pedido.
+                 */
+                appointmentId: string;
+                /**
+                 * @description Médico que pediu o exame.
+                 * @example {
+                 *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+                 *       "fullName": "Dr. Carlos Mendes"
+                 *     }
+                 */
+                doctor: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @example Ana Maria Silva */
+                    fullName: string;
+                };
+                /**
+                 * @description Se o pedido é do médico logado.
+                 * @example true
+                 */
+                own: boolean;
+                /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                note: string | null;
+            } | null;
+            /** @description O exame agendado; nulo enquanto o pedido está em aberto. */
+            booking: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                startsAt: string;
+                /**
+                 * @example completed
+                 * @enum {string}
+                 */
+                status: "pending" | "confirmed" | "cancelled" | "completed" | "no_show" | "expired";
+                unit: {
+                    /** Format: uuid */
+                    id: string;
+                    /**
+                     * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                     * @example Unidade Central
+                     */
+                    name: string;
+                };
+            } | null;
+            /** @description A versão atual do resultado, sem os valores, que seguem a regra de `GET /api/doctor/patients/{patientId}/exam-results`; nulo sem resultado. */
+            result: {
+                /** @example 1 */
+                version: number;
+                /**
+                 * @description Se a versão atual retifica uma anterior.
+                 * @example false
+                 */
+                amended: boolean;
+                /**
+                 * Format: date-time
+                 * @description Quando a versão atual chegou do laboratório.
+                 */
+                receivedAt: string;
+            } | null;
+        };
+        PatientChartExamPage: {
+            items: components["schemas"]["PatientChartExam"][];
+            /** @description Envie em `cursor` para buscar os itens seguintes. Nulo quando não há mais. */
             nextCursor: string | null;
         };
         /**
@@ -6776,6 +7237,29 @@ export interface components {
             /** @enum {string} */
             kind: "prescription";
             content: {
+                /**
+                 * @description `simple` (receita comum), `antimicrobial` (antimicrobiano: 2 vias, validade de 10 dias, pede idade e sexo do paciente) ou `special_control` (controle especial: 2 vias, validade de 30 dias, pede o endereço do paciente e só é liberada ao paciente depois de assinada).
+                 * @default simple
+                 * @example simple
+                 * @enum {string}
+                 */
+                type: "simple" | "antimicrobial" | "special_control";
+                /**
+                 * @description Idade do paciente em anos. Só é obrigatória em `antimicrobial`.
+                 * @example 34
+                 */
+                patientAge?: number;
+                /**
+                 * @description Sexo do paciente. Só é obrigatório em `antimicrobial`.
+                 * @example female
+                 * @enum {string}
+                 */
+                patientSex?: "female" | "male";
+                /**
+                 * @description Endereço completo do paciente. Só é obrigatório em `special_control`.
+                 * @example Rua das Flores, 120, Centro, São Paulo/SP
+                 */
+                patientAddress?: string;
                 /** @description De 1 a 20 medicamentos, na ordem da receita. */
                 items: {
                     /** @example Amoxicilina 500 mg */
@@ -6879,16 +7363,29 @@ export interface components {
                 /** @example SP */
                 registryUf: string;
             };
+            signature: components["schemas"]["DocumentSignature"];
             /** @enum {string} */
             kind: "prescription";
             content: {
+                /** @enum {string} */
+                type: "simple" | "antimicrobial" | "special_control";
                 items: {
                     medication: string;
                     dosage: string;
                     instructions: string | null;
                     quantity: string | null;
                 }[];
+                patientAge?: number;
+                /** @enum {string} */
+                patientSex?: "female" | "male";
+                patientAddress?: string;
             };
+            /**
+             * Format: date
+             * @description Último dia de validade, no fuso de São Paulo; nulo na receita simples.
+             * @example 2026-11-29
+             */
+            validUntil: string | null;
         } | {
             /** Format: uuid */
             id: string;
@@ -6925,6 +7422,7 @@ export interface components {
                 /** @example SP */
                 registryUf: string;
             };
+            signature: components["schemas"]["DocumentSignature"];
             /** @enum {string} */
             kind: "certificate";
             content: {
@@ -6972,6 +7470,7 @@ export interface components {
                 /** @example SP */
                 registryUf: string;
             };
+            signature: components["schemas"]["DocumentSignature"];
             /** @enum {string} */
             kind: "attendance_declaration";
             content: {
@@ -7019,6 +7518,12 @@ export interface components {
                 /** @example SP */
                 registryUf: string;
             };
+            signature: components["schemas"]["DocumentSignatureCheck"];
+            /**
+             * @description CPF do paciente mascarado (`***.982.247-**`), para conferir com o documento apresentado sem revelar o número; nulo se o paciente não tem CPF.
+             * @example ***.982.247-**
+             */
+            patientCpf: string | null;
         };
         AdminOperations: {
             period: {
@@ -7579,6 +8084,642 @@ export interface components {
                 note: string | null;
             }[];
         };
+        SignatureRequests: {
+            /** Format: uuid */
+            documentId: string;
+            /**
+             * @example prescription
+             * @enum {string}
+             */
+            kind: "prescription" | "certificate";
+            /**
+             * @description SHA-256 do documento, em hexadecimal.
+             * @example a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1
+             */
+            digest: string;
+            /** @enum {string} */
+            digestAlgorithm: "SHA-256";
+            /** Format: date-time */
+            requestedAt: string;
+            signer: {
+                /** @example Dra. Helena Duarte */
+                fullName: string;
+                /** @example CRM */
+                council: string;
+                /** @example 123456 */
+                registryNumber: string;
+                /** @example SP */
+                registryUf: string;
+            };
+        }[];
+        DocumentSignatureRequest: {
+            /** Format: uuid */
+            documentId: string;
+            /**
+             * @description Assinatura Ed25519 (64 bytes, base64) da mensagem `saude-mais/clinical-document-signature/v1\n<digest>`.
+             * @example AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ==
+             */
+            signature: string;
+            /**
+             * @description Certificado da AC Demonstração Saúde+: dados em JSON e assinatura da AC, ambos em base64url, separados por ponto.
+             * @example eyJ2IjoxfQ.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+             */
+            certificate: string;
+            /**
+             * Format: date-time
+             * @description Momento da assinatura no provedor.
+             * @example 2026-11-23T11:00:00.000Z
+             */
+            signedAt: string;
+        };
+        DocumentSignatureReceipt: {
+            /** Format: uuid */
+            documentId: string;
+            /**
+             * @description `signed` quando a assinatura foi aceita agora e `unchanged` no reenvio da mesma assinatura.
+             * @enum {string}
+             */
+            outcome: "signed" | "unchanged";
+        };
+        DocumentSignature: {
+            /**
+             * @description `unsigned` para declarações e documentos anteriores à assinatura digital, `pending` enquanto o provedor não assina, `signed` com a assinatura gravada e `cancelled` quando o documento foi revogado antes de assinar.
+             * @example signed
+             * @enum {string}
+             */
+            status: "unsigned" | "pending" | "signed" | "cancelled";
+            /** Format: date-time */
+            signedAt: string | null;
+            certificate: {
+                /** @example CN=Dra. Helena Duarte:CRM 123456/SP, OU=Certificado de demonstração, O=ICP-Brasil (demonstração), C=BR */
+                subject: string;
+                /** @example AC Demonstração Saúde+ */
+                issuer: string;
+                /** @example 9f2c4e1a7b3d5f6081a2c3d4e5f60718 */
+                serial: string;
+            } | null;
+        };
+        DocumentSignatureCheck: {
+            /**
+             * @description `valid` quando o certificado é da AC fixada, a assinatura confere e o documento não mudou; `invalid` se algo falhar; `unverifiable` quando a API não tem a chave da AC configurada.
+             * @example valid
+             * @enum {string}
+             */
+            status: "unsigned" | "pending" | "cancelled" | "valid" | "invalid" | "unverifiable";
+            /** @description Se o conteúdo atual tem o mesmo resumo SHA-256 que foi assinado; nulo sem assinatura. */
+            intact: boolean | null;
+            /** Format: date-time */
+            signedAt: string | null;
+            certificate: {
+                /** @example CN=Dra. Helena Duarte:CRM 123456/SP, OU=Certificado de demonstração, O=ICP-Brasil (demonstração), C=BR */
+                subject: string;
+                /** @example AC Demonstração Saúde+ */
+                issuer: string;
+                /** @example 9f2c4e1a7b3d5f6081a2c3d4e5f60718 */
+                serial: string;
+            } | null;
+            /**
+             * @description Sempre ambiente de demonstração.
+             * @enum {string|null}
+             */
+            environment: "demonstration" | null;
+        };
+        UpdateUserRequest: {
+            /**
+             * @description Nome completo, de 2 a 120 caracteres.
+             * @example Ana Maria Silva
+             */
+            fullName?: string;
+            /**
+             * @description Telefone com DDD. Números brasileiros sem código do país ganham `+55`; é gravado em E.164. Envie `null` para remover.
+             * @example (11) 98765-4321
+             */
+            phone?: null | "" | string;
+        };
+        IcdCode: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Sistema de codificação.
+             * @example ICD-10
+             * @enum {string}
+             */
+            system: "ICD-10";
+            /**
+             * @description Versão da lista oficial.
+             * @example DATASUS-2008
+             */
+            version: string;
+            /**
+             * @description Código com ponto.
+             * @example I10
+             */
+            code: string;
+            /**
+             * @description Nome oficial em português da lista CID-10 do DATASUS, nos dois idiomas da interface.
+             * @example Hipertensão essencial (primária)
+             */
+            name: string;
+        };
+        IcdCodePage: {
+            items: components["schemas"]["IcdCode"][];
+            page: number;
+            pageSize: number;
+            total: number;
+        };
+        AllergyInput: {
+            /**
+             * @description Substância, alimento ou agente.
+             * @example Dipirona
+             */
+            substance: string;
+            /**
+             * @description Tipo da alergia.
+             * @example medication
+             * @enum {string}
+             */
+            category: "medication" | "food" | "environment" | "other";
+            /**
+             * @description Gravidade da reação.
+             * @example severe
+             * @enum {string}
+             */
+            severity: "mild" | "moderate" | "severe";
+            /**
+             * @description Reação observada. Texto vazio apaga o campo.
+             * @example Urticária e falta de ar.
+             */
+            reaction?: string;
+        };
+        /** @description Campos a mudar; campo ausente fica como está. */
+        AllergyUpdate: {
+            /**
+             * @description Substância, alimento ou agente.
+             * @example Dipirona
+             */
+            substance?: string;
+            /**
+             * @description Tipo da alergia.
+             * @example medication
+             * @enum {string}
+             */
+            category?: "medication" | "food" | "environment" | "other";
+            /**
+             * @description Gravidade da reação.
+             * @example severe
+             * @enum {string}
+             */
+            severity?: "mild" | "moderate" | "severe";
+            /**
+             * @description Reação observada. Texto vazio apaga o campo.
+             * @example Urticária e falta de ar.
+             */
+            reaction?: string;
+        };
+        AllergyStatusInput: {
+            /**
+             * @description `no_known_allergies` registra que o paciente nega alergias (só sem alergias na lista); `unknown` volta para não informado.
+             * @example no_known_allergies
+             * @enum {string}
+             */
+            status: "no_known_allergies" | "unknown";
+        };
+        ProblemInput: {
+            /**
+             * Format: uuid
+             * @description Código CID-10 de `GET /api/icd-codes`.
+             * @example 0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30
+             */
+            icdCodeId: string;
+            /**
+             * @description Hipótese diagnóstica ou diagnóstico confirmado.
+             * @example confirmed
+             * @enum {string}
+             */
+            verification: "hypothesis" | "confirmed";
+            /**
+             * Format: date
+             * @description Início dos sintomas ou do diagnóstico. Não pode ser depois de hoje (fuso de São Paulo).
+             * @example 2025-03-10
+             */
+            onsetOn?: string;
+            /**
+             * Format: uuid
+             * @description Consulta deste paciente com o médico logado em que o problema foi registrado.
+             * @example 0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30
+             */
+            originAppointmentId?: string;
+        };
+        /** @description Campos a mudar; campo ausente fica como está. */
+        ProblemUpdate: {
+            /** @enum {string} */
+            verification?: "hypothesis" | "confirmed";
+            /**
+             * Format: date
+             * @description Início dos sintomas ou do diagnóstico. Não pode ser depois de hoje (fuso de São Paulo).
+             * @example 2025-03-10
+             */
+            onsetOn?: string | null;
+            /**
+             * @description Ativo ou resolvido. Ao resolver, `resolvedOn` vale hoje se não for enviado; ao reativar, a data sai.
+             * @example resolved
+             * @enum {string}
+             */
+            clinicalStatus?: "active" | "resolved";
+            /**
+             * Format: date
+             * @description Data da resolução. Não pode ser depois de hoje (fuso de São Paulo).
+             * @example 2026-11-20
+             */
+            resolvedOn?: string;
+        };
+        MedicationInput: {
+            /**
+             * @description Nome do medicamento.
+             * @example Losartana
+             */
+            name: string;
+            /**
+             * @description Dose. Texto vazio apaga o campo.
+             * @example 50 mg
+             */
+            dose?: string;
+            /**
+             * @description Frequência e modo de uso. Texto vazio apaga o campo.
+             * @example 1 comprimido pela manhã
+             */
+            instructions?: string;
+            /**
+             * Format: date
+             * @description Início do uso. Não pode ser depois de hoje (fuso de São Paulo).
+             * @example 2025-06-01
+             */
+            startedOn?: string;
+        };
+        /** @description Campos a mudar; campo ausente fica como está. */
+        MedicationUpdate: {
+            /**
+             * @description Nome do medicamento.
+             * @example Losartana
+             */
+            name?: string;
+            /**
+             * @description Dose. Texto vazio apaga o campo.
+             * @example 50 mg
+             */
+            dose?: string;
+            /**
+             * @description Frequência e modo de uso. Texto vazio apaga o campo.
+             * @example 1 comprimido pela manhã
+             */
+            instructions?: string;
+            /**
+             * Format: date
+             * @description Início do uso. Não pode ser depois de hoje (fuso de São Paulo).
+             * @example 2025-06-01
+             */
+            startedOn?: string | null;
+            /**
+             * @description Em uso ou suspenso. Ao suspender, `stoppedOn` vale hoje se não for enviado; ao voltar ao uso, a data sai.
+             * @example stopped
+             * @enum {string}
+             */
+            status?: "in_use" | "stopped";
+            /**
+             * Format: date
+             * @description Data da suspensão. Não pode ser depois de hoje (fuso de São Paulo).
+             * @example 2026-11-20
+             */
+            stoppedOn?: string;
+        };
+        Allergy: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Substância.
+             * @example Dipirona
+             */
+            substance: string;
+            /**
+             * @description Tipo da alergia.
+             * @example medication
+             * @enum {string}
+             */
+            category: "medication" | "food" | "environment" | "other";
+            /**
+             * @description Gravidade da reação.
+             * @example severe
+             * @enum {string}
+             */
+            severity: "mild" | "moderate" | "severe";
+            /** @description Reação observada. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            reaction: string | null;
+            /**
+             * @description Quem registrou: o próprio paciente (relato) ou um médico.
+             * @example patient
+             * @enum {string}
+             */
+            source: "patient" | "doctor";
+            /** @description Quem registrou. */
+            recordedBy: {
+                /** Format: uuid */
+                id: string;
+                /** @example Ana Maria Silva */
+                fullName: string;
+            };
+            /**
+             * @description Médico que confirmou; relatos do paciente ficam nulos até a confirmação. Registros de médico nascem confirmados.
+             * @example {
+             *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+             *       "fullName": "Dr. Carlos Mendes"
+             *     }
+             */
+            confirmedBy: {
+                /** Format: uuid */
+                id: string;
+                /** @example Ana Maria Silva */
+                fullName: string;
+            } | null;
+            /** Format: date-time */
+            confirmedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        Medication: {
+            /** Format: uuid */
+            id: string;
+            /** @example Losartana */
+            name: string;
+            /** @example 50 mg */
+            dose: string | null;
+            /** @description Frequência e modo de uso. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+            instructions: string | null;
+            /** Format: date */
+            startedOn: string | null;
+            /**
+             * @example in_use
+             * @enum {string}
+             */
+            status: "in_use" | "stopped";
+            /** Format: date */
+            stoppedOn: string | null;
+            /**
+             * @description Quem registrou: o próprio paciente (relato) ou um médico.
+             * @example patient
+             * @enum {string}
+             */
+            source: "patient" | "doctor";
+            /** @description Quem registrou. */
+            recordedBy: {
+                /** Format: uuid */
+                id: string;
+                /** @example Ana Maria Silva */
+                fullName: string;
+            };
+            /**
+             * @description Médico que confirmou; relatos do paciente ficam nulos até a confirmação. Registros de médico nascem confirmados.
+             * @example {
+             *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+             *       "fullName": "Dr. Carlos Mendes"
+             *     }
+             */
+            confirmedBy: {
+                /** Format: uuid */
+                id: string;
+                /** @example Ana Maria Silva */
+                fullName: string;
+            } | null;
+            /** Format: date-time */
+            confirmedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        Problem: {
+            /** Format: uuid */
+            id: string;
+            icd: components["schemas"]["IcdCode"];
+            /**
+             * @example active
+             * @enum {string}
+             */
+            clinicalStatus: "active" | "resolved";
+            /** Format: date */
+            resolvedOn: string | null;
+            /**
+             * @example confirmed
+             * @enum {string}
+             */
+            verification: "hypothesis" | "confirmed";
+            /** Format: date */
+            onsetOn: string | null;
+            /**
+             * @example {
+             *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+             *       "fullName": "Dr. Carlos Mendes"
+             *     }
+             */
+            recordedBy: {
+                /** Format: uuid */
+                id: string;
+                /** @example Ana Maria Silva */
+                fullName: string;
+            };
+            /**
+             * Format: uuid
+             * @description Consulta em que foi registrado.
+             */
+            originAppointmentId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AllergyPage: {
+            items: components["schemas"]["Allergy"][];
+            page: number;
+            pageSize: number;
+            total: number;
+        };
+        ProblemPage: {
+            items: components["schemas"]["Problem"][];
+            page: number;
+            pageSize: number;
+            total: number;
+        };
+        MedicationPage: {
+            items: components["schemas"]["Medication"][];
+            page: number;
+            pageSize: number;
+            total: number;
+        };
+        AllergyStatus: {
+            /**
+             * @description Situação de alergias: tem alergias na lista (`has_allergies`), nega alergias (`no_known_allergies`) ou não informado (`unknown`), diferente de uma lista vazia.
+             * @example has_allergies
+             * @enum {string}
+             */
+            state: "has_allergies" | "no_known_allergies" | "unknown";
+        };
+        ClinicalSummary: {
+            allergies: {
+                /**
+                 * @description Situação de alergias: tem alergias na lista (`has_allergies`), nega alergias (`no_known_allergies`) ou não informado (`unknown`), diferente de uma lista vazia.
+                 * @example has_allergies
+                 * @enum {string}
+                 */
+                state: "has_allergies" | "no_known_allergies" | "unknown";
+                /** @description Alergias, as graves primeiro. */
+                items: components["schemas"]["Allergy"][];
+            };
+            /** @description Problemas ativos, separados por verificação. */
+            problems: {
+                /** @description Problemas ativos confirmados. */
+                confirmed: components["schemas"]["Problem"][];
+                /** @description Hipóteses diagnósticas ativas. */
+                hypotheses: components["schemas"]["Problem"][];
+            };
+            /** @description Medicamentos em uso. */
+            medications: components["schemas"]["Medication"][];
+            pending: {
+                /** @description Exames pedidos que ainda não têm resultado. */
+                examRequests: {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    appointmentId: string;
+                    examType: {
+                        /** Format: uuid */
+                        id: string;
+                        /**
+                         * @description `lab` para exames laboratoriais, `imaging` para imagem.
+                         * @enum {string}
+                         */
+                        kind: "lab" | "imaging";
+                        /**
+                         * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                         * @example Hemograma
+                         */
+                        name: string;
+                    };
+                    /**
+                     * @example {
+                     *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+                     *       "fullName": "Dr. Carlos Mendes"
+                     *     }
+                     */
+                    doctor: {
+                        /** Format: uuid */
+                        id: string;
+                        /** @example Ana Maria Silva */
+                        fullName: string;
+                    };
+                    /** Format: date-time */
+                    requestedAt: string;
+                    /**
+                     * @description Em aberto, agendado ou realizado aguardando o resultado.
+                     * @example requested
+                     * @enum {string}
+                     */
+                    status: "requested" | "scheduled" | "awaiting_result";
+                    /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                    note: string | null;
+                }[];
+                /** @description Retornos sugeridos ainda não agendados, do prazo mais próximo. */
+                followUps: {
+                    /** Format: uuid */
+                    id: string;
+                    /**
+                     * @example {
+                     *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+                     *       "fullName": "Dr. Carlos Mendes"
+                     *     }
+                     */
+                    doctor: {
+                        /** Format: uuid */
+                        id: string;
+                        /** @example Ana Maria Silva */
+                        fullName: string;
+                    };
+                    specialty: {
+                        /** Format: uuid */
+                        id: string;
+                        /**
+                         * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                         * @example Cardiologia
+                         */
+                        name: string;
+                    };
+                    /** Format: date */
+                    dueOn: string;
+                    /** @description Se o prazo já passou. */
+                    overdue: boolean;
+                    /** @description Observação do médico. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                    note: string | null;
+                }[];
+            };
+            /** @description Última consulta concluída com qualquer médico; nula se nunca houve. */
+            lastVisit: {
+                /** Format: uuid */
+                appointmentId: string;
+                /** Format: date-time */
+                startsAt: string;
+                /**
+                 * @example {
+                 *       "id": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
+                 *       "fullName": "Dr. Carlos Mendes"
+                 *     }
+                 */
+                doctor: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @example Ana Maria Silva */
+                    fullName: string;
+                };
+                specialty: {
+                    /** Format: uuid */
+                    id: string;
+                    /**
+                     * @description Nome no idioma da requisição (`Accept-Language`): a tradução revisada quando existe, senão o texto original.
+                     * @example Cardiologia
+                     */
+                    name: string;
+                };
+                own: boolean;
+                /** @description Evolução; nula sem registro ou quando o médico não pode lê-la. */
+                note: {
+                    /** @description Queixa principal. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                    chiefComplaint: string | null;
+                    /** @description Achados. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                    findings: string | null;
+                    /** @description Conduta. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                    plan: string | null;
+                    /** @description Orientações ao paciente. Vem no idioma da requisição (`Accept-Language`): texto escrito em outro idioma chega com tradução automática feita no próprio servidor (uma tradução revisada vence a automática) ou, se a tradução não estiver disponível, no original. */
+                    patientInstructions: string | null;
+                } | null;
+                /** @description Se existe evolução que o médico logado não pode ler (regra de `GET /api/appointments/{id}/record`). */
+                noteHidden: boolean;
+            } | null;
+        };
+        PatientHealth: {
+            allergies: {
+                /**
+                 * @description Situação de alergias: tem alergias na lista (`has_allergies`), nega alergias (`no_known_allergies`) ou não informado (`unknown`), diferente de uma lista vazia.
+                 * @example has_allergies
+                 * @enum {string}
+                 */
+                state: "has_allergies" | "no_known_allergies" | "unknown";
+                /** @description Alergias, as graves primeiro. */
+                items: components["schemas"]["Allergy"][];
+            };
+            /** @description Problemas ativos confirmados pelos médicos. */
+            problems: components["schemas"]["Problem"][];
+            /** @description Medicamentos em uso. */
+            medications: components["schemas"]["Medication"][];
+        };
     };
     responses: never;
     parameters: {
@@ -7637,7 +8778,7 @@ export interface operations {
                 /** @description Último dia, incluído, no fuso de São Paulo. */
                 to?: string;
                 /** @description Só registros desta ação, entre as do catálogo. */
-                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "user.data_exported" | "user.anonymized" | "patient_chart.read" | "unit_closure.created" | "unit_closure.deleted" | "unit_closure.bookings_cancelled" | "clinical_document.issued" | "clinical_document.revoked" | "clinical_document.read" | "clinical_note.created" | "clinical_note.updated" | "clinical_note.read" | "appointment.arrived" | "appointment.arrival_undone" | "appointment.started";
+                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "user.data_exported" | "user.anonymized" | "patient_chart.read" | "unit_closure.created" | "unit_closure.deleted" | "unit_closure.bookings_cancelled" | "clinical_document.issued" | "clinical_document.revoked" | "clinical_document.read" | "clinical_note.created" | "clinical_note.updated" | "clinical_note.read" | "allergy.created" | "allergy.updated" | "allergy.confirmed" | "allergy.removed" | "allergy_statement.updated" | "problem.created" | "problem.updated" | "problem.removed" | "medication.created" | "medication.updated" | "medication.confirmed" | "medication.removed" | "clinical_document.signed" | "appointment.arrived" | "appointment.arrival_undone" | "appointment.started";
                 /** @description Só ações feitas por esta conta. */
                 actorId?: string;
                 /** @description Só registros deste tipo de item, como `user`, `unit` ou `settings`. */
@@ -8551,7 +9692,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["UpdateProfileRequest"];
+                "application/json": components["schemas"]["UpdateUserRequest"];
             };
         };
         responses: {
@@ -10586,7 +11727,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), unidade fechada no dia (`UNIT_CLOSED`), limite de agendamentos ativos (`ACTIVE_LIMIT`), especialidade que o médico não atende (`SPECIALTY_MISMATCH`), consulta consigo mesmo (`SELF_BOOKING`), retorno sugerido que não está em aberto (`FOLLOW_UP_UNAVAILABLE`) ou consulta de retorno com outro tipo (`FOLLOW_UP_VISIT_TYPE`). */
+            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), unidade fechada no dia (`UNIT_CLOSED`), limite de agendamentos ativos (`ACTIVE_LIMIT`), especialidade que o médico não atende (`SPECIALTY_MISMATCH`), consulta consigo mesmo (`SELF_BOOKING`), retorno sugerido que não está em aberto (`FOLLOW_UP_UNAVAILABLE`) ou consulta de retorno com outro tipo (`FOLLOW_UP_VISIT_TYPE`). Conta sem CPF, sexo ou data de nascimento não agenda (`PATIENT_IDENTITY_INCOMPLETE`); veja `identityComplete` em `GET /api/me`. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -14958,7 +16099,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), unidade fechada no dia (`UNIT_CLOSED`), limite de agendamentos ativos (`ACTIVE_LIMIT`) ou pedido de exame que não está em aberto (`EXAM_REQUEST_UNAVAILABLE`). */
+            /** @description Vaga inexistente (`OUTSIDE_AVAILABILITY`), unidade fechada no dia (`UNIT_CLOSED`), limite de agendamentos ativos (`ACTIVE_LIMIT`) ou pedido de exame que não está em aberto (`EXAM_REQUEST_UNAVAILABLE`). Conta sem CPF, sexo ou data de nascimento não agenda (`PATIENT_IDENTITY_INCOMPLETE`); veja `identityComplete` em `GET /api/me`. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -17326,7 +18467,7 @@ export interface operations {
                     "application/json": components["schemas"]["LoginResponse"];
                 };
             };
-            /** @description Dados inválidos, ou link inválido, usado ou vencido, ou e-mail que já tem conta (`INVALID_VERIFICATION_TOKEN`). */
+            /** @description Dados inválidos, ou link inválido, usado ou vencido, ou e-mail ou CPF que já tem conta (`INVALID_VERIFICATION_TOKEN`). */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -18189,6 +19330,24 @@ export interface operations {
                      * @example {
                      *       "message": "Sua sessão expirou. Entre novamente.",
                      *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description CPF já usado em outra conta (`CPF_UNAVAILABLE`, sem dizer qual) ou diferente do CPF já salvo (`CPF_LOCKED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este CPF não pode ser usado nesta conta. Se ele é seu, fale com a equipe da clínica.",
+                     *       "code": "CPF_UNAVAILABLE",
+                     *       "fields": {
+                     *         "cpf": "Este CPF não pode ser usado nesta conta. Se ele é seu, fale com a equipe da clínica."
+                     *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -19347,13 +20506,15 @@ export interface operations {
             };
         };
     };
-    listDoctorPatientTimeline: {
+    listDoctorPatientEncounters: {
         parameters: {
             query?: {
-                /** @description O `nextCursor` da resposta anterior, para buscar os registros mais antigos. Valor opaco. */
+                /** @description O `nextCursor` da resposta anterior, para buscar os itens mais antigos. Valor opaco. */
                 cursor?: string;
-                /** @description Quantos registros por resposta, de 1 a 10. */
+                /** @description Quantos itens por resposta, de 1 a 10. */
                 limit?: number;
+                /** @description Quais atendimentos: todos (`all`), só as consultas com o médico logado (`mine`) ou só as consultas nas especialidades dele (`specialties`). Os filtros `mine` e `specialties` deixam de fora os exames. */
+                filter?: "all" | "mine" | "specialties";
             };
             header?: {
                 /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
@@ -19366,13 +20527,123 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Página da linha do tempo. */
+            /** @description Página de atendimentos. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PatientTimelinePage"];
+                    "application/json": components["schemas"]["PatientEncounterPage"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listDoctorPatientExams: {
+        parameters: {
+            query?: {
+                /** @description O `nextCursor` da resposta anterior, para buscar os itens mais antigos. Valor opaco. */
+                cursor?: string;
+                /** @description Quantos itens por resposta, de 1 a 10. */
+                limit?: number;
+                /** @description Filtra pela etapa: pedido em aberto (`requested`), agendado ou realizado sem resultado (`scheduled`) ou com resultado (`resulted`). */
+                status?: "all" | "requested" | "scheduled" | "resulted";
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de exames. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientChartExamPage"];
                 };
             };
             /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
@@ -21205,6 +22476,24 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Conflito com o estado atual (`SIGNATURE_PENDING`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Esta receita de controle especial fica disponível depois da assinatura digital do médico.",
+                     *       "code": "SIGNATURE_PENDING",
+                     *       "fields": {
+                     *         "_root": "Esta receita de controle especial fica disponível depois da assinatura digital do médico."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
             429: {
                 headers: {
@@ -22159,6 +23448,3359 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CarePlan"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getSignatureRequests: {
+        parameters: {
+            query?: {
+                /** @description Quantos pedidos devolver, de 1 a 50. */
+                limit?: number;
+                /** @description Continua a fila depois deste `documentId`, para pular pedidos que o provedor não conseguiu assinar. */
+                after?: string;
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pedidos pendentes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignatureRequests"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Chave de API ausente, inválida ou revogada (`INVALID_API_KEY`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Chave de API ausente, inválida ou revogada.",
+                     *       "code": "INVALID_API_KEY"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    submitDocumentSignature: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DocumentSignatureRequest"];
+            };
+        };
+        responses: {
+            /** @description Reenvio sem efeito. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSignatureReceipt"];
+                };
+            };
+            /** @description Assinatura aceita. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSignatureReceipt"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Chave de API ausente, inválida ou revogada (`INVALID_API_KEY`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Chave de API ausente, inválida ou revogada.",
+                     *       "code": "INVALID_API_KEY"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Nenhum pedido de assinatura tem este documentId.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ALREADY_SIGNED`, `DOCUMENT_REVOKED`, `DOCUMENT_ALTERED`, `CERTIFICATE_REUSED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este documento já foi assinado com outra assinatura.",
+                     *       "code": "ALREADY_SIGNED",
+                     *       "fields": {
+                     *         "signature": "Este documento já foi assinado com outra assinatura."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Certificado fora da AC fixada (`INVALID_CERTIFICATE`), de outro titular (`SIGNER_MISMATCH`), horário fora do intervalo (`SIGNED_AT_OUT_OF_RANGE`) ou assinatura que não confere (`INVALID_SIGNATURE`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A assinatura não confere com o resumo do documento e o certificado.",
+                     *       "code": "INVALID_SIGNATURE",
+                     *       "fields": {
+                     *         "signature": "A assinatura não confere com o resumo do documento e o certificado."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A chave pública da AC não está configurada (`SIGNING_NOT_CONFIGURED`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A verificação de assinaturas não está configurada nesta API.",
+                     *       "code": "SIGNING_NOT_CONFIGURED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getClinicalSummary: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumo clínico. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClinicalSummary"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listPatientAllergies: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de alergias. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllergyPage"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createPatientAllergy: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AllergyInput"];
+            };
+        };
+        responses: {
+            /** @description Alergia registrada. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Allergy"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ALLERGY_DUPLICATE`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Esta alergia já está na lista do paciente.",
+                     *       "code": "ALLERGY_DUPLICATE",
+                     *       "fields": {
+                     *         "substance": "Esta alergia já está na lista do paciente."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    removePatientAllergy: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Registro removido. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Registro não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updatePatientAllergy: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AllergyUpdate"];
+            };
+        };
+        responses: {
+            /** @description Alergia atualizada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Allergy"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Registro não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ALLERGY_DUPLICATE`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Esta alergia já está na lista do paciente.",
+                     *       "code": "ALLERGY_DUPLICATE",
+                     *       "fields": {
+                     *         "substance": "Esta alergia já está na lista do paciente."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    confirmPatientAllergy: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Alergia confirmada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Allergy"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Registro não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    setPatientAllergyStatus: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AllergyStatusInput"];
+            };
+        };
+        responses: {
+            /** @description Situação de alergias. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllergyStatus"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ALLERGIES_RECORDED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O paciente tem alergias na lista. Remova-as antes de marcar que ele nega alergias.",
+                     *       "code": "ALLERGIES_RECORDED",
+                     *       "fields": {
+                     *         "status": "O paciente tem alergias na lista. Remova-as antes de marcar que ele nega alergias."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listPatientProblems: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Só problemas nesta situação. */
+                status?: "active" | "resolved";
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de problemas. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemPage"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createPatientProblem: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ProblemInput"];
+            };
+        };
+        responses: {
+            /** @description Problema registrado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`PROBLEM_DUPLICATE`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este problema já está ativo na lista do paciente.",
+                     *       "code": "PROBLEM_DUPLICATE",
+                     *       "fields": {
+                     *         "icdCodeId": "Este problema já está ativo na lista do paciente."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Código CID-10 inexistente (`ICD_CODE_UNAVAILABLE`), consulta de origem de outro paciente ou médico (`ORIGIN_APPOINTMENT_UNAVAILABLE`) ou data depois de hoje (`DATE_IN_FUTURE`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Código CID-10 não encontrado. Busque o código de novo.",
+                     *       "code": "ICD_CODE_UNAVAILABLE",
+                     *       "fields": {
+                     *         "icdCodeId": "Código CID-10 não encontrado. Busque o código de novo."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    removePatientProblem: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Registro removido. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Registro não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updatePatientProblem: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ProblemUpdate"];
+            };
+        };
+        responses: {
+            /** @description Problema atualizado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Registro não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`PROBLEM_DUPLICATE`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este problema já está ativo na lista do paciente.",
+                     *       "code": "PROBLEM_DUPLICATE",
+                     *       "fields": {
+                     *         "icdCodeId": "Este problema já está ativo na lista do paciente."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Data depois de hoje (`DATE_IN_FUTURE`), fim antes do início (`DATE_ORDER`) ou data de fim num registro ainda aberto (`END_DATE_WITHOUT_CLOSE`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A data não pode ser depois de hoje.",
+                     *       "code": "DATE_IN_FUTURE",
+                     *       "fields": {
+                     *         "_root": "A data não pode ser depois de hoje."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listPatientMedications: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Só medicamentos nesta situação. */
+                status?: "in_use" | "stopped";
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de medicamentos. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MedicationPage"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createPatientMedication: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MedicationInput"];
+            };
+        };
+        responses: {
+            /** @description Medicamento registrado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Medication"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Data depois de hoje (`DATE_IN_FUTURE`), fim antes do início (`DATE_ORDER`) ou data de fim num registro ainda aberto (`END_DATE_WITHOUT_CLOSE`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A data não pode ser depois de hoje.",
+                     *       "code": "DATE_IN_FUTURE",
+                     *       "fields": {
+                     *         "_root": "A data não pode ser depois de hoje."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    removePatientMedication: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Registro removido. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Registro não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updatePatientMedication: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MedicationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Medicamento atualizado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Medication"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Registro não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Data depois de hoje (`DATE_IN_FUTURE`), fim antes do início (`DATE_ORDER`) ou data de fim num registro ainda aberto (`END_DATE_WITHOUT_CLOSE`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A data não pode ser depois de hoje.",
+                     *       "code": "DATE_IN_FUTURE",
+                     *       "fields": {
+                     *         "_root": "A data não pode ser depois de hoje."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    confirmPatientMedication: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                patientId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Medicamento confirmado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Medication"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem o perfil de médico (`FORBIDDEN`) ou sem vínculo de atendimento com o paciente (`FORBIDDEN_NO_LINK`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você só vê o histórico de um paciente com quem tem um pedido de consulta a confirmar ou uma consulta confirmada ou concluída nos últimos 30 dias.",
+                     *       "code": "FORBIDDEN_NO_LINK"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Registro não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getMyHealth: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Minha saúde. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientHealth"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reportMyAllergy: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AllergyInput"];
+            };
+        };
+        responses: {
+            /** @description Alergia relatada. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Allergy"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ALLERGY_DUPLICATE`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Esta alergia já está na lista do paciente.",
+                     *       "code": "ALLERGY_DUPLICATE",
+                     *       "fields": {
+                     *         "substance": "Esta alergia já está na lista do paciente."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    removeMyAllergy: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Registro removido. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Registro não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ENTRY_CONFIRMED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este registro já foi confirmado por um médico e não pode mais ser mudado pelo paciente.",
+                     *       "code": "ENTRY_CONFIRMED",
+                     *       "fields": {
+                     *         "_root": "Este registro já foi confirmado por um médico e não pode mais ser mudado pelo paciente."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateMyAllergy: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AllergyUpdate"];
+            };
+        };
+        responses: {
+            /** @description Alergia atualizada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Allergy"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Registro não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ENTRY_CONFIRMED`, `ALLERGY_DUPLICATE`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este registro já foi confirmado por um médico e não pode mais ser mudado pelo paciente.",
+                     *       "code": "ENTRY_CONFIRMED",
+                     *       "fields": {
+                     *         "_root": "Este registro já foi confirmado por um médico e não pode mais ser mudado pelo paciente."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    setMyAllergyStatus: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AllergyStatusInput"];
+            };
+        };
+        responses: {
+            /** @description Situação de alergias. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllergyStatus"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ALLERGIES_RECORDED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O paciente tem alergias na lista. Remova-as antes de marcar que ele nega alergias.",
+                     *       "code": "ALLERGIES_RECORDED",
+                     *       "fields": {
+                     *         "status": "O paciente tem alergias na lista. Remova-as antes de marcar que ele nega alergias."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reportMyMedication: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MedicationInput"];
+            };
+        };
+        responses: {
+            /** @description Medicamento relatado. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Medication"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Data depois de hoje (`DATE_IN_FUTURE`), fim antes do início (`DATE_ORDER`) ou data de fim num registro ainda aberto (`END_DATE_WITHOUT_CLOSE`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A data não pode ser depois de hoje.",
+                     *       "code": "DATE_IN_FUTURE",
+                     *       "fields": {
+                     *         "_root": "A data não pode ser depois de hoje."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    removeMyMedication: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Registro removido. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Registro não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ENTRY_CONFIRMED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este registro já foi confirmado por um médico e não pode mais ser mudado pelo paciente.",
+                     *       "code": "ENTRY_CONFIRMED",
+                     *       "fields": {
+                     *         "_root": "Este registro já foi confirmado por um médico e não pode mais ser mudado pelo paciente."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateMyMedication: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MedicationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Medicamento atualizado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Medication"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Sua sessão expirou. Entre novamente.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A conta não tem o perfil exigido (`FORBIDDEN`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Você não tem acesso a esta área.",
+                     *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Registro não encontrado.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflito com o estado atual (`ENTRY_CONFIRMED`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Este registro já foi confirmado por um médico e não pode mais ser mudado pelo paciente.",
+                     *       "code": "ENTRY_CONFIRMED",
+                     *       "fields": {
+                     *         "_root": "Este registro já foi confirmado por um médico e não pode mais ser mudado pelo paciente."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Data depois de hoje (`DATE_IN_FUTURE`), fim antes do início (`DATE_ORDER`) ou data de fim num registro ainda aberto (`END_DATE_WITHOUT_CLOSE`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "A data não pode ser depois de hoje.",
+                     *       "code": "DATE_IN_FUTURE",
+                     *       "fields": {
+                     *         "_root": "A data não pode ser depois de hoje."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    searchIcdCodes: {
+        parameters: {
+            query: {
+                page?: number;
+                pageSize?: number;
+                /** @description Começo do código (com ou sem ponto, como `I10`, `E11.9` ou `e119`) ou parte do nome, sem distinguir acentos nem maiúsculas. */
+                search: string;
+            };
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de códigos. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IcdCodePage"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Sem sessão ou com sessão expirada (`UNAUTHENTICATED`). */

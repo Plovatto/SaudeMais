@@ -2,6 +2,7 @@ import type { IconType } from 'react-icons';
 import {
   LuBuilding2,
   LuCalendarOff,
+  LuClipboardList,
   LuDoorOpen,
   LuFileHeart,
   LuFlaskConical,
@@ -41,6 +42,7 @@ type AreaKey =
   | 'closures'
   | 'clinicalDocuments'
   | 'clinicalNotes'
+  | 'clinicalLists'
   | 'visits';
 
 const auditArea = <const Subjects extends readonly Subject[]>(
@@ -63,6 +65,12 @@ export const AUDIT_AREAS = [
   auditArea('closures', LuCalendarOff, 'warning', ['unit_closure']),
   auditArea('clinicalDocuments', LuFileHeart, 'success', ['clinical_document']),
   auditArea('clinicalNotes', LuNotebookPen, 'accent', ['clinical_note']),
+  auditArea('clinicalLists', LuClipboardList, 'danger', [
+    'allergy',
+    'allergy_statement',
+    'problem',
+    'medication',
+  ]),
   auditArea('visits', LuDoorOpen, 'info', ['appointment']),
 ] as const;
 
@@ -117,6 +125,19 @@ const ACTIONS = Object.keys({
   'clinical_note.created': true,
   'clinical_note.updated': true,
   'clinical_note.read': true,
+  'clinical_document.signed': true,
+  'allergy.created': true,
+  'allergy.updated': true,
+  'allergy.confirmed': true,
+  'allergy.removed': true,
+  'allergy_statement.updated': true,
+  'problem.created': true,
+  'problem.updated': true,
+  'problem.removed': true,
+  'medication.created': true,
+  'medication.updated': true,
+  'medication.confirmed': true,
+  'medication.removed': true,
   'appointment.arrived': true,
   'appointment.arrival_undone': true,
   'appointment.started': true,
@@ -140,6 +161,9 @@ const ENTITIES = [
   'unit_closure',
   'clinical_document',
   'clinical_note',
+  'allergy',
+  'problem',
+  'medication',
   'appointment',
 ] as const;
 

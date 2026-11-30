@@ -1,8 +1,9 @@
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { LuHeart } from 'react-icons/lu';
-import { Reveal, ScaleIcon, SectionCard, Skeleton, Swap } from '@components/ui';
+import { Reveal, ScaleIcon, SectionCard, SectionLink, Skeleton, Swap } from '@components/ui';
 import { tile } from '@components/ui/styles';
+import { MY_HEALTH_PATH } from '@constants/areas';
 import { formatAgo, formatDateTime } from '@lib/date';
 import { formatMeasurement, formatPressure } from '@lib/number';
 import type { PatientHome } from './patient-home-api';
@@ -30,7 +31,10 @@ export function HealthSummary({ metrics }: { metrics: HomeMetrics | undefined })
   const { t } = useTranslation('patientHome');
   const items = measures(t, metrics ?? {});
   return (
-    <SectionCard title={t('health.title')}>
+    <SectionCard
+      title={t('health.title')}
+      action={<SectionLink to={MY_HEALTH_PATH}>{t('health.open')}</SectionLink>}
+    >
       <Swap state={metrics ? 'ready' : 'loading'}>
         <ul className="divide-border flex flex-col divide-y">
           {items.map(({ label, icon, reading }) => (

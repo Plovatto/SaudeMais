@@ -3,12 +3,18 @@ import { useTranslation } from 'react-i18next';
 import { LuLock } from 'react-icons/lu';
 import { Button, SectionCard } from '@components/ui';
 import { ghostEnd } from '@components/ui/styles';
+import { sexLabels } from '@constants/sexes';
 import type { CurrentUser } from '@lib/auth/useSession';
+import { formatCpf } from '@lib/cpf';
 import { birthDateText, phoneText } from './profile-text';
 
-function Missing() {
-  const { t } = useTranslation(['profile', 'common']);
-  return <span className="text-text-muted font-normal">{t('personal.missing')}</span>;
+function Missing({ required = false }: { required?: boolean }) {
+  const { t } = useTranslation(['profile', 'identity']);
+  return required ? (
+    <span className="text-warning-text font-medium">{t('identity:section.missing')}</span>
+  ) : (
+    <span className="text-text-muted font-normal">{t('personal.missing')}</span>
+  );
 }
 
 function Row({ label, value, extra }: { label: string; value: ReactNode; extra?: ReactNode }) {
@@ -27,12 +33,12 @@ function Row({ label, value, extra }: { label: string; value: ReactNode; extra?:
 
 export interface PersonalDataSectionProps {
   user: CurrentUser;
-  withBirthDate: boolean;
+  withIdentity: boolean;
   onEdit: () => void;
 }
 
-export function PersonalDataSection({ user, withBirthDate, onEdit }: PersonalDataSectionProps) {
-  const { t } = useTranslation(['profile', 'common']);
+export function PersonalDataSection({ user, withIdentity, onEdit }: PersonalDataSectionProps) {
+  const { t } = useTranslation(['profile', 'common', 'identity']);
   return (
     <SectionCard
       title={t('personal.title')}
@@ -66,15 +72,27 @@ export function PersonalDataSection({ user, withBirthDate, onEdit }: PersonalDat
           label={t('common:fields.phone')}
           value={<span className="tabular-nums">{phoneText(user.phone) ?? <Missing />}</span>}
         />
-        {withBirthDate && (
-          <Row
-            label={t('personal.birthDate')}
-            value={
-              <span className="tabular-nums">
-                {user.birthDate ? birthDateText(user.birthDate) : <Missing />}
-              </span>
-            }
-          />
+        {withIdentity && (
+          <>
+            <Row
+              label={t('identity:fields.cpf')}
+              value={
+                <span className="tabular-nums">{user.cpf ? formatCpf(user.cpf) : <Missing required />}</span>
+              }
+            />
+            <Row
+              label={t('identity:fields.sex')}
+              value={user.sex ? sexLabels[user.sex] : <Missing required />}
+            />
+            <Row
+              label={t('personal.birthDate')}
+              value={
+                <span className="tabular-nums">
+                  {user.birthDate ? birthDateText(user.birthDate) : <Missing required />}
+                </span>
+              }
+            />
+          </>
         )}
       </dl>
     </SectionCard>

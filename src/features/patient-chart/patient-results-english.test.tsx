@@ -8,7 +8,7 @@ import { i18n } from '@lib/i18n';
 
 const PATIENT = '0190c2a0-0000-7000-8000-0000000000aa';
 const PATH = `/api/doctor/patients/${PATIENT}/exam-results`;
-const PAGE = `/medico/pacientes/${PATIENT}/exames`;
+const PAGE = `/medico/pacientes/${PATIENT}/exames?vista=resultados`;
 
 const result: ExamResult = {
   booking: {

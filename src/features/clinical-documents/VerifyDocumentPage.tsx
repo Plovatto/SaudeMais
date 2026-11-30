@@ -7,7 +7,10 @@ import {
   LuCalendar,
   LuFileText,
   LuHash,
+  LuHourglass,
+  LuIdCard,
   LuSearch,
+  LuShieldAlert,
   LuShieldQuestion,
   LuShieldX,
   LuStethoscope,
@@ -23,6 +26,7 @@ import { formatCivilDate, middayOf } from '@lib/date';
 import { i18n } from '@lib/i18n';
 import { queryKeys } from '@lib/query-keys';
 import { documentsApi, type DocumentVerification } from '@components/clinical-documents/documents-api';
+import { SignatureVerdict } from './SignatureVerdict';
 
 export const CODE_PARAM = 'codigo';
 
@@ -47,6 +51,18 @@ const OUTCOMES = {
     title: 'verify.revoked',
     text: 'verify.revokedText',
   },
+  tampered: {
+    icon: <LuShieldAlert />,
+    tone: softTones.danger,
+    title: 'verify.tampered',
+    text: 'verify.tamperedText',
+  },
+  awaiting: {
+    icon: <LuHourglass />,
+    tone: softTones.warning,
+    title: 'verify.awaiting',
+    text: 'verify.awaitingText',
+  },
   notFound: {
     icon: <LuShieldQuestion />,
     tone: softTones.neutral,
@@ -56,6 +72,16 @@ const OUTCOMES = {
 } as const;
 
 type Outcome = keyof typeof OUTCOMES;
+
+const SIGNATURE_OUTCOMES: Partial<Record<DocumentVerification['signature']['status'], Outcome>> = {
+  invalid: 'tampered',
+  pending: 'awaiting',
+};
+
+function outcomeOf(verification: DocumentVerification): Outcome {
+  if (verification.status === 'revoked') return 'revoked';
+  return SIGNATURE_OUTCOMES[verification.signature.status] ?? 'valid';
+}
 
 function ResultCard({
   outcome,
@@ -110,9 +136,22 @@ function ResultCard({
               value: doctor.fullName,
               hint: `${doctor.council} ${doctor.registryNumber}/${doctor.registryUf}`,
             },
+            ...(verification.patientCpf
+              ? [
+                  {
+                    key: 'cpf',
+                    icon: <LuIdCard />,
+                    label: t('verify.patientCpf'),
+                    boxed: false,
+                    value: verification.patientCpf,
+                    hint: t('verify.patientCpfHint'),
+                  },
+                ]
+              : []),
           ]}
         />
       )}
+      {verification && <SignatureVerdict className={stagger(4)} signature={verification.signature} />}
     </Card>
   );
 }
@@ -141,7 +180,7 @@ export function VerifyDocumentPage() {
   const state = !valid
     ? 'idle'
     : data
-      ? data.status
+      ? outcomeOf(data)
       : notFound
         ? 'notFound'
         : verification.isError
@@ -185,7 +224,7 @@ export function VerifyDocumentPage() {
         <div aria-live="polite" aria-busy={state === 'loading'}>
           <Swap state={`${state}:${code}`}>
             {state === 'loading' && <Skeleton className="rounded-card h-40" />}
-            {(state === 'valid' || state === 'revoked' || state === 'notFound') && (
+            {state !== 'idle' && state !== 'loading' && state !== 'error' && (
               <ResultCard outcome={state} verification={data} />
             )}
             {state === 'error' && (

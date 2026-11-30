@@ -463,7 +463,9 @@
   },
   "integrations": {
     "title": "Integrações",
-    "description": "Chaves de API para o laboratório enviar resultados de exame.",
+    "description": "Chaves de API para o laboratório enviar resultados de exame e para o provedor de assinatura digital assinar receitas e atestados.",
+    "scopeLegend": "O que a chave pode fazer",
+    "scopes": { "lab": "Laboratório", "signature": "Assinatura digital" },
     "add": "Adicionar integração",
     "create": "Nova integração",
     "pages": "Páginas de integrações",
