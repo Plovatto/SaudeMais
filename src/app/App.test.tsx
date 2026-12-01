@@ -10,23 +10,26 @@ function renderAt(path: string, basename?: string, signedIn = true) {
   return renderApp(path, { ...(basename && { basename }), ...(signedIn && { signedInAs: ALL_ROLES }) });
 }
 
-async function navigation(name: string) {
+async function navigationElement(name: string) {
   const [nav] = await screen.findAllByRole('navigation', { name });
   if (!nav) throw new Error(`${name} navigation not found`);
-  return within(nav);
+  return nav;
+}
+
+async function navigation(name: string) {
+  return within(await navigationElement(name));
 }
 
 const itemName = (link: HTMLElement) =>
   (link.getAttribute('aria-label') ?? link.querySelector('span')?.textContent ?? '').trim();
 
 beforeEach(() => {
-  const networkFetch = globalThis.fetch;
-  vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>
+  vi.stubGlobal('fetch', (input: RequestInfo | URL) =>
     new URL(input instanceof Request ? input.url : input).pathname === '/api/announcements'
       ? Promise.resolve(
           new Response(JSON.stringify({ items: [] }), { headers: { 'Content-Type': 'application/json' } }),
         )
-      : networkFetch(input, init),
+      : Promise.reject(new TypeError('Failed to fetch')),
   );
 });
 
@@ -154,6 +157,18 @@ describe('role areas', () => {
     expect(heading).toHaveFocus();
     expect(menu.getByRole('link', { name: 'Agendar consulta' })).toHaveAttribute('aria-current', 'page');
     expect(menu.getByRole('link', { name: 'Início' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('keeps the area shell mounted when opening the notifications', async () => {
+    const { user } = renderAt('/paciente');
+    const nav = await navigationElement('Menu');
+    const [notifications] = screen.getAllByRole('link', { name: /Notificações/ });
+    if (!notifications) throw new Error('notifications link not found');
+
+    await user.click(notifications);
+
+    await screen.findByRole('heading', { level: 1, name: 'Notificações' });
+    expect(nav).toBeInTheDocument();
   });
 
   it('hides the bottom bar on booking steps', async () => {

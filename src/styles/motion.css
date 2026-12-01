@@ -879,3 +879,52 @@ html[data-vt-crossfade]::view-transition-group(auth-sheet),
 html[data-vt-crossfade]::view-transition-group(auth-art) {
   z-index: 5;
 }
+
+html:not([data-theme-reveal]) {
+  [data-vt='consent'] {
+    view-transition-name: overlay-consent;
+  }
+
+  [data-vt='toast'] {
+    view-transition-name: overlay-toast;
+  }
+
+  [data-vt='progress'] {
+    view-transition-name: overlay-progress;
+  }
+}
+
+::view-transition-group(overlay-consent),
+::view-transition-group(overlay-toast),
+::view-transition-group(overlay-progress),
+::view-transition-new(overlay-consent),
+::view-transition-new(overlay-toast),
+::view-transition-new(overlay-progress) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(overlay-consent),
+::view-transition-group(overlay-toast),
+::view-transition-group(overlay-progress) {
+  z-index: 6;
+}
+
+::view-transition-old(overlay-consent),
+::view-transition-old(overlay-toast),
+::view-transition-old(overlay-progress) {
+  display: none;
+}
+
+@layer components {
+  [data-ghost],
+  [data-ghost] * {
+    view-transition-name: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  [data-ghost] :is(dialog, [popover]) {
+    display: none !important;
+  }
+}

@@ -25,6 +25,7 @@ export function NavProgress() {
     <div
       aria-hidden
       data-nav-progress
+      data-vt="progress"
       className={cx(
         'pointer-events-none fixed inset-x-0 top-0 z-[100] h-0.5 overflow-hidden print:hidden',
         leaving && 'motion-safe:animate-fade-away',
