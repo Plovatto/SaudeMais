@@ -1193,7 +1193,7 @@ export interface paths {
         };
         /**
          * Ver os exames que aguardam resultado
-         * @description Exames do dia `date` (fuso de São Paulo) que podem receber resultado e ainda não têm: confirmados cujo horário já começou ou concluídos. Exames cancelados, futuros ou com resultado ficam de fora. Cada exame vem só com o código público, o código do tipo de exame e o início, sem dados do paciente, em ordem de horário. Limite: 60 requisições por minuto por chave.
+         * @description Exames do dia `date` (fuso de São Paulo) que podem receber resultado e ainda não têm: confirmados cujo horário já começou ou concluídos. Exames cancelados, futuros ou com resultado ficam de fora. Cada exame vem só com o código público, o código do tipo de exame, a categoria (`lab` ou `imaging`) e o início, sem dados do paciente, em ordem de horário. Limite: 60 requisições por minuto por chave.
          */
         get: operations["getLabWorklist"];
         put?: never;
@@ -5661,6 +5661,11 @@ export interface components {
              * @example hemograma
              */
             examTypeCode: string;
+            /**
+             * @description `lab` para exames laboratoriais, `imaging` para imagem.
+             * @enum {string}
+             */
+            kind: "lab" | "imaging";
             /**
              * Format: date-time
              * @example 2026-11-23T11:00:00.000Z
