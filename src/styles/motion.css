@@ -602,6 +602,10 @@
       scroll-behavior: auto !important;
     }
 
+    dialog[data-sheet] {
+      transition-property: opacity, transform, overlay, display !important;
+    }
+
     [data-spinner] {
       animation-duration: 1.5s !important;
       animation-iteration-count: infinite !important;
