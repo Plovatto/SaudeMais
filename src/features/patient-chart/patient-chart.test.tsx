@@ -135,6 +135,18 @@ describe('patient chart', { timeout: 15_000 }, () => {
     );
   });
 
+  it('leaves out the agenda link for an own appointment older than the agenda reaches', async () => {
+    serve({
+      encounters: () => ({
+        status: 200,
+        body: encounterPage([appointmentEncounter('old', '2020-03-10T13:00:00.000Z', { own: true })]),
+      }),
+    });
+    const { panel } = await openEncounter(0);
+
+    expect(within(panel).queryByRole('link', { name: 'Abrir na agenda' })).not.toBeInTheDocument();
+  });
+
   it('opens an exam with the unit and a link to the results', async () => {
     serve();
     const { panel } = await openEncounter(1);
