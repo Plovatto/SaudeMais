@@ -39,8 +39,11 @@ export const doctorAgendaUrl = (slug?: AgendaSlug) =>
 export const doctorAgendaVisitUrl = (startsAt: string, id: string) =>
   `${AGENDA_URL}?${AGENDA_DAY_PARAM}=${civilDateInSaoPaulo(new Date(startsAt))}&${AGENDA_SELECTED_PARAM}=${id}`;
 
+export const isOnAgendaDays = (startsAt: string, today: string) =>
+  isDateWithin(civilDateInSaoPaulo(new Date(startsAt)), agendaDayLimits(today));
+
 export const doctorAgendaRecordUrl = (startsAt: string, id: string, position: number, today: string) =>
-  isDateWithin(civilDateInSaoPaulo(new Date(startsAt)), agendaDayLimits(today))
+  isOnAgendaDays(startsAt, today)
     ? doctorAgendaVisitUrl(startsAt, id)
     : `${doctorAgendaUrl(AGENDA_TABS.awaiting)}&${PAGE_PARAM}=${Math.floor(position / AGENDA_PAGE_SIZE) + 1}&${AGENDA_SELECTED_PARAM}=${id}`;
 

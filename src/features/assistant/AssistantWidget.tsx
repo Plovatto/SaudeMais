@@ -34,6 +34,10 @@ export function AssistantWidget({ role, flow = false }: AssistantWidgetProps) {
   const { t } = useTranslation('assistant');
   const conversation = useAssistantConversation({ mode: 'help', role });
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const screen = screenOf(pathname);
+  const ownAssistant = screen !== undefined && SCREENS_WITH_OWN_ASSISTANT.has(screen);
+  if (open && ownAssistant) setOpen(false);
   const sheet = useMediaQuery(SHEET_QUERY);
   const floating = open && !sheet;
   const presence = usePresence(floating, MOTION_MS.slowExit);
@@ -42,8 +46,6 @@ export function AssistantWidget({ role, flow = false }: AssistantWidgetProps) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const consentRef = useRef<HTMLButtonElement>(null);
   const wasFloating = useRef(false);
-  const { pathname } = useLocation();
-  const screen = screenOf(pathname);
   const data = conversation.state.data;
   const starters = useStarters(role, data?.suggestions ?? []);
 
@@ -53,7 +55,7 @@ export function AssistantWidget({ role, flow = false }: AssistantWidgetProps) {
     wasFloating.current = floating;
   }, [floating]);
 
-  if (!data?.enabled || (screen && SCREENS_WITH_OWN_ASSISTANT.has(screen))) return null;
+  if (!data?.enabled || ownAssistant) return null;
 
   const close = () => setOpen(false);
 

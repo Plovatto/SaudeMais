@@ -310,6 +310,23 @@ describe('assistant widget', { timeout: 15_000 }, () => {
     expect(reset?.url.searchParams.get('role')).toBe('patient');
   });
 
+  it('stays closed after visiting a screen with its own assistant', async () => {
+    serveApi(['admin'], { '/api/assistant/state': () => ok(state()) });
+    const { user } = renderApp('/admin');
+    await openAssistant();
+
+    await user.click(screen.getAllByRole('link', { name: 'Relatórios' })[0] as HTMLElement);
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Assistente Saúde+' })).not.toBeInTheDocument(),
+    );
+    await user.click(screen.getAllByRole('link', { name: 'Painel' })[0] as HTMLElement);
+
+    expect(
+      await screen.findByRole('button', { name: 'Abrir o Assistente Saúde+' }, { timeout: 10_000 }),
+    ).toBeVisible();
+    expect(screen.queryByRole('dialog', { name: 'Assistente Saúde+' })).not.toBeInTheDocument();
+  });
+
   it('closes with Escape and gives focus back to the launcher', async () => {
     serveAssistant(state());
     renderApp('/paciente/perfil');

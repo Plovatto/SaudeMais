@@ -139,7 +139,8 @@ export const headerBar = 'flex min-h-14 items-center gap-x-3 px-4 lg:px-5';
 
 export const footerBar = 'border-border bg-surface-muted rounded-b-card border-t';
 
-export const pinnedFooter = 'sticky bottom-0 z-10 max-sm:*:*:rounded-none';
+export const pinnedFooter =
+  'sticky bottom-0 z-10 max-sm:*:*:rounded-none lg:[html:has([data-assistant-launcher])_&_footer]:pe-[4.75rem]';
 
 export const hitArea =
   'relative after:absolute after:-inset-x-1 after:top-1/2 after:h-11 after:-translate-y-1/2';

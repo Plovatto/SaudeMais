@@ -15,7 +15,8 @@ import { CancellationNote } from '@components/bookings/BookingDetails';
 import { DateTile } from '@components/bookings/DateTile';
 import { ButtonLink, CloseButton, IconSlot, InfoList, StatusChip } from '@components/ui';
 import { footerBar, headerBar, pinnedFooter } from '@components/ui/styles';
-import { doctorAgendaVisitUrl, ON_AGENDA } from '@constants/doctor-agenda';
+import { doctorAgendaVisitUrl, isOnAgendaDays, ON_AGENDA } from '@constants/doctor-agenda';
+import { useToday } from '@hooks/useToday';
 import { chartResultsUrl } from '@constants/patient-results';
 import { cx } from '@lib/cx';
 import { formatCivilDate, formatLongDay, formatTime } from '@lib/date';
@@ -93,11 +94,15 @@ function useFacts(encounter: Encounter) {
 
 function useDestination(patientId: string, encounter: Encounter) {
   const { t } = useTranslation('encounters');
+  const today = useToday();
   if (encounter.kind === 'exam')
     return encounter.result
       ? { to: chartResultsUrl(patientId), icon: <LuFileText aria-hidden />, label: t('exams.seeResults') }
       : null;
-  return encounter.own && encounter.status !== 'expired' && ON_AGENDA.has(encounter.status)
+  return encounter.own &&
+    encounter.status !== 'expired' &&
+    ON_AGENDA.has(encounter.status) &&
+    isOnAgendaDays(encounter.at, today)
     ? {
         to: doctorAgendaVisitUrl(encounter.at, encounter.id),
         icon: <LuCalendarDays aria-hidden />,
