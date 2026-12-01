@@ -97,7 +97,7 @@
     "subtitle": "Choose the exam, the unit and an open slot.",
     "submit": "Book exam",
     "submitShort": "Book",
-    "booked": "Exam booked. Show code {{code}} at the unit.",
+    "booked": "Exam booked.",
     "unitGone": "This unit no longer offers this exam. Choose another.",
     "examGone": "This exam is no longer available at this unit. Choose another.",
     "summary": {

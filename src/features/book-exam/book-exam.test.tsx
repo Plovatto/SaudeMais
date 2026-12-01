@@ -293,7 +293,7 @@ describe('book exam', { timeout: 20_000 }, () => {
 
     await submit(user);
 
-    expect(await screen.findByText('Exame agendado. Apresente o código EX-7F3K2Q na unidade.')).toBeVisible();
+    expect(await screen.findByText('Exame agendado.')).toBeVisible();
     await waitFor(() => expect(router.state.location.pathname).toBe('/paciente/agendamentos'));
     expect(router.state.location.search).toBe('?id=x1');
     expect(calls.find((call) => call.method === 'POST')?.body).toEqual({

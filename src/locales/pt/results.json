@@ -57,7 +57,7 @@
     "download": "Baixar exame em PDF",
     "downloading": "Gerando PDF…",
     "downloadingLabel": "Gerando PDF",
-    "fileName": "laudo-{{code}}.pdf",
+    "fileName": "laudo-{{date}}.pdf",
     "note": "Os indicadores comparam cada resultado com a faixa de referência do laboratório. Converse com seu médico sobre o que eles significam para você."
   },
   "items": {

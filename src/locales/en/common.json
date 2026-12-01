@@ -89,8 +89,7 @@
     "phone": "Phone",
     "phonePlaceholder": "(99) 99999-9999",
     "phoneHint": "Optional, with area code. Leave blank to remove it.",
-    "unit": "Unit",
-    "examCode": "Exam code"
+    "unit": "Unit"
   },
   "newPassword": {
     "create": {

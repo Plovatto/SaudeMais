@@ -188,16 +188,18 @@ export function OffersSection() {
           offers.isFetching && <ListSkeleton />
         )}
       </Swap>
-      {shown && shown.length > 0 && (
-        <CardFooter>
-          <Pagination
-            label={t('offers.pages')}
-            page={page}
-            totalPages={lastPage}
-            onPageChange={(next) => setPage(next)}
-          />
-        </CardFooter>
-      )}
+      <Reveal value={shown && shown.length > 0 ? true : null}>
+        {() => (
+          <CardFooter>
+            <Pagination
+              label={t('offers.pages')}
+              page={page}
+              totalPages={lastPage}
+              onPageChange={(next) => setPage(next)}
+            />
+          </CardFooter>
+        )}
+      </Reveal>
       {editor.panel(
         (offer) => (offer ? t('offers.edit', { name: offer.examTypeName }) : t('offers.offer')),
         (offer, close) => (

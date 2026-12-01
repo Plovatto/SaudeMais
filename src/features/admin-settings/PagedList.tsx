@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery, type QueryKey } from '@tanstack/react-query';
 import { Fragment, type ReactNode } from 'react';
-import { CardFooter, ListSkeleton, Pagination, QueryError, Swap } from '@components/ui';
+import { CardFooter, ListSkeleton, Pagination, QueryError, Reveal, Swap } from '@components/ui';
 import { useClampedPage, usePageParam } from '@hooks/usePageParam';
 import { useSettledKey } from '@hooks/useSettledKey';
 import type { Page } from '@lib/api/page';
@@ -34,16 +34,18 @@ export function PagedList<T>({ param, label, queryKey, load, messages, children 
         )}
         {query.data && !outOfRange && <Fragment key={shownPage}>{children(query.data.items)}</Fragment>}
       </Swap>
-      {query.data && query.data.total > 0 && (
-        <CardFooter>
-          <Pagination
-            label={label}
-            page={page}
-            totalPages={lastPage}
-            onPageChange={(next) => setPage(next)}
-          />
-        </CardFooter>
-      )}
+      <Reveal value={query.data && query.data.total > 0 ? true : null}>
+        {() => (
+          <CardFooter>
+            <Pagination
+              label={label}
+              page={page}
+              totalPages={lastPage}
+              onPageChange={(next) => setPage(next)}
+            />
+          </CardFooter>
+        )}
+      </Reveal>
     </>
   );
 }

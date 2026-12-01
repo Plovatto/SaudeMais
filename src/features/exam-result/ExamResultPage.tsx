@@ -26,7 +26,7 @@ import { useLeaveSignal } from '@hooks/useLeaveSignal';
 import { ApiError } from '@lib/api/api-error';
 import { apiFetch } from '@lib/api/api-fetch';
 import { cx } from '@lib/cx';
-import { formatCivilDate } from '@lib/date';
+import { civilDateInSaoPaulo, formatCivilDate } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
 import { saveFile } from '@lib/save-file';
@@ -48,7 +48,12 @@ export function ExamResultPage() {
   const download = useMutation({
     mutationFn: () => examResultPdf(bookingId, leaving.current.signal),
     onSuccess: (file) =>
-      saveFile(file, t('page.fileName', { code: result.data?.booking.publicCode ?? bookingId })),
+      saveFile(
+        file,
+        t('page.fileName', {
+          date: result.data ? civilDateInSaoPaulo(new Date(result.data.booking.startsAt)) : bookingId,
+        }),
+      ),
     onError: (error) => {
       if (!leaving.current.signal.aborted) show({ tone: 'danger', message: errorMessage(error) });
     },
