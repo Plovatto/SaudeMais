@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormAlert, Reveal, Spinner } from '@components/ui';
+import { FormAlert, Spinner } from '@components/ui';
 import type { Role } from '@constants/areas';
 import { motionAllowed } from '@lib/motion';
 import type { AssistantMessage, AssistantPeriod, AssistantSendBody } from './assistant-types';
@@ -151,13 +151,11 @@ export function AssistantPanel({
               <TypingIndicator />
             </div>
           )}
-          <Reveal value={error}>
-            {(shown) => (
-              <div className="mt-4">
-                <FormAlert>{assistantError(shown)}</FormAlert>
-              </div>
-            )}
-          </Reveal>
+          {error !== null && (
+            <div className="mt-4">
+              <FormAlert>{assistantError(error)}</FormAlert>
+            </div>
+          )}
           <p aria-live="polite" className="sr-only">
             {freshReply ? plainText(freshReply.text) : ''}
           </p>
