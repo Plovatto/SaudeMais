@@ -89,6 +89,7 @@ export function NoteFields({ field, error, diagnoses }: NoteFieldsProps) {
     <Textarea
       key={key}
       label={t(`note.${key}`)}
+      placeholder={t(`notePlaceholder.${key}`)}
       rows={key === 'patientInstructions' ? 3 : 2}
       maxLength={NOTE_LIMITS[key]}
       hint={key === 'patientInstructions' ? t('note.instructionsHint') : undefined}
@@ -151,7 +152,7 @@ export function ExamsStep({ control, register, errors }: StepFields) {
           const index = fields.findIndex((item) => item.examTypeId === field.examTypeId);
           const exam = nameOf(field.examTypeId);
           return index < 0 ? (
-            <Input label={t('exams.noteLabel', { exam })} disabled />
+            <Input label={t('exams.noteLabel', { exam })} placeholder={t('exams.notePlaceholder')} disabled />
           ) : (
             <Input
               label={t('exams.noteLabel', { exam })}
@@ -205,6 +206,7 @@ export function FollowUpStep({
         {() => (
           <Input
             label={t('followUp.customLabel')}
+            placeholder={t('followUp.customPlaceholder')}
             hint={daysError ? undefined : dueText || t('followUp.customHint')}
             inputMode="numeric"
             autoComplete="off"
@@ -221,6 +223,7 @@ export function FollowUpStep({
             )}
             <Input
               label={t('followUp.note')}
+              placeholder={t('followUp.notePlaceholder')}
               autoComplete="off"
               error={errors.record?.followUp?.note?.message}
               {...register('record.followUp.note')}

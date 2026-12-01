@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCalendarDays, LuCheck, LuClock } from 'react-icons/lu';
 import { NextCard, type NextItem } from '@components/bookings/NextCard';
+import { HomeColumns } from '@components/layout/HomeColumns';
 import { PageTitle } from '@components/layout/PageTitle';
 import { HomeNotice } from '@components/notifications/LastNotification';
 import {
@@ -17,22 +18,21 @@ import {
   type QuickAction,
 } from '@components/ui';
 import { areas } from '@constants/areas';
-import { AGENDA_TABS, doctorAgendaUrl } from '@constants/doctor-agenda';
+import { AGENDA_TABS, doctorAgendaUrl, doctorAgendaVisitUrl } from '@constants/doctor-agenda';
+import { HOME_ROWS } from '@constants/preview';
 import { visitTypeLabels } from '@constants/visit-types';
 import { useNow } from '@hooks/useNow';
 import { doctorHomeQuery } from '@lib/api/home-api';
 import type { DoctorAppointment } from '@lib/api/models';
 import { civilDateInSaoPaulo, formatShortDay, formatTime, MINUTE_MS, whenText } from '@lib/date';
-import { cx } from '@lib/cx';
 import { AppointmentQueue } from './AppointmentQueue';
 import { CONFIRM } from './decisions';
 import { ActionTarget, DecisionButton } from './DecisionButton';
 import { agendaRangeQuery, nextAppointmentQuery } from './doctor-api';
-import { DoctorInsights } from './DoctorInsights';
+import { InsightsSummary } from './DoctorInsights';
 import { PendingRecords } from './PendingRecords';
 import { TodayAgenda } from './TodayAgenda';
 import { useAppointmentActions } from './useAppointmentActions';
-import { visitTiming } from './visit-progress';
 
 const DOCTOR = areas.doctor.base;
 
@@ -61,6 +61,8 @@ const untilText = (t: TFunction<'doctorAgenda'>, minutes: number) => {
 
 const dayOf = (iso: string) => civilDateInSaoPaulo(new Date(iso));
 
+const visitLink = ({ startsAt, id }: DoctorAppointment) => doctorAgendaVisitUrl(startsAt, id);
+
 export function DoctorHomePage() {
   const { t } = useTranslation(['doctorAgenda', 'common']);
   const now = useNow();
@@ -84,9 +86,7 @@ export function DoctorHomePage() {
   const when = (iso: string) =>
     dayOf(iso) === today ? t('home.todayAt', { time: formatTime(iso) }) : whenText(iso);
   const meta = (appointment: DoctorAppointment) =>
-    [visitTypeLabels[appointment.visitType], when(appointment.startsAt), visitTiming(appointment, now)]
-      .filter(Boolean)
-      .join(' · ');
+    [visitTypeLabels[appointment.visitType], when(appointment.startsAt)].join(' · ');
 
   const nextItem = (appointment: DoctorAppointment): NextItem => {
     const isToday = dayOf(appointment.startsAt) === today;
@@ -95,7 +95,7 @@ export function DoctorHomePage() {
       Math.ceil((new Date(appointment.startsAt).getTime() - now.getTime()) / MINUTE_MS),
     );
     return {
-      onOpen: () => actions.view(appointment),
+      to: visitLink(appointment),
       startsAt: appointment.startsAt,
       when: `${isToday ? t('home.today') : formatShortDay(appointment.startsAt)} · ${formatTime(appointment.startsAt)}`,
       detail: `${appointment.patient.fullName} · ${visitTypeLabels[appointment.visitType]}`,
@@ -112,9 +112,9 @@ export function DoctorHomePage() {
     <div className="flex flex-col gap-4 lg:gap-5">
       <PageTitle className="sr-only">{t('home.title')}</PageTitle>
       <HomeNotice notification={data?.lastNotification} pending={home.isPending} role="doctor" />
-      <div className="@container">
-        <div className="grid grid-cols-1 items-start gap-4 lg:gap-5 @min-[880px]:grid-cols-[minmax(0,1fr)_360px] @min-[880px]:items-stretch">
-          <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+      <HomeColumns
+        main={
+          <>
             <div className={stagger(0)}>
               <NextCard
                 label={t('home.next')}
@@ -129,21 +129,16 @@ export function DoctorHomePage() {
             <div className={stagger(1)}>
               <QuickActions label={t('home.shortcuts')} actions={quickActions(t)} />
             </div>
-            <PendingRecords
-              className={stagger(2)}
-              meta={meta}
-              onView={actions.view}
-              decisions={decisionState}
-            />
-            <div className={cx(stagger(3), 'flex flex-1 flex-col *:flex-1')}>
+            <PendingRecords className={stagger(2)} meta={meta} decisions={decisionState} />
+            <div className={stagger(3)}>
               <AppointmentQueue
                 sectionRef={requests}
                 title={t('home.requests')}
                 total={data?.counts.pending}
-                items={data?.pending}
+                items={data?.pending.slice(0, HOME_ROWS.doctor.requests)}
                 more={doctorAgendaUrl(AGENDA_TABS.pending)}
                 meta={meta}
-                onView={actions.view}
+                link={visitLink}
                 badge="bg-role-strong text-on-role"
                 placeholder={
                   <Swap state={home.isError && !data ? 'error' : data ? 'empty' : 'loading'}>
@@ -183,14 +178,16 @@ export function DoctorHomePage() {
                 )}
               />
             </div>
+          </>
+        }
+        side={
+          <div className={stagger(4)}>
+            <TodayAgenda query={day} now={now} />
           </div>
-          <div className={cx(stagger(4), 'flex flex-col *:flex-1')}>
-            <TodayAgenda query={day} now={now} onView={actions.view} decisions={decisionState} />
-          </div>
-        </div>
-      </div>
+        }
+      />
       <div className={stagger(5)}>
-        <DoctorInsights />
+        <InsightsSummary />
       </div>
       {actions.dialogs}
     </div>

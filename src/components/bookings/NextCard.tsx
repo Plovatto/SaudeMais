@@ -4,7 +4,7 @@ import { LuCalendar, LuHourglass } from 'react-icons/lu';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Chevron, IconSlot, QueryError, Skeleton, Swap } from '@components/ui';
-import { lift, overline, softTones } from '@components/ui/styles';
+import { interactiveCard, lift, overline, softTones } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import { DateTile } from './DateTile';
 
@@ -15,15 +15,14 @@ const nextLabel = cx(overline, 'text-[0.71875rem] font-[650]');
 const whenClass =
   'text-text text-[1.0625rem]/[1.25] font-bold tracking-[-0.015em] min-[561px]:text-xl/[1.25]';
 
-type Target = { to: string; onOpen?: undefined } | { to?: undefined; onOpen: () => void };
-
-export type NextItem = Target & {
+export interface NextItem {
+  to: string;
   startsAt: string;
   when: string;
   detail: string;
   tag?: ReactNode;
   action?: ReactNode;
-};
+}
 
 export interface NextCardProps {
   label: string;
@@ -79,11 +78,7 @@ function NextBody({ label, query, next, empty }: NextCardProps) {
     );
   }
   const withAction = next.action !== undefined;
-  const className = cx(
-    cardClass,
-    !withAction && lift,
-    'shadow-raised group can-hover:border-role-soft-strong can-hover:shadow-overlay w-full min-w-0 text-start',
-  );
+  const className = cx(cardClass, !withAction && lift, interactiveCard, 'group w-full min-w-0 text-start');
   const content = (
     <>
       <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
@@ -102,16 +97,11 @@ function NextBody({ label, query, next, empty }: NextCardProps) {
     </>
   );
   const target = cx(className, withAction && 'pb-[78px]');
-  const card =
-    next.to !== undefined ? (
-      <Link to={next.to} className={target}>
-        {content}
-      </Link>
-    ) : (
-      <button type="button" aria-haspopup="dialog" onClick={next.onOpen} className={target}>
-        {content}
-      </button>
-    );
+  const card = (
+    <Link to={next.to} className={target}>
+      {content}
+    </Link>
+  );
   if (!withAction) return card;
   return (
     <div className={cx(lift, 'relative')}>

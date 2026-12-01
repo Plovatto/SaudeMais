@@ -1,10 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
-import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCalendarCheck, LuCalendarX, LuCheck, LuTimer, LuUserPlus, LuUserX } from 'react-icons/lu';
-import { countDelta, present, rateDelta } from '@components/reports/report-deltas';
-import { Card, QueryError, Segmented, StatTile, stagger, Swap, type StatDelta } from '@components/ui';
+import { countDelta, rateDelta } from '@components/reports/report-deltas';
+import {
+  AnimatedNumber,
+  Card,
+  DeltaBadge,
+  MeterBar,
+  QueryError,
+  SectionCard,
+  SectionLink,
+  Segmented,
+  Skeleton,
+  StatTile,
+  Swap,
+  type StatDelta,
+} from '@components/ui';
+import { DOCTOR_INSIGHTS_PATH } from '@constants/doctor-agenda';
 import { useSearchParam } from '@hooks/useSearchParam';
 import { cx } from '@lib/cx';
 import { formatCount, formatLeadTime, formatPercent } from '@lib/number';
@@ -19,20 +31,26 @@ import {
 
 type Totals = Insights['current'];
 
-type Day = Insights['series'][number];
-
 interface Tile {
   key: string;
   label: string;
-  icon: ReactNode;
   value: number | string | undefined;
   format?: (value: number) => string;
   delta?: StatDelta | undefined;
   foot?: string | undefined;
-  trend: readonly number[];
+  meter?: number | undefined;
 }
 
-const ratio = (part: number, whole: number) => (whole === 0 ? null : part / whole);
+const SUMMARY_KEYS = ['completed', 'noShow', 'occupancy', 'newPatients'];
+const HEADLINE_KEYS = ['occupancy'];
+const VOLUME_KEYS = ['completed', 'newPatients'];
+const ATTENTION_KEYS = ['noShow', 'cancellation', 'confirm'];
+
+type FigureProps = {
+  value: Tile['value'];
+  format?: Tile['format'] | undefined;
+  className?: string;
+};
 
 const LOWER_IS_BETTER = { higherIsBetter: false };
 
@@ -48,12 +66,10 @@ const orDash = (value: number | null | undefined) => (value === undefined ? unde
 function tilesOf(t: TFunction<['doctorInsights', 'reports']>, data: Insights | undefined): Tile[] {
   const current: Totals | undefined = data?.current;
   const previous: Totals | undefined = data?.previous;
-  const series: readonly Day[] = data?.series ?? [];
   return [
     {
       key: 'completed',
       label: t('tiles.completed'),
-      icon: <LuCheck />,
       value: current?.completed,
       delta: current && countDelta(current.completed, previous?.completed),
       foot:
@@ -63,22 +79,18 @@ function tilesOf(t: TFunction<['doctorInsights', 'reports']>, data: Insights | u
               value: formatCount(current.awaitingRecord),
             })
           : undefined,
-      trend: series.map((day) => day.completed),
     },
     {
       key: 'noShow',
       label: t('tiles.noShow'),
-      icon: <LuUserX />,
       value: orDash(current?.noShowRate),
       format: formatPercent,
       delta: current && rateDelta(current.noShowRate, previous?.noShowRate, LOWER_IS_BETTER),
       foot: current && t('feet.noShow', { count: current.noShow, value: formatCount(current.noShow) }),
-      trend: present(series.map((day) => ratio(day.noShow, day.completed + day.noShow))),
     },
     {
       key: 'cancellation',
       label: t('tiles.cancellation'),
-      icon: <LuCalendarX />,
       value: orDash(current?.cancellationRate),
       format: formatPercent,
       delta: current && rateDelta(current.cancellationRate, previous?.cancellationRate, LOWER_IS_BETTER),
@@ -88,12 +100,10 @@ function tilesOf(t: TFunction<['doctorInsights', 'reports']>, data: Insights | u
           patient: formatPercent(current.patientCancellationRate ?? 0),
           doctor: formatPercent(current.doctorCancellationRate ?? 0),
         }),
-      trend: present(series.map((day) => ratio(day.cancelled, day.total))),
     },
     {
       key: 'confirm',
       label: t('tiles.confirm'),
-      icon: <LuTimer />,
       value: orDash(current?.medianConfirmHours),
       format: formatLeadTime,
       delta:
@@ -101,24 +111,21 @@ function tilesOf(t: TFunction<['doctorInsights', 'reports']>, data: Insights | u
           ? countDelta(current.medianConfirmHours, previous?.medianConfirmHours, LOWER_IS_BETTER)
           : undefined,
       foot: current && t('feet.confirm'),
-      trend: present(series.map((day) => day.medianConfirmHours)),
     },
     {
       key: 'occupancy',
       label: t('tiles.occupancy'),
-      icon: <LuCalendarCheck />,
       value: orDash(current?.occupancyRate),
       format: formatPercent,
       delta: current && rateDelta(current.occupancyRate, previous?.occupancyRate),
+      meter: current ? (current.occupancyRate ?? 0) : undefined,
       foot:
         current &&
         t('feet.occupancy', { booked: formatCount(current.booked), offered: formatCount(current.offered) }),
-      trend: present(series.map((day) => (day.offered === 0 ? null : Math.min(1, day.booked / day.offered)))),
     },
     {
       key: 'newPatients',
       label: t('tiles.newPatients'),
-      icon: <LuUserPlus />,
       value: current?.newPatients,
       delta: current && countDelta(current.newPatients, previous?.newPatients),
       foot:
@@ -127,37 +134,117 @@ function tilesOf(t: TFunction<['doctorInsights', 'reports']>, data: Insights | u
           count: current.returningPatients,
           value: formatCount(current.returningPatients),
         }),
-      trend: series.map((day) => day.newPatients),
     },
   ];
 }
 
+function InsightFigure({ value, format = formatCount, className }: FigureProps) {
+  if (value === undefined) return <Skeleton className="h-7 w-14" />;
+  return (
+    <p
+      className={cx('text-text text-[1.375rem]/[1.15] font-[650] tracking-[-0.02em] tabular-nums', className)}
+    >
+      {typeof value === 'number' ? <AnimatedNumber value={value} format={format} /> : value}
+    </p>
+  );
+}
+
+function InsightRow({ label, value, format, delta, foot }: Omit<Tile, 'key'>) {
+  return (
+    <section
+      aria-label={label}
+      aria-busy={value === undefined}
+      className="flex items-center gap-3.5 px-4 py-3.5 lg:px-5"
+    >
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+        <p className="text-text text-sm font-semibold">{label}</p>
+        {foot && <p className="text-text-muted text-xs">{foot}</p>}
+        {delta && <DeltaBadge delta={delta} />}
+      </div>
+      <InsightFigure value={value} format={format} className="min-w-16 shrink-0 text-end" />
+    </section>
+  );
+}
+
+export function InsightsSummary() {
+  const { t } = useTranslation(['doctorInsights', 'common']);
+  const query = useQuery(doctorInsightsQuery(DEFAULT_INSIGHT_PERIOD));
+  const figures = tilesOf(t, query.data).filter(({ key }) => SUMMARY_KEYS.includes(key));
+
+  return (
+    <SectionCard
+      title={t('title')}
+      description={t(`versus.${DEFAULT_INSIGHT_PERIOD}`)}
+      action={<SectionLink to={DOCTOR_INSIGHTS_PATH}>{t('common:actions.seeAll')}</SectionLink>}
+      flush
+    >
+      {query.isError && !query.data ? (
+        <QueryError padded error={query.error} onRetry={() => void query.refetch()} />
+      ) : (
+        <dl className="bg-border rounded-b-card grid grid-cols-2 gap-px overflow-hidden lg:grid-cols-4">
+          {figures.map(({ key, label, value, format, delta, foot, meter }) => (
+            <div key={key} className="bg-surface flex min-w-0 flex-col items-start gap-1.5 px-4 py-4 lg:px-5">
+              <dt className="text-text-secondary text-[0.8125rem] font-semibold">{label}</dt>
+              <dd className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                <InsightFigure value={value} format={format} className="text-[1.75rem]" />
+                {delta && <DeltaBadge delta={delta} />}
+              </dd>
+              {foot && <dd className="text-text-muted text-xs">{foot}</dd>}
+              {meter !== undefined && (
+                <dd className="mt-auto w-full pt-1">
+                  <MeterBar share={meter} />
+                </dd>
+              )}
+            </div>
+          ))}
+        </dl>
+      )}
+    </SectionCard>
+  );
+}
+
+function InsightGroups({ tiles }: { tiles: readonly Tile[] }) {
+  const { t } = useTranslation('doctorInsights');
+  const pick = (keys: readonly string[]) => tiles.filter((tile) => keys.includes(tile.key));
+  return (
+    <>
+      {pick(HEADLINE_KEYS).map(({ key, ...tile }) => (
+        <StatTile key={key} {...tile} />
+      ))}
+      <div className="grid grid-cols-2 gap-3 lg:gap-4">
+        {pick(VOLUME_KEYS).map(({ key, ...tile }) => (
+          <StatTile key={key} {...tile} />
+        ))}
+      </div>
+      <SectionCard title={t('attention')} flush>
+        <div className="divide-border divide-y">
+          {pick(ATTENTION_KEYS).map(({ key, ...tile }) => (
+            <InsightRow key={key} {...tile} />
+          ))}
+        </div>
+      </SectionCard>
+    </>
+  );
+}
+
 export function DoctorInsights() {
   const { t } = useTranslation(['doctorInsights', 'reports']);
-  const titleId = useId();
   const [param, setParam] = useSearchParam('indicadores', DEFAULT_INSIGHT_PERIOD);
   const period = isInsightPeriod(param) ? param : DEFAULT_INSIGHT_PERIOD;
   const query = useQuery(doctorInsightsQuery(period));
   const showError = query.isError && !query.data;
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-3 lg:gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 id={titleId} className="text-text text-lg font-bold tracking-[-0.01em]">
-            {t('title')}
-          </h2>
-          <p className="text-text-secondary text-sm">{t(`versus.${period}`)}</p>
-        </div>
-        <Segmented
-          label={t('period')}
-          options={INSIGHT_PERIODS.map((value) => ({ value, label: periodLabel(t, value) }))}
-          value={period}
-          onValueChange={(value) => setParam(value, { replace: true })}
-          className="max-sm:w-full"
-        />
-      </div>
-      <Swap state={showError ? 'error' : 'tiles'}>
+    <section aria-label={t('title')} className="flex flex-col gap-3 lg:gap-4">
+      <Segmented
+        label={t('period')}
+        options={INSIGHT_PERIODS.map((value) => ({ value, label: periodLabel(t, value) }))}
+        value={period}
+        onValueChange={(value) => setParam(value, { replace: true })}
+        className="max-sm:w-full sm:self-start"
+      />
+      <p className="text-text-secondary text-sm">{t(`versus.${period}`)}</p>
+      <Swap state={showError ? 'error' : 'rows'}>
         {showError ? (
           <Card>
             <QueryError error={query.error} onRetry={() => void query.refetch()} />
@@ -166,13 +253,11 @@ export function DoctorInsights() {
           <div
             aria-busy={query.isPending || query.isPlaceholderData}
             className={cx(
-              'grid grid-cols-2 gap-3 transition-opacity duration-(--duration-base) lg:grid-cols-3 lg:gap-4',
+              'flex flex-col gap-3 transition-opacity duration-(--duration-base) lg:gap-4',
               query.isPlaceholderData && 'opacity-60',
             )}
           >
-            {tilesOf(t, query.data).map(({ key, ...tile }, index) => (
-              <StatTile key={key} {...tile} className={stagger(index)} />
-            ))}
+            <InsightGroups tiles={tilesOf(t, query.data)} />
           </div>
         )}
       </Swap>

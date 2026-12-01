@@ -21,6 +21,7 @@ const serve = (home: object, results: object = empty) =>
 const home = (upcoming: ReturnType<typeof booking>[], metrics: object) => ({
   upcoming,
   counts: { upcoming: upcoming.length, past: 0 },
+  pendingRatings: [],
   lastNotification: null,
   metrics,
 });

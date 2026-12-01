@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Dialog } from '@components/ui';
 import { cx } from '@lib/cx';
 
-interface DetailPaneView {
+export interface DetailPaneView {
   sheet: boolean;
   onClose: () => void;
 }
@@ -46,7 +46,7 @@ export function DetailPane({
     );
   }
   return (
-    <Dialog open={open} onClose={onClose} title={label} placement="sheet" bare>
+    <Dialog open={open} onClose={onClose} title={label} placement="drawer" bare>
       {open && children({ sheet: true, onClose })}
     </Dialog>
   );

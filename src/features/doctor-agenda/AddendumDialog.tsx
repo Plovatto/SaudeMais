@@ -53,6 +53,7 @@ function AddendumForm({ appointmentId, onClose, fieldRef }: AddendumFormProps) {
       <fieldset disabled={isSubmitting} className="flex min-w-0 flex-col">
         <Textarea
           label={t('addendum.label')}
+          placeholder={t('addendum.placeholder')}
           rows={5}
           maxLength={ADDENDUM_MAX}
           error={errors.text?.message}
@@ -90,6 +91,7 @@ export function AddendumDialog({ appointmentId, open, onClose, fallbackFocus }: 
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   return (
     <Dialog
+      placement="drawer"
       open={open}
       onClose={onClose}
       title={t('addendum.title')}

@@ -11,7 +11,7 @@ import { CompleteDialog } from './CompleteDialog';
 import type { Decision } from './decisions';
 import type { CompletionInput } from './doctor-api';
 
-export const nextTask = () => new Promise((resolve) => setTimeout(resolve));
+const nextTask = () => new Promise((resolve) => setTimeout(resolve));
 
 interface Request {
   decision: Decision;

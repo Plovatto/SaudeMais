@@ -35,8 +35,6 @@ export const booking = (id: string, overrides: Partial<PatientBooking> = {}): Pa
   unit: unit({ name: 'Hospital Central' }),
   actions: actions(),
   attendanceConfirmedAt: null,
-  arrivedAt: null,
-  startedAt: null,
   cancellation: null,
   hasResult: false,
   rating: null,

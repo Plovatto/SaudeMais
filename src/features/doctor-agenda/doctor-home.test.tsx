@@ -77,7 +77,8 @@ describe('doctor home', { timeout: 15_000 }, () => {
     });
     renderApp('/medico');
 
-    const next = await screen.findByRole('button', { name: /^Próxima consulta/ });
+    const next = await screen.findByRole('link', { name: /^Próxima consulta/ });
+    expect(next).toHaveAttribute('href', '/medico/agenda?dia=2030-01-10&consulta=a3');
     expect(next).toHaveTextContent('Hoje · 10:00');
     expect(next).toHaveTextContent('Carlos Pereira · Retorno');
     expect(next).toHaveTextContent('em 18 min');
@@ -94,8 +95,11 @@ describe('doctor home', { timeout: 15_000 }, () => {
 
     const awaiting = await region('Registros pendentes');
     expect(within(awaiting).getByText('1 no total')).toBeInTheDocument();
-    expect(within(awaiting).getByRole('button', { name: /^Beatriz Neves, ver detalhes/ })).toHaveTextContent(
-      'Rotina · Sex, 10/01 às 10:00',
+    const record = within(awaiting).getByRole('link', { name: /^Beatriz Neves, ver detalhes/ });
+    expect(record).toHaveTextContent('Rotina · Sex, 10/01 às 10:00');
+    expect(record).toHaveAttribute(
+      'href',
+      '/medico/agenda?aba=consultas&situacao=aguardando-registro&pagina=1&consulta=a2',
     );
     expect(within(awaiting).getByRole('button', { name: /^Não compareceu: Beatriz Neves/ })).toBeVisible();
     expect(within(awaiting).getByRole('button', { name: /^Concluir: Beatriz Neves/ })).toBeVisible();
@@ -103,9 +107,9 @@ describe('doctor home', { timeout: 15_000 }, () => {
 
     const requests = await region('Pedidos a confirmar');
     expect(within(requests).getByText('5 no total')).toBeInTheDocument();
-    expect(within(requests).getByRole('button', { name: /^Andreia Soares, ver detalhes/ })).toHaveTextContent(
-      'Rotina · Sex, 11/01 às 10:00',
-    );
+    const request = within(requests).getByRole('link', { name: /^Andreia Soares, ver detalhes/ });
+    expect(request).toHaveTextContent('Rotina · Sex, 11/01 às 10:00');
+    expect(request).toHaveAttribute('href', '/medico/agenda?dia=2030-01-11&consulta=a1');
     expect(within(requests).getByRole('button', { name: /^Recusar: Andreia Soares/ })).toBeVisible();
     expect(within(requests).getByRole('button', { name: /^Confirmar: Andreia Soares/ })).toBeVisible();
     expect(within(requests).getByRole('link', { name: 'Ver todos' })).toHaveAttribute(
@@ -128,7 +132,7 @@ describe('doctor home', { timeout: 15_000 }, () => {
 
     expect(await region('Pedidos a confirmar')).toHaveAttribute('aria-busy', 'true');
     expect(await region('Agenda de hoje')).toHaveAttribute('aria-busy', 'true');
-    expect(screen.queryByRole('button', { name: /^Próxima consulta/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Próxima consulta/ })).not.toBeInTheDocument();
     expect(screen.queryByText('Tudo confirmado')).not.toBeInTheDocument();
     expect(screen.queryByText('Sem consultas hoje.')).not.toBeInTheDocument();
   });
@@ -150,7 +154,7 @@ describe('doctor home', { timeout: 15_000 }, () => {
     serve({ lists: { confirmed: [confirmed('a1', { startsAt: TOMORROW })] } });
     renderApp('/medico');
 
-    const next = await screen.findByRole('button', { name: /^Próxima consulta/ });
+    const next = await screen.findByRole('link', { name: /^Próxima consulta/ });
     expect(next).toHaveTextContent('Sex, 11/01 · 10:00');
     expect(next).not.toHaveTextContent(/em \d/);
   });
@@ -200,11 +204,11 @@ describe('doctor home', { timeout: 15_000 }, () => {
     const today = await region('Agenda de hoje');
     await within(today).findByText('4 consultas');
     expect(rows(today)).toEqual([
-      expect.stringMatching(/^.*Lúcia Fernandes08:00 · RotinaConcluída$/),
-      expect.stringMatching(/Beatriz Neves09:00 · RotinaRegistro pendente$/),
+      expect.stringMatching(/^.*Lúcia Fernandes08:00 · Rotina · Hospital CentralConcluída$/),
+      expect.stringMatching(/Beatriz Neves09:00 · Rotina · Hospital CentralRegistro pendente$/),
       'Agora · 09:42',
-      expect.stringMatching(/Carlos Pereira10:00 · RotinaConfirmado$/),
-      expect.stringMatching(/Paulo Oliveira14:00 · RotinaA confirmar$/),
+      expect.stringMatching(/Carlos Pereira10:00 · Rotina · Hospital CentralConfirmado$/),
+      expect.stringMatching(/Paulo Oliveira14:00 · Rotina · Hospital CentralA confirmar$/),
     ]);
   });
 
@@ -227,7 +231,10 @@ describe('doctor home', { timeout: 15_000 }, () => {
     expect(rows(today)).toEqual([expect.stringMatching(/Lúcia Fernandes/), 'Agora · 09:42']);
   });
 
-  it('opens the appointment detail from a row of today', async () => {
+  it.each([
+    ['the next appointment', /^Próxima consulta/],
+    ['a row of today', /^Carlos Pereira/],
+  ])('opens the agenda with %s selected', async (_origin, name) => {
     serve({
       lists: {
         confirmed: [
@@ -238,16 +245,80 @@ describe('doctor home', { timeout: 15_000 }, () => {
         ],
       },
     });
-    const { user } = renderApp('/medico');
+    const { user, router } = renderApp('/medico');
 
-    const today = await region('Agenda de hoje');
-    await user.click(await within(today).findByRole('button', { name: /^Carlos Pereira/ }));
+    await within(await region('Agenda de hoje')).findByText('1 consulta');
+    await user.click(await screen.findByRole('link', { name }));
 
-    const detail = within(screen.getByRole('dialog', { name: 'Detalhes da consulta' }));
-    expect(detail.getByText('Hospital Central')).toBeVisible();
-    expect(detail.getByText('Não informado')).toBeVisible();
+    const detail = within(await screen.findByRole('dialog', { name: 'Detalhes da consulta' }));
+    expect(router.state.location.pathname).toBe('/medico/agenda');
+    expect(router.state.location.search).toBe('?dia=2030-01-10&consulta=c1');
     expect(detail.getByText('Trazer o hemograma de outubro.')).toBeVisible();
     expect(detail.getByRole('button', { name: /^Cancelar consulta: Carlos Pereira/ })).toBeVisible();
+  });
+
+  it('opens a pending record older than the week view on its page of the list', async () => {
+    serve({ lists: { awaiting: [unrecorded('a1')] }, totals: { awaiting: 15 } });
+    const { user, router } = renderApp('/medico');
+
+    const pending = await region('Registros pendentes');
+    await user.click(within(pending).getByRole('button', { name: 'Página 4' }));
+    await waitFor(() =>
+      expect(within(pending).getByRole('link', { name: /^Andreia Soares/ })).toHaveAttribute(
+        'href',
+        '/medico/agenda?aba=consultas&situacao=aguardando-registro&pagina=2&consulta=a1',
+      ),
+    );
+    await user.click(within(pending).getByRole('link', { name: /^Andreia Soares/ }));
+
+    const detail = within(await screen.findByRole('dialog', { name: 'Detalhes da consulta' }));
+    expect(router.state.location.search).toContain('consulta=a1');
+    expect(detail.getByRole('button', { name: /^Concluir: Andreia Soares/ })).toBeVisible();
+  });
+
+  it('opens a recent pending record on its day of the week view', async () => {
+    serve({ lists: { awaiting: [unrecorded('a1', { startsAt: '2030-01-09T13:00:00.000Z' })] } });
+    renderApp('/medico');
+
+    const pending = await region('Registros pendentes');
+    expect(within(pending).getByRole('link', { name: /^Andreia Soares/ })).toHaveAttribute(
+      'href',
+      '/medico/agenda?dia=2030-01-09&consulta=a1',
+    );
+  });
+
+  it('previews three requests with the link to the others', async () => {
+    const pending = Array.from({ length: 5 }, (_, index) =>
+      appointment(`r${index}`, { startsAt: TOMORROW, patient: patient(`pr${index}`, `Paciente ${index}`) }),
+    );
+    serve({ homeData: home({ pending, counts: { ...counts, pending: 5 } }) });
+    renderApp('/medico');
+
+    const requests = await region('Pedidos a confirmar');
+    expect(await within(requests).findAllByRole('link', { name: /ver detalhes/ })).toHaveLength(3);
+    expect(within(requests).getByRole('link', { name: 'Ver todos' })).toBeVisible();
+  });
+
+  it('keeps the nine appointments of today closest to now, with the total and the full agenda', async () => {
+    serve({
+      lists: {
+        confirmed: Array.from({ length: 14 }, (_, index) =>
+          confirmed(`c${index}`, {
+            startsAt: `2030-01-10T${String(8 + index).padStart(2, '0')}:00:00.000Z`,
+            patient: patient(`pc${index}`, `Paciente ${String(index).padStart(2, '0')}`),
+          }),
+        ),
+      },
+    });
+    renderApp('/medico');
+
+    const today = await region('Agenda de hoje');
+    await within(today).findByText('14 consultas');
+    const shown = rows(today).flatMap((row) => /Paciente \d{2}/.exec(row)?.[0] ?? []);
+    expect(shown).toEqual(
+      Array.from({ length: 9 }, (_, index) => `Paciente ${String(index + 1).padStart(2, '0')}`),
+    );
+    expect(within(today).getByRole('link', { name: 'Ver tudo' })).toHaveAttribute('href', '/medico/agenda');
   });
 
   it('shows the error of the home with a retry that loads it again', async () => {
@@ -262,7 +333,7 @@ describe('doctor home', { timeout: 15_000 }, () => {
     recover();
     await user.click(retry);
 
-    expect(await within(requests).findByRole('button', { name: /^Andreia Soares/ })).toBeVisible();
+    expect(await within(requests).findByRole('link', { name: /^Andreia Soares/ })).toBeVisible();
   });
 
   it('shows the error of the agenda of today with a retry', async () => {
@@ -378,10 +449,10 @@ describe('doctor home', { timeout: 15_000 }, () => {
     expect(within(awaiting).getByRole('button', { name: /^Não compareceu/ })).toBeVisible();
   });
 
-  it('pages the pending records in the card footer, five at a time', async () => {
+  it('pages the pending records in the card footer, four at a time', async () => {
     const { calls } = serve({
       lists: {
-        awaiting: Array.from({ length: 5 }, (_, index) =>
+        awaiting: Array.from({ length: 4 }, (_, index) =>
           unrecorded(`p${index}`, { patient: patient(`pp${index}`, `Paciente ${index}`) }),
         ),
       },
@@ -404,55 +475,7 @@ describe('doctor home', { timeout: 15_000 }, () => {
     );
     expect(
       calls.find((call) => call.url.searchParams.get('tab') === 'awaiting')?.url.searchParams.get('pageSize'),
-    ).toBe('5');
-  });
-
-  it('marks the arrival from the agenda of today and shows the waiting time and the next step', async () => {
-    const { calls } = serve({
-      lists: {
-        confirmed: [
-          confirmed('a1', {
-            startsAt: '2030-01-10T13:00:00.000Z',
-            actions: actions({ canCancel: true, canMarkArrival: true }),
-          }),
-          confirmed('a2', {
-            startsAt: '2030-01-10T12:30:00.000Z',
-            patient: patient('p2', 'Beatriz Neves'),
-            arrivedAt: '2030-01-10T12:30:00.000Z',
-            actions: actions({ canStart: true, canUndoArrival: true }),
-          }),
-          confirmed('a3', {
-            startsAt: STARTED,
-            patient: patient('p3', 'Carlos Pereira'),
-            arrivedAt: STARTED,
-            startedAt: '2030-01-10T12:02:00.000Z',
-            actions: actions({ canComplete: true }),
-          }),
-        ],
-      },
-      action: () => ({ status: 200, body: {} }),
-    });
-    const { user } = renderApp('/medico');
-
-    const today = await region('Agenda de hoje');
-    await within(today).findByText('3 consultas');
-    expect(rows(today)).toEqual([
-      expect.stringMatching(/Carlos Pereira09:00 · RotinaEm atendimento há 40 minutosEm atendimento/),
-      expect.stringMatching(
-        /Beatriz Neves09:30 · RotinaEsperando há 12 minutosNa sala de espera.*Iniciar atendimento/,
-      ),
-      'Agora · 09:42',
-      expect.stringMatching(/Andreia Soares10:00 · RotinaConfirmado.*Paciente chegou/),
-    ]);
-    expect(
-      within(today).queryByRole('button', { name: /^Iniciar atendimento: Carlos/ }),
-    ).not.toBeInTheDocument();
-
-    await user.click(within(today).getByRole('button', { name: /^Paciente chegou: Andreia Soares/ }));
-
-    expect(await screen.findByText('Chegada registrada.')).toBeVisible();
-    expect(posts(calls)[0]?.url.pathname).toBe('/api/appointments/a1/arrival');
-    expect(posts(calls)[0]?.body).toEqual({ startsAt: '2030-01-10T13:00:00.000Z' });
+    ).toBe('4');
   });
 
   it('shows the last notification above the home', async () => {
@@ -498,7 +521,7 @@ describe('doctor home in English', { timeout: 15_000 }, () => {
     });
     renderApp('/medico');
 
-    const next = await screen.findByRole('button', { name: /^Next appointment/ });
+    const next = await screen.findByRole('link', { name: /^Next appointment/ });
     expect(next).toHaveTextContent('Today · 10:00 AM');
     expect(next).toHaveTextContent('Carlos Pereira · Follow-up');
     expect(next).toHaveTextContent('in 18 min');
@@ -509,7 +532,7 @@ describe('doctor home in English', { timeout: 15_000 }, () => {
 
     const awaiting = await region('Pending records');
     expect(within(awaiting).getByText('1 in total')).toBeInTheDocument();
-    expect(within(awaiting).getByRole('button', { name: /^Beatriz Neves, view details/ })).toHaveTextContent(
+    expect(within(awaiting).getByRole('link', { name: /^Beatriz Neves, view details/ })).toHaveTextContent(
       'Routine · Fri, 01/10 at 10:00 AM',
     );
     expect(within(awaiting).getByRole('button', { name: /^No-show: Beatriz Neves/ })).toBeVisible();

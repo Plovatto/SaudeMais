@@ -15,6 +15,8 @@
     "noSlots": ", sem horários"
   },
   "slots": {
+    "hour": "Hora",
+    "hourLabel": "{{hour}}h",
     "free_zero": "{{count}} horários livres",
     "free_one": "{{count}} horário livre",
     "free_other": "{{count}} horários livres",

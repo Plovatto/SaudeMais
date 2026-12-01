@@ -148,6 +148,7 @@ export const areas: Record<Role, Area> = {
         nav: { label: 'pages.availability', short: 'pages.availabilityShort', icon: LuClock },
       },
       profilePage,
+      { path: 'indicadores', title: 'pages.indicators', parent: '' },
       { path: 'pacientes/:id/*', title: 'pages.patientChart', parent: 'agenda' },
     ],
     tabs: ['', 'agenda'],
@@ -194,16 +195,6 @@ export function currentPage(area: Area, pathname: string): AreaPage | undefined 
   return area.pages.find((page) => matchOf(area, page, pathname) !== null);
 }
 
-export function pageDepth(area: Area, pathname: string): number {
-  let page = currentPage(area, pathname);
-  let depth = 0;
-  while (page && !page.nav && depth < area.pages.length) {
-    depth += 1;
-    page = page.parent === undefined ? undefined : findPage(area, page.parent);
-  }
-  return depth;
-}
-
 export function parentLink(area: Area, pathname: string): { label: NavKey; to: string } | undefined {
   const page = currentPage(area, pathname);
   const parent = page?.parent === undefined ? undefined : findPage(area, page.parent);
@@ -248,6 +239,8 @@ export const notificationsUrl = (role: Role) => `${NOTIFICATIONS_PATH}?${AREA_PA
 export const PATIENT_BOOKINGS_PATH = `${areas.patient.base}/agendamentos`;
 
 export const MY_HEALTH_PATH = `${areas.patient.base}/${MY_HEALTH_PAGE}`;
+
+export const PAGE_PARAM = 'pagina';
 
 export const TAB_PARAM = 'aba';
 

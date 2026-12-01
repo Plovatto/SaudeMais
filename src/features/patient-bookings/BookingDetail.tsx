@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCalendar, LuClock, LuFileText, LuHash, LuMapPin, LuPhone } from 'react-icons/lu';
+import { LuCalendar, LuClock, LuFileText, LuMapPin, LuPhone } from 'react-icons/lu';
 import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
 import { CancellationNote, PhoneLink } from '@components/bookings/BookingDetails';
 import { PatientDocuments } from '@components/clinical-documents/PatientDocuments';
@@ -22,7 +22,7 @@ import {
   SuccessCheck,
   type InfoItem,
 } from '@components/ui';
-import { footerBar, headerBar, overline } from '@components/ui/styles';
+import { footerBar, headerBar, overline, pinnedFooter } from '@components/ui/styles';
 import { areas, examResultUrl } from '@constants/areas';
 import { cx } from '@lib/cx';
 import type { PatientBooking } from '@lib/api/models';
@@ -63,7 +63,7 @@ function tipsFor(booking: PatientBooking, t: Translate): { title: string; items:
 }
 
 function detailItems(booking: PatientBooking, t: Translate): InfoItem[] {
-  const { unit, publicCode, notes, startsAt, endsAt } = booking;
+  const { unit, notes, startsAt, endsAt } = booking;
   const items: InfoItem[] = [
     {
       key: 'when',
@@ -91,16 +91,6 @@ function detailItems(booking: PatientBooking, t: Translate): InfoItem[] {
       value: <PhoneLink phone={unit.phone} />,
     },
   ];
-  if (publicCode) {
-    items.push({
-      key: 'code',
-      icon: <LuHash />,
-      label: t('common:fields.examCode'),
-      boxed: false,
-      value: <span className="tabular-nums">{publicCode}</span>,
-      hint: t('detail.showCode'),
-    });
-  }
   if (notes) {
     items.push({
       key: 'notes',
@@ -204,6 +194,7 @@ export function BookingDetail({
         </Reveal>
       </div>
       <Reveal
+        className={pinnedFooter}
         value={
           actions.canCancel ||
           actions.canReschedule ||
@@ -227,7 +218,12 @@ export function BookingDetail({
               </Button>
             )}
             {actions.canReschedule && (
-              <ButtonLink to={rescheduleUrl(booking)} aria-describedby={leftId} className={footerButton}>
+              <ButtonLink
+                to={rescheduleUrl(booking)}
+                variant="role-outline"
+                aria-describedby={leftId}
+                className={footerButton}
+              >
                 <LuCalendar aria-hidden />
                 {t('detail.reschedule')}
               </ButtonLink>

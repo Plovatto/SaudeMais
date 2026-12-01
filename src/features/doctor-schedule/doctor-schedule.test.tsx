@@ -975,6 +975,33 @@ describe('unit closures notice', { timeout: 15_000 }, () => {
     expect(card.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('shows five closures at a time and keeps the others on the next page', async () => {
+    serve({
+      extra: {
+        '/api/doctor/closures': () => ({
+          status: 200,
+          body: {
+            items: Array.from({ length: 7 }, (_, index) => ({
+              startsOn: `2027-01-0${index + 1}`,
+              endsOn: `2027-01-0${index + 1}`,
+              kind: 'holiday',
+              reason: `Feriado ${index}`,
+              allUnits: true,
+            })),
+          },
+        }),
+      },
+    });
+    const { user } = renderApp(PAGE);
+
+    const card = await sectionOf('Unidade fechada');
+    expect(card.getByText('Feriado 4')).toBeInTheDocument();
+    expect(card.queryByText('Feriado 5')).not.toBeInTheDocument();
+    await user.click(card.getByRole('button', { name: 'Página 2' }));
+
+    expect(await card.findByText('Feriado 6')).toBeInTheDocument();
+  });
+
   it('stays hidden without closures', async () => {
     serve({ extra: { '/api/doctor/closures': () => ({ status: 200, body: { items: [] } }) } });
     renderApp(PAGE);

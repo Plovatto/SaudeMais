@@ -1,15 +1,14 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
-import { bookingStatus, hasStarted } from '@components/bookings/booking-display';
-import { AnimatedList, ListRow, StatusChip } from '@components/ui';
-import { groupHeader, overline } from '@components/ui/styles';
+import { bookingStatus, isMuted, visitMeta } from '@components/bookings/booking-display';
+import { VisitRow, type VisitRowTarget } from '@components/bookings/VisitRow';
+import { AnimatedList, StatusChip } from '@components/ui';
+import { rowGroupHeader } from '@components/ui/styles';
 import { visitTypeLabels } from '@constants/visit-types';
 import type { DoctorAppointment } from '@lib/api/models';
-import { cx } from '@lib/cx';
 import { formatTime } from '@lib/date';
 import { groupConsecutive } from '@lib/group';
-import { visitTiming } from './visit-progress';
 
 type Entry =
   | { key: string; kind: 'now' }
@@ -25,68 +24,34 @@ function NowLine({ now }: { now: Date }) {
   );
 }
 
-export interface AgendaRowProps {
+export type AgendaRowProps = {
   appointment: DoctorAppointment;
   now: Date;
   selected?: boolean;
-  opensDialog?: boolean;
-  onView: (appointment: DoctorAppointment) => void;
-  step?: ReactNode;
-}
+} & VisitRowTarget;
 
-export function AgendaRow({
-  appointment,
-  now,
-  selected = false,
-  opensDialog = true,
-  onView,
-  step,
-}: AgendaRowProps) {
+export function AgendaRow({ appointment, now, ...target }: AgendaRowProps) {
   const status = bookingStatus(appointment, 'doctor', now.getTime());
-  const timing = visitTiming(appointment, now);
-  const row = (
-    <ListRow
-      onClick={() => onView(appointment)}
-      aria-haspopup={opensDialog ? 'dialog' : undefined}
-      selected={selected}
-      leading={
-        <span
-          aria-hidden
-          className={cx(
-            'w-[52px] shrink-0 self-start text-[0.9375rem]/[1.2rem] font-bold tracking-[-0.01em] tabular-nums',
-            hasStarted(appointment.startsAt, now.getTime()) ? 'text-text-secondary' : 'text-text',
-          )}
-        >
-          {formatTime(appointment.startsAt)}
-        </span>
-      }
+  return (
+    <VisitRow
+      {...target}
+      startsAt={appointment.startsAt}
+      muted={isMuted(appointment, now.getTime())}
       title={appointment.patient.fullName}
       meta={
-        <>
-          <time dateTime={appointment.startsAt} className="sr-only">
-            {formatTime(appointment.startsAt)} ·{' '}
-          </time>
-          {visitTypeLabels[appointment.visitType]}
-          {timing && <span className="text-text-secondary block">{timing}</span>}
-        </>
+        <time dateTime={appointment.startsAt}>
+          {visitMeta(appointment.startsAt, visitTypeLabels[appointment.visitType], appointment.unit.name)}
+        </time>
       }
-      trailingBelow
       trailing={
-        <span className="flex flex-wrap items-center gap-1.5">
-          {appointment.attendanceConfirmedAt && !appointment.arrivedAt && (
+        <span className="flex shrink-0 items-center gap-1.5">
+          {appointment.attendanceConfirmedAt && (
             <AttendanceBadge confirmedAt={appointment.attendanceConfirmedAt} compact />
           )}
           <StatusChip tone={status.tone}>{status.label}</StatusChip>
         </span>
       }
     />
-  );
-  if (!step) return row;
-  return (
-    <div className={cx('flex flex-col pb-3', selected && 'bg-role-soft/60')}>
-      {row}
-      <div className="ps-[82px] pe-4 lg:ps-[86px] lg:pe-5">{step}</div>
-    </div>
   );
 }
 
@@ -126,7 +91,7 @@ export function AgendaRows({ items, now, showNow, appear = true, groupOf, row }:
         entry.kind === 'now' ? (
           <NowLine now={now} />
         ) : entry.kind === 'header' ? (
-          <div className={cx(groupHeader, overline)}>{entry.label}</div>
+          <p className={rowGroupHeader}>{entry.label}</p>
         ) : (
           <div className="@container">{row(entry.appointment)}</div>
         )

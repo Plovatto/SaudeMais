@@ -6,10 +6,9 @@ import { LuCalendarHeart, LuFlaskConical } from 'react-icons/lu';
 import { AnimatedList, CardFooter, ListRow, Pagination, Reveal, SectionCard } from '@components/ui';
 import { tile } from '@components/ui/styles';
 import { examRequestUrl, followUpUrl } from '@constants/care-plan';
+import { HOME_ROWS } from '@constants/preview';
 import { formatCivilDate, formatDate, todayInSaoPaulo } from '@lib/date';
 import { carePlanQuery, type CarePlan } from './patient-home-api';
-
-const PAGE_SIZE = 10;
 
 interface CareItem {
   key: string;
@@ -59,9 +58,10 @@ function careItems(plan: CarePlan, t: TFunction<'visitRecord'>): CareItem[] {
 function CareList({ items }: { items: CareItem[] }) {
   const { t } = useTranslation('visitRecord');
   const [page, setPage] = useState(1);
-  const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const size = HOME_ROWS.patient.care;
+  const pages = Math.max(1, Math.ceil(items.length / size));
   const current = Math.min(page, pages);
-  const shown = items.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const shown = items.slice((current - 1) * size, current * size);
   return (
     <SectionCard title={t('pending.title')} flush>
       <AnimatedList

@@ -118,6 +118,7 @@ export function EditNoteDialog({ appointmentId, record, onClose, fallbackFocus }
   const { t } = useTranslation('visitRecord');
   return (
     <Dialog
+      placement="drawer"
       open={record !== null}
       onClose={onClose}
       title={t('edit.title')}

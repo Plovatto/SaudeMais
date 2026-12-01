@@ -111,7 +111,7 @@ export interface NoteHistoryDrawerProps {
 export function NoteHistoryDrawer({ appointmentId, open, onClose, fallbackFocus }: NoteHistoryDrawerProps) {
   const { t } = useTranslation('visitAssessment');
   return (
-    <Drawer open={open} onClose={onClose} title={t('history.title')} side fallbackFocus={fallbackFocus}>
+    <Drawer open={open} onClose={onClose} title={t('history.title')} fallbackFocus={fallbackFocus}>
       <DrawerBody>{open && <HistoryContent appointmentId={appointmentId} />}</DrawerBody>
     </Drawer>
   );

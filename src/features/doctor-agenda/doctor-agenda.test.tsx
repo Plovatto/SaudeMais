@@ -424,55 +424,6 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     expect(second.queryByRole('button', { name: /^Não compareceu/ })).not.toBeInTheDocument();
   });
 
-  it('starts the visit or undoes a mistaken arrival from the detail', async () => {
-    const { calls } = serve({
-      lists: {
-        confirmed: [
-          confirmed('a1', { arrivedAt: FUTURE, actions: actions({ canStart: true, canUndoArrival: true }) }),
-        ],
-      },
-      action: () => ({ status: 200, body: {} }),
-    });
-    const { user } = renderApp(CONFIRMED_URL);
-
-    const row = await screen.findByRole('button', { name: /^Andreia Soares/ });
-    expect(row).toHaveTextContent('Na sala de espera');
-    expect(row).toHaveTextContent('Chegou agora');
-    const detail = await openDetail(user);
-    expect(detail.getByText('Chegada')).toBeVisible();
-    expect(detail.getByRole('button', { name: /^Iniciar atendimento: Andreia Soares/ })).toBeVisible();
-    expect(detail.queryByRole('button', { name: /^(Cancelar|Não compareceu)/ })).not.toBeInTheDocument();
-    await user.click(detail.getByRole('button', { name: /^Desfazer chegada/ }));
-
-    expect(await screen.findByText('Chegada desfeita.')).toBeVisible();
-    expect(posts(calls)[0]?.url.pathname).toBe('/api/appointments/a1/arrival/undo');
-    expect(posts(calls)[0]?.body).toEqual({ startsAt: FUTURE });
-  });
-
-  it('explains an arrival outside the window and refreshes the list', async () => {
-    const { calls } = serve({
-      lists: {
-        confirmed: [confirmed('a1', { actions: actions({ canMarkArrival: true, canCancel: true }) })],
-      },
-      action: () => ({
-        status: 409,
-        body: { code: 'ARRIVAL_NOT_OPEN', message: 'Fora da janela.', fields: { _root: 'Fora da janela.' } },
-      }),
-    });
-    const { user } = renderApp(CONFIRMED_URL);
-    await screen.findByRole('button', { name: /^Andreia Soares/ });
-    const before = listCalls(calls).length;
-
-    await user.click(screen.getByRole('button', { name: /^Paciente chegou: Andreia Soares/ }));
-
-    expect(
-      await screen.findByText(
-        'A chegada só pode ser registrada no dia da consulta, a partir de 1 hora antes do início.',
-      ),
-    ).toBeVisible();
-    await waitFor(() => expect(listCalls(calls).length).toBeGreaterThan(before));
-  });
-
   it('shows completed and missed appointments in the history with the doctor labels', async () => {
     serve({
       lists: {

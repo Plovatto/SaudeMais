@@ -24,6 +24,10 @@ export const EXAM_VIEW_PARAM = 'vista';
 
 export const EXAM_VIEWS = ['pedidos', 'resultados'] as const;
 
+const RESULTS_SEARCH = `?${EXAM_VIEW_PARAM}=${EXAM_VIEWS[1]}`;
+
+export const chartResultsUrl = (id: string) => `${patientChartUrl(id, EXAMS_TAB)}${RESULTS_SEARCH}`;
+
 const patientLink =
   (tab?: ChartSegment, search = '') =>
   ({ id, fullName }: { id: string; fullName: string }, morph?: string) => ({
@@ -31,6 +35,6 @@ const patientLink =
     state: { patientName: fullName, ...(morph && { morph }) } satisfies ResultsLinkState,
   });
 
-export const resultsLink = patientLink(EXAMS_TAB, `?${EXAM_VIEW_PARAM}=${EXAM_VIEWS[1]}`);
+export const resultsLink = patientLink(EXAMS_TAB, RESULTS_SEARCH);
 
 export const chartLink = patientLink();

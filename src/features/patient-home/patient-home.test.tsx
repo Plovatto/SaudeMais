@@ -317,6 +317,21 @@ describe('patient home', { timeout: 15_000 }, () => {
     expect(await (await later()).findByText('Nada mais agendado.')).toBeVisible();
   });
 
+  it('previews two later bookings and two visits to rate', async () => {
+    const visits = ['r1', 'r2', 'r3'].map((id) => booking(id, { status: 'completed', canRate: true }));
+    serveHome({
+      upcoming: ['b1', 'b2', 'b3', 'b4'].map((id) => booking(id)),
+      pendingRatings: visits,
+    });
+    renderApp('/paciente');
+
+    const region = await later();
+    expect(await region.findAllByRole('listitem')).toHaveLength(2);
+    expect(region.getByRole('link', { name: 'Ver todos' })).toBeVisible();
+    const ratings = within(await screen.findByRole('region', { name: 'Como foi seu atendimento?' }));
+    expect(ratings.getAllByRole('button', { name: /Avaliar/ })).toHaveLength(2);
+  });
+
   it('marks the list as busy while it loads', async () => {
     const { fetchMock } = serveHome();
     fetchMock.mockImplementation(() => new Promise<Response>(() => undefined));

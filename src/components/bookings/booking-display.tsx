@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react';
 import {
-  LuArmchair,
   LuCalendarClock,
   LuCalendarX,
   LuCircleCheck,
   LuCircleCheckBig,
   LuCircleX,
   LuHourglass,
-  LuStethoscope,
   LuUserX,
 } from 'react-icons/lu';
 import type { StatusChipProps } from '@components/ui';
@@ -27,28 +25,20 @@ type BookingStatus = PatientBooking['status'];
 
 export type StatusKey = BookingStatus | 'awaiting';
 
-export type VisitStateKey = 'arrived' | 'in_progress';
-
-type ShownKey = Exclude<StatusKey | VisitStateKey, 'pending' | 'awaiting'>;
+type ShownKey = Exclude<StatusKey, 'pending' | 'awaiting'>;
 
 const statuses: Record<ShownKey, Omit<StatusDisplay, 'label'>> = {
   confirmed: { tone: 'success', icon: <LuCircleCheck /> },
-  arrived: { tone: 'warning', icon: <LuArmchair /> },
-  in_progress: { tone: 'accent', icon: <LuStethoscope /> },
   completed: { tone: 'info', icon: <LuCircleCheckBig /> },
   cancelled: { tone: 'danger', icon: <LuCircleX /> },
   no_show: { tone: 'neutral', icon: <LuUserX /> },
   expired: { tone: 'neutral', icon: <LuCalendarX /> },
 };
 
-const patientLabels = { arrived: 'arrivedPatient', awaiting: 'awaitingPatient' } as const;
+const labelOf = (key: Exclude<StatusKey, 'pending'>, viewer: Role) =>
+  i18n.t(`common:bookingStatus.${viewer === 'patient' && key === 'awaiting' ? 'awaitingPatient' : key}`);
 
-const labelOf = (key: Exclude<StatusKey | VisitStateKey, 'pending'>, viewer: Role) =>
-  i18n.t(
-    `common:bookingStatus.${viewer === 'patient' && (key === 'arrived' || key === 'awaiting') ? patientLabels[key] : key}`,
-  );
-
-export function statusDisplay(key: StatusKey | VisitStateKey, viewer: Role): StatusDisplay {
+export function statusDisplay(key: StatusKey, viewer: Role): StatusDisplay {
   if (key === 'awaiting') {
     return {
       label: labelOf(key, viewer),
@@ -56,8 +46,6 @@ export function statusDisplay(key: StatusKey | VisitStateKey, viewer: Role): Sta
       icon: <LuCalendarClock />,
     };
   }
-  if (key === 'arrived' && viewer === 'patient')
-    return { ...statuses[key], tone: 'neutral', label: labelOf(key, viewer) };
   if (key !== 'pending') return { ...statuses[key], label: labelOf(key, viewer) };
   return {
     label: i18n.t(
@@ -70,26 +58,19 @@ export function statusDisplay(key: StatusKey | VisitStateKey, viewer: Role): Sta
 
 export const hasStarted = (startsAt: string, now = Date.now()) => new Date(startsAt).getTime() <= now;
 
-export const isMuted = (booking: Pick<PatientBooking, 'startsAt' | 'status'>) =>
-  hasStarted(booking.startsAt) || booking.status === 'cancelled';
-
-export interface VisitProgress {
-  arrivedAt?: string | null;
-  startedAt?: string | null;
-}
+export const isMuted = (booking: Pick<PatientBooking, 'startsAt' | 'status'>, now = Date.now()) =>
+  hasStarted(booking.startsAt, now) || booking.status === 'cancelled';
 
 export function statusKey(
-  { status, startsAt, arrivedAt, startedAt }: { status: BookingStatus; startsAt: string } & VisitProgress,
+  { status, startsAt }: { status: BookingStatus; startsAt: string },
   now = Date.now(),
-): StatusKey | VisitStateKey {
+): StatusKey {
   if (status !== 'confirmed') return status;
-  if (startedAt) return 'in_progress';
-  if (arrivedAt) return 'arrived';
   return hasStarted(startsAt, now) ? 'awaiting' : status;
 }
 
 export function bookingStatus(
-  booking: { status: BookingStatus; startsAt: string } & VisitProgress,
+  booking: { status: BookingStatus; startsAt: string },
   viewer: Role,
   now = Date.now(),
 ): StatusDisplay {
@@ -110,5 +91,5 @@ export function bookingTitle({ kind, doctor, specialty, examType, visitType }: P
       };
 }
 
-export const bookingMeta = (booking: PatientBooking) =>
-  [formatTime(booking.startsAt), bookingTitle(booking).kindLabel, booking.unit.name].join(' · ');
+export const visitMeta = (startsAt: string, kindLabel: string, unitName: string) =>
+  [formatTime(startsAt), kindLabel, unitName].join(' · ');

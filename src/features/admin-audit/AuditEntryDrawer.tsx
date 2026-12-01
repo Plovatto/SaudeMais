@@ -56,7 +56,6 @@ export function AuditEntryDrawer({ entry, onClose, fallbackFocus }: AuditEntryDr
   const rows = entry ? metadataRows(entry.metadata) : [];
   return (
     <Drawer
-      side
       open={entry !== undefined}
       onClose={onClose}
       title={entry ? actionLabel(entry.action) : t('entry.fallbackTitle')}
