@@ -83,6 +83,7 @@ function TermList({ form, language }: TermListProps) {
         <div key={field.id} className="flex items-start gap-2">
           <Input
             label={labelOf(index)}
+            placeholder={t('glossary.form.termPlaceholder', { language: languageName })}
             labelHidden={index > 0}
             aria-label={t('glossary.form.field', { label: labelOf(index), language: languageName })}
             hint={index === 0 ? t('glossary.form.canonicalHint') : undefined}

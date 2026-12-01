@@ -212,7 +212,7 @@ describe('exam result', { timeout: 15_000 }, () => {
     });
     const { user } = renderApp(PAGE);
 
-    await user.click(await screen.findByRole('button', { name: 'Baixar laudo em PDF' }));
+    await user.click(await screen.findByRole('button', { name: 'Baixar exame em PDF' }));
 
     await waitFor(() => expect(click).toHaveBeenCalledOnce());
     expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe('laudo-EX-7F3K2Q.pdf');
@@ -231,7 +231,7 @@ describe('exam result', { timeout: 15_000 }, () => {
     });
     const { user } = renderApp(PAGE);
 
-    await user.click(await screen.findByRole('button', { name: 'Baixar laudo em PDF' }));
+    await user.click(await screen.findByRole('button', { name: 'Baixar exame em PDF' }));
 
     expect(await screen.findByText('Algo deu errado. Tente de novo em instantes.')).toBeVisible();
   });
@@ -273,7 +273,7 @@ describe('exam result', { timeout: 15_000 }, () => {
       'href',
       '/paciente/agendamentos?aba=realizados',
     );
-    expect(screen.queryByRole('button', { name: 'Baixar laudo em PDF' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Baixar exame em PDF' })).not.toBeInTheDocument();
   });
 
   it('offers a retry when the result fails to load', async () => {

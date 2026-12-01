@@ -105,6 +105,7 @@
   "doctor": {
     "title": "Unidade fechada",
     "description": "Dias em que a sua unidade não atende. Nesses dias não há vagas.",
-    "listLabel": "Próximos fechamentos da unidade"
+    "listLabel": "Próximos fechamentos da unidade",
+    "pages": "Páginas de fechamentos da unidade"
   }
 }

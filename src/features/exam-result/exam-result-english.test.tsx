@@ -78,7 +78,7 @@ describe('exam result in English', { timeout: 15_000 }, () => {
     expect(screen.getByRole('img', { name: 'Reference 5 to 9, normal value' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'What is Hemoglobina?' })).toBeVisible();
     expect(screen.getByText('Amended · version 2')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Download report as PDF' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Download exam as PDF' })).toBeVisible();
     expect(screen.getByText(/The flags compare each result/)).toBeVisible();
 
     await user.click(screen.getByText('Previous versions (1)'));

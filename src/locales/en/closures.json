@@ -105,6 +105,7 @@
   "doctor": {
     "title": "Location closed",
     "description": "Days when your location is closed. No slots are offered on these days.",
-    "listLabel": "Upcoming closures of your location"
+    "listLabel": "Upcoming closures of your location",
+    "pages": "Location closure pages"
   }
 }

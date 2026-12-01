@@ -236,6 +236,7 @@ export function GlossarySection() {
       ref={cardRef}
       title={t('glossary.title')}
       description={t('glossary.description')}
+      stackActions
       action={
         <>
           <Dropdown

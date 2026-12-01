@@ -78,6 +78,7 @@ function TranslationField<T extends FieldValues, F extends string>({
       field.onChange(event.target.value);
     },
     label: fieldLabel,
+    placeholder: t('translations.placeholder', { language: LANGUAGE_NAMES[other] }),
     lang: HTML_LANG[other],
     maxLength,
     disabled: blocked,

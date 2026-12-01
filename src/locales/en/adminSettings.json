@@ -9,7 +9,8 @@
     "keep": "Keep translation",
     "keepFor": "Keep translation for {{field}}",
     "needsSource": "Fill in the main text before translating.",
-    "unavailable": "No suggestion available right now. Write the translation yourself."
+    "unavailable": "No suggestion available right now. Write the translation yourself.",
+    "placeholder": "Type the translation in {{language}}"
   },
   "page": {
     "title": "Settings",
@@ -306,9 +307,18 @@
     "pages": "Announcement pages",
     "empty": "No announcements here.",
     "status": {
-      "active": { "label": "Live", "filter": "Live" },
-      "scheduled": { "label": "Scheduled", "filter": "Scheduled" },
-      "ended": { "label": "Ended", "filter": "Ended" }
+      "active": {
+        "label": "Live",
+        "filter": "Live"
+      },
+      "scheduled": {
+        "label": "Scheduled",
+        "filter": "Scheduled"
+      },
+      "ended": {
+        "label": "Ended",
+        "filter": "Ended"
+      }
     },
     "schedule": {
       "range": "from {{start}} to {{end}}",
@@ -339,9 +349,18 @@
     "updated": "Announcement updated.",
     "deleted": "Announcement deleted.",
     "targetsHint": "Optional: narrow it down by unit and specialty. With none chosen, it applies to all. Patients count through upcoming bookings or those from the last 12 months; doctors, through where they work.",
-    "legend": { "units": "Units", "specialties": "Specialties" },
-    "inactive": { "units": "Inactive unit", "specialties": "Inactive specialty" },
-    "targets": { "units": "units: {{names}}", "specialties": "specialties: {{names}}" },
+    "legend": {
+      "units": "Units",
+      "specialties": "Specialties"
+    },
+    "inactive": {
+      "units": "Inactive unit",
+      "specialties": "Inactive specialty"
+    },
+    "targets": {
+      "units": "units: {{names}}",
+      "specialties": "specialties: {{names}}"
+    },
     "reach": {
       "label": "Estimated reach right now:",
       "people_one": "person",
@@ -458,14 +477,18 @@
       "add": "Add variant",
       "addFor": "Add variant in {{language}}",
       "count": "{{count}} of {{max}} terms",
-      "create": "Add entry"
+      "create": "Add entry",
+      "termPlaceholder": "Type the term in {{language}}"
     }
   },
   "integrations": {
     "title": "Integrations",
     "description": "API keys for the lab to send exam results and for the digital signature provider to sign prescriptions and certificates.",
     "scopeLegend": "What the key can do",
-    "scopes": { "lab": "Lab", "signature": "Digital signature" },
+    "scopes": {
+      "lab": "Lab",
+      "signature": "Digital signature"
+    },
     "add": "Add integration",
     "create": "New integration",
     "pages": "Integration pages",

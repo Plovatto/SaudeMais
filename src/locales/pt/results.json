@@ -54,7 +54,7 @@
     "missingTitle": "Resultado não encontrado",
     "missingText": "Este exame ainda não tem resultado ou não está mais disponível.",
     "subtitle": "Coletado em {{date}} · {{unit}}",
-    "download": "Baixar laudo em PDF",
+    "download": "Baixar exame em PDF",
     "downloading": "Gerando PDF…",
     "downloadingLabel": "Gerando PDF",
     "fileName": "laudo-{{code}}.pdf",

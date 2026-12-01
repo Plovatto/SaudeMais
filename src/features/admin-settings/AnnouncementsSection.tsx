@@ -382,6 +382,7 @@ export function AnnouncementsSection() {
       ref={cardRef}
       title={t('announcements.title')}
       description={t('announcements.description')}
+      stackActions
       action={
         <>
           <Dropdown

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { PageColumn } from '@components/layout/PageColumn';
 import { PageHeader } from '@components/layout/PageHeader';
-import { Button, CtaBar, ctaButton, Dropdown, stagger, TabPanel, Tabs } from '@components/ui';
+import { Button, CtaBar, ctaButton, stagger, TabPanel, Tabs } from '@components/ui';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
 import { usePresence } from '@hooks/usePresence';
 import { cx } from '@lib/cx';
@@ -139,16 +139,6 @@ export function AdminSettingsPage() {
           }
         />
         <div className={cx('flex flex-col gap-4 lg:gap-5', stagger(0))}>
-          <Dropdown
-            label={t('page.tabsLabel')}
-            labelHidden
-            icon={<LuSlidersHorizontal />}
-            placeholder={t('page.tabsLabel')}
-            options={tabItems}
-            value={tab}
-            onChange={showTab}
-            className="sm:max-w-xs lg:hidden"
-          />
           <Tabs<TabValue>
             id={TABS_ID}
             label={t('page.tabsLabel')}
@@ -156,7 +146,6 @@ export function AdminSettingsPage() {
             items={tabItems}
             value={tab}
             onValueChange={showTab}
-            className="max-lg:hidden"
           />
           {panel('agendamento', <PolicySection policy={policy} />)}
           {panel(

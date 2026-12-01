@@ -109,12 +109,11 @@ describe('admin settings', () => {
     expect(document.getElementById('integracoes')).not.toHaveFocus();
   });
 
-  it('switches the section from the picker used below the desktop width', async () => {
+  it('switches the section from the tabs, kept on every screen width', async () => {
     serve({});
     const { router, user } = renderApp('/admin/configuracoes');
 
-    await user.click(await screen.findByRole('button', { name: /^Seções das configurações Agendamento/ }));
-    await user.click(screen.getByRole('option', { name: 'Comunicados' }));
+    await user.click(await screen.findByRole('tab', { name: 'Comunicados' }));
 
     expect(router.state.location.pathname).toBe('/admin/configuracoes/comunicados');
     expect(screen.getByRole('tab', { name: 'Comunicados' })).toHaveAttribute('aria-selected', 'true');

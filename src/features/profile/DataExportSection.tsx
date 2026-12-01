@@ -1,9 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuDownload } from 'react-icons/lu';
 import { Button, Reveal, SectionCard, SettingRow, useToast } from '@components/ui';
-import { tile } from '@components/ui/styles';
 import { useLeaveSignal } from '@hooks/useLeaveSignal';
 import { todayInSaoPaulo } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors';
@@ -38,18 +36,14 @@ export function DataExportSection() {
     <SectionCard title={t('export.title')} description={t('export.description')}>
       <div className="flex flex-col gap-3">
         <SettingRow
-          className="gap-4 pt-1"
-          leading={
-            <span aria-hidden className={tile}>
-              <LuDownload />
-            </span>
-          }
+          className="flex-wrap gap-4 pt-1"
           title={t('export.row')}
           meta={`${t('export.meta')} ${t('export.limit')}`}
           trailing={
             <Button
               variant={done ? 'success-outline' : 'secondary'}
               size="sm"
+              className="max-sm:w-full"
               swap
               loading={download.isPending}
               done={done}

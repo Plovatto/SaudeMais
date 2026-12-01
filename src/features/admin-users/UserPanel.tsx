@@ -50,7 +50,6 @@ export function UserPanel({ fallbackFocus }: UserPanelProps) {
   return (
     <>
       <Drawer
-        side
         open={userParam !== ''}
         onClose={close}
         title={title}

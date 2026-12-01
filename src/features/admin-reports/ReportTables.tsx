@@ -59,6 +59,7 @@ export function SeriesCard({ report, className }: { report: AdminReport; classNa
     <SectionCard
       title={title}
       description={t('series.description')}
+      stackActions
       action={
         <span className="text-text-muted text-xs tabular-nums">
           {t('series.range', { from: formatDate(report.period.from), to: formatDate(report.period.to) })}
