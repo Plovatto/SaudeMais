@@ -107,8 +107,8 @@ export function ProfilePage() {
               )}
               {tab === 'privacidade' && (
                 <>
-                  <DataExportSection />
                   <ConsentsSection />
+                  <DataExportSection />
                   <DangerZoneSection roles={user.roles} />
                 </>
               )}

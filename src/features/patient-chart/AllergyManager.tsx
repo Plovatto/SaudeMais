@@ -31,7 +31,7 @@ export function AllergyManager({ patientId, allergies }: AllergyManagerProps) {
       >
         {t('banner.manage')}
       </Button>
-      <Drawer open={open} onClose={() => setOpen(false)} title={t('banner.label')} side>
+      <Drawer open={open} onClose={() => setOpen(false)} title={t('banner.label')}>
         {presence.mounted && (
           <AllergiesCard
             bare

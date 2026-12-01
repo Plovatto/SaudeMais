@@ -41,9 +41,7 @@ export function Segmented<T extends string>({
             className={cx(
               segment.item,
               'min-w-0 flex-1 px-2 sm:px-3',
-              checked
-                ? 'text-text forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none'
-                : segment.idle,
+              checked ? segment.selected : segment.idle,
             )}
           >
             <input

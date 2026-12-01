@@ -5,10 +5,10 @@ import { renderApp } from '@/test/render-app';
 
 const insightsSection = () => screen.findByRole('region', { name: 'Seus indicadores' });
 
-describe('doctor insights on the home', { timeout: 15_000 }, () => {
+describe('doctor insights', { timeout: 15_000 }, () => {
   it('pairs every figure with a delta chip and the period comparison', async () => {
     serve({});
-    renderApp('/medico');
+    renderApp('/medico/indicadores');
 
     const section = await insightsSection();
     const tile = (name: string) => within(section).getByRole('region', { name });
@@ -23,9 +23,24 @@ describe('doctor insights on the home', { timeout: 15_000 }, () => {
     expect(within(section).getByText('Comparado com os 30 dias anteriores')).toBeVisible();
   });
 
+  it('summarizes the indicators on the home and links to the full page', async () => {
+    serve({});
+    const { user, router } = renderApp('/medico');
+
+    const section = await insightsSection();
+    await waitFor(() => expect(section).toHaveTextContent('16'));
+    expect(section).toHaveTextContent('Taxa de faltas');
+    expect(section).toHaveTextContent('Ocupação da agenda');
+    expect(section).toHaveTextContent('Pacientes novos');
+    expect(section).not.toHaveTextContent('Tempo para confirmar');
+    await user.click(within(section).getByRole('link', { name: 'Ver todos' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/medico/indicadores'));
+  });
+
   it('changes the period with the segmented control and asks the API again', async () => {
     const { calls } = serve({});
-    const { user, router } = renderApp('/medico');
+    const { user, router } = renderApp('/medico/indicadores');
 
     const section = await insightsSection();
     await user.click(within(section).getByRole('radio', { name: '7 dias' }));

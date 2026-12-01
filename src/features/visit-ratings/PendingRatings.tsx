@@ -28,7 +28,11 @@ export function PendingRatings({ items }: { items: PatientBooking[] | undefined 
                   onSelect={() => setRating(booking)}
                   opensDialog
                   trailing={
-                    <StatusChip tone="warning" icon={<LuStar />}>
+                    <StatusChip
+                      tone="warning"
+                      icon={<LuStar className="-translate-y-px" />}
+                      className="shrink-0"
+                    >
                       {t('card.rate')}
                     </StatusChip>
                   }

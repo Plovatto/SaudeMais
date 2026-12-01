@@ -6,12 +6,13 @@ import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
 import { bookingStatus, bookingTitle } from '@components/bookings/booking-display';
 import { ConfirmAttendanceButton } from '@components/bookings/ConfirmAttendanceButton';
 import { NextCard } from '@components/bookings/NextCard';
+import { HomeColumns } from '@components/layout/HomeColumns';
 import { PageTitle } from '@components/layout/PageTitle';
 import { HomeNotice } from '@components/notifications/LastNotification';
 import { QuickActions, stagger, StatusChip, type QuickAction } from '@components/ui';
 import { areas, bookingUrl, PATIENT_BOOKINGS_PATH } from '@constants/areas';
+import { HOME_ROWS } from '@constants/preview';
 import type { PatientBooking } from '@lib/api/models';
-import { cx } from '@lib/cx';
 import { formatShortDay, formatTime } from '@lib/date';
 import { PendingRatings } from '@features/visit-ratings';
 import { HealthSummary } from './HealthSummary';
@@ -91,9 +92,9 @@ export function PatientHomePage() {
     <div className="flex flex-col gap-4 lg:gap-5">
       <PageTitle className="sr-only">{t('title')}</PageTitle>
       <HomeNotice notification={notification} pending={query.isPending} role="patient" />
-      <div className="@container">
-        <div className="grid grid-cols-1 items-start gap-4 lg:gap-5 @min-[880px]:grid-cols-[minmax(0,1fr)_360px] @min-[880px]:items-stretch">
-          <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+      <HomeColumns
+        main={
+          <>
             <div className={stagger(0)}>
               <NextCard
                 label={t('nextLabel')}
@@ -102,7 +103,6 @@ export function PatientHomePage() {
                 empty={emptyNext(t, pendingCount)}
               />
             </div>
-            <PendingRatings items={query.data?.pendingRatings} />
             <div className={stagger(1)}>
               <QuickActions label={t('quickLabel')} actions={quickActions(t)} />
             </div>
@@ -110,17 +110,20 @@ export function PatientHomePage() {
             <div className={stagger(2)}>
               <LaterBookings items={query.data ? later : undefined} pending={query.isPending} />
             </div>
-          </div>
-          <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+          </>
+        }
+        side={
+          <>
             <div className={stagger(3)}>
               <HealthSummary metrics={query.data?.metrics} />
             </div>
-            <div className={cx(stagger(4), 'flex flex-1 flex-col *:flex-1')}>
+            <div className={stagger(4)}>
               <RecentResults />
             </div>
-          </div>
-        </div>
-      </div>
+            <PendingRatings items={query.data?.pendingRatings.slice(0, HOME_ROWS.patient.ratings)} />
+          </>
+        }
+      />
     </div>
   );
 }

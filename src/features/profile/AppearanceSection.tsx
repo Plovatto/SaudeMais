@@ -133,9 +133,13 @@ function LanguageChoice() {
 export function AppearanceSection() {
   const { t } = useTranslation();
   return (
-    <SectionCard title={t('theme.appearance')}>
-      <ThemeChoice />
-      <LanguageChoice />
-    </SectionCard>
+    <>
+      <SectionCard title={t('language.label')}>
+        <LanguageChoice />
+      </SectionCard>
+      <SectionCard title={t('theme.appearance')}>
+        <ThemeChoice />
+      </SectionCard>
+    </>
   );
 }

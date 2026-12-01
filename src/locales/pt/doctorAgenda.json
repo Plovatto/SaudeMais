@@ -111,21 +111,6 @@
       "title": "Registrar falta?",
       "confirm": "Registrar falta",
       "description": "{{patient}} não compareceu à consulta de {{date}}. Esse registro não pode ser desfeito."
-    },
-    "arrive": {
-      "label": "Paciente chegou",
-      "loading": "Registrando chegada",
-      "success": "Chegada registrada."
-    },
-    "start": {
-      "label": "Iniciar atendimento",
-      "loading": "Iniciando",
-      "success": "Atendimento iniciado."
-    },
-    "undoArrival": {
-      "label": "Desfazer chegada",
-      "loading": "Desfazendo",
-      "success": "Chegada desfeita."
     }
   },
   "complete": {
@@ -151,13 +136,5 @@
       "diastolicMissing": "Informe a diastólica junto com a sistólica.",
       "pressureOrder": "A sistólica precisa ser maior que a diastólica."
     }
-  },
-  "visit": {
-    "waitingFor": "Esperando há {{time}}",
-    "inProgressFor": "Em atendimento há {{time}}",
-    "arrivedAt": "Chegada",
-    "startedAt": "Início do atendimento",
-    "justArrived": "Chegou agora",
-    "justStarted": "Atendimento iniciado agora"
   }
 }

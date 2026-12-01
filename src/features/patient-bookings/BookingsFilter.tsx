@@ -42,7 +42,7 @@ export function BookingsFilter({ scope, filters, onApply }: BookingsFilterProps)
         open={draft !== null}
         onClose={() => setDraft(null)}
         title={t('filters.title')}
-        placement="sheet"
+        placement="drawer"
       >
         {draft && (
           <div className="flex flex-col gap-5">

@@ -7,7 +7,6 @@ export interface DrawerProps {
   onClose: () => void;
   title: string;
   dismissible?: boolean;
-  side?: boolean;
   wide?: boolean;
   fallbackFocus?: RefObject<HTMLElement | null> | undefined;
   actions?: ReactNode;
@@ -19,7 +18,6 @@ export function Drawer({
   onClose,
   title,
   dismissible = true,
-  side = false,
   wide = false,
   fallbackFocus,
   actions,
@@ -30,7 +28,7 @@ export function Drawer({
       open={open}
       onClose={onClose}
       title={title}
-      placement={side ? 'drawer' : 'sheet'}
+      placement="drawer"
       wide={wide}
       dismissible={dismissible}
       fallbackFocus={fallbackFocus}

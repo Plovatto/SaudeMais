@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderApp, serveApi } from '@/test/render-app';
 import type { CarePlan } from './patient-home-api';
@@ -6,6 +6,7 @@ import type { CarePlan } from './patient-home-api';
 const home = {
   upcoming: [],
   counts: { upcoming: 0, past: 0 },
+  pendingRatings: [],
   lastNotification: null,
   metrics: { bloodPressure: null, weight: null },
 };
@@ -55,6 +56,28 @@ describe('pending care on the patient home', () => {
     expect(followUp).toHaveTextContent('Até 20/12/2099 · Dr. Carlos Mendes');
     expect(exam).toHaveAttribute('href', '/paciente/exames/novo?pedido=r1&exame=e1');
     expect(exam).toHaveTextContent('Pedido por Dr. Carlos Mendes em 19/11 · Em jejum');
+  });
+
+  it('shows four rows at a time and keeps the others on the other pages', async () => {
+    const request = plan().examRequests[0]!;
+    serve(
+      plan({
+        followUps: [],
+        examRequests: Array.from({ length: 9 }, (_, index) => ({
+          ...request,
+          id: `r${index}`,
+          examType: { ...request.examType, name: `Exame ${index}` },
+        })),
+      }),
+    );
+    const { user } = renderApp('/paciente');
+
+    const card = within(await screen.findByRole('region', { name: 'Cuidados pendentes' }));
+    expect(card.getAllByRole('link')).toHaveLength(4);
+    await user.click(card.getByRole('button', { name: 'Página 3' }));
+
+    expect(await card.findByRole('link', { name: /^Exame 8/ })).toBeVisible();
+    await waitFor(() => expect(card.getAllByRole('link')).toHaveLength(1));
   });
 
   it('hides the card when nothing is pending', async () => {

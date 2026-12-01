@@ -76,22 +76,17 @@ function IntegrationForm({
 
 const KEY_PREFIXES: Record<IntegrationClient['scope'], string> = { lab: 'slab', signature: 'ssig' };
 
-const separated = "not-last:after:text-text-muted not-last:after:ms-1.5 not-last:after:content-['·']";
-
 function ClientDetails({ client }: { client: IntegrationClient }) {
   const { t } = useTranslation('adminSettings');
   return (
-    <span className="flex flex-wrap gap-x-1.5">
-      <span className="text-text basis-full font-mono">{`${KEY_PREFIXES[client.scope]}_${client.keyPrefix}_…`}</span>
-      <span className={separated}>
-        {t('integrations.createdAt', { date: formatDateTime(client.createdAt) })}
-      </span>
+    <span className="flex flex-col gap-0.5">
+      <span>{t(`integrations.scopes.${client.scope}`)}</span>
+      <span className="text-text mb-1 font-mono break-all">{`${KEY_PREFIXES[client.scope]}_${client.keyPrefix}_…`}</span>
+      <span>{t('integrations.createdAt', { date: formatDateTime(client.createdAt) })}</span>
       {client.revokedAt ? (
-        <span className={separated}>
-          {t('integrations.revokedAt', { date: formatDateTime(client.revokedAt) })}
-        </span>
+        <span>{t('integrations.revokedAt', { date: formatDateTime(client.revokedAt) })}</span>
       ) : (
-        <span className={separated}>
+        <span>
           {t('integrations.lastUse')}{' '}
           <span>{client.lastUsedAt ? formatRelative(client.lastUsedAt) : t('integrations.neverUsed')}</span>
         </span>
@@ -127,7 +122,7 @@ export function IntegrationsSection() {
       ref={cardRef}
       title={t('integrations.title')}
       description={t('integrations.description')}
-      action={<CardAddButton label={t('integrations.add')} onClick={editor.create} />}
+      action={<CardAddButton label={t('integrations.add')} compact onClick={editor.create} />}
     >
       <PagedList
         param="pagina-integracoes"
@@ -152,9 +147,6 @@ export function IntegrationsSection() {
                 title={
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="min-w-0 break-words">{client.name}</span>
-                    <StatusChip tone="info" dot={false}>
-                      {t(`integrations.scopes.${client.scope}`)}
-                    </StatusChip>
                     <StatusChip tone={client.revokedAt ? 'neutral' : 'success'}>
                       {client.revokedAt ? t('integrations.statusRevoked') : t('integrations.statusActive')}
                     </StatusChip>
@@ -167,7 +159,7 @@ export function IntegrationsSection() {
                     <Button
                       variant="danger-outline"
                       size="sm"
-                      className="max-sm:ms-[50px] max-sm:w-[calc(100%-50px)]"
+                      className="max-sm:ms-[50px]"
                       aria-label={t('integrations.revokeLabel', { name: client.name })}
                       loading={revoke.isBusy(client)}
                       onClick={() => revoke.ask(client)}

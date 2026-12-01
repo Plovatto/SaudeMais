@@ -7,6 +7,7 @@
     "30": "Comparado com os 30 dias anteriores",
     "90": "Comparado com os 90 dias anteriores"
   },
+  "attention": "O que acompanhar",
   "tiles": {
     "completed": "Consultas concluídas",
     "noShow": "Taxa de faltas",

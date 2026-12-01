@@ -18,7 +18,14 @@ import {
   Tabs,
 } from '@components/ui';
 import { TAB_PARAM } from '@constants/areas';
-import { AGENDA_STATUS_PARAM, AGENDA_TABS, AGENDA_VIEWS } from '@constants/doctor-agenda';
+import {
+  AGENDA_DAY_PARAM,
+  AGENDA_SELECTED_PARAM,
+  AGENDA_STATUS_PARAM,
+  AGENDA_TABS,
+  AGENDA_VIEWS,
+  agendaDayLimits,
+} from '@constants/doctor-agenda';
 import { useHasChanged } from '@hooks/useHasChanged';
 import { useListSelection } from '@hooks/useListSelection';
 import { useNow } from '@hooks/useNow';
@@ -28,7 +35,6 @@ import { useTabbedList } from '@hooks/useTabbedList';
 import type { DoctorAppointment } from '@lib/api/models';
 import {
   addDays,
-  addYears,
   civilDateInSaoPaulo,
   clampDate,
   formatDate,
@@ -42,9 +48,6 @@ import { groupBy } from '@lib/group';
 import { cx } from '@lib/cx';
 import { queryKeys } from '@lib/query-keys';
 import { AgendaRow, AgendaRows } from './AgendaRows';
-import type { DecisionState } from './DecisionButton';
-import { visitStepOf } from './visit-progress';
-import { VisitStep } from './VisitStep';
 import { AppointmentDetail } from './AppointmentDetail';
 import { agendaRangeQuery, doctorApi, type AgendaParams } from './doctor-api';
 import { useAppointmentActions } from './useAppointmentActions';
@@ -52,10 +55,8 @@ import { WeekStrip } from './WeekStrip';
 
 const VIEWS_ID = 'doctor-agenda';
 const STATUS_ID = 'doctor-agenda-status';
-const SELECTED_PARAM = 'consulta';
-const DAY_PARAM = 'dia';
 const SEARCH_PARAM = 'busca';
-const RESET_SELECTION = [SELECTED_PARAM];
+const RESET_SELECTION = [AGENDA_SELECTED_PARAM];
 
 const STATUS_TABS = [
   { value: AGENDA_TABS.all, tab: 'all', label: 'agenda.status.all' },
@@ -68,8 +69,6 @@ const STATUS_TABS = [
 type View = (typeof AGENDA_VIEWS)[keyof typeof AGENDA_VIEWS];
 type StatusValue = (typeof STATUS_TABS)[number]['value'];
 
-const agendaLimits = (today: string) => ({ min: addYears(today, -1), max: addDays(today, 365) });
-
 const civilDay = (appointment: DoctorAppointment) => civilDateInSaoPaulo(new Date(appointment.startsAt));
 
 interface SelectionProps {
@@ -77,22 +76,16 @@ interface SelectionProps {
   desktop: boolean;
   now: Date;
   onView: (appointment: DoctorAppointment) => void;
-  decisions: (appointment: DoctorAppointment) => DecisionState;
 }
 
-function rowFor({ selectedId, desktop, now, onView, decisions }: SelectionProps) {
+function rowFor({ selectedId, desktop, now, onView }: SelectionProps) {
   return (appointment: DoctorAppointment) => (
     <AgendaRow
       appointment={appointment}
       now={now}
       selected={desktop && appointment.id === selectedId}
       opensDialog={!desktop}
-      onView={onView}
-      step={
-        visitStepOf(appointment) && !(desktop && appointment.id === selectedId) ? (
-          <VisitStep appointment={appointment} {...decisions(appointment)} />
-        ) : undefined
-      }
+      onSelect={() => onView(appointment)}
     />
   );
 }
@@ -105,8 +98,8 @@ export function DoctorAgendaPage() {
   const results = useRef<HTMLParagraphElement>(null);
   const dayList = useRef<HTMLElement>(null);
   const [view, setView] = useSearchParam(TAB_PARAM, AGENDA_VIEWS.week);
-  const [dayParam, setDay] = useSearchParam(DAY_PARAM, today);
-  const limits = agendaLimits(today);
+  const [dayParam, setDay] = useSearchParam(AGENDA_DAY_PARAM, today);
+  const limits = agendaDayLimits(today);
   const day = isDateWithin(dayParam, limits) ? dayParam : today;
   const dayChanged = useHasChanged(day);
   const { search, setSearch, searchParam } = useSearchDraft(SEARCH_PARAM, RESET_SELECTION);
@@ -148,7 +141,7 @@ export function DoctorAgendaPage() {
 
   const visible = current === AGENDA_VIEWS.week ? dayItems : list.items;
   const { desktop, selected, select, closeSheet } = useListSelection(
-    SELECTED_PARAM,
+    AGENDA_SELECTED_PARAM,
     visible,
     (items) => items.find(({ startsAt }) => new Date(startsAt) >= now) ?? items[0],
   );
@@ -157,11 +150,6 @@ export function DoctorAgendaPage() {
     desktop,
     now,
     onView: select,
-    decisions: (appointment) => ({
-      pending: actions.pendingFor(appointment.id),
-      busy: actions.busy,
-      onDecide: actions.decide,
-    }),
   });
   const pickDay = (next: string) => setDay(next, { reset: RESET_SELECTION });
   const weekCount = week.data?.length;
@@ -205,7 +193,7 @@ export function DoctorAgendaPage() {
           { value: AGENDA_VIEWS.list, label: t('agenda.listView') },
         ]}
         value={current}
-        onValueChange={(next) => setView(next, { reset: [...RESET_SELECTION, DAY_PARAM] })}
+        onValueChange={(next) => setView(next, { reset: [...RESET_SELECTION, AGENDA_DAY_PARAM] })}
       />
       <TabPanel tabsId={VIEWS_ID} value={current} className="mt-4 flex flex-col gap-4">
         <Reveal value={current === AGENDA_VIEWS.week || null} className="[--reveal-gap:--spacing(4)]">

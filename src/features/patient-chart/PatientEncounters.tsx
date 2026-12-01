@@ -7,8 +7,10 @@ import { queryKeys } from '@lib/query-keys';
 import { ENCOUNTER_FILTERS, fetchPatientEncounters, type Encounter } from './chart-api';
 import { ChartCursorList } from './ChartCursorList';
 import { EncounterCard } from './EncounterCard';
+import { EncounterDetail } from './EncounterDetail';
 
 const FILTER_PARAM = 'filtro';
+const SELECTED_PARAM = 'atendimento';
 
 export function PatientEncounters({ patientId }: { patientId: string }) {
   const { t } = useTranslation('encounters');
@@ -22,7 +24,19 @@ export function PatientEncounters({ patientId }: { patientId: string }) {
       queryFn={(cursor, signal) => fetchPatientEncounters(patientId, filter, cursor, signal)}
       getKey={(encounter) => encounter.id}
       dateOf={(encounter) => encounter.at}
-      renderItem={(encounter) => <EncounterCard encounter={encounter} />}
+      renderItem={(encounter, selection) => <EncounterCard encounter={encounter} {...selection} />}
+      detail={{
+        param: SELECTED_PARAM,
+        label: t('detail.title'),
+        render: (encounter, { sheet, onClose }) => (
+          <EncounterDetail
+            key={encounter.id}
+            patientId={patientId}
+            encounter={encounter}
+            {...(sheet && { onClose })}
+          />
+        ),
+      }}
       label={t('list.label')}
       pagesLabel={t('list.pages')}
       announcement={(page) => t('list.pageAnnouncement', { page })}

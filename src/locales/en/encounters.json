@@ -30,6 +30,13 @@
       "result": "Result"
     }
   },
+  "detail": {
+    "title": "Encounter details",
+    "when": "When",
+    "doctor": "Doctor",
+    "noRecords": "Nothing recorded for this appointment yet.",
+    "openAgenda": "Open on the agenda"
+  },
   "details": {
     "note": "Clinical note",
     "exams": "Requested tests",
@@ -40,7 +47,6 @@
     "metrics": "Measurements",
     "pressure": "Blood pressure",
     "weight": "Weight",
-    "cancelReason": "Cancellation reason",
     "restricted": "The records of this appointment are only shown to doctors who saw the patient in the last 30 days."
   },
   "exams": {

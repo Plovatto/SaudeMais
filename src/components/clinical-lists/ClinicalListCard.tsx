@@ -9,6 +9,7 @@ export interface ClinicalListCardProps<T> extends SectionCardProps {
   renderItem: (item: T) => ReactNode;
   empty: string;
   pagesLabel: string;
+  pageSize?: number;
   before?: ReactNode;
   after?: ReactNode;
 }
@@ -19,15 +20,16 @@ export function ClinicalListCard<T>({
   renderItem,
   empty,
   pagesLabel,
+  pageSize = CARD_PAGE_SIZE,
   before,
   after,
   children,
   ...card
 }: ClinicalListCardProps<T>) {
   const [page, setPage] = useState(1);
-  const totalPages = Math.max(1, Math.ceil(items.length / CARD_PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
   const current = Math.min(page, totalPages);
-  const shown = items.slice((current - 1) * CARD_PAGE_SIZE, current * CARD_PAGE_SIZE);
+  const shown = items.slice((current - 1) * pageSize, current * pageSize);
   return (
     <SectionCard flush {...card}>
       {before}

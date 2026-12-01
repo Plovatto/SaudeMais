@@ -18,14 +18,13 @@ import {
   Tabs,
   useToast,
 } from '@components/ui';
-import { groupHeader, overline } from '@components/ui/styles';
+import { rowGroupHeader } from '@components/ui/styles';
 import { areas, BOOK_APPOINTMENT_PATH, BOOKING_PARAM } from '@constants/areas';
 import { useListSelection } from '@hooks/useListSelection';
 import { resetPageAnd } from '@hooks/usePageParam';
 import { useSearchParam, useSetSearchParams } from '@hooks/useSearchParam';
 import { useTabbedList } from '@hooks/useTabbedList';
 import type { PatientBooking } from '@lib/api/models';
-import { cx } from '@lib/cx';
 import { formatMonth } from '@lib/date';
 import { groupConsecutive } from '@lib/group';
 import { queryKeys } from '@lib/query-keys';
@@ -206,7 +205,7 @@ export function PatientBookingsPage() {
                       opensDialog={!desktop}
                     />
                   ) : (
-                    <p className={cx(groupHeader, overline, 'border-b-0')}>{month}</p>
+                    <p className={rowGroupHeader}>{month}</p>
                   )
                 }
               />

@@ -30,7 +30,8 @@
     "saved": "Addendum saved.",
     "cancel": "Cancel",
     "list": "Addenda",
-    "byOn": "{{author}} · {{date}}"
+    "byOn": "{{author}} · {{date}}",
+    "placeholder": "E.g. Test result reviewed after the visit"
   },
   "context": {
     "title": "Patient summary",

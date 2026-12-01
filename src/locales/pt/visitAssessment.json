@@ -30,7 +30,8 @@
     "saved": "Adendo salvo.",
     "cancel": "Cancelar",
     "list": "Adendos",
-    "byOn": "{{author}} · {{date}}"
+    "byOn": "{{author}} · {{date}}",
+    "placeholder": "Ex.: Resultado do exame revisto após a consulta"
   },
   "context": {
     "title": "Resumo do paciente",

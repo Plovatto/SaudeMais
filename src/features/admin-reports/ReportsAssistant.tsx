@@ -195,13 +195,7 @@ export function ReportsAssistant({ control, period, onApplyPeriod, toggleRef }: 
 
   if (!docked)
     return (
-      <Drawer
-        side
-        open={open}
-        onClose={() => setOpen(false)}
-        title={t('reports.title')}
-        actions={newConversation}
-      >
+      <Drawer open={open} onClose={() => setOpen(false)} title={t('reports.title')} actions={newConversation}>
         {open && <div className={cx(DRAWER_PANEL_HEIGHT, 'flex flex-col')}>{body}</div>}
       </Drawer>
     );
@@ -209,32 +203,34 @@ export function ReportsAssistant({ control, period, onApplyPeriod, toggleRef }: 
   if (!presence.mounted) return null;
 
   return (
-    <aside
-      id={REPORTS_ASSISTANT_ID}
-      aria-labelledby={titleId}
-      inert={presence.leaving}
-      className={cx(
-        'border-border bg-surface shadow-card sticky top-6 flex h-[calc(100dvh-10rem)] max-h-[880px] min-h-[480px] w-[380px] shrink-0 flex-col overflow-hidden rounded-[20px] border 2xl:w-[420px] print:hidden',
-        presence.leaving ? 'motion-safe:animate-fade-out' : 'motion-safe:animate-panel',
-      )}
-    >
-      <header className="flex items-center gap-3 py-2.5 ps-4 pe-2">
-        <AssistantMark className="size-9 [&_svg]:size-[18px]" />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <h2 id={titleId} className="text-text text-[0.9375rem] leading-tight font-semibold">
-            {t('reports.title')}
-          </h2>
-          <p className="text-text-muted truncate text-xs">{t('reports.subtitle')}</p>
-        </div>
-        {newConversation}
-        <IconButton
-          label={t('reports.collapse')}
-          icon={<LuPanelRightClose />}
-          onClick={() => setOpen(false)}
-        />
-      </header>
-      {body}
-    </aside>
+    <div data-dock-fill className="sticky top-4 flex min-h-[420px] shrink-0 flex-col print:hidden">
+      <aside
+        id={REPORTS_ASSISTANT_ID}
+        aria-labelledby={titleId}
+        inert={presence.leaving}
+        className={cx(
+          'border-border bg-surface shadow-card flex min-h-0 w-[380px] flex-1 flex-col overflow-hidden rounded-[20px] border 2xl:w-[420px]',
+          presence.leaving ? 'motion-safe:animate-fade-out' : 'motion-safe:animate-panel',
+        )}
+      >
+        <header className="flex items-center gap-3 py-2.5 ps-4 pe-2">
+          <AssistantMark className="size-9 [&_svg]:size-[18px]" />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <h2 id={titleId} className="text-text text-[0.9375rem] leading-tight font-semibold">
+              {t('reports.title')}
+            </h2>
+            <p className="text-text-muted truncate text-xs">{t('reports.subtitle')}</p>
+          </div>
+          {newConversation}
+          <IconButton
+            label={t('reports.collapse')}
+            icon={<LuPanelRightClose />}
+            onClick={() => setOpen(false)}
+          />
+        </header>
+        {body}
+      </aside>
+    </div>
   );
 }
 

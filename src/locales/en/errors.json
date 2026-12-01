@@ -32,8 +32,6 @@
     "FORBIDDEN": "You do not have access to this area.",
     "INVALID_STATE": "This booking has changed or can no longer be modified. Check the updated list.",
     "NOT_STARTED": "This appointment has not started yet. Record the outcome from the start time onward.",
-    "ARRIVAL_NOT_OPEN": "The arrival can only be recorded on the day of the appointment, from 1 hour before it starts.",
-    "PATIENT_ARRIVED": "This patient’s arrival was recorded. Undo the arrival before recording a no-show.",
     "INVALID_CURRENT_PASSWORD": "The current password is incorrect.",
     "CURRENT_SESSION": "This is the session in use. To end it, sign out.",
     "INVALID_VERIFICATION_TOKEN": "This confirmation link is invalid or has expired.",

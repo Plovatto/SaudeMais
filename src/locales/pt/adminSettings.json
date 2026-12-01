@@ -9,7 +9,8 @@
     "keep": "Manter tradução",
     "keepFor": "Manter tradução de {{field}}",
     "needsSource": "Preencha o texto principal antes de traduzir.",
-    "unavailable": "Nenhuma sugestão disponível agora. Escreva a tradução."
+    "unavailable": "Nenhuma sugestão disponível agora. Escreva a tradução.",
+    "placeholder": "Digite a tradução em {{language}}"
   },
   "page": {
     "title": "Configurações",
@@ -306,9 +307,18 @@
     "pages": "Páginas de comunicados",
     "empty": "Nenhum comunicado por aqui.",
     "status": {
-      "active": { "label": "No ar", "filter": "No ar" },
-      "scheduled": { "label": "Agendado", "filter": "Agendados" },
-      "ended": { "label": "Encerrado", "filter": "Encerrados" }
+      "active": {
+        "label": "No ar",
+        "filter": "No ar"
+      },
+      "scheduled": {
+        "label": "Agendado",
+        "filter": "Agendados"
+      },
+      "ended": {
+        "label": "Encerrado",
+        "filter": "Encerrados"
+      }
     },
     "schedule": {
       "range": "de {{start}} até {{end}}",
@@ -339,9 +349,18 @@
     "updated": "Comunicado atualizado.",
     "deleted": "Comunicado apagado.",
     "targetsHint": "Opcional: restrinja por unidade e especialidade. Sem escolha, vale para todas. Pacientes entram por agendamentos futuros ou dos últimos 12 meses; médicos, por onde atendem.",
-    "legend": { "units": "Unidades", "specialties": "Especialidades" },
-    "inactive": { "units": "Unidade inativa", "specialties": "Especialidade inativa" },
-    "targets": { "units": "unidades: {{names}}", "specialties": "especialidades: {{names}}" },
+    "legend": {
+      "units": "Unidades",
+      "specialties": "Especialidades"
+    },
+    "inactive": {
+      "units": "Unidade inativa",
+      "specialties": "Especialidade inativa"
+    },
+    "targets": {
+      "units": "unidades: {{names}}",
+      "specialties": "especialidades: {{names}}"
+    },
     "reach": {
       "label": "Alcance estimado agora:",
       "people_one": "pessoa",
@@ -458,14 +477,18 @@
       "add": "Adicionar variante",
       "addFor": "Adicionar variante em {{language}}",
       "count": "{{count}} de {{max}} termos",
-      "create": "Adicionar termo"
+      "create": "Adicionar termo",
+      "termPlaceholder": "Digite o termo em {{language}}"
     }
   },
   "integrations": {
     "title": "Integrações",
     "description": "Chaves de API para o laboratório enviar resultados de exame e para o provedor de assinatura digital assinar receitas e atestados.",
     "scopeLegend": "O que a chave pode fazer",
-    "scopes": { "lab": "Laboratório", "signature": "Assinatura digital" },
+    "scopes": {
+      "lab": "Laboratório",
+      "signature": "Assinatura digital"
+    },
     "add": "Adicionar integração",
     "create": "Nova integração",
     "pages": "Páginas de integrações",

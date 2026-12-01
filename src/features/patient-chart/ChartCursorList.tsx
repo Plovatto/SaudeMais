@@ -1,5 +1,6 @@
 import { useQuery, type QueryKey } from '@tanstack/react-query';
 import { useRef, type ReactNode } from 'react';
+import { DetailPane, type DetailPaneView } from '@components/bookings/DetailPane';
 import {
   AnimatedList,
   Card,
@@ -14,6 +15,7 @@ import {
 } from '@components/ui';
 import { groupHeader, headerBar, overline } from '@components/ui/styles';
 import { useCursorPages } from '@hooks/useCursorPages';
+import { useListSelection } from '@hooks/useListSelection';
 import { cx } from '@lib/cx';
 import { civilDateInSaoPaulo, formatMonth } from '@lib/date';
 import { groupConsecutive } from '@lib/group';
@@ -24,6 +26,17 @@ interface CursorPage<T> {
   nextCursor: string | null;
 }
 
+export interface RowSelection {
+  selected: boolean;
+  onSelect: () => void;
+}
+
+interface ChartDetail<T> {
+  param: string;
+  label: string;
+  render: (item: T, view: DetailPaneView) => ReactNode;
+}
+
 export interface ChartCursorListProps<T> {
   patientId: string;
   scope: string;
@@ -31,7 +44,8 @@ export interface ChartCursorListProps<T> {
   queryFn: (cursor: string | undefined, signal: AbortSignal) => Promise<CursorPage<T>>;
   getKey: (item: T) => string;
   dateOf: (item: T) => string;
-  renderItem: (item: T) => ReactNode;
+  renderItem: (item: T, selection: RowSelection) => ReactNode;
+  detail?: ChartDetail<T>;
   label: string;
   pagesLabel: string;
   announcement: (page: number) => string;
@@ -51,6 +65,7 @@ export function ChartCursorList<T>({
   getKey,
   dateOf,
   renderItem,
+  detail,
   label,
   pagesLabel,
   announcement,
@@ -68,6 +83,10 @@ export function ChartCursorList<T>({
   const totalPages = settle(query.isPlaceholderData ? undefined : query.data?.nextCursor);
   const items = query.data?.items ?? [];
   const showError = query.isError && !query.data;
+  const { desktop, selected, select, closeSheet } = useListSelection(
+    detail?.param ?? '',
+    detail && query.data?.items.map((item) => ({ id: getKey(item), item })),
+  );
   const state = showError ? 'error' : query.isSuccess && items.length === 0 ? 'empty' : 'list';
   const rows: Row<T>[] = groupConsecutive(items, (item) => monthOf(dateOf(item))).flatMap(
     ({ key, items: group }) => [
@@ -76,8 +95,8 @@ export function ChartCursorList<T>({
     ],
   );
 
-  return (
-    <div className="flex flex-col gap-4">
+  const list = (
+    <div className="flex min-w-0 flex-col gap-4">
       <Card
         as="section"
         ref={listRef}
@@ -113,7 +132,10 @@ export function ChartCursorList<T>({
                     row.kind === 'month' ? (
                       <h3 className={cx(groupHeader, overline)}>{row.label}</h3>
                     ) : (
-                      renderItem(row.item)
+                      renderItem(row.item, {
+                        selected: selected?.id === getKey(row.item),
+                        onSelect: () => select({ id: getKey(row.item), item: row.item }),
+                      })
                     )
                   }
                 />
@@ -139,6 +161,22 @@ export function ChartCursorList<T>({
       <Reveal value={query.isError && query.data !== undefined && errorMessage(query.error)}>
         {(message) => <FormAlert>{message}</FormAlert>}
       </Reveal>
+    </div>
+  );
+  if (!detail) return list;
+
+  return (
+    <div className={cx('grid items-start gap-5', selected && 'lg:grid-cols-[minmax(0,1fr)_360px]')}>
+      {list}
+      <DetailPane
+        desktop={desktop}
+        label={detail.label}
+        open={selected !== undefined}
+        paneKey={selected?.id}
+        onClose={closeSheet}
+      >
+        {(view) => selected && detail.render(selected.item, view)}
+      </DetailPane>
     </div>
   );
 }

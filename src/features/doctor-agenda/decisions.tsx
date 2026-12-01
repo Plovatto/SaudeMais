@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { LuCircleCheck, LuCircleCheckBig, LuDoorOpen, LuPlay, LuUndo2, LuUserX } from 'react-icons/lu';
+import { LuCircleCheck, LuCircleCheckBig, LuUserX } from 'react-icons/lu';
 import type { ButtonProps } from '@components/ui';
 import type { DoctorAppointment } from '@lib/api/models';
 import { doctorApi, type CompletionInput } from './doctor-api';
 
 export interface Decision {
   flag: Exclude<keyof DoctorAppointment['actions'], 'canCancel'>;
-  key: 'confirm' | 'complete' | 'noShow' | 'arrive' | 'start' | 'undoArrival';
+  key: 'confirm' | 'complete' | 'noShow';
   variant: ButtonProps['variant'];
   icon: ReactNode;
   send: (appointment: DoctorAppointment, completion: CompletionInput) => Promise<unknown>;
@@ -40,30 +40,4 @@ export const NO_SHOW: Decision = {
   confirmation: 'noShow',
 };
 
-export const ARRIVE: Decision = {
-  flag: 'canMarkArrival',
-  key: 'arrive',
-  variant: 'success-outline',
-  icon: <LuDoorOpen />,
-  send: doctorApi.arrive,
-};
-
-export const START: Decision = {
-  flag: 'canStart',
-  key: 'start',
-  variant: 'primary',
-  icon: <LuPlay />,
-  send: doctorApi.start,
-};
-
-export const UNDO_ARRIVAL: Decision = {
-  flag: 'canUndoArrival',
-  key: 'undoArrival',
-  variant: 'secondary',
-  icon: <LuUndo2 />,
-  send: doctorApi.undoArrival,
-};
-
-export const VISIT_STEPS: readonly Decision[] = [ARRIVE, START];
-
-export const DECISIONS: readonly Decision[] = [ARRIVE, START, CONFIRM, COMPLETE, NO_SHOW, UNDO_ARRIVAL];
+export const DECISIONS: readonly Decision[] = [CONFIRM, COMPLETE, NO_SHOW];

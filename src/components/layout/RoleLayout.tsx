@@ -2,8 +2,7 @@ import { lazy, Suspense, ViewTransition } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { AnnouncementBanner } from '@components/announcements/AnnouncementBanner';
 import { env } from '@config/env';
-import { areas, currentPage, pageDepth } from '@constants/areas';
-import { useNavDirection } from '@hooks/useNavDirection';
+import { areas, currentPage } from '@constants/areas';
 import { usePresence } from '@hooks/usePresence';
 import { cx } from '@lib/cx';
 import { MOTION_MS } from '@lib/motion';
@@ -28,7 +27,6 @@ export function RoleLayout() {
   const page = currentPage(area, pathname);
   const flow = page?.flow === true;
   const pageKey = page?.path ?? pathname;
-  useNavDirection(pageKey, pageDepth(area, pathname));
   const dock = usePresence(!flow, MOTION_MS.slowExit);
   return (
     <RoleSurface role={area.role} className="flex">
@@ -40,10 +38,10 @@ export function RoleLayout() {
         <TopBar area={area} />
         <MainContent
           className={cx(
-            'max-w-[1200px] px-4 pt-4 max-lg:ps-[max(1rem,env(safe-area-inset-left))] max-lg:pe-[max(1rem,env(safe-area-inset-right))] lg:px-8 lg:pt-2 lg:pb-14 print:max-w-none print:px-0 lg:[html:has([data-assistant-launcher])_&]:pb-28',
+            'max-w-[1200px] px-4 pt-4 max-lg:ps-[max(1rem,env(safe-area-inset-left))] max-lg:pe-[max(1rem,env(safe-area-inset-right))] lg:px-8 lg:pt-2 lg:pb-14 print:max-w-none print:px-0',
             flow
               ? 'pb-[calc(14rem+env(safe-area-inset-bottom))]'
-              : 'pb-[calc(6.5rem+env(safe-area-inset-bottom))] [html:has([data-assistant-launcher])_&]:pb-[calc(10rem+env(safe-area-inset-bottom))]',
+              : 'pb-[calc(6.5rem+env(safe-area-inset-bottom))]',
           )}
         >
           <AnnouncementBanner role={area.role} />

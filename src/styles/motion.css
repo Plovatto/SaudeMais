@@ -104,6 +104,15 @@
   --animate-window-in: window-in var(--duration-slow) var(--ease-out) backwards;
   --animate-window-out: window-out var(--duration-slow-exit) var(--ease-out) both;
 
+  @keyframes dock-stretch {
+    from {
+      height: calc(100dvh - 5.5rem);
+    }
+    to {
+      height: calc(100dvh - 2rem);
+    }
+  }
+
   @keyframes typing {
     0%,
     60%,
@@ -567,7 +576,6 @@
 :root {
   --shift-sm: 4px;
   --shift-md: 8px;
-  --shift-page: 12px;
   --scale-enter: 0.96;
 }
 
@@ -582,7 +590,6 @@
     :root {
       --shift-sm: 0px;
       --shift-md: 0px;
-      --shift-page: 0px;
       --scale-enter: 1;
     }
 
@@ -593,6 +600,10 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+
+    dialog[data-sheet] {
+      transition-property: opacity, transform, overlay, display !important;
     }
 
     [data-spinner] {
@@ -609,6 +620,18 @@
 }
 
 @layer components {
+  [data-dock-fill] {
+    height: calc(100dvh - 5.5rem);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    [data-dock-fill] {
+      animation: dock-stretch linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 3.5rem;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     dialog[data-motion] {
       --dialog-hidden: translateY(var(--shift-md)) scale(var(--scale-enter));
@@ -740,6 +763,18 @@ html:not([data-theme-reveal]) {
     view-transition-name: shell-nav;
   }
 
+  [data-vt='side'] {
+    view-transition-name: shell-side;
+  }
+
+  [data-vt='cta'] {
+    view-transition-name: shell-cta;
+  }
+
+  [data-vt='launcher'] {
+    view-transition-name: shell-launcher;
+  }
+
   [data-vt='pill'] {
     view-transition-name: nav-pill;
   }
@@ -754,39 +789,16 @@ html:not([data-theme-reveal]) {
 }
 
 ::view-transition-group(shell-top),
-::view-transition-group(shell-nav) {
+::view-transition-group(shell-side),
+::view-transition-group(shell-nav),
+::view-transition-group(shell-cta),
+::view-transition-group(shell-launcher) {
   z-index: 3;
   animation: none;
 }
 
-@keyframes page-to-start {
-  to {
-    opacity: 0;
-    filter: blur(2px);
-    transform: translateX(calc(var(--shift-page) * -1));
-  }
-}
-
-@keyframes page-to-end {
-  to {
-    opacity: 0;
-    filter: blur(2px);
-    transform: translateX(var(--shift-page));
-  }
-}
-
-@keyframes page-from-end {
-  from {
-    opacity: 0;
-    transform: translateX(var(--shift-page));
-  }
-}
-
-@keyframes page-from-start {
-  from {
-    opacity: 0;
-    transform: translateX(calc(var(--shift-page) * -1));
-  }
+::view-transition-group(shell-launcher) {
+  z-index: 4;
 }
 
 ::view-transition-old(.page) {
@@ -794,23 +806,7 @@ html:not([data-theme-reveal]) {
 }
 
 ::view-transition-new(.page) {
-  animation: page-in var(--duration-slow) var(--ease-out) both;
-}
-
-html[data-nav='forward']::view-transition-old(.page) {
-  animation-name: page-to-start;
-}
-
-html[data-nav='forward']::view-transition-new(.page) {
-  animation-name: page-from-end;
-}
-
-html[data-nav='back']::view-transition-old(.page) {
-  animation-name: page-to-end;
-}
-
-html[data-nav='back']::view-transition-new(.page) {
-  animation-name: page-from-start;
+  animation: page-in var(--duration-slow) var(--ease-out) calc(var(--duration-fast) / 2) both;
 }
 
 ::view-transition-group(.morph) {
@@ -827,13 +823,19 @@ html[data-nav='back']::view-transition-new(.page) {
 }
 
 ::view-transition-new(shell-top),
-::view-transition-new(shell-nav) {
+::view-transition-new(shell-side),
+::view-transition-new(shell-nav),
+::view-transition-new(shell-cta),
+::view-transition-new(shell-launcher) {
   animation: none;
   mix-blend-mode: normal;
 }
 
 ::view-transition-old(shell-top),
-::view-transition-old(shell-nav) {
+::view-transition-old(shell-side),
+::view-transition-old(shell-nav),
+::view-transition-old(shell-cta),
+::view-transition-old(shell-launcher) {
   display: none;
 }
 

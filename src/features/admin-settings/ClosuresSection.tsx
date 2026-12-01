@@ -123,6 +123,7 @@ export function ClosuresSection() {
       ref={cardRef}
       title={t('section.title')}
       description={t('section.description')}
+      stackActions
       action={
         <>
           <Dropdown

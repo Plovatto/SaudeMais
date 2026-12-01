@@ -1,10 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { CLOSURE_KIND_DISPLAY, closurePeriod } from '@components/closures/closure-display';
-import { AnimatedList, Reveal, SectionCard, SettingRow } from '@components/ui';
+import { AnimatedList, CardFooter, Pagination, Reveal, SectionCard, SettingRow } from '@components/ui';
 import { softTones, tile } from '@components/ui/styles';
+import { PREVIEW_ROWS } from '@constants/preview';
+import { usePagedItems } from '@hooks/usePageParam';
 import { cx } from '@lib/cx';
 import { closuresQuery, type UnitClosure } from './schedule-api';
+
+const PAGE_PARAM = 'fechamentos';
 
 function ClosureRow({ closure }: { closure: UnitClosure }) {
   const { t } = useTranslation('closures');
@@ -33,11 +37,13 @@ function ClosureRow({ closure }: { closure: UnitClosure }) {
 export function UnitClosuresCard() {
   const { t } = useTranslation('closures');
   const closures = useQuery(closuresQuery);
+  const { page, setPage, lastPage, shown } = usePagedItems(closures.data, PAGE_PARAM, PREVIEW_ROWS);
   return (
-    <Reveal value={closures.data && closures.data.length > 0 ? closures.data : null}>
+    <Reveal value={shown && shown.length > 0 ? shown : null}>
       {(items) => (
         <SectionCard title={t('doctor.title')} description={t('doctor.description')} flush>
           <AnimatedList
+            key={page}
             aria-label={t('doctor.listLabel')}
             className="divide-border divide-y"
             items={items}
@@ -46,6 +52,16 @@ export function UnitClosuresCard() {
             }
             renderItem={(closure) => <ClosureRow closure={closure} />}
           />
+          {lastPage > 1 && (
+            <CardFooter>
+              <Pagination
+                label={t('doctor.pages')}
+                page={page}
+                totalPages={lastPage}
+                onPageChange={setPage}
+              />
+            </CardFooter>
+          )}
         </SectionCard>
       )}
     </Reveal>

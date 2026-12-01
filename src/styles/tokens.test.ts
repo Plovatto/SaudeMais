@@ -219,4 +219,13 @@ describe('motion tokens', () => {
     expect(reduced).toMatch(/--shift-md: 0px;/);
     expect(reduced).toMatch(/::view-transition-new\(\*\)\s*\{\s*animation: none !important;/);
   });
+
+  it('never transitions the sheet height when motion is reduced, so it can be measured', () => {
+    const reduced = motionCss.slice(motionCss.indexOf('@media (prefers-reduced-motion: reduce)'));
+    const properties = /dialog\[data-sheet\] \{\s*transition-property: ([^;]+) !important;/.exec(
+      reduced,
+    )?.[1];
+    expect(properties).toContain('opacity');
+    expect(properties).not.toMatch(/height|all/);
+  });
 });

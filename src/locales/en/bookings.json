@@ -52,7 +52,6 @@
     "when": "When",
     "where": "Where",
     "unitPhone": "Unit phone",
-    "showCode": "Show this code at the unit.",
     "notes": "Notes",
     "done": "Done",
     "reschedule": "Reschedule",
@@ -68,7 +67,7 @@
       "result": {
         "title": "About the result",
         "ready": "Your result is ready to view.",
-        "download": "Download the PDF report to take to your next appointment.",
+        "download": "Download the exam PDF to take to your next appointment.",
         "talk": "Talk to your doctor about values outside the reference range."
       },
       "about": {

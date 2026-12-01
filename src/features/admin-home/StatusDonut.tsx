@@ -40,8 +40,8 @@ export function StatusDonut({
     .join(', ');
 
   return (
-    <div className="flex flex-1 flex-col gap-5">
-      <div role="img" aria-label={summary} className="relative my-auto size-40 shrink-0 self-center">
+    <div className="flex flex-col gap-5">
+      <div role="img" aria-label={summary} className="relative size-40 shrink-0 self-center">
         <svg viewBox="0 0 100 100" className="size-full -rotate-90">
           <mask id={sweep}>
             <circle

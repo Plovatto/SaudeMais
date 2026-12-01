@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
+import { HOME_ROWS } from '@constants/preview';
 import { apiFetch, type ResponseOf } from '@lib/api/api-fetch';
 import { queryKeys } from '@lib/query-keys';
 
@@ -7,8 +8,6 @@ export type PatientHome = ResponseOf<'/api/patient/home', 'get'>;
 export type ResultSummary = ResponseOf<'/api/patient/exam-results', 'get'>['items'][number];
 
 export type CarePlan = ResponseOf<'/api/patient/care-plan', 'get'>;
-
-const RECENT_RESULTS = 3;
 
 export { patientHomeQuery } from '@lib/api/home-api';
 
@@ -27,9 +26,12 @@ export const nextConfirmedQuery = firstUpcoming('confirmed');
 export const pendingBookingsQuery = firstUpcoming('pending');
 
 export const recentResultsQuery = queryOptions({
-  queryKey: queryKeys.patient.examResults({ page: 1, pageSize: RECENT_RESULTS }),
+  queryKey: queryKeys.patient.examResults({ page: 1, pageSize: HOME_ROWS.patient.results }),
   queryFn: ({ signal }) =>
-    apiFetch('get', '/api/patient/exam-results', { query: { page: 1, pageSize: RECENT_RESULTS }, signal }),
+    apiFetch('get', '/api/patient/exam-results', {
+      query: { page: 1, pageSize: HOME_ROWS.patient.results },
+      signal,
+    }),
 });
 
 export const carePlanQuery = queryOptions({

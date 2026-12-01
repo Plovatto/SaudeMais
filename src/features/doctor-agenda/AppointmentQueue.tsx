@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import {
   AnimatedList,
   Avatar,
@@ -10,7 +11,9 @@ import {
   SectionLink,
   Swap,
 } from '@components/ui';
+import { LEVEL_ROW } from '@hooks/useLevelColumns';
 import type { DoctorAppointment } from '@lib/api/models';
+import { cx } from '@lib/cx';
 
 export interface AppointmentQueueProps {
   title: string;
@@ -19,7 +22,7 @@ export interface AppointmentQueueProps {
   more: string;
   meta: (appointment: DoctorAppointment) => string;
   actions: (appointment: DoctorAppointment) => ReactNode;
-  onView: (appointment: DoctorAppointment) => void;
+  link: (appointment: DoctorAppointment) => string;
   badge: string;
   placeholder: ReactNode;
   sectionRef?: Ref<HTMLElement>;
@@ -34,7 +37,7 @@ export function AppointmentQueue({
   more,
   meta,
   actions,
-  onView,
+  link,
   badge,
   placeholder,
   sectionRef,
@@ -71,13 +74,14 @@ export function AppointmentQueue({
             items={items}
             getKey={(appointment) => String(appointment.id)}
             className="divide-border divide-y"
-            itemClassName="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 px-4 py-3 max-[560px]:gap-y-[22px] max-[560px]:pt-[18px] max-[560px]:pb-5 lg:px-5 lg:py-3.5"
+            itemClassName={cx(
+              'flex flex-wrap items-center gap-x-3.5 gap-y-2.5 px-4 py-3 max-[560px]:gap-y-[22px] max-[560px]:pt-[18px] max-[560px]:pb-5 lg:px-5 lg:py-3.5',
+              LEVEL_ROW,
+            )}
             renderItem={(appointment) => (
               <>
-                <button
-                  type="button"
-                  aria-haspopup="dialog"
-                  onClick={() => onView(appointment)}
+                <Link
+                  to={link(appointment)}
                   className="group rounded-field flex min-h-11 min-w-0 flex-1 items-center gap-3.5 text-start max-[560px]:basis-full"
                 >
                   <Avatar name={appointment.patient.fullName} seed={appointment.patient.id} />
@@ -92,7 +96,7 @@ export function AppointmentQueue({
                     titleClassName="group-hover:text-role-text transition-colors duration-(--duration-fast)"
                     metaClassName="tabular-nums"
                   />
-                </button>
+                </Link>
                 <div className="max-[560px]:*:rounded-tile flex shrink-0 gap-2 max-[560px]:grid max-[560px]:min-w-0 max-[560px]:basis-full max-[560px]:auto-cols-fr max-[560px]:grid-flow-col max-[560px]:gap-2.5 max-[560px]:*:min-h-[46px] max-[560px]:*:w-full max-[560px]:*:px-2 max-[560px]:*:text-[0.9375rem] max-[560px]:*:whitespace-normal max-lg:*:min-h-11 min-[561px]:*:min-w-28">
                   {actions(appointment)}
                 </div>

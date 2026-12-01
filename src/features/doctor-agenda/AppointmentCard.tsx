@@ -1,27 +1,25 @@
 import { useTranslation } from 'react-i18next';
-import { LuCircleX, LuClock, LuDoorOpen, LuFileText, LuHistory, LuMapPin, LuPhone } from 'react-icons/lu';
+import { LuCircleX, LuClock, LuFileText, LuHistory, LuMapPin, LuPhone } from 'react-icons/lu';
 import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
 import { CancellationNote, Note, PhoneLink } from '@components/bookings/BookingDetails';
 import { bookingStatus, hasStarted } from '@components/bookings/booking-display';
 import { DateTile } from '@components/bookings/DateTile';
 import { Button, ButtonLink, InfoList, Morph, Reveal, StatusChip } from '@components/ui';
-import { footerBar } from '@components/ui/styles';
+import { footerBar, pinnedFooter } from '@components/ui/styles';
 import { chartLink, patientMorph, resultsLink } from '@constants/patient-results';
 import { visitTypeLabels } from '@constants/visit-types';
-import { useNow } from '@hooks/useNow';
 import type { DoctorAppointment } from '@lib/api/models';
 import { cx } from '@lib/cx';
 import { formatDuration, formatLongDay, formatTime } from '@lib/date';
 import { availableActions } from './appointment-actions';
-import { visitTiming } from './visit-progress';
 import { ActionTarget, DecisionButton, type DecisionState } from './DecisionButton';
 
 export interface AppointmentActionsProps extends DecisionState {
   appointment: DoctorAppointment;
   onCancel: (appointment: DoctorAppointment) => void;
-  footer?: boolean;
-  morphFrom?: string;
 }
+
+const MORPH_SOURCE = 'detail';
 
 export function AppointmentStatus({
   appointment,
@@ -36,7 +34,7 @@ export function AppointmentStatus({
       <StatusChip tone={status.tone} icon={status.icon}>
         {status.label}
       </StatusChip>
-      {appointment.attendanceConfirmedAt && !appointment.arrivedAt && (
+      {appointment.attendanceConfirmedAt && (
         <AttendanceBadge confirmedAt={appointment.attendanceConfirmedAt} />
       )}
     </span>
@@ -45,30 +43,21 @@ export function AppointmentStatus({
 
 interface AppointmentHeadingProps {
   appointment: DoctorAppointment;
-  titleId?: string;
-  withStatus?: boolean;
-  morphFrom?: string;
+  titleId: string;
 }
 
-export function AppointmentHeading({
-  appointment,
-  titleId,
-  withStatus = true,
-  morphFrom,
-}: AppointmentHeadingProps) {
-  const Title = titleId ? 'h2' : 'p';
+export function AppointmentHeading({ appointment, titleId }: AppointmentHeadingProps) {
   return (
     <div className="border-border flex items-center gap-4 border-b pb-[18px]">
       <DateTile startsAt={appointment.startsAt} size="lg" muted={hasStarted(appointment.startsAt)} />
       <div className="flex min-w-0 flex-col items-start">
-        {withStatus && <AppointmentStatus appointment={appointment} className="mb-2" />}
-        <Morph name={morphFrom && patientMorph(morphFrom, appointment.id)}>
-          <Title
+        <Morph name={patientMorph(MORPH_SOURCE, appointment.id)}>
+          <h2
             id={titleId}
             className="text-text text-xl leading-tight font-bold tracking-[-0.02em] text-balance break-words"
           >
             {appointment.patient.fullName}
-          </Title>
+          </h2>
         </Morph>
         <p className="text-text-secondary mt-1 text-sm">{visitTypeLabels[appointment.visitType]}</p>
       </div>
@@ -78,26 +67,11 @@ export function AppointmentHeading({
 
 export function AppointmentInfo({ appointment }: { appointment: DoctorAppointment }) {
   const { t } = useTranslation(['doctorAgenda', 'common']);
-  const { patient, unit, notes, cancellation, startsAt, endsAt, arrivedAt, startedAt } = appointment;
-  const timing = visitTiming(appointment, useNow());
+  const { patient, unit, notes, cancellation, startsAt, endsAt } = appointment;
   return (
     <>
       <InfoList
         items={[
-          ...(arrivedAt
-            ? [
-                {
-                  key: 'visit',
-                  icon: <LuDoorOpen />,
-                  label: t('visit.arrivedAt'),
-                  boxed: false,
-                  value: <span className="tabular-nums">{formatTime(arrivedAt)}</span>,
-                  hint: startedAt
-                    ? `${t('visit.startedAt')} ${formatTime(startedAt)}${timing ? ` · ${timing}` : ''}`
-                    : timing,
-                },
-              ]
-            : []),
           {
             key: 'when',
             icon: <LuClock />,
@@ -141,28 +115,16 @@ export function AppointmentInfo({ appointment }: { appointment: DoctorAppointmen
   );
 }
 
-export function AppointmentActions({
-  appointment,
-  onCancel,
-  footer = false,
-  morphFrom,
-  ...state
-}: AppointmentActionsProps) {
+export function AppointmentActions({ appointment, onCancel, ...state }: AppointmentActionsProps) {
   const { t } = useTranslation(['doctorAgenda', 'patientChart']);
   const { actions, patient } = appointment;
   const { decisions, reviewable, chartable, any } = availableActions(appointment);
-  const morph = morphFrom && patientMorph(morphFrom, appointment.id);
+  const morph = patientMorph(MORPH_SOURCE, appointment.id);
 
-  const Wrapper = footer ? 'footer' : 'div';
   return (
-    <Reveal value={any ? appointment : null} className="[--reveal-gap:18px]">
+    <Reveal value={any ? appointment : null} className={cx('[--reveal-gap:18px]', pinnedFooter)}>
       {() => (
-        <Wrapper
-          className={cx(
-            'flex flex-wrap gap-3 *:min-w-fit *:flex-1',
-            footer && cx(footerBar, 'px-4 py-4 lg:px-5'),
-          )}
-        >
+        <footer className={cx('flex flex-wrap gap-3 px-4 py-4 *:min-w-fit *:flex-1 lg:px-5', footerBar)}>
           {decisions.map((decision) => (
             <DecisionButton key={decision.flag} decision={decision} appointment={appointment} {...state} />
           ))}
@@ -186,7 +148,7 @@ export function AppointmentActions({
               <ActionTarget appointment={appointment} />
             </ButtonLink>
           )}
-        </Wrapper>
+        </footer>
       )}
     </Reveal>
   );

@@ -119,16 +119,20 @@
   },
   "form": {
     "substance": "Substância ou alimento",
-    "substanceHint": "Como dipirona, camarão ou látex.",
+    "substancePlaceholder": "Ex.: Dipirona, camarão ou látex",
     "category": "Tipo",
+    "categoryPlaceholder": "Escolha o tipo",
     "severity": "Gravidade",
+    "severityPlaceholder": "Escolha a gravidade",
     "reaction": "Reação",
+    "reactionPlaceholder": "Ex.: Manchas na pele e coceira",
     "name": "Medicamento",
+    "namePlaceholder": "Ex.: Losartana",
     "dose": "Dose",
-    "doseHint": "Como 50 mg.",
+    "dosePlaceholder": "Ex.: 50 mg",
     "startedOn": "Começou em",
     "instructions": "Como usar",
-    "instructionsHint": "Como 1 comprimido pela manhã.",
+    "instructionsPlaceholder": "Ex.: 1 comprimido pela manhã",
     "stopped": "Parou de usar",
     "stoppedOn": "Parou em",
     "stoppedOnHint": "Em branco, vale hoje.",
@@ -146,6 +150,7 @@
     "future": "A data não pode ser depois de hoje.",
     "order": "A data de fim não pode ser antes da data de início.",
     "icd": "Escolha um código CID-10 da lista.",
+    "category": "Escolha o tipo.",
     "severity": "Escolha a gravidade."
   },
   "icd": {
@@ -156,7 +161,8 @@
     "count_one": "{{count}} código encontrado",
     "count_other": "{{count}} códigos encontrados",
     "results": "Códigos CID-10",
-    "change": "Trocar"
+    "change": "Trocar",
+    "placeholder": "Ex.: I10 ou hipertensão"
   },
   "banner": {
     "label": "Alergias do paciente",
@@ -174,6 +180,7 @@
     "description_one": "{{count}} pedido de exame ou retorno",
     "description_other": "{{count}} pedidos de exame ou retorno",
     "empty": "Nenhum pedido em aberto.",
+    "pages": "Páginas de pedidos em aberto",
     "requested": "Pedido em {{date}} por {{doctor}}",
     "examStatus": {
       "requested": "Não agendado",

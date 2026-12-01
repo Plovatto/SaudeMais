@@ -167,7 +167,7 @@ export function Tabs<T extends string>({
               type="button"
               {...tab}
               className={cx(
-                'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 border-b-2 border-transparent text-sm font-semibold whitespace-nowrap transition-colors duration-(--duration-fast) max-sm:flex-auto forced-colors:border-transparent',
+                'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 border-b-2 border-transparent text-sm font-semibold whitespace-nowrap transition-colors duration-(--duration-fast) forced-colors:border-transparent',
                 selected ? 'text-role-text' : 'text-text-secondary can-hover:text-text',
               )}
             >

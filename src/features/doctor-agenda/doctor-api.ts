@@ -1,12 +1,11 @@
 import { queryOptions } from '@tanstack/react-query';
+import { AGENDA_PAGE_SIZE, ON_AGENDA } from '@constants/doctor-agenda';
 import { apiFetch, type ResponseOf } from '@lib/api/api-fetch';
 import { fetchAllPages } from '@lib/api/page';
 import type { DoctorAppointment, HealthMetricsInput } from '@lib/api/models';
 import { MINUTE_MS } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
 import type { ClinicalNoteInput, VisitRecordInput } from './record-schema';
-
-const PAGE_SIZE = 10;
 
 const RANGE_LIMIT = 50;
 
@@ -32,7 +31,7 @@ export interface AgendaParams {
   pageSize?: number;
 }
 
-type DecisionPath = `/api/appointments/{id}/${'confirm' | 'no-show' | 'arrival' | 'arrival/undo' | 'start'}`;
+type DecisionPath = `/api/appointments/{id}/${'confirm' | 'no-show'}`;
 
 const decide =
   (path: DecisionPath) =>
@@ -40,7 +39,7 @@ const decide =
     apiFetch('post', path, { params: { id }, body: { startsAt } });
 
 export const doctorApi = {
-  list: ({ tab, page, from, to, search, pageSize = PAGE_SIZE }: AgendaParams, signal: AbortSignal) =>
+  list: ({ tab, page, from, to, search, pageSize = AGENDA_PAGE_SIZE }: AgendaParams, signal: AbortSignal) =>
     apiFetch('get', '/api/doctor/appointments', {
       query: { tab, page, pageSize, ...(from && { from }), ...(to && { to }), ...(search && { search }) },
       signal,
@@ -59,9 +58,6 @@ export const doctorApi = {
       body: { text },
     }),
   noShow: decide('/api/appointments/{id}/no-show'),
-  arrive: decide('/api/appointments/{id}/arrival'),
-  undoArrival: decide('/api/appointments/{id}/arrival/undo'),
-  start: decide('/api/appointments/{id}/start'),
 };
 
 export const nextAppointmentQuery = (today: string) => {
@@ -73,13 +69,6 @@ export const nextAppointmentQuery = (today: string) => {
     refetchInterval: MINUTE_MS,
   });
 };
-
-const ON_AGENDA: ReadonlySet<DoctorAppointment['status']> = new Set([
-  'pending',
-  'confirmed',
-  'completed',
-  'no_show',
-]);
 
 const listRange = async (from: string, to: string, signal: AbortSignal) => {
   const items = await fetchAllPages((page) =>

@@ -200,6 +200,7 @@ export function VerifyDocumentPage() {
           >
             <Input
               label={t('verify.code')}
+              placeholder={t('verify.codePlaceholder')}
               hint={t('verify.codeHint')}
               icon={<LuHash />}
               autoComplete="off"

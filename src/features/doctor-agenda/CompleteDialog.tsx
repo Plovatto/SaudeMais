@@ -316,6 +316,7 @@ export function CompleteDialog({
   const [contextOpen, setContextOpen] = useState(true);
   return (
     <Dialog
+      placement="drawer"
       open={appointment !== null}
       onClose={onClose}
       title={t('complete.title')}

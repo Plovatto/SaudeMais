@@ -78,6 +78,33 @@ describe('clinical summary', { timeout: 20_000 }, () => {
     expect(await within(visit).findByText('Dor no peito')).toBeVisible();
   });
 
+  it('previews five open orders and keeps the others on the next page', async () => {
+    const summary = clinicalSummary();
+    const order = summary.pending.examRequests[0]!;
+    serve(() => ({
+      status: 200,
+      body: {
+        ...summary,
+        pending: {
+          followUps: [],
+          examRequests: Array.from({ length: 7 }, (_, index) => ({
+            ...order,
+            id: `er${index}`,
+            examType: { ...order.examType, name: `Exame ${index}` },
+          })),
+        },
+      },
+    }));
+    const { user } = renderApp(PAGE);
+
+    const pending = await card('Pedidos em aberto');
+    expect(within(pending).getByText('Exame 4')).toBeVisible();
+    expect(within(pending).queryByText('Exame 5')).not.toBeInTheDocument();
+    await user.click(within(pending).getByRole('button', { name: 'Página 2' }));
+
+    expect(await within(pending).findByText('Exame 6')).toBeVisible();
+  });
+
   it('explains a note the doctor cannot read', async () => {
     const summary = clinicalSummary();
     serve(() => ({

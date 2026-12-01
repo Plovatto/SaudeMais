@@ -52,7 +52,6 @@
     "when": "Quando",
     "where": "Onde",
     "unitPhone": "Telefone da unidade",
-    "showCode": "Apresente este código na unidade.",
     "notes": "Observações",
     "done": "Concluído",
     "reschedule": "Reagendar",
@@ -68,7 +67,7 @@
       "result": {
         "title": "Sobre o resultado",
         "ready": "O resultado já pode ser consultado.",
-        "download": "Baixe o laudo em PDF para levar à próxima consulta.",
+        "download": "Baixe o exame em PDF para levar à próxima consulta.",
         "talk": "Converse com seu médico sobre os valores fora da referência."
       },
       "about": {

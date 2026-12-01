@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuLock } from 'react-icons/lu';
 import { Note } from '@components/bookings/BookingDetails';
 import { RecordStatusChip } from '@components/bookings/RecordStatusChip';
-import { IconSlot, StatusChip } from '@components/ui';
+import { StatusChip } from '@components/ui';
 import { overline } from '@components/ui/styles';
 import { formatDate, formatDateTime } from '@lib/date';
 import { formatMeasurement, formatPressure } from '@lib/number';
@@ -53,25 +52,12 @@ function Metrics({ metrics }: { metrics: NonNullable<Appointment['metrics']> }) 
 export function EncounterDetails({ encounter }: { encounter: Appointment }) {
   const { t } = useTranslation(['encounters', 'visitRecord', 'documents']);
   const notes = noteTexts(encounter.note);
-  const { examRequests, followUp, documents, metrics, cancellation } = encounter;
+  const { examRequests, followUp, documents, metrics } = encounter;
   return (
-    <div className="border-border flex flex-col gap-5 border-t pt-4">
-      {cancellation?.reason && (
-        <dl className="text-sm">
-          <Note label={t('details.cancelReason')}>{cancellation.reason}</Note>
-        </dl>
-      )}
-      {encounter.restricted && (
-        <p className="text-text-secondary flex items-start gap-2 text-sm">
-          <IconSlot className="text-text-muted mt-0.5">
-            <LuLock />
-          </IconSlot>
-          {t('details.restricted')}
-        </p>
-      )}
+    <div className="flex flex-col gap-5">
       {notes.length > 0 && (
         <Section title={t('details.note')}>
-          <dl className="grid gap-2 text-sm lg:grid-cols-2">
+          <dl className="grid gap-2 text-sm">
             {notes.map(({ key, text }) => (
               <Note key={key} label={t(`visitRecord:note.${key}`)}>
                 {text}

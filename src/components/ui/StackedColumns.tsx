@@ -181,7 +181,7 @@ export function StackedColumns<K extends string>({
       >
         {t('actions.viewTable')}
       </Button>
-      <Drawer side wide open={showTable} onClose={() => setShowTable(false)} title={label}>
+      <Drawer wide open={showTable} onClose={() => setShowTable(false)} title={label}>
         <DrawerBody>
           <div className={dataTable.scroll}>
             {table ?? (

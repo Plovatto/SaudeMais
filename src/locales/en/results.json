@@ -54,7 +54,7 @@
     "missingTitle": "Result not found",
     "missingText": "This exam has no result yet or it is no longer available.",
     "subtitle": "Collected on {{date}} · {{unit}}",
-    "download": "Download report as PDF",
+    "download": "Download exam as PDF",
     "downloading": "Generating PDF…",
     "downloadingLabel": "Generating PDF",
     "fileName": "report-{{code}}.pdf",

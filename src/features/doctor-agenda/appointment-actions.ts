@@ -8,10 +8,10 @@ const REVIEWABLE: ReadonlySet<DoctorAppointment['status']> = new Set(['confirmed
 
 const WINDOW_MS = RESULTS_WINDOW_DAYS * DAY_MS;
 
-const canReviewResults = ({ visitType, status, startsAt, startedAt }: DoctorAppointment, now = Date.now()) =>
+const canReviewResults = ({ visitType, status, startsAt }: DoctorAppointment, now = Date.now()) =>
   visitType === 'exam_review' &&
   REVIEWABLE.has(status) &&
-  (hasStarted(startsAt, now) || startedAt !== null) &&
+  hasStarted(startsAt, now) &&
   now - new Date(startsAt).getTime() <= WINDOW_MS;
 
 const CHART_WINDOW_MS = CHART_WINDOW_DAYS * DAY_MS;

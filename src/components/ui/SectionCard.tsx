@@ -8,6 +8,7 @@ export interface SectionCardProps extends Omit<ComponentProps<'section'>, 'title
   description?: string | undefined;
   optional?: boolean;
   action?: ReactNode;
+  stackActions?: boolean;
   flush?: boolean;
   raised?: boolean;
   bare?: boolean;
@@ -18,6 +19,7 @@ export function SectionCard({
   description,
   optional = false,
   action,
+  stackActions = false,
   flush = false,
   raised = false,
   bare = false,
@@ -50,6 +52,7 @@ export function SectionCard({
           id={titleId}
           className={cx(
             'text-text self-center text-[0.9375rem]/[1.35] font-semibold tracking-[-0.01em]',
+            stackActions && 'max-sm:col-span-2',
             bare && 'sr-only',
           )}
         >
@@ -62,7 +65,13 @@ export function SectionCard({
           )}
         </h2>
         {hasAction && (
-          <div className="col-start-2 row-start-1 flex shrink-0 items-center justify-end gap-x-2 sm:row-span-2">
+          <div
+            className={cx(
+              'col-start-2 row-start-1 flex shrink-0 items-center justify-end gap-x-2 sm:row-span-2',
+              stackActions &&
+                'max-sm:order-last max-sm:col-span-2 max-sm:col-start-1 max-sm:row-start-auto max-sm:mt-2.5 max-sm:*:first:flex-1',
+            )}
+          >
             {action}
           </div>
         )}

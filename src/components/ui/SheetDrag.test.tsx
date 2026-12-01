@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SHEET_QUERY } from '@hooks/useSheetDrag';
+import { MOTION_MS, MOTION_QUERY } from '@lib/motion';
 import { stubMatchMedia } from '@/test/match-media';
 import { stubPointerEvent } from '@/test/pointer-event';
 import { Dialog, type DialogProps } from './Dialog';
@@ -10,13 +11,14 @@ import { SheetMore } from './SheetMore';
 
 const MIN = 300;
 let natural = 520;
+let collapsed = MIN;
 let resizeCallback: () => void = () => undefined;
 
 function mockGeometry() {
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
     if (!(this instanceof HTMLDialogElement)) return 0;
     if (this.style.height) return parseFloat(this.style.height);
-    return this.dataset.sheet === 'full' ? natural : MIN;
+    return this.dataset.sheet === 'full' ? natural : collapsed;
   });
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
     return { height: this.style.height ? parseFloat(this.style.height) : MIN } as DOMRect;
@@ -59,6 +61,7 @@ function drag(grab: HTMLElement, from: number, to: number) {
 describe('draggable sheet', () => {
   beforeEach(() => {
     natural = 520;
+    collapsed = MIN;
     stubMatchMedia((query) => query === SHEET_QUERY);
     mockGeometry();
     stubPointerEvent();
@@ -101,6 +104,35 @@ describe('draggable sheet', () => {
     const { dialog } = renderSheet();
     expect(dialog).toHaveAttribute('data-sheet', 'min');
     expect(dialog).toHaveAttribute('data-grow', 'true');
+  });
+
+  it('opens long content partially so it can still be dragged up and down', () => {
+    natural = window.innerHeight - 32;
+    collapsed = natural;
+    const { dialog, grab } = renderSheet();
+    const partial = window.innerHeight * 0.73;
+    expect(dialog).toHaveAttribute('data-grow', 'true');
+    expect(parseFloat(dialog.style.height)).toBeCloseTo(partial);
+    drag(grab, 500, 300);
+    expect(dialog).toHaveAttribute('data-sheet', 'full');
+    expect(parseFloat(dialog.style.height)).toBeCloseTo(window.innerHeight * 0.92);
+    drag(grab, 300, 500);
+    expect(dialog).toHaveAttribute('data-sheet', 'min');
+    expect(parseFloat(dialog.style.height)).toBeCloseTo(partial);
+  });
+
+  it('follows the visible content so no blank space is left below it', () => {
+    natural = 700;
+    const { dialog } = renderSheet();
+    expect(dialog).toHaveAttribute('data-grow', 'true');
+    expect(dialog.style.height).toBe('');
+  });
+
+  it('caps a long list of options lower than the other panels', () => {
+    natural = window.innerHeight - 32;
+    collapsed = natural;
+    const { dialog } = renderSheet({ picker: true });
+    expect(parseFloat(dialog.style.height)).toBeCloseTo(window.innerHeight * 0.7);
   });
 
   it('keeps the extras visible when the sheet cannot grow', () => {
@@ -158,6 +190,33 @@ describe('draggable sheet', () => {
     expect(screen.getByRole('separator')).toHaveAttribute('aria-valuenow', '0');
     expect(dialog).toHaveAttribute('data-sheet', 'min');
     expect(dialog.style.height).toBe('');
+  });
+
+  it('keeps its height and hidden extras while the exit slides out', () => {
+    stubMatchMedia((query) => query === SHEET_QUERY || query === MOTION_QUERY);
+    vi.useFakeTimers();
+    try {
+      const { dialog, grab } = renderSheet();
+      fireEvent.keyDown(grab, { key: 'ArrowUp' });
+      fireEvent.keyDown(grab, { key: 'ArrowDown' });
+      act(() => {
+        (dialog as HTMLDialogElement).close();
+      });
+
+      expect(dialog).toHaveAttribute('data-sheet', 'min');
+      expect(dialog).toHaveAttribute('data-grow', 'true');
+      expect(dialog.style.height).toBe(`${MIN}px`);
+
+      act(() => {
+        vi.advanceTimersByTime(MOTION_MS.slowExit);
+      });
+
+      expect(dialog).not.toHaveAttribute('data-sheet');
+      expect(dialog).not.toHaveAttribute('data-grow');
+      expect(dialog.style.height).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('snaps to full past the threshold and back to min otherwise', () => {

@@ -2,7 +2,9 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pagination, Reveal } from '@components/ui';
-import { AGENDA_TABS, doctorAgendaUrl } from '@constants/doctor-agenda';
+import { AGENDA_TABS, doctorAgendaRecordUrl, doctorAgendaUrl } from '@constants/doctor-agenda';
+import { HOME_ROWS } from '@constants/preview';
+import { useToday } from '@hooks/useToday';
 import type { DoctorAppointment } from '@lib/api/models';
 import { MINUTE_MS } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
@@ -11,19 +13,19 @@ import { COMPLETE, NO_SHOW } from './decisions';
 import { DecisionButton, type DecisionState } from './DecisionButton';
 import { doctorApi, type AgendaParams } from './doctor-api';
 
-export const PENDING_RECORDS_PAGE_SIZE = 5;
+const PAGE_SIZE = HOME_ROWS.doctor.records;
 
 export interface PendingRecordsProps {
   meta: (appointment: DoctorAppointment) => string;
-  onView: (appointment: DoctorAppointment) => void;
   decisions: (appointment: DoctorAppointment) => DecisionState;
   className?: string;
 }
 
-export function PendingRecords({ meta, onView, decisions, className }: PendingRecordsProps) {
+export function PendingRecords({ meta, decisions, className }: PendingRecordsProps) {
   const { t } = useTranslation('doctorAgenda');
+  const today = useToday();
   const [page, setPage] = useState(1);
-  const params: AgendaParams = { tab: 'awaiting', page, pageSize: PENDING_RECORDS_PAGE_SIZE };
+  const params: AgendaParams = { tab: 'awaiting', page, pageSize: PAGE_SIZE };
   const query = useQuery({
     queryKey: queryKeys.doctor.appointments(params),
     queryFn: ({ signal }) => doctorApi.list(params, signal),
@@ -31,7 +33,7 @@ export function PendingRecords({ meta, onView, decisions, className }: PendingRe
     refetchInterval: MINUTE_MS,
   });
   const data = query.data;
-  const lastPage = Math.max(1, Math.ceil((data?.total ?? 0) / PENDING_RECORDS_PAGE_SIZE));
+  const lastPage = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE_SIZE));
   if (data && !query.isPlaceholderData && page > lastPage) setPage(lastPage);
 
   return (
@@ -45,7 +47,14 @@ export function PendingRecords({ meta, onView, decisions, className }: PendingRe
             listKey={String(shown.page)}
             more={doctorAgendaUrl(AGENDA_TABS.awaiting)}
             meta={meta}
-            onView={onView}
+            link={(appointment) =>
+              doctorAgendaRecordUrl(
+                appointment.startsAt,
+                appointment.id,
+                (shown.page - 1) * PAGE_SIZE + shown.items.indexOf(appointment),
+                today,
+              )
+            }
             badge="bg-warning-soft text-warning-text"
             placeholder={null}
             actions={(appointment) => (

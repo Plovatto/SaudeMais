@@ -119,16 +119,20 @@
   },
   "form": {
     "substance": "Substance or food",
-    "substanceHint": "Such as dipyrone, shrimp or latex.",
+    "substancePlaceholder": "E.g. Dipyrone, shrimp or latex",
     "category": "Type",
+    "categoryPlaceholder": "Choose the type",
     "severity": "Severity",
+    "severityPlaceholder": "Choose the severity",
     "reaction": "Reaction",
+    "reactionPlaceholder": "E.g. Skin rash and itching",
     "name": "Medication",
+    "namePlaceholder": "E.g. Losartan",
     "dose": "Dose",
-    "doseHint": "Such as 50 mg.",
+    "dosePlaceholder": "E.g. 50 mg",
     "startedOn": "Started on",
     "instructions": "How to take",
-    "instructionsHint": "Such as 1 tablet in the morning.",
+    "instructionsPlaceholder": "E.g. 1 tablet in the morning",
     "stopped": "Stopped taking",
     "stoppedOn": "Stopped on",
     "stoppedOnHint": "Blank means today.",
@@ -146,6 +150,7 @@
     "future": "The date cannot be after today.",
     "order": "The end date cannot be before the start date.",
     "icd": "Choose an ICD-10 code from the list.",
+    "category": "Choose the type.",
     "severity": "Choose the severity."
   },
   "icd": {
@@ -156,7 +161,8 @@
     "count_one": "{{count}} code found",
     "count_other": "{{count}} codes found",
     "results": "ICD-10 codes",
-    "change": "Change"
+    "change": "Change",
+    "placeholder": "E.g. I10 or hipertensão"
   },
   "banner": {
     "label": "Patient allergies",
@@ -174,6 +180,7 @@
     "description_one": "{{count}} exam or follow-up order",
     "description_other": "{{count}} exam or follow-up orders",
     "empty": "No open orders.",
+    "pages": "Open order pages",
     "requested": "Requested on {{date}} by {{doctor}}",
     "examStatus": {
       "requested": "Not booked",

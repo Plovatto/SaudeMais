@@ -17,6 +17,8 @@ import { MOTION_MS } from '@lib/motion';
 import { AssistantWelcome } from './AssistantWelcome';
 import { useStarters } from './useStarters';
 
+const SCREENS_WITH_OWN_ASSISTANT: ReadonlySet<string> = new Set(['admin.reports']);
+
 const DOCK =
   'fixed end-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] lg:end-6 lg:bottom-6 print:hidden';
 
@@ -51,7 +53,7 @@ export function AssistantWidget({ role, flow = false }: AssistantWidgetProps) {
     wasFloating.current = floating;
   }, [floating]);
 
-  if (!data?.enabled) return null;
+  if (!data?.enabled || (screen && SCREENS_WITH_OWN_ASSISTANT.has(screen))) return null;
 
   const close = () => setOpen(false);
 
@@ -81,6 +83,7 @@ export function AssistantWidget({ role, flow = false }: AssistantWidgetProps) {
         ref={launcherRef}
         type="button"
         data-assistant-launcher
+        data-vt="launcher"
         aria-label={floating ? t('launcher.close') : t('launcher.open')}
         aria-expanded={open}
         aria-haspopup="dialog"

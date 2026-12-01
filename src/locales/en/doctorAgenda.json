@@ -111,21 +111,6 @@
       "title": "Record no-show?",
       "confirm": "Record no-show",
       "description": "{{patient}} missed the appointment on {{date}}. This can't be undone."
-    },
-    "arrive": {
-      "label": "Patient arrived",
-      "loading": "Recording arrival",
-      "success": "Arrival recorded."
-    },
-    "start": {
-      "label": "Start visit",
-      "loading": "Starting",
-      "success": "Visit started."
-    },
-    "undoArrival": {
-      "label": "Undo arrival",
-      "loading": "Undoing",
-      "success": "Arrival undone."
     }
   },
   "complete": {
@@ -151,13 +136,5 @@
       "diastolicMissing": "Enter the diastolic pressure along with the systolic.",
       "pressureOrder": "Systolic pressure must be higher than diastolic."
     }
-  },
-  "visit": {
-    "waitingFor": "Waiting for {{time}}",
-    "inProgressFor": "In progress for {{time}}",
-    "arrivedAt": "Arrival",
-    "startedAt": "Visit started",
-    "justArrived": "Just arrived",
-    "justStarted": "Visit just started"
   }
 }

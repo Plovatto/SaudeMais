@@ -194,11 +194,6 @@ describe('patient bookings', { timeout: 15_000 }, () => {
       [{ status: 'pending' }, 'Pendente'],
       [{ status: 'confirmed' }, 'Confirmado'],
       [{ status: 'confirmed', startsAt: PAST, actions: closed }, 'Aguardando conclusão'],
-      [{ status: 'confirmed', startsAt: PAST, arrivedAt: PAST, actions: closed }, 'Chegada registrada'],
-      [
-        { status: 'confirmed', startsAt: PAST, arrivedAt: PAST, startedAt: PAST, actions: closed },
-        'Em atendimento',
-      ],
       [{ status: 'completed', startsAt: PAST, actions: closed }, 'Concluída'],
       [{ status: 'cancelled', actions: closed }, 'Cancelada'],
       [{ status: 'no_show', startsAt: PAST, actions: closed }, 'Não compareceu'],
@@ -248,7 +243,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
 
     const detail = within(await screen.findByRole('dialog', { name: SHEET }));
     expect(detail.getByRole('heading', { name: 'Ultrassom' })).toBeVisible();
-    expect(detail.getByText('EX-123')).toBeVisible();
+    expect(detail.queryByText('EX-123')).not.toBeInTheDocument();
   });
 
   it('confirms a booking that was just made with a check on its details', async () => {
@@ -293,7 +288,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
 
     const detail = within(await screen.findByRole('dialog', { name: SHEET }));
     expect(detail.getByRole('heading', { name: 'Ultrassom' })).toBeVisible();
-    expect(detail.getByText('EX-7F3K2Q')).toBeVisible();
+    expect(detail.queryByText('EX-7F3K2Q')).not.toBeInTheDocument();
     expect(router.state.location.search).toBe('?id=b7');
   });
 
@@ -429,7 +424,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
     await user.click(detail.getByRole('button', { name: 'Fechar' }));
 
     detail = await openDetail(user, /Ultrassom/);
-    expect(detail.getByText('EX-123')).toBeVisible();
+    expect(detail.queryByText('EX-123')).not.toBeInTheDocument();
     expect(detail.queryByRole('note')).not.toBeInTheDocument();
     expect(detail.queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument();
   });

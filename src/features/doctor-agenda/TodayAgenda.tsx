@@ -9,21 +9,23 @@ import {
   SectionLink,
   Swap,
 } from '@components/ui';
-import { doctorAgendaUrl } from '@constants/doctor-agenda';
+import { doctorAgendaUrl, doctorAgendaVisitUrl } from '@constants/doctor-agenda';
+import { HOME_ROWS } from '@constants/preview';
 import type { DoctorAppointment } from '@lib/api/models';
 import { AgendaRow, AgendaRows } from './AgendaRows';
-import type { DecisionState } from './DecisionButton';
-import { visitStepOf } from './visit-progress';
-import { VisitStep } from './VisitStep';
 
 export interface TodayAgendaProps {
   query: UseQueryResult<DoctorAppointment[]>;
   now: Date;
-  onView: (appointment: DoctorAppointment) => void;
-  decisions: (appointment: DoctorAppointment) => DecisionState;
 }
 
-export function TodayAgenda({ query, now, onView, decisions }: TodayAgendaProps) {
+const nearest = (items: readonly DoctorAppointment[], now: Date, limit: number) => {
+  const distance = ({ startsAt }: DoctorAppointment) => Math.abs(Date.parse(startsAt) - now.getTime());
+  const kept = new Set(items.toSorted((a, b) => distance(a) - distance(b)).slice(0, limit));
+  return items.filter((item) => kept.has(item));
+};
+
+export function TodayAgenda({ query, now }: TodayAgendaProps) {
   const { t } = useTranslation('doctorAgenda');
   const items = query.data;
 
@@ -51,19 +53,14 @@ export function TodayAgenda({ query, now, onView, decisions }: TodayAgendaProps)
           {items?.length === 0 && <ListMessage>{t('today.empty')}</ListMessage>}
           {items && items.length > 0 && (
             <AgendaRows
-              items={items}
+              items={nearest(items, now, HOME_ROWS.doctor.today)}
               now={now}
               showNow
               row={(appointment) => (
                 <AgendaRow
                   appointment={appointment}
                   now={now}
-                  onView={onView}
-                  step={
-                    visitStepOf(appointment) ? (
-                      <VisitStep appointment={appointment} {...decisions(appointment)} />
-                    ) : undefined
-                  }
+                  to={doctorAgendaVisitUrl(appointment.startsAt, appointment.id)}
                 />
               )}
             />

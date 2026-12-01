@@ -20,9 +20,6 @@ export const actions = (
   canCancel: false,
   canComplete: false,
   canNoShow: false,
-  canMarkArrival: false,
-  canUndoArrival: false,
-  canStart: false,
   ...overrides,
 });
 
@@ -37,8 +34,6 @@ export const appointment = (id: string, overrides: Partial<DoctorAppointment> = 
   specialty: { id: 's1', name: 'Cardiologia', council: 'CRM' },
   unit: { id: 'u1', name: 'Hospital Central', address: 'Rua das Flores, 123', phone: '+551133334444' },
   attendanceConfirmedAt: null,
-  arrivedAt: null,
-  startedAt: null,
   cancellation: null,
   actions: actions({ canConfirm: true, canCancel: true }),
   ...overrides,
@@ -140,9 +135,6 @@ export const serve = ({
         '/api/appointments/a1/cancel': () => action('cancel'),
         '/api/appointments/a1/complete': () => action('complete'),
         '/api/appointments/a1/no-show': () => action('no-show'),
-        '/api/appointments/a1/arrival': () => action('arrival'),
-        '/api/appointments/a1/arrival/undo': () => action('arrival/undo'),
-        '/api/appointments/a1/start': () => action('start'),
       }),
       ...routes,
     },
