@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuShieldAlert, LuShieldCheck, LuShieldQuestion, LuShieldX } from 'react-icons/lu';
 import { SEVERITY_TONE, type Allergy } from '@components/clinical-lists/clinical-types';
 import { Button, Skeleton, StatusChip, Swap } from '@components/ui';
+import { softTones } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import type { ClinicalSummary } from './clinical-api';
 
@@ -63,23 +64,23 @@ export function AllergyBanner({ summary, failed, onRetry, action }: AllergyBanne
     <section
       aria-label={t('banner.label')}
       className={cx(
-        'rounded-card flex items-start gap-3 border px-4 py-3 transition-colors duration-300 lg:px-5',
+        'rounded-card flex items-center gap-3 border px-4 py-3 transition-colors duration-300 lg:px-5',
         alarming ? 'border-danger/40 bg-danger-soft' : 'border-border bg-surface shadow-card',
       )}
     >
-      <Icon
+      <span
         aria-hidden
         className={cx(
-          'mt-0.5 size-5 shrink-0',
+          'inline-grid size-9 shrink-0 place-items-center rounded-full [&_svg]:size-[18px]',
           alarming
-            ? 'text-danger-text'
-            : state === 'no_known_allergies'
-              ? 'text-success-text'
-              : state === 'loading'
-                ? 'text-text-muted'
-                : 'text-warning-text',
+            ? 'bg-surface text-danger-text'
+            : softTones[
+                state === 'no_known_allergies' ? 'success' : state === 'loading' ? 'neutral' : 'warning'
+              ],
         )}
-      />
+      >
+        <Icon />
+      </span>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
         <h2 className="text-text shrink-0 text-sm font-semibold">{t('banner.title')}</h2>
         <Swap state={state}>

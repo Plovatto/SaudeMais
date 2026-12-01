@@ -1,9 +1,8 @@
-import { useId, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { IconType } from 'react-icons';
 import {
   LuCalendarClock,
-  LuChevronDown,
   LuClipboardPlus,
   LuFileCheck2,
   LuFileText,
@@ -14,15 +13,14 @@ import {
 } from 'react-icons/lu';
 import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
 import { bookingStatus } from '@components/bookings/booking-display';
-import { Collapse, IconSlot, StatusChip } from '@components/ui';
-import { softTones, type SoftTone } from '@components/ui/styles';
+import { Chevron, IconSlot, StatusChip } from '@components/ui';
+import { selectableRow, softTones, type SoftTone } from '@components/ui/styles';
 import { NOTE_KEYS } from '@constants/visit-record';
-import { visitTypeLabels } from '@constants/visit-types';
 import { cx } from '@lib/cx';
 import { formatDateTime } from '@lib/date';
-import type { Encounter, EncounterOf } from './chart-api';
-import { hasDetails } from './encounter-details';
-import { EncounterDetails } from './EncounterDetails';
+import type { Encounter } from './chart-api';
+import type { RowSelection } from './ChartCursorList';
+import { encounterMeta, encounterTitle } from './encounter-details';
 
 const LOOKS: Record<Encounter['kind'], { icon: IconType; tone: SoftTone }> = {
   appointment: { icon: LuStethoscope, tone: 'info' },
@@ -94,16 +92,6 @@ function Badges({ encounter }: { encounter: Encounter }) {
 function Summary({ encounter }: { encounter: Encounter }) {
   const { t } = useTranslation('encounters');
   const { icon: Icon, tone } = LOOKS[encounter.kind];
-  const title =
-    encounter.kind === 'appointment'
-      ? `${encounter.specialty.name} · ${visitTypeLabels[encounter.visitType]}`
-      : encounter.examType.name;
-  const meta =
-    encounter.kind === 'appointment'
-      ? encounter.own
-        ? t('card.withYou')
-        : encounter.doctor.fullName
-      : encounter.unit.name;
   return (
     <>
       <span
@@ -119,8 +107,8 @@ function Summary({ encounter }: { encounter: Encounter }) {
         <span className="text-text-muted text-xs">
           {t(`card.${encounter.kind}`)} · <time dateTime={encounter.at}>{formatDateTime(encounter.at)}</time>
         </span>
-        <span className="text-text text-sm font-semibold break-words">{title}</span>
-        <span className="text-text-secondary text-sm break-words">{meta}</span>
+        <span className="text-text text-sm font-semibold break-words">{encounterTitle(encounter)}</span>
+        <span className="text-text-secondary text-sm break-words">{encounterMeta(encounter, t)}</span>
         <Status encounter={encounter} className="mt-1 flex flex-wrap items-center sm:hidden" />
       </span>
     </>
@@ -139,55 +127,20 @@ function Status({ encounter, className }: { encounter: Encounter; className: str
   );
 }
 
-const row = 'flex w-full items-start gap-3 px-4 py-3.5 text-start lg:px-5';
-
-function ExpandableEncounter({ encounter }: { encounter: EncounterOf<'appointment'> }) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
+export function EncounterCard({ encounter, selected, onSelect }: { encounter: Encounter } & RowSelection) {
   return (
-    <article>
+    <article className={selectableRow(selected)}>
       <h4>
         <button
           type="button"
-          aria-expanded={open}
-          aria-controls={open ? id : undefined}
-          onClick={() => setOpen((current) => !current)}
-          className={cx(
-            row,
-            'can-hover:bg-surface-muted focus-visible:outline-focus transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:-outline-offset-2',
-          )}
+          aria-current={selected ? 'true' : undefined}
+          onClick={onSelect}
+          className="focus-visible:after:outline-focus flex w-full items-start gap-3 px-4 py-3.5 text-start outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 lg:px-5"
         >
           <Summary encounter={encounter} />
           <Status encounter={encounter} className="flex flex-col items-end max-sm:hidden" />
-          <IconSlot
-            className={cx(
-              'text-text-secondary mt-0.5 text-lg motion-safe:transition-transform motion-safe:duration-(--duration-base) motion-safe:ease-in-out',
-              open && 'rotate-180',
-            )}
-          >
-            <LuChevronDown />
-          </IconSlot>
+          <Chevron className="mt-0.5" />
         </button>
-      </h4>
-      <Collapse open={!open}>
-        <Badges encounter={encounter} />
-      </Collapse>
-      <Collapse id={id} open={open} className="px-4 pb-4 lg:ps-17 lg:pe-5">
-        <EncounterDetails encounter={encounter} />
-      </Collapse>
-    </article>
-  );
-}
-
-export function EncounterCard({ encounter }: { encounter: Encounter }) {
-  if (encounter.kind === 'appointment' && hasDetails(encounter))
-    return <ExpandableEncounter encounter={encounter} />;
-  return (
-    <article>
-      <h4 className={row}>
-        <Summary encounter={encounter} />
-        <Status encounter={encounter} className="flex flex-col items-end max-sm:hidden" />
-        <span aria-hidden className="size-[1.125rem] shrink-0" />
       </h4>
       <Badges encounter={encounter} />
     </article>

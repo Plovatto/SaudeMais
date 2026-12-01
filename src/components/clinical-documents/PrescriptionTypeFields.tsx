@@ -77,6 +77,7 @@ export function PrescriptionTypeFields({ form }: PrescriptionTypeFieldsProps) {
             <div className="rounded-tile border-border bg-surface-muted flex flex-col gap-3 border p-3.5">
               <Input
                 label={t('prescriptionType.patientAge')}
+                placeholder={t('prescriptionType.patientAgePlaceholder')}
                 inputMode="numeric"
                 autoComplete="off"
                 maxLength={3}

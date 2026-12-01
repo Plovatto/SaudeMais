@@ -138,6 +138,7 @@ export function CertificateForm({
       </Reveal>
       <Textarea
         label={t('certificate.note')}
+        placeholder={t('certificate.notePlaceholder')}
         rows={3}
         maxLength={LIMITS.certificateNote}
         error={errors.note?.message}

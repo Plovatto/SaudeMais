@@ -48,6 +48,7 @@ export function MedicationForm({ entry, onSave, onClose }: MedicationFormProps) 
     >
       <Input
         label={t('form.name')}
+        placeholder={t('form.namePlaceholder')}
         maxLength={LIMITS.name}
         autoComplete="off"
         error={errors.name?.message}
@@ -57,7 +58,7 @@ export function MedicationForm({ entry, onSave, onClose }: MedicationFormProps) 
         <Input
           label={t('form.dose')}
           labelNote={t('common:status.optional')}
-          hint={t('form.doseHint')}
+          placeholder={t('form.dosePlaceholder')}
           maxLength={LIMITS.dose}
           autoComplete="off"
           error={errors.dose?.message}
@@ -75,7 +76,7 @@ export function MedicationForm({ entry, onSave, onClose }: MedicationFormProps) 
       <Input
         label={t('form.instructions')}
         labelNote={t('common:status.optional')}
-        hint={t('form.instructionsHint')}
+        placeholder={t('form.instructionsPlaceholder')}
         maxLength={LIMITS.instructions}
         autoComplete="off"
         error={errors.instructions?.message}

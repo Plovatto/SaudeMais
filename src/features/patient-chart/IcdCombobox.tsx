@@ -103,6 +103,7 @@ export function IcdCombobox({ value, onChange, error, inputRef: fieldRef }: IcdC
         }}
         type="search"
         label={t('form.icd')}
+        placeholder={t('icd.placeholder')}
         hint={t('icd.inputHint')}
         role="combobox"
         aria-expanded={options.length > 0}
@@ -127,7 +128,7 @@ export function IcdCombobox({ value, onChange, error, inputRef: fieldRef }: IcdC
         role="listbox"
         aria-label={t('icd.results')}
         className={cx(
-          'rounded-tile border-border divide-border max-h-64 divide-y overflow-y-auto border',
+          'rounded-tile border-border divide-border scroll-inset max-h-64 divide-y overflow-y-auto border [--scroll-inset:var(--radius-tile)]',
           options.length === 0 && 'hidden',
         )}
       >

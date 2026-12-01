@@ -30,7 +30,7 @@ export const endAfter = (start: string, end: string) => !start || !end || end >=
 
 export const allergySchema = z.object({
   substance: required('substance', LIMITS.substance),
-  category: z.enum(ALLERGY_CATEGORIES),
+  category: z.enum(ALLERGY_CATEGORIES, { error: () => i18n.t('clinicalLists:validation.category') }),
   severity: z.enum(ALLERGY_SEVERITIES, { error: () => i18n.t('clinicalLists:validation.severity') }),
   reaction: optional(LIMITS.reaction),
 });
@@ -39,8 +39,7 @@ export type AllergyValues = z.infer<typeof allergySchema>;
 
 export const allergyValues = (allergy: Allergy | null): DefaultValues<AllergyValues> => ({
   substance: allergy?.substance ?? '',
-  category: allergy?.category ?? 'medication',
-  ...(allergy && { severity: allergy.severity }),
+  ...(allergy && { category: allergy.category, severity: allergy.severity }),
   reaction: allergy?.reaction ?? '',
 });
 

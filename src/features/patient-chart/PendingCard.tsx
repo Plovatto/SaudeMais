@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { LuCalendarClock, LuFlaskConical } from 'react-icons/lu';
+import { ClinicalListCard } from '@components/clinical-lists/ClinicalListCard';
 import { ClinicalRow } from '@components/clinical-lists/ClinicalRows';
-import { ItemList, SectionCard, StatusChip } from '@components/ui';
+import { StatusChip } from '@components/ui';
 import type { SoftTone } from '@components/ui/styles';
+import { PREVIEW_ROWS } from '@constants/preview';
 import { formatCivilDate, formatDate } from '@lib/date';
 import type { ClinicalSummary, PendingExam, PendingFollowUp } from './clinical-api';
 
@@ -64,18 +66,16 @@ export function PendingCard({
     ...pending.followUps.filter((item) => !item.overdue).map((item) => ({ kind: 'followUp' as const, item })),
   ];
   return (
-    <SectionCard
-      flush
+    <ClinicalListCard
       className={className}
       title={t('pending.title')}
       description={items.length > 0 ? t('pending.description', { count: items.length }) : undefined}
-    >
-      <ItemList
-        items={items}
-        keyOf={(pendingItem) => `${pendingItem.kind}-${pendingItem.item.id}`}
-        renderItem={(pendingItem) => <PendingRow pending={pendingItem} />}
-        empty={t('pending.empty')}
-      />
-    </SectionCard>
+      items={items}
+      keyOf={(pendingItem) => `${pendingItem.kind}-${pendingItem.item.id}`}
+      renderItem={(pendingItem) => <PendingRow pending={pendingItem} />}
+      empty={t('pending.empty')}
+      pagesLabel={t('pending.pages')}
+      pageSize={PREVIEW_ROWS}
+    />
   );
 }

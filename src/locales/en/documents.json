@@ -67,7 +67,8 @@
     "cidPlaceholder": "E.g. J11",
     "note": "Notes",
     "submit": "Issue certificate",
-    "issued": "Certificate issued. The patient can download it now."
+    "issued": "Certificate issued. The patient can download it now.",
+    "notePlaceholder": "E.g. Rest and hydration"
   },
   "declaration": {
     "title": "New attendance declaration",
@@ -76,7 +77,8 @@
     "end": "Departure",
     "note": "Notes",
     "submit": "Issue declaration",
-    "issued": "Declaration issued. The patient can download it now."
+    "issued": "Declaration issued. The patient can download it now.",
+    "notePlaceholder": "E.g. Came with a companion"
   },
   "revoke": {
     "title": "Revoke document",
@@ -157,7 +159,8 @@
     "certificate": "Certificate",
     "issuer": "Certificate authority",
     "signedAt": "Signed on",
-    "demo": "Demonstration environment"
+    "demo": "Demonstration environment",
+    "codePlaceholder": "E.g. DOC-7K2M9Q"
   },
   "prescriptionType": {
     "legend": "Prescription type",
@@ -183,7 +186,8 @@
     },
     "patientAddress": "Patient address",
     "patientAddressPlaceholder": "E.g. 120 Flores Street, Centro, São Paulo/SP",
-    "patientAddressHint": "Full address, as the special control prescription requires."
+    "patientAddressHint": "Full address, as the special control prescription requires.",
+    "patientAgePlaceholder": "E.g. 34"
   },
   "signature": {
     "pending": "Awaiting signature",

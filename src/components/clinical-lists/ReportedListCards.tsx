@@ -1,9 +1,11 @@
 import { useMutation, type QueryKey } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuShieldCheck, LuShieldQuestion } from 'react-icons/lu';
+import { LuPlus, LuShieldCheck, LuShieldQuestion } from 'react-icons/lu';
 import { Button, CardAddButton, Reveal, useToast } from '@components/ui';
+import { softTones } from '@components/ui/styles';
 import { useRefreshQueries } from '@hooks/useRefreshQueries';
+import { cx } from '@lib/cx';
 import { errorMessage } from '@lib/messages/errors';
 import { AllergyForm } from './AllergyForm';
 import { ClinicalListCard } from './ClinicalListCard';
@@ -35,11 +37,13 @@ function AllergyStatePrompt({
   state,
   api,
   invalidate,
+  add,
 }: {
   audience: Audience;
   state: AllergyState;
   api: ReportedListsApi;
   invalidate: readonly QueryKey[];
+  add?: ReactNode;
 }) {
   const { t } = useTranslation('clinicalLists');
   const { show } = useToast();
@@ -54,29 +58,41 @@ function AllergyStatePrompt({
   });
   const denied = state === 'no_known_allergies';
   const next: AllergyStatus = denied ? 'unknown' : 'no_known_allergies';
+  const stacked = Boolean(add);
   return (
-    <div className="flex flex-col items-start gap-3 px-4 py-4 sm:flex-row sm:items-center lg:px-5">
+    <div
+      className={cx(
+        'flex flex-col gap-3 px-4 lg:px-5',
+        stacked ? 'items-center py-8 text-center' : 'items-start py-4 sm:flex-row sm:items-center',
+      )}
+    >
       <span
         aria-hidden
-        className={
-          denied
-            ? 'bg-success-soft text-success-text grid size-10 shrink-0 place-items-center rounded-full'
-            : 'bg-warning-soft text-warning-text grid size-10 shrink-0 place-items-center rounded-full'
-        }
+        className={cx(
+          'grid shrink-0 place-items-center rounded-full',
+          stacked ? 'size-14 [&_svg]:size-7' : 'size-10 [&_svg]:size-5',
+          softTones[denied ? 'success' : 'warning'],
+        )}
       >
-        {denied ? <LuShieldCheck className="size-5" /> : <LuShieldQuestion className="size-5" />}
+        {denied ? <LuShieldCheck /> : <LuShieldQuestion />}
       </span>
-      <p className="text-text-secondary min-w-0 flex-1 text-sm" aria-live="polite">
+      <p
+        className={cx('text-text-secondary text-sm', stacked ? 'max-w-xs text-balance' : 'min-w-0 flex-1')}
+        aria-live="polite"
+      >
         {t(`allergyState.prompt.${audience}.${state === 'no_known_allergies' ? 'denied' : 'unknown'}`)}
       </p>
-      <Button
-        variant={denied ? 'ghost' : 'secondary'}
-        size="sm"
-        loading={mutation.isPending}
-        onClick={() => mutation.mutate(next)}
-      >
-        {t(`allergyState.action.${audience}.${denied ? 'undo' : 'deny'}`)}
-      </Button>
+      <div className={cx(stacked ? 'mt-2 flex w-full max-w-xs flex-col gap-2' : 'contents')}>
+        {add}
+        <Button
+          variant={denied ? 'ghost' : 'secondary'}
+          size={stacked ? 'md' : 'sm'}
+          loading={mutation.isPending}
+          onClick={() => mutation.mutate(next)}
+        >
+          {t(`allergyState.action.${audience}.${denied ? 'undo' : 'deny'}`)}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -104,6 +120,11 @@ export function AllergiesCard({
     confirm,
     needsConfirmation: unconfirmed,
   });
+  const addButton = (
+    <Button icon={<LuPlus />} className="w-full" onClick={actions.editor.create}>
+      {t(`allergies.add.${audience}`)}
+    </Button>
+  );
   return (
     <ClinicalListCard
       ref={cardRef}
@@ -112,7 +133,9 @@ export function AllergiesCard({
       title={t('allergies.title')}
       description={t(`allergies.description.${audience}`)}
       action={
-        <CardAddButton label={t(`allergies.add.${audience}`)} compact onClick={actions.editor.create} />
+        bare ? undefined : (
+          <CardAddButton label={t(`allergies.add.${audience}`)} compact onClick={actions.editor.create} />
+        )
       }
       items={items}
       keyOf={(entry) => entry.id}
@@ -120,11 +143,20 @@ export function AllergiesCard({
       empty=""
       pagesLabel={t('allergies.pages')}
       after={
-        <Reveal value={items.length === 0 ? state : null}>
-          {(shown) => (
-            <AllergyStatePrompt audience={audience} state={shown} api={api} invalidate={invalidate} />
-          )}
-        </Reveal>
+        <>
+          <Reveal value={items.length === 0 ? state : null}>
+            {(shown) => (
+              <AllergyStatePrompt
+                audience={audience}
+                state={shown}
+                api={api}
+                invalidate={invalidate}
+                add={bare ? addButton : undefined}
+              />
+            )}
+          </Reveal>
+          {bare && items.length > 0 && <div className="border-border border-t p-4 lg:px-5">{addButton}</div>}
+        </>
       }
     >
       {actions.editor.panel(

@@ -40,7 +40,9 @@
     "customLabel": "Time frame in days",
     "customHint": "From 7 to 365 days.",
     "due": "Follow-up by {{date}}.",
-    "note": "Note for the patient"
+    "note": "Note for the patient",
+    "customPlaceholder": "E.g. 45",
+    "notePlaceholder": "E.g. Bring the test results"
   },
   "errors": {
     "daysFormat": "Enter the time frame in whole days.",
@@ -90,5 +92,12 @@
   "linked": {
     "exam": "This exam fulfills your doctor's request.",
     "followUp": "This appointment fulfills the follow-up your doctor suggested."
+  },
+  "notePlaceholder": {
+    "chiefComplaint": "E.g. Headache for three days",
+    "findings": "E.g. Normal blood pressure, no fever",
+    "assessment": "E.g. Consistent with migraine",
+    "plan": "E.g. Painkiller and review if it persists",
+    "patientInstructions": "E.g. Drink water and rest"
   }
 }

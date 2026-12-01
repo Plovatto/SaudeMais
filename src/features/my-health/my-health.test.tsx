@@ -39,8 +39,10 @@ describe('my health', { timeout: 20_000 }, () => {
     await user.click(within(await card('Alergias')).getByRole('button', { name: 'Informar alergia' }));
     const panel = within(await screen.findByRole('dialog', { name: 'Informar alergia' }));
     await user.type(panel.getByRole('textbox', { name: /Substância ou alimento/ }), ' Látex ');
-    await user.click(panel.getByRole('radio', { name: 'Ambiente' }));
-    await user.click(panel.getByRole('radio', { name: 'Grave' }));
+    await user.click(panel.getByRole('button', { name: /^Tipo/ }));
+    await user.click(screen.getByRole('option', { name: 'Ambiente' }));
+    await user.click(panel.getByRole('button', { name: /^Gravidade/ }));
+    await user.click(screen.getByRole('option', { name: 'Grave' }));
     await user.click(panel.getByRole('button', { name: 'Salvar' }));
 
     await waitFor(() =>

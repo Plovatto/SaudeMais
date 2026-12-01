@@ -40,7 +40,9 @@
     "customLabel": "Prazo em dias",
     "customHint": "De 7 a 365 dias.",
     "due": "Retorno até {{date}}.",
-    "note": "Observação para o paciente"
+    "note": "Observação para o paciente",
+    "customPlaceholder": "Ex.: 45",
+    "notePlaceholder": "Ex.: Trazer os exames"
   },
   "errors": {
     "daysFormat": "Informe o prazo em dias inteiros.",
@@ -90,5 +92,12 @@
   "linked": {
     "exam": "Este exame atende o pedido do seu médico.",
     "followUp": "Esta consulta atende o retorno sugerido pelo seu médico."
+  },
+  "notePlaceholder": {
+    "chiefComplaint": "Ex.: Dor de cabeça há três dias",
+    "findings": "Ex.: Pressão normal, sem febre",
+    "assessment": "Ex.: Quadro compatível com enxaqueca",
+    "plan": "Ex.: Analgésico e reavaliação se persistir",
+    "patientInstructions": "Ex.: Beba água e descanse"
   }
 }

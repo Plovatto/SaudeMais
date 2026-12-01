@@ -89,6 +89,7 @@ export function DeclarationForm({
       </div>
       <Textarea
         label={t('declaration.note')}
+        placeholder={t('declaration.notePlaceholder')}
         rows={3}
         maxLength={LIMITS.declarationNote}
         error={errors.note?.message}

@@ -67,7 +67,8 @@
     "cidPlaceholder": "Ex.: J11",
     "note": "Observações",
     "submit": "Emitir atestado",
-    "issued": "Atestado emitido. O paciente já pode baixar."
+    "issued": "Atestado emitido. O paciente já pode baixar.",
+    "notePlaceholder": "Ex.: Repouso e hidratação"
   },
   "declaration": {
     "title": "Nova declaração de comparecimento",
@@ -76,7 +77,8 @@
     "end": "Saída",
     "note": "Observações",
     "submit": "Emitir declaração",
-    "issued": "Declaração emitida. O paciente já pode baixar."
+    "issued": "Declaração emitida. O paciente já pode baixar.",
+    "notePlaceholder": "Ex.: Compareceu com acompanhante"
   },
   "revoke": {
     "title": "Revogar documento",
@@ -157,7 +159,8 @@
     "certificate": "Certificado",
     "issuer": "Autoridade certificadora",
     "signedAt": "Assinado em",
-    "demo": "Ambiente de demonstração"
+    "demo": "Ambiente de demonstração",
+    "codePlaceholder": "Ex.: DOC-7K2M9Q"
   },
   "prescriptionType": {
     "legend": "Tipo de receita",
@@ -183,7 +186,8 @@
     },
     "patientAddress": "Endereço do paciente",
     "patientAddressPlaceholder": "Ex.: Rua das Flores, 120, Centro, São Paulo/SP",
-    "patientAddressHint": "Endereço completo, como pede a receita de controle especial."
+    "patientAddressHint": "Endereço completo, como pede a receita de controle especial.",
+    "patientAgePlaceholder": "Ex.: 34"
   },
   "signature": {
     "pending": "Aguardando assinatura",

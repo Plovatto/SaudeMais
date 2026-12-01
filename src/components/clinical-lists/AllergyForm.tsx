@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { FormDropdown } from '@components/forms/FormFields';
 import { FormShell } from '@components/forms/FormShell';
-import { FieldError, Input, RadioChips, Textarea, useToast } from '@components/ui';
+import { Input, Textarea, useToast } from '@components/ui';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import {
   ALLERGY_CATEGORIES,
@@ -52,42 +53,32 @@ export function AllergyForm({ entry, onSave, onClose }: AllergyFormProps) {
     >
       <Input
         label={t('form.substance')}
-        hint={t('form.substanceHint')}
+        placeholder={t('form.substancePlaceholder')}
         maxLength={LIMITS.substance}
         autoComplete="off"
         error={errors.substance?.message}
         {...register('substance')}
       />
-      <Controller
-        control={form.control}
-        name="category"
-        render={({ field }) => (
-          <RadioChips
-            legend={t('form.category')}
-            options={ALLERGY_CATEGORIES.map((value) => ({ value, label: t(`categories.${value}`) }))}
-            value={field.value}
-            onValueChange={field.onChange}
-          />
-        )}
-      />
-      <Controller
-        control={form.control}
-        name="severity"
-        render={({ field, fieldState }) => (
-          <div className="flex flex-col">
-            <RadioChips
-              legend={t('form.severity')}
-              options={ALLERGY_SEVERITIES.map((value) => ({ value, label: t(`severities.${value}`) }))}
-              value={field.value}
-              onValueChange={field.onChange}
-            />
-            <FieldError>{fieldState.error?.message}</FieldError>
-          </div>
-        )}
-      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormDropdown
+          control={form.control}
+          name="category"
+          label={t('form.category')}
+          placeholder={t('form.categoryPlaceholder')}
+          options={ALLERGY_CATEGORIES.map((value) => ({ value, label: t(`categories.${value}`) }))}
+        />
+        <FormDropdown
+          control={form.control}
+          name="severity"
+          label={t('form.severity')}
+          placeholder={t('form.severityPlaceholder')}
+          options={ALLERGY_SEVERITIES.map((value) => ({ value, label: t(`severities.${value}`) }))}
+        />
+      </div>
       <Textarea
         label={t('form.reaction')}
         labelNote={t('common:status.optional')}
+        placeholder={t('form.reactionPlaceholder')}
         maxLength={LIMITS.reaction}
         rows={3}
         error={errors.reaction?.message}

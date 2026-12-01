@@ -30,6 +30,13 @@
       "result": "Resultado"
     }
   },
+  "detail": {
+    "title": "Detalhes do atendimento",
+    "when": "Quando",
+    "doctor": "Profissional",
+    "noRecords": "Nenhum registro nesta consulta ainda.",
+    "openAgenda": "Abrir na agenda"
+  },
   "details": {
     "note": "Evolução",
     "exams": "Exames pedidos",
@@ -40,7 +47,6 @@
     "metrics": "Medidas",
     "pressure": "Pressão",
     "weight": "Peso",
-    "cancelReason": "Motivo do cancelamento",
     "restricted": "Os registros desta consulta só aparecem para quem atendeu o paciente nos últimos 30 dias."
   },
   "exams": {

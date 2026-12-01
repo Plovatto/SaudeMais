@@ -1,5 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
+import { stubMatchMedia } from '@/test/match-media';
 import {
   appointmentEncounter,
   CHART_PATIENT,
@@ -84,62 +86,107 @@ describe('patient chart', { timeout: 15_000 }, () => {
     expect(screen.getByRole('tab', { name: 'Atendimentos' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('summarizes an encounter with badges and expands the note and the linked items', async () => {
-    serve();
+  const openEncounter = async (index: number) => {
     const { user } = renderApp(VISITS);
-
     const list = await screen.findByRole('region', { name: 'Atendimentos do paciente' });
-    const visit = (await within(list).findAllByRole('article'))[2] as HTMLElement;
-    const badges = within(visit).getByRole('list', { name: 'Registros do atendimento' });
+    const item = (await within(list).findAllByRole('article'))[index] as HTMLElement;
+    await user.click(within(item).getByRole('button'));
+    return { user, item, panel: await screen.findByRole('dialog', { name: 'Detalhes do atendimento' }) };
+  };
+
+  it('summarizes an encounter with badges and opens the note and the linked items in a panel', async () => {
+    serve();
+    const { user, item, panel } = await openEncounter(2);
+
     expect(
-      within(badges)
+      within(within(item).getByRole('list', { name: 'Registros do atendimento' }))
         .getAllByRole('listitem')
         .map((badge) => badge.textContent),
     ).toEqual(['Evolução', '1 exame', 'Retorno', '1 documento', 'Medidas']);
-    expect(within(visit).queryByText('Dor no peito ao subir escadas')).not.toBeInTheDocument();
+    expect(within(item).queryByText('Dor no peito ao subir escadas')).not.toBeInTheDocument();
+    expect(within(panel).getByRole('heading', { name: 'Cardiologia · Rotina' })).toBeVisible();
+    expect(within(panel).getByText('Dra. Helena Prado')).toBeVisible();
+    expect(within(panel).getByText('Queixa principal')).toBeVisible();
+    expect(within(panel).getByText('Dor no peito ao subir escadas')).toBeVisible();
+    expect(within(panel).queryByText('Achados do exame')).not.toBeInTheDocument();
+    expect(within(panel).getByRole('heading', { name: 'Exames pedidos' })).toBeVisible();
+    expect(within(panel).getByText('Jejum de 8 horas')).toBeVisible();
+    expect(within(panel).getByText('Agendado')).toBeVisible();
+    expect(within(panel).getByText('Até 20/12/2026')).toBeVisible();
+    expect(within(panel).getByText('Em aberto')).toBeVisible();
+    expect(within(panel).getByText('Atestado')).toBeVisible();
+    expect(within(panel).getByText('121/79 mmHg')).toBeVisible();
+    expect(within(panel).getByText('72,4 kg')).toBeVisible();
+    expect(within(panel).queryByRole('link', { name: 'Abrir na agenda' })).not.toBeInTheDocument();
 
-    const toggle = within(visit).getByRole('button', { expanded: false });
-    await user.click(toggle);
+    await user.click(within(panel).getByRole('button', { name: 'Fechar' }));
 
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(within(visit).getByText('Queixa principal')).toBeVisible();
-    expect(within(visit).getByText('Dor no peito ao subir escadas')).toBeVisible();
-    expect(within(visit).queryByText('Achados do exame')).not.toBeInTheDocument();
-    expect(within(visit).getByRole('heading', { name: 'Exames pedidos' })).toBeVisible();
-    expect(within(visit).getByText('Jejum de 8 horas')).toBeVisible();
-    expect(within(visit).getByText('Agendado')).toBeVisible();
-    expect(within(visit).getByText('Até 20/12/2026')).toBeVisible();
-    expect(within(visit).getByText('Em aberto')).toBeVisible();
-    expect(within(visit).getByText('Atestado')).toBeVisible();
-    expect(within(visit).getByText('121/79 mmHg')).toBeVisible();
-    expect(within(visit).getByText('72,4 kg')).toBeVisible();
-
-    await user.click(toggle);
-
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await waitFor(() => expect(within(visit).queryByText('Queixa principal')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
-  it('shows the cancellation reason, the restricted notice and keeps plain encounters closed', async () => {
+  it('opens an own upcoming appointment with a link to it on the agenda', async () => {
     serve();
-    const { user } = renderApp(VISITS);
+    const { panel } = await openEncounter(0);
 
-    const list = await screen.findByRole('region', { name: 'Atendimentos do paciente' });
-    const [upcoming, exam, , cancelled, restricted] = await within(list).findAllByRole('article');
-    expect(within(upcoming as HTMLElement).queryByRole('button')).not.toBeInTheDocument();
-    expect(within(exam as HTMLElement).queryByRole('button')).not.toBeInTheDocument();
-    expect(exam).toHaveTextContent('Unidade Central');
-    expect(within(exam as HTMLElement).getByText('Resultado')).toBeVisible();
+    expect(within(panel).getByText('Nenhum registro nesta consulta ainda.')).toBeVisible();
+    expect(within(panel).getByRole('link', { name: 'Abrir na agenda' })).toHaveAttribute(
+      'href',
+      '/medico/agenda?dia=2026-11-25&consulta=a1',
+    );
+  });
 
-    await user.click(within(cancelled as HTMLElement).getByRole('button'));
-    expect(within(cancelled as HTMLElement).getByText('Agenda bloqueada')).toBeVisible();
+  it('opens an exam with the unit and a link to the results', async () => {
+    serve();
+    const { panel } = await openEncounter(1);
 
-    await user.click(within(restricted as HTMLElement).getByRole('button'));
+    expect(within(panel).getByText('Unidade Central')).toBeVisible();
+    expect(within(panel).getByText('Resultado recebido em 20/11/2026')).toBeVisible();
+    expect(within(panel).getByRole('link', { name: 'Ver resultados' })).toHaveAttribute(
+      'href',
+      `${PAGE}/exames?vista=resultados`,
+    );
+  });
+
+  it('shows who cancelled and why, without an agenda link', async () => {
+    serve();
+    const { panel } = await openEncounter(3);
+
+    expect(within(panel).getByText('Motivo: Agenda bloqueada')).toBeVisible();
+    expect(within(panel).queryByRole('link', { name: 'Abrir na agenda' })).not.toBeInTheDocument();
+  });
+
+  it('explains that the records of a restricted appointment are hidden', async () => {
+    serve();
+    const { panel } = await openEncounter(4);
+
     expect(
-      within(restricted as HTMLElement).getByText(
+      within(panel).getByText(
         'Os registros desta consulta só aparecem para quem atendeu o paciente nos últimos 30 dias.',
       ),
     ).toBeVisible();
+    expect(within(panel).queryByText('Nenhum registro nesta consulta ainda.')).not.toBeInTheDocument();
+  });
+
+  it('keeps the first encounter open beside the list on wide screens', async () => {
+    stubMatchMedia((query) => query === DESKTOP_QUERY);
+    serve();
+    const { user, router } = renderApp(VISITS);
+
+    const panel = await screen.findByRole('complementary', { name: 'Detalhes do atendimento' });
+    expect(within(panel).getByRole('heading', { name: 'Cardiologia · Rotina' })).toBeVisible();
+
+    const list = screen.getByRole('region', { name: 'Atendimentos do paciente' });
+    const exam = within(list).getAllByRole('article')[1] as HTMLElement;
+    await user.click(within(exam).getByRole('button'));
+
+    expect(router.state.location.search).toBe('?atendimento=e1');
+    expect(within(exam).getByRole('button')).toHaveAttribute('aria-current', 'true');
+    expect(
+      within(screen.getByRole('complementary', { name: 'Detalhes do atendimento' })).getByRole('heading', {
+        name: 'Hemograma',
+      }),
+    ).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('filters the encounters through the URL and explains an empty filter', async () => {
