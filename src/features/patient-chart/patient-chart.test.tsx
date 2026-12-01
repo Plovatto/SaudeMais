@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
 import { stubMatchMedia } from '@/test/match-media';
 import {
@@ -22,6 +22,10 @@ const serve = (routes: Parameters<typeof chartRoutes>[0] = {}) =>
   });
 
 describe('patient chart', { timeout: 15_000 }, () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('shows the header, the contact actions, the counts and the metric trends', async () => {
     serve();
     renderApp(PAGE);
@@ -125,6 +129,8 @@ describe('patient chart', { timeout: 15_000 }, () => {
   });
 
   it('opens an own upcoming appointment with a link to it on the agenda', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-29T12:00:00.000Z'));
     serve();
     const { panel } = await openEncounter(0);
 
