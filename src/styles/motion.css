@@ -805,7 +805,8 @@ html:not([data-theme-reveal]) {
   animation: page-away var(--duration-base-exit) var(--ease-out) both;
 }
 
-::view-transition-new(.page) {
+::view-transition-new(.page),
+::view-transition-new(page-banner) {
   animation: page-in var(--duration-slow) var(--ease-out) calc(var(--duration-fast) / 2) both;
 }
 
@@ -892,8 +893,13 @@ html:not([data-theme-reveal]) {
   [data-vt='progress'] {
     view-transition-name: overlay-progress;
   }
+
+  [data-vt='banner'] {
+    view-transition-name: page-banner;
+  }
 }
 
+::view-transition-group(page-banner),
 ::view-transition-group(overlay-consent),
 ::view-transition-group(overlay-toast),
 ::view-transition-group(overlay-progress),
@@ -910,6 +916,7 @@ html:not([data-theme-reveal]) {
   z-index: 6;
 }
 
+::view-transition-old(page-banner),
 ::view-transition-old(overlay-consent),
 ::view-transition-old(overlay-toast),
 ::view-transition-old(overlay-progress) {

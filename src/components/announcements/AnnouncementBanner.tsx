@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { CloseButton, IconButton, Reveal, useToast } from '@components/ui';
 import type { Role } from '@constants/areas';
 import { usePresence } from '@hooks/usePresence';
+import { useScrolledPast } from '@hooks/useScrolledPast';
 import {
   dismissAnnouncement,
   fetchVisibleAnnouncements,
@@ -100,6 +101,8 @@ export function AnnouncementBanner({ role }: { role: Role }) {
   if (latest && latest !== held) setHeld(latest);
   const presence = usePresence(latest !== undefined, MOTION_MS.baseExit);
   const announcement = latest ?? (presence.mounted ? held : undefined);
+  const bannerRef = useRef<HTMLElement>(null);
+  const scrolledPast = useScrolledPast(bannerRef, announcement !== undefined);
   const spoken =
     latest && `${ANNOUNCEMENT_SEVERITIES[latest.severity].label}: ${latest.title}. ${latest.body}`;
   const critical = latest?.severity === 'critical';
@@ -130,6 +133,8 @@ export function AnnouncementBanner({ role }: { role: Role }) {
     <>
       {live}
       <section
+        ref={bannerRef}
+        data-vt={scrolledPast ? 'banner' : undefined}
         aria-label={t('banner.label')}
         className="motion-safe:animate-reveal-down mb-4 lg:mb-5 print:hidden"
       >
