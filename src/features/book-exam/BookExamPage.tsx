@@ -6,7 +6,7 @@ import { ExamForm } from './ExamForm';
 
 export function BookExamPage() {
   const { t } = useTranslation('booking');
-  const onBooked = useBookedRedirect<ExamBooking>(({ publicCode }) => t('exam.booked', { code: publicCode }));
+  const onBooked = useBookedRedirect<ExamBooking>(() => t('exam.booked'));
   return (
     <IdentityGate title={t('exam.title')}>
       <ExamForm onBooked={onBooked} />

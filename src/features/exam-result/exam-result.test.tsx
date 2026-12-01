@@ -215,7 +215,7 @@ describe('exam result', { timeout: 15_000 }, () => {
     await user.click(await screen.findByRole('button', { name: 'Baixar exame em PDF' }));
 
     await waitFor(() => expect(click).toHaveBeenCalledOnce());
-    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe('laudo-EX-7F3K2Q.pdf');
+    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe('laudo-2030-01-10.pdf');
     expect(createObjectURL).toHaveBeenCalledOnce();
     expect(revokeObjectURL).not.toHaveBeenCalled();
     vi.advanceTimersByTime(30_000);

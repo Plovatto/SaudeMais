@@ -89,8 +89,7 @@
     "phone": "Telefone",
     "phonePlaceholder": "(99) 99999-9999",
     "phoneHint": "Opcional, com DDD. Deixe em branco para remover.",
-    "unit": "Local",
-    "examCode": "Código do exame"
+    "unit": "Local"
   },
   "newPassword": {
     "create": {

@@ -97,7 +97,7 @@
     "subtitle": "Escolha o exame, a unidade e um horário livre.",
     "submit": "Agendar exame",
     "submitShort": "Agendar",
-    "booked": "Exame agendado. Apresente o código {{code}} na unidade.",
+    "booked": "Exame agendado.",
     "unitGone": "Este local não faz mais este exame. Escolha outro.",
     "examGone": "Este exame não está mais disponível neste local. Escolha outro.",
     "summary": {
