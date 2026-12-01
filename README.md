@@ -171,7 +171,7 @@ A origem `https://saudemais.plovatto.dev` também precisa constar em `CORS_ORIGI
 | `npm run e2e`          | Executa os testes ponta a ponta                           |
 | `npm run e2e:ui`       | Abre os testes ponta a ponta no modo UI do Playwright     |
 
-Para rodar os testes ponta a ponta localmente, veja o [guia de contribuição](CONTRIBUTING.md#testes-ponta-a-ponta).
+Para rodar os testes ponta a ponta localmente, veja o [guia de contribuição](CONTRIBUTING.md#end-to-end-tests).
 
 ## Estrutura do Projeto
 
