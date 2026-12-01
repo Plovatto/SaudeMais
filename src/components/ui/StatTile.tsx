@@ -8,6 +8,9 @@ import { AnimatedNumber } from './AnimatedNumber';
 import { Skeleton } from './Skeleton';
 import { smoothPath } from './smooth-path';
 
+const valueSize = (compact: boolean) =>
+  compact ? 'text-[1.375rem]' : 'text-[1.75rem] max-[560px]:text-[1.375rem]';
+
 export interface StatDelta {
   text: string;
   rising: boolean;
@@ -126,12 +129,12 @@ export function StatTile({
         {label}
       </p>
       {value === undefined ? (
-        <Skeleton className={compact ? 'h-7 w-16' : 'h-8 w-20'} />
+        <Skeleton className={cx('h-[1.15em]', compact ? 'w-16' : 'w-20', valueSize(compact))} />
       ) : (
         <p
           className={cx(
             'text-text leading-[1.15] font-[650] tracking-[-0.02em] tabular-nums',
-            compact ? 'text-[1.375rem]' : 'text-[1.75rem] max-[560px]:text-[1.375rem]',
+            valueSize(compact),
           )}
         >
           {typeof value === 'number' ? <AnimatedNumber value={value} format={format} /> : value}

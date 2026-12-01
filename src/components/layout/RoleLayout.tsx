@@ -26,7 +26,7 @@ export function RoleLayout() {
   const { menu, account, tabs, fab } = useNavItems(area);
   const page = currentPage(area, pathname);
   const flow = page?.flow === true;
-  const pageKey = page?.path ?? pathname;
+  const pageKey = page ? `${area.base}/${page.path}` : pathname;
   const dock = usePresence(!flow, MOTION_MS.slowExit);
   return (
     <RoleSurface role={area.role} className="flex">

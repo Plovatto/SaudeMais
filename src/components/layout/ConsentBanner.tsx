@@ -39,6 +39,7 @@ export function ConsentBanner() {
   return (
     <section
       ref={ref}
+      data-vt="consent"
       tabIndex={-1}
       inert={leaving}
       aria-labelledby="consent-title"

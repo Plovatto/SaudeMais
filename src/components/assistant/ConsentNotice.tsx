@@ -1,7 +1,7 @@
 import { useId, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuShieldCheck } from 'react-icons/lu';
-import { Button, FormAlert } from '@components/ui';
+import { Button, FormAlert, Reveal } from '@components/ui';
 import { tile } from '@components/ui/styles';
 import { errorMessage } from '@lib/messages/errors';
 
@@ -28,7 +28,9 @@ export function ConsentNotice({ onAccept, accepting, error, buttonRef }: Consent
           <p className="text-text-secondary text-[0.8125rem] leading-relaxed">{t('consent.text')}</p>
         </div>
       </div>
-      {error !== null && error !== undefined && <FormAlert>{errorMessage(error)}</FormAlert>}
+      <Reveal value={error} className="[--reveal-gap:--spacing(3)]">
+        {(shown) => <FormAlert>{errorMessage(shown)}</FormAlert>}
+      </Reveal>
       <Button ref={buttonRef} fullWidth loading={accepting} onClick={onAccept}>
         {t('consent.accept')}
       </Button>

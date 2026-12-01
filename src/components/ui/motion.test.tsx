@@ -7,9 +7,10 @@ import { AnimatedList } from './AnimatedList';
 import { Collapse } from './Collapse';
 import { FormAlert } from './FormAlert';
 import { Loaded } from './Loaded';
+import { Reveal } from './Reveal';
 import { StatusChip } from './StatusChip';
 import { SuccessCheck } from './SuccessCheck';
-import { SWAP_ENTER } from './swap-motion';
+import { SWAP_ENTER, SwapHoldContext } from './swap-motion';
 
 beforeEach(() => {
   stubMatchMedia((query) => query === MOTION_QUERY);
@@ -142,6 +143,35 @@ describe('Collapse', () => {
       vi.advanceTimersByTime(MOTION_MS.base);
     });
     expect(screen.queryByText('Detalhes')).not.toBeInTheDocument();
+  });
+});
+
+describe('Reveal', () => {
+  const growsOpen = (text: string) => screen.getByText(text).parentElement?.className.includes('starting:');
+  const reveal = (value: string | null) => (
+    <SwapHoldContext value>
+      <Reveal value={value}>{(text) => text}</Reveal>
+    </SwapHoldContext>
+  );
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows content that is ready as the page settles without growing it open', () => {
+    render(reveal('Aviso'));
+    expect(growsOpen('Aviso')).toBe(false);
+  });
+
+  it('grows content open when it appears later', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(reveal('Aviso'));
+    rerender(reveal(null));
+    act(() => {
+      vi.advanceTimersByTime(MOTION_MS.base);
+    });
+    rerender(reveal('Novo aviso'));
+    expect(growsOpen('Novo aviso')).toBe(true);
   });
 });
 

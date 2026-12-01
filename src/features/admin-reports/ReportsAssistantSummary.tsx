@@ -5,7 +5,7 @@ import type { AssistantPeriod, AssistantScope } from '@components/assistant/assi
 import { formatPeriod } from '@components/assistant/cards/card-format';
 import { InsightList } from '@components/assistant/cards/InsightsCard';
 import { assistantError } from '@components/assistant/useAssistant';
-import { Button, FormAlert, Skeleton } from '@components/ui';
+import { Button, FormAlert, Reveal, Skeleton, Swap } from '@components/ui';
 import { useReportsSummary } from './useReportsSummary';
 
 const SKELETON_ROWS = 3;
@@ -40,6 +40,7 @@ export function ReportsAssistantSummary({ scope, period, locked, lockedHint }: R
   const { insights, generate, generating, error } = useReportsSummary(scope, period);
   const range = formatPeriod(period);
   const hint = locked ? lockedHint : undefined;
+  const state = insights ? (insights.items.length > 0 ? 'ready' : 'empty') : generating ? 'loading' : 'idle';
   return (
     <section
       aria-labelledby={titleId}
@@ -62,36 +63,38 @@ export function ReportsAssistantSummary({ scope, period, locked, lockedHint }: R
           </p>
         </div>
       </header>
-      {insights ? (
-        insights.items.length > 0 ? (
-          <div className="motion-safe:animate-rise">
+      <Swap state={state}>
+        {insights ? (
+          insights.items.length > 0 ? (
             <InsightList items={insights.items} askLabel={t('reports.summary.explore')} />
-          </div>
+          ) : (
+            <p className="text-text-secondary text-[0.8125rem]">{t('reports.summary.empty')}</p>
+          )
+        ) : generating ? (
+          <SummarySkeleton />
         ) : (
-          <p className="text-text-secondary text-[0.8125rem]">{t('reports.summary.empty')}</p>
-        )
-      ) : generating ? (
-        <SummarySkeleton />
-      ) : (
-        <div className="flex flex-col items-start gap-2">
-          <Button
-            size="sm"
-            variant="soft"
-            icon={<LuSparkles />}
-            disabled={locked}
-            aria-describedby={hint ? hintId : undefined}
-            onClick={generate}
-          >
-            {t('reports.summary.generate')}
-          </Button>
-          {hint && (
-            <p id={hintId} className="text-text-muted text-xs">
-              {hint}
-            </p>
-          )}
-        </div>
-      )}
-      {error !== null && <FormAlert>{assistantError(error)}</FormAlert>}
+          <div className="flex flex-col items-start gap-2">
+            <Button
+              size="sm"
+              variant="soft"
+              icon={<LuSparkles />}
+              disabled={locked}
+              aria-describedby={hint ? hintId : undefined}
+              onClick={generate}
+            >
+              {t('reports.summary.generate')}
+            </Button>
+            {hint && (
+              <p id={hintId} className="text-text-muted text-xs">
+                {hint}
+              </p>
+            )}
+          </div>
+        )}
+      </Swap>
+      <Reveal value={error} className="[--reveal-gap:--spacing(3.5)]">
+        {(shown) => <FormAlert>{assistantError(shown)}</FormAlert>}
+      </Reveal>
       <p aria-live="polite" className="sr-only">
         {generating
           ? t('reports.summary.generating')

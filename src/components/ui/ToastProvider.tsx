@@ -167,6 +167,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         ref={stack}
+        data-vt="toast"
         className="pointer-events-none fixed inset-x-0 top-[calc(0.75rem+env(safe-area-inset-top))] z-[110] flex flex-col items-center gap-3 ps-[max(0.75rem,env(safe-area-inset-left))] pe-[max(0.75rem,env(safe-area-inset-right))] lg:inset-x-auto lg:end-[calc(2rem+env(safe-area-inset-right))] lg:top-auto lg:bottom-[calc(2rem+env(safe-area-inset-bottom))] lg:w-[400px] lg:items-end lg:ps-0 lg:pe-0"
       >
         {regions.map(({ role, entries: shown }) => (
