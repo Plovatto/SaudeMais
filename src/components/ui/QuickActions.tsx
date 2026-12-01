@@ -2,7 +2,7 @@ import type { IconType } from 'react-icons';
 import { LuArrowRight } from 'react-icons/lu';
 import { Link } from 'react-router';
 import { cx } from '@lib/cx';
-import { lift, softTones } from './styles';
+import { interactiveCard, lift, softTones } from './styles';
 
 export interface QuickAction {
   to: string;
@@ -30,7 +30,7 @@ export function QuickActions({ label, actions }: QuickActionsProps) {
               'group flex min-w-0 flex-col items-start gap-3 rounded-[18px] border p-4 @min-[640px]:flex-row @min-[640px]:items-center @min-[640px]:gap-4 @min-[640px]:px-[22px] @min-[640px]:py-5',
               primary
                 ? 'border-role-strong bg-role-strong text-on-role shadow-card can-hover:border-role-strong-hover can-hover:bg-role-strong-hover can-hover:shadow-raised'
-                : 'border-border bg-surface text-text shadow-card can-hover:border-role-soft-strong can-hover:shadow-raised',
+                : cx('border-border bg-surface text-text', interactiveCard),
             )}
           >
             <span

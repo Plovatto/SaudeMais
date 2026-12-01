@@ -47,7 +47,7 @@ Interação de produto nunca passa de 300ms.
 
 ### Deslocamentos
 
-`--shift-sm` (4px), `--shift-md` (8px), `--shift-page` (12px) e `--scale-enter` (0.96). Nada nasce de `scale(0)`. Com reduced motion os deslocamentos viram zero.
+`--shift-sm` (4px), `--shift-md` (8px) e `--scale-enter` (0.96). Nada nasce de `scale(0)`. Com reduced motion os deslocamentos viram zero.
 
 ## Quando animar
 
@@ -70,17 +70,17 @@ Outras regras:
 
 Use estas peças em vez de escrever animação na tela.
 
-| Peça                              | Para quê                                                                                                                                                                                                                                                                                                       |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `RoleLayout`                      | Troca de tela com `<ViewTransition>`. Ir mais fundo desliza a página nova vindo do fim, voltar desliza vindo do início, e páginas do mesmo nível só fazem cross-fade. A direção vem da profundidade da página no mapa de áreas (`pageDepth`), marcada em `html[data-nav]`. Sidebar, topo e dock ficam parados. |
-| `Morph`                           | Elemento compartilhado entre duas telas. Dê o mesmo `name` nas duas, único na tela (ex.: `patientMorph('detail', id)`).                                                                                                                                                                                        |
-| `Loaded` / `Swap`                 | Troca de skeleton para conteúdo, ou entre estados, com cross-fade calmo. `Loaded` usa `useDelayedLoading`: o skeleton fica invisível nos primeiros 150ms e, se aparecer, fica no mínimo 300ms.                                                                                                                 |
-| `Dialog` / `Drawer`               | `<dialog>` nativo com `@starting-style`. `closeAnimated` faz a saída com WAAPI onde o navegador não anima `overlay`/`display` (Firefox, Safari).                                                                                                                                                               |
-| `AnimatedList`                    | Entrada, saída e reordenação com FLIP. Stagger só na primeira carga (até 6 passos de 40ms). Use `appear={false}` quando a lista é remontada por uma ação frequente.                                                                                                                                            |
-| `AnimatedNumber`                  | Número que muda: troca curta com `tabular-nums`.                                                                                                                                                                                                                                                               |
-| `ToastProvider`                   | Toast com spring na entrada, empilhamento por FLIP e arrastar para dispensar (`useSwipeDismiss`).                                                                                                                                                                                                              |
-| `stagger()` / `staggerChildren()` | Cascata leve para seções da primeira carga.                                                                                                                                                                                                                                                                    |
-| `usePresence`                     | Mantém algo montado durante a saída.                                                                                                                                                                                                                                                                           |
+| Peça                              | Para quê                                                                                                                                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RoleLayout`                      | Troca de tela com `<ViewTransition>`. A página nova aparece com fade, depois de um pequeno atraso. Sidebar, topo, dock, barra de ação e botão do assistente ficam parados.                     |
+| `Morph`                           | Elemento compartilhado entre duas telas. Dê o mesmo `name` nas duas, único na tela (ex.: `patientMorph('detail', id)`).                                                                        |
+| `Loaded` / `Swap`                 | Troca de skeleton para conteúdo, ou entre estados, com cross-fade calmo. `Loaded` usa `useDelayedLoading`: o skeleton fica invisível nos primeiros 150ms e, se aparecer, fica no mínimo 300ms. |
+| `Dialog` / `Drawer`               | `<dialog>` nativo com `@starting-style`. `closeAnimated` faz a saída com WAAPI onde o navegador não anima `overlay`/`display` (Firefox, Safari).                                               |
+| `AnimatedList`                    | Entrada, saída e reordenação com FLIP. Stagger só na primeira carga (até 6 passos de 40ms). Use `appear={false}` quando a lista é remontada por uma ação frequente.                            |
+| `AnimatedNumber`                  | Número que muda: troca curta com `tabular-nums`.                                                                                                                                               |
+| `ToastProvider`                   | Toast com spring na entrada, empilhamento por FLIP e arrastar para dispensar (`useSwipeDismiss`).                                                                                              |
+| `stagger()` / `staggerChildren()` | Cascata leve para seções da primeira carga.                                                                                                                                                    |
+| `usePresence`                     | Mantém algo montado durante a saída.                                                                                                                                                           |
 
 ## Exemplos
 

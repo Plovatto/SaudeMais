@@ -32,6 +32,7 @@ export function CtaBar({
       {aboveNav && <div aria-hidden className="h-36 lg:hidden" />}
       <div
         data-cta-bar={aboveNav || undefined}
+        data-vt="cta"
         inert={leaving}
         className={cx(
           leaving ? 'motion-safe:animate-dock-out' : 'motion-safe:animate-sheet',

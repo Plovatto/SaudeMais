@@ -231,6 +231,7 @@ export function Dropdown({
           onClose={() => setOpen(false)}
           title={field.label}
           placement="sheet"
+          picker
           bare
           initialFocus={initialRef}
         >

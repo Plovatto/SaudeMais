@@ -31,7 +31,7 @@ export { ItemList, type ItemListProps } from './ItemList';
 export { Input, type InputProps } from './Input';
 export { Chevron, ListMessage, ListPlaceholder, ListRow, ListSkeleton, RowText, SettingRow } from './ListRow';
 export { Loaded, loadedFade, type LoadedProps } from './Loaded';
-export { MeterList, type MeterItem, type MeterListProps } from './MeterList';
+export { MeterBar, MeterList, type MeterItem, type MeterListProps } from './MeterList';
 export { Menu, type MenuItem, type MenuProps } from './Menu';
 export { Pagination, type PaginationProps } from './Pagination';
 export { PasswordInput } from './PasswordInput';

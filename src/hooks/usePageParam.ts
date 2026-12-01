@@ -1,7 +1,8 @@
 import { useCallback, useEffect } from 'react';
+import { PAGE_PARAM } from '@constants/areas';
 import { useSearchParam, type SetOptions } from './useSearchParam';
 
-export const RESET_PAGE = { replace: true, reset: ['pagina'] } as const;
+export const RESET_PAGE = { replace: true, reset: [PAGE_PARAM] } as const;
 
 export const resetPageAnd = (keys: readonly string[]) => ({
   ...RESET_PAGE,
@@ -13,7 +14,7 @@ export interface PageMeta {
   pageSize: number;
 }
 
-export function usePageParam(name = 'pagina') {
+export function usePageParam(name: string = PAGE_PARAM) {
   const [raw, setRaw] = useSearchParam(name, '1');
   const page = Math.max(1, Math.trunc(Number(raw)) || 1);
   const setPage = useCallback(

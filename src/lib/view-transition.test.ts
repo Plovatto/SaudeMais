@@ -1,7 +1,25 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { stubMatchMedia } from '@/test/match-media';
 import { MOTION_QUERY } from './motion';
-import { withViewTransition } from './view-transition';
+import { endViewTransition, withViewTransition } from './view-transition';
+
+describe('endViewTransition', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(document, 'getAnimations');
+  });
+
+  it('finishes only the page transition animations so nothing is painted over a dialog', () => {
+    const animation = (pseudoElement: string | null) => ({ effect: { pseudoElement }, finish: vi.fn() });
+    const page = animation('::view-transition-old(page)');
+    const other = animation(null);
+    Object.defineProperty(document, 'getAnimations', { value: () => [page, other], configurable: true });
+
+    endViewTransition();
+
+    expect(page.finish).toHaveBeenCalled();
+    expect(other.finish).not.toHaveBeenCalled();
+  });
+});
 
 describe('withViewTransition', () => {
   afterEach(() => {

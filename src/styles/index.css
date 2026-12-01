@@ -263,6 +263,45 @@
   --shadow-dock: var(--elevation-dock);
 }
 
+@utility scroll-inset {
+  @media (pointer: coarse) {
+    scrollbar-width: none;
+  }
+
+  @media (pointer: fine) {
+    @supports selector(::-webkit-scrollbar) {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+
+      &::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+
+      &::-webkit-scrollbar-track {
+        margin-block: var(--scroll-inset, var(--radius-card));
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background-color: var(--scrollbar-thumb, var(--border-strong));
+        background-clip: content-box;
+        border: 3px solid transparent;
+        border-radius: 999px;
+      }
+    }
+  }
+}
+
+@layer components {
+  @container home (width >= 880px) {
+    .home-column [data-row-text] > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
 @layer base {
   html {
     scroll-padding-top: 84px;

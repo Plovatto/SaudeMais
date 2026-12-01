@@ -19,6 +19,7 @@ export const buttonVariants = {
   secondary:
     'border border-border-strong bg-surface text-text shadow-button can-hover:border-border-field can-hover:bg-surface-muted',
   ghost: 'border border-transparent text-role-text can-hover:bg-role-soft',
+  'role-outline': 'border border-role-strong bg-transparent text-role-text can-hover:bg-role-soft',
   soft: cx('border border-transparent can-hover:bg-role-soft-strong', softTones.info),
   danger:
     'border border-transparent bg-danger-strong text-on-danger shadow-button can-hover:bg-danger-strong-hover',
@@ -58,6 +59,8 @@ export function buttonClass({ variant = 'primary', size = 'md', fullWidth = fals
 export const lift =
   'transition-[translate,scale,box-shadow,border-color,background-color] duration-(--duration-base) ease-out can-hover:-translate-y-0.5 pressable:scale-97';
 
+export const interactiveCard = 'shadow-card can-hover:border-role-soft-strong can-hover:shadow-raised';
+
 export const squareButton = cx(
   'relative inline-flex size-11 shrink-0 lg:size-10 items-center justify-center rounded-field transition-colors duration-(--duration-fast)',
   disabledState,
@@ -86,7 +89,7 @@ export function floatingPanel(
   leaving = false,
 ): string {
   return cx(
-    'absolute z-40 max-h-(--floating-room,100dvh) overflow-y-auto overscroll-contain rounded-card border border-border bg-surface text-text shadow-overlay',
+    'absolute z-40 max-h-(--floating-room,100dvh) scroll-inset overflow-y-auto overscroll-contain rounded-card border border-border bg-surface text-text shadow-overlay',
     side === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
     leaving
       ? cx(
@@ -108,16 +111,16 @@ export function floatingPanel(
 }
 
 export const pill = {
-  base: 'min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors duration-(--duration-fast) lg:min-h-9',
+  base: 'min-h-9 rounded-full border px-3.5 text-[0.8125rem] font-semibold transition-colors duration-(--duration-fast) lg:min-h-8',
   selected: 'border-role-strong bg-role-strong text-on-role',
   idle: 'border-border-strong bg-surface text-text-secondary can-hover:border-role-strong can-hover:text-role-text',
 };
 
 export const segment = {
-  track: 'bg-surface-strong rounded-[10px] p-[3px]',
-  item: 'has-[:focus-visible]:outline-focus pressable:scale-97 relative flex min-h-11 cursor-pointer items-center justify-center rounded-[7px] text-[0.8125rem] font-semibold whitespace-nowrap transition-[color,scale,background-color,box-shadow] duration-(--duration-fast) ease-out has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 lg:min-h-8',
-  thumb:
-    'bg-surface rounded-[7px] shadow-[0_1px_2px_rgb(16_42_41/0.08),0_0_0_1px_var(--border)] dark:bg-border-strong dark:shadow-[0_1px_2px_rgb(0_0_0/0.4),0_0_0_1px_var(--border-field)]',
+  track: 'border-border bg-surface shadow-field rounded-full border p-[3px]',
+  item: 'has-[:focus-visible]:outline-focus pressable:scale-97 relative flex min-h-11 cursor-pointer items-center justify-center rounded-full text-[0.8125rem] font-semibold whitespace-nowrap transition-[color,scale,background-color,box-shadow] duration-(--duration-fast) ease-out has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 lg:min-h-8',
+  thumb: 'bg-role-strong rounded-full shadow-[0_4px_10px_-4px_var(--role-glow)]',
+  selected: 'text-on-role forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none',
   idle: 'text-text-secondary can-hover:text-text',
 };
 
@@ -136,6 +139,8 @@ export const headerBar = 'flex min-h-14 items-center gap-x-3 px-4 lg:px-5';
 
 export const footerBar = 'border-border bg-surface-muted rounded-b-card border-t';
 
+export const pinnedFooter = 'sticky bottom-0 z-10 max-sm:*:*:rounded-none';
+
 export const hitArea =
   'relative after:absolute after:-inset-x-1 after:top-1/2 after:h-11 after:-translate-y-1/2';
 
@@ -143,6 +148,8 @@ export const textLink =
   'text-role-text can-hover:decoration-2 font-medium underline decoration-1 underline-offset-2';
 
 export const overline = 'text-[0.6875rem] font-semibold tracking-[0.06em] text-text-muted uppercase';
+
+export const rowGroupHeader = cx(groupHeader, overline, 'border-b-0');
 
 export const dataTable = {
   frame: 'px-1.5 pb-2 sm:px-3 lg:px-5',
@@ -159,3 +166,11 @@ export const dataTable = {
 
 export const brandSurface =
   'bg-role-deep bg-[radial-gradient(120%_60%_at_0%_0%,rgb(255_255_255/0.08),transparent_60%),radial-gradient(circle,rgb(255_255_255/0.06)_1px,transparent_1.4px)] bg-size-[100%_100%,18px_18px] text-white [--focus:#fff] dark:bg-[color-mix(in_oklab,var(--role-deep)_70%,#000)]';
+
+export const selectableRow = (selected: boolean) =>
+  cx(
+    'group relative transition-colors duration-(--duration-fast)',
+    selected
+      ? 'bg-role-soft/60 before:bg-role-strong before:absolute before:inset-y-2.5 before:start-0 before:w-[3px] before:rounded-e-[3px]'
+      : 'can-hover:bg-surface-muted',
+  );

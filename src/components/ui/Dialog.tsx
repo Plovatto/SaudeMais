@@ -7,6 +7,7 @@ import { closeAnimated, stopClosing } from '@lib/close-animated';
 import { cx } from '@lib/cx';
 import { canTakeFocus } from '@lib/focus';
 import { MOTION_MS } from '@lib/motion';
+import { endViewTransition } from '@lib/view-transition';
 import { softTones } from './styles';
 import { CloseButton } from './CloseButton';
 import { DialogTitleContext } from './dialog-title';
@@ -26,6 +27,7 @@ export interface DialogProps {
   wide?: boolean | 'split';
   closeLabel?: string;
   dismissible?: boolean;
+  picker?: boolean;
   fallbackFocus?: RefObject<HTMLElement | null> | undefined;
   initialFocus?: RefObject<HTMLElement | null>;
   children?: ReactNode;
@@ -51,6 +53,7 @@ export function Dialog({
   wide = false,
   closeLabel,
   dismissible = true,
+  picker = false,
   fallbackFocus,
   initialFocus,
   children,
@@ -74,6 +77,7 @@ export function Dialog({
     } else if (open && !dialog.open) {
       returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       dialog.showModal();
+      endViewTransition();
       initialFocus?.current?.focus();
     } else if (!open && dialog.open) {
       closingFromProp.current = true;
@@ -81,8 +85,14 @@ export function Dialog({
     }
   }, [open, initialFocus]);
 
-  const sheet = useSheetDrag({ dialogRef: ref, active: open && draggable, dismissible });
   const presence = usePresence(open, MOTION_MS.slowExit);
+  const sheet = useSheetDrag({
+    dialogRef: ref,
+    active: open && draggable,
+    present: presence.mounted && draggable,
+    dismissible,
+    picker,
+  });
 
   const onDialogClose = useEffectEvent(() => {
     if (!dismissible && !closingFromProp.current) {
@@ -126,12 +136,12 @@ export function Dialog({
           void closeAnimated(ref.current);
       }}
       className={cx(
-        'border-border bg-surface text-text shadow-overlay m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto rounded-[20px] border p-0',
+        'border-border bg-surface text-text shadow-overlay scroll-inset m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto rounded-[20px] border p-0 [--scroll-inset:20px]',
         sheetLike &&
-          'max-sm:rounded-t-sheet max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)] sm:max-w-md',
+          'max-sm:rounded-t-sheet max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)] max-sm:[--scroll-inset:var(--radius-sheet)] sm:max-w-md',
         (placement === 'side' || placement === 'drawer') &&
           'max-w-lg lg:me-0 lg:h-dvh lg:max-h-dvh lg:w-full lg:rounded-e-none lg:border-y-0 lg:border-e-0',
-        placement === 'drawer' && 'lg:max-w-[440px]',
+        placement === 'drawer' && !wide && 'lg:max-w-[440px]',
         wide &&
           'motion-safe:transition-[max-width] motion-safe:duration-(--duration-base) motion-safe:ease-out sm:max-w-2xl lg:max-w-[760px]',
         wide === 'split' && 'lg:max-w-[1080px]',

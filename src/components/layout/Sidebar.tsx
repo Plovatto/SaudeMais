@@ -76,6 +76,7 @@ export function Sidebar({ area, menu, account }: { area: Area; menu: NavItem[]; 
   const { t } = useTranslation(['nav', 'common']);
   return (
     <aside
+      data-vt="side"
       aria-label={t('sidebar')}
       className={cx(
         brandSurface,
