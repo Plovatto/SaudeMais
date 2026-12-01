@@ -1,98 +1,98 @@
 # Motion
 
-Guia das animações do Saúde+. O app é usado o dia inteiro por pacientes, médicos e administradores, então a animação existe para orientar e dar retorno, nunca para fazer esperar.
+Guide to the animations in Saúde+. Patients, doctors and administrators use the app all day long, so animation exists to guide and give feedback, never to make people wait.
 
-Tudo é nativo: CSS (transições, keyframes, `@starting-style`), View Transitions (`<ViewTransition>` do React) e Web Animations API (`element.animate()`). Não há biblioteca de animação, e não deve haver.
+Everything is native: CSS (transitions, keyframes, `@starting-style`), View Transitions (React's `<ViewTransition>`) and the Web Animations API (`element.animate()`). There is no animation library, and there should not be one.
 
-## Onde fica cada coisa
+## Where everything lives
 
-| Arquivo                     | O que tem                                                                                                                                             |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/styles/motion.css`     | Fonte única: durações, curvas, deslocamentos, keyframes, `--animate-*`, animação do `<dialog>`, regras de view transition e o bloco de reduced motion |
-| `src/lib/motion.ts`         | Espelho em JS da escala (`MOTION_MS`, `MOTION_EASE`, `MOTION_SHIFT`) e `motionAllowed()`                                                              |
-| `src/styles/tokens.test.ts` | Garante que CSS e JS batem e que a escala segue as regras abaixo                                                                                      |
+| File                        | Contents                                                                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/styles/motion.css`     | Single source: durations, curves, shifts, keyframes, `--animate-*`, the `<dialog>` animation, view transition rules and the reduced motion block |
+| `src/lib/motion.ts`         | JS mirror of the scale (`MOTION_MS`, `MOTION_EASE`, `MOTION_SHIFT`) and `motionAllowed()`                                                        |
+| `src/styles/tokens.test.ts` | Ensures CSS and JS match and that the scale follows the rules below                                                                              |
 
-Nenhum componente usa duração ou curva solta. Em classe, use `duration-(--duration-base)` e `ease-out`. Em WAAPI, use `MOTION_MS.base` e `MOTION_EASE.out`.
+No component uses an ad hoc duration or curve. In classes, use `duration-(--duration-base)` and `ease-out`. In WAAPI, use `MOTION_MS.base` and `MOTION_EASE.out`.
 
 ## Tokens
 
-### Durações
+### Durations
 
-| Token                | Valor             | Uso                                             |
-| -------------------- | ----------------- | ----------------------------------------------- |
-| `--duration-instant` | 100ms             | press, toggle                                   |
-| `--duration-quick`   | 120ms             | troca frequente (dia da agenda)                 |
-| `--duration-fast`    | 150ms             | hover, dropdown, switch, checkbox               |
-| `--duration-base`    | 220ms             | troca de estado, toast, conteúdo carregado      |
-| `--duration-slow`    | 300ms             | modal, drawer, troca de tela                    |
-| `--duration-*-exit`  | 120 / 180 / 240ms | saídas, cerca de 20% mais rápidas que a entrada |
-| `--duration-spring`  | 360ms             | spring de toast e sucesso                       |
-| `--duration-shake`   | 300ms             | erro de validação                               |
-| `--duration-chart`   | 600ms             | gráficos                                        |
-| `--duration-intro`   | 600ms             | splash, login e revelação do tema (raros)       |
+| Token                | Value             | Use                                       |
+| -------------------- | ----------------- | ----------------------------------------- |
+| `--duration-instant` | 100ms             | press, toggle                             |
+| `--duration-quick`   | 120ms             | frequent switch (schedule day)            |
+| `--duration-fast`    | 150ms             | hover, dropdown, switch, checkbox         |
+| `--duration-base`    | 220ms             | state change, toast, loaded content       |
+| `--duration-slow`    | 300ms             | modal, drawer, screen change              |
+| `--duration-*-exit`  | 120 / 180 / 240ms | exits, about 20% faster than the entrance |
+| `--duration-spring`  | 360ms             | toast and success spring                  |
+| `--duration-shake`   | 300ms             | validation error                          |
+| `--duration-chart`   | 600ms             | charts                                    |
+| `--duration-intro`   | 600ms             | splash, login and theme reveal (rare)     |
 
-Interação de produto nunca passa de 300ms.
+Product interactions never exceed 300ms.
 
-### Curvas
+### Curves
 
-| Token            | Quando                                        |
-| ---------------- | --------------------------------------------- |
-| `--ease-out`     | entrou ou saiu (padrão)                       |
-| `--ease-in-out`  | já estava na tela e mudou de lugar ou tamanho |
-| `--ease-hover`   | cor e hover                                   |
-| `--ease-spring`  | só toast e feedback de sucesso                |
-| `--ease-ambient` | loops decorativos lentos                      |
+| Token            | When                                               |
+| ---------------- | -------------------------------------------------- |
+| `--ease-out`     | entered or left (default)                          |
+| `--ease-in-out`  | was already on screen and changed position or size |
+| `--ease-hover`   | color and hover                                    |
+| `--ease-spring`  | toast and success feedback only                    |
+| `--ease-ambient` | slow decorative loops                              |
 
-`ease-in` não é usado em UI. `linear` só em barra de progresso e shimmer.
+`ease-in` is not used in UI. `linear` only for progress bars and shimmer.
 
-### Deslocamentos
+### Shifts
 
-`--shift-sm` (4px), `--shift-md` (8px) e `--scale-enter` (0.96). Nada nasce de `scale(0)`. Com reduced motion os deslocamentos viram zero.
+`--shift-sm` (4px), `--shift-md` (8px) and `--scale-enter` (0.96). Nothing starts from `scale(0)`. With reduced motion the shifts become zero.
 
-## Quando animar
+## When to animate
 
-| Frequência                                                          | Decisão                                  |
-| ------------------------------------------------------------------- | ---------------------------------------- |
-| Mais de 100 vezes por dia, teclado, atalho, digitação               | Nada                                     |
-| Dezenas de vezes por dia (trocar dia na agenda, filtros, paginação) | Mínimo: cross-fade de 120ms, sem stagger |
-| Ocasional (modal, drawer, toast, troca de tela)                     | Animação padrão                          |
-| Raro (primeira carga do painel, sucesso)                            | Stagger leve e spring                    |
+| Frequency                                                              | Decision                              |
+| ---------------------------------------------------------------------- | ------------------------------------- |
+| More than 100 times a day, keyboard, shortcut, typing                  | Nothing                               |
+| Dozens of times a day (changing the schedule day, filters, pagination) | Minimal: 120ms cross-fade, no stagger |
+| Occasional (modal, drawer, toast, screen change)                       | Standard animation                    |
+| Rare (first dashboard load, success)                                   | Light stagger and spring              |
 
-Outras regras:
+Other rules:
 
-- Anime só `transform`, `opacity` e, com moderação, `filter` e `clip-path`. Altura de acordeão usa `grid-template-rows`.
-- Elementos pareados têm o mesmo tempo: modal e fundo, trilho e pino do switch.
-- Popover e dropdown nascem do gatilho (`origin-*`). Modal fica centralizado.
-- Hover só com `can-hover:`, que exige `(hover: hover) and (pointer: fine)`.
-- Para algo que pode disparar duas vezes seguidas, prefira transição a keyframe: transição retoma do valor atual.
+- Animate only `transform`, `opacity` and, sparingly, `filter` and `clip-path`. Accordion height uses `grid-template-rows`.
+- Paired elements share the same timing: modal and backdrop, switch track and thumb.
+- Popovers and dropdowns grow from their trigger (`origin-*`). Modals stay centered.
+- Hover only with `can-hover:`, which requires `(hover: hover) and (pointer: fine)`.
+- For something that can fire twice in a row, prefer a transition over a keyframe: a transition resumes from the current value.
 
-## Peças prontas
+## Ready-made pieces
 
-Use estas peças em vez de escrever animação na tela.
+Use these pieces instead of writing animation in the screen.
 
-| Peça                              | Para quê                                                                                                                                                                                       |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `RoleLayout`                      | Troca de tela com `<ViewTransition>`. A página nova aparece com fade, depois de um pequeno atraso. Sidebar, topo, dock, barra de ação e botão do assistente ficam parados.                     |
-| `Morph`                           | Elemento compartilhado entre duas telas. Dê o mesmo `name` nas duas, único na tela (ex.: `patientMorph('detail', id)`).                                                                        |
-| `Loaded` / `Swap`                 | Troca de skeleton para conteúdo, ou entre estados, com cross-fade calmo. `Loaded` usa `useDelayedLoading`: o skeleton fica invisível nos primeiros 150ms e, se aparecer, fica no mínimo 300ms. |
-| `Dialog` / `Drawer`               | `<dialog>` nativo com `@starting-style`. `closeAnimated` faz a saída com WAAPI onde o navegador não anima `overlay`/`display` (Firefox, Safari).                                               |
-| `AnimatedList`                    | Entrada, saída e reordenação com FLIP. Stagger só na primeira carga (até 6 passos de 40ms). Use `appear={false}` quando a lista é remontada por uma ação frequente.                            |
-| `AnimatedNumber`                  | Número que muda: troca curta com `tabular-nums`.                                                                                                                                               |
-| `ToastProvider`                   | Toast com spring na entrada, empilhamento por FLIP e arrastar para dispensar (`useSwipeDismiss`).                                                                                              |
-| `stagger()` / `staggerChildren()` | Cascata leve para seções da primeira carga.                                                                                                                                                    |
-| `usePresence`                     | Mantém algo montado durante a saída.                                                                                                                                                           |
+| Piece                             | Purpose                                                                                                                                                                                                        |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RoleLayout`                      | Screen change with `<ViewTransition>`. The new page fades in after a short delay. Sidebar, top bar, dock, action bar and the assistant button stay still.                                                      |
+| `Morph`                           | Element shared between two screens. Give it the same `name` on both, unique on the screen (e.g. `patientMorph('detail', id)`).                                                                                 |
+| `Loaded` / `Swap`                 | Switch from skeleton to content, or between states, with a calm cross-fade. `Loaded` uses `useDelayedLoading`: the skeleton stays invisible for the first 150ms and, if it shows up, stays for at least 300ms. |
+| `Dialog` / `Drawer`               | Native `<dialog>` with `@starting-style`. `closeAnimated` runs the exit with WAAPI where the browser does not animate `overlay`/`display` (Firefox, Safari).                                                   |
+| `AnimatedList`                    | Enter, exit and reorder with FLIP. Stagger only on the first load (up to 6 steps of 40ms). Use `appear={false}` when the list is remounted by a frequent action.                                               |
+| `AnimatedNumber`                  | Changing number: short swap with `tabular-nums`.                                                                                                                                                               |
+| `ToastProvider`                   | Toast with a spring entrance, FLIP stacking and swipe to dismiss (`useSwipeDismiss`).                                                                                                                          |
+| `stagger()` / `staggerChildren()` | Light cascade for first-load sections.                                                                                                                                                                         |
+| `usePresence`                     | Keeps something mounted during its exit.                                                                                                                                                                       |
 
-## Exemplos
+## Examples
 
-Conteúdo que carrega:
+Content that loads:
 
 ```tsx
 <Loaded when={!query.isPending} fallback={<ListSkeleton />}>
-  <Lista itens={query.data} />
+  <List items={query.data} />
 </Loaded>
 ```
 
-Nome que voa de uma tela para a outra:
+A name that flies from one screen to another:
 
 ```tsx
 <Morph name={patientMorph('detail', appointment.id)}>
@@ -100,7 +100,7 @@ Nome que voa de uma tela para a outra:
 </Morph>
 ```
 
-Animação via WAAPI com os tokens:
+WAAPI animation using the tokens:
 
 ```ts
 if (motionAllowed()) {
@@ -119,12 +119,12 @@ if (motionAllowed()) {
 
 ## Reduced motion
 
-Com `prefers-reduced-motion: reduce`, durações viram praticamente zero, deslocamentos viram zero e view transitions não rodam. O conteúdo continua funcionando, só sem movimento. Todo código de animação em JS confere `motionAllowed()` antes de animar.
+With `prefers-reduced-motion: reduce`, durations become practically zero, shifts become zero and view transitions do not run. The content keeps working, just without movement. All JS animation code checks `motionAllowed()` before animating.
 
-## Armadilhas conhecidas
+## Known pitfalls
 
-- O Tailwind descarta `@keyframes` dentro de `@theme` que nenhum `--animate-*` usa. Keyframes usados só por view transition ficam fora do `@theme`.
-- O React não inicia view transition em atualização vinda de `popstate`. O voltar do navegador troca de tela sem animação. Os links "Voltar" do app animam.
-- `<ViewTransition>` só dispara em atualizações dentro de transição (`startTransition`, navegação do roteador). Mudança de estado comum, como resposta de query, não dispara. Por isso listas e carregamento usam FLIP e `Swap`.
-- Para impedir uma animação CSS, cancele o objeto (`getAnimations()` e `cancel()`). Alternar `animation: none` faz ela recomeçar do zero.
-- Dois `Morph` com o mesmo `name` montados ao mesmo tempo cancelam a transição inteira.
+- Tailwind drops `@keyframes` inside `@theme` that no `--animate-*` uses. Keyframes used only by view transitions stay outside `@theme`.
+- React does not start a view transition for updates coming from `popstate`. The browser back button changes screens without animation. The app's "Voltar" links do animate.
+- `<ViewTransition>` only fires on updates inside a transition (`startTransition`, router navigation). A regular state change, such as a query response, does not fire it. That is why lists and loading use FLIP and `Swap`.
+- To stop a CSS animation, cancel the object (`getAnimations()` and `cancel()`). Toggling `animation: none` makes it restart from zero.
+- Two `Morph` with the same `name` mounted at the same time cancel the whole transition.
