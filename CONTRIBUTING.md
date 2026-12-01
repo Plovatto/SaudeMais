@@ -1,33 +1,33 @@
-# Como contribuir
+# Contributing
 
-## Reportando problemas
+## Reporting issues
 
-Abra uma [issue](https://github.com/Plovatto/SaudeMais/issues) descrevendo o problema, os passos para reproduzir e o comportamento esperado. Falhas de segurança devem ser reportadas pela [política de segurança](SECURITY.md).
+Open an [issue](https://github.com/Plovatto/SaudeMais/issues) describing the problem, the steps to reproduce it and the expected behavior. Security flaws must be reported through the [security policy](SECURITY.md).
 
-## Organização
+## Organization
 
-O trabalho é planejado no [quadro do projeto](https://github.com/users/Plovatto/projects/2). Cada tarefa é uma issue ligada ao milestone da sua fase, e cada issue corresponde a uma branch e a um pull request.
+Work is planned on the [project board](https://github.com/users/Plovatto/projects/2). Each task is an issue linked to the milestone of its phase, and each issue maps to one branch and one pull request.
 
-## Enviando alterações
+## Submitting changes
 
-1. Crie uma branch a partir da `main` atualizada, com o prefixo do tipo da alteração: `feature/`, `fix/`, `chore/`, `docs/`, `test/`, `refactor/`, `perf/` ou `ci/`. Exemplo: `feature/book-appointment`.
-2. Use commits no padrão [gitmoji](https://gitmoji.dev/) com [Conventional Commits](https://www.conventionalcommits.org/), em inglês e minúsculas, por exemplo `:bug: fix: keep the booking form filled when the slot is taken`.
-3. Funcionalidades novas e correções devem vir acompanhadas de testes.
-4. Antes de abrir o pull request, rode `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` e `npm run build`.
-5. Abra o pull request para a `main` seguindo o modelo (o que foi feito, detalhes e testes) e ligue a issue com `Closes #n`.
-6. O merge é feito com merge commit, depois que o CI passar.
+1. Create a branch from an up-to-date `main`, prefixed with the type of change: `feature/`, `fix/`, `chore/`, `docs/`, `test/`, `refactor/`, `perf/` or `ci/`. Example: `feature/book-appointment`.
+2. Write commits in the [gitmoji](https://gitmoji.dev/) style with [Conventional Commits](https://www.conventionalcommits.org/), in English and lowercase, for example `:bug: fix: keep the booking form filled when the slot is taken`.
+3. New features and fixes must come with tests.
+4. Before opening the pull request, run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
+5. Open the pull request against `main` following the template (what was done, details and tests) and link the issue with `Closes #n`.
+6. Pull requests are merged with a merge commit, after CI passes.
 
-## Contrato com a API
+## API contract
 
-O front usa uma cópia versionada do contrato da API em `src/lib/api/openapi.json`, e os tipos de `src/lib/api/schema.d.ts` são gerados a partir dela com `npm run api:types`. Quando a API mudar, atualize a cópia (a partir de `/docs/openapi.json` da API publicada) e gere os tipos no mesmo PR que usa a mudança. O CI falha se os tipos não corresponderem à cópia.
+The front end uses a versioned copy of the API contract in `src/lib/api/openapi.json`, and the types in `src/lib/api/schema.d.ts` are generated from it with `npm run api:types`. When the API changes, update the copy (from `/docs/openapi.json` of the deployed API) and generate the types in the same PR that uses the change. CI fails if the types do not match the copy.
 
-## Atualizações de dependências
+## Dependency updates
 
-Os pull requests do Dependabot (`dependabot/...`) são a exceção às regras de nome de branch e de issue vinculada: entram depois que o CI passar.
+Dependabot pull requests (`dependabot/...`) are the exception to the branch naming and linked issue rules: they are merged once CI passes.
 
-## Testes ponta a ponta
+## End-to-end tests
 
-Os testes em `e2e/` cobrem três fluxos no Chromium e no WebKit, em 402 px e 1280 px, e falham se o axe encontrar violação séria ou crítica. Eles precisam da [API](https://github.com/Plovatto/API-SaudeMais) em `http://localhost:3001` com um banco descartável, nunca o de produção. Na pasta da API, com o `.env` criado a partir do `.env.example` e apontando para esse banco:
+The tests in `e2e/` cover three flows on Chromium and WebKit, at 402 px and 1280 px, and fail if axe finds a serious or critical violation. They need the [API](https://github.com/Plovatto/API-SaudeMais) running at `http://localhost:3001` with a disposable database, never the production one. In the API folder, with `.env` created from `.env.example` and pointing to that database:
 
 ```env
 NODE_ENV=development
@@ -35,7 +35,7 @@ CORS_ORIGIN=http://localhost:4173
 APP_PUBLIC_URL=http://localhost:4173
 MAIL_DRIVER=console
 ADMIN_EMAIL=admin@e2e.test
-ADMIN_PASSWORD=uma-senha-de-teste-longa
+ADMIN_PASSWORD=a-long-test-password
 ```
 
 ```bash
@@ -43,11 +43,11 @@ npm run db:seed
 npm run dev
 ```
 
-Na pasta do front, instale os navegadores uma vez e rode os testes com as mesmas credenciais do administrador:
+In the front-end folder, install the browsers once and run the tests with the same administrator credentials:
 
 ```bash
 npx playwright install chromium webkit
-ADMIN_EMAIL=admin@e2e.test ADMIN_PASSWORD=uma-senha-de-teste-longa npm run e2e
+ADMIN_EMAIL=admin@e2e.test ADMIN_PASSWORD=a-long-test-password npm run e2e
 ```
 
-Cada rodada cria 8 contas e faz cerca de 14 logins. Se os limites por IP da API forem atingidos, reinicie a API, que guarda os limites em memória.
+Each run creates 8 accounts and performs about 14 logins. If you hit the API's per-IP limits, restart the API, which keeps the limits in memory.
