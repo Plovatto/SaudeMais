@@ -126,11 +126,8 @@ export function DoctorHomePage() {
                 }}
               />
             </div>
-            <div className={stagger(1)}>
-              <QuickActions label={t('home.shortcuts')} actions={quickActions(t)} />
-            </div>
-            <PendingRecords className={stagger(2)} meta={meta} decisions={decisionState} />
-            <div className={stagger(3)}>
+            <PendingRecords className={stagger(1)} meta={meta} decisions={decisionState} />
+            <div className={stagger(2)}>
               <AppointmentQueue
                 sectionRef={requests}
                 title={t('home.requests')}
@@ -181,9 +178,14 @@ export function DoctorHomePage() {
           </>
         }
         side={
-          <div className={stagger(4)}>
-            <TodayAgenda query={day} now={now} />
-          </div>
+          <>
+            <div className={stagger(3)}>
+              <QuickActions label={t('home.shortcuts')} actions={quickActions(t)} />
+            </div>
+            <div className={stagger(4)}>
+              <TodayAgenda query={day} now={now} />
+            </div>
+          </>
         }
       />
       <div className={stagger(5)}>
