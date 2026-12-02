@@ -143,7 +143,7 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
     expect(monday.getByText('Ativo')).toBeInTheDocument();
     expect(monday.getByText(/08:00–12:00/).closest('p')).toHaveTextContent('08:00–12:00 · 4 h');
     const tuesday = await sectionOf('Terça-feira');
-    expect(tuesday.getByText(/08:00–12:00/).closest('p')).toHaveTextContent('08:00–12:00, 13:00–17:00 · 8 h');
+    expect(tuesday.getByText(/08:00–12:00/).closest('p')).toHaveTextContent('08:00–12:00 e 13:00–17:00 · 8 h');
     const saturday = await sectionOf('Sábado');
     expect(saturday.getByRole('switch', { name: 'Atender aos sábados' })).toHaveAttribute(
       'aria-checked',
@@ -255,7 +255,7 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
       '18:00',
     );
 
-    expect(monday.getByText(/08:00–12:00/).closest('p')).toHaveTextContent('08:00–12:00, 12:00–18:00 · 10 h');
+    expect(monday.getByText(/08:00–12:00/).closest('p')).toHaveTextContent('08:00–12:00 e 12:00–18:00 · 10 h');
     expect(screen.queryByText('Seus horários')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Salvar horários' }));
 
@@ -380,7 +380,7 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
     });
     const { user } = renderApp(PAGE);
     const tuesday = await sectionOf('Terça-feira');
-    expect(tuesday.getByText(/08:00–12:00/).closest('p')).toHaveTextContent('08:00–12:00, 13:00–17:00 · 8 h');
+    expect(tuesday.getByText(/08:00–12:00/).closest('p')).toHaveTextContent('08:00–12:00 e 13:00–17:00 · 8 h');
     await user.click((await sectionOf('Sábado')).getByRole('switch', { name: 'Atender aos sábados' }));
 
     await user.click(saveButton());
@@ -893,9 +893,13 @@ describe('doctor schedule in English', { timeout: 15_000 }, () => {
     expect(monday.getByRole('switch', { name: 'Work on Mondays' })).toHaveAttribute('aria-checked', 'true');
     expect(monday.getByText('On')).toBeInTheDocument();
     await user.click(monday.getByRole('button', { name: 'Monday hours' }));
-    expect(monday.getByRole('button', { name: /^Monday, start of time range 1/ })).toHaveTextContent('08:00');
-    expect(monday.getByRole('button', { name: 'Remove time range from 08:00 to 12:00' })).toBeInTheDocument();
-    expect(monday.getByText('Unit open 07:00–19:00')).toBeInTheDocument();
+    expect(monday.getByRole('button', { name: /^Monday, start of time range 1/ })).toHaveTextContent(
+      /8:00\sAM/u,
+    );
+    expect(
+      monday.getByRole('button', { name: /^Remove time range from 8:00\sAM to 12:00\sPM$/u }),
+    ).toBeInTheDocument();
+    expect(monday.getByText(/^Unit open 7:00\sAM–7:00\sPM$/u)).toBeInTheDocument();
     expect(monday.getByRole('button', { name: 'Add time range' })).toBeInTheDocument();
     const saturday = await sectionOf('Saturday');
     expect(saturday.getByRole('switch', { name: 'Work on Saturdays' })).toBeInTheDocument();

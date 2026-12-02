@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { LuHeart } from 'react-icons/lu';
 import { ScaleIcon, StatTile, stagger } from '@components/ui';
 import { civilDateInSaoPaulo, formatAgo, formatDate } from '@lib/date';
+import { formatList } from '@lib/intl';
 import { formatMeasurement, formatPressure } from '@lib/number';
 import type { PatientSummary } from './chart-api';
 
@@ -14,9 +15,11 @@ export function MetricTrends({ summary }: { summary: PatientSummary | undefined 
     points.length > 1 &&
     t('trends.trend', {
       metric,
-      values: points
-        .map(({ recordedAt, text }) => `${formatDate(civilDateInSaoPaulo(new Date(recordedAt)))} ${text}`)
-        .join(', '),
+      values: formatList(
+        points.map(
+          ({ recordedAt, text }) => `${formatDate(civilDateInSaoPaulo(new Date(recordedAt)))} ${text}`,
+        ),
+      ),
     });
   const pressureTrend = summary?.series.bloodPressure ?? [];
   const weightTrend = summary?.series.weight ?? [];

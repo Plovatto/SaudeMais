@@ -6,6 +6,7 @@ import { AnimatedList, Card, Collapse, IconButton, Reveal, Switch } from '@compo
 import { softTones, tile } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import { weekdayName } from '@lib/date';
+import { formatList } from '@lib/intl';
 import { formatHours } from '@lib/number';
 import { formatTimeRange } from '@lib/time-of-day';
 import { AddButton } from './AddButton';
@@ -41,7 +42,7 @@ function Subline({ day }: { day: ScheduleValues['days'][number] }) {
   return (
     <>
       <span className="tabular-nums">
-        {ranges.map((item) => formatTimeRange(item.startMin, item.endMin)).join(', ')}
+        {formatList(ranges.map((item) => formatTimeRange(item.startMin, item.endMin)))}
       </span>
       <span className="whitespace-nowrap max-[35rem]:hidden"> · {formatHours(dayMinutes(day))}</span>
     </>

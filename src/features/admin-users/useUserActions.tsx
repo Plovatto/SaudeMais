@@ -5,7 +5,7 @@ import { ConfirmDialog } from '@components/ui';
 import { usePendingMutation } from '@hooks/usePendingMutation';
 import { ImpactDialog } from './ImpactDialog';
 import { i18n } from '@lib/i18n';
-import { listFormat } from '@lib/intl';
+import { formatList } from '@lib/intl';
 import { refreshUser, syncUser } from './user-cache';
 import { userMessages } from './user-messages';
 import { usersApi, type AdminUser, type DeactivationImpact } from './users-api';
@@ -33,8 +33,6 @@ const DONE_KEYS = {
 
 const done = (action: UserAction, name: string) => i18n.t(`adminUsers:toasts.${DONE_KEYS[action]}`, { name });
 
-const cancellationList = listFormat({ style: 'long', type: 'conjunction' });
-
 const describeDeactivation = ({
   futureAppointmentsAsPatient,
   futureAppointmentsAsDoctor,
@@ -46,7 +44,7 @@ const describeDeactivation = ({
       i18n.t('adminUsers:dialogs.deactivate.asDoctor', { count: futureAppointmentsAsDoctor }),
   ].filter((part) => part !== false);
   const bookings = parts.length
-    ? i18n.t('adminUsers:dialogs.deactivate.willCancel', { items: cancellationList().format(parts) })
+    ? i18n.t('adminUsers:dialogs.deactivate.willCancel', { items: formatList(parts) })
     : i18n.t('adminUsers:dialogs.deactivate.none');
   return i18n.t('adminUsers:dialogs.deactivate.description', { bookings });
 };

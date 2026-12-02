@@ -56,3 +56,7 @@ export const numberFormat = localized(
 export const listFormat = localized(
   (locale, options: Intl.ListFormatOptions) => new Intl.ListFormat(locale, options),
 );
+
+const conjunction = listFormat({ style: 'long', type: 'conjunction' });
+
+export const formatList = (items: Iterable<string>) => conjunction().format(items);

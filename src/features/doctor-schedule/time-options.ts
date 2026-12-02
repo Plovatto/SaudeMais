@@ -1,5 +1,5 @@
 import type { DropdownOption } from '@components/ui';
-import { fromMinutes } from '@lib/time-of-day';
+import { formatClock } from '@lib/time-of-day';
 import { STEP } from './schedule-schema';
 
 export interface TimeOptions {
@@ -9,7 +9,7 @@ export interface TimeOptions {
 
 export const timeOption = (minutes: number): DropdownOption => ({
   value: String(minutes),
-  label: fromMinutes(minutes),
+  label: formatClock(minutes),
 });
 
 export function timeOptions(from: number, to: number): TimeOptions {

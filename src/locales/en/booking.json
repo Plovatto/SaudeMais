@@ -16,7 +16,7 @@
   },
   "slots": {
     "hour": "Hour",
-    "hourLabel": "{{hour}}h",
+    "hourLabel": "{{hour}}",
     "free_zero": "{{count}} open slots",
     "free_one": "{{count}} open slot",
     "free_other": "{{count}} open slots",

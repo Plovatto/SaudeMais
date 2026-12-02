@@ -28,6 +28,7 @@ import type { BodyOf } from '@lib/api/api-fetch';
 import { cx } from '@lib/cx';
 import { formatDateTime, fromSaoPauloLocal, toSaoPauloLocal } from '@lib/date';
 import { i18n } from '@lib/i18n';
+import { formatList } from '@lib/intl';
 import { formatCount } from '@lib/number';
 import { liveLabels } from '@lib/live-labels';
 import { queryKeys } from '@lib/query-keys';
@@ -264,7 +265,9 @@ function scheduleText({ status, startsAt, endsAt }: Announcement): string {
 type TargetNames = ReturnType<typeof useTargetNames>;
 
 const targetList = (key: 'units' | 'specialties', names: string[]) =>
-  names.length > 0 ? [i18n.t(`adminSettings:announcements.targets.${key}`, { names: names.join(', ') })] : [];
+  names.length > 0
+    ? [i18n.t(`adminSettings:announcements.targets.${key}`, { names: formatList(names) })]
+    : [];
 
 function audienceOf(announcement: Announcement, namesOf: TargetNames): string {
   return [

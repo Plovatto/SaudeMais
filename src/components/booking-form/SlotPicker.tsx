@@ -5,6 +5,7 @@ import { segment } from '@components/ui/styles';
 import { moveFocus } from '@lib/roving-index';
 import { formatLongDay, formatTime, hourInSaoPaulo, middayOf } from '@lib/date';
 import { DAY_PERIODS, dayPeriodOf, type DayPeriod } from '@lib/day-periods';
+import { formatHour } from '@lib/time-of-day';
 import type { Slot } from './availability';
 
 const FEW_PLACES = 3;
@@ -109,7 +110,7 @@ export function SlotPicker({ date, slots, value, onPick, current, focusRef, desc
       {hours.length > 1 && (
         <SlotSwitch
           label={t('hour')}
-          options={hours.map((id) => ({ id, label: t('hourLabel', { hour: id }) }))}
+          options={hours.map((id) => ({ id, label: t('hourLabel', { hour: formatHour(Number(id)) }) }))}
           active={activeHour}
           onChoose={setChosenHour}
         />

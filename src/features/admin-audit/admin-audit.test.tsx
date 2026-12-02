@@ -63,8 +63,8 @@ describe('admin audit log', () => {
       'Lembrete por e-mail: 1 hora',
       'Auditoria guardada: 180 dias',
       'Duração da consulta: 30 minutos',
-      'Dias de atendimento: Segunda-feira, Quarta-feira',
-      'Para quem: Paciente, Administrador',
+      'Dias de atendimento: Segunda-feira e Quarta-feira',
+      'Para quem: Paciente e Administrador',
       'Importância: Crítico',
       'Ativo: Não',
       'Fim: —',
@@ -185,7 +185,7 @@ describe('admin audit log', () => {
     expect(drawer.getByText('marina@email.com')).toBeInTheDocument();
     expect(drawer.getByText('203.0.113.7')).toBeInTheDocument();
     expect(drawer.getByText('Campos alterados')).toBeInTheDocument();
-    expect(drawer.getByText('Nome, E-mail')).toBeInTheDocument();
+    expect(drawer.getByText('Nome e E-mail')).toBeInTheDocument();
     await user.click(drawer.getByRole('button', { name: 'Fechar' }));
 
     await user.click(screen.getByRole('button', { name: /Perfil concedido/ }));

@@ -486,7 +486,7 @@ describe('admin reports', () => {
     expect(doctors.getByRole('columnheader', { name: 'Aguardando registro' })).toBeVisible();
     const satisfaction = await section('Satisfação');
     expect(within(satisfaction.getByRole('table', { name: /Médicos/ })).getAllByRole('row')).toHaveLength(2);
-    expect(satisfaction.getAllByText('Pontualidade, Clareza')[0]).toBeVisible();
+    expect(satisfaction.getAllByText('Pontualidade e Clareza')[0]).toBeVisible();
     const lead = await section('Antecedência média');
     expect(lead.getByText('Exames')).toBeVisible();
     const comments = await section('Comentários recentes');

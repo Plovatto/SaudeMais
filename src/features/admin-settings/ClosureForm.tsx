@@ -30,7 +30,7 @@ import { useFormSubmit } from '@hooks/useFormSubmit';
 import { useToday } from '@hooks/useToday';
 import { cx } from '@lib/cx';
 import { formatTime } from '@lib/date';
-import { listFormat } from '@lib/intl';
+import { formatList } from '@lib/intl';
 import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
 import { closureMessages } from './catalog-messages';
@@ -40,8 +40,6 @@ import { closureSchema, type ClosureValues } from './settings-schemas';
 const FIELDS = ['unitIds', 'startsOn', 'endsOn', 'kind', 'reason'] as const;
 
 const SCOPES = ['all', 'some'] as const;
-
-const unitList = listFormat({ style: 'long', type: 'conjunction' });
 
 interface Review {
   values: ClosureValues;
@@ -188,7 +186,7 @@ export function ClosureForm({ onDone }: { onDone: () => void }) {
   const unitsText = (values: ClosureValues) =>
     values.scope === 'all'
       ? t('allUnits')
-      : unitList().format(
+      : formatList(
           unitOptions.filter((unit) => values.unitIds.includes(unit.value)).map((unit) => unit.label),
         );
 

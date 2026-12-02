@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { formatTimeInput, formatTimeRange, fromMinutes, isTimeOfDay, toMinutes } from './time-of-day';
+import { setIntlSource } from './intl';
+import {
+  formatHour,
+  formatTimeInput,
+  formatTimeRange,
+  fromMinutes,
+  isTimeOfDay,
+  toMinutes,
+} from './time-of-day';
 
 describe('time of day', () => {
   it.each([
@@ -32,5 +40,16 @@ describe('time of day', () => {
 
   it('formats a range of minutes', () => {
     expect(formatTimeRange(480, 1440)).toBe('08:00–24:00');
+  });
+
+  it('formats the clock and the hour in the active language', () => {
+    setIntlSource({ language: () => 'en', t: (key) => key });
+    try {
+      expect(formatTimeRange(480, 1020)).toMatch(/^8:00\sAM–5:00\sPM$/u);
+      expect(formatHour(8)).toMatch(/^8\sAM$/u);
+    } finally {
+      setIntlSource({ language: () => 'pt', t: (key) => key });
+    }
+    expect(formatHour(8)).toBe('08');
   });
 });

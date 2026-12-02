@@ -3,7 +3,7 @@ import { LuInfo, LuOctagonAlert, LuTriangleAlert } from 'react-icons/lu';
 import type { SoftTone } from '@components/ui/styles';
 import type { Role } from '@constants/areas';
 import { i18n } from '@lib/i18n';
-import { listFormat } from '@lib/intl';
+import { formatList } from '@lib/intl';
 import { liveLabels } from '@lib/live-labels';
 
 export type AnnouncementSeverity = 'info' | 'warning' | 'critical';
@@ -34,12 +34,10 @@ export const AUDIENCE_OPTIONS = AUDIENCES.map((value) =>
   liveLabels({ value }, ['label'], () => i18n.t(`announcements:audience.${value}`)),
 );
 
-const audienceList = listFormat({ style: 'long', type: 'conjunction' });
-
 export function audienceText(roles: readonly Role[]): string {
   const names = AUDIENCE_OPTIONS.filter((option) => roles.includes(option.value)).map((option) =>
     option.label.toLowerCase(),
   );
-  const text = audienceList().format(names);
+  const text = formatList(names);
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

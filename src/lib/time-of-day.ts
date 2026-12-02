@@ -1,3 +1,5 @@
+import { dateTimeFormat } from './intl';
+
 const TIME = /^(?:([01]\d|2[0-3]):([0-5]\d)|(24):(00))$/;
 
 export function isTimeOfDay(value: string): boolean {
@@ -24,6 +26,20 @@ export function fromMinutes(total: number): string {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
+const clock = dateTimeFormat({ timeZone: 'UTC', timeStyle: 'short' });
+
+const hourOnly = dateTimeFormat({ timeZone: 'UTC', hour: 'numeric' });
+
+const instantOf = (minutes: number) => new Date(Date.UTC(1970, 0, 1, 0, minutes));
+
+export function formatClock(minutes: number): string {
+  const format = clock();
+  const endOfDay = minutes === 24 * 60 && format.resolvedOptions().hourCycle === 'h23';
+  return endOfDay ? fromMinutes(minutes) : format.format(instantOf(minutes));
+}
+
+export const formatHour = (hour: number) => hourOnly().format(instantOf(hour * 60));
+
 export function formatTimeRange(startMin: number, endMin: number): string {
-  return `${fromMinutes(startMin)}–${fromMinutes(endMin)}`;
+  return `${formatClock(startMin)}–${formatClock(endMin)}`;
 }
