@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { IconType } from 'react-icons';
 import { LuBell, LuUser } from 'react-icons/lu';
-import { useLocation } from 'react-router';
 import {
   navState,
   NOTIFICATIONS_PATH,
@@ -10,6 +9,8 @@ import {
   profileUrl,
   type Area,
 } from '@constants/areas';
+import { useCanonicalPathname } from '@hooks/useCanonicalPathname';
+import { useLocalizedPath } from '@hooks/useLocalizedPath';
 import { unreadText, useUnreadCount } from '@lib/api/notifications-api';
 import { useNavBadges } from './useNavBadges';
 
@@ -38,7 +39,8 @@ export const ariaCurrent = ({ active }: Pick<NavItem, 'active'>) => (active === 
 
 export function useNavItems(area: Area) {
   const { t } = useTranslation('nav');
-  const { pathname } = useLocation();
+  const pathname = useCanonicalPathname();
+  const localize = useLocalizedPath();
   const badges = useNavBadges(area.role);
   const unread = useUnreadCount(area.role) ?? 0;
   const menu: NavItem[] = area.pages.flatMap((page) =>
@@ -46,7 +48,7 @@ export function useNavItems(area: Area) {
       ? [
           {
             key: page.path,
-            to: pageUrl(area, page),
+            to: localize(pageUrl(area, page)),
             label: t(page.nav.label),
             short: t(page.nav.short ?? page.nav.label),
             icon: page.nav.icon,
@@ -60,7 +62,7 @@ export function useNavItems(area: Area) {
   const account: NavItem[] = [
     {
       key: 'notificacoes',
-      to: notificationsUrl(area.role),
+      to: localize(notificationsUrl(area.role)),
       label: t('pages.notifications'),
       short: t('pages.notificationsShort'),
       icon: LuBell,
@@ -69,7 +71,7 @@ export function useNavItems(area: Area) {
     },
     {
       key: 'perfil',
-      to: profileUrl(area.role),
+      to: localize(profileUrl(area.role)),
       label: t('pages.profile'),
       short: t('pages.profileShort'),
       icon: LuUser,
@@ -79,7 +81,7 @@ export function useNavItems(area: Area) {
   const tabs = area.tabs.flatMap((path) => menu.find((item) => item.key === path) ?? []);
   const fab: NavItem | undefined = area.fab && {
     key: area.fab.path,
-    to: pageUrl(area, area.fab),
+    to: localize(pageUrl(area, area.fab)),
     label: t(area.fab.label),
     short: t(area.fab.label),
     icon: area.fab.icon,

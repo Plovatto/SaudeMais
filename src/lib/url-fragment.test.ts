@@ -15,4 +15,13 @@ describe('url fragment', () => {
     expect(capturedFragment('/presenca')?.get('action')).toBe('cancel');
     expect(capturedFragment('/login')).toBeNull();
   });
+
+  it('keeps the fragment when the address moves to the same page in another language', () => {
+    window.history.replaceState(null, '', '/redefinir-senha#token=abc');
+
+    captureUrlFragment();
+
+    expect(capturedFragment('/en/reset-password')?.get('token')).toBe('abc');
+    expect(capturedFragment('/en/confirm-email')).toBeNull();
+  });
 });

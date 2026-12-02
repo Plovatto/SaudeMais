@@ -1,21 +1,24 @@
 import { useTranslation } from 'react-i18next';
 import { LuChevronRight } from 'react-icons/lu';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { NOTIFICATIONS_PATH, parentLink, profileUrl, type Area } from '@constants/areas';
 import { NotificationBell } from '@features/notifications';
+import { useCanonicalPathname } from '@hooks/useCanonicalPathname';
+import { useLocalizedPath } from '@hooks/useLocalizedPath';
 import { AccountMenu } from './AccountMenu';
 import { useRouteHandle } from './route-handle';
 import { ThemeToggle } from './ThemeToggle';
 
 function useCrumb(area: Area): { label: string; to: string } | undefined {
-  const { pathname } = useLocation();
+  const pathname = useCanonicalPathname();
+  const localize = useLocalizedPath();
   const { t } = useTranslation(['nav', 'common']);
   const profile = profileUrl(area.role);
   if (pathname === NOTIFICATIONS_PATH || pathname === profile) {
-    return { label: t('common:account.group'), to: profile };
+    return { label: t('common:account.group'), to: localize(profile) };
   }
   const parent = parentLink(area, pathname);
-  return parent && { label: t(parent.label), to: parent.to };
+  return parent && { label: t(parent.label), to: localize(parent.to) };
 }
 
 function Crumbs({ area }: { area: Area }) {

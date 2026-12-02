@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuArrowLeft } from 'react-icons/lu';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { parentUrl } from '@constants/areas';
 import { Morph } from '@components/ui';
+import { useCanonicalPathname } from '@hooks/useCanonicalPathname';
+import { useLocalizedPath } from '@hooks/useLocalizedPath';
 import { cx } from '@lib/cx';
 import { PageTitle } from './PageTitle';
 
@@ -27,8 +29,10 @@ export function PageHeader({
   morph,
 }: PageHeaderProps) {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
-  const target = (back ? backFallback : undefined) ?? parentUrl(pathname);
+  const pathname = useCanonicalPathname();
+  const localize = useLocalizedPath();
+  const parent = (back ? backFallback : undefined) ?? parentUrl(pathname);
+  const target = parent && localize(parent);
   return (
     <header
       className={cx(

@@ -27,14 +27,11 @@ describe('role layout in English', { timeout: 15_000 }, () => {
     renderApp('/paciente/exames/1/resultado');
 
     const crumbs = await navigation('You are here');
-    expect(crumbs.getByRole('link', { name: 'My bookings' })).toHaveAttribute(
-      'href',
-      '/paciente/agendamentos',
-    );
+    expect(crumbs.getByRole('link', { name: 'My bookings' })).toHaveAttribute('href', '/en/patient/bookings');
     expect(crumbs.getByText('Exam result')).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('complementary', { name: 'Side menu' })).toBeInTheDocument();
     const menu = await navigation('Menu');
-    expect(menu.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/paciente');
+    expect(menu.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/en/patient');
     expect(menu.getByRole('link', { name: 'Book appointment' })).toBeInTheDocument();
     const account = await navigation('Account');
     expect(account.getByRole('link', { name: 'Notifications' })).toBeInTheDocument();

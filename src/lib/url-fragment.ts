@@ -1,3 +1,5 @@
+import { canonicalPath } from '@config/site';
+
 let captured: { pathname: string; params: URLSearchParams } | null = null;
 
 export function captureUrlFragment(): void {
@@ -8,5 +10,5 @@ export function captureUrlFragment(): void {
 }
 
 export function capturedFragment(pathname: string): URLSearchParams | null {
-  return captured?.pathname === pathname ? captured.params : null;
+  return captured && canonicalPath(captured.pathname) === canonicalPath(pathname) ? captured.params : null;
 }

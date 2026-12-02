@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuSparkles, LuX } from 'react-icons/lu';
-import { useLocation } from 'react-router';
 import { AssistantMark } from '@components/assistant/AssistantMark';
 import { AssistantPanel, SHEET_PANEL_HEIGHT } from '@components/assistant/AssistantPanel';
 import { screenOf } from '@components/assistant/assistant-screens';
@@ -9,6 +8,7 @@ import { NewConversationButton } from '@components/assistant/NewConversationButt
 import { useAssistantConversation } from '@components/assistant/useAssistant';
 import { CloseButton, Drawer } from '@components/ui';
 import type { Role } from '@constants/areas';
+import { useCanonicalPathname } from '@hooks/useCanonicalPathname';
 import { useMediaQuery } from '@hooks/useMediaQuery';
 import { usePresence } from '@hooks/usePresence';
 import { SHEET_QUERY } from '@hooks/useSheetDrag';
@@ -34,8 +34,7 @@ export function AssistantWidget({ role, flow = false }: AssistantWidgetProps) {
   const { t } = useTranslation('assistant');
   const conversation = useAssistantConversation({ mode: 'help', role });
   const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
-  const screen = screenOf(pathname);
+  const screen = screenOf(useCanonicalPathname());
   const ownAssistant = screen !== undefined && SCREENS_WITH_OWN_ASSISTANT.has(screen);
   if (open && ownAssistant) setOpen(false);
   const sheet = useMediaQuery(SHEET_QUERY);

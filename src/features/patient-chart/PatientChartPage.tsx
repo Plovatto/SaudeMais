@@ -4,6 +4,7 @@ import { LuLock } from 'react-icons/lu';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { PageHeader } from '@components/layout/PageHeader';
 import { ButtonLink, Card, EmptyState, QueryError, stagger, Swap, TabPanel, Tabs } from '@components/ui';
+import { useCanonicalPathname } from '@hooks/useCanonicalPathname';
 import { doctorAgendaUrl } from '@constants/doctor-agenda';
 import {
   EXAMS_TAB,
@@ -44,9 +45,9 @@ function linkText(state: unknown, key: keyof ResultsLinkState) {
 export function PatientChartPage() {
   const { t } = useTranslation('patientChart');
   const { id = '' } = useParams();
-  const { pathname, state } = useLocation() as { pathname: string; state: unknown };
+  const { state } = useLocation() as { state: unknown };
   const navigate = useNavigate();
-  const tab = tabOf(pathname);
+  const tab = tabOf(useCanonicalPathname());
   const summary = useQuery({
     queryKey: queryKeys.doctor.patientSummary(id),
     queryFn: ({ signal }) => fetchPatientSummary(id, signal),

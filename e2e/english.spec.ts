@@ -44,6 +44,7 @@ function withoutData(line: string, data: readonly string[], words: ReadonlySet<s
 
 async function expectEnglish(page: Page, data: ApiData, path: string) {
   await page.goto(path);
+  await expect(page).toHaveURL(new RegExp(`/${path}$`));
   await page.waitForLoadState('networkidle');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
@@ -58,7 +59,7 @@ async function expectEnglish(page: Page, data: ApiData, path: string) {
   expect(leftovers, `Portuguese text on /${path}`).toEqual([]);
 }
 
-async function switchToEnglish(page: Page) {
+async function switchToEnglish(page: Page, englishPath: string) {
   await page
     .getByRole('button', { name: /abrir menu da conta/ })
     .locator('visible=true')
@@ -66,6 +67,7 @@ async function switchToEnglish(page: Page) {
     .click();
   await page.getByRole('menuitemradio', { name: LANGUAGE_NAMES.en }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page).toHaveURL(new RegExp(`/${englishPath}$`));
 }
 
 async function keepingLocale(token: string, walk: () => Promise<void>) {
@@ -100,15 +102,17 @@ test('a patient switches to English from the account menu and sees the patient a
   const data = recordApiData(page);
   await keepingLocale(await tokenFor('patient'), async () => {
     await page.goto('paciente');
-    await switchToEnglish(page);
+    await switchToEnglish(page, 'en/patient');
     for (const path of [
-      'paciente',
-      'paciente/agendamentos',
-      'paciente/consultas/nova',
-      'paciente/exames/novo',
-      'paciente/perfil',
+      'en/patient',
+      'en/patient/bookings',
+      'en/patient/appointments/new',
+      'en/patient/exams/new',
+      'en/patient/profile',
     ])
       await expectEnglish(page, data, path);
+    await page.goto('paciente/agendamentos');
+    await expect(page).toHaveURL(new RegExp('/en/patient/bookings$'));
   });
 });
 
@@ -119,8 +123,8 @@ test('a doctor switches to English from the account menu and sees the doctor are
   const data = recordApiData(page);
   await keepingLocale(await tokenFor('doctor'), async () => {
     await page.goto('medico');
-    await switchToEnglish(page);
-    for (const path of ['medico', 'medico/agenda', 'medico/disponibilidade', 'medico/perfil'])
+    await switchToEnglish(page, 'en/doctor');
+    for (const path of ['en/doctor', 'en/doctor/schedule', 'en/doctor/availability', 'en/doctor/profile'])
       await expectEnglish(page, data, path);
   });
 });
@@ -134,18 +138,18 @@ test('the admin switches to English from the account menu and sees the admin are
     await signIn(page, admin());
     await expect(page).not.toHaveURL(/\/login/);
     await page.goto('admin');
-    await switchToEnglish(page);
+    await switchToEnglish(page, 'en/admin');
     for (const path of [
-      'admin',
-      'admin/usuarios',
-      'admin/relatorios',
-      'admin/configuracoes/agendamento',
-      'admin/configuracoes/unidades',
-      'admin/configuracoes/catalogo',
-      'admin/configuracoes/integracoes',
-      'admin/configuracoes/comunicados',
-      'admin/auditoria',
-      'admin/perfil',
+      'en/admin',
+      'en/admin/users',
+      'en/admin/reports',
+      'en/admin/settings/scheduling',
+      'en/admin/settings/units',
+      'en/admin/settings/catalog',
+      'en/admin/settings/integrations',
+      'en/admin/settings/announcements',
+      'en/admin/audit',
+      'en/admin/profile',
     ])
       await expectEnglish(page, data, path);
   });
