@@ -27,7 +27,7 @@ export type NavBadge = 'patient-upcoming' | 'doctor-pending';
 
 export type NavKey = ParseKeys<'nav'>;
 
-interface AreaPage {
+export interface AreaPage {
   path: string;
   title: NavKey;
   crumb?: NavKey;
@@ -206,6 +206,21 @@ export function parentLink(area: Area, pathname: string): { label: NavKey; to: s
       matchOf(area, page, pathname)?.params ?? {},
     ),
   };
+}
+
+export type NavDirection = 'forward' | 'back';
+
+const isDetail = (page: AreaPage) =>
+  page.parent !== undefined && (page.nav === undefined || page.flow === true);
+
+const opens = (from: AreaPage, to: AreaPage) =>
+  (isDetail(to) && to.parent === from.path) || (to.flow === true && from.flow !== true);
+
+export function navDirection(from: AreaPage | undefined, to: AreaPage | undefined): NavDirection | undefined {
+  if (!from || !to || from === to) return undefined;
+  if (opens(from, to)) return 'forward';
+  if (opens(to, from)) return 'back';
+  return undefined;
 }
 
 type NavState = 'page' | 'section' | undefined;
