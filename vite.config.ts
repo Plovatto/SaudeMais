@@ -9,7 +9,7 @@ import { seoPages } from './seo/pages';
 
 const src = (path = '') => fileURLToPath(new URL(`./src/${path}`, import.meta.url));
 
-function staticHosting(apiUrl: string, analytics: CspAnalytics): Plugin {
+function staticHosting(apiUrl: string, analytics: CspAnalytics, imageOrigin: string | null): Plugin {
   return {
     name: 'saudemais:static-hosting',
     apply: 'build',
@@ -17,7 +17,7 @@ function staticHosting(apiUrl: string, analytics: CspAnalytics): Plugin {
     transformIndexHtml: () => [
       {
         tag: 'meta',
-        attrs: { 'http-equiv': 'Content-Security-Policy', content: buildCsp(apiUrl, analytics) },
+        attrs: { 'http-equiv': 'Content-Security-Policy', content: buildCsp(apiUrl, analytics, imageOrigin) },
         injectTo: 'head-prepend',
       },
     ],
@@ -28,7 +28,12 @@ export default defineConfig(({ command, mode }) => {
   const env = command === 'build' ? parseEnv(loadEnv(mode, process.cwd(), 'VITE_')) : null;
 
   return {
-    plugins: [react(), tailwindcss(), seoPages(), env && staticHosting(env.apiUrl, env.analytics)],
+    plugins: [
+      react(),
+      tailwindcss(),
+      seoPages(),
+      env && staticHosting(env.apiUrl, env.analytics, env.imageOrigin),
+    ],
     resolve: {
       alias: {
         '@': src(),

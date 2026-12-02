@@ -3,6 +3,7 @@ import type { ExamResult } from '@lib/api/models';
 import { dataTable } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import { FlagChip } from './FlagChip';
+import { ResultImages } from './ResultImages';
 import { formatResultValue } from './result-flags';
 
 export type Version = ExamResult['current'];
@@ -41,7 +42,7 @@ export function ReportText({ report }: { report: string }) {
 }
 
 export function ResultVersion({
-  version: { items, report },
+  version: { items, report, images },
   label,
   headingLevel,
 }: {
@@ -57,6 +58,7 @@ export function ResultVersion({
       <section className="flex flex-col gap-2">
         <Heading className="text-text text-sm font-semibold">{t('report')}</Heading>
         <ReportText report={report ?? ''} />
+        <ResultImages images={images} />
       </section>
     );
   }

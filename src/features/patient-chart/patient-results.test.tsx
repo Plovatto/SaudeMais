@@ -30,6 +30,7 @@ const result = (id: string, name: string): ExamResult => ({
     status: 'final',
     issuedAt: '2026-11-11T11:00:00.000Z',
     receivedAt: '2026-11-11T11:05:00.000Z',
+    images: [],
     items: [
       {
         name: 'Hemoglobina',

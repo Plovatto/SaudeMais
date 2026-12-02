@@ -7,7 +7,19 @@ describe('parseEnv', () => {
       apiUrl: 'https://api.example.com',
       analytics: { ga: false, clarity: false },
       assistant: true,
+      imageOrigin: null,
     });
+  });
+
+  it('reads the origin of the image storage and rejects a non-https one', () => {
+    const api = 'https://api.example.com';
+
+    expect(
+      parseEnv({ VITE_API_URL: api, VITE_IMAGE_STORAGE_URL: 'https://files.example.com/bucket' }).imageOrigin,
+    ).toBe('https://files.example.com');
+    expect(() =>
+      parseEnv({ VITE_API_URL: api, VITE_IMAGE_STORAGE_URL: 'http://files.example.com' }),
+    ).toThrow();
   });
 
   it('turns the assistant off only when asked to', () => {

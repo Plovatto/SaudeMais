@@ -27,6 +27,11 @@
   },
   "referenceInline": "Referência: {{range}}",
   "report": "Laudo",
+  "images": {
+    "title": "Imagens do exame",
+    "open": "Ampliar imagem: {{description}}",
+    "note": "Imagens ilustrativas de demonstração, geradas por código; não são exames reais."
+  },
   "examItems": "Itens do exame",
   "versionItems": "Itens da versão {{version}}",
   "version": "Versão {{version}}",

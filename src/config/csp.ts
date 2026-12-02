@@ -18,7 +18,11 @@ const GA_IMG = ['https://www.google-analytics.com', 'https://www.googletagmanage
 const CLARITY_SCRIPT = ['https://www.clarity.ms', 'https://scripts.clarity.ms'];
 const CLARITY_CONNECT = ['https://*.clarity.ms', 'https://c.bing.com'];
 
-export function buildCsp(apiUrl: string, analytics: CspAnalytics = { ga: false, clarity: false }): string {
+export function buildCsp(
+  apiUrl: string,
+  analytics: CspAnalytics = { ga: false, clarity: false },
+  imageOrigin: string | null = null,
+): string {
   const api = new URL(apiUrl);
   if (api.protocol !== 'https:' && !isLocalHttp(api)) {
     throw new Error('VITE_API_URL must use https in production builds, except on this machine');
@@ -36,6 +40,7 @@ export function buildCsp(apiUrl: string, analytics: CspAnalytics = { ga: false, 
   const images = [
     "'self'",
     'data:',
+    ...(imageOrigin ? [imageOrigin] : []),
     ...(analytics.ga ? GA_IMG : []),
     ...(analytics.clarity ? CLARITY_CONNECT : []),
   ];

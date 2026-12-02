@@ -41,6 +41,16 @@ describe('buildCsp', () => {
     expect(both.get('connect-src')?.[0]).toBe('https://api.example.com');
   });
 
+  it('lets images load from the image storage only when one is configured', () => {
+    const withStorage = directives(
+      buildCsp('https://api.example.com', undefined, 'https://files.example.com'),
+    );
+
+    expect(policy.get('img-src')).toEqual(["'self'", 'data:']);
+    expect(withStorage.get('img-src')).toEqual(["'self'", 'data:', 'https://files.example.com']);
+    expect(withStorage.get('connect-src')).toEqual(['https://api.example.com']);
+  });
+
   it('restricts base URL and form targets to the site', () => {
     expect(policy.get('base-uri')).toEqual(["'self'"]);
     expect(policy.get('form-action')).toEqual(["'self'"]);
