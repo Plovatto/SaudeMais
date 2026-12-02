@@ -1,7 +1,9 @@
-import type { RouteObject } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { createMemoryRouter, type RouteObject } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROUTE_SEGMENTS } from '@config/route-segments';
 import { canonicalPath, LANGUAGE_PREFIX, localizedPath } from '@config/site';
+import { SESSION_STORAGE_KEY } from '@lib/auth/token-store';
+import { LANGUAGE_STORAGE_KEY } from '@lib/i18n';
 import { routes } from './routes';
 
 function patterns(list: readonly RouteObject[], parent = ''): string[] {
@@ -48,5 +50,34 @@ describe('localized routes', () => {
 
   it('goes from every Portuguese route to English and back', () => {
     for (const pattern of portuguese) expect(canonicalPath(localizedPath(pattern, 'en'))).toBe(pattern);
+  });
+});
+
+describe('first load before the translations are ready', () => {
+  afterEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+    window.history.replaceState(null, '', '/');
+  });
+
+  async function firstLoad(path: string) {
+    vi.resetModules();
+    sessionStorage.setItem(SESSION_STORAGE_KEY, 'A'.repeat(43));
+    window.history.replaceState(null, '', path);
+    const [{ routes: freshRoutes }, { i18n }] = await Promise.all([import('./routes'), import('@lib/i18n')]);
+    expect(i18n.isInitialized).toBeFalsy();
+    const router = createMemoryRouter(freshRoutes, { initialEntries: [path] });
+    await vi.waitFor(() => expect(router.state.initialized).toBe(true));
+    return router.state.location.pathname;
+  }
+
+  it('keeps a signed-in English address in English', async () => {
+    expect(await firstLoad('/en/patient')).toBe('/en/patient');
+  });
+
+  it('sends a Portuguese address to English when the stored language is English', async () => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+
+    expect(await firstLoad('/paciente/agendamentos')).toBe('/en/patient/bookings');
   });
 });

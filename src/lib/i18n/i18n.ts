@@ -3,7 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import { setLanguageProvider } from '@lib/api/api-fetch';
 import { setIntlSource } from '@lib/intl';
 import { withViewTransition } from '@lib/view-transition';
-import { DEFAULT_LANGUAGE, HTML_LANG, isLanguage, LANGUAGES, type Language } from './language';
+import { HTML_LANG, isLanguage, LANGUAGES, type Language } from './language';
 import { detectLanguage, LANGUAGE_STORAGE_KEY, storeLanguage } from './language-storage';
 
 type Translations = { default: ResourceKey };
@@ -35,7 +35,7 @@ const backend: BackendModule = {
 export const i18n = createInstance();
 
 export function currentLanguage(): Language {
-  return isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : DEFAULT_LANGUAGE;
+  return isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : detectLanguage();
 }
 
 setLanguageProvider(currentLanguage);
