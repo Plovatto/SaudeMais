@@ -1,3 +1,5 @@
+import type { AddressSearch } from './viacep';
+
 export const queryKeys = {
   health: ['health'] as const,
   session: ['session'] as const,
@@ -100,5 +102,9 @@ export const queryKeys = {
     activeUnits: ['catalog', 'active-units'] as const,
     activeUnitsFor: (examTypeId: string) => ['catalog', 'active-units', examTypeId] as const,
     activeExamTypes: ['catalog', 'active-exam-types'] as const,
+  },
+  address: {
+    cep: (cep: string) => ['address', 'cep', cep] as const,
+    search: (params: AddressSearch) => ['address', 'search', params] as const,
   },
 };

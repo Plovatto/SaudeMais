@@ -4,7 +4,8 @@ import { LuCake, LuIdCard, LuLock, LuPersonStanding } from 'react-icons/lu';
 import { FormDropdown } from '@components/forms/FormFields';
 import { Input } from '@components/ui';
 import { SEXES, sexHints, sexLabels } from '@constants/sexes';
-import { caretAfterDigits, cpfDigits, formatCpf } from '@lib/cpf';
+import { cpfDigits, formatCpf } from '@lib/cpf';
+import { maskInput } from '@lib/input-mask';
 import { birthDateLimits } from '@lib/validation/account-fields';
 
 type IdentityField = 'cpf' | 'sex' | 'birthDate';
@@ -81,11 +82,7 @@ export function CpfInput({ registration, label, hint, error }: CpfInputProps) {
       error={error}
       {...registration}
       onChange={(event) => {
-        const input = event.target;
-        const typed = cpfDigits(input.value.slice(0, input.selectionStart ?? input.value.length)).length;
-        input.value = formatCpf(input.value);
-        const caret = caretAfterDigits(input.value, typed);
-        input.setSelectionRange(caret, caret);
+        maskInput(event.target, cpfDigits, formatCpf);
         void registration.onChange(event);
       }}
     />

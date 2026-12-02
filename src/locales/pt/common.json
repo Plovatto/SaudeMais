@@ -173,5 +173,23 @@
     "pending": "Pendente",
     "pendingDoctor": "A confirmar"
   },
-  "specialtyWithRqe": "{{name}} (RQE {{rqe}})"
+  "specialtyWithRqe": "{{name}} (RQE {{rqe}})",
+  "address": {
+    "cep": "CEP",
+    "cepPlaceholder": "00000-000",
+    "cepHint": "Digite o CEP para preencher o endereço. Depois, acrescente o número.",
+    "cepNotFound": "CEP não encontrado. Confira os números ou busque pelo endereço.",
+    "cepFailed": "Não foi possível consultar o CEP agora. Preencha o endereço à mão.",
+    "dontKnowCep": "Não sei o CEP",
+    "searchTitle": "Buscar o CEP pelo endereço",
+    "searchDescription": "Escolha o estado e informe a cidade e a rua. Escolha um resultado para preencher o endereço.",
+    "uf": "Estado",
+    "ufPlaceholder": "UF",
+    "city": "Cidade",
+    "street": "Rua ou avenida",
+    "searchHint": "Informe ao menos 3 letras na cidade e na rua.",
+    "search": "Buscar",
+    "results": "Endereços encontrados",
+    "noResults": "Nenhum endereço encontrado. Tente outro nome de rua."
+  }
 }

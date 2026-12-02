@@ -17,6 +17,7 @@ const GA_CONNECT = [
 const GA_IMG = ['https://www.google-analytics.com', 'https://www.googletagmanager.com'];
 const CLARITY_SCRIPT = ['https://www.clarity.ms', 'https://scripts.clarity.ms'];
 const CLARITY_CONNECT = ['https://*.clarity.ms', 'https://c.bing.com'];
+const CEP_CONNECT = ['https://viacep.com.br'];
 
 export function buildCsp(
   apiUrl: string,
@@ -34,6 +35,7 @@ export function buildCsp(
   ];
   const connections = [
     api.origin,
+    ...CEP_CONNECT,
     ...(analytics.ga ? GA_CONNECT : []),
     ...(analytics.clarity ? CLARITY_CONNECT : []),
   ];
