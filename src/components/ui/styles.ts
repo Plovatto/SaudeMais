@@ -114,6 +114,9 @@ export const pill = {
   base: 'min-h-9 rounded-full border px-3.5 text-[0.8125rem] font-semibold transition-colors duration-(--duration-fast) lg:min-h-8',
   selected: 'border-role-strong bg-role-strong text-on-role',
   idle: 'border-border-strong bg-surface text-text-secondary can-hover:border-role-strong can-hover:text-role-text',
+  thumb: 'rounded-full border border-role-strong bg-role-strong',
+  onThumb:
+    'relative z-2 border-transparent bg-transparent text-on-role forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none',
 };
 
 export const segment = {

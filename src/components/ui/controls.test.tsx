@@ -2,7 +2,6 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { CASCADE_ENTER } from '@lib/cascade';
 import { MOTION_EASE, MOTION_MS, MOTION_QUERY } from '@lib/motion';
 import { stubMatchMedia } from '@/test/match-media';
 import { Button } from './Button';
@@ -13,6 +12,7 @@ import { Popover } from './Popover';
 import { RadioChips } from './RadioChips';
 import { SectionCard } from './SectionCard';
 import { Switch } from './Switch';
+import { swapEnter, swapExit } from './swap-motion';
 import { TabPanel, Tabs } from './Tabs';
 import { TOAST_DURATION_MS, ToastProvider } from './ToastProvider';
 import { useToast } from './useToast';
@@ -162,10 +162,10 @@ describe('Tabs', () => {
     expect(screen.getByRole('tabpanel', { name: 'Confirmadas' })).toHaveTextContent('Conteúdo confirmadas');
   });
 
-  it('cross-fades the panel when the tab changes but not on the first render', async () => {
+  it('slides the panel in from the side of the chosen tab but not on the first render', async () => {
     stubMatchMedia((query) => query === MOTION_QUERY);
     const animate = vi.fn((_frames: Keyframe[], _options: KeyframeAnimationOptions) => ({
-      finished: new Promise<void>(() => undefined),
+      finished: Promise.resolve(),
     }));
     Object.defineProperty(HTMLElement.prototype, 'animate', { value: animate, configurable: true });
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 320, 40));
@@ -177,14 +177,50 @@ describe('Tabs', () => {
 
     await waitFor(() =>
       expect(animate).toHaveBeenCalledWith(
-        CASCADE_ENTER,
-        expect.objectContaining({ duration: MOTION_MS.cascade, easing: MOTION_EASE.out }),
+        swapEnter(1),
+        expect.objectContaining({ duration: MOTION_MS.slow, easing: MOTION_EASE.out }),
       ),
     );
-    const entered = animate.mock.calls.findIndex(([frames]) => frames === CASCADE_ENTER);
+    const entered = animate.mock.calls.findIndex(
+      ([frames]) => frames[0]?.transform === swapEnter(1)[0]?.transform,
+    );
     expect(animate.mock.contexts[entered]).toBe(screen.getByRole('tabpanel'));
+    expect(animate).toHaveBeenCalledWith(swapExit(1), expect.anything());
+
+    await user.click(screen.getByRole('tab', { name: 'Confirmadas' }));
+
+    await waitFor(() => expect(animate).toHaveBeenCalledWith(swapEnter(-1), expect.anything()));
     Reflect.deleteProperty(HTMLElement.prototype, 'animate');
     vi.restoreAllMocks();
+  });
+
+  it('glides one selected background between chip tabs', async () => {
+    const user = userEvent.setup();
+    function Chips() {
+      const [tab, setTab] = useState<'hoje' | 'semana'>('hoje');
+      return (
+        <Tabs
+          id="periodo"
+          label="Período"
+          variant="chip"
+          value={tab}
+          onValueChange={setTab}
+          items={[
+            { value: 'hoje', label: 'Hoje' },
+            { value: 'semana', label: 'Semana' },
+          ]}
+        />
+      );
+    }
+    render(<Chips />);
+    const list = screen.getByRole('tablist', { name: 'Período' });
+
+    expect(list.querySelectorAll('[data-tab-indicator]')).toHaveLength(1);
+    expect(screen.getByRole('tab', { name: 'Hoje' })).toHaveClass('bg-transparent', 'text-on-role');
+    await user.click(screen.getByRole('tab', { name: 'Semana' }));
+    expect(screen.getByRole('tab', { name: 'Semana' })).toHaveClass('bg-transparent');
+    expect(screen.getByRole('tab', { name: 'Hoje' })).toHaveClass('bg-surface');
+    expect(list.querySelectorAll('[data-tab-indicator]')).toHaveLength(1);
   });
 
   it('keeps a single tab stop and moves with the arrow keys', async () => {

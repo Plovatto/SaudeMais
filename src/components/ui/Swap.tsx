@@ -2,7 +2,7 @@ import { Component, createRef, type ReactNode } from 'react';
 import { cascade } from '@lib/cascade';
 import { cx } from '@lib/cx';
 import { MOTION_EASE, MOTION_MS, motionAllowed } from '@lib/motion';
-import { SWAP_ENTER, SwapHoldContext } from './swap-motion';
+import { SWAP_ENTER, SwapHoldContext, swapEnter, swapExit } from './swap-motion';
 
 interface Ghost {
   node: HTMLElement;
@@ -18,12 +18,14 @@ interface Shown {
 
 interface Snapshot {
   ghosts: Ghost[];
+  direction: number;
 }
 
 export interface SwapProps {
   state: string;
   waiting?: boolean;
   flat?: boolean;
+  direction?: (from: string, to: string) => number;
   children: ReactNode;
 }
 
@@ -33,18 +35,31 @@ function host(box: HTMLElement): HTMLElement | null {
   return parent;
 }
 
-const anchored = new WeakMap<HTMLElement, number>();
+const holds = new WeakMap<HTMLElement, Map<string, number>>();
 
-function anchor(parent: HTMLElement) {
-  const count = anchored.get(parent) ?? 0;
-  if (count === 0 && getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
-  anchored.set(parent, count + 1);
+function holdStyle(
+  parent: HTMLElement,
+  property: string,
+  value: string,
+  needed: (style: CSSStyleDeclaration) => boolean,
+) {
+  const counts = holds.get(parent) ?? new Map<string, number>();
+  holds.set(parent, counts);
+  const count = counts.get(property) ?? 0;
+  if (count === 0 && needed(getComputedStyle(parent))) parent.style.setProperty(property, value);
+  counts.set(property, count + 1);
   return () => {
-    const left = (anchored.get(parent) ?? 1) - 1;
-    anchored.set(parent, left);
-    if (left === 0) parent.style.removeProperty('position');
+    const left = (counts.get(property) ?? 1) - 1;
+    counts.set(property, left);
+    if (left === 0) parent.style.removeProperty(property);
   };
 }
+
+const anchor = (parent: HTMLElement) =>
+  holdStyle(parent, 'position', 'relative', (style) => style.position === 'static');
+
+const clipX = (parent: HTMLElement) =>
+  holdStyle(parent, 'overflow-x', 'clip', (style) => style.overflowX === 'visible');
 
 function capture(box: HTMLElement): Ghost[] {
   const parent = host(box);
@@ -67,7 +82,7 @@ function capture(box: HTMLElement): Ghost[] {
     .filter(({ rect }) => rect.width > 0 && rect.height > 0);
 }
 
-function float({ node, rect, top, left }: Ghost, box: HTMLElement) {
+function float({ node, rect, top, left }: Ghost, box: HTMLElement, direction: number) {
   const parent = host(box);
   if (!parent) return;
   node.dataset.ghost = '';
@@ -87,7 +102,7 @@ function float({ node, rect, top, left }: Ghost, box: HTMLElement) {
   });
   const release = anchor(parent);
   box.append(node);
-  const fade = node.animate([{ opacity: 1 }, { opacity: 0 }], {
+  const fade = node.animate(swapExit(direction), {
     duration: MOTION_MS.baseExit,
     easing: MOTION_EASE.out,
     fill: 'both',
@@ -97,6 +112,30 @@ function float({ node, rect, top, left }: Ghost, box: HTMLElement) {
     release();
   };
   fade.finished.then(remove, remove);
+}
+
+const entering = (box: HTMLElement) =>
+  [...box.children].filter(
+    (child): child is HTMLElement => child instanceof HTMLElement && !child.hasAttribute('data-ghost'),
+  );
+
+function fadeIn(box: HTMLElement) {
+  entering(box).forEach((node) =>
+    node.animate(SWAP_ENTER, { duration: MOTION_MS.base, easing: MOTION_EASE.out, fill: 'backwards' }),
+  );
+}
+
+function slideIn(box: HTMLElement, direction: number) {
+  const parent = host(box);
+  const release = parent ? clipX(parent) : () => undefined;
+  const slides = entering(box).map((node) =>
+    node.animate(swapEnter(direction), {
+      duration: MOTION_MS.slow,
+      easing: MOTION_EASE.out,
+      fill: 'backwards',
+    }),
+  );
+  Promise.allSettled(slides.map((slide) => slide.finished)).then(release, release);
 }
 
 export class Swap extends Component<SwapProps> {
@@ -119,26 +158,18 @@ export class Swap extends Component<SwapProps> {
     const box = this.box.current;
     if (!box || this.last === this.shown().state || !motionAllowed() || typeof box.animate !== 'function')
       return null;
-    return { ghosts: previous.waiting ? [] : capture(box) };
+    const direction = Math.sign(this.props.direction?.(this.last, this.shown().state) ?? 0);
+    return { ghosts: previous.waiting ? [] : capture(box), direction };
   }
 
   override componentDidUpdate(_props: Readonly<SwapProps>, _state: unknown, snapshot: Snapshot | null) {
     this.last = this.shown().state;
     const box = this.box.current;
     if (!box || !snapshot) return;
-    if (this.props.flat) this.fadeIn(box);
+    if (snapshot.direction !== 0) slideIn(box, snapshot.direction);
+    else if (this.props.flat) fadeIn(box);
     else cascade(box);
-    snapshot.ghosts.forEach((ghost) => float(ghost, box));
-  }
-
-  private fadeIn(box: HTMLElement) {
-    [...box.children]
-      .filter(
-        (child): child is HTMLElement => child instanceof HTMLElement && !child.hasAttribute('data-ghost'),
-      )
-      .forEach((node) =>
-        node.animate(SWAP_ENTER, { duration: MOTION_MS.base, easing: MOTION_EASE.out, fill: 'backwards' }),
-      );
+    snapshot.ghosts.forEach((ghost) => float(ghost, box, snapshot.direction));
   }
 
   override render() {
