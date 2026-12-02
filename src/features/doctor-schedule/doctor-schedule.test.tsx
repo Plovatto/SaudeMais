@@ -143,7 +143,9 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
     expect(monday.getByText('Ativo')).toBeInTheDocument();
     expect(monday.getByText(/08:00–12:00/).closest('p')).toHaveTextContent('08:00–12:00 · 4 h');
     const tuesday = await sectionOf('Terça-feira');
-    expect(tuesday.getByText(/08:00–12:00/).closest('p')).toHaveTextContent('08:00–12:00 e 13:00–17:00 · 8 h');
+    expect(tuesday.getByText(/08:00–12:00/).closest('p')).toHaveTextContent(
+      '08:00–12:00 e 13:00–17:00 · 8 h',
+    );
     const saturday = await sectionOf('Sábado');
     expect(saturday.getByRole('switch', { name: 'Atender aos sábados' })).toHaveAttribute(
       'aria-checked',
@@ -255,7 +257,9 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
       '18:00',
     );
 
-    expect(monday.getByText(/08:00–12:00/).closest('p')).toHaveTextContent('08:00–12:00 e 12:00–18:00 · 10 h');
+    expect(monday.getByText(/08:00–12:00/).closest('p')).toHaveTextContent(
+      '08:00–12:00 e 12:00–18:00 · 10 h',
+    );
     expect(screen.queryByText('Seus horários')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Salvar horários' }));
 
@@ -380,7 +384,9 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
     });
     const { user } = renderApp(PAGE);
     const tuesday = await sectionOf('Terça-feira');
-    expect(tuesday.getByText(/08:00–12:00/).closest('p')).toHaveTextContent('08:00–12:00 e 13:00–17:00 · 8 h');
+    expect(tuesday.getByText(/08:00–12:00/).closest('p')).toHaveTextContent(
+      '08:00–12:00 e 13:00–17:00 · 8 h',
+    );
     await user.click((await sectionOf('Sábado')).getByRole('switch', { name: 'Atender aos sábados' }));
 
     await user.click(saveButton());
