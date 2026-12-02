@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
+import { HomeColumns } from '@components/layout/HomeColumns';
 import { countDelta, rateDelta } from '@components/reports/report-deltas';
 import {
   AnimatedNumber,
@@ -207,23 +208,30 @@ function InsightGroups({ tiles }: { tiles: readonly Tile[] }) {
   const { t } = useTranslation('doctorInsights');
   const pick = (keys: readonly string[]) => tiles.filter((tile) => keys.includes(tile.key));
   return (
-    <>
-      {pick(HEADLINE_KEYS).map(({ key, ...tile }) => (
-        <StatTile key={key} {...tile} />
-      ))}
-      <div className="grid grid-cols-2 gap-3 lg:gap-4">
-        {pick(VOLUME_KEYS).map(({ key, ...tile }) => (
-          <StatTile key={key} {...tile} />
-        ))}
-      </div>
-      <SectionCard title={t('attention')} flush>
-        <div className="divide-border divide-y">
-          {pick(ATTENTION_KEYS).map(({ key, ...tile }) => (
-            <InsightRow key={key} {...tile} />
+    <HomeColumns
+      stretch
+      main={
+        <>
+          {pick(HEADLINE_KEYS).map(({ key, ...tile }) => (
+            <StatTile key={key} {...tile} />
           ))}
-        </div>
-      </SectionCard>
-    </>
+          <div className="grid flex-1 grid-cols-2 gap-4 lg:gap-5">
+            {pick(VOLUME_KEYS).map(({ key, ...tile }) => (
+              <StatTile key={key} {...tile} />
+            ))}
+          </div>
+        </>
+      }
+      side={
+        <SectionCard title={t('attention')} flush>
+          <div className="divide-border divide-y">
+            {pick(ATTENTION_KEYS).map(({ key, ...tile }) => (
+              <InsightRow key={key} {...tile} />
+            ))}
+          </div>
+        </SectionCard>
+      }
+    />
   );
 }
 

@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryRouter } from 'react-router';
 import { appointment, PAST } from '@/test/doctor-fixtures';
@@ -86,14 +87,19 @@ function serveDoctor(
 
 afterEach(() => vi.restoreAllMocks());
 
+const openIssued = async (user: UserEvent) =>
+  user.click(await screen.findByRole('button', { name: 'Documentos emitidos' }));
+
 describe('DocumentsSection', { timeout: 15_000 }, () => {
   it('lists the issued documents and issues a prescription with the medications written', async () => {
     const { calls } = serveDoctor([prescription('d1')]);
     const { user } = renderSection();
 
+    await openIssued(user);
     expect(await screen.findByText('DOC-7F3K2Q')).toBeVisible();
     expect(screen.getByText(/Emitido em 10\/01\/2020, 10:20/)).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Receita' }));
+    await user.keyboard('{Escape}');
+    await user.click(await screen.findByRole('button', { name: 'Receita' }));
     const sheet = within(await screen.findByRole('dialog', { name: 'Nova receita' }));
     await user.click(sheet.getByRole('button', { name: 'Emitir receita' }));
     expect(await sheet.findByText('Informe o medicamento, com até 120 caracteres.')).toBeVisible();
@@ -185,6 +191,7 @@ describe('DocumentsSection', { timeout: 15_000 }, () => {
     ]);
     const { user } = renderSection();
 
+    await openIssued(user);
     expect(await screen.findByText('Receita de antimicrobiano')).toBeVisible();
     expect(screen.getByText('Assinado digitalmente')).toBeVisible();
     expect(screen.getByText('Aguardando assinatura')).toBeVisible();
@@ -250,6 +257,7 @@ describe('DocumentsSection', { timeout: 15_000 }, () => {
     const { calls } = serveDoctor([prescription('d1')]);
     const { user } = renderSection();
 
+    await openIssued(user);
     await user.click(await screen.findByRole('button', { name: 'Revogar Receita DOC-7F3K2Q' }));
     const dialog = within(await screen.findByRole('dialog', { name: 'Revogar documento' }));
     await user.click(dialog.getByRole('button', { name: 'Revogar' }));
@@ -279,7 +287,9 @@ describe('PatientDocuments', { timeout: 15_000 }, () => {
       },
     );
 
-    expect(await screen.findByText('Dra. Helena Duarte · 10/01/2020, 10:20')).toBeVisible();
+    await openIssued(user);
+    expect(await screen.findByText('Dra. Helena Duarte')).toBeVisible();
+    expect(screen.getByText('Emitido em 10/01/2020, 10:20')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Baixar Receita em PDF' }));
 
     await waitFor(() => expect(click).toHaveBeenCalledOnce());
@@ -301,10 +311,12 @@ describe('PatientDocuments', { timeout: 15_000 }, () => {
         ]),
       }),
     });
-    renderRouter(createMemoryRouter([{ path: '/', element: <PatientDocuments bookingId="a1" /> }]), {
-      signedInAs: ['patient'],
-    });
+    const { user } = renderRouter(
+      createMemoryRouter([{ path: '/', element: <PatientDocuments bookingId="a1" /> }]),
+      { signedInAs: ['patient'] },
+    );
 
+    await openIssued(user);
     expect(await screen.findByText('Receita de controle especial')).toBeVisible();
     expect(screen.getByText('Disponível para baixar depois da assinatura digital.')).toBeVisible();
     expect(
