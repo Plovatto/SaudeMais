@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LOADER_DELAY_MS, LOADER_MIN_MS } from '@hooks/useDelayedLoading';
+import { CASCADE_ENTER } from '@lib/cascade';
 import { MOTION_MS, MOTION_QUERY } from '@lib/motion';
 import { stubMatchMedia } from '@/test/match-media';
 import { AnimatedList } from './AnimatedList';
@@ -10,7 +11,7 @@ import { Loaded } from './Loaded';
 import { Reveal } from './Reveal';
 import { StatusChip } from './StatusChip';
 import { SuccessCheck } from './SuccessCheck';
-import { SWAP_ENTER, SwapHoldContext } from './swap-motion';
+import { SwapHoldContext } from './swap-motion';
 
 beforeEach(() => {
   stubMatchMedia((query) => query === MOTION_QUERY);
@@ -103,7 +104,7 @@ describe('Loaded', () => {
     expect(ghost).toHaveTextContent('Carregando');
     expect(ghost).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByText('Carregando').closest('[data-ghost]')).toBe(ghost);
-    expect(animate).toHaveBeenCalledWith(SWAP_ENTER, expect.anything());
+    expect(animate).toHaveBeenCalledWith(CASCADE_ENTER, expect.anything());
     expect(animate).toHaveBeenCalledWith([{ opacity: 1 }, { opacity: 0 }], expect.anything());
   });
 

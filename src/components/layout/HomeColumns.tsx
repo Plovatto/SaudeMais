@@ -22,10 +22,14 @@ export function HomeColumns({
   const grid = useRef<HTMLDivElement>(null);
   useLevelColumns(grid);
   return (
-    <div className="@container/home">
+    <div data-cascade className="@container/home">
       <div ref={grid} className={cx(columns, stretch ? 'items-stretch' : 'items-start')}>
-        <div className={column}>{main}</div>
-        <div className={column}>{side}</div>
+        <div data-cascade className={column}>
+          {main}
+        </div>
+        <div data-cascade className={column}>
+          {side}
+        </div>
       </div>
     </div>
   );

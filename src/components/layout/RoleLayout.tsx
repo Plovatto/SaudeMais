@@ -11,10 +11,12 @@ import { BottomNav } from './BottomNav';
 import { MainContent, SkipLink } from './MainContent';
 import { NavProgress } from './NavProgress';
 import { PageHold } from './PageHold';
+import { PageShell } from './PageShell';
 import { RoleSurface } from './RoleSurface';
 import { useAreaRole } from './route-handle';
 import { Sidebar } from './Sidebar';
 import { Masthead, TopBar } from './TopBars';
+import { useNavDirection } from './useNavDirection';
 import { useNavItems } from './useNavItems';
 
 const AssistantWidget = lazy(async () => ({
@@ -28,6 +30,7 @@ export function RoleLayout() {
   const page = currentPage(area, pathname);
   const flow = page?.flow === true;
   const pageKey = page ? `${area.base}/${page.path}` : pathname;
+  useNavDirection(page, pageKey);
   const dock = usePresence(!flow, MOTION_MS.slowExit);
   return (
     <RoleSurface role={area.role} className="flex">
@@ -47,11 +50,11 @@ export function RoleLayout() {
         >
           <AnnouncementBanner role={area.role} />
           <ViewTransition key={pageKey} enter="page" exit="page" default="none">
-            <div data-shell>
+            <PageShell>
               <PageHold>
                 <Outlet />
               </PageHold>
-            </div>
+            </PageShell>
           </ViewTransition>
         </MainContent>
       </div>

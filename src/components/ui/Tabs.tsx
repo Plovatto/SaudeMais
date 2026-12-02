@@ -50,8 +50,14 @@ const INDICATOR_WIDTH = 32;
 
 interface IndicatorBox {
   left: number;
+  top: number;
+  width: number;
+  height: number;
   animate: boolean;
 }
+
+const sameBox = (a: IndicatorBox, b: Omit<IndicatorBox, 'animate'>) =>
+  a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
 
 function useIndicator(listRef: RefObject<HTMLDivElement | null>, value: string, enabled: boolean) {
   const [box, setBox] = useState<IndicatorBox | null>(null);
@@ -59,9 +65,14 @@ function useIndicator(listRef: RefObject<HTMLDivElement | null>, value: string, 
     const tab = listRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     setBox((previous) => {
       if (!tab) return null;
-      const left = tab.offsetLeft + (tab.offsetWidth - INDICATOR_WIDTH) / 2;
-      if (previous && previous.left === left) return previous;
-      return { left, animate: previous !== null };
+      const next = {
+        left: tab.offsetLeft,
+        top: tab.offsetTop,
+        width: tab.offsetWidth,
+        height: tab.offsetHeight,
+      };
+      if (previous && sameBox(previous, next)) return previous;
+      return { ...next, animate: previous !== null };
     });
   }, [listRef]);
 
@@ -93,7 +104,22 @@ function LineIndicator({ box }: { box: IndicatorBox }) {
         'bg-role-strong pointer-events-none absolute bottom-0 h-0.5 rounded-full forced-color-adjust-none forced-colors:bg-[Highlight]',
         box.animate && 'transition-[left] duration-(--duration-base) ease-in-out',
       )}
-      style={{ left: box.left, width: INDICATOR_WIDTH }}
+      style={{ left: box.left + (box.width - INDICATOR_WIDTH) / 2, width: INDICATOR_WIDTH }}
+    />
+  );
+}
+
+function ChipIndicator({ box }: { box: IndicatorBox }) {
+  return (
+    <span
+      aria-hidden
+      data-tab-indicator
+      className={cx(
+        pill.thumb,
+        'pointer-events-none absolute z-1 forced-color-adjust-none forced-colors:bg-[Highlight]',
+        box.animate && 'transition-[left,top,width,height] duration-(--duration-base) ease-in-out',
+      )}
+      style={{ left: box.left, top: box.top, width: box.width, height: box.height }}
     />
   );
 }
@@ -108,7 +134,7 @@ export function Tabs<T extends string>({
   className,
 }: TabsProps<T>) {
   const listRef = useRef<HTMLDivElement>(null);
-  const indicator = useIndicator(listRef, value, variant === 'line');
+  const indicator = useIndicator(listRef, value, variant === 'line' || variant === 'chip');
   const fade = useScrollFade(
     listRef,
     variant === 'chip' || variant === 'line',
@@ -143,13 +169,14 @@ export function Tabs<T extends string>({
       data-fade={fade}
       className={cx(
         'flex',
-        variant === 'line' && 'relative',
+        (variant === 'line' || variant === 'chip') && 'relative',
         (variant === 'chip' || variant === 'line') && scrollFadeClass,
         listLayout[variant],
         className,
       )}
     >
       {variant === 'line' && indicator && <LineIndicator box={indicator} />}
+      {variant === 'chip' && indicator && <ChipIndicator box={indicator} />}
       {items.map((item) => {
         const selected = item.value === value;
         const tab = {
@@ -205,7 +232,7 @@ export function Tabs<T extends string>({
             className={cx(
               pill.base,
               variant === 'chip' ? 'inline-flex shrink-0 items-center gap-2 whitespace-nowrap' : 'flex-1',
-              selected ? pill.selected : pill.idle,
+              selected ? (variant === 'chip' ? pill.onThumb : pill.selected) : pill.idle,
             )}
           >
             {item.label}
@@ -231,9 +258,18 @@ export interface TabPanelProps {
   className?: string;
 }
 
+function tabOrder(tabsId: string) {
+  return (from: string, to: string) => {
+    const previous = document.getElementById(tabId(tabsId, from));
+    const next = document.getElementById(tabId(tabsId, to));
+    if (!previous || !next || previous === next) return 0;
+    return previous.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : -1;
+  };
+}
+
 export function TabPanel({ tabsId, value, children, className }: TabPanelProps) {
   return (
-    <Swap state={value}>
+    <Swap state={value} direction={tabOrder(tabsId)}>
       <div
         id={panelId(tabsId, value)}
         role="tabpanel"
