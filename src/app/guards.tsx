@@ -49,7 +49,7 @@ export function RequireSession() {
   const session = useSession();
   useSyncLanguagePreference(session.status === 'authenticated' ? session.user : undefined);
   return (
-    <Swap state={session.status}>
+    <Swap state={session.status} flat>
       <SessionGate />
     </Swap>
   );
@@ -94,7 +94,7 @@ function PublicGate() {
 
 export function PublicOnly() {
   return (
-    <Swap state={useSession().status}>
+    <Swap state={useSession().status} flat>
       <PublicGate />
     </Swap>
   );

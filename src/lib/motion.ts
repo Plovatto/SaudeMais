@@ -10,12 +10,17 @@ export const MOTION_MS = {
   slowExit: 240,
   spring: 360,
   intro: 600,
+  cascade: 520,
+  cascadeStep: 55,
 } as const;
 
 export const MOTION_SHIFT = {
   sm: 4,
   md: 8,
+  lg: 14,
 } as const;
+
+export const MOTION_BLUR = 4;
 
 export const MOTION_EASE = {
   out: 'cubic-bezier(0.23, 1, 0.32, 1)',

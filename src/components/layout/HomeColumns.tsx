@@ -14,10 +14,14 @@ export function HomeColumns({ main, side }: { main: ReactNode; side: ReactNode }
   const grid = useRef<HTMLDivElement>(null);
   useLevelColumns(grid);
   return (
-    <div className="@container/home">
+    <div data-cascade className="@container/home">
       <div ref={grid} className={columns}>
-        <div className={column}>{main}</div>
-        <div className={column}>{side}</div>
+        <div data-cascade className={column}>
+          {main}
+        </div>
+        <div data-cascade className={column}>
+          {side}
+        </div>
       </div>
     </div>
   );
