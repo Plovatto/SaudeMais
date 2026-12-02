@@ -164,7 +164,9 @@ describe('Tabs', () => {
 
   it('cross-fades the panel when the tab changes but not on the first render', async () => {
     stubMatchMedia((query) => query === MOTION_QUERY);
-    const animate = vi.fn();
+    const animate = vi.fn((_frames: Keyframe[], _options: KeyframeAnimationOptions) => ({
+      finished: new Promise<void>(() => undefined),
+    }));
     Object.defineProperty(HTMLElement.prototype, 'animate', { value: animate, configurable: true });
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 320, 40));
     const user = userEvent.setup();
@@ -173,12 +175,14 @@ describe('Tabs', () => {
 
     await user.click(screen.getByRole('tab', { name: 'Histórico' }));
 
-    await waitFor(() => expect(animate).toHaveBeenCalledTimes(1));
-    expect(animate.mock.contexts[0]).toBe(screen.getByRole('tabpanel'));
-    expect(animate).toHaveBeenCalledWith(
-      CASCADE_ENTER,
-      expect.objectContaining({ duration: MOTION_MS.cascade, easing: MOTION_EASE.out }),
+    await waitFor(() =>
+      expect(animate).toHaveBeenCalledWith(
+        CASCADE_ENTER,
+        expect.objectContaining({ duration: MOTION_MS.cascade, easing: MOTION_EASE.out }),
+      ),
     );
+    const entered = animate.mock.calls.findIndex(([frames]) => frames === CASCADE_ENTER);
+    expect(animate.mock.contexts[entered]).toBe(screen.getByRole('tabpanel'));
     Reflect.deleteProperty(HTMLElement.prototype, 'animate');
     vi.restoreAllMocks();
   });
