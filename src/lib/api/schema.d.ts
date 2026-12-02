@@ -6229,6 +6229,7 @@ export interface components {
              */
             token: string;
         };
+        /** @example en-US,en;q=0.9 */
         AcceptLanguage: string;
         AttendanceTokenRequest: {
             /**

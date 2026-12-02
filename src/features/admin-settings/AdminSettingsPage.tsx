@@ -24,14 +24,7 @@ import { UnitsSection } from './UnitsSection';
 const BASE = '/admin/configuracoes';
 const TABS_ID = 'admin-settings';
 
-const TABS = [
-  'agendamento',
-  'unidades',
-  'catalogo',
-  'integracoes',
-  'comunicados',
-  'fechamentos',
-] as const;
+const TABS = ['agendamento', 'unidades', 'catalogo', 'integracoes', 'comunicados', 'fechamentos'] as const;
 
 type TabValue = (typeof TABS)[number];
 
