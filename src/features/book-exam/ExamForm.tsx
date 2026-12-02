@@ -4,7 +4,6 @@ import type { TFunction } from 'i18next';
 import { useEffect, useEffectEvent } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
 import { LuClock, LuFlaskConical, LuMapPin } from 'react-icons/lu';
 import { BookingForm, fieldGrid, NotesCard, WhenCard } from '@components/booking-form/BookingForm';
 import { Reveal } from '@components/booking-form/Reveal';
@@ -14,6 +13,7 @@ import { useBookingForm } from '@components/booking-form/useBookingForm';
 import { Dropdown, FormAlert, InfoList, QueryError, Reveal as Presence, SectionCard } from '@components/ui';
 import { CARE_PARAMS } from '@constants/care-plan';
 import { useActiveExamTypes, useActiveUnits } from '@hooks/useActiveCatalog';
+import { useQueryParams } from '@hooks/useSearchParam';
 import { whenText } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
 import { examApi, type ExamBooking } from './exam-api';
@@ -35,7 +35,7 @@ function unitsPlaceholder(
 export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }) {
   const { t } = useTranslation(['booking', 'common', 'visitRecord']);
   const queryClient = useQueryClient();
-  const [params] = useSearchParams();
+  const [params] = useQueryParams();
   const examRequestId = params.get(CARE_PARAMS.examRequest) ?? '';
   const requestedType = params.get(CARE_PARAMS.examType) ?? '';
   const form = useForm({

@@ -48,6 +48,25 @@ export default defineConfig(
       ],
     },
   },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/hooks/useSearchParam.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'react-router',
+              importNames: ['useSearchParams'],
+              message:
+                'Use useQueryParams from @hooks/useSearchParam so query params follow the page language.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   { files: ['*.config.{js,ts}'], languageOptions: { globals: globals.node } },
   {
     files: ['e2e/**/*.ts'],

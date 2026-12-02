@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { areas, NOTIFICATIONS_PATH } from '@constants/areas';
 import { ROLE_SELECT_PATH } from '@lib/auth/return-to';
-import { ROUTE_SEGMENTS } from './route-segments';
+import { QUERY_NAMES, QUERY_VALUES, ROUTE_SEGMENTS } from './route-segments';
 import {
+  addressLanguage,
   canonicalPath,
+  canonicalSearchParams,
   localizedPath,
+  localizedSearchParams,
   pageTitle,
   pathLanguage,
   PRIVATE_PATHS,
@@ -53,7 +56,7 @@ describe('site pages', () => {
 
   it('translates the signed-in areas to English slugs under the language prefix and back', () => {
     expect(localizedPath('/paciente/agendamentos?aba=realizados', 'en')).toBe(
-      '/en/patient/bookings?aba=realizados',
+      '/en/patient/bookings?tab=past',
     );
     expect(localizedPath('/paciente/consultas/nova', 'en')).toBe('/en/patient/appointments/new');
     expect(localizedPath('/paciente/exames/novo', 'en')).toBe('/en/patient/exams/new');
@@ -62,7 +65,7 @@ describe('site pages', () => {
     );
     expect(localizedPath('/medico/pacientes/42/atendimentos', 'en')).toBe('/en/doctor/patients/42/visits');
     expect(localizedPath('/admin/configuracoes/unidades#x', 'en')).toBe('/en/admin/settings/units#x');
-    expect(localizedPath('/notificacoes?perfil=medico', 'en')).toBe('/en/notifications?perfil=medico');
+    expect(localizedPath('/notificacoes?perfil=medico', 'en')).toBe('/en/notifications?role=doctor');
     expect(localizedPath('/en/patient/appointments/new', 'pt')).toBe('/paciente/consultas/nova');
     expect(localizedPath('/en/patient/exams/new', 'pt')).toBe('/paciente/exames/novo');
     expect(localizedPath('/en/admin/users', 'en')).toBe('/en/admin/users');
@@ -87,6 +90,70 @@ describe('site pages', () => {
       expect(canonicalPath(localizedPath(path, 'en'))).toBe(path);
       expect(translateRoutePath(segment, 'pt')).toBe(segment);
     }
+  });
+
+  it('writes the query in the language of the address and reads it in both', () => {
+    expect(localizedPath('/login?destino=%2Fpaciente', 'en')).toBe('/en/login?returnTo=%2Fpaciente');
+    expect(localizedPath('/en/login?returnTo=%2Fpaciente', 'pt')).toBe('/login?destino=%2Fpaciente');
+    expect(localizedPath('/en/patient/bookings?tab=past&id=b1#x', 'pt')).toBe(
+      '/paciente/agendamentos?aba=realizados&id=b1#x',
+    );
+    expect(localizedPath('/admin/configuracoes?pagina-glossario=2&origem-glossario=padrao', 'en')).toBe(
+      '/en/admin/settings?glossary-page=2&glossary-origin=built-in',
+    );
+    expect(localizedPath('/admin/relatorios?pagina-ocupacao-medicos=3', 'en')).toBe(
+      '/en/admin/reports?occupancy-page-doctors=3',
+    );
+    expect(localizedPath('/medico/pacientes/1/exames?etapa=requested', 'pt')).toBe(
+      '/medico/pacientes/1/exames?etapa=pedidos',
+    );
+    expect(localizedPath('/medico/pacientes/1/exames?etapa=requested', 'en')).toBe(
+      '/en/doctor/patients/1/exams?stage=requested',
+    );
+    expect(localizedPath('/paciente?', 'en')).toBe('/en/patient');
+
+    const read = (search: string) => Object.fromEntries(canonicalSearchParams(new URLSearchParams(search)));
+    expect(read('tab=past&role=doctor&page=2')).toEqual({ aba: 'realizados', perfil: 'medico', pagina: '2' });
+    expect(read('aba=realizados&perfil=medico&pagina=2')).toEqual({
+      aba: 'realizados',
+      perfil: 'medico',
+      pagina: '2',
+    });
+    expect(read('etapa=pedidos').etapa).toBe('requested');
+    expect(read('state=to-confirm&returnTo=%2Fx')).toEqual({ situacao: 'a-confirmar', destino: '/x' });
+    expect(read('constructor=toString&busca=Ana')).toEqual({ constructor: 'toString', busca: 'Ana' });
+  });
+
+  it('keeps every query word reversible, so a link written in one language reads back in the other', () => {
+    const portuguese = Object.keys(QUERY_NAMES);
+    const english = Object.values(QUERY_NAMES);
+    expect(new Set(english).size).toBe(english.length);
+    for (const name of portuguese) {
+      const params = new URLSearchParams({ [name]: 'x' });
+      for (const language of ['pt', 'en'] as const) {
+        const written = localizedSearchParams(params, language);
+        expect([...canonicalSearchParams(written).keys()]).toEqual([name]);
+      }
+    }
+    for (const [name, values] of Object.entries(QUERY_VALUES)) {
+      const words = Object.entries(values).flatMap(([canonical, translations]) => [
+        canonical,
+        ...Object.values(translations).filter((word) => word !== canonical),
+      ]);
+      expect(new Set(words).size, name).toBe(words.length);
+      for (const canonical of Object.keys(values)) {
+        for (const language of ['pt', 'en'] as const) {
+          const written = localizedSearchParams(new URLSearchParams({ [name]: canonical }), language);
+          expect(canonicalSearchParams(written).get(name), `${name}=${canonical}`).toBe(canonical);
+        }
+      }
+    }
+  });
+
+  it('writes the query in the language of the address prefix', () => {
+    expect(addressLanguage('/en/patient')).toBe('en');
+    expect(addressLanguage('/paciente')).toBe('pt');
+    expect(addressLanguage('/login')).toBe('pt');
   });
 
   it('names the home after the brand and the other pages after their title', () => {

@@ -1,5 +1,5 @@
 import { DEFAULT_LANGUAGE, HTML_LANG, INTL_LOCALE, LANGUAGES, type Language } from '../lib/i18n/language';
-import { ROUTE_SEGMENTS } from './route-segments';
+import { QUERY_NAMES, QUERY_VALUES, ROUTE_SEGMENTS } from './route-segments';
 
 export const SITE_URL = 'https://saudemais.plovatto.dev';
 
@@ -9,35 +9,90 @@ export const ROBOTS_INDEXABLE = 'index, follow, max-image-preview:large, max-sni
 
 export const ROBOTS_BLOCKED = 'noindex, nofollow';
 
-const SEGMENT_ENTRIES = Object.entries(ROUTE_SEGMENTS);
+type Dictionary = Record<Language, ReadonlyMap<string, string>>;
 
-const TO_LANGUAGE: Record<Language, ReadonlyMap<string, string>> = {
-  pt: new Map(),
-  en: new Map(SEGMENT_ENTRIES),
-};
+interface Phrases {
+  separator: string;
+  length: number;
+  to: Dictionary;
+  from: Dictionary;
+}
 
-const FROM_LANGUAGE: Record<Language, ReadonlyMap<string, string>> = {
-  pt: new Map(),
-  en: new Map(SEGMENT_ENTRIES.map(([pt, en]) => [en, pt])),
-};
+function phrasesOf(words: Readonly<Record<string, string>>, separator: string): Phrases {
+  const entries = Object.entries(words);
+  return {
+    separator,
+    length: Math.max(1, ...entries.map(([phrase]) => phrase.split(separator).length)),
+    to: { pt: new Map(), en: new Map(entries) },
+    from: { pt: new Map(), en: new Map(entries.map(([pt, en]) => [en, pt])) },
+  };
+}
 
-const PHRASE_LENGTH = Math.max(...SEGMENT_ENTRIES.map(([phrase]) => phrase.split('/').length));
-
-function translateSegments(path: string, dictionary: ReadonlyMap<string, string>): string {
-  const segments = path.split('/');
+function translatePhrases(text: string, phrases: Phrases, dictionary: ReadonlyMap<string, string>): string {
+  const { separator } = phrases;
+  const words = text.split(separator);
   const translated: string[] = [];
-  for (let start = 0; start < segments.length;) {
-    let end = Math.min(start + PHRASE_LENGTH, segments.length);
-    while (end > start + 1 && !dictionary.has(segments.slice(start, end).join('/'))) end -= 1;
-    const phrase = segments.slice(start, end).join('/');
+  for (let start = 0; start < words.length;) {
+    let end = Math.min(start + phrases.length, words.length);
+    while (end > start + 1 && !dictionary.has(words.slice(start, end).join(separator))) end -= 1;
+    const phrase = words.slice(start, end).join(separator);
     translated.push(dictionary.get(phrase) ?? phrase);
     start = end;
   }
-  return translated.join('/');
+  return translated.join(separator);
 }
 
+const SEGMENTS = phrasesOf(ROUTE_SEGMENTS, '/');
+
+const PARAM_NAMES = phrasesOf(QUERY_NAMES, '-');
+
+const PARAM_VALUES: ReadonlyMap<string, ReadonlyMap<string, Partial<Record<Language, string>>>> = new Map(
+  Object.entries(QUERY_VALUES).map(([name, values]) => [name, new Map(Object.entries(values))]),
+);
+
 export const translateRoutePath = (path: string, language: Language) =>
-  translateSegments(path, TO_LANGUAGE[language]);
+  translatePhrases(path, SEGMENTS, SEGMENTS.to[language]);
+
+const canonicalParamName = (name: string) =>
+  LANGUAGES.reduce(
+    (current, language) => translatePhrases(current, PARAM_NAMES, PARAM_NAMES.from[language]),
+    name,
+  );
+
+function canonicalParamValue(name: string, value: string): string {
+  const values = PARAM_VALUES.get(name);
+  if (!values || values.has(value)) return value;
+  for (const [canonical, words] of values) if (Object.values(words).includes(value)) return canonical;
+  return value;
+}
+
+export function canonicalSearchParams(params: URLSearchParams): URLSearchParams {
+  const canonical = new URLSearchParams();
+  for (const [key, value] of params) {
+    const name = canonicalParamName(key);
+    canonical.append(name, canonicalParamValue(name, value));
+  }
+  return canonical;
+}
+
+export function localizedSearchParams(params: URLSearchParams, language: Language): URLSearchParams {
+  const localized = new URLSearchParams();
+  for (const [name, value] of canonicalSearchParams(params)) {
+    localized.append(
+      translatePhrases(name, PARAM_NAMES, PARAM_NAMES.to[language]),
+      PARAM_VALUES.get(name)?.get(value)?.[language] ?? value,
+    );
+  }
+  return localized;
+}
+
+function localizedSearch(rest: string, language: Language): string {
+  const hashAt = rest.indexOf('#');
+  const search = hashAt === -1 ? rest : rest.slice(0, hashAt);
+  const hash = hashAt === -1 ? '' : rest.slice(hashAt);
+  const params = search ? localizedSearchParams(new URLSearchParams(search), language).toString() : '';
+  return `${params ? `?${params}` : ''}${hash}`;
+}
 
 const localizedSlugs = (slug: string): Record<Language, string> => ({
   pt: translateRoutePath(slug, 'pt'),
@@ -116,8 +171,14 @@ export function pathLanguage(pathname: string): Language | undefined {
 export function canonicalPath(pathname: string): string {
   const language = prefixLanguage(pathname);
   if (!language) return pathname;
-  return translateSegments(pathname.slice(LANGUAGE_PREFIX[language].length) || '/', FROM_LANGUAGE[language]);
+  return translatePhrases(
+    pathname.slice(LANGUAGE_PREFIX[language].length) || '/',
+    SEGMENTS,
+    SEGMENTS.from[language],
+  );
 }
+
+export const addressLanguage = (pathname: string): Language => prefixLanguage(pathname) ?? DEFAULT_LANGUAGE;
 
 function languagePath(pathname: string, language: Language): string {
   const prefix = LANGUAGE_PREFIX[language];
@@ -129,7 +190,7 @@ export function localizedPath(path: string, language: Language): string {
   if (!path.startsWith('/')) return path;
   const query = path.search(/[?#]/);
   const pathname = query === -1 ? path : path.slice(0, query);
-  return `${languagePath(canonicalPath(pathname), language)}${path.slice(pathname.length)}`;
+  return `${languagePath(canonicalPath(pathname), language)}${localizedSearch(path.slice(pathname.length), language)}`;
 }
 
 export function alternateLinks(page: PublicPage): { hreflang: string; href: string }[] {

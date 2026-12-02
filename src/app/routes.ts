@@ -198,7 +198,7 @@ const followLanguage =
     if (language === routeLanguage) return null;
     const path = generatePath(pattern || '/', params);
     if (sessionToken() === null && pathLanguage(path)) return null;
-    return redirect(`${localizedPath(path, language)}${new URL(request.url).search}`);
+    return redirect(localizedPath(`${path}${new URL(request.url).search}`, language));
   };
 
 function localizeRoute(route: RouteObject, language: Language, parent: string, prefix = ''): RouteObject {
