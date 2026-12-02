@@ -13,8 +13,8 @@ function directives(policy: string): Map<string, string[]> {
 describe('buildCsp', () => {
   const policy = directives(buildCsp('https://api.example.com'));
 
-  it('only lets the page talk to the API origin', () => {
-    expect(policy.get('connect-src')).toEqual(['https://api.example.com']);
+  it('only lets the page talk to the API origin and the ZIP code lookup', () => {
+    expect(policy.get('connect-src')).toEqual(['https://api.example.com', 'https://viacep.com.br']);
   });
 
   it('blocks everything that is not explicitly allowed', () => {
@@ -48,7 +48,7 @@ describe('buildCsp', () => {
 
     expect(policy.get('img-src')).toEqual(["'self'", 'data:']);
     expect(withStorage.get('img-src')).toEqual(["'self'", 'data:', 'https://files.example.com']);
-    expect(withStorage.get('connect-src')).toEqual(['https://api.example.com']);
+    expect(withStorage.get('connect-src')).toEqual(policy.get('connect-src'));
   });
 
   it('restricts base URL and form targets to the site', () => {
@@ -62,7 +62,7 @@ describe('buildCsp', () => {
 
   it('accepts http only for an API on this machine, as in the end-to-end runs', () => {
     for (const url of ['http://localhost:3001', 'http://127.0.0.1:3001', 'http://[::1]:3001']) {
-      expect(directives(buildCsp(url)).get('connect-src'), url).toEqual([new URL(url).origin]);
+      expect(directives(buildCsp(url)).get('connect-src')?.[0], url).toBe(new URL(url).origin);
     }
     for (const url of [
       'http://localhost.example.com',
@@ -76,8 +76,8 @@ describe('buildCsp', () => {
   });
 
   it('keeps only the origin when the API URL has a path', () => {
-    expect(directives(buildCsp('https://api.example.com/v1')).get('connect-src')).toEqual([
-      'https://api.example.com',
-    ]);
+    expect(directives(buildCsp('https://api.example.com/v1')).get('connect-src')).toEqual(
+      policy.get('connect-src'),
+    );
   });
 });

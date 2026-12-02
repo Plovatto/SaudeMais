@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LuBuilding2, LuMapPin, LuPhone } from 'react-icons/lu';
+import { CepField } from '@components/forms/CepField';
 import { ActiveField } from '@components/forms/FormFields';
 import { FormTabs } from '@components/forms/FormTabs';
 import { FormShell } from '@components/forms/FormShell';
@@ -9,6 +10,7 @@ import { i18n } from '@lib/i18n';
 import { formatPhone } from '@lib/phone';
 import { queryKeys } from '@lib/query-keys';
 import { fromMinutes, toMinutes } from '@lib/time-of-day';
+import { formatAddress } from '@lib/viacep';
 import { CatalogCard } from './CatalogCard';
 import { HoursEditor } from './HoursEditor';
 import { unitsApi, type Unit } from './settings-api';
@@ -92,6 +94,14 @@ function UnitForm({ unit, onDone }: { unit: Unit | null; onDone: () => void }) {
                   {...translation.mainProps('name', dirtyFields.name)}
                   error={errors.name?.message}
                   {...form.register('name')}
+                />
+                <CepField
+                  onFound={(found) =>
+                    form.setValue('address', formatAddress(found), {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    })
+                  }
                 />
                 <Input
                   label={t('units.addressLabel')}
