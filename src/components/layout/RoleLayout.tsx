@@ -10,6 +10,7 @@ import { BottomNav } from './BottomNav';
 import { MainContent, SkipLink } from './MainContent';
 import { NavProgress } from './NavProgress';
 import { PageHold } from './PageHold';
+import { PageShell } from './PageShell';
 import { RoleSurface } from './RoleSurface';
 import { useAreaRole } from './route-handle';
 import { Sidebar } from './Sidebar';
@@ -46,11 +47,11 @@ export function RoleLayout() {
         >
           <AnnouncementBanner role={area.role} />
           <ViewTransition key={pageKey} enter="page" exit="page" default="none">
-            <div data-shell>
+            <PageShell>
               <PageHold>
                 <Outlet />
               </PageHold>
-            </div>
+            </PageShell>
           </ViewTransition>
         </MainContent>
       </div>

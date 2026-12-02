@@ -153,6 +153,7 @@
   @keyframes page-away {
     to {
       opacity: 0;
+      transform: translateY(calc(var(--shift-sm) * -1)) scale(0.99);
     }
   }
 
@@ -805,7 +806,10 @@ html:not([data-theme-reveal]) {
   animation: page-away var(--duration-base-exit) var(--ease-out) both;
 }
 
-::view-transition-new(.page),
+::view-transition-new(.page) {
+  animation: fade var(--duration-fast) var(--ease-out) both;
+}
+
 ::view-transition-new(page-banner) {
   animation: page-in var(--duration-slow) var(--ease-out) calc(var(--duration-fast) / 2) both;
 }

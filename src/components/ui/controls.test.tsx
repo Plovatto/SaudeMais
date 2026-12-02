@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { CASCADE_ENTER } from '@lib/cascade';
 import { MOTION_EASE, MOTION_MS, MOTION_QUERY } from '@lib/motion';
 import { stubMatchMedia } from '@/test/match-media';
 import { Button } from './Button';
@@ -12,7 +13,6 @@ import { Popover } from './Popover';
 import { RadioChips } from './RadioChips';
 import { SectionCard } from './SectionCard';
 import { Switch } from './Switch';
-import { SWAP_ENTER } from './swap-motion';
 import { TabPanel, Tabs } from './Tabs';
 import { TOAST_DURATION_MS, ToastProvider } from './ToastProvider';
 import { useToast } from './useToast';
@@ -164,21 +164,27 @@ describe('Tabs', () => {
 
   it('cross-fades the panel when the tab changes but not on the first render', async () => {
     stubMatchMedia((query) => query === MOTION_QUERY);
-    const animate = vi.fn();
+    const animate = vi.fn((_frames: Keyframe[], _options: KeyframeAnimationOptions) => ({
+      finished: new Promise<void>(() => undefined),
+    }));
     Object.defineProperty(HTMLElement.prototype, 'animate', { value: animate, configurable: true });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 320, 40));
     const user = userEvent.setup();
     render(<Harness />);
     expect(animate).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('tab', { name: 'Histórico' }));
 
-    await waitFor(() => expect(animate).toHaveBeenCalledTimes(1));
-    expect(animate.mock.contexts[0]).toBe(screen.getByRole('tabpanel'));
-    expect(animate).toHaveBeenCalledWith(
-      SWAP_ENTER,
-      expect.objectContaining({ duration: MOTION_MS.base, easing: MOTION_EASE.out }),
+    await waitFor(() =>
+      expect(animate).toHaveBeenCalledWith(
+        CASCADE_ENTER,
+        expect.objectContaining({ duration: MOTION_MS.cascade, easing: MOTION_EASE.out }),
+      ),
     );
+    const entered = animate.mock.calls.findIndex(([frames]) => frames === CASCADE_ENTER);
+    expect(animate.mock.contexts[entered]).toBe(screen.getByRole('tabpanel'));
     Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+    vi.restoreAllMocks();
   });
 
   it('keeps a single tab stop and moves with the arrow keys', async () => {

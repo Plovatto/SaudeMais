@@ -1,4 +1,5 @@
 import { Component, createRef, type ReactNode } from 'react';
+import { cascade } from '@lib/cascade';
 import { cx } from '@lib/cx';
 import { MOTION_EASE, MOTION_MS, motionAllowed } from '@lib/motion';
 import { SWAP_ENTER, SwapHoldContext } from './swap-motion';
@@ -22,6 +23,7 @@ interface Snapshot {
 export interface SwapProps {
   state: string;
   waiting?: boolean;
+  flat?: boolean;
   children: ReactNode;
 }
 
@@ -124,13 +126,19 @@ export class Swap extends Component<SwapProps> {
     this.last = this.shown().state;
     const box = this.box.current;
     if (!box || !snapshot) return;
-    const nodes = [...box.children].filter(
-      (child): child is HTMLElement => child instanceof HTMLElement && !child.hasAttribute('data-ghost'),
-    );
-    nodes.forEach((node) =>
-      node.animate(SWAP_ENTER, { duration: MOTION_MS.base, easing: MOTION_EASE.out, fill: 'backwards' }),
-    );
+    if (this.props.flat) this.fadeIn(box);
+    else cascade(box);
     snapshot.ghosts.forEach((ghost) => float(ghost, box));
+  }
+
+  private fadeIn(box: HTMLElement) {
+    [...box.children]
+      .filter(
+        (child): child is HTMLElement => child instanceof HTMLElement && !child.hasAttribute('data-ghost'),
+      )
+      .forEach((node) =>
+        node.animate(SWAP_ENTER, { duration: MOTION_MS.base, easing: MOTION_EASE.out, fill: 'backwards' }),
+      );
   }
 
   override render() {
