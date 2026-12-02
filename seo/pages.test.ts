@@ -1,15 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { localizedPagePath, PUBLIC_PAGES, SITE_URL } from '../src/config/site';
+import { localizedPagePath, localizedPath, PRIVATE_PATHS, PUBLIC_PAGES, SITE_URL } from '../src/config/site';
+import enSeo from '../src/locales/en/seo.json';
+import ptSeo from '../src/locales/pt/seo.json';
 import {
   buildDate,
   devPage,
   jsonLdScript,
   pageCopy,
   renderHead,
+  renderManifest,
   renderNoscript,
   renderPage,
+  renderRobots,
   renderSitemap,
+  siteFiles,
   structuredData,
 } from './pages';
 
@@ -115,7 +120,65 @@ describe('seo pages', () => {
   it('picks the page and language of the dev server request', () => {
     expect(devPage('/en/terms?x=1')).toEqual({ page: PUBLIC_PAGES[2], language: 'en' });
     expect(devPage('/en')).toEqual({ page: home, language: 'en' });
+    expect(devPage('/en/patient/bookings')).toEqual({ page: home, language: 'en' });
     expect(devPage('/paciente')).toEqual({ page: home, language: 'pt' });
+  });
+
+  it('points each language to its own manifest', () => {
+    expect(renderHead(home, 'pt')).toContain('<link rel="manifest" href="/site.webmanifest" />');
+    expect(renderHead(signUp, 'en')).toContain('<link rel="manifest" href="/en/site.webmanifest" />');
+    expect(renderHead(home, 'pt', { index: false })).toContain(
+      '<link rel="manifest" href="/site.webmanifest" />',
+    );
+  });
+
+  it('writes a manifest per language from the same copy, scoped to its addresses', () => {
+    const portuguese = JSON.parse(renderManifest('pt')) as Record<string, unknown>;
+    const english = JSON.parse(renderManifest('en')) as Record<string, unknown>;
+
+    expect(portuguese).toMatchObject({
+      name: 'Saúde+',
+      lang: 'pt-BR',
+      description: ptSeo.description,
+      start_url: '/',
+      scope: '/',
+    });
+    expect(english).toMatchObject({
+      name: 'Saúde+',
+      lang: 'en',
+      description: enSeo.description,
+      start_url: '/en/',
+      scope: '/en/',
+    });
+    expect(english['icons']).toEqual(portuguese['icons']);
+  });
+
+  it('keeps crawlers out of the signed-in and token pages in both languages', () => {
+    const robots = renderRobots();
+    const disallowed = robots
+      .split('\n')
+      .filter((line) => line.startsWith('Disallow: '))
+      .map((line) => line.slice('Disallow: '.length));
+    for (const path of PRIVATE_PATHS) {
+      expect(disallowed).toContain(path);
+      expect(disallowed).toContain(localizedPath(path, 'en'));
+    }
+    expect(disallowed).toContain('/en/patient/');
+    expect(disallowed).toContain('/en/forgot-password');
+    expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
+    for (const page of PUBLIC_PAGES) {
+      expect(disallowed).not.toContain(localizedPagePath(page, 'pt'));
+      expect(disallowed).not.toContain(localizedPagePath(page, 'en'));
+    }
+  });
+
+  it('emits the manifests, robots and sitemap together', () => {
+    expect(Object.keys(siteFiles('2025-11-29')).sort()).toEqual([
+      'en/site.webmanifest',
+      'robots.txt',
+      'site.webmanifest',
+      'sitemap.xml',
+    ]);
   });
 
   it('links every public page in both languages from llms.txt', () => {

@@ -1,8 +1,8 @@
 # Saúde+
 
-> Saúde+ é uma aplicação web de agendamento de consultas e exames para pacientes, médicos e administradores. O paciente agenda, reagenda e cancela consultas e exames e vê os resultados; o médico confirma pedidos e organiza a agenda e os horários de atendimento; o administrador cuida de usuários, relatórios e configurações. Disponível em português do Brasil e em inglês, com tema claro e escuro.
+> Saúde+ é uma aplicação web de agendamento de consultas e exames para pacientes, médicos e administradores. O paciente agenda, reagenda e cancela consultas e exames e vê os resultados; o médico confirma pedidos e organiza a agenda e os horários de atendimento; o administrador cuida de usuários, relatórios e configurações. Disponível em português do Brasil e em inglês (todas as páginas têm versão em inglês sob /en), com tema claro e escuro.
 
-Saúde+ is a web app for booking medical appointments and exams, with separate areas for patients, doctors and administrators. The interface is available in Brazilian Portuguese and English; the public pages have English versions under /en.
+Saúde+ is a web app for booking medical appointments and exams, with separate areas for patients, doctors and administrators. The interface is available in Brazilian Portuguese and English; every page has an English version under /en with English slugs (for example /en/sign-up and /en/patient/bookings).
 
 ## Stack
 
