@@ -24,6 +24,7 @@ import { areas, type Role } from '@constants/areas';
 import { WEEKDAYS } from '@constants/weekdays';
 import { formatDate, formatDateTime, isCivilDate } from '@lib/date';
 import { i18n } from '@lib/i18n';
+import { formatList } from '@lib/intl';
 import { liveLabels } from '@lib/live-labels';
 import type { AuditAction, AuditLog } from './audit-api';
 
@@ -294,7 +295,7 @@ function scalarText(key: string, value: unknown): string {
   if (typeof value === 'number') return numberText(key, value);
   if (typeof value !== 'string') return JSON.stringify(value);
   if (key === 'role' || key === 'roles' || key === 'audienceRoles')
-    return value.split(',').map(roleLabel).join(', ');
+    return formatList(value.split(',').map(roleLabel));
   if (key === 'severity')
     return Object.hasOwn(ANNOUNCEMENT_SEVERITIES, value)
       ? ANNOUNCEMENT_SEVERITIES[value as AnnouncementSeverity].label
@@ -313,8 +314,8 @@ function valueText(key: string, value: unknown): string {
   if (isChange(value)) return `${scalarText(key, value.from)} → ${scalarText(key, value.to)}`;
   if (!Array.isArray(value)) return scalarText(key, value);
   if (value.length === 0) return '—';
-  if (key === 'fields') return value.map((item) => fieldLabel(String(item))).join(', ');
-  return value.map((item) => scalarText(key, item)).join(', ');
+  if (key === 'fields') return formatList(value.map((item) => fieldLabel(String(item))));
+  return formatList(value.map((item) => scalarText(key, item)));
 }
 
 export interface MetadataRow {

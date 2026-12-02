@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 import { RootFallback } from '@components/layout/RootRoute';
 import { StandaloneScreen } from '@components/layout/StandaloneScreen';
 import { useAreaRole, useRouteHandle } from '@components/layout/route-handle';
@@ -8,14 +8,17 @@ import { AREA_PARAM, areaSlug } from '@constants/areas';
 import { ConnectionErrorPage, ForbiddenPage } from '@features/errors';
 import { AccountGoodbye } from '@features/profile/AccountGoodbye';
 import { useSyncLanguagePreference } from '@features/profile/useLanguagePreference';
+import { addressLanguage, localizedSearchParams } from '@config/site';
 import { useLocalizedPath } from '@hooks/useLocalizedPath';
-import { homeFor } from '@lib/auth/return-to';
+import { useQueryParams } from '@hooks/useSearchParam';
+import { homeFor, RETURN_TO_PARAM } from '@lib/auth/return-to';
 import { useCurrentUser, useSession } from '@lib/auth/useSession';
 
 function SessionGate() {
   const session = useSession();
   const { pathname, search } = useLocation();
-  const login = useLocalizedPath()('/login');
+  const localize = useLocalizedPath();
+  const login = localize('/login');
   if (session.status === 'loading') return <RootFallback />;
   if (session.status === 'unreachable') {
     return (
@@ -33,10 +36,10 @@ function SessionGate() {
         </StandaloneScreen>
       );
     }
-    const returnTo = encodeURIComponent(`${pathname}${search}`);
+    const returnTo = new URLSearchParams({ [RETURN_TO_PARAM]: `${pathname}${search}` });
     return (
       <Navigate
-        to={`${login}?returnTo=${returnTo}`}
+        to={localize(`/login?${returnTo}`)}
         replace
         state={{ expired: session.ended === 'expired' }}
       />
@@ -59,7 +62,8 @@ export function RequireRole() {
   const { roles } = useCurrentUser();
   const role = useAreaRole();
   const { role: routeRole } = useRouteHandle();
-  const [params] = useSearchParams();
+  const [params] = useQueryParams();
+  const { pathname } = useLocation();
   if (!roles.includes(role)) {
     return (
       <StandaloneScreen>
@@ -70,21 +74,23 @@ export function RequireRole() {
   if (!routeRole && params.get(AREA_PARAM) !== areaSlug(role)) {
     const normalized = new URLSearchParams(params);
     normalized.set(AREA_PARAM, areaSlug(role));
-    return <Navigate to={{ search: `?${normalized}` }} replace />;
+    return (
+      <Navigate to={{ search: `?${localizedSearchParams(normalized, addressLanguage(pathname))}` }} replace />
+    );
   }
   return <Outlet />;
 }
 
 function PublicGate() {
   const session = useSession();
-  const [params] = useSearchParams();
+  const [params] = useQueryParams();
   const [shown, setShown] = useState(false);
   if (session.status === 'anonymous' && !shown) setShown(true);
   if (session.status === 'loading') return <RootFallback />;
   if (session.status === 'authenticated') {
     return (
       <>
-        <Navigate to={homeFor(session.user.roles, params.get('returnTo'))} replace />
+        <Navigate to={homeFor(session.user.roles, params.get(RETURN_TO_PARAM))} replace />
         {shown && <Outlet />}
       </>
     );

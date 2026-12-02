@@ -1,13 +1,30 @@
-import { useCallback } from 'react';
-import { useSearchParams } from 'react-router';
+import { useCallback, useMemo } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
+import { addressLanguage, canonicalSearchParams, localizedSearchParams } from '@config/site';
 
 export interface SetOptions {
   replace?: boolean;
   reset?: readonly string[];
 }
 
+type ParamsUpdate = (current: URLSearchParams) => URLSearchParams;
+
+export function useQueryParams() {
+  const [raw, setRaw] = useSearchParams();
+  const language = addressLanguage(useLocation().pathname);
+  const params = useMemo(() => canonicalSearchParams(raw), [raw]);
+  const setParams = useCallback(
+    (update: ParamsUpdate, { replace = false }: Pick<SetOptions, 'replace'> = {}) =>
+      setRaw((current) => localizedSearchParams(update(canonicalSearchParams(current)), language), {
+        replace,
+      }),
+    [setRaw, language],
+  );
+  return [params, setParams] as const;
+}
+
 export function useSetSearchParams() {
-  const [, setParams] = useSearchParams();
+  const [, setParams] = useQueryParams();
   return useCallback(
     (values: Record<string, string>, { replace = false, reset = [] }: SetOptions = {}) => {
       setParams(
@@ -28,7 +45,7 @@ export function useSetSearchParams() {
 }
 
 export function useSearchParam(name: string, fallback = '') {
-  const [params] = useSearchParams();
+  const [params] = useQueryParams();
   const setParams = useSetSearchParams();
   const value = params.get(name) ?? fallback;
   const setValue = useCallback(

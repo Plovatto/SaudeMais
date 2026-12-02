@@ -227,7 +227,7 @@ describe('admin announcements', { timeout: 15_000 }, () => {
     const row = (await screen.findByText('Comunicado A')).closest('li') as HTMLElement;
     expect(
       await within(row).findByText(
-        /Pacientes e médicos · unidades: Unidade Sul, Unidade inativa · especialidades: Cardiologia/,
+        /Pacientes e médicos · unidades: Unidade Sul e Unidade inativa · especialidades: Cardiologia/,
       ),
     ).toBeInTheDocument();
     expect(within(row).getByText('visto por 12 pessoas · menos de 5 dispensaram')).toBeInTheDocument();

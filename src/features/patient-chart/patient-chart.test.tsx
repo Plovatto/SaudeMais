@@ -45,7 +45,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
     expect(screen.getByRole('region', { name: 'Pressão' })).toHaveTextContent('121/79 mmHg');
     expect(screen.getByRole('region', { name: 'Peso' })).toHaveTextContent('72,4 kg');
     expect(
-      screen.getByText(/Evolução de Peso: 01\/10\/2026 74,5 kg, 10\/11\/2026 72,4 kg/),
+      screen.getByText(/Evolução de Peso: 01\/10\/2026 74,5 kg e 10\/11\/2026 72,4 kg/),
     ).toBeInTheDocument();
   });
 
@@ -218,7 +218,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
 
     await user.click(await screen.findByRole('radio', { name: 'Meus' }));
 
-    expect(router.state.location.search).toBe('?filtro=mine');
+    expect(router.state.location.search).toBe('?filtro=meus');
     expect(await screen.findByText('Nada neste filtro')).toBeVisible();
     expect(screen.getByRole('radio', { name: 'Meus' })).toBeChecked();
     expect(calls.at(-1)?.url.searchParams.get('filter')).toBe('mine');

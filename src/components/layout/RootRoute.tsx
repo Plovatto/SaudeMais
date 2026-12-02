@@ -27,8 +27,9 @@ function useLanguageAddress(): void {
   const follow = useEffectEvent((language: Language) => {
     const { pathname, search, hash } = location;
     const state: unknown = location.state;
-    const target = localizedPath(pathname, language);
-    if (target !== pathname) void navigate(`${target}${search}${hash}`, { replace: true, state });
+    const address = `${pathname}${search}${hash}`;
+    const target = localizedPath(address, language);
+    if (target !== address) void navigate(target, { replace: true, state });
   });
 
   useEffect(() => onLanguageChange((language) => follow(language)), []);
@@ -44,11 +45,12 @@ function useRouteAnnouncement(): void {
   const navTitle = title && t(title);
   const documentTitle = found ? publicPageTitle(found.page, navTitle ?? '') : pageTitle(navTitle);
   const description = found ? t(`seo:pages.${found.page.key}`) : t('seo:description');
+  const imageAlt = t('seo:shareImageAlt');
   const language = currentLanguage();
 
   useEffect(() => {
-    applyPageSeo({ title: documentTitle, description, path: pathname, index: indexable, language });
-  }, [documentTitle, description, indexable, pathname, language]);
+    applyPageSeo({ title: documentTitle, description, imageAlt, path: pathname, index: indexable, language });
+  }, [documentTitle, description, imageAlt, indexable, pathname, language]);
 
   useLayoutEffect(() => {
     if (previousPathname.current === pathname) return;

@@ -5,6 +5,8 @@ const PUBLIC_ONLY: readonly PublicPageKey[] = ['login', 'register'];
 
 export const ROLE_SELECT_PATH = '/perfis';
 
+export const RETURN_TO_PARAM = 'destino';
+
 export function safeReturnTo(value: string | null): string | null {
   if (!value?.startsWith('/') || value.startsWith('//') || /[\\\s]/.test(value)) return null;
   const path = value.split(/[?#]/)[0] ?? '';

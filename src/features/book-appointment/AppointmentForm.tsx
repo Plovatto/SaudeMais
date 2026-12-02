@@ -3,7 +3,6 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
 import { LuFileText, LuMapPin, LuStethoscope, LuUserRound } from 'react-icons/lu';
 import { BookingForm, fieldGrid, NotesCard, WhenCard } from '@components/booking-form/BookingForm';
 import { Reveal } from '@components/booking-form/Reveal';
@@ -23,6 +22,7 @@ import { CARE_PARAMS } from '@constants/care-plan';
 import { VISIT_TYPES, visitTypeHints, visitTypeLabels } from '@constants/visit-types';
 import { useActiveSpecialties } from '@hooks/useActiveCatalog';
 import { SEARCH_DELAY_MS, useDebouncedValue } from '@hooks/useDebouncedValue';
+import { useQueryParams } from '@hooks/useSearchParam';
 import { whenText } from '@lib/date';
 import { specialtyNames } from '@lib/specialty-names';
 import { queryKeys } from '@lib/query-keys';
@@ -47,7 +47,7 @@ const visitOptions = (followUpAllowed: boolean) =>
 export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointment) => void }) {
   const { t } = useTranslation(['booking', 'common', 'visitRecord']);
   const queryClient = useQueryClient();
-  const [params] = useSearchParams();
+  const [params] = useQueryParams();
   const followUpId = params.get(CARE_PARAMS.followUp) ?? '';
   const followUpSpecialty = params.get(CARE_PARAMS.specialty) ?? '';
   const form = useForm({

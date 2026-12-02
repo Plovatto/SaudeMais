@@ -120,6 +120,7 @@
     "pending": ", not met"
   },
   "validation": {
+    "invalid": "Check this field.",
     "emailRequired": "Enter your email.",
     "emailInvalid": "Enter a valid email.",
     "emailMax": "The email can have up to 254 characters.",

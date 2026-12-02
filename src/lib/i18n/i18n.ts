@@ -1,5 +1,6 @@
 import { createInstance, type BackendModule, type ResourceKey } from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { z } from 'zod';
 import { setLanguageProvider } from '@lib/api/api-fetch';
 import { setIntlSource } from '@lib/intl';
 import { withViewTransition } from '@lib/view-transition';
@@ -43,6 +44,7 @@ setIntlSource({
   language: currentLanguage,
   t: (key, values) => i18n.t(key, { ...values, defaultValue: key }),
 });
+z.config({ customError: () => i18n.t('common:validation.invalid') });
 
 function syncDocumentLanguage(language: Language): void {
   if (typeof document !== 'undefined') document.documentElement.lang = HTML_LANG[language];

@@ -123,7 +123,7 @@ describe('language switch', { timeout: 20_000 }, () => {
     expect(document.documentElement.lang).toBe('en');
     await waitFor(() => expect(queryClient.getQueryData<{ locale: string }>(['session'])?.locale).toBe('en'));
     await waitFor(() => expect(router.state.location.pathname).toBe('/en/patient/bookings'));
-    expect(router.state.location.search).toBe('?aba=realizados');
+    expect(router.state.location.search).toBe('?tab=past');
   });
 
   it('applies the language saved in the account when the session loads', async () => {

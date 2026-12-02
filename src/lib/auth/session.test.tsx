@@ -87,7 +87,7 @@ describe('session check', () => {
 
     expect(await screen.findByText('Sua sessão expirou. Entre novamente.')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/login');
-    expect(router.state.location.search).toBe('?returnTo=%2Fpaciente%2Fagendamentos');
+    expect(router.state.location.search).toBe('?destino=%2Fpaciente%2Fagendamentos');
     expect(readToken()).toBeNull();
   });
 
@@ -132,7 +132,7 @@ describe('session check', () => {
     const { router } = renderApp('/medico/agenda');
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-    expect(router.state.location.search).toBe('?returnTo=%2Fmedico%2Fagenda');
+    expect(router.state.location.search).toBe('?destino=%2Fmedico%2Fagenda');
     expect(screen.queryByText('Sua sessão expirou. Entre novamente.')).not.toBeInTheDocument();
   });
 });
@@ -266,7 +266,7 @@ describe('signing out', () => {
 
     await act(() => router.navigate('/paciente/agendamentos'));
 
-    await waitFor(() => expect(router.state.location.search).toBe('?returnTo=%2Fpaciente%2Fagendamentos'));
+    await waitFor(() => expect(router.state.location.search).toBe('?destino=%2Fpaciente%2Fagendamentos'));
     expect(router.state.location.pathname).toBe('/login');
   });
 });
@@ -304,7 +304,7 @@ describe('cached data between sessions', () => {
     );
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-    expect(router.state.location.search).toBe('?returnTo=%2Fpaciente%2Fagendamentos');
+    expect(router.state.location.search).toBe('?destino=%2Fpaciente%2Fagendamentos');
     expect(await screen.findByText('Sua sessão expirou. Entre novamente.')).toBeInTheDocument();
   });
 

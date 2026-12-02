@@ -5,6 +5,7 @@ import type { AdminOperations } from '@components/reports/reports-api';
 import { CardFooter, Pagination, SectionCard, Skeleton, Swap } from '@components/ui';
 import { usePagedItems } from '@hooks/usePageParam';
 import { formatMonth } from '@lib/date';
+import { formatList } from '@lib/intl';
 import { formatCount, formatLeadTime, formatPercent, formatScore } from '@lib/number';
 import { Stars } from '@features/visit-ratings';
 import { ReportTable, type ColumnAlign, type ReportRow } from './ReportTable';
@@ -156,7 +157,7 @@ function SatisfactionCard({ operations }: { operations: AdminOperations }) {
           formatCount(row.ratings),
           average(row.average),
           ...[...row.distribution].reverse().map(formatCount),
-          row.topTags.map(({ tag }) => t(`ratings:tags.${tag}`)).join(', ') || '—',
+          formatList(row.topTags.map(({ tag }) => t(`ratings:tags.${tag}`))) || '—',
         ],
       }));
   const tab = (value: string, label: string, rowHeader: string, items: OperationRow[]) => ({

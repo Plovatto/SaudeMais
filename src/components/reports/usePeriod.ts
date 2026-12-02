@@ -1,10 +1,9 @@
-import { useSearchParams } from 'react-router';
-import { useSetSearchParams } from '@hooks/useSearchParam';
+import { useQueryParams, useSetSearchParams } from '@hooks/useSearchParam';
 import { isPresetOf, matchPresetOf, periodOf, type PeriodConfig } from './report-periods';
 import type { Period } from './reports-api';
 
 export function usePeriod<T extends string>(config: PeriodConfig<T>) {
-  const [params] = useSearchParams();
+  const [params] = useQueryParams();
   const setParams = useSetSearchParams();
   const chosen = params.get('periodo');
   const from = params.get('de') ?? '';

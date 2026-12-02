@@ -113,6 +113,8 @@ test('a patient switches to English from the account menu and sees the patient a
       await expectEnglish(page, data, path);
     await page.goto('paciente/agendamentos');
     await expect(page).toHaveURL(new RegExp('/en/patient/bookings$'));
+    await page.goto('paciente/agendamentos?aba=realizados');
+    await expect(page).toHaveURL(new RegExp('/en/patient/bookings\\?tab=past$'));
   });
 });
 

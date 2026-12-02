@@ -1,3 +1,5 @@
+import type { Language } from '../lib/i18n/language';
+
 export const ROUTE_SEGMENTS: Readonly<Record<string, string>> = {
   login: 'login',
   cadastro: 'sign-up',
@@ -44,4 +46,121 @@ export const ROUTE_SEGMENTS: Readonly<Record<string, string>> = {
   integracoes: 'integrations',
   comunicados: 'announcements',
   fechamentos: 'closures',
+};
+
+export const QUERY_NAMES: Readonly<Record<string, string>> = {
+  'pagina-comunicados': 'announcements-page',
+  'pagina-fechamentos': 'closures-page',
+  'pagina-glossario': 'glossary-page',
+  'busca-glossario': 'glossary-search',
+  'origem-glossario': 'glossary-origin',
+  'pagina-ofertas': 'offers-page',
+  'pagina-integracoes': 'integrations-page',
+  'pagina-serie': 'series-page',
+  'pagina-comentarios': 'comments-page',
+  'pagina-ocupacao': 'occupancy-page',
+  'pagina-satisfacao': 'satisfaction-page',
+  'pagina-exames': 'exams-page',
+  'pagina-especialidades': 'specialties-page',
+  'pagina-unidades': 'units-page',
+  perfil: 'role',
+  pagina: 'page',
+  aba: 'tab',
+  usuario: 'user',
+  secao: 'section',
+  situacao: 'state',
+  dia: 'day',
+  consulta: 'appointment',
+  busca: 'search',
+  vista: 'view',
+  etapa: 'stage',
+  filtro: 'filter',
+  atendimento: 'visit',
+  pedido: 'request',
+  exame: 'exam',
+  exames: 'exams',
+  retorno: 'follow-up',
+  medico: 'doctor',
+  medicos: 'doctors',
+  especialidade: 'specialty',
+  especialidades: 'specialties',
+  unidade: 'unit',
+  unidades: 'units',
+  periodo: 'period',
+  de: 'from',
+  ate: 'to',
+  comunicados: 'announcements',
+  fechamentos: 'closures',
+  codigo: 'code',
+  acao: 'action',
+  tipo: 'type',
+  indicadores: 'insights',
+  destino: 'returnTo',
+};
+
+type Words = Readonly<Partial<Record<Language, string>>>;
+
+const inEnglish = (words: Readonly<Record<string, string>>): Readonly<Record<string, Words>> =>
+  Object.fromEntries(Object.entries(words).map(([portuguese, en]) => [portuguese, { en }]));
+
+const inPortuguese = (words: Readonly<Record<string, string>>): Readonly<Record<string, Words>> =>
+  Object.fromEntries(Object.entries(words).map(([english, pt]) => [english, { pt }]));
+
+const areaSlugs = (...slugs: string[]) =>
+  inEnglish(Object.fromEntries(slugs.map((slug) => [slug, ROUTE_SEGMENTS[slug] ?? slug])));
+
+export const QUERY_VALUES: Readonly<Record<string, Readonly<Record<string, Words>>>> = {
+  perfil: {
+    ...areaSlugs('paciente', 'medico', 'admin'),
+    ...inEnglish({ todos: 'all', pacientes: 'patients', medicos: 'doctors', administradores: 'admins' }),
+  },
+  aba: inEnglish({
+    agendados: 'upcoming',
+    realizados: 'past',
+    agenda: 'calendar',
+    consultas: 'list',
+    dados: 'details',
+    seguranca: 'security',
+    preferencias: 'preferences',
+    privacidade: 'privacy',
+  }),
+  situacao: inEnglish({
+    todas: 'all',
+    'a-confirmar': 'to-confirm',
+    confirmadas: 'confirmed',
+    'aguardando-registro': 'awaiting-record',
+    historico: 'history',
+    todos: 'any',
+    ativos: 'active',
+    inativos: 'inactive',
+  }),
+  status: inEnglish({
+    pendente: 'pending',
+    confirmado: 'confirmed',
+    'aguardando-registro': 'awaiting-record',
+    concluida: 'completed',
+    cancelada: 'cancelled',
+    'nao-compareceu': 'no-show',
+    'nao-confirmada': 'unconfirmed',
+  }),
+  tipo: inEnglish({ consulta: 'appointment', exame: 'exam' }),
+  usuario: inEnglish({ novo: 'new' }),
+  secao: areaSlugs('medico'),
+  vista: inEnglish({ pedidos: 'requests', resultados: 'results' }),
+  periodo: inEnglish({ tudo: 'all', hoje: 'today', mes: 'month', 'mes-passado': 'last-month' }),
+  'origem-glossario': inEnglish({
+    padrao: 'built-in',
+    alterado: 'changed',
+    personalizado: 'custom',
+    'sem-padrao': 'orphaned',
+  }),
+  etapa: inPortuguese({
+    all: 'todos',
+    requested: 'pedidos',
+    scheduled: 'agendados',
+    resulted: 'com-resultado',
+  }),
+  filtro: inPortuguese({ all: 'todos', mine: 'meus', specialties: 'especialidades' }),
+  comunicados: inPortuguese({ active: 'ativos', scheduled: 'agendados', ended: 'encerrados' }),
+  fechamentos: inPortuguese({ upcoming: 'proximos', past: 'passados' }),
 };

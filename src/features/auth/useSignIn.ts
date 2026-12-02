@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useNavigate } from 'react-router';
+import { useQueryParams } from '@hooks/useSearchParam';
 import type { ResponseOf } from '@lib/api/api-fetch';
-import { homeFor, ROLE_SELECT_PATH } from '@lib/auth/return-to';
+import { homeFor, RETURN_TO_PARAM, ROLE_SELECT_PATH } from '@lib/auth/return-to';
 import { startSession } from '@lib/auth/session';
 import { sessionQuery } from '@lib/auth/useSession';
 import { track } from '@lib/analytics';
@@ -16,13 +17,13 @@ const DONE_MS = 360;
 export function useSignIn() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [params] = useSearchParams();
+  const [params] = useQueryParams();
   const [done, setDone] = useState(false);
 
   const signIn = useCallback(
     async (session: SignedInSession, remember: boolean) => {
       try {
-        const home = homeFor(session.user.roles, params.get('returnTo'));
+        const home = homeFor(session.user.roles, params.get(RETURN_TO_PARAM));
         if (motionAllowed()) {
           setDone(true);
           await new Promise((resolve) => setTimeout(resolve, DONE_MS));

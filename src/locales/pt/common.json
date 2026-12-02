@@ -120,6 +120,7 @@
     "pending": ", pendente"
   },
   "validation": {
+    "invalid": "Confira este campo.",
     "emailRequired": "Informe seu e-mail.",
     "emailInvalid": "Informe um e-mail válido.",
     "emailMax": "O e-mail pode ter até 254 caracteres.",

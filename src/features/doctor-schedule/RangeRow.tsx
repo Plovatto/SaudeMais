@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { LuClock } from 'react-icons/lu';
 import { FormDropdown } from '@components/forms/FormFields';
 import { CloseButton, Dropdown, FieldError, IconSlot } from '@components/ui';
-import { fromMinutes } from '@lib/time-of-day';
+import { formatClock } from '@lib/time-of-day';
 import { rangePath, type ScheduleValues } from './schedule-schema';
 import { timeOption, type TimeOptions } from './time-options';
 
@@ -68,7 +68,7 @@ export function RangeRow({
         </div>
         <CloseButton
           data-remove-range
-          label={t('range.remove', { start: fromMinutes(startMin), end: fromMinutes(endMin) })}
+          label={t('range.remove', { start: formatClock(startMin), end: formatClock(endMin) })}
           onClick={onRemove}
           className="text-danger-text can-hover:bg-danger-soft can-hover:text-danger-text ms-auto"
         />

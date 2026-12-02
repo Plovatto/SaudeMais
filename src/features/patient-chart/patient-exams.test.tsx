@@ -45,7 +45,7 @@ describe('patient exams tracking', { timeout: 15_000 }, () => {
 
     await user.click(await screen.findByRole('radio', { name: 'Em aberto' }));
 
-    expect(router.state.location.search).toBe('?etapa=requested');
+    expect(router.state.location.search).toBe('?etapa=pedidos');
     expect(await screen.findByText('Nada nesta etapa')).toBeVisible();
     expect(calls.at(-1)?.url.searchParams.get('status')).toBe('requested');
     expect(calls.at(-1)?.url.searchParams.get('limit')).toBe('10');
@@ -71,7 +71,7 @@ describe('patient exams tracking', { timeout: 15_000 }, () => {
 
     await user.click(screen.getByRole('radio', { name: 'Agendados' }));
 
-    expect(router.state.location.search).toBe('?etapa=scheduled');
+    expect(router.state.location.search).toBe('?etapa=agendados');
     expect(await screen.findByRole('region', { name: 'Exames do paciente' })).toBeVisible();
   });
 
