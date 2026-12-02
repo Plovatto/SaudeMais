@@ -133,7 +133,9 @@ export class Swap extends Component<SwapProps> {
 
   private fadeIn(box: HTMLElement) {
     [...box.children]
-      .filter((child): child is HTMLElement => child instanceof HTMLElement && !child.hasAttribute('data-ghost'))
+      .filter(
+        (child): child is HTMLElement => child instanceof HTMLElement && !child.hasAttribute('data-ghost'),
+      )
       .forEach((node) =>
         node.animate(SWAP_ENTER, { duration: MOTION_MS.base, easing: MOTION_EASE.out, fill: 'backwards' }),
       );

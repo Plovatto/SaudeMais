@@ -46,7 +46,9 @@ function layers(node: HTMLElement, depth: number): HTMLElement[] {
   const [only] = children;
   if (only && children.length === 1) return layers(only, depth + 1);
   return children.flatMap((child) =>
-    child.hasAttribute(CASCADE_EXPAND) || child.querySelector(FIXED_LAYER) ? layers(child, depth + 1) : [child],
+    child.hasAttribute(CASCADE_EXPAND) || child.querySelector(FIXED_LAYER)
+      ? layers(child, depth + 1)
+      : [child],
   );
 }
 
@@ -55,7 +57,9 @@ function readingOrder(targets: HTMLElement[]) {
     .map((node) => ({ node, rect: node.getBoundingClientRect() }))
     .filter(({ rect }) => onScreen(rect))
     .sort((a, b) =>
-      Math.abs(a.rect.top - b.rect.top) > MOTION_SHIFT.sm ? a.rect.top - b.rect.top : a.rect.left - b.rect.left,
+      Math.abs(a.rect.top - b.rect.top) > MOTION_SHIFT.sm
+        ? a.rect.top - b.rect.top
+        : a.rect.left - b.rect.left,
     );
 }
 

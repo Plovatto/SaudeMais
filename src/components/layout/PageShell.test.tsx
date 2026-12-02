@@ -30,6 +30,9 @@ describe('PageShell', () => {
 
     const live = animate.mock.calls.length - cancel.mock.calls.length;
     expect(live).toBe(2);
-    expect(animate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ delay: PAGE_CASCADE_START }));
+    expect(animate).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ delay: PAGE_CASCADE_START }),
+    );
   });
 });
