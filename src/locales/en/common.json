@@ -172,5 +172,23 @@
     "pending": "Pending",
     "pendingDoctor": "To confirm"
   },
-  "specialtyWithRqe": "{{name}} (RQE {{rqe}})"
+  "specialtyWithRqe": "{{name}} (RQE {{rqe}})",
+  "address": {
+    "cep": "ZIP code (CEP)",
+    "cepPlaceholder": "00000-000",
+    "cepHint": "Type the ZIP code to fill in the address. Then add the number.",
+    "cepNotFound": "ZIP code not found. Check the digits or search by address.",
+    "cepFailed": "The ZIP code could not be looked up right now. Fill in the address by hand.",
+    "dontKnowCep": "I don't know the ZIP code",
+    "searchTitle": "Find the ZIP code by address",
+    "searchDescription": "Choose the state and enter the city and street. Select a result to fill in the address.",
+    "uf": "State",
+    "ufPlaceholder": "e.g. SP",
+    "city": "City",
+    "street": "Street or avenue",
+    "searchHint": "Enter at least 3 letters in the city and the street.",
+    "search": "Search",
+    "results": "Addresses found",
+    "noResults": "No address found. Try another street name."
+  }
 }
