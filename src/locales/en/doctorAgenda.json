@@ -38,7 +38,7 @@
     "empty": "No appointments today."
   },
   "agenda": {
-    "title": "Agenda",
+    "title": "Schedule",
     "weekSubtitle": "Appointments of the week.",
     "weekRange_zero": "{{count}} appointments from {{from}} to {{to}}",
     "weekRange_one": "{{count}} appointment from {{from}} to {{to}}",
@@ -47,8 +47,8 @@
     "fromToday_one": "{{count}} appointment from today on",
     "fromToday_other": "{{count}} appointments from today on",
     "listSubtitle": "All appointments booked with you.",
-    "views": "Agenda",
-    "weekView": "Agenda",
+    "views": "Schedule view",
+    "weekView": "Calendar",
     "listView": "Appointments",
     "search": "Search patient",
     "status": {

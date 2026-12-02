@@ -973,7 +973,7 @@ describe('doctor agenda in English', { timeout: 15_000 }, () => {
     });
     const { user } = renderApp(`/medico/agenda?dia=${DAY}`);
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Agenda' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Schedule' })).toBeVisible();
     expect(await screen.findByText('2 appointments from 01/07 to 01/13')).toBeVisible();
     expect(screen.getByRole('tab', { name: /^Appointments/ })).toBeVisible();
     const week = screen.getByRole('region', { name: 'Week' });
