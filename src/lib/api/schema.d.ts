@@ -1204,6 +1204,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/integrations/lab/result-images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pedir a URL de envio de uma imagem do exame
+         * @description Devolve uma URL pré-assinada, válida por 10 minutos, para enviar com `PUT` uma imagem PNG ou JPEG de até 2 MB ao armazenamento de objetos, e a `objectKey` que identifica o arquivo. O exame precisa existir, ser de imagem e estar elegível a resultado (`NOT_ELIGIBLE`, `WRONG_RESULT_FORMAT`). Depois do envio, publique o resultado com `images` (até 4, com `objectKey`, `contentType`, `sizeBytes`, `sha256` e `description`); a API confere que cada arquivo foi enviado com o mesmo tipo e tamanho (`IMAGE_NOT_UPLOADED`). Sem armazenamento configurado, responde 503 (`IMAGES_UNAVAILABLE`). Limite: 60 requisições por minuto por chave.
+         */
+        post: operations["requestLabResultImageUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/integrations/lab/results": {
         parameters: {
             query?: never;
@@ -5724,6 +5744,35 @@ export interface components {
              * @example Fígado de dimensões normais.
              */
             report?: string;
+            /** @description Imagens do exame de imagem, já enviadas ao armazenamento; vão junto do laudo. */
+            images?: {
+                /**
+                 * @description Chave recebida em `POST /api/integrations/lab/result-images`, depois de enviar o arquivo à URL de envio.
+                 * @example exam-results/EX-7F3K2Q/0198f0c0-0000-7000-8000-000000000c01.png
+                 */
+                objectKey: string;
+                /**
+                 * @description Tipo da imagem: PNG ou JPEG.
+                 * @example image/png
+                 * @enum {string}
+                 */
+                contentType: "image/png" | "image/jpeg";
+                /**
+                 * @description Tamanho do arquivo em bytes, de 1 a 2 MB.
+                 * @example 48213
+                 */
+                sizeBytes: number;
+                /**
+                 * @description SHA-256 do arquivo, em hexadecimal.
+                 * @example aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                 */
+                sha256: string;
+                /**
+                 * @description Texto alternativo da imagem, mostrado a quem não a enxerga.
+                 * @example Ilustração de demonstração de uma radiografia de tórax.
+                 */
+                description: string;
+            }[];
         };
         LabResultReceipt: {
             /**
@@ -5851,6 +5900,26 @@ export interface components {
                  * @example null
                  */
                 report: string | null;
+                /** @description Imagens do exame de imagem; vazia quando não há imagem ou o armazenamento não está configurado. */
+                images: {
+                    /**
+                     * Format: uri
+                     * @description URL de leitura da imagem, válida por 5 minutos; peça o resultado de novo para renová-la.
+                     */
+                    url: string;
+                    /**
+                     * @example image/png
+                     * @enum {string}
+                     */
+                    contentType: "image/png" | "image/jpeg";
+                    /** @example 48213 */
+                    sizeBytes: number;
+                    /**
+                     * @description Texto alternativo da imagem.
+                     * @example Ilustração de demonstração de uma radiografia de tórax.
+                     */
+                    description: string;
+                }[];
             };
             /** @description Versões anteriores, imutáveis, da mais nova para a mais antiga; vazia sem retificação. */
             previous: {
@@ -5920,6 +5989,26 @@ export interface components {
                  * @example null
                  */
                 report: string | null;
+                /** @description Imagens do exame de imagem; vazia quando não há imagem ou o armazenamento não está configurado. */
+                images: {
+                    /**
+                     * Format: uri
+                     * @description URL de leitura da imagem, válida por 5 minutos; peça o resultado de novo para renová-la.
+                     */
+                    url: string;
+                    /**
+                     * @example image/png
+                     * @enum {string}
+                     */
+                    contentType: "image/png" | "image/jpeg";
+                    /** @example 48213 */
+                    sizeBytes: number;
+                    /**
+                     * @description Texto alternativo da imagem.
+                     * @example Ilustração de demonstração de uma radiografia de tórax.
+                     */
+                    description: string;
+                }[];
             }[];
         };
         ExamResultPage: {
@@ -9400,6 +9489,43 @@ export interface components {
         AssistantReportsSummary: {
             message: components["schemas"]["AssistantMessage"] & unknown;
             usage: components["schemas"]["AssistantUsage"];
+        };
+        LabImageUploadRequest: {
+            /**
+             * @description Código público do exame.
+             * @example EX-7F3K2Q
+             */
+            examCode: string;
+            /**
+             * @description Tipo da imagem: PNG ou JPEG.
+             * @example image/png
+             * @enum {string}
+             */
+            contentType: "image/png" | "image/jpeg";
+            /**
+             * @description Tamanho do arquivo em bytes, de 1 a 2 MB.
+             * @example 48213
+             */
+            sizeBytes: number;
+        };
+        LabImageUpload: {
+            /** @example exam-results/EX-7F3K2Q/0198f0c0-0000-7000-8000-000000000c01.png */
+            objectKey: string;
+            /**
+             * Format: uri
+             * @description URL pré-assinada para enviar o arquivo com PUT.
+             */
+            uploadUrl: string;
+            /** @description Cabeçalhos que o PUT precisa enviar exatamente assim. */
+            headers: {
+                /** @enum {string} */
+                "Content-Type": "image/png" | "image/jpeg";
+            };
+            /**
+             * Format: date-time
+             * @example 2026-11-23T11:10:00.000Z
+             */
+            expiresAt: string;
         };
     };
     responses: never;
@@ -18126,6 +18252,144 @@ export interface operations {
                      * @example {
                      *       "message": "Erro interno do servidor.",
                      *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    requestLabResultImageUpload: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Idiomas aceitos, como o navegador envia. Vale o primeiro idioma suportado (`pt` ou `en`) pela ordem de preferência; sem nenhum suportado, a resposta sai em português. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LabImageUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description URL de envio. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabImageUpload"];
+                };
+            };
+            /** @description Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Dados inválidos.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Informe um e-mail válido."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Chave de API ausente, inválida ou revogada (`INVALID_API_KEY`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Chave de API ausente, inválida ou revogada.",
+                     *       "code": "INVALID_API_KEY"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Registro inexistente (`NOT_FOUND`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Nenhum exame tem este código.",
+                     *       "code": "NOT_FOUND"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Exame cancelado ou futuro (`NOT_ELIGIBLE`) ou que não é de imagem (`WRONG_RESULT_FORMAT`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Só exame de imagem recebe imagens.",
+                     *       "code": "WRONG_RESULT_FORMAT",
+                     *       "fields": {
+                     *         "images": "Só exame de imagem recebe imagens."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erro inesperado no servidor (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Erro interno do servidor.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description O armazenamento de imagens não está configurado (`IMAGES_UNAVAILABLE`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "O armazenamento de imagens não está configurado nesta API.",
+                     *       "code": "IMAGES_UNAVAILABLE"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];

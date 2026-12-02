@@ -10,6 +10,7 @@ const envSchema = z.object({
   VITE_GA_ID: z.string().optional(),
   VITE_CLARITY_ID: z.string().optional(),
   VITE_ASSISTANT_ENABLED: z.string().optional(),
+  VITE_IMAGE_STORAGE_URL: z.url({ protocol: /^https$/ }).optional(),
 });
 
 export interface AnalyticsEnv {
@@ -21,6 +22,7 @@ export interface Env {
   apiUrl: string;
   analytics: AnalyticsEnv;
   assistant: boolean;
+  imageOrigin: string | null;
 }
 
 export function parseEnv(source: Record<string, unknown>): Env {
@@ -35,5 +37,8 @@ export function parseEnv(source: Record<string, unknown>): Env {
       clarity: validId(parsed.data.VITE_CLARITY_ID, CLARITY_ID_FORMAT) !== null,
     },
     assistant: parsed.data.VITE_ASSISTANT_ENABLED !== 'false',
+    imageOrigin: parsed.data.VITE_IMAGE_STORAGE_URL
+      ? new URL(parsed.data.VITE_IMAGE_STORAGE_URL).origin
+      : null,
   };
 }

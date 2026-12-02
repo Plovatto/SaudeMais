@@ -132,9 +132,12 @@ Utilize `.env.example` como referência:
 VITE_API_URL=http://localhost:3001
 VITE_GA_ID=
 VITE_CLARITY_ID=
+VITE_IMAGE_STORAGE_URL=
 ```
 
 O build falha se `VITE_API_URL` faltar ou for inválida. Como toda variável `VITE_`, ela fica visível no código publicado, então nunca coloque segredos nela.
+
+`VITE_IMAGE_STORAGE_URL` é opcional: a origem https de onde o navegador baixa as imagens dos exames: o `OBJECT_STORAGE_ENDPOINT` da API (R2, Oracle) ou, na AWS, `https://<bucket>.s3.<região>.amazonaws.com`. Ele entra no `img-src` da política de segurança do build; sem ele, o navegador bloqueia as imagens. Defina também como variável do Pages.
 
 `VITE_GA_ID` (Google Analytics, formato `G-XXXXXXXXXX`) e `VITE_CLARITY_ID` (Microsoft Clarity) são opcionais. Em branco, nenhuma ferramenta de medição é carregada e o aviso de cookies não aparece. Preenchidas, elas só rodam depois que a pessoa aceita o aviso, a escolha vale até ser alterada na política de privacidade, e o build libera na Content Security Policy apenas os domínios das ferramentas configuradas.
 
