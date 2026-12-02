@@ -79,10 +79,10 @@ export function ApiKeyDialog({ apiKey, onClose, fallbackFocus }: ApiKeyDialogPro
             onFocus={(event) => event.currentTarget.select()}
             className="[&_input]:font-mono [&_input]:text-sm"
           />
-          <div className="flex flex-wrap items-center justify-end gap-3">
-            <p role="status" className="text-text-secondary min-w-0 flex-1 basis-48 text-sm">
-              {status === 'idle' ? '' : t(`apiKey.status.${status}`)}
-            </p>
+          <p role="status" className="text-text-secondary -mt-2 min-h-5 text-sm">
+            {status === 'idle' ? '' : t(`apiKey.status.${status}`)}
+          </p>
+          <div className="flex flex-wrap justify-end gap-3">
             <Button
               ref={copyRef}
               variant="secondary"

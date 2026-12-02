@@ -124,7 +124,9 @@ export function AppointmentActions({ appointment, onCancel, ...state }: Appointm
   return (
     <Reveal value={any ? appointment : null} className={cx('[--reveal-gap:18px]', pinnedFooter)}>
       {() => (
-        <footer className={cx('flex flex-wrap gap-3 px-4 py-4 *:min-w-fit *:flex-1 lg:px-5', footerBar)}>
+        <footer
+          className={cx('flex flex-wrap gap-3 px-4 py-4 *:min-w-fit *:flex-1 *:basis-36 lg:px-5', footerBar)}
+        >
           {decisions.map((decision) => (
             <DecisionButton key={decision.flag} decision={decision} appointment={appointment} {...state} />
           ))}

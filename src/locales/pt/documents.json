@@ -25,7 +25,6 @@
   },
   "row": {
     "issued": "Emitido em {{date}}",
-    "issuedBy": "{{doctor}} · {{date}}",
     "revoked": "Revogado",
     "revokedReason": "Revogado em {{date}}. Motivo: {{reason}}",
     "download": "Baixar {{kind}} em PDF",

@@ -21,7 +21,8 @@ import { cx } from '@lib/cx';
 import { formatCivilDate, formatDateTime, middayOf } from '@lib/date';
 import { DOCUMENT_ICONS, documentTitleKey } from './document-display';
 import { DOCUMENTS_PAGE_SIZE, isWithheld, type ClinicalDocument } from './documents-api';
-import { SealDetails, SignatureChip } from './SignatureStatus';
+import { SignatureChip } from './SignatureStatus';
+import { useSealDetails } from './useSealDetails';
 import { useDocumentDownload, type DocumentViewer } from './useDocumentDownload';
 
 interface DocumentRowProps {
@@ -40,9 +41,10 @@ function DocumentRow({ document, viewer, downloading, onDownload, actions }: Doc
   const revoked = revokedAt && revokeReason ? { at: revokedAt, reason: revokeReason } : null;
   const validUntil = document.kind === 'prescription' ? document.validUntil : null;
   const held = viewer === 'patient' && isWithheld(document);
+  const seal = useSealDetails(signature);
 
   return (
-    <div className="flex items-start gap-3 py-3">
+    <div className="flex flex-wrap items-start gap-x-3 py-3">
       <IconSlot
         className={cx(
           revoked ? softTones.neutral : softTones.info,
@@ -67,12 +69,16 @@ function DocumentRow({ document, viewer, downloading, onDownload, actions }: Doc
             <SignatureChip signature={signature} />
           )}
         </p>
-        <p className="text-text-secondary text-[0.8125rem] tabular-nums">
+        <p className="text-text-secondary flex flex-col text-[0.8125rem] tabular-nums">
           {viewer === 'patient' ? (
-            t('row.issuedBy', { doctor: doctor.fullName, date })
+            <>
+              <span className="text-text font-medium">{doctor.fullName}</span>
+              <span>{t('row.issued', { date })}</span>
+            </>
           ) : (
             <>
-              {t('row.issued', { date })} · <span className="whitespace-nowrap">{verificationCode}</span>
+              <span>{t('row.issued', { date })}</span>
+              <span>{verificationCode}</span>
             </>
           )}
         </p>
@@ -82,7 +88,7 @@ function DocumentRow({ document, viewer, downloading, onDownload, actions }: Doc
           </p>
         )}
         {held && !revoked && <p className="text-text-muted text-[0.8125rem]">{t('row.heldUntilSigned')}</p>}
-        {!revoked && <SealDetails signature={signature} />}
+        {revoked ? null : seal.toggle}
         <Reveal value={revoked} className="[--reveal-gap:--spacing(1)]">
           {({ at, reason }) => (
             <p className="text-danger-text text-[0.8125rem] break-words whitespace-pre-line">
@@ -103,6 +109,7 @@ function DocumentRow({ document, viewer, downloading, onDownload, actions }: Doc
         />
         {actions}
       </div>
+      {revoked ? null : <div className="basis-full">{seal.panel}</div>}
     </div>
   );
 }
