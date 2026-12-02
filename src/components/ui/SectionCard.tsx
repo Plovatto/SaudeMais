@@ -67,7 +67,8 @@ export function SectionCard({
         {hasAction && (
           <div
             className={cx(
-              'col-start-2 row-start-1 flex shrink-0 items-center justify-end gap-x-2 sm:row-span-2',
+              'col-start-2 row-start-1 flex shrink-0 items-center justify-end gap-x-2',
+              description && 'sm:row-span-2',
               stackActions &&
                 'max-sm:order-last max-sm:col-span-2 max-sm:col-start-1 max-sm:row-start-auto max-sm:mt-2.5 max-sm:*:first:flex-1',
             )}
