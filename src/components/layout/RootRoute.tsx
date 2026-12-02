@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet, ScrollRestoration, useLocation } from 'react-router';
-import { publicPageOf, publicPageTitle } from '@config/site';
+import { Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
+import { localizedPath, pathLanguage, publicPageOf, publicPageTitle } from '@config/site';
 import { useSessionToken } from '@lib/auth/useSession';
-import { changeLanguage, currentLanguage } from '@lib/i18n';
+import { changeLanguage, currentLanguage, onLanguageChange, type Language } from '@lib/i18n';
 import { applyPageSeo } from '@lib/seo';
 import { ConsentBanner } from './ConsentBanner';
 import { PAGE_TITLE_ID } from './PageTitle';
@@ -13,12 +13,25 @@ import { authBackdrop } from './auth-backdrop';
 
 function usePageLanguage(): void {
   const { pathname } = useLocation();
-  const language = publicPageOf(pathname)?.language;
+  const language = pathLanguage(pathname);
   const anonymous = useSessionToken() === null;
 
   useEffect(() => {
     if (language && anonymous) void changeLanguage(language);
   }, [language, anonymous]);
+}
+
+function useLanguageAddress(): void {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const follow = useEffectEvent((language: Language) => {
+    const { pathname, search, hash } = location;
+    const state: unknown = location.state;
+    const target = localizedPath(pathname, language);
+    if (target !== pathname) void navigate(`${target}${search}${hash}`, { replace: true, state });
+  });
+
+  useEffect(() => onLanguageChange((language) => follow(language)), []);
 }
 
 function useRouteAnnouncement(): void {
@@ -46,6 +59,7 @@ function useRouteAnnouncement(): void {
 
 export function RootRoute() {
   usePageLanguage();
+  useLanguageAddress();
   useRouteAnnouncement();
   return (
     <>

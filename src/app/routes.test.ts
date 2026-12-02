@@ -1,0 +1,83 @@
+import { createMemoryRouter, type RouteObject } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ROUTE_SEGMENTS } from '@config/route-segments';
+import { canonicalPath, LANGUAGE_PREFIX, localizedPath } from '@config/site';
+import { SESSION_STORAGE_KEY } from '@lib/auth/token-store';
+import { LANGUAGE_STORAGE_KEY } from '@lib/i18n';
+import { routes } from './routes';
+
+function patterns(list: readonly RouteObject[], parent = ''): string[] {
+  return list.flatMap((route) => {
+    const pattern = route.path === undefined ? parent : `${parent}/${route.path}`;
+    return [...(route.path === undefined ? [] : [pattern]), ...patterns(route.children ?? [], pattern)];
+  });
+}
+
+const words = (phrases: readonly string[]) => new Set(phrases.flatMap((phrase) => phrase.split('/')));
+
+const literals = (path: string) =>
+  path.split('/').filter((segment) => segment !== '' && segment !== '*' && !/^(:|\d+$)/.test(segment));
+
+const prefix = LANGUAGE_PREFIX.en;
+const all = patterns(routes);
+const english = all.filter((pattern) => pattern === prefix || pattern.startsWith(`${prefix}/`));
+const portuguese = all.filter((pattern) => !english.includes(pattern));
+
+describe('localized routes', () => {
+  it('has an English slug for every segment of every Portuguese route', () => {
+    const portugueseWords = words(Object.keys(ROUTE_SEGMENTS));
+    const englishWords = words(Object.values(ROUTE_SEGMENTS));
+
+    expect(portuguese.length).toBeGreaterThan(30);
+    for (const pattern of portuguese) {
+      expect(
+        literals(pattern).filter((segment) => !portugueseWords.has(segment)),
+        pattern,
+      ).toEqual([]);
+      const translated = localizedPath(pattern, 'en').slice(prefix.length);
+      expect(
+        literals(translated).filter((segment) => !englishWords.has(segment)),
+        pattern,
+      ).toEqual([]);
+    }
+  });
+
+  it('builds the English tree from the same routes, under the language prefix', () => {
+    expect(new Set(english)).toEqual(
+      new Set([prefix, ...portuguese.map((pattern) => localizedPath(pattern, 'en'))]),
+    );
+  });
+
+  it('goes from every Portuguese route to English and back', () => {
+    for (const pattern of portuguese) expect(canonicalPath(localizedPath(pattern, 'en'))).toBe(pattern);
+  });
+});
+
+describe('first load before the translations are ready', () => {
+  afterEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+    window.history.replaceState(null, '', '/');
+  });
+
+  async function firstLoad(path: string) {
+    vi.resetModules();
+    sessionStorage.setItem(SESSION_STORAGE_KEY, 'A'.repeat(43));
+    window.history.replaceState(null, '', path);
+    const [{ routes: freshRoutes }, { i18n }] = await Promise.all([import('./routes'), import('@lib/i18n')]);
+    expect(i18n.isInitialized).toBeFalsy();
+    const router = createMemoryRouter(freshRoutes, { initialEntries: [path] });
+    await vi.waitFor(() => expect(router.state.initialized).toBe(true));
+    return router.state.location.pathname;
+  }
+
+  it('keeps a signed-in English address in English', async () => {
+    expect(await firstLoad('/en/patient')).toBe('/en/patient');
+  });
+
+  it('sends a Portuguese address to English when the stored language is English', async () => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+
+    expect(await firstLoad('/paciente/agendamentos')).toBe('/en/patient/bookings');
+  });
+});

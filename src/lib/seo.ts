@@ -1,5 +1,6 @@
 import {
   alternateLinks,
+  manifestPath,
   ogLocale,
   pageUrl,
   publicPageOf,
@@ -51,6 +52,7 @@ export function applyPageSeo({ title, description, path, index, language }: Page
   setMeta('name', 'description', description);
   setMeta('name', 'robots', index ? ROBOTS_INDEXABLE : ROBOTS_BLOCKED);
   setMeta('property', 'og:locale', ogLocale(language));
+  ensure('link[rel="manifest"]', 'link', { rel: 'manifest' }).setAttribute('href', manifestPath(language));
   replaceElements(
     'meta[property="og:locale:alternate"]',
     'meta',

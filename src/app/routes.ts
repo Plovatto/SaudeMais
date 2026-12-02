@@ -1,12 +1,22 @@
 import type { ComponentType } from 'react';
-import { redirect, type RouteObject } from 'react-router';
+import { generatePath, redirect, type LoaderFunction, type RouteObject } from 'react-router';
 import { RootFallback, RootRoute } from '@components/layout/RootRoute';
 import type { RouteSeo } from '@components/layout/route-handle';
-import { HOME_PAGE, LANGUAGE_PREFIX, localizedPagePath, PUBLIC_PAGE, type PublicPageKey } from '@config/site';
+import {
+  HOME_PAGE,
+  LANGUAGE_PREFIX,
+  localizedPagePath,
+  localizedPath,
+  pathLanguage,
+  PUBLIC_PAGE,
+  translateRoutePath,
+  type PublicPageKey,
+} from '@config/site';
 import { adminUserUrl, DOCTOR_SECTION } from '@constants/admin-users';
 import { areas, NOTIFICATIONS_PATH, type Area, type NavKey } from '@constants/areas';
 import { ForbiddenPage, NotFoundPage, RouteError, RouteErrorBoundary } from '@features/errors';
-import { DEFAULT_LANGUAGE, detectLanguage, type Language } from '@lib/i18n';
+import { sessionToken } from '@lib/auth/session';
+import { currentLanguage, DEFAULT_LANGUAGE, detectLanguage, LANGUAGES, type Language } from '@lib/i18n';
 import { PublicOnly, RequireRole, RequireSession } from './guards';
 
 const lazyComponent = (load: () => Promise<ComponentType>) => async () => ({ Component: await load() });
@@ -111,7 +121,7 @@ const roleRoute = (path: string, children: RouteObject[], role?: Area['role']): 
 
 const areaRoute = (area: Area): RouteObject =>
   roleRoute(
-    area.base,
+    area.base.slice(1),
     [
       ...area.pages.map(({ path, title, crumb }) =>
         page(path, title, { lazy: screenFor(area, path), crumb }),
@@ -122,83 +132,99 @@ const areaRoute = (area: Area): RouteObject =>
     area.role,
   );
 
-const seoPage = (key: PublicPageKey, language: Language, options: PageOptions): RouteObject =>
-  page(PUBLIC_PAGE[key].slugs[language], `pages.${key}`, { ...options, seo: indexable });
+const seoPage = (key: PublicPageKey, options: PageOptions): RouteObject =>
+  page(PUBLIC_PAGE[key].slugs[DEFAULT_LANGUAGE], `pages.${key}`, { ...options, seo: indexable });
 
-const seoPages = (language: Language): RouteObject[] => [
-  {
-    Component: PublicOnly,
-    children: [
-      seoPage('login', language, { lazy: authScreen('LoginPage'), surface: 'brand' }),
-      seoPage('register', language, { lazy: authScreen('RegisterPage'), surface: 'brand' }),
-    ],
-  },
-  seoPage('terms', language, { lazy: authScreen('TermsPage') }),
-  seoPage('privacy', language, { lazy: authScreen('PrivacyPage') }),
-];
+const notificationsRoute = roleRoute(NOTIFICATIONS_PATH.slice(1), [
+  page('', 'pages.notifications', {
+    lazy: lazyComponent(async () => (await import('@features/notifications')).NotificationsPage),
+  }),
+]);
 
 const verifyDocument = lazyComponent(
   async () => (await import('@features/clinical-documents')).VerifyDocumentPage,
 );
 
-const englishPages: RouteObject = {
-  path: LANGUAGE_PREFIX.en.slice(1),
-  children: [
-    { index: true, loader: () => redirect(localizedPagePath(HOME_PAGE, 'en')) },
-    ...seoPages('en'),
-    page('verify', 'pages.verifyDocument', { lazy: verifyDocument }),
-    notFound,
-  ],
-};
+const appRoutes: RouteObject[] = [
+  {
+    lazy: lazyComponent(async () => (await import('@components/layout/PublicLayout')).PublicLayout),
+    children: [
+      { index: true, loader: () => redirect(localizedPagePath(HOME_PAGE, detectLanguage())) },
+      {
+        Component: PublicOnly,
+        children: [
+          seoPage('login', { lazy: authScreen('LoginPage'), surface: 'brand' }),
+          seoPage('register', { lazy: authScreen('RegisterPage'), surface: 'brand' }),
+        ],
+      },
+      seoPage('terms', { lazy: authScreen('TermsPage') }),
+      seoPage('privacy', { lazy: authScreen('PrivacyPage') }),
+      {
+        Component: PublicOnly,
+        children: [
+          page('esqueci-senha', 'pages.forgotPassword', {
+            lazy: authScreen('ForgotPasswordPage'),
+            surface: 'brand',
+          }),
+        ],
+      },
+      {
+        Component: RequireSession,
+        children: [
+          page('perfis', 'pages.roleSelect', { lazy: authScreen('RoleSelectPage'), surface: 'brand' }),
+        ],
+      },
+      page('redefinir-senha', 'pages.resetPassword', {
+        lazy: authScreen('ResetPasswordPage'),
+        surface: 'brand',
+      }),
+      page('confirmar-email', 'pages.confirmEmail', {
+        lazy: authScreen('ConfirmEmailPage'),
+        surface: 'brand',
+      }),
+      page('presenca', 'pages.attendance', { lazy: authScreen('AttendancePage'), surface: 'brand' }),
+      page('verificar', 'pages.verifyDocument', { lazy: verifyDocument }),
+      { path: '403', handle: { title: 'pages.forbidden' }, Component: ForbiddenPage },
+      notFound,
+    ],
+  },
+  { Component: RequireSession, children: [...Object.values(areas).map(areaRoute), notificationsRoute] },
+];
 
-const notificationsRoute = roleRoute(NOTIFICATIONS_PATH, [
-  page('', 'pages.notifications', {
-    lazy: lazyComponent(async () => (await import('@features/notifications')).NotificationsPage),
-  }),
-]);
+const followLanguage =
+  (pattern: string, routeLanguage: Language): LoaderFunction =>
+  ({ params, request }) => {
+    const language = currentLanguage();
+    if (language === routeLanguage) return null;
+    const path = generatePath(pattern || '/', params);
+    if (sessionToken() === null && pathLanguage(path)) return null;
+    return redirect(`${localizedPath(path, language)}${new URL(request.url).search}`);
+  };
+
+function localizeRoute(route: RouteObject, language: Language, parent: string, prefix = ''): RouteObject {
+  const own = route.path === undefined ? undefined : translateRoutePath(route.path, language);
+  const path = prefix ? [prefix, own].filter(Boolean).join('/') : own;
+  const pattern = path === undefined ? parent : `${parent}/${path}`;
+  const at = path === undefined ? {} : { path };
+  if (route.children) {
+    return {
+      ...route,
+      ...at,
+      children: route.children.map((child) => localizeRoute(child, language, pattern)),
+    };
+  }
+  if (route.loader) return { ...route, ...at };
+  return { ...route, ...at, loader: followLanguage(pattern, language), shouldRevalidate: () => false };
+}
+
+const languageRoutes = (language: Language): RouteObject[] =>
+  appRoutes.map((route) => localizeRoute(route, language, '', LANGUAGE_PREFIX[language].slice(1)));
 
 export const routes: RouteObject[] = [
   {
     Component: RootRoute,
     ErrorBoundary: RouteErrorBoundary,
     HydrateFallback: RootFallback,
-    children: [
-      {
-        lazy: lazyComponent(async () => (await import('@components/layout/PublicLayout')).PublicLayout),
-        children: [
-          { index: true, loader: () => redirect(localizedPagePath(HOME_PAGE, detectLanguage())) },
-          ...seoPages(DEFAULT_LANGUAGE),
-          englishPages,
-          {
-            Component: PublicOnly,
-            children: [
-              page('esqueci-senha', 'pages.forgotPassword', {
-                lazy: authScreen('ForgotPasswordPage'),
-                surface: 'brand',
-              }),
-            ],
-          },
-          {
-            Component: RequireSession,
-            children: [
-              page('perfis', 'pages.roleSelect', { lazy: authScreen('RoleSelectPage'), surface: 'brand' }),
-            ],
-          },
-          page('redefinir-senha', 'pages.resetPassword', {
-            lazy: authScreen('ResetPasswordPage'),
-            surface: 'brand',
-          }),
-          page('confirmar-email', 'pages.confirmEmail', {
-            lazy: authScreen('ConfirmEmailPage'),
-            surface: 'brand',
-          }),
-          page('presenca', 'pages.attendance', { lazy: authScreen('AttendancePage'), surface: 'brand' }),
-          page('verificar', 'pages.verifyDocument', { lazy: verifyDocument }),
-          { path: '403', handle: { title: 'pages.forbidden' }, Component: ForbiddenPage },
-          notFound,
-        ],
-      },
-      { Component: RequireSession, children: [...Object.values(areas).map(areaRoute), notificationsRoute] },
-    ],
+    children: LANGUAGES.flatMap(languageRoutes),
   },
 ];

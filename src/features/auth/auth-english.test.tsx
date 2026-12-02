@@ -66,11 +66,12 @@ describe('auth screens in English', () => {
   });
 
   it('shows the forgot password screen in English', async () => {
-    renderApp('/esqueci-senha');
+    const { router } = renderApp('/esqueci-senha');
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Forgot your password?' }),
     ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/en/forgot-password');
     expect(screen.getByRole('button', { name: 'Send link' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute('href', '/en/login');
   });
@@ -81,7 +82,7 @@ describe('auth screens in English', () => {
     expect(await screen.findByText(/This link is invalid or has expired/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Request a new link' })).toHaveAttribute(
       'href',
-      '/esqueci-senha',
+      '/en/forgot-password',
     );
   });
 

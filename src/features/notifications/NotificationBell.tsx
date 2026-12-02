@@ -2,11 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuArrowRight, LuBell } from 'react-icons/lu';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { CloseButton, CountBadge, IconLink, Popover, Reveal } from '@components/ui';
 import { NOTIFICATIONS_PATH, notificationsUrl, type Role } from '@constants/areas';
 import { notificationsQuery, unreadText, useUnreadCount } from '@lib/api/notifications-api';
 import { footerBar } from '@components/ui/styles';
+import { useCanonicalPathname } from '@hooks/useCanonicalPathname';
 import { useIncreaseCount } from '@hooks/useIncreaseCount';
 import { cx } from '@lib/cx';
 import { NotificationList } from './NotificationList';
@@ -113,7 +114,7 @@ export function NotificationBell({ role }: { role: Role }) {
   const { t } = useTranslation('notificationsPage');
   const count = useUnreadCount(role);
   const announcement = useIncreaseAnnouncement(count);
-  const { pathname } = useLocation();
+  const pathname = useCanonicalPathname();
   const unread = count ?? 0;
   const label = unread > 0 ? t('bell.label', { unread: unreadText(unread) }) : t('title');
   return (

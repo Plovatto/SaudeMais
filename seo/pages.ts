@@ -4,9 +4,12 @@ import {
   HOME_PAGE,
   LANGUAGE_PREFIX,
   localizedPagePath,
+  localizedPath,
+  manifestPath,
   ogLocale,
   pageUrl,
   pathLanguage,
+  PRIVATE_PATHS,
   PUBLIC_PAGES,
   publicPageOf,
   publicPageTitle,
@@ -31,6 +34,25 @@ const SHARE_IMAGE = `${SITE_URL}/og.jpg`;
 const HEAD_MARKER = '<!--seo:head-->';
 const NOSCRIPT_MARKER = '<!--seo:noscript-->';
 const HTML_LANG_ATTRIBUTE = /<html lang="[^"]*"/;
+
+const CONTENT_TYPES: Record<string, string> = {
+  webmanifest: 'application/manifest+json',
+  txt: 'text/plain; charset=utf-8',
+  xml: 'application/xml; charset=utf-8',
+};
+
+const MANIFEST_LOOK = {
+  display: 'standalone',
+  orientation: 'portrait-primary',
+  background_color: '#0a5f61',
+  theme_color: '#0a6668',
+  categories: ['health', 'medical'],
+  icons: [
+    { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ],
+};
 
 function escapeHtml(value: string): string {
   return value
@@ -101,6 +123,7 @@ export function renderHead(
     `<title>${escapeHtml(title)}</title>`,
     meta('name', 'description', description),
     meta('name', 'robots', index ? ROBOTS_INDEXABLE : ROBOTS_BLOCKED),
+    `<link rel="manifest" href="${manifestPath(language)}" />`,
     ...links,
     meta('property', 'og:type', 'website'),
     meta('property', 'og:locale', ogLocale(language)),
@@ -190,6 +213,38 @@ export function renderSitemap(lastmod = buildDate()): string {
   ].join('\n');
 }
 
+export function renderManifest(language: Language): string {
+  const scope = `${LANGUAGE_PREFIX[language]}/`;
+  const manifest = {
+    name: SITE_NAME,
+    short_name: SITE_NAME,
+    description: COPY[language].seo.description,
+    lang: HTML_LANG[language],
+    dir: 'ltr',
+    start_url: scope,
+    scope,
+    ...MANIFEST_LOOK,
+  };
+  return `${JSON.stringify(manifest, null, 2)}\n`;
+}
+
+export function renderRobots(): string {
+  const blocked = LANGUAGES.flatMap((language) =>
+    PRIVATE_PATHS.map((path) => `Disallow: ${localizedPath(path, language)}`),
+  );
+  return ['User-agent: *', 'Allow: /', ...blocked, '', `Sitemap: ${pageUrl('/sitemap.xml')}`, ''].join('\n');
+}
+
+export function siteFiles(lastmod?: string): Record<string, string> {
+  return {
+    ...Object.fromEntries(
+      LANGUAGES.map((language) => [manifestPath(language).slice(1), renderManifest(language)]),
+    ),
+    'robots.txt': renderRobots(),
+    'sitemap.xml': renderSitemap(lastmod),
+  };
+}
+
 export function devPage(url: string | undefined): { page: PublicPage; language: Language } | undefined {
   const { pathname } = new URL(url ?? '/', SITE_URL);
   return publicPageOf(pathname) ?? { page: HOME_PAGE, language: pathLanguage(pathname) ?? DEFAULT_LANGUAGE };
@@ -206,6 +261,16 @@ export function seoPages(): Plugin {
         return found ? renderPage(html, found.page, found.language) : html;
       },
     },
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const pathname = new URL(request.url ?? '/', SITE_URL).pathname;
+        const fileName = pathname.slice(server.config.base.length);
+        const source = new Map(Object.entries(siteFiles())).get(fileName);
+        if (source === undefined) return next();
+        response.setHeader('Content-Type', CONTENT_TYPES[fileName.split('.').pop() ?? ''] ?? 'text/plain');
+        response.end(source);
+      });
+    },
     generateBundle(_, bundle) {
       const entry = bundle['index.html'];
       if (entry?.type !== 'asset') return;
@@ -220,7 +285,7 @@ export function seoPages(): Plugin {
           emit(`${localizedPagePath(page, language).slice(1)}.html`, renderPage(template, page, language));
         }
       }
-      emit('sitemap.xml', renderSitemap());
+      for (const [fileName, source] of Object.entries(siteFiles())) emit(fileName, source);
     },
   };
 }

@@ -1,8 +1,9 @@
 import { lazy, Suspense, ViewTransition } from 'react';
-import { Outlet, useLocation } from 'react-router';
+import { Outlet } from 'react-router';
 import { AnnouncementBanner } from '@components/announcements/AnnouncementBanner';
 import { env } from '@config/env';
 import { areas, currentPage } from '@constants/areas';
+import { useCanonicalPathname } from '@hooks/useCanonicalPathname';
 import { usePresence } from '@hooks/usePresence';
 import { cx } from '@lib/cx';
 import { MOTION_MS } from '@lib/motion';
@@ -24,7 +25,7 @@ const AssistantWidget = lazy(async () => ({
 
 export function RoleLayout() {
   const area = areas[useAreaRole()];
-  const { pathname } = useLocation();
+  const pathname = useCanonicalPathname();
   const { menu, account, tabs, fab } = useNavItems(area);
   const page = currentPage(area, pathname);
   const flow = page?.flow === true;
