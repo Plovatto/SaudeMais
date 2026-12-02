@@ -12,6 +12,7 @@ import { LANGUAGES, type Language } from '@lib/i18n';
 export interface PageSeo {
   title: string;
   description: string;
+  imageAlt: string;
   path: string;
   index: boolean;
   language: Language;
@@ -47,7 +48,7 @@ function setAlternates(path: string, index: boolean): void {
   );
 }
 
-export function applyPageSeo({ title, description, path, index, language }: PageSeo): void {
+export function applyPageSeo({ title, description, imageAlt, path, index, language }: PageSeo): void {
   document.title = title;
   setMeta('name', 'description', description);
   setMeta('name', 'robots', index ? ROBOTS_INDEXABLE : ROBOTS_BLOCKED);
@@ -65,6 +66,8 @@ export function applyPageSeo({ title, description, path, index, language }: Page
   setMeta('property', 'og:description', description);
   setMeta('name', 'twitter:title', title);
   setMeta('name', 'twitter:description', description);
+  setMeta('property', 'og:image:alt', imageAlt);
+  setMeta('name', 'twitter:image:alt', imageAlt);
   const url = pageUrl(path);
   setMeta('property', 'og:url', url);
   setAlternates(path, index);

@@ -99,6 +99,16 @@ describe('seo pages', () => {
     expect(renderNoscript('en')).toContain('Turn on JavaScript');
   });
 
+  it('writes the noscript fallback in every language when the address language is unknown', () => {
+    const page = renderPage(template, signUp, 'pt', { index: false, noscript: ['pt', 'en'] });
+
+    expect(page.match(/<noscript>/g)).toHaveLength(2);
+    expect(page).toContain('<main lang="pt-BR"');
+    expect(page).toContain('<main lang="en"');
+    expect(page).toContain('href="/cadastro"');
+    expect(page).toContain('href="/en/sign-up"');
+  });
+
   it('lists every public page in both languages with alternates in the sitemap', () => {
     const sitemap = renderSitemap();
 

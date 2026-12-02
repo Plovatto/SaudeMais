@@ -158,7 +158,7 @@ export function renderNoscript(language: Language): string {
     .join('');
   return [
     '<noscript>',
-    '<main style="max-width: 44rem; padding: 2rem; font-family: system-ui, sans-serif">',
+    `<main lang="${HTML_LANG[language]}" style="max-width: 44rem; padding: 2rem; font-family: system-ui, sans-serif">`,
     `<h1>${escapeHtml(SITE_NAME)}</h1>`,
     `<p>${escapeHtml(seo.description)}</p>`,
     `<p>${escapeHtml(seo.noscript)}</p>`,
@@ -172,7 +172,7 @@ export function renderPage(
   html: string,
   page: PublicPage,
   language: Language,
-  options?: { index?: boolean },
+  { noscript = [language], ...options }: { index?: boolean; noscript?: readonly Language[] } = {},
 ): string {
   for (const marker of [HEAD_MARKER, NOSCRIPT_MARKER]) {
     if (!html.includes(marker)) throw new Error(`index.html is missing ${marker}`);
@@ -180,7 +180,7 @@ export function renderPage(
   return html
     .replace(HTML_LANG_ATTRIBUTE, `<html lang="${HTML_LANG[language]}"`)
     .replace(HEAD_MARKER, () => renderHead(page, language, options))
-    .replace(NOSCRIPT_MARKER, () => renderNoscript(language));
+    .replace(NOSCRIPT_MARKER, () => noscript.map((each) => renderNoscript(each)).join('\n    '));
 }
 
 export function buildDate(sourceDateEpoch = process.env.SOURCE_DATE_EPOCH): string {
@@ -277,7 +277,10 @@ export function seoPages(): Plugin {
       const template = String(entry.source);
       const emit = (fileName: string, source: string) => this.emitFile({ type: 'asset', fileName, source });
       entry.source = renderPage(template, HOME_PAGE, DEFAULT_LANGUAGE);
-      emit('404.html', renderPage(template, HOME_PAGE, DEFAULT_LANGUAGE, { index: false }));
+      emit(
+        '404.html',
+        renderPage(template, HOME_PAGE, DEFAULT_LANGUAGE, { index: false, noscript: LANGUAGES }),
+      );
       for (const language of LANGUAGES) {
         const folder = LANGUAGE_PREFIX[language].slice(1);
         if (folder) emit(`${folder}/index.html`, renderPage(template, HOME_PAGE, language));
