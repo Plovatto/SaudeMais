@@ -23,7 +23,6 @@
       "agendamento": "Scheduling",
       "unidades": "Locations",
       "catalogo": "Catalog",
-      "glossario": "Glossary",
       "integracoes": "Integrations",
       "comunicados": "Announcements",
       "fechamentos": "Closures"
@@ -39,13 +38,6 @@
     },
     "announcement": {
       "NOT_FOUND": "This announcement no longer exists. Refresh the list."
-    },
-    "glossary": {
-      "NOT_FOUND": "This entry no longer exists. Refresh the list.",
-      "TERM_TAKEN": "One of these terms is already in another glossary entry in the same language.",
-      "BUILT_IN_OVERRIDDEN": "This built-in entry has already been changed. Refresh the list and edit that change.",
-      "UNKNOWN_BUILT_IN": "This built-in entry no longer exists. Refresh the list.",
-      "GLOSSARY_LIMIT_REACHED": "The glossary has reached its limit of 300 admin entries. Delete one before continuing."
     }
   },
   "validation": {
@@ -69,9 +61,7 @@
     "announcementBody": "Write the message (up to 500 characters).",
     "audience": "Choose at least one role.",
     "endAfterNow": "The end must be after now.",
-    "endAfterStart": "The end must be after the start.",
-    "glossaryTerm": "Enter the term (up to 80 characters, with letters or digits).",
-    "glossaryRepeat": "This term is already in this language's list."
+    "endAfterStart": "The end must be after the start."
   },
   "catalog": {
     "name": "Name",
@@ -385,100 +375,6 @@
       "titleFallback": "Delete the announcement?",
       "description": "It disappears immediately for anyone seeing it. This can't be undone.",
       "confirm": "Delete announcement"
-    }
-  },
-  "glossary": {
-    "title": "Medical glossary",
-    "description": "Terms that machine translation always translates the same way.",
-    "allOrigins": "All origins",
-    "originLabel": "Entry origin",
-    "searchLabel": "Search terms",
-    "searchPlaceholder": "Search in Portuguese, English or Spanish",
-    "create": "New entry",
-    "edit": "Edit entry",
-    "override": "Change built-in entry",
-    "pages": "Glossary pages",
-    "empty": "No entries in the glossary.",
-    "emptyFiltered": "No entries match these filters.",
-    "languageOf": "{{language}}:",
-    "languages": {
-      "pt": "Portuguese",
-      "en": "English",
-      "es": "Spanish"
-    },
-    "origins": {
-      "built_in": {
-        "label": "Built-in",
-        "filter": "Built-in"
-      },
-      "override": {
-        "label": "Changed built-in",
-        "filter": "Changed built-in"
-      },
-      "custom": {
-        "label": "Custom",
-        "filter": "Custom"
-      },
-      "orphaned": {
-        "label": "No built-in",
-        "filter": "No built-in"
-      }
-    },
-    "status": {
-      "active": "Active",
-      "inactive": "Disabled",
-      "ignored": "Ignored"
-    },
-    "editRow": "Edit",
-    "editRowLabel": "Edit {{term}}",
-    "overrideRow": "Change",
-    "overrideRowLabel": "Change {{term}}",
-    "disableRow": "Disable",
-    "disableRowLabel": "Disable {{term}}",
-    "enableRow": "Enable",
-    "enableRowLabel": "Enable {{term}}",
-    "deleteRow": "Delete",
-    "deleteRowLabel": "Delete {{term}}",
-    "restoreRow": "Restore",
-    "restoreRowLabel": "Restore the default for {{term}}",
-    "created": "Entry added to the glossary.",
-    "overridden": "Built-in entry changed.",
-    "saved": "Entry saved.",
-    "disabled": "Entry disabled.",
-    "enabled": "Entry enabled.",
-    "deleted": "Entry deleted.",
-    "restored": "Built-in entry restored.",
-    "confirm": {
-      "delete": {
-        "title": "Delete “{{term}}”?",
-        "description": "The entry leaves the glossary and machine translation stops using it. This can't be undone.",
-        "confirm": "Delete entry"
-      },
-      "restore": {
-        "title": "Restore the default for “{{term}}”?",
-        "description": "Your changed terms are discarded and machine translation goes back to the built-in terms.",
-        "confirm": "Restore default"
-      },
-      "disable": {
-        "title": "Disable “{{term}}”?",
-        "description": "Your changed terms are discarded and machine translation stops using this entry until it is enabled again.",
-        "confirm": "Disable entry"
-      }
-    },
-    "form": {
-      "note": "The first term in each language is the translation used; variants are also recognized in the original text.",
-      "overrideNote": "The built-in terms stay saved: restoring the change brings them back.",
-      "reactivateNote": "This built-in entry is disabled. Saving enables it again with these terms.",
-      "canonical": "Translation used",
-      "canonicalHint": "Shown in translated text.",
-      "variant": "Variant {{number}}",
-      "field": "{{label}} ({{language}})",
-      "remove": "Remove {{label}} ({{language}})",
-      "add": "Add variant",
-      "addFor": "Add variant in {{language}}",
-      "count": "{{count}} of {{max}} terms",
-      "create": "Add entry",
-      "termPlaceholder": "Type the term in {{language}}"
     }
   },
   "integrations": {

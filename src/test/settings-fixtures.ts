@@ -34,7 +34,6 @@ export const serveSettings = (routes: Record<string, ApiRoute>) =>
     '/api/admin/units': emptyList,
     '/api/admin/integration-clients': emptyList,
     '/api/admin/announcements': emptyList,
-    '/api/admin/translation-glossary': emptyList,
     '/api/admin/policy': () => ({ status: 200, body: policy }),
     '/api/units': () => ({ status: 200, body: [] }),
     '/api/specialties': () => ({ status: 200, body: [] }),

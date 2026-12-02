@@ -13,16 +13,6 @@ export type Policy = ResponseOf<'/api/admin/policy', 'get'>;
 export type Announcement = ResponseOf<'/api/admin/announcements', 'get'>['items'][number];
 export type AnnouncementStatus = Announcement['status'];
 export type IntegrationClient = ResponseOf<'/api/admin/integration-clients', 'get'>['items'][number];
-export type GlossaryEntry = ResponseOf<'/api/admin/translation-glossary', 'get'>['items'][number];
-export type GlossaryOrigin = GlossaryEntry['origin'];
-export type GlossaryTerms = NonNullable<GlossaryEntry['terms']>;
-type GlossaryCreateBody = BodyOf<'/api/admin/translation-glossary', 'post'>;
-type GlossaryUpdateBody = BodyOf<'/api/admin/translation-glossary/{id}', 'patch'>;
-
-export interface GlossaryListParams {
-  search: string;
-  origin: GlossaryOrigin | undefined;
-}
 
 type WithActive<Body> = Body & { isActive: boolean };
 
@@ -101,20 +91,6 @@ export const announcementsApi = {
 export const translationsApi = {
   suggest: (body: BodyOf<'/api/admin/translations/suggest', 'post'>, signal: AbortSignal) =>
     apiFetch('post', '/api/admin/translations/suggest', { body, signal }),
-};
-
-const glossaryEntry = (id: string) => ({ params: { id } });
-
-export const glossaryApi = {
-  list: (page: number, { search, origin }: GlossaryListParams, signal: AbortSignal) =>
-    apiFetch('get', '/api/admin/translation-glossary', {
-      query: { page, pageSize: PAGE_SIZE, ...(search && { search }), ...(origin && { origin }) },
-      signal,
-    }),
-  create: (body: GlossaryCreateBody) => apiFetch('post', '/api/admin/translation-glossary', { body }),
-  update: (id: string, body: GlossaryUpdateBody) =>
-    apiFetch('patch', '/api/admin/translation-glossary/{id}', { ...glossaryEntry(id), body }),
-  remove: (id: string) => apiFetch('delete', '/api/admin/translation-glossary/{id}', glossaryEntry(id)),
 };
 
 const CLOSURES = '/api/admin/unit-closures';

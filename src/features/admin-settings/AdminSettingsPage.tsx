@@ -14,7 +14,6 @@ import { queryKeys } from '@lib/query-keys';
 import { AnnouncementsSection } from './AnnouncementsSection';
 import { ClosuresSection } from './ClosuresSection';
 import { ExamTypesSection } from './ExamTypesSection';
-import { GlossarySection } from './GlossarySection';
 import { IntegrationsSection } from './IntegrationsSection';
 import { OffersSection } from './OffersSection';
 import { PolicySection } from './PolicySection';
@@ -29,7 +28,6 @@ const TABS = [
   'agendamento',
   'unidades',
   'catalogo',
-  'glossario',
   'integracoes',
   'comunicados',
   'fechamentos',
@@ -49,7 +47,6 @@ const TAB_OF: Record<string, TabValue> = {
   catalogo: 'catalogo',
   especialidades: 'catalogo',
   exames: 'catalogo',
-  glossario: 'glossario',
   integracoes: 'integracoes',
   comunicados: 'comunicados',
   fechamentos: 'fechamentos',
@@ -162,7 +159,6 @@ export function AdminSettingsPage() {
               <ExamTypesSection />
             </>,
           )}
-          {panel('glossario', <GlossarySection />)}
           {panel('integracoes', <IntegrationsSection />)}
           {panel('comunicados', <AnnouncementsSection />)}
           {panel('fechamentos', <ClosuresSection />)}

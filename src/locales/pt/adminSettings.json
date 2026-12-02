@@ -23,7 +23,6 @@
       "agendamento": "Agendamento",
       "unidades": "Unidades",
       "catalogo": "Catálogo",
-      "glossario": "Glossário",
       "integracoes": "Integrações",
       "comunicados": "Comunicados",
       "fechamentos": "Fechamentos"
@@ -39,13 +38,6 @@
     },
     "announcement": {
       "NOT_FOUND": "Este comunicado não existe mais. Atualize a lista."
-    },
-    "glossary": {
-      "NOT_FOUND": "Este termo não existe mais. Atualize a lista.",
-      "TERM_TAKEN": "Um desses termos já está em outro item do glossário no mesmo idioma.",
-      "BUILT_IN_OVERRIDDEN": "Este termo padrão já foi alterado. Atualize a lista e edite a alteração.",
-      "UNKNOWN_BUILT_IN": "Este termo padrão não existe mais. Atualize a lista.",
-      "GLOSSARY_LIMIT_REACHED": "O glossário chegou ao limite de 300 itens do administrador. Apague um antes de continuar."
     }
   },
   "validation": {
@@ -69,9 +61,7 @@
     "announcementBody": "Escreva a mensagem (até 500 caracteres).",
     "audience": "Escolha ao menos um perfil.",
     "endAfterNow": "O fim precisa ser depois de agora.",
-    "endAfterStart": "O fim precisa ser depois do início.",
-    "glossaryTerm": "Informe o termo (até 80 caracteres, com letras ou números).",
-    "glossaryRepeat": "Este termo já está na lista deste idioma."
+    "endAfterStart": "O fim precisa ser depois do início."
   },
   "catalog": {
     "name": "Nome",
@@ -385,100 +375,6 @@
       "titleFallback": "Apagar o comunicado?",
       "description": "Ele some na hora para quem o via. Não é possível desfazer.",
       "confirm": "Apagar comunicado"
-    }
-  },
-  "glossary": {
-    "title": "Glossário médico",
-    "description": "Termos que a tradução automática sempre traduz do mesmo jeito.",
-    "allOrigins": "Todas as origens",
-    "originLabel": "Origem dos termos",
-    "searchLabel": "Buscar termos",
-    "searchPlaceholder": "Buscar em português, inglês ou espanhol",
-    "create": "Novo termo",
-    "edit": "Editar termo",
-    "override": "Alterar termo padrão",
-    "pages": "Páginas do glossário",
-    "empty": "Nenhum termo no glossário.",
-    "emptyFiltered": "Nenhum termo encontrado com esses filtros.",
-    "languageOf": "{{language}}:",
-    "languages": {
-      "pt": "Português",
-      "en": "Inglês",
-      "es": "Espanhol"
-    },
-    "origins": {
-      "built_in": {
-        "label": "Padrão",
-        "filter": "Padrão"
-      },
-      "override": {
-        "label": "Padrão alterado",
-        "filter": "Padrões alterados"
-      },
-      "custom": {
-        "label": "Personalizado",
-        "filter": "Personalizados"
-      },
-      "orphaned": {
-        "label": "Sem padrão",
-        "filter": "Sem padrão"
-      }
-    },
-    "status": {
-      "active": "Ativo",
-      "inactive": "Desativado",
-      "ignored": "Ignorado"
-    },
-    "editRow": "Editar",
-    "editRowLabel": "Editar {{term}}",
-    "overrideRow": "Alterar",
-    "overrideRowLabel": "Alterar {{term}}",
-    "disableRow": "Desativar",
-    "disableRowLabel": "Desativar {{term}}",
-    "enableRow": "Ativar",
-    "enableRowLabel": "Ativar {{term}}",
-    "deleteRow": "Apagar",
-    "deleteRowLabel": "Apagar {{term}}",
-    "restoreRow": "Restaurar",
-    "restoreRowLabel": "Restaurar o padrão de {{term}}",
-    "created": "Termo adicionado ao glossário.",
-    "overridden": "Termo padrão alterado.",
-    "saved": "Termo salvo.",
-    "disabled": "Termo desativado.",
-    "enabled": "Termo ativado.",
-    "deleted": "Termo apagado.",
-    "restored": "Termo padrão restaurado.",
-    "confirm": {
-      "delete": {
-        "title": "Apagar “{{term}}”?",
-        "description": "O termo sai do glossário e a tradução automática deixa de usá-lo. Não é possível desfazer.",
-        "confirm": "Apagar termo"
-      },
-      "restore": {
-        "title": "Restaurar o padrão de “{{term}}”?",
-        "description": "Os termos alterados são descartados e a tradução automática volta a usar os termos padrão.",
-        "confirm": "Restaurar padrão"
-      },
-      "disable": {
-        "title": "Desativar “{{term}}”?",
-        "description": "Os termos alterados são descartados e a tradução automática deixa de usar este termo até ele ser ativado de novo.",
-        "confirm": "Desativar termo"
-      }
-    },
-    "form": {
-      "note": "O primeiro termo de cada idioma é a tradução usada; as variantes também são reconhecidas no texto original.",
-      "overrideNote": "Os termos padrão continuam guardados: restaurar a alteração volta a usá-los.",
-      "reactivateNote": "Este termo padrão está desativado. Salvar volta a ativá-lo com estes termos.",
-      "canonical": "Tradução usada",
-      "canonicalHint": "Aparece nos textos traduzidos.",
-      "variant": "Variante {{number}}",
-      "field": "{{label}} ({{language}})",
-      "remove": "Remover {{label}} ({{language}})",
-      "add": "Adicionar variante",
-      "addFor": "Adicionar variante em {{language}}",
-      "count": "{{count}} de {{max}} termos",
-      "create": "Adicionar termo",
-      "termPlaceholder": "Digite o termo em {{language}}"
     }
   },
   "integrations": {
