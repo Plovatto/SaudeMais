@@ -24,6 +24,7 @@ const version = (overrides: Partial<ExamResult['current']> = {}): ExamResult['cu
   status: 'amended',
   issuedAt: '2030-01-11T15:00:00.000Z',
   receivedAt: '2030-01-11T15:01:00.000Z',
+  images: [],
   items: [
     item('Hemoglobina', 'normal', { range: { low: 5, high: 20 }, about: 'Proteína.' }),
     item('Leucócitos', 'low'),

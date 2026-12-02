@@ -6166,6 +6166,59 @@
             "maxLength": 10000,
             "description": "Laudo em texto do exame de imagem.",
             "example": "Fígado de dimensões normais."
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "objectKey": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "description": "Chave recebida em `POST /api/integrations/lab/result-images`, depois de enviar o arquivo à URL de envio.",
+                  "example": "exam-results/EX-7F3K2Q/0198f0c0-0000-7000-8000-000000000c01.png"
+                },
+                "contentType": {
+                  "type": "string",
+                  "enum": [
+                    "image/png",
+                    "image/jpeg"
+                  ],
+                  "description": "Tipo da imagem: PNG ou JPEG.",
+                  "example": "image/png"
+                },
+                "sizeBytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2097152,
+                  "description": "Tamanho do arquivo em bytes, de 1 a 2 MB.",
+                  "example": 48213
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$",
+                  "description": "SHA-256 do arquivo, em hexadecimal.",
+                  "example": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "description": "Texto alternativo da imagem, mostrado a quem não a enxerga.",
+                  "example": "Ilustração de demonstração de uma radiografia de tórax."
+                }
+              },
+              "required": [
+                "objectKey",
+                "contentType",
+                "sizeBytes",
+                "sha256",
+                "description"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "Imagens do exame de imagem, já enviadas ao armazenamento; vão junto do laudo."
           }
         },
         "required": [
@@ -6425,6 +6478,44 @@
                 ],
                 "description": "Laudo do exame de imagem; nulo em exame laboratorial.",
                 "example": null
+              },
+              "images": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "URL de leitura da imagem, válida por 5 minutos; peça o resultado de novo para renová-la."
+                    },
+                    "contentType": {
+                      "type": "string",
+                      "enum": [
+                        "image/png",
+                        "image/jpeg"
+                      ],
+                      "example": "image/png"
+                    },
+                    "sizeBytes": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "example": 48213
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Texto alternativo da imagem.",
+                      "example": "Ilustração de demonstração de uma radiografia de tórax."
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "contentType",
+                    "sizeBytes",
+                    "description"
+                  ]
+                },
+                "description": "Imagens do exame de imagem; vazia quando não há imagem ou o armazenamento não está configurado."
               }
             },
             "required": [
@@ -6433,7 +6524,8 @@
               "issuedAt",
               "receivedAt",
               "items",
-              "report"
+              "report",
+              "images"
             ],
             "description": "Versão atual: a de maior número."
           },
@@ -6569,6 +6661,44 @@
                   ],
                   "description": "Laudo do exame de imagem; nulo em exame laboratorial.",
                   "example": null
+                },
+                "images": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "URL de leitura da imagem, válida por 5 minutos; peça o resultado de novo para renová-la."
+                      },
+                      "contentType": {
+                        "type": "string",
+                        "enum": [
+                          "image/png",
+                          "image/jpeg"
+                        ],
+                        "example": "image/png"
+                      },
+                      "sizeBytes": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "example": 48213
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "Texto alternativo da imagem.",
+                        "example": "Ilustração de demonstração de uma radiografia de tórax."
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "contentType",
+                      "sizeBytes",
+                      "description"
+                    ]
+                  },
+                  "description": "Imagens do exame de imagem; vazia quando não há imagem ou o armazenamento não está configurado."
                 }
               },
               "required": [
@@ -6577,7 +6707,8 @@
                 "issuedAt",
                 "receivedAt",
                 "items",
-                "report"
+                "report",
+                "images"
               ]
             },
             "description": "Versões anteriores, imutáveis, da mais nova para a mais antiga; vazia sem retificação."
@@ -14374,6 +14505,80 @@
         "required": [
           "message",
           "usage"
+        ]
+      },
+      "LabImageUploadRequest": {
+        "type": "object",
+        "properties": {
+          "examCode": {
+            "type": "string",
+            "pattern": "^EX-[0-9A-HJKMNP-TV-Z]{6}$",
+            "description": "Código público do exame.",
+            "example": "EX-7F3K2Q"
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/png",
+              "image/jpeg"
+            ],
+            "description": "Tipo da imagem: PNG ou JPEG.",
+            "example": "image/png"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2097152,
+            "description": "Tamanho do arquivo em bytes, de 1 a 2 MB.",
+            "example": 48213
+          }
+        },
+        "required": [
+          "examCode",
+          "contentType",
+          "sizeBytes"
+        ],
+        "additionalProperties": false
+      },
+      "LabImageUpload": {
+        "type": "object",
+        "properties": {
+          "objectKey": {
+            "type": "string",
+            "example": "exam-results/EX-7F3K2Q/0198f0c0-0000-7000-8000-000000000c01.png"
+          },
+          "uploadUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL pré-assinada para enviar o arquivo com PUT."
+          },
+          "headers": {
+            "type": "object",
+            "properties": {
+              "Content-Type": {
+                "type": "string",
+                "enum": [
+                  "image/png",
+                  "image/jpeg"
+                ]
+              }
+            },
+            "required": [
+              "Content-Type"
+            ],
+            "description": "Cabeçalhos que o PUT precisa enviar exatamente assim."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-23T11:10:00.000Z"
+          }
+        },
+        "required": [
+          "objectKey",
+          "uploadUrl",
+          "headers",
+          "expiresAt"
         ]
       }
     },
@@ -24486,6 +24691,151 @@
                 "example": {
                   "message": "Erro interno do servidor.",
                   "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/integrations/lab/result-images": {
+      "post": {
+        "operationId": "requestLabResultImageUpload",
+        "summary": "Pedir a URL de envio de uma imagem do exame",
+        "description": "Devolve uma URL pré-assinada, válida por 10 minutos, para enviar com `PUT` uma imagem PNG ou JPEG de até 2 MB ao armazenamento de objetos, e a `objectKey` que identifica o arquivo. O exame precisa existir, ser de imagem e estar elegível a resultado (`NOT_ELIGIBLE`, `WRONG_RESULT_FORMAT`). Depois do envio, publique o resultado com `images` (até 4, com `objectKey`, `contentType`, `sizeBytes`, `sha256` e `description`); a API confere que cada arquivo foi enviado com o mesmo tipo e tamanho (`IMAGE_NOT_UPLOADED`). Sem armazenamento configurado, responde 503 (`IMAGES_UNAVAILABLE`). Limite: 60 requisições por minuto por chave.",
+        "tags": [
+          "Integrações"
+        ],
+        "security": [
+          {
+            "labApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabImageUploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "URL de envio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabImageUpload"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (`VALIDATION_ERROR` ou `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Dados inválidos.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Informe um e-mail válido."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chave de API ausente, inválida ou revogada (`INVALID_API_KEY`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Chave de API ausente, inválida ou revogada.",
+                  "code": "INVALID_API_KEY"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro inexistente (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Nenhum exame tem este código.",
+                  "code": "NOT_FOUND"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Exame cancelado ou futuro (`NOT_ELIGIBLE`) ou que não é de imagem (`WRONG_RESULT_FORMAT`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Só exame de imagem recebe imagens.",
+                  "code": "WRONG_RESULT_FORMAT",
+                  "fields": {
+                    "images": "Só exame de imagem recebe imagens."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas atingido (`TOO_MANY_REQUESTS`). O cabeçalho `RateLimit` diz quando tentar de novo.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro inesperado no servidor (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Erro interno do servidor.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "O armazenamento de imagens não está configurado (`IMAGES_UNAVAILABLE`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "O armazenamento de imagens não está configurado nesta API.",
+                  "code": "IMAGES_UNAVAILABLE"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"

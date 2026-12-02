@@ -5,6 +5,7 @@ import { useParams } from 'react-router';
 import { examResultPdf } from '@components/exam-results/exam-result-pdf';
 import { PreviousVersions } from '@components/exam-results/PreviousVersions';
 import { ResultMeta } from '@components/exam-results/ResultMeta';
+import { ResultImages } from '@components/exam-results/ResultImages';
 import { ReportText } from '@components/exam-results/ResultVersion';
 import { PageColumn } from '@components/layout/PageColumn';
 import { PageHeader } from '@components/layout/PageHeader';
@@ -132,6 +133,7 @@ export function ExamResultPage() {
           ) : (
             <SectionCard title={t('report')} action={meta} className={stagger(0)}>
               <ReportText report={current.report ?? ''} />
+              <ResultImages images={current.images} />
             </SectionCard>
           )}
         </Swap>
