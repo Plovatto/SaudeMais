@@ -18,6 +18,7 @@ export const MOTION_SHIFT = {
   sm: 4,
   md: 8,
   lg: 14,
+  xl: 24,
 } as const;
 
 export const MOTION_BLUR = 4;
