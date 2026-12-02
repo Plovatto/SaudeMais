@@ -30,7 +30,7 @@
   "images": {
     "title": "Imagens do exame",
     "open": "Ampliar imagem: {{description}}",
-    "note": "Imagens ilustrativas de demonstração, geradas por código; não são exames reais."
+    "note": "Imagens ilustrativas de demonstração, geradas por inteligência artificial ou por código; não são exames reais."
   },
   "examItems": "Itens do exame",
   "versionItems": "Itens da versão {{version}}",
