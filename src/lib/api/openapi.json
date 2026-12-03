@@ -1491,6 +1491,11 @@
             "description": "Language chosen for the interface, e-mails and exports: `pt` (Portuguese) or `en` (English).",
             "example": "en"
           },
+          "localeChosen": {
+            "type": "boolean",
+            "description": "Whether `locale` was picked by the person (`true`) or detected from the system language (`false`). Meant to be sent together with `locale`.",
+            "example": true
+          },
           "cpf": {
             "type": "string",
             "maxLength": 20,
@@ -1637,6 +1642,11 @@
             "description": "Language chosen by the person: `pt` (Portuguese) or `en` (English). Null until they choose one; in that case e-mails and exports are in Portuguese.",
             "example": "pt"
           },
+          "localeChosen": {
+            "type": "boolean",
+            "description": "Whether `locale` was picked by the person (`true`) or detected from the system language (`false`). Only a chosen language is applied on every device.",
+            "example": true
+          },
           "roles": {
             "type": "array",
             "items": {
@@ -1659,6 +1669,7 @@
           "email",
           "phone",
           "locale",
+          "localeChosen",
           "roles"
         ]
       },

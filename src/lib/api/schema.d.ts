@@ -3577,6 +3577,11 @@ export interface components {
              */
             locale?: "pt" | "en";
             /**
+             * @description Whether `locale` was picked by the person (`true`) or detected from the system language (`false`). Meant to be sent together with `locale`.
+             * @example true
+             */
+            localeChosen?: boolean;
+            /**
              * @description CPF with or without punctuation. It can only be provided while the account has no CPF; once saved, resending the same number changes nothing and a different number is refused.
              * @example 529.982.247-25
              */
@@ -3636,6 +3641,11 @@ export interface components {
              * @enum {string|null}
              */
             locale: "pt" | "en" | null;
+            /**
+             * @description Whether `locale` was picked by the person (`true`) or detected from the system language (`false`). Only a chosen language is applied on every device.
+             * @example true
+             */
+            localeChosen: boolean;
             /**
              * @description Roles the account has.
              * @example [
