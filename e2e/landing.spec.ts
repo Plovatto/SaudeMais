@@ -62,11 +62,15 @@ async function openSection(page: Page, label: string) {
     .click();
 }
 
+const HARNESS_WARNINGS = ['Service Worker registration blocked by Playwright'];
+
 function watchConsole(page: Page) {
   const problems: string[] = [];
   page.on('console', (message) => {
+    const text = message.text();
+    if (HARNESS_WARNINGS.some((warning) => text.includes(warning))) return;
     if (message.type() === 'error' || message.type() === 'warning')
-      problems.push(`${message.type()}: ${message.text()}`);
+      problems.push(`${message.type()}: ${text}`);
   });
   page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
   return problems;

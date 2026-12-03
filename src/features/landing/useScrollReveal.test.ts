@@ -84,6 +84,50 @@ describe('useScrollReveal', () => {
     expect(below.dataset.reveal).toBe('hidden');
   });
 
+  it('watches a clipped section title through its wrapper, which has a visible area', () => {
+    stubMatchMedia(() => true);
+    const instances = stubIntersectionObserver();
+    const container = document.createElement('section');
+    const intro = document.createElement('div');
+    const title = document.createElement('h2');
+    title.setAttribute('data-reveal', '');
+    title.setAttribute('data-reveal-title', '');
+    vi.spyOn(title, 'getBoundingClientRect').mockReturnValue({ top: 2000 } as DOMRect);
+    intro.append(title);
+    container.append(intro);
+    const { result } = renderHook(() => useScrollReveal<HTMLElement>());
+    result.current(container);
+    const observer = instances.at(-1)!;
+    expect(observer.observed).toEqual([intro]);
+
+    act(() => observer.callback([{ isIntersecting: true, target: intro }]));
+
+    expect(title.dataset.reveal).toBe('shown');
+    expect(observer.unobserve).toHaveBeenCalledWith(intro);
+  });
+
+  it('reveals both a block and the clipped title it wraps', () => {
+    stubMatchMedia(() => true);
+    const instances = stubIntersectionObserver();
+    const container = document.createElement('section');
+    const block = document.createElement('div');
+    const title = document.createElement('h2');
+    block.setAttribute('data-reveal', '');
+    title.setAttribute('data-reveal', '');
+    title.setAttribute('data-reveal-title', '');
+    for (const element of [block, title])
+      vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({ top: 2000 } as DOMRect);
+    block.append(title);
+    container.append(block);
+    const { result } = renderHook(() => useScrollReveal<HTMLElement>());
+    result.current(container);
+
+    act(() => instances.at(-1)?.callback([{ isIntersecting: true, target: block }]));
+
+    expect(block.dataset.reveal).toBe('shown');
+    expect(title.dataset.reveal).toBe('shown');
+  });
+
   it('shows at once what a jump scrolled past without it ever intersecting', () => {
     stubMatchMedia(() => true);
     const instances = stubIntersectionObserver();
