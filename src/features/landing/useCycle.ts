@@ -15,7 +15,9 @@ export function useCycle(
   const [wasActive, setWasActive] = useState(active);
   const visible = usePageVisible();
   const count = steps.length;
-  const duration = steps[state.step] ?? 0;
+  const last = Math.max(count - 1, 0);
+  const step = Math.min(state.step, last);
+  const duration = steps[step] ?? 0;
   const running = active && visible && count > 1 && !state.done;
 
   if (active !== wasActive) {
@@ -27,15 +29,15 @@ export function useCycle(
     if (!running) return;
     const timer = setTimeout(() => {
       setState((previous) => {
-        const next = previous.step + 1;
+        const next = Math.min(previous.step, last) + 1;
         if (next < count) return { ...previous, step: next };
         const laps = previous.laps + 1;
-        if (rounds !== undefined && laps >= rounds) return { step: previous.step, done: true, laps };
+        if (rounds !== undefined && laps >= rounds) return { step: last, done: true, laps };
         return { step: 0, done: false, laps };
       });
     }, duration);
     return () => clearTimeout(timer);
-  }, [running, state.step, duration, count, rounds]);
+  }, [running, step, duration, count, last, rounds]);
 
-  return { step: count > 1 ? state.step : 0, done: state.done };
+  return { step: count > 1 ? step : 0, done: state.done };
 }
