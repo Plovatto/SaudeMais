@@ -60,6 +60,6 @@ export { tabOrder } from './tab-ids';
 export { Textarea, type TextareaProps } from './Textarea';
 export { TextLink } from './TextLink';
 export { TileButton, type TileButtonProps } from './TileButton';
-export type { ToastInput, ToastTone } from './toast-context';
+export type { ToastAction, ToastInput, ToastTone } from './toast-context';
 export { ToastProvider } from './ToastProvider';
 export { useToast } from './useToast';

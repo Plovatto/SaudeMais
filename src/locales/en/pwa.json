@@ -1,0 +1,27 @@
+{
+  "update": {
+    "message": "New version available.",
+    "action": "Update"
+  },
+  "install": {
+    "section": "App",
+    "title": "Install app",
+    "meta": "Add Saúde+ to your home screen or desktop for quick access.",
+    "action": "Install",
+    "iosAction": "How to install",
+    "iosTitle": "Install on iPhone or iPad",
+    "iosDescription": "Open Saúde+ in Safari, then follow these steps.",
+    "iosStep1": "Tap the Share button in the Safari toolbar.",
+    "iosStep2": "Scroll down and choose “Add to Home Screen”.",
+    "iosStep3": "Tap “Add” in the top corner.",
+    "iosDone": "Got it"
+  },
+  "push": {
+    "title": "Push notifications",
+    "toggle": "Notifications on this device",
+    "meta": "Get alerts about your bookings even when Saúde+ is closed.",
+    "denied": "Notifications are blocked for this site. Allow them in your browser settings to turn this on.",
+    "fallbackTitle": "Saúde+",
+    "fallbackBody": "You have a new notification."
+  }
+}

@@ -6,6 +6,10 @@ export const queryKeys = {
   sessions: ['sessions'] as const,
   emailPreferences: ['email-preferences'] as const,
   consents: ['consents'] as const,
+  push: {
+    config: ['push', 'config'] as const,
+    subscription: ['push', 'subscription'] as const,
+  },
   adminHome: ['admin-home'] as const,
   adminReport: (period: object) => ['admin-report', period] as const,
   adminInsights: (period: object) => ['admin-insights', period] as const,

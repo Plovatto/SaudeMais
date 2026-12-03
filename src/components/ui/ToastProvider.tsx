@@ -8,7 +8,8 @@ import { useSwipeDismiss } from '@hooks/useSwipeDismiss';
 import { usePresenceList } from '@hooks/usePresenceList';
 import { MOTION_MS } from '@lib/motion';
 import { CloseButton } from './CloseButton';
-import { ToastContext, type ToastInput, type ToastTone } from './toast-context';
+import { Button } from './Button';
+import { ToastContext, type ToastAction, type ToastInput, type ToastTone } from './toast-context';
 
 export const TOAST_DURATION_MS = 5000;
 const TOAST_EXIT_MS = MOTION_MS.baseExit;
@@ -18,7 +19,11 @@ interface ToastItem {
   id: number;
   message: string;
   tone: ToastTone;
+  persistent: boolean;
+  action: ToastAction | undefined;
 }
+
+const isSticky = (toast: ToastItem) => toast.tone === 'danger' || toast.persistent;
 
 const tones = {
   success: {
@@ -56,7 +61,8 @@ function Toast({ toast, leaving, onDismiss }: ToastProps) {
   const [focused, setFocused] = useState(false);
   const remaining = useRef(TOAST_DURATION_MS);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const paused = hovered || focused || toast.tone === 'danger';
+  const sticky = isSticky(toast);
+  const paused = hovered || focused || sticky;
   const look = tones[toast.tone];
 
   useEffect(() => {
@@ -115,8 +121,13 @@ function Toast({ toast, leaving, onDismiss }: ToastProps) {
           {toast.message}
         </span>
       </span>
+      {toast.action && (
+        <Button size="sm" onClick={toast.action.onClick} className="shrink-0">
+          {toast.action.label}
+        </Button>
+      )}
       <CloseButton label={t('toast.dismiss')} onClick={close} className="shrink-0" />
-      {toast.tone !== 'danger' && (
+      {!sticky && (
         <span aria-hidden className={cx('absolute inset-x-0 bottom-0 h-1', look.track)}>
           <span
             style={{
@@ -141,12 +152,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((current) => current.filter((toast) => toast.id !== id));
   }, []);
 
-  const show = useCallback(({ message, tone = 'info' }: ToastInput) => {
+  const show = useCallback(({ message, tone = 'info', persistent = false, action }: ToastInput) => {
     nextId.current += 1;
-    const toast = { id: nextId.current, message, tone };
+    const toast: ToastItem = { id: nextId.current, message, tone, persistent, action };
     setToasts((current) => {
       const next = [...current, toast];
-      const transient = (item: ToastItem) => item.tone !== 'danger';
+      const transient = (item: ToastItem) => !isSticky(item);
       const excess = next.filter(transient).length - MAX_TRANSIENT_TOASTS;
       let dropped = 0;
       return next.filter((item) => !transient(item) || dropped++ >= excess);

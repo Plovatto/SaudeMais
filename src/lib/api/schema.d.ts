@@ -1324,6 +1324,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notifications/push/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the web push configuration
+         * @description Returns the VAPID public key the browser needs to subscribe to web push, or `null` when the server has no web push configured. Limit: 120 reads per minute per IP.
+         */
+        get: operations["getPushConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/push/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save a web push subscription
+         * @description Binds the browser subscription to the signed-in account and to the current session. The `endpoint` identifies the browser, so repeating the call updates the same subscription, and a subscription moves to the account and session that sent it last. The subscription disappears when the session ends (sign-out, expiry, revocation, password reset or account deletion). An account keeps at most 10 subscriptions; the oldest are dropped. Notices of any role the account has are then pushed at once, in the language of the account, without waiting for the client to ask. Limit: 60 requests per minute per IP.
+         */
+        put: operations["savePushSubscription"];
+        post?: never;
+        /**
+         * Delete a web push subscription
+         * @description Removes the subscription with that `endpoint` from the signed-in account. A subscription of another account, or one that does not exist, is ignored. Limit: 60 requests per minute per IP.
+         */
+        delete: operations["deletePushSubscription"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/password-reset/request": {
         parameters: {
             query?: never;
@@ -2093,7 +2137,7 @@ export interface paths {
         };
         /**
          * Download your own data
-         * @description Generates a JSON file with the personal data of the account that owns the token, for the portability provided for by the LGPD: `account` (profile, roles and acceptances of the terms), `sessions` (browser and dates, without tokens or IP), `emailPreferences`, `bookings` (bookings as a patient, with the attendance confirmation, the events and only the doctor's name), `healthMetrics`, `examResults` (current version of each result) and `notifications`. Keys are in English and values are returned as stored; names of units, specialties and exams follow the request language. No data from other people is included, other than the doctor's name on the person's own bookings. Responds as an attachment (`Content-Disposition: attachment; filename=my-data-<date>.json`, or `meus-dados-<date>.json` in Portuguese) and without caching. Each export is recorded in the audit log as `user.data_exported`. Limit: 3 exports per hour per account.
+         * @description Generates a JSON file with the personal data of the account that owns the token, for the portability provided for by the LGPD: `account` (profile, roles and acceptances of the terms), `sessions` (browser and dates, without tokens or IP), `emailPreferences`, `bookings` (bookings as a patient, with the attendance confirmation, the events and only the doctor's name), `healthMetrics`, `examResults` (current version of each result), `notifications` and `pushSubscriptions` (browsers subscribed to push, with their address, without keys). Keys are in English and values are returned as stored; names of units, specialties and exams follow the request language. No data from other people is included, other than the doctor's name on the person's own bookings. Responds as an attachment (`Content-Disposition: attachment; filename=my-data-<date>.json`, or `meus-dados-<date>.json` in Portuguese) and without caching. Each export is recorded in the audit log as `user.data_exported`. Limit: 3 exports per hour per account.
          */
         get: operations["exportPersonalData"];
         put?: never;
@@ -2115,7 +2159,7 @@ export interface paths {
         put?: never;
         /**
          * Delete your own account
-         * @description Deletes the account of the signed-in user, of any role, as provided for by the LGPD. Requires the current password and the confirmation word (`EXCLUIR` or `DELETE`). In a single transaction: cancels future bookings as a patient (as a patient cancellation, with a system reason and a notice to the doctor) and, for doctors, the future appointments they were going to attend (as a doctor cancellation, with a system reason and a notice to each patient); erases name, e-mail, phone, birth date, language and password, ends all sessions and removes e-mail preferences, notifications, pending links and attendance confirmation links. Appointments, exams, results and measurements already recorded are kept, tied to the pseudonymized account, for the legal retention period of the chart. A doctor's name remains on the visits and documents they signed, as the chart requires; contact and access data are erased all the same. A farewell e-mail is sent to the old address. After that, signing in with the old e-mail responds as a nonexistent e-mail. The only active administrator gets 409 and must give the administrator role to someone else first. Recorded in the audit log as `user.anonymized`. Limits: 10 attempts per IP and 5 wrong current passwords per account every 15 minutes.
+         * @description Deletes the account of the signed-in user, of any role, as provided for by the LGPD. Requires the current password and the confirmation word (`EXCLUIR` or `DELETE`). In a single transaction: cancels future bookings as a patient (as a patient cancellation, with a system reason and a notice to the doctor) and, for doctors, the future appointments they were going to attend (as a doctor cancellation, with a system reason and a notice to each patient); erases name, e-mail, phone, birth date, language and password, ends all sessions and removes e-mail preferences, notifications, push subscriptions, pending links and attendance confirmation links. Appointments, exams, results and measurements already recorded are kept, tied to the pseudonymized account, for the legal retention period of the chart. A doctor's name remains on the visits and documents they signed, as the chart requires; contact and access data are erased all the same. A farewell e-mail is sent to the old address. After that, signing in with the old e-mail responds as a nonexistent e-mail. The only active administrator gets 409 and must give the administrator role to someone else first. Recorded in the audit log as `user.anonymized`. Limits: 10 attempts per IP and 5 wrong current passwords per account every 15 minutes.
          */
         post: operations["deleteAccount"];
         delete?: never;
@@ -3846,6 +3890,41 @@ export interface components {
         UnreadNotificationCount: {
             /** @example 3 */
             count: number;
+        };
+        PushConfig: {
+            /**
+             * @description VAPID public key (URL-safe base64) the browser passes to `pushManager.subscribe` as `applicationServerKey`. `null` when the server has no web push configured.
+             * @example BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U
+             */
+            publicKey: string | null;
+        };
+        PushSubscriptionRequest: {
+            /**
+             * Format: uri
+             * @description Push service address of the browser subscription; `https` only, up to 2048 characters, on a known browser push service (Google FCM, Mozilla, Windows WNS or Apple).
+             * @example https://fcm.googleapis.com/fcm/send/abc123
+             */
+            endpoint: string;
+            keys: {
+                /**
+                 * @description Public key of the browser subscription (`p256dh`, URL-safe base64).
+                 * @example BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM
+                 */
+                p256dh: string;
+                /**
+                 * @description Authentication secret of the browser subscription (`auth`, URL-safe base64).
+                 * @example tBHItJI5svbpez7KI4CCXg
+                 */
+                auth: string;
+            };
+        };
+        PushUnsubscribeRequest: {
+            /**
+             * Format: uri
+             * @description Endpoint of the subscription to remove; only subscriptions of the signed-in account are removed.
+             * @example https://fcm.googleapis.com/fcm/send/abc123
+             */
+            endpoint: string;
         };
         /**
          * @example {
@@ -18798,6 +18877,250 @@ export interface operations {
                      * @example {
                      *       "message": "You do not have access to this area.",
                      *       "code": "FORBIDDEN"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Attempt limit reached (`TOO_MANY_REQUESTS`). The `RateLimit` header says when to try again. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Too many attempts. Wait a few minutes and try again.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Internal server error.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getPushConfig: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Accepted languages, as the browser sends them. The first supported language (`pt` or `en`) in order of preference wins; with none supported, the response comes out in Portuguese. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Web push configuration. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushConfig"];
+                };
+            };
+            /** @description No session or an expired session (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Your session has expired. Please sign in again.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Attempt limit reached (`TOO_MANY_REQUESTS`). The `RateLimit` header says when to try again. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Too many attempts. Wait a few minutes and try again.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Internal server error.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    savePushSubscription: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Accepted languages, as the browser sends them. The first supported language (`pt` or `en`) in order of preference wins; with none supported, the response comes out in Portuguese. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushSubscriptionRequest"];
+            };
+        };
+        responses: {
+            /** @description Subscription saved. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid data (`VALIDATION_ERROR` or `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Invalid data.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Enter a valid e-mail."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No session or an expired session (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Your session has expired. Please sign in again.",
+                     *       "code": "UNAUTHENTICATED"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Attempt limit reached (`TOO_MANY_REQUESTS`). The `RateLimit` header says when to try again. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Too many attempts. Wait a few minutes and try again.",
+                     *       "code": "TOO_MANY_REQUESTS"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error (`INTERNAL_ERROR`). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Internal server error.",
+                     *       "code": "INTERNAL_ERROR"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    deletePushSubscription: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Accepted languages, as the browser sends them. The first supported language (`pt` or `en`) in order of preference wins; with none supported, the response comes out in Portuguese. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushUnsubscribeRequest"];
+            };
+        };
+        responses: {
+            /** @description Subscription deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid data (`VALIDATION_ERROR` or `INVALID_JSON`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Invalid data.",
+                     *       "code": "VALIDATION_ERROR",
+                     *       "fields": {
+                     *         "email": "Enter a valid e-mail."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No session or an expired session (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Your session has expired. Please sign in again.",
+                     *       "code": "UNAUTHENTICATED"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];

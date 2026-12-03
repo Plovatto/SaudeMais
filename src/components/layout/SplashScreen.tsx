@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { DEFAULT_ROLE } from '@constants/areas';
+import { cx } from '@lib/cx';
 import { Logo } from './Logo';
 import { APP_NAME } from './route-handle';
 
@@ -67,6 +68,19 @@ function ProgressRing() {
   );
 }
 
+export function LogoBadge({ className }: { className?: string }) {
+  return (
+    <span
+      className={cx(
+        'grid size-full place-items-center rounded-full bg-white text-[#0b7174] shadow-[0_0_0_6px_rgb(255_255_255/0.12),0_0_70px_6px_rgb(143_240_224/0.35),0_30px_50px_-24px_rgb(2_30_32/0.8)] dark:bg-[#e6f4f2] dark:text-[#0d6b6d]',
+        className,
+      )}
+    >
+      <Logo className="w-16" />
+    </span>
+  );
+}
+
 export function SplashScreen() {
   const { t } = useTranslation(['nav', 'common']);
   return (
@@ -86,9 +100,7 @@ export function SplashScreen() {
               aria-hidden
               className="motion-safe:animate-pulse-ring absolute inset-0 rounded-full border-2 border-white/70 opacity-0"
             />
-            <span className="motion-safe:animate-heartbeat grid size-full place-items-center rounded-full bg-white text-[#0b7174] shadow-[0_0_0_6px_rgb(255_255_255/0.12),0_0_70px_6px_rgb(143_240_224/0.35),0_30px_50px_-24px_rgb(2_30_32/0.8)] dark:bg-[#e6f4f2] dark:text-[#0d6b6d]">
-              <Logo className="w-16" />
-            </span>
+            <LogoBadge className="motion-safe:animate-heartbeat" />
           </span>
         </div>
         <div className="flex flex-col items-center gap-3">

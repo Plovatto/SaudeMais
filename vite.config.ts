@@ -2,12 +2,27 @@ import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { loadEnv, type Plugin } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import { buildCsp, type CspAnalytics } from './src/config/csp';
 import { parseEnv } from './src/config/parse-env';
-import { seoPages } from './seo/pages';
+import { PAGE_SHELL_FILES, seoPages } from './seo/pages';
 
 const src = (path = '') => fileURLToPath(new URL(`./src/${path}`, import.meta.url));
+
+const offlineShell = () =>
+  VitePWA({
+    strategies: 'injectManifest',
+    srcDir: 'src/sw',
+    filename: 'sw.ts',
+    registerType: 'prompt',
+    injectRegister: false,
+    manifest: false,
+    injectManifest: {
+      globPatterns: ['**/*.{js,css,html,woff2,png,svg,ico}'],
+      globIgnores: ['404.html', ...PAGE_SHELL_FILES],
+    },
+  });
 
 function staticHosting(apiUrl: string, analytics: CspAnalytics, imageOrigin: string | null): Plugin {
   return {
@@ -32,6 +47,7 @@ export default defineConfig(({ command, mode }) => {
       react(),
       tailwindcss(),
       seoPages(),
+      offlineShell(),
       env && staticHosting(env.apiUrl, env.analytics, env.imageOrigin),
     ],
     resolve: {

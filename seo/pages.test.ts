@@ -1,12 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { localizedPagePath, localizedPath, PRIVATE_PATHS, PUBLIC_PAGES, SITE_URL } from '../src/config/site';
+import enNav from '../src/locales/en/nav.json';
 import enSeo from '../src/locales/en/seo.json';
+import ptNav from '../src/locales/pt/nav.json';
 import ptSeo from '../src/locales/pt/seo.json';
 import {
   buildDate,
   devPage,
   jsonLdScript,
+  manifestShortcuts,
   pageCopy,
   renderHead,
   renderManifest,
@@ -142,25 +145,64 @@ describe('seo pages', () => {
     );
   });
 
-  it('writes a manifest per language from the same copy, scoped to its addresses', () => {
+  it('writes a manifest per language from the same copy, with one identity and scope', () => {
     const portuguese = JSON.parse(renderManifest('pt')) as Record<string, unknown>;
     const english = JSON.parse(renderManifest('en')) as Record<string, unknown>;
 
     expect(portuguese).toMatchObject({
+      id: '/',
       name: 'Saúde+',
+      short_name: 'Saúde+',
       lang: 'pt-BR',
+      dir: 'ltr',
       description: ptSeo.description,
-      start_url: '/',
+      start_url: '/?source=pwa',
       scope: '/',
     });
     expect(english).toMatchObject({
+      id: '/',
       name: 'Saúde+',
+      short_name: 'Saúde+',
       lang: 'en',
+      dir: 'ltr',
       description: enSeo.description,
-      start_url: '/en/',
-      scope: '/en/',
+      start_url: '/en/?source=pwa',
+      scope: '/',
     });
     expect(english['icons']).toEqual(portuguese['icons']);
+  });
+
+  it('describes the installed app look and launch behavior', () => {
+    const manifest = JSON.parse(renderManifest('pt')) as Record<string, unknown>;
+
+    expect(manifest).toMatchObject({
+      display: 'standalone',
+      display_override: ['standalone'],
+      orientation: 'any',
+      theme_color: '#0a6668',
+      background_color: '#0a6668',
+      categories: ['medical', 'health'],
+      launch_handler: { client_mode: 'navigate-existing' },
+    });
+    expect(manifest['icons']).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ src: '/icon-maskable-512.png', purpose: 'maskable' }),
+        expect.objectContaining({ src: '/badge-96.png', purpose: 'monochrome' }),
+      ]),
+    );
+  });
+
+  it('links the shortcuts to the localized patient pages with localized names', () => {
+    expect(manifestShortcuts('pt')).toEqual([
+      expect.objectContaining({ name: ptNav.pages.bookAppointment, url: '/paciente/consultas/nova' }),
+      expect.objectContaining({ name: ptNav.pages.bookings, url: '/paciente/agendamentos' }),
+      expect.objectContaining({ name: ptNav.pages.myHealth, url: '/paciente/saude' }),
+    ]);
+    expect(manifestShortcuts('en')).toEqual([
+      expect.objectContaining({ name: enNav.pages.bookAppointment, url: '/en/patient/appointments/new' }),
+      expect.objectContaining({ name: enNav.pages.bookings, url: '/en/patient/bookings' }),
+      expect.objectContaining({ name: enNav.pages.myHealth, url: '/en/patient/health' }),
+    ]);
   });
 
   it('keeps crawlers out of the signed-in and token pages in both languages', () => {

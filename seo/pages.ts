@@ -19,6 +19,8 @@ import {
   SITE_URL,
   type PublicPage,
 } from '../src/config/site';
+import { PWA_BRAND_COLOR } from '../src/config/pwa-brand';
+import { MANIFEST_ID, MANIFEST_SCOPE, PWA_ICON, PWA_SHORTCUTS, START_URL_QUERY } from '../src/config/pwa';
 import { DEFAULT_LANGUAGE, HTML_LANG, LANGUAGES, type Language } from '../src/lib/i18n/language';
 import enNav from '../src/locales/en/nav.json';
 import enSeo from '../src/locales/en/seo.json';
@@ -43,14 +45,17 @@ const CONTENT_TYPES: Record<string, string> = {
 
 const MANIFEST_LOOK = {
   display: 'standalone',
-  orientation: 'portrait-primary',
-  background_color: '#0a5f61',
-  theme_color: '#0a6668',
-  categories: ['health', 'medical'],
+  display_override: ['standalone'],
+  orientation: 'any',
+  background_color: PWA_BRAND_COLOR,
+  theme_color: PWA_BRAND_COLOR,
+  categories: ['medical', 'health'],
+  launch_handler: { client_mode: 'navigate-existing' },
   icons: [
     { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
     { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
     { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    { src: '/badge-96.png', sizes: '96x96', type: 'image/png', purpose: 'monochrome' },
   ],
 };
 
@@ -213,17 +218,32 @@ export function renderSitemap(lastmod = buildDate()): string {
   ].join('\n');
 }
 
+const pageFileName = (page: PublicPage, language: Language) =>
+  `${localizedPagePath(page, language).slice(1)}.html`;
+
+export const PAGE_SHELL_FILES = LANGUAGES.flatMap((language) =>
+  PUBLIC_PAGES.map((page) => pageFileName(page, language)),
+);
+
+export function manifestShortcuts(language: Language) {
+  return PWA_SHORTCUTS.map(({ page, path }) => {
+    const name = COPY[language].nav.pages[page];
+    return { name, short_name: name, url: localizedPath(path, language), icons: [PWA_ICON] };
+  });
+}
+
 export function renderManifest(language: Language): string {
-  const scope = `${LANGUAGE_PREFIX[language]}/`;
   const manifest = {
+    id: MANIFEST_ID,
     name: SITE_NAME,
     short_name: SITE_NAME,
     description: COPY[language].seo.description,
     lang: HTML_LANG[language],
     dir: 'ltr',
-    start_url: scope,
-    scope,
+    start_url: `${LANGUAGE_PREFIX[language]}/${START_URL_QUERY}`,
+    scope: MANIFEST_SCOPE,
     ...MANIFEST_LOOK,
+    shortcuts: manifestShortcuts(language),
   };
   return `${JSON.stringify(manifest, null, 2)}\n`;
 }
@@ -285,7 +305,7 @@ export function seoPages(): Plugin {
         const folder = LANGUAGE_PREFIX[language].slice(1);
         if (folder) emit(`${folder}/index.html`, renderPage(template, HOME_PAGE, language));
         for (const page of PUBLIC_PAGES) {
-          emit(`${localizedPagePath(page, language).slice(1)}.html`, renderPage(template, page, language));
+          emit(pageFileName(page, language), renderPage(template, page, language));
         }
       }
       for (const [fileName, source] of Object.entries(siteFiles())) emit(fileName, source);

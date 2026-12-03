@@ -50,7 +50,7 @@
     },
     {
       "name": "Notifications",
-      "description": "Notices of the signed-in account, separated by the role of the open area (`role`). The client builds the text from `type` and `params`. Requires login."
+      "description": "Notices of the signed-in account, separated by the role of the open area (`role`). The client builds the text from `type` and `params`. Also holds the web push subscriptions of the browser (`/api/notifications/push`). Requires login."
     },
     {
       "name": "Administration",
@@ -2254,6 +2254,70 @@
         },
         "required": [
           "count"
+        ]
+      },
+      "PushConfig": {
+        "type": "object",
+        "properties": {
+          "publicKey": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "VAPID public key (URL-safe base64) the browser passes to `pushManager.subscribe` as `applicationServerKey`. `null` when the server has no web push configured.",
+            "example": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U"
+          }
+        },
+        "required": [
+          "publicKey"
+        ]
+      },
+      "PushSubscriptionRequest": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "format": "uri",
+            "description": "Push service address of the browser subscription; `https` only, up to 2048 characters, on a known browser push service (Google FCM, Mozilla, Windows WNS or Apple).",
+            "example": "https://fcm.googleapis.com/fcm/send/abc123"
+          },
+          "keys": {
+            "type": "object",
+            "properties": {
+              "p256dh": {
+                "type": "string",
+                "description": "Public key of the browser subscription (`p256dh`, URL-safe base64).",
+                "example": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM"
+              },
+              "auth": {
+                "type": "string",
+                "description": "Authentication secret of the browser subscription (`auth`, URL-safe base64).",
+                "example": "tBHItJI5svbpez7KI4CCXg"
+              }
+            },
+            "required": [
+              "p256dh",
+              "auth"
+            ]
+          }
+        },
+        "required": [
+          "endpoint",
+          "keys"
+        ]
+      },
+      "PushUnsubscribeRequest": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "format": "uri",
+            "description": "Endpoint of the subscription to remove; only subscriptions of the signed-in account are removed.",
+            "example": "https://fcm.googleapis.com/fcm/send/abc123"
+          }
+        },
+        "required": [
+          "endpoint"
         ]
       },
       "CreateAnnouncementRequest": {
@@ -25275,6 +25339,266 @@
         }
       }
     },
+    "/api/notifications/push/config": {
+      "get": {
+        "operationId": "getPushConfig",
+        "summary": "Get the web push configuration",
+        "description": "Returns the VAPID public key the browser needs to subscribe to web push, or `null` when the server has no web push configured. Limit: 120 reads per minute per IP.",
+        "tags": [
+          "Notifications"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Web push configuration.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushConfig"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session or an expired session (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Your session has expired. Please sign in again.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Attempt limit reached (`TOO_MANY_REQUESTS`). The `RateLimit` header says when to try again.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Too many attempts. Wait a few minutes and try again.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Internal server error.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/push/subscription": {
+      "put": {
+        "operationId": "savePushSubscription",
+        "summary": "Save a web push subscription",
+        "description": "Binds the browser subscription to the signed-in account and to the current session. The `endpoint` identifies the browser, so repeating the call updates the same subscription, and a subscription moves to the account and session that sent it last. The subscription disappears when the session ends (sign-out, expiry, revocation, password reset or account deletion). An account keeps at most 10 subscriptions; the oldest are dropped. Notices of any role the account has are then pushed at once, in the language of the account, without waiting for the client to ask. Limit: 60 requests per minute per IP.",
+        "tags": [
+          "Notifications"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscriptionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Subscription saved."
+          },
+          "400": {
+            "description": "Invalid data (`VALIDATION_ERROR` or `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Invalid data.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Enter a valid e-mail."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session or an expired session (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Your session has expired. Please sign in again.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Attempt limit reached (`TOO_MANY_REQUESTS`). The `RateLimit` header says when to try again.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Too many attempts. Wait a few minutes and try again.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Internal server error.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePushSubscription",
+        "summary": "Delete a web push subscription",
+        "description": "Removes the subscription with that `endpoint` from the signed-in account. A subscription of another account, or one that does not exist, is ignored. Limit: 60 requests per minute per IP.",
+        "tags": [
+          "Notifications"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushUnsubscribeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Subscription deleted."
+          },
+          "400": {
+            "description": "Invalid data (`VALIDATION_ERROR` or `INVALID_JSON`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Invalid data.",
+                  "code": "VALIDATION_ERROR",
+                  "fields": {
+                    "email": "Enter a valid e-mail."
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session or an expired session (`UNAUTHENTICATED`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Your session has expired. Please sign in again.",
+                  "code": "UNAUTHENTICATED"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Attempt limit reached (`TOO_MANY_REQUESTS`). The `RateLimit` header says when to try again.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Too many attempts. Wait a few minutes and try again.",
+                  "code": "TOO_MANY_REQUESTS"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error (`INTERNAL_ERROR`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Internal server error.",
+                  "code": "INTERNAL_ERROR"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/password-reset/request": {
       "post": {
         "operationId": "requestPasswordReset",
@@ -30229,7 +30553,7 @@
       "get": {
         "operationId": "exportPersonalData",
         "summary": "Download your own data",
-        "description": "Generates a JSON file with the personal data of the account that owns the token, for the portability provided for by the LGPD: `account` (profile, roles and acceptances of the terms), `sessions` (browser and dates, without tokens or IP), `emailPreferences`, `bookings` (bookings as a patient, with the attendance confirmation, the events and only the doctor's name), `healthMetrics`, `examResults` (current version of each result) and `notifications`. Keys are in English and values are returned as stored; names of units, specialties and exams follow the request language. No data from other people is included, other than the doctor's name on the person's own bookings. Responds as an attachment (`Content-Disposition: attachment; filename=my-data-<date>.json`, or `meus-dados-<date>.json` in Portuguese) and without caching. Each export is recorded in the audit log as `user.data_exported`. Limit: 3 exports per hour per account.",
+        "description": "Generates a JSON file with the personal data of the account that owns the token, for the portability provided for by the LGPD: `account` (profile, roles and acceptances of the terms), `sessions` (browser and dates, without tokens or IP), `emailPreferences`, `bookings` (bookings as a patient, with the attendance confirmation, the events and only the doctor's name), `healthMetrics`, `examResults` (current version of each result), `notifications` and `pushSubscriptions` (browsers subscribed to push, with their address, without keys). Keys are in English and values are returned as stored; names of units, specialties and exams follow the request language. No data from other people is included, other than the doctor's name on the person's own bookings. Responds as an attachment (`Content-Disposition: attachment; filename=my-data-<date>.json`, or `meus-dados-<date>.json` in Portuguese) and without caching. Each export is recorded in the audit log as `user.data_exported`. Limit: 3 exports per hour per account.",
         "tags": [
           "Profile"
         ],
@@ -30313,7 +30637,7 @@
       "post": {
         "operationId": "deleteAccount",
         "summary": "Delete your own account",
-        "description": "Deletes the account of the signed-in user, of any role, as provided for by the LGPD. Requires the current password and the confirmation word (`EXCLUIR` or `DELETE`). In a single transaction: cancels future bookings as a patient (as a patient cancellation, with a system reason and a notice to the doctor) and, for doctors, the future appointments they were going to attend (as a doctor cancellation, with a system reason and a notice to each patient); erases name, e-mail, phone, birth date, language and password, ends all sessions and removes e-mail preferences, notifications, pending links and attendance confirmation links. Appointments, exams, results and measurements already recorded are kept, tied to the pseudonymized account, for the legal retention period of the chart. A doctor's name remains on the visits and documents they signed, as the chart requires; contact and access data are erased all the same. A farewell e-mail is sent to the old address. After that, signing in with the old e-mail responds as a nonexistent e-mail. The only active administrator gets 409 and must give the administrator role to someone else first. Recorded in the audit log as `user.anonymized`. Limits: 10 attempts per IP and 5 wrong current passwords per account every 15 minutes.",
+        "description": "Deletes the account of the signed-in user, of any role, as provided for by the LGPD. Requires the current password and the confirmation word (`EXCLUIR` or `DELETE`). In a single transaction: cancels future bookings as a patient (as a patient cancellation, with a system reason and a notice to the doctor) and, for doctors, the future appointments they were going to attend (as a doctor cancellation, with a system reason and a notice to each patient); erases name, e-mail, phone, birth date, language and password, ends all sessions and removes e-mail preferences, notifications, push subscriptions, pending links and attendance confirmation links. Appointments, exams, results and measurements already recorded are kept, tied to the pseudonymized account, for the legal retention period of the chart. A doctor's name remains on the visits and documents they signed, as the chart requires; contact and access data are erased all the same. A farewell e-mail is sent to the old address. After that, signing in with the old e-mail responds as a nonexistent e-mail. The only active administrator gets 409 and must give the administrator role to someone else first. Recorded in the audit log as `user.anonymized`. Limits: 10 attempts per IP and 5 wrong current passwords per account every 15 minutes.",
         "tags": [
           "Profile"
         ],

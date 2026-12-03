@@ -129,7 +129,7 @@ export function WeekStrip({
                   aria-hidden
                   className={cx(
                     'flex h-4 items-center text-[0.6875rem] font-medium tabular-nums',
-                    on ? 'text-on-role/85' : 'text-text-muted',
+                    on ? 'text-on-role/85' : !isToday && 'text-text-muted',
                   )}
                 >
                   <i
