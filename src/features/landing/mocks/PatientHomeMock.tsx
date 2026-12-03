@@ -69,11 +69,13 @@ export function PatientHomeMock({ className }: { className?: string }) {
           <span className={cx(softTones.info, 'rounded-tile grid size-9 shrink-0 place-items-center')}>
             <LuFlaskConical aria-hidden className="size-[1.125rem]" />
           </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className={mockLabel}>{t('mock.patientHome.exams')}</span>
-            <span className="truncate text-[0.8125rem] font-semibold">{t('mock.bloodCount')}</span>
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="flex items-center justify-between gap-2">
+              <span className={mockLabel}>{t('mock.patientHome.exams')}</span>
+              <StatusChip tone="info">{t('mock.patientHome.available')}</StatusChip>
+            </span>
+            <span className="text-[0.8125rem] leading-tight font-semibold">{t('mock.bloodCount')}</span>
           </span>
-          <StatusChip tone="info">{t('mock.patientHome.available')}</StatusChip>
         </div>
       </div>
       <MockNav role="patient" layout="dock" className={mockWide.hidden} />

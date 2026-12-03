@@ -260,24 +260,32 @@
     animation: fade 600ms var(--lp-ease-reveal) 580ms backwards;
   }
 
+  [data-lp-hero='entrance'] [data-lp-part='glow'] {
+    animation: fade 1600ms var(--lp-ease-reveal) 200ms backwards;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-part='ecg'] {
+    animation: fade 1200ms var(--lp-ease-reveal) 900ms backwards;
+  }
+
   [data-lp-hero='entrance'] [data-lp-rows] > * {
-    animation: lp-row-in 560ms var(--ease-out) 900ms backwards;
+    animation: lp-row-in 560ms var(--ease-out) 320ms backwards;
   }
 
   [data-lp-hero='entrance'] [data-lp-rows] > :nth-child(2) {
-    animation-delay: calc(900ms + var(--lp-stagger-item));
+    animation-delay: calc(320ms + var(--lp-stagger-item));
   }
 
   [data-lp-hero='entrance'] [data-lp-rows] > :nth-child(3) {
-    animation-delay: calc(900ms + 2 * var(--lp-stagger-item));
+    animation-delay: calc(320ms + 2 * var(--lp-stagger-item));
   }
 
   [data-lp-hero='entrance'] [data-lp-rows] > :nth-child(4) {
-    animation-delay: calc(900ms + 3 * var(--lp-stagger-item));
+    animation-delay: calc(320ms + 3 * var(--lp-stagger-item));
   }
 
   [data-lp-hero='entrance'] [data-lp-rows] > :nth-child(5) {
-    animation-delay: calc(900ms + 4 * var(--lp-stagger-item));
+    animation-delay: calc(320ms + 4 * var(--lp-stagger-item));
   }
 
   [data-lp-hero='entrance'] [data-lp-part='ecg'] [data-pulse='track'] {
@@ -295,7 +303,7 @@
   [data-lp-hero='entrance'] [data-lp-part='card-a'] {
     animation:
       float 5s var(--ease-ambient) 3600ms,
-      lp-card-pop 620ms var(--ease-spring) 2200ms backwards;
+      lp-card-rise 620ms var(--ease-spring) 2200ms backwards;
   }
 
   [data-lp-hero='entrance'] [data-lp-check] > * {
@@ -399,6 +407,18 @@
     }
   }
 
+  @keyframes lp-card-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0) scale(0.96);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
   @keyframes lp-card-slide {
     from {
       opacity: 0;
@@ -418,6 +438,16 @@
       animation: lp-glow-drift linear both;
       animation-timeline: scroll(root);
       animation-range: 0 100vh;
+    }
+
+    [data-lp-hero='entrance'] [data-lp-part='glow'] {
+      animation:
+        lp-glow-drift linear both,
+        fade 1600ms var(--lp-ease-reveal) 200ms backwards;
+      animation-timeline: scroll(root), auto;
+      animation-range:
+        0 100vh,
+        normal;
     }
 
     @keyframes lp-glow-drift {

@@ -46,7 +46,7 @@ export function Hero({ endRef, entrance }: HeroProps) {
       <div
         className={cx(
           LANDING_CONTAINER,
-          'grid items-center gap-x-8 gap-y-16 pt-32 pb-24 lg:min-h-[min(100svh,60rem)] lg:grid-cols-12 lg:pt-36',
+          'grid items-center gap-x-8 gap-y-24 pt-32 pb-28 lg:min-h-[min(100svh,60rem)] lg:grid-cols-12 lg:pt-40',
         )}
       >
         <div className="flex flex-col items-start lg:col-span-6">
@@ -76,7 +76,7 @@ export function Hero({ endRef, entrance }: HeroProps) {
         <div
           ref={tilt}
           data-role="patient"
-          className="relative mx-auto w-[86%] max-w-[21rem] lg:col-span-6 lg:w-[19rem] lg:max-w-none"
+          className="relative mx-auto w-[90%] max-w-[21rem] lg:col-span-6 lg:w-[19rem] lg:max-w-none"
         >
           <span
             aria-hidden
@@ -103,7 +103,7 @@ export function Hero({ endRef, entrance }: HeroProps) {
               onAnimationEnd={settle}
               className={cx(
                 floatingCard,
-                '-start-[6%] bottom-[9%] w-max items-center lg:-start-[24%] lg:top-[37%] lg:bottom-auto',
+                '-start-[4%] top-[calc(100%-1rem)] w-max items-center lg:-start-[24%] lg:top-auto lg:bottom-[12%]',
               )}
             >
               <span data-lp-check>
@@ -119,7 +119,7 @@ export function Hero({ endRef, entrance }: HeroProps) {
               onAnimationEnd={settle}
               title={t('hero.result.title')}
               body={t('mock.bloodCount')}
-              className={cx(floatingCard, '-end-[6%] top-[7%] w-[15.5rem] lg:-end-[22%] lg:top-[9%]')}
+              className={cx(floatingCard, '-end-[4%] bottom-[calc(100%-0.75rem)] w-[15.5rem] lg:-end-[22%]')}
             />
           </MockDescription>
         </div>
