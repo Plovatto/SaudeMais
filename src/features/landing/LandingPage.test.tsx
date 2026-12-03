@@ -1,5 +1,15 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi, type MockInstance } from 'vitest';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+  type MockInstance,
+} from 'vitest';
 import { stubIntersectionObserver } from '@/test/intersection-observer';
 import { stubMatchMedia } from '@/test/match-media';
 import { mockFetch, renderApp, signIn, TEST_TOKEN } from '@/test/render-app';
@@ -10,6 +20,8 @@ import { i18n, initI18n, LANGUAGE_STORAGE_KEY } from '@lib/i18n';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
 
 const TITLE = 'Toda a sua saúde em um só lugar.';
+
+const SCROLL_POSITIONS_KEY = 'react-router-scroll-positions';
 
 const renderAt = (path: string) => renderApp(path);
 
@@ -53,6 +65,10 @@ beforeAll(async () => {
   await Promise.all([import('@features/landing'), loadAuthFeature()]);
   await initI18n('en');
   await i18n.loadNamespaces(['landing', 'auth']);
+});
+
+beforeEach(() => {
+  sessionStorage.setItem(SCROLL_POSITIONS_KEY, '{}');
 });
 
 afterEach(() => {

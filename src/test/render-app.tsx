@@ -2,7 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
-import { createMemoryRouter, parsePath, RouterProvider, type createBrowserRouter } from 'react-router';
+import { createMemoryRouter, RouterProvider, type createBrowserRouter } from 'react-router';
 import { vi } from 'vitest';
 import { routes } from '@app/routes';
 import { ToastProvider } from '@components/ui';
@@ -159,7 +159,6 @@ export async function openTab(user: ReturnType<typeof userEvent.setup>, name: st
 
 export function renderApp(path: string, options: { basename?: string; signedInAs?: Role[] } = {}) {
   const { basename, ...session } = options;
-  const entry = { ...parsePath(path), key: crypto.randomUUID() };
-  const router = createMemoryRouter(routes, { initialEntries: [entry], ...(basename && { basename }) });
+  const router = createMemoryRouter(routes, { initialEntries: [path], ...(basename && { basename }) });
   return renderRouter(router, session);
 }
