@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeUserAgent, isMobileUserAgent } from './user-agent';
+import { describeUserAgent, isIosSafariUserAgent, isMobileUserAgent } from './user-agent';
 
 describe('describeUserAgent', () => {
   it.each([
@@ -52,5 +52,28 @@ describe('isMobileUserAgent', () => {
     [null, false],
   ])('classifies %s', (userAgent, mobile) => {
     expect(isMobileUserAgent(userAgent)).toBe(mobile);
+  });
+});
+
+describe('isIosSafariUserAgent', () => {
+  const iphoneSafari =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Version/26.0 Mobile/15E148 Safari/604.1';
+  const iphoneChrome =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/140.0 Mobile/15E148 Safari/604.1';
+  const macSafari =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/26.0 Safari/605.1.15';
+
+  it('accepts Safari on iPhone', () => {
+    expect(isIosSafariUserAgent(iphoneSafari)).toBe(true);
+  });
+
+  it('accepts Safari on iPadOS, which reports a Mac with a touch screen', () => {
+    expect(isIosSafariUserAgent(macSafari, 5)).toBe(true);
+  });
+
+  it('rejects other browsers on iOS, Safari on a Mac and a missing user agent', () => {
+    expect(isIosSafariUserAgent(iphoneChrome)).toBe(false);
+    expect(isIosSafariUserAgent(macSafari, 0)).toBe(false);
+    expect(isIosSafariUserAgent(null)).toBe(false);
   });
 });

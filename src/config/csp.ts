@@ -54,6 +54,7 @@ export function buildCsp(
     `img-src ${images.join(' ')}`,
     `connect-src ${connections.join(' ')}`,
     "manifest-src 'self'",
+    "worker-src 'self'",
     "base-uri 'self'",
     "form-action 'self'",
     "object-src 'none'",

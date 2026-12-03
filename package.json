@@ -18,6 +18,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "pwa:assets": "node scripts/pwa-assets.ts",
     "api:types": "openapi-typescript src/lib/api/openapi.json -o src/lib/api/schema.d.ts",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui"
@@ -58,11 +59,17 @@
     "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.2",
     "vite": "^8.3.8",
-    "vitest": "^5.1.0"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.0",
+    "workbox-build": "^7.4.1",
+    "workbox-precaching": "^7.4.1",
+    "workbox-routing": "^7.4.1",
+    "workbox-window": "^7.4.1"
   },
   "overrides": {
     "eslint": {

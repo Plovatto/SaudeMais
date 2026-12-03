@@ -4,6 +4,7 @@ import { MainContent, SkipLink } from './MainContent';
 import { NavProgress } from './NavProgress';
 import { RoleSurface } from './RoleSurface';
 import { useRouteHandle } from './route-handle';
+import { InstallAppButton } from './InstallAppButton';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -20,6 +21,7 @@ export function PublicLayout() {
       ) : (
         <>
           <div className="flex justify-end gap-1 p-2">
+            <InstallAppButton />
             <LanguageSwitch />
             <ThemeToggle />
           </div>

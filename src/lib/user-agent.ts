@@ -32,3 +32,10 @@ const mobileSystems = new Set(['iOS', 'Android']);
 
 export const isMobileUserAgent = (userAgent: string | null) =>
   userAgent !== null && mobileSystems.has(match(userAgent, systems) ?? '');
+
+export function isIosSafariUserAgent(userAgent: string | null, touchPoints = 0): boolean {
+  if (userAgent === null) return false;
+  const system = match(userAgent, systems);
+  const iosDevice = system === 'iOS' || (system === 'macOS' && touchPoints > 1);
+  return iosDevice && match(userAgent, browsers) === 'Safari';
+}

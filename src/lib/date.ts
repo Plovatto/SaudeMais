@@ -154,7 +154,7 @@ const relativeSpan = relativeTimeFormat({ numeric: 'always' });
 const relativeLong = relativeTimeFormat({ numeric: 'auto' });
 
 export const MINUTE_MS = 60_000;
-const HOUR_MS = 60 * MINUTE_MS;
+export const HOUR_MS = 60 * MINUTE_MS;
 export const DAY_MS = 24 * HOUR_MS;
 const RELATIVE_DAYS = 7;
 

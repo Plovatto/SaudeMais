@@ -1,4 +1,5 @@
 import { setTokenProvider } from '@lib/api/api-fetch';
+import { unsubscribeLocalPush } from '@lib/pwa/push';
 import { clearToken, readToken, saveToken, SESSION_STORAGE_KEY } from './token-store';
 
 const CHANNEL_NAME = 'saudemais:v1:session';
@@ -60,6 +61,7 @@ export function endSession(reason: SessionEndReason, failedToken?: string | null
   if (reason === 'expired' && (current === null || failedToken !== current)) return;
   endReason = reason;
   clearToken();
+  void unsubscribeLocalPush();
   if (reason !== 'expired') channel?.postMessage(SIGNED_OUT);
   notify();
 }

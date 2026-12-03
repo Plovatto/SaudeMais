@@ -51,6 +51,11 @@ describe('buildCsp', () => {
     expect(withStorage.get('connect-src')).toEqual(policy.get('connect-src'));
   });
 
+  it('runs the service worker and reads the manifest only from the site itself', () => {
+    expect(policy.get('worker-src')).toEqual(["'self'"]);
+    expect(policy.get('manifest-src')).toEqual(["'self'"]);
+  });
+
   it('restricts base URL and form targets to the site', () => {
     expect(policy.get('base-uri')).toEqual(["'self'"]);
     expect(policy.get('form-action')).toEqual(["'self'"]);

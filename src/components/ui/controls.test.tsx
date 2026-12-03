@@ -464,6 +464,42 @@ describe('Toast', () => {
     vi.useRealTimers();
   });
 
+  it('keeps a persistent message with its action until it is closed', () => {
+    vi.useFakeTimers();
+    const onUpdate = vi.fn();
+    function PersistentTrigger() {
+      const { show } = useToast();
+      return (
+        <button
+          type="button"
+          onClick={() =>
+            show({
+              message: 'Nova versão',
+              persistent: true,
+              action: { label: 'Atualizar', onClick: onUpdate },
+            })
+          }
+        >
+          Avisar
+        </button>
+      );
+    }
+    render(
+      <ToastProvider>
+        <PersistentTrigger />
+      </ToastProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Avisar' }));
+    act(() => {
+      vi.advanceTimersByTime(TOAST_DURATION_MS * 3);
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Nova versão');
+    fireEvent.click(screen.getByRole('button', { name: 'Atualizar' }));
+    expect(onUpdate).toHaveBeenCalledOnce();
+    vi.useRealTimers();
+  });
+
   it('keeps an error visible when newer messages arrive', () => {
     function Burst() {
       const { show } = useToast();

@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import { localizedPath, pathLanguage, publicPageOf, publicPageTitle } from '@config/site';
 import { useSessionToken } from '@lib/auth/useSession';
+import { useThemeColorSync } from '@hooks/useThemeColorSync';
 import { changeLanguage, currentLanguage, onLanguageChange, type Language } from '@lib/i18n';
 import { applyPageSeo } from '@lib/seo';
 import { ConsentBanner } from './ConsentBanner';
 import { PAGE_TITLE_ID } from './PageTitle';
 import { pageTitle, useRouteHandle } from './route-handle';
-import { SplashScreen } from './SplashScreen';
+import { LogoBadge, SplashScreen } from './SplashScreen';
 import { authBackdrop } from './auth-backdrop';
 
 function usePageLanguage(): void {
@@ -60,7 +61,9 @@ function useRouteAnnouncement(): void {
 }
 
 export function RootRoute() {
+  const { surface } = useRouteHandle();
   usePageLanguage();
+  useThemeColorSync(surface === 'brand');
   useLanguageAddress();
   useRouteAnnouncement();
   return (
@@ -89,6 +92,14 @@ export function RootFallback() {
     );
   }
   return (
-    <div role="status" aria-label={t('status.loading')} className={`${authBackdrop} min-h-dvh bg-fixed`} />
+    <div
+      role="status"
+      aria-label={t('status.loading')}
+      className={`${authBackdrop} grid min-h-dvh place-items-center bg-fixed`}
+    >
+      <span className="grid size-32 place-items-center">
+        <LogoBadge />
+      </span>
+    </div>
   );
 }

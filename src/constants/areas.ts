@@ -19,8 +19,17 @@ import {
 } from 'react-icons/lu';
 import { generatePath, matchPath } from 'react-router';
 import { i18n } from '@lib/i18n';
+import { AREA_BASES, areaSlug, BOOK_APPOINTMENT_PATH, BOOKINGS_PAGE, MY_HEALTH_PAGE } from './area-paths';
 import type { Role } from './roles';
 
+export {
+  AREA_PARAM,
+  areaSlug,
+  BOOK_APPOINTMENT_PATH,
+  MY_HEALTH_PAGE,
+  NOTIFICATIONS_PATH,
+  notificationsUrl,
+} from './area-paths';
 export { DEFAULT_ROLE, type Role } from './roles';
 
 export type NavBadge = 'patient-upcoming' | 'doctor-pending';
@@ -67,20 +76,18 @@ function defineArea(role: Role, fields: AreaFields): Area {
 }
 
 const PROFILE = 'perfil';
-export const BOOK_APPOINTMENT_PATH = 'consultas/nova';
 export const BOOK_EXAM_PATH = 'exames/novo';
-export const MY_HEALTH_PAGE = 'saude';
 
 const profilePage: AreaPage = { path: PROFILE, title: 'pages.profile' };
 
 export const areas: Record<Role, Area> = {
   patient: defineArea('patient', {
-    base: '/paciente',
+    base: AREA_BASES.patient,
     icon: LuHeartPulse,
     pages: [
       { path: '', title: 'pages.home', nav: { label: 'pages.home', icon: LuHeart } },
       {
-        path: 'agendamentos',
+        path: BOOKINGS_PAGE,
         title: 'pages.bookings',
         parent: '',
         nav: {
@@ -115,23 +122,23 @@ export const areas: Record<Role, Area> = {
         path: 'consultas/:id/reagendar',
         title: 'pages.rescheduleAppointment',
         crumb: 'pages.reschedule',
-        parent: 'agendamentos',
+        parent: BOOKINGS_PAGE,
         flow: true,
       },
       {
         path: 'exames/:id/reagendar',
         title: 'pages.rescheduleExam',
         crumb: 'pages.reschedule',
-        parent: 'agendamentos',
+        parent: BOOKINGS_PAGE,
         flow: true,
       },
-      { path: 'exames/:id/resultado', title: 'pages.examResult', parent: 'agendamentos' },
+      { path: 'exames/:id/resultado', title: 'pages.examResult', parent: BOOKINGS_PAGE },
     ],
-    tabs: ['', 'agendamentos'],
+    tabs: ['', BOOKINGS_PAGE],
     fab: { path: BOOK_APPOINTMENT_PATH, label: 'pages.bookAppointment', icon: LuPlus },
   }),
   doctor: defineArea('doctor', {
-    base: '/medico',
+    base: AREA_BASES.doctor,
     icon: LuStethoscope,
     pages: [
       { path: '', title: 'pages.home', nav: { label: 'pages.home', icon: LuHeart } },
@@ -155,7 +162,7 @@ export const areas: Record<Role, Area> = {
     fab: { path: 'disponibilidade', label: 'pages.availability', icon: LuClock },
   }),
   admin: defineArea('admin', {
-    base: '/admin',
+    base: AREA_BASES.admin,
     icon: LuShieldCheck,
     pages: [
       { path: '', title: 'pages.dashboard', nav: { label: 'pages.dashboard', icon: LuLayoutDashboard } },
@@ -239,17 +246,9 @@ export function navState(area: Area, navPath: string, pathname: string): NavStat
 
 export const profileUrl = (role: Role) => `${areas[role].base}/${PROFILE}`;
 
-export const AREA_PARAM = 'perfil';
-
-export const NOTIFICATIONS_PATH = '/notificacoes';
-
-export const areaSlug = (role: Role) => areas[role].base.slice(1);
-
 export function roleFromSlug(slug: string | null): Role | undefined {
   return Object.values(areas).find(({ role }) => areaSlug(role) === slug)?.role;
 }
-
-export const notificationsUrl = (role: Role) => `${NOTIFICATIONS_PATH}?${AREA_PARAM}=${areaSlug(role)}`;
 
 export const PATIENT_BOOKINGS_PATH = `${areas.patient.base}/agendamentos`;
 

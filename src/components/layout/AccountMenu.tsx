@@ -7,6 +7,7 @@ import { useCurrentUser } from '@lib/auth/useSession';
 import { cx } from '@lib/cx';
 import { RoleLogo } from './RoleLogo';
 import { useAccountItems } from './useAccountItems';
+import { useInstallApp } from './useInstallApp';
 import { useSignOutConfirm } from './useSignOutConfirm';
 
 export type AccountPlacement = 'sidebar' | 'topbar';
@@ -16,7 +17,9 @@ export function AccountMenu({ area, placement }: { area: Area; placement: Accoun
   const { t } = useTranslation();
   const returnFocus = useRef<HTMLButtonElement>(null);
   const logout = useSignOutConfirm(returnFocus);
-  const items = useAccountItems(area, logout.ask);
+  const installApp = useInstallApp();
+  const onInstall = installApp.mode === 'hidden' ? undefined : installApp.install;
+  const items = useAccountItems(area, logout.ask, onInstall);
   const sidebar = placement === 'sidebar';
 
   return (
@@ -95,6 +98,7 @@ export function AccountMenu({ area, placement }: { area: Area; placement: Accoun
         )}
       />
       {logout.dialog}
+      {installApp.dialog}
     </>
   );
 }

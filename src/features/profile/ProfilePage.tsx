@@ -16,8 +16,10 @@ import { DangerZoneSection } from './DangerZoneSection';
 import { DataExportSection } from './DataExportSection';
 import { EditProfileDrawer } from './EditProfileDrawer';
 import { EmailPreferencesSection } from './EmailPreferencesSection';
+import { InstallAppSection } from './InstallAppSection';
 import { PasswordDrawer } from './PasswordDrawer';
 import { PersonalDataSection } from './PersonalDataSection';
+import { PushNotificationsSection } from './PushNotificationsSection';
 import { ProfileHero } from './ProfileHero';
 import { SecuritySection } from './SecuritySection';
 import { SessionsSection } from './SessionsSection';
@@ -100,6 +102,8 @@ export function ProfilePage() {
               {tab === 'preferencias' && (
                 <>
                   <EmailPreferencesSection role={role} />
+                  <PushNotificationsSection userId={user.id} />
+                  <InstallAppSection />
                   <AppearanceSection />
                 </>
               )}

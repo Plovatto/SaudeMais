@@ -1,0 +1,27 @@
+{
+  "update": {
+    "message": "Nova versão disponível.",
+    "action": "Atualizar"
+  },
+  "install": {
+    "section": "Aplicativo",
+    "title": "Instalar aplicativo",
+    "meta": "Adicione o Saúde+ à tela inicial ou à área de trabalho para abrir mais rápido.",
+    "action": "Instalar",
+    "iosAction": "Como instalar",
+    "iosTitle": "Instalar no iPhone ou iPad",
+    "iosDescription": "Abra o Saúde+ no Safari e siga estes passos.",
+    "iosStep1": "Toque no botão Compartilhar na barra do Safari.",
+    "iosStep2": "Role a lista e escolha “Adicionar à Tela de Início”.",
+    "iosStep3": "Toque em “Adicionar” no canto superior.",
+    "iosDone": "Entendi"
+  },
+  "push": {
+    "title": "Notificações push",
+    "toggle": "Notificações neste dispositivo",
+    "meta": "Receba avisos sobre seus agendamentos mesmo com o Saúde+ fechado.",
+    "denied": "As notificações estão bloqueadas para este site. Libere nas configurações do navegador para ativar.",
+    "fallbackTitle": "Saúde+",
+    "fallbackBody": "Você tem uma nova notificação."
+  }
+}
