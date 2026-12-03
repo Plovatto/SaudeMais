@@ -123,8 +123,7 @@
       "admin": "Clínica"
     },
     "staff": {
-      "text": "O acesso de médicos e da equipe é criado pela clínica. Já tem acesso?",
-      "link": "Entre"
+      "text": "O acesso de médicos e da equipe é criado pela clínica. Já tem acesso? <signIn>Entre</signIn>."
     },
     "patient": {
       "points": {

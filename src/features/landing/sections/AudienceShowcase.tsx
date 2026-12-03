@@ -9,7 +9,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import type { IconType } from 'react-icons';
 import { LuBuilding2, LuCheck, LuPause, LuPlay, LuStethoscope, LuUserRound } from 'react-icons/lu';
 import { Button, TabPanel, Tabs, TextLink, type TabItem } from '@components/ui';
@@ -63,6 +63,11 @@ const AUDIENCE_VIEW: Record<Audience, AudienceView> = {
   admin: { Icon: LuBuilding2, staff: true, render: () => <ClinicDashboardMock /> },
 };
 
+const ignoreAbort = (error: unknown) => {
+  if (error instanceof DOMException && error.name === 'AbortError') return;
+  throw error;
+};
+
 const nextAudience = (audience: Audience): Audience =>
   AUDIENCES[(AUDIENCES.indexOf(audience) + 1) % AUDIENCES.length] ?? audience;
 
@@ -110,7 +115,7 @@ function useProgressClock(running: boolean, onFinish: () => void) {
       fill: 'forwards',
     });
     clock.current = animation;
-    animation.finished.then(() => finish(), () => undefined);
+    animation.finished.then(() => finish(), ignoreAbort);
     return () => {
       clock.current = null;
       animation.cancel();
@@ -118,8 +123,10 @@ function useProgressClock(running: boolean, onFinish: () => void) {
   }, [bar]);
 
   useEffect(() => {
-    if (running) clock.current?.play();
-    else clock.current?.pause();
+    const animation = clock.current;
+    if (!animation) return;
+    if (!running) animation.pause();
+    else if (animation.playState !== 'finished') animation.play();
   }, [bar, running]);
 
   return setBar;
@@ -130,10 +137,11 @@ function StaffNote() {
   const { to, onPointerEnter, onFocus } = useLandingAction('signIn');
   return (
     <p className="text-text-secondary max-w-[44ch] text-sm leading-relaxed text-pretty">
-      {t('audiences.staff.text')}{' '}
-      <TextLink to={to} onPointerEnter={onPointerEnter} onFocus={onFocus}>
-        {t('audiences.staff.link')}
-      </TextLink>
+      <Trans
+        t={t}
+        i18nKey="audiences.staff.text"
+        components={{ signIn: <TextLink to={to} onPointerEnter={onPointerEnter} onFocus={onFocus} /> }}
+      />
     </p>
   );
 }

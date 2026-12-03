@@ -123,6 +123,28 @@ describe('audience showcase', () => {
     expect(screen.queryByRole('button', { name: 'Pausar' })).not.toBeInTheDocument();
   });
 
+  it('ends autoplay for the session when an arrow key picks a tab', async () => {
+    allowMotion();
+    const clocks = stubClocks();
+    const user = userEvent.setup();
+    renderShowcase();
+
+    act(() => {
+      tab('Paciente').focus();
+    });
+    await user.keyboard('{ArrowRight}');
+
+    expect(tab('Médico')).toHaveAttribute('aria-selected', 'true');
+    expect(sessionStorage.getItem('saudemais:v1:landing-audience-manual')).toBe('1');
+    expect(clocks[0]?.cancel).toHaveBeenCalled();
+
+    await act(async () => {
+      clocks.forEach((clock) => clock.finish());
+    });
+    expect(tab('Médico')).toHaveAttribute('aria-selected', 'true');
+    expect(clocks).toHaveLength(1);
+  });
+
   it('pauses with the pause button', async () => {
     allowMotion();
     const clocks = stubClocks();
@@ -163,8 +185,8 @@ describe('audience showcase', () => {
     const panel = screen.getByRole('tabpanel', { name: 'Médico' });
     const link = await within(panel).findByRole('link', { name: 'Entre' });
     expect(link).toHaveAttribute('href', '/login');
-    expect(link.closest('p')).toHaveTextContent(
-      'O acesso de médicos e da equipe é criado pela clínica. Já tem acesso?',
+    expect(link.closest('p')?.textContent).toBe(
+      'O acesso de médicos e da equipe é criado pela clínica. Já tem acesso? Entre.',
     );
   });
 });

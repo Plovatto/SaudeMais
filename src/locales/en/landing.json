@@ -123,8 +123,7 @@
       "admin": "Clinic"
     },
     "staff": {
-      "text": "Doctor and staff accounts are created by the clinic. Already have access?",
-      "link": "Sign in"
+      "text": "Doctor and staff accounts are created by the clinic. Already have access? <signIn>Sign in</signIn>."
     },
     "patient": {
       "points": {
