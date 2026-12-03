@@ -207,9 +207,7 @@ export function Dropdown({
               )}
             >
               {prefix && (
-                <span className={cx(inline ? 'font-normal' : 'text-text-muted font-medium')}>
-                  {prefix}{' '}
-                </span>
+                <span className={cx(inline ? 'font-normal' : 'text-text-muted font-medium')}>{prefix} </span>
               )}
               {chosen?.label ?? placeholder}
             </span>
