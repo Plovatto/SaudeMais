@@ -2,6 +2,13 @@
   "description": "Agende consultas e exames, acompanhe seus agendamentos e receba os resultados em um só lugar. Crie sua conta no Saúde+.",
   "shareImageAlt": "Saúde+: agende consultas e exames online",
   "browserRequirements": "Requer JavaScript",
+  "featureList": [
+    "Paciente, médico e clínica",
+    "Português e inglês",
+    "Tema claro e escuro",
+    "Instala como app no celular",
+    "Relatórios em Excel e PDF"
+  ],
   "noscript": "Ative o JavaScript no navegador para agendar consultas e exames.",
   "pages": {
     "home": "Marque consultas, veja resultados de exames e acompanhe receitas e remédios em um só lugar. Conheça o Saúde+.",

@@ -1,3 +1,4 @@
+import { PUBLIC_PAGE } from './site';
 import { areaPagePath, BOOK_APPOINTMENT_PATH, BOOKINGS_PAGE, MY_HEALTH_PAGE } from '../constants/area-paths';
 
 const patientPath = (page: string) => areaPagePath('patient', page);
@@ -5,6 +6,8 @@ const patientPath = (page: string) => areaPagePath('patient', page);
 export const MANIFEST_ID = '/';
 
 export const MANIFEST_SCOPE = '/';
+
+export const START_URL_PATH = PUBLIC_PAGE.login;
 
 export const START_URL_QUERY = '?source=pwa';
 

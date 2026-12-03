@@ -20,7 +20,7 @@ import {
   type PublicPage,
 } from '../src/config/site';
 import { PWA_BRAND_COLOR } from '../src/config/pwa-brand';
-import { MANIFEST_ID, MANIFEST_SCOPE, PWA_ICON, PWA_SHORTCUTS, START_URL_QUERY } from '../src/config/pwa';
+import { MANIFEST_ID, MANIFEST_SCOPE, PWA_ICON, PWA_SHORTCUTS, START_URL_PATH, START_URL_QUERY } from '../src/config/pwa';
 import { DEFAULT_LANGUAGE, HTML_LANG, LANGUAGES, type Language } from '../src/lib/i18n/language';
 import enNav from '../src/locales/en/nav.json';
 import enSeo from '../src/locales/en/seo.json';
@@ -31,6 +31,8 @@ const COPY: Record<Language, { nav: typeof ptNav; seo: typeof ptSeo }> = {
   pt: { nav: ptNav, seo: ptSeo },
   en: { nav: enNav, seo: enSeo },
 };
+
+const SHELL_PAGES = PUBLIC_PAGES.filter(({ key }) => key !== HOME_PAGE.key);
 
 const SHARE_IMAGE = `${SITE_URL}/og.jpg`;
 const HEAD_MARKER = '<!--seo:head-->';
@@ -100,6 +102,7 @@ export function structuredData(page: PublicPage, language: Language) {
           applicationCategory: 'HealthApplication',
           operatingSystem: 'Web',
           browserRequirements: seo.browserRequirements,
+          featureList: seo.featureList,
           image: SHARE_IMAGE,
         }
       : { '@type': 'WebPage', '@id': `${url}#page`, name: title, ...shared };
@@ -155,12 +158,10 @@ export function renderHead(
 
 export function renderNoscript(language: Language): string {
   const { seo } = COPY[language];
-  const links = PUBLIC_PAGES.filter(({ key }) => key !== HOME_PAGE.key)
-    .map((page) => {
-      const href = localizedPagePath(page, language);
-      return `<li><a href="${href}">${escapeHtml(pageCopy(page, language).title)}</a></li>`;
-    })
-    .join('');
+  const links = SHELL_PAGES.map((page) => {
+    const href = localizedPagePath(page, language);
+    return `<li><a href="${href}">${escapeHtml(pageCopy(page, language).title)}</a></li>`;
+  }).join('');
   return [
     '<noscript>',
     `<main lang="${HTML_LANG[language]}" style="max-width: 44rem; padding: 2rem; font-family: system-ui, sans-serif">`,
@@ -222,7 +223,7 @@ const pageFileName = (page: PublicPage, language: Language) =>
   `${localizedPagePath(page, language).slice(1)}.html`;
 
 export const PAGE_SHELL_FILES = LANGUAGES.flatMap((language) =>
-  PUBLIC_PAGES.map((page) => pageFileName(page, language)),
+  SHELL_PAGES.map((page) => pageFileName(page, language)),
 );
 
 export function manifestShortcuts(language: Language) {
@@ -240,7 +241,7 @@ export function renderManifest(language: Language): string {
     description: COPY[language].seo.description,
     lang: HTML_LANG[language],
     dir: 'ltr',
-    start_url: `${LANGUAGE_PREFIX[language]}/${START_URL_QUERY}`,
+    start_url: `${localizedPagePath(START_URL_PATH, language)}${START_URL_QUERY}`,
     scope: MANIFEST_SCOPE,
     ...MANIFEST_LOOK,
     shortcuts: manifestShortcuts(language),
@@ -304,7 +305,7 @@ export function seoPages(): Plugin {
       for (const language of LANGUAGES) {
         const folder = LANGUAGE_PREFIX[language].slice(1);
         if (folder) emit(`${folder}/index.html`, renderPage(template, HOME_PAGE, language));
-        for (const page of PUBLIC_PAGES) {
+        for (const page of SHELL_PAGES) {
           emit(pageFileName(page, language), renderPage(template, page, language));
         }
       }
