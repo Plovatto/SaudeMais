@@ -959,6 +959,46 @@ html[data-vt-crossfade]::view-transition-old(auth-art) {
   animation: fade-away var(--duration-slow) var(--ease-out) both;
 }
 
+html[data-vt-language]::view-transition-group(*) {
+  animation-duration: 560ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+html[data-vt-language]::view-transition-old(*) {
+  display: block;
+  animation: language-out 420ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+html[data-vt-language]::view-transition-new(*) {
+  animation: language-in 560ms var(--ease-out) 80ms both;
+}
+
+@keyframes language-out {
+  from {
+    opacity: 1;
+    filter: blur(0);
+  }
+
+  to {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+@keyframes language-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateY(2px);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
 html[data-vt-crossfade]::view-transition-group(auth-sheet),
 html[data-vt-crossfade]::view-transition-group(auth-art) {
   z-index: 5;

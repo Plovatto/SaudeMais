@@ -21,9 +21,8 @@ export function TableCard({ card }: { card: AssistantTableCard }) {
         role={fade ? 'group' : undefined}
         aria-label={fade ? card.title : undefined}
         className={cx(
-          dataTable.scroll,
           scrollFadeClass,
-          'focus-visible:outline-focus -mx-3.5 px-1.5 focus-visible:outline-2 focus-visible:-outline-offset-2',
+          'focus-visible:outline-focus -mx-3.5 max-w-[calc(100%+1.75rem)] [scrollbar-width:thin] overflow-x-auto overscroll-x-contain px-1.5 pb-1.5 focus-visible:outline-2 focus-visible:-outline-offset-2',
         )}
       >
         <table className={dataTable.table}>
@@ -55,7 +54,7 @@ export function TableCard({ card }: { card: AssistantTableCard }) {
                     className={cx(
                       CELL,
                       'text-text py-2.5',
-                      numeric(column.key) ? 'text-end whitespace-nowrap tabular-nums' : 'text-start',
+                      numeric(column.key) ? 'text-end whitespace-nowrap tabular-nums' : 'min-w-36 text-start',
                       row[column.key] === null && dataTable.zero,
                     )}
                   >

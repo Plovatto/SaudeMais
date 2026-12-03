@@ -13,7 +13,7 @@ export function CardFrame({ title, aside, className, children }: CardFrameProps)
     <section
       aria-label={title}
       className={cx(
-        'rounded-tile border-border bg-surface shadow-card flex flex-col gap-3 border p-3.5',
+        'rounded-tile border-border bg-surface shadow-card flex max-w-full min-w-0 flex-col gap-3 overflow-hidden border p-3.5',
         className,
       )}
     >

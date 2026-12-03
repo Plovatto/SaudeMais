@@ -1,13 +1,22 @@
 import { flushSync } from 'react-dom';
 import { MOTION_MS, motionAllowed } from './motion';
-let crossfadeTimer: ReturnType<typeof setTimeout> | undefined;
+const flagTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
-export function crossfadeNextTransition() {
+function flagNextTransition(flag: string, duration: number = MOTION_MS.intro) {
   const root = document.documentElement;
-  root.dataset.vtCrossfade = '';
-  clearTimeout(crossfadeTimer);
-  crossfadeTimer = setTimeout(() => delete root.dataset.vtCrossfade, MOTION_MS.intro);
+  root.dataset[flag] = '';
+  clearTimeout(flagTimers.get(flag));
+  flagTimers.set(
+    flag,
+    setTimeout(() => delete root.dataset[flag], duration),
+  );
 }
+
+export const crossfadeNextTransition = () => flagNextTransition('vtCrossfade');
+
+const LANGUAGE_TRANSITION_MS = 900;
+
+export const languageNextTransition = () => flagNextTransition('vtLanguage', LANGUAGE_TRANSITION_MS);
 
 const TRANSITION_PSEUDO = '::view-transition';
 

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { CardFooter, ItemList, Pagination, SectionCard, type SectionCardProps } from '@components/ui';
+import { CardFooter, ItemList, Pagination, SectionCard, Swap, type SectionCardProps } from '@components/ui';
 
-export const CARD_PAGE_SIZE = 10;
+export const CARD_PAGE_SIZE = 5;
 
 export interface ClinicalListCardProps<T> extends SectionCardProps {
   items: readonly T[];
@@ -33,7 +33,9 @@ export function ClinicalListCard<T>({
   return (
     <SectionCard flush {...card}>
       {before}
-      <ItemList cascade items={shown} keyOf={keyOf} renderItem={renderItem} empty={empty} />
+      <Swap state={String(current)} sequential>
+        <ItemList key={current} cascade items={shown} keyOf={keyOf} renderItem={renderItem} empty={empty} />
+      </Swap>
       {after}
       {totalPages > 1 && (
         <CardFooter>

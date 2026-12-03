@@ -107,7 +107,7 @@ export const inlinePill = (active: boolean) =>
 export const fieldIcon = cx(softTones.info, 'size-7 justify-center rounded-[8px] text-base');
 
 export const controlInput =
-  'min-w-0 flex-1 bg-transparent py-2.5 text-[0.9375rem] outline-none focus-visible:outline-none disabled:cursor-not-allowed lg:text-sm';
+  'min-w-0 flex-1 bg-transparent py-2.5 text-base outline-none focus-visible:outline-none disabled:cursor-not-allowed lg:text-sm';
 
 export function controlBox(invalid: boolean): string {
   return cx(

@@ -3,7 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import { z } from 'zod';
 import { setLanguageProvider } from '@lib/api/api-fetch';
 import { setIntlSource } from '@lib/intl';
-import { withViewTransition } from '@lib/view-transition';
+import { languageNextTransition, withViewTransition } from '@lib/view-transition';
 import { HTML_LANG, isLanguage, LANGUAGES, type Language } from './language';
 import { detectLanguage, LANGUAGE_STORAGE_KEY, storeLanguage } from './language-storage';
 
@@ -78,6 +78,7 @@ async function applyLanguage(language: Language): Promise<void> {
   requested = language;
   await i18n.loadLanguages(language);
   if (requested !== language) return;
+  languageNextTransition();
   withViewTransition(() => {
     if (requested !== language) return;
     requested = undefined;
