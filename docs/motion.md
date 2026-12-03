@@ -144,6 +144,8 @@ The public landing page is seen once, not used all day, so it may run slower and
 
 Hooks: `useInView` (`src/hooks`) wraps IntersectionObserver; `useScrollReveal` marks `[data-reveal]` children `hidden` or `shown` once and skips what is already on screen; `useCycle` steps through durations only while active and visible and stops after `rounds` laps; `useCardTilt` writes `--lp-mx`, `--lp-my` and `--lp-rx`/`--lp-ry` (-1 to 1) from rAF on fine pointers; `useEntranceOnce` plays the hero entrance once per session. Without IntersectionObserver or with reduced motion nothing is hidden. Loops stop after a few cycles (WCAG 2.2.2) and `[data-paused]` pauses CSS animations. Stop an animation by cancelling it, never with `animation: none`. The page may not use `<style>` elements or `setAttribute('style', ...)`: the CSP is `style-src 'self'`.
 
+The bento cards override `--lp-tilt-max` to 3deg on `[data-lp-bento]`, so the larger cards lean half as far as the hero phone.
+
 ## Reduced motion
 
 With `prefers-reduced-motion: reduce`, durations become practically zero, shifts become zero and view transitions do not run. The content keeps working, just without movement. All JS animation code checks `motionAllowed()` before animating.
