@@ -129,7 +129,7 @@ export function AssistantPanel({
       <div className="flex min-h-0 flex-1 flex-col">
         <div
           ref={scrollRef}
-          className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2.5 pb-5"
+          className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pt-2.5 pb-5"
         >
           {lead}
           <Reveal value={empty || null}>

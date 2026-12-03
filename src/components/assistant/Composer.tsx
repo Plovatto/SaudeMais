@@ -66,7 +66,7 @@ export function Composer({ value, onChange, onSend, sending, disabled = false, i
             event.preventDefault();
             submit();
           }}
-          className="text-text placeholder:text-text-muted min-h-9 flex-1 resize-none bg-transparent py-[7px] text-[0.9375rem] leading-[22px] outline-none focus-visible:outline-none disabled:cursor-not-allowed"
+          className="text-text placeholder:text-text-muted min-h-9 flex-1 resize-none bg-transparent py-[7px] text-base leading-[22px] outline-none focus-visible:outline-none disabled:cursor-not-allowed lg:text-[0.9375rem]"
         />
         <button
           type="submit"

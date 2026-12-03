@@ -32,7 +32,7 @@ function CardView({ card }: { card: AssistantCard }) {
 export function AssistantCards({ cards }: { cards: readonly AssistantCard[] }) {
   if (cards.length === 0) return null;
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex min-w-0 flex-col gap-2.5">
       {cards.map((card, index) => (
         <CardView key={card.type === 'confirm' ? card.actionId : `${card.type}-${index}`} card={card} />
       ))}
