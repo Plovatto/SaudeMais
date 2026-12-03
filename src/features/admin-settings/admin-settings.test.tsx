@@ -145,7 +145,9 @@ describe('admin settings', () => {
 
     expect(await screen.findByText('Nenhum tipo de exame cadastrado.')).toBeInTheDocument();
     await openTab(user, 'Unidades');
-    expect(await screen.findByText('Escolha uma unidade para ver os exames que ela faz.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Escolha uma unidade para ver os exames que ela faz.'),
+    ).toBeInTheDocument();
   });
 
   it('validates a new exam type and sends empty preparation notes as null', async () => {
@@ -170,7 +172,9 @@ describe('admin settings', () => {
     await user.type(duration, '17');
     await user.click(within(form).getByRole('button', { name: 'Salvar' }));
 
-    expect(await within(form).findByText(/Use letras, números e espaços, começando por letra/)).toBeInTheDocument();
+    expect(
+      await within(form).findByText(/Use letras, números e espaços, começando por letra/),
+    ).toBeInTheDocument();
     expect(within(form).getByText('Use múltiplos de 5 minutos.')).toBeInTheDocument();
 
     await user.clear(within(form).getByLabelText('Código'));
@@ -657,33 +661,43 @@ describe('admin settings', () => {
   });
 
   it.each([
-    ['specialty', 'catalogo', 'Adicionar especialidade', 'Nova especialidade', 'Cardiologia', '/api/admin/specialties'],
+    [
+      'specialty',
+      'catalogo',
+      'Adicionar especialidade',
+      'Nova especialidade',
+      'Cardiologia',
+      '/api/admin/specialties',
+    ],
     ['unit', 'unidades', 'Adicionar unidade', 'Nova unidade', 'Filial', '/api/admin/units'],
-  ])('refreshes users and doctor schedules after saving a %s', async (_kind, tab, add, formName, name, path) => {
-    serve({
-      [path]: (method) =>
-        method === 'POST' ? { status: 201, body: unit() } : { status: 200, body: page([]) },
-    });
-    const { user, queryClient } = renderApp(`/admin/configuracoes/${tab}`);
-    queryClient.setQueryData(['admin-users', 'list', {}], []);
-    queryClient.setQueryData(['doctor-schedule'], []);
-    queryClient.setQueryData(['doctor-time-off'], []);
+  ])(
+    'refreshes users and doctor schedules after saving a %s',
+    async (_kind, tab, add, formName, name, path) => {
+      serve({
+        [path]: (method) =>
+          method === 'POST' ? { status: 201, body: unit() } : { status: 200, body: page([]) },
+      });
+      const { user, queryClient } = renderApp(`/admin/configuracoes/${tab}`);
+      queryClient.setQueryData(['admin-users', 'list', {}], []);
+      queryClient.setQueryData(['doctor-schedule'], []);
+      queryClient.setQueryData(['doctor-time-off'], []);
 
-    await user.click(await screen.findByRole('button', { name: add }));
-    const form = await findForm(formName);
-    await user.type(within(form).getByLabelText('Nome'), name);
-    if (path.endsWith('units')) {
-      await user.type(within(form).getByLabelText('Endereço'), 'Rua A, 1');
-      await user.type(within(form).getByLabelText('Telefone'), '1133334444');
-    }
-    await user.click(within(form).getByRole('button', { name: 'Salvar' }));
+      await user.click(await screen.findByRole('button', { name: add }));
+      const form = await findForm(formName);
+      await user.type(within(form).getByLabelText('Nome'), name);
+      if (path.endsWith('units')) {
+        await user.type(within(form).getByLabelText('Endereço'), 'Rua A, 1');
+        await user.type(within(form).getByLabelText('Telefone'), '1133334444');
+      }
+      await user.click(within(form).getByRole('button', { name: 'Salvar' }));
 
-    await waitFor(() =>
-      expect(queryClient.getQueryState(['admin-users', 'list', {}])?.isInvalidated).toBe(true),
-    );
-    expect(queryClient.getQueryState(['doctor-schedule'])?.isInvalidated).toBe(true);
-    expect(queryClient.getQueryState(['doctor-time-off'])?.isInvalidated).toBe(false);
-  });
+      await waitFor(() =>
+        expect(queryClient.getQueryState(['admin-users', 'list', {}])?.isInvalidated).toBe(true),
+      );
+      expect(queryClient.getQueryState(['doctor-schedule'])?.isInvalidated).toBe(true);
+      expect(queryClient.getQueryState(['doctor-time-off'])?.isInvalidated).toBe(false);
+    },
+  );
 
   it('refreshes the units offering an exam after saving an offer', async () => {
     serveOffer({

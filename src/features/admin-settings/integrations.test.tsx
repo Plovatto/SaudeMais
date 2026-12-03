@@ -56,7 +56,9 @@ describe('admin integrations', () => {
     expect(within(revoked).getByText(/ · Revogada em /)).toBeInTheDocument();
     expect(within(revoked).queryByText(/Nunca usada/)).not.toBeInTheDocument();
     expect(
-      within(screen.getByText('Laboratório C').closest('li') as HTMLElement).getByText(/ · Último uso: Nunca usada$/),
+      within(screen.getByText('Laboratório C').closest('li') as HTMLElement).getByText(
+        / · Último uso: Nunca usada$/,
+      ),
     ).toBeInTheDocument();
     expect(within(revoked).getByText('Revogada')).toBeInTheDocument();
     expect(within(revoked).queryByRole('button', { name: /Revogar/ })).not.toBeInTheDocument();
