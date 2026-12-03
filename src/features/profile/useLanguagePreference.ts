@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { sessionQuery, type CurrentUser } from '@lib/auth/useSession';
-import { chooseLanguage, isLanguage, systemLanguage, type Language } from '@lib/i18n';
+import { chooseLanguage, isLanguage, storedLanguageChoice, systemLanguage, type Language } from '@lib/i18n';
 import { updateProfile } from './profile-api';
 
 const LOCALE_MUTATION = ['session', 'locale'] as const;
@@ -69,6 +69,11 @@ export function useSyncLanguagePreference(user: CurrentUser | undefined) {
     synced.current = id;
     if (localeChosen && locale !== null) {
       void chooseLanguage(locale);
+      return;
+    }
+    const choice = storedLanguageChoice();
+    if (choice) {
+      save({ locale: choice, localeChosen: true });
       return;
     }
     const system = systemLanguage();

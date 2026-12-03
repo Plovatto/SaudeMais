@@ -140,4 +140,13 @@ describe('useSyncLanguagePreference', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(localStorage.getItem(LANGUAGE_CHOICE_KEY)).toBeNull();
   });
+
+  it('keeps the language chosen on this device before signing in as the account choice', async () => {
+    systemIs('pt-BR');
+    localStorage.setItem(LANGUAGE_CHOICE_KEY, 'en');
+    const { fetchMock, held } = renderSync({ locale: 'pt', localeChosen: false });
+
+    await waitFor(() => expect(held).toHaveLength(1));
+    expect(requestBody(fetchMock, 0)).toEqual({ locale: 'en', localeChosen: true });
+  });
 });
