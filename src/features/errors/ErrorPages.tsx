@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { LuSearchX, LuShieldAlert, LuTriangleAlert, LuWifiOff } from 'react-icons/lu';
 import { Button, ButtonLink } from '@components/ui';
-import { HOME_PAGE, localizedPagePath } from '@config/site';
-import { currentLanguage } from '@lib/i18n';
+import { HOME_PAGE } from '@config/site';
+import { useLocalizedPage } from '@hooks/useLocalizedPath';
 import { ErrorScreen } from './ErrorScreen';
 
 interface RetryProps {
@@ -11,7 +11,8 @@ interface RetryProps {
 
 function HomeLink() {
   const { t } = useTranslation('errorsPage');
-  return <ButtonLink to={localizedPagePath(HOME_PAGE, currentLanguage())}>{t('home')}</ButtonLink>;
+  const localizedPage = useLocalizedPage();
+  return <ButtonLink to={localizedPage(HOME_PAGE)}>{t('home')}</ButtonLink>;
 }
 
 function RetryButton({ onRetry }: RetryProps) {
