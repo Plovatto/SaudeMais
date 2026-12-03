@@ -20,7 +20,7 @@ import {
 
 type Item = PrescriptionValues['items'][number];
 
-const ITEM_FIELDS = ['medication', 'dosage', 'quantity', 'instructions'] as const;
+const ITEM_FIELDS = ['medication', 'dosage', 'quantity', 'days', 'instructions'] as const;
 
 const TYPE_FIELDS = ['patientAge', 'patientSex', 'patientAddress'] as const;
 
@@ -70,7 +70,7 @@ function ItemFields({ form, index, removable, snapshot, onRemove }: ItemFieldsPr
         error={errors?.medication?.message}
         {...field('medication')}
       />
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <Input
           label={t('prescription.dosage')}
           placeholder={t('prescription.dosagePlaceholder')}
@@ -86,6 +86,15 @@ function ItemFields({ form, index, removable, snapshot, onRemove }: ItemFieldsPr
           maxLength={LIMITS.quantity}
           error={errors?.quantity?.message}
           {...field('quantity')}
+        />
+        <Input
+          label={t('prescription.days')}
+          placeholder={t('prescription.daysPlaceholder')}
+          autoComplete="off"
+          inputMode="numeric"
+          maxLength={3}
+          error={errors?.days?.message}
+          {...field('days')}
         />
       </div>
       <Textarea

@@ -98,6 +98,8 @@
     "removeTitle": "Remove {{name}}?",
     "since": "Since {{date}}",
     "stoppedOn": "Stopped on {{date}}",
+    "until": "Take until {{date}}",
+    "ended": "Treatment ended on {{date}}",
     "noDetails": "No instructions given"
   },
   "problems": {

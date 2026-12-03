@@ -98,6 +98,8 @@
     "removeTitle": "Remover {{name}}?",
     "since": "Desde {{date}}",
     "stoppedOn": "Suspenso em {{date}}",
+    "until": "Tomar até {{date}}",
+    "ended": "Tratamento terminou em {{date}}",
     "noDetails": "Sem posologia informada"
   },
   "problems": {

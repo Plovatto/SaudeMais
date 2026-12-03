@@ -10,6 +10,7 @@ export const LIMITS = {
   dosage: 120,
   instructions: 300,
   quantity: 60,
+  itemDays: { min: 1, max: 365 },
   days: { min: 1, max: 90 },
   certificateNote: 500,
   declarationNote: 300,
@@ -28,7 +29,7 @@ export const PRESCRIPTION_VALIDITY_DAYS: Record<PrescriptionType, number | null>
   antimicrobial: 10,
   special_control: 30,
 };
-const AGE_PATTERN = /^\d{1,3}$/;
+const WHOLE_NUMBER_PATTERN = /^\d{1,3}$/;
 
 const CID_PATTERN = /^[A-Z][0-9]{2}(\.[0-9A-Z]{1,2})?$/;
 const TIME_PATTERN = /^\d{2}:\d{2}$/;
@@ -38,7 +39,7 @@ const optional = (max: number) =>
 
 const toOptional = (value: string) => value || null;
 
-export const emptyItem = { medication: '', dosage: '', quantity: '', instructions: '' };
+export const emptyItem = { medication: '', dosage: '', quantity: '', days: '', instructions: '' };
 
 export const prescriptionSchema = z
   .object({
@@ -56,6 +57,17 @@ export const prescriptionSchema = z
             i18n.t('documents:errors.dosage', { max: LIMITS.dosage }),
           ),
           quantity: optional(LIMITS.quantity),
+          days: z
+            .string()
+            .trim()
+            .refine(
+              (value) =>
+                value === '' ||
+                (WHOLE_NUMBER_PATTERN.test(value) &&
+                  Number(value) >= LIMITS.itemDays.min &&
+                  Number(value) <= LIMITS.itemDays.max),
+              { error: () => i18n.t('documents:errors.itemDays', LIMITS.itemDays) },
+            ),
           instructions: optional(LIMITS.instructions),
         }),
       )
@@ -67,7 +79,7 @@ export const prescriptionSchema = z
       context.addIssue({ code: 'custom', path: [path], message });
     if (type === 'antimicrobial') {
       const age = Number(patientAge);
-      if (!AGE_PATTERN.test(patientAge) || age > LIMITS.patientAge.max) {
+      if (!WHOLE_NUMBER_PATTERN.test(patientAge) || age > LIMITS.patientAge.max) {
         issue('patientAge', i18n.t('documents:errors.patientAge', LIMITS.patientAge));
       }
       if (!patientSex) issue('patientSex', i18n.t('documents:errors.patientSex'));
@@ -98,10 +110,11 @@ export const toPrescriptionBody = (values: z.output<typeof prescriptionSchema>):
   kind: 'prescription',
   content: {
     ...typeFieldsOf(values),
-    items: values.items.map(({ medication, dosage, quantity, instructions }) => ({
+    items: values.items.map(({ medication, dosage, quantity, days, instructions }) => ({
       medication,
       dosage,
       quantity: toOptional(quantity),
+      ...(days && { days: Number(days) }),
       instructions: toOptional(instructions),
     })),
   },

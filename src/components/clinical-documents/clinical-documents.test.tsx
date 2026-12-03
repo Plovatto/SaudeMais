@@ -128,6 +128,38 @@ describe('DocumentsSection', { timeout: 15_000 }, () => {
     });
   });
 
+  it('sends the days of use of each medication and leaves them out for ongoing use', async () => {
+    const { calls } = serveDoctor([]);
+    const { user } = renderSection();
+
+    await user.click(await screen.findByRole('button', { name: 'Receita' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Nova receita' }));
+    await user.type(sheet.getByLabelText('Medicamento'), 'Cefalexina 500 mg');
+    await user.type(sheet.getByLabelText('Posologia'), '1 cápsula de 6 em 6 horas');
+    await user.type(sheet.getByLabelText('Dias de uso'), '400');
+    await user.click(sheet.getByRole('button', { name: 'Emitir receita' }));
+    expect(await sheet.findByText('Use de 1 a 365 dias ou deixe em branco para uso contínuo.')).toBeVisible();
+    await user.clear(sheet.getByLabelText('Dias de uso'));
+    await user.type(sheet.getByLabelText('Dias de uso'), '7');
+    await user.click(sheet.getByRole('button', { name: 'Adicionar medicamento' }));
+    await user.type(sheet.getAllByLabelText('Medicamento')[1] as HTMLElement, 'Losartana 50 mg');
+    await user.type(sheet.getAllByLabelText('Posologia')[1] as HTMLElement, '1 comprimido pela manhã');
+    await user.click(sheet.getByRole('button', { name: 'Emitir receita' }));
+
+    await waitFor(() =>
+      expect(posted(calls, LIST)[0]?.body).toMatchObject({
+        content: {
+          items: [
+            { medication: 'Cefalexina 500 mg', days: 7 },
+            { medication: 'Losartana 50 mg', dosage: '1 comprimido pela manhã' },
+          ],
+        },
+      }),
+    );
+    const items = (posted(calls, LIST)[0]?.body as { content: { items: object[] } }).content.items;
+    expect(items[1]).not.toHaveProperty('days');
+  });
+
   it('reveals the fields of each prescription type and sends them', async () => {
     const { calls } = serveDoctor([]);
     const { user } = renderSection();

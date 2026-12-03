@@ -42,6 +42,7 @@ export const medication = (overrides: Partial<Medication> = {}): Medication => (
   startedOn: '2025-06-01',
   status: 'in_use',
   stoppedOn: null,
+  endsOn: null,
   source: 'doctor',
   recordedBy: DOCTOR,
   confirmedBy: DOCTOR,

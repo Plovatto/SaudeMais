@@ -7477,6 +7477,11 @@ export interface components {
                     instructions?: string | null;
                     /** @example 1 box with 21 capsules */
                     quantity?: string | null;
+                    /**
+                     * @description Treatment length in days, counted from the issue day. Leave it out for continuous use. Sets the end date in the patient's medication list.
+                     * @example 7
+                     */
+                    days?: number;
                 }[];
             };
         } | {
@@ -7581,6 +7586,7 @@ export interface components {
                     dosage: string;
                     instructions: string | null;
                     quantity: string | null;
+                    days?: number;
                 }[];
                 patientAge?: number;
                 /** @enum {string} */
@@ -8752,6 +8758,12 @@ export interface components {
             status: "in_use" | "stopped";
             /** Format: date */
             stoppedOn: string | null;
+            /**
+             * Format: date
+             * @description Last day of use set by a prescription with a treatment length; `null` for continuous use.
+             * @example 2026-12-08
+             */
+            endsOn: string | null;
             /**
              * @description Who recorded it: the patient themselves (self-report) or a doctor.
              * @example patient

@@ -35,7 +35,7 @@
   },
   "prescription": {
     "title": "New prescription",
-    "intro": "Add each medication with its dosage. Quantity and instructions are optional.",
+    "intro": "Add each medication with its dosage. Quantity, days of use and instructions are optional. The medications go to the patient's medication list.",
     "item": "Medication {{number}}",
     "medication": "Medication",
     "medicationPlaceholder": "E.g. Amoxicillin 500 mg",
@@ -43,8 +43,10 @@
     "dosagePlaceholder": "E.g. 1 capsule every 8 hours",
     "quantity": "Quantity",
     "quantityPlaceholder": "E.g. 1 box",
+    "days": "Days of use",
+    "daysPlaceholder": "Ongoing",
     "instructions": "Instructions",
-    "instructionsPlaceholder": "E.g. take for 7 days",
+    "instructionsPlaceholder": "E.g. take after meals",
     "add": "Add medication",
     "remove": "Remove medication {{number}}",
     "count": "{{count}} of {{max}} medications",
@@ -93,6 +95,7 @@
   "errors": {
     "medication": "Enter the medication, up to {{max}} characters.",
     "dosage": "Enter the dosage, up to {{max}} characters.",
+    "itemDays": "Use {{min}} to {{max}} days, or leave it blank for ongoing use.",
     "items": "Add at least one medication.",
     "itemsMax": "Add at most {{max}} medications.",
     "startDate": "Choose the appointment day or up to {{days}} days later.",
