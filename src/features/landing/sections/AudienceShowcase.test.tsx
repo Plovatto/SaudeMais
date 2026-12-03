@@ -3,13 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { stubMatchMedia } from '@/test/match-media';
+import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
 import { i18n } from '@lib/i18n';
 import { MOTION_QUERY } from '@lib/motion';
 import { LANDING_MS } from '../landing-motion';
 import { AudienceShowcase } from './AudienceShowcase';
 
 interface Clock {
-  finish: () => void;
+  finish: () => Promise<void>;
   pause: ReturnType<typeof vi.fn>;
   play: ReturnType<typeof vi.fn>;
   cancel: ReturnType<typeof vi.fn>;
@@ -26,9 +27,12 @@ function stubClocks(): Clock[] {
       resolve = done;
       reject = fail;
     });
-    finished.catch(() => undefined);
+    const settled = finished.catch(() => undefined);
     const clock: Clock = {
-      finish: () => resolve(),
+      finish: () => {
+        resolve();
+        return settled;
+      },
       pause: vi.fn(),
       play: vi.fn(),
       cancel: vi.fn(() => reject(new DOMException('Aborted', 'AbortError'))),
@@ -68,11 +72,11 @@ describe('audience showcase', () => {
     renderShowcase();
 
     const list = screen.getByRole('tablist', { name: 'Perfis do Saúde+' });
-    expect(within(list).getAllByRole('tab').map((item) => item.textContent)).toEqual([
-      'Paciente',
-      'Médico',
-      'Clínica',
-    ]);
+    expect(
+      within(list)
+        .getAllByRole('tab')
+        .map((item) => item.textContent),
+    ).toEqual(['Paciente', 'Médico', 'Clínica']);
     expect(tab('Paciente')).toHaveAttribute('aria-selected', 'true');
 
     await user.click(tab('Paciente'));
@@ -105,9 +109,7 @@ describe('audience showcase', () => {
     expect(clocks).toHaveLength(1);
     expect(clocks[0]?.play).toHaveBeenCalled();
 
-    await act(async () => {
-      clocks[0]?.finish();
-    });
+    await act(() => clocks[0]?.finish());
     expect(tab('Médico')).toHaveAttribute('aria-selected', 'true');
     expect(clocks).toHaveLength(2);
 
@@ -115,9 +117,7 @@ describe('audience showcase', () => {
     expect(tab('Clínica')).toHaveAttribute('aria-selected', 'true');
     expect(clocks[1]?.cancel).toHaveBeenCalled();
 
-    await act(async () => {
-      clocks.forEach((clock) => clock.finish());
-    });
+    await act(() => Promise.all(clocks.map((clock) => clock.finish())));
     expect(tab('Clínica')).toHaveAttribute('aria-selected', 'true');
     expect(clocks).toHaveLength(2);
     expect(screen.queryByRole('button', { name: 'Pausar' })).not.toBeInTheDocument();
@@ -138,9 +138,7 @@ describe('audience showcase', () => {
     expect(sessionStorage.getItem('saudemais:v1:landing-audience-manual')).toBe('1');
     expect(clocks[0]?.cancel).toHaveBeenCalled();
 
-    await act(async () => {
-      clocks.forEach((clock) => clock.finish());
-    });
+    await act(() => Promise.all(clocks.map((clock) => clock.finish())));
     expect(tab('Médico')).toHaveAttribute('aria-selected', 'true');
     expect(clocks).toHaveLength(1);
   });
@@ -188,5 +186,16 @@ describe('audience showcase', () => {
     expect(link.closest('p')?.textContent).toBe(
       'O acesso de médicos e da equipe é criado pela clínica. Já tem acesso? Entre.',
     );
+  });
+
+  it('shows the area address of the chosen language in the browser mock', async () => {
+    await i18n.changeLanguage('en');
+    stubMatchMedia((query) => query === DESKTOP_QUERY);
+    const user = userEvent.setup();
+    renderShowcase();
+
+    await user.click(tab('Doctor'));
+
+    expect(screen.getByText('saudemais.plovatto.dev/en/doctor')).toBeInTheDocument();
   });
 });

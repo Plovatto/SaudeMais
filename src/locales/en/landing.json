@@ -91,7 +91,7 @@
       "title": "Phone notifications",
       "text": "Reminders for appointments and medicines.",
       "mockLabel": "Notifications demo: the phone shows a reminder for tomorrow's 9:30 AM appointment and then one that it is time to take Losartan 50 mg.",
-      "clock": "8:00",
+      "clock": "8:00 AM",
       "date": "Thursday, December 10",
       "appointment": {
         "title": "Appointment tomorrow at {{time}}",

@@ -4,6 +4,7 @@ import { Logo } from '@components/layout/Logo';
 import { SITE_URL } from '@config/site';
 import { AREA_BASES } from '@constants/area-paths';
 import type { Role } from '@constants/roles';
+import { useLocalizedPath } from '@hooks/useLocalizedPath';
 import { cx } from '@lib/cx';
 import { MockNav } from './MockNav';
 import { mockSurface } from './mock-styles';
@@ -20,6 +21,7 @@ interface BrowserFrameProps {
 }
 
 export function BrowserFrame({ role, bodyRef, children, className }: BrowserFrameProps) {
+  const localized = useLocalizedPath();
   return (
     <div
       className={cx(
@@ -38,7 +40,7 @@ export function BrowserFrame({ role, bodyRef, children, className }: BrowserFram
           <LuLock aria-hidden className="size-3" />
           <span key={role} className="motion-safe:animate-fade truncate">
             {SITE_HOST}
-            {AREA_BASES[role]}
+            {localized(AREA_BASES[role])}
           </span>
         </span>
         <span className="w-[2.625rem] shrink-0" />
@@ -51,7 +53,9 @@ export function BrowserFrame({ role, bodyRef, children, className }: BrowserFram
           <Logo className="text-role-strong w-7 transition-colors duration-(--duration-slow)" />
           <MockNav role={role} layout="rail" />
         </div>
-        <div data-cascade className="bg-canvas flex min-w-0 flex-1 flex-col">{children}</div>
+        <div data-cascade className="bg-canvas flex min-w-0 flex-1 flex-col">
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -5,11 +5,9 @@ import { cx } from '@lib/cx';
 import { mockCard } from '../mock-styles';
 import { PushNotice } from '../PushNotice';
 import { DemoFrame } from './DemoFrame';
-import { useDemoFrame, type DemoProps } from './useDemoFrame';
+import { cycleSteps, useDemoFrame, type DemoProps } from './useDemoFrame';
 
-const NOTICE_EVERY_MS = 3500;
-
-const STEPS = [700, NOTICE_EVERY_MS, NOTICE_EVERY_MS];
+const STEPS = cycleSteps([700, 2600]);
 
 const NEWEST_FIRST = ['medicine', 'appointment'] as const;
 
