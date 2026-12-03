@@ -11,9 +11,10 @@ function attach(options?: Parameters<typeof useInView>[0]) {
   const instances = stubIntersectionObserver();
   const hook = renderHook(() => useInView<HTMLElement>(options));
   const element = document.createElement('section');
-  act(() => hook.result.current[0](element));
-  const report = (isIntersecting: boolean) =>
-    act(() => instances.at(-1)?.callback([{ isIntersecting }]));
+  act(() => {
+    hook.result.current[0](element);
+  });
+  const report = (isIntersecting: boolean) => act(() => instances.at(-1)?.callback([{ isIntersecting }]));
   return { hook, instances, element, report };
 }
 
@@ -43,7 +44,9 @@ describe('useInView', () => {
 
   it('disconnects when the element is detached', () => {
     const { hook, instances } = attach();
-    act(() => hook.result.current[0](null));
+    act(() => {
+      hook.result.current[0](null);
+    });
     expect(instances.at(-1)?.disconnect).toHaveBeenCalled();
   });
 

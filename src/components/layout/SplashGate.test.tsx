@@ -125,6 +125,7 @@ describe('SplashGate', () => {
 
   it('falls back to once per page load when session storage throws', async () => {
     const { unmount } = await mountGate(true, () => {
+      window.history.replaceState(null, '', '/login');
       vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
         throw new Error('blocked');
       });

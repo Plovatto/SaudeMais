@@ -1,4 +1,4 @@
-import { vi } from 'vitest';
+import { type Mock, vi } from 'vitest';
 
 type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void;
 
@@ -6,8 +6,8 @@ export type FakeObserver = {
   callback: Callback;
   options: IntersectionObserverInit | undefined;
   observed: Element[];
-  disconnect: ReturnType<typeof vi.fn>;
-  unobserve: ReturnType<typeof vi.fn>;
+  disconnect: Mock<() => void>;
+  unobserve: Mock<(element: Element) => void>;
 };
 
 export function stubIntersectionObserver() {

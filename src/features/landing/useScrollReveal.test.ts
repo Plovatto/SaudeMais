@@ -42,6 +42,7 @@ describe('useScrollReveal', () => {
   });
 
   it('hides nothing without matchMedia', () => {
+    vi.stubGlobal('matchMedia', undefined);
     stubIntersectionObserver();
     const { container, attach } = setup();
     expect(typeof window.matchMedia).not.toBe('function');
@@ -96,9 +97,7 @@ describe('useScrollReveal', () => {
     container.append(...items);
     const { result } = renderHook(() => useScrollReveal<HTMLElement>());
     result.current(container);
-    act(() =>
-      instances.at(-1)?.callback(items.map((target) => ({ isIntersecting: true, target }))),
-    );
+    act(() => instances.at(-1)?.callback(items.map((target) => ({ isIntersecting: true, target }))));
     expect(items.at(-1)?.style.getPropertyValue('--lp-i')).toBe('5');
   });
 

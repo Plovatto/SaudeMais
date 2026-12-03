@@ -11,10 +11,12 @@ function setVisibility(state: DocumentVisibilityState) {
   });
 }
 
-const advance = (ms: number) =>
-  act(() => {
-    vi.advanceTimersByTime(ms);
-  });
+const advance = (...durations: number[]) => {
+  for (const ms of durations)
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+};
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -68,9 +70,9 @@ describe('useCycle', () => {
 
   it('stops on the last step after the given rounds', () => {
     const { result } = renderHook(() => useCycle(STEPS, true, { rounds: 2 }));
-    advance(6000);
+    advance(...STEPS);
     expect(result.current).toEqual({ step: 0, done: false });
-    advance(3000);
+    advance(1000, 2000);
     expect(result.current).toEqual({ step: 2, done: false });
     advance(3000);
     expect(result.current).toEqual({ step: 2, done: true });
@@ -82,7 +84,7 @@ describe('useCycle', () => {
     const { result, rerender } = renderHook(({ active }) => useCycle(STEPS, active, { rounds: 1 }), {
       initialProps: { active: true },
     });
-    advance(6000);
+    advance(...STEPS);
     expect(result.current).toEqual({ step: 2, done: true });
     rerender({ active: false });
     expect(result.current.done).toBe(true);
