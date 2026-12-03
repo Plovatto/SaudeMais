@@ -4,6 +4,7 @@ export function onServiceWorkerMessage(handler: (message: ServiceWorkerMessage) 
   const container = 'serviceWorker' in navigator ? navigator.serviceWorker : undefined;
   if (!container) return () => undefined;
   const listener = (event: MessageEvent) => {
+    if (event.origin !== window.location.origin) return;
     const message = parseServiceWorkerMessage(event.data);
     if (message) handler(message);
   };

@@ -86,6 +86,7 @@ cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST, { directoryIndex: '', cleanURLs: false });
 
 self.addEventListener('message', (event) => {
+  if (event.origin !== self.location.origin) return;
   if (isSkipWaiting(event.data)) void self.skipWaiting();
 });
 
