@@ -17,6 +17,7 @@ import {
   devPage,
   jsonLdScript,
   manifestShortcuts,
+  PAGE_SHELL_FILES,
   pageCopy,
   renderHead,
   renderManifest,
@@ -26,7 +27,6 @@ import {
   renderSitemap,
   siteFiles,
   structuredData,
-  PAGE_SHELL_FILES,
 } from './pages';
 
 const template =

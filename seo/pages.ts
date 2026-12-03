@@ -20,7 +20,14 @@ import {
   type PublicPage,
 } from '../src/config/site';
 import { PWA_BRAND_COLOR } from '../src/config/pwa-brand';
-import { MANIFEST_ID, MANIFEST_SCOPE, PWA_ICON, PWA_SHORTCUTS, START_URL_PATH, START_URL_QUERY } from '../src/config/pwa';
+import {
+  MANIFEST_ID,
+  MANIFEST_SCOPE,
+  PWA_ICON,
+  PWA_SHORTCUTS,
+  START_URL_PATH,
+  START_URL_QUERY,
+} from '../src/config/pwa';
 import { DEFAULT_LANGUAGE, HTML_LANG, LANGUAGES, type Language } from '../src/lib/i18n/language';
 import enNav from '../src/locales/en/nav.json';
 import enSeo from '../src/locales/en/seo.json';

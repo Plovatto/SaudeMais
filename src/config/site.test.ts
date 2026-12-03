@@ -6,12 +6,12 @@ import {
   addressLanguage,
   canonicalPath,
   canonicalSearchParams,
+  HOME_PAGE,
+  localizedPagePath,
   localizedPath,
   localizedSearchParams,
   pageTitle,
   pathLanguage,
-  HOME_PAGE,
-  localizedPagePath,
   PRIVATE_PATHS,
   PUBLIC_PAGE,
   publicPageOf,
@@ -44,13 +44,16 @@ describe('site pages', () => {
     expect(localizedPagePath(PUBLIC_PAGE.home, 'pt')).toBe('/');
     expect(localizedPagePath(PUBLIC_PAGE.home, 'en')).toBe('/en/');
     expect(publicPageOf('/')).toEqual({ page: PUBLIC_PAGE.home, language: 'pt' });
+    expect(publicPageOf('/')?.page).toBe(PUBLIC_PAGE.home);
     expect(publicPageOf('/en')).toEqual({ page: PUBLIC_PAGE.home, language: 'en' });
     expect(publicPageOf('/en/')).toEqual({ page: PUBLIC_PAGE.home, language: 'en' });
     expect(HOME_PAGE.key).toBe('home');
   });
 
   it('reads the language from the prefix or from a Portuguese public page only', () => {
+    expect(pathLanguage('/')).toBeUndefined();
     expect(pathLanguage('/en')).toBe('en');
+    expect(pathLanguage('/en/')).toBe('en');
     expect(pathLanguage('/en/qualquer')).toBe('en');
     expect(pathLanguage('/termos')).toBe('pt');
     expect(pathLanguage('/english')).toBeUndefined();

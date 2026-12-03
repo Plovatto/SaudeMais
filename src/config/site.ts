@@ -170,7 +170,7 @@ function prefixLanguage(pathname: string): Language | undefined {
 }
 
 export function pathLanguage(pathname: string): Language | undefined {
-  return prefixLanguage(pathname) ?? publicPageOf(pathname)?.language;
+  return prefixLanguage(pathname) ?? (pathname === '/' ? undefined : publicPageOf(pathname)?.language);
 }
 
 export function canonicalPath(pathname: string): string {
