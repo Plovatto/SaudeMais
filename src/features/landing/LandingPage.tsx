@@ -2,7 +2,14 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MainContent } from '@components/layout/MainContent';
 import { LANDING_ENTRANCE_KEY } from './landing-motion';
-import { LANDING_SECTION, LANDING_SECTIONS, SECTION_ANCHOR_CLASS, sectionTitleId } from './landing-sections';
+import {
+  LANDING_SECTION,
+  LANDING_SECTIONS,
+  SECTION_ANCHOR_CLASS,
+  sectionTitleId,
+  type LandingSection,
+} from './landing-sections';
+import { AudienceShowcase } from './sections/AudienceShowcase';
 import { FeatureBento } from './sections/FeatureBento';
 import { Hero } from './sections/Hero';
 import { LandingFooter } from './sections/LandingFooter';
@@ -10,7 +17,9 @@ import { LandingHeader } from './sections/LandingHeader';
 import { useEntranceOnce } from './useEntranceOnce';
 import './landing-motion.css';
 
-const PENDING_SECTIONS = LANDING_SECTIONS.filter((section) => section !== 'features');
+const BUILT_SECTIONS: readonly LandingSection[] = ['features', 'audiences'];
+
+const PENDING_SECTIONS = LANDING_SECTIONS.filter((section) => !BUILT_SECTIONS.includes(section));
 
 export function LandingPage() {
   const { t } = useTranslation('landing');
@@ -22,6 +31,7 @@ export function LandingPage() {
       <MainContent className="pb-16">
         <Hero endRef={heroEnd} entrance={entrance} />
         <FeatureBento />
+        <AudienceShowcase />
         <div className="mx-auto max-w-5xl px-4">
           {PENDING_SECTIONS.map((section) => (
             <section

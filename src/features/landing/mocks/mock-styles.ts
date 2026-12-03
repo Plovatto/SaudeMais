@@ -6,3 +6,10 @@ export const mockSurface =
 export const mockCard = cx('rounded-card', mockSurface);
 
 export const mockLabel = 'text-text-secondary text-[0.6875rem] font-semibold tracking-[0.04em] uppercase';
+
+export const mockWide = {
+  grid: '@min-[34rem]:grid @min-[34rem]:grid-cols-2 @min-[34rem]:content-start @min-[34rem]:gap-4 @min-[34rem]:p-6',
+  full: '@min-[34rem]:col-span-2',
+  hidden: '@min-[34rem]:hidden',
+  shown: 'hidden @min-[34rem]:flex',
+};

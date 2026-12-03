@@ -111,6 +111,125 @@
       "answer": "It's a blood test that checks red cells, white cells and platelets. Your doctor interprets the result."
     }
   },
+  "audiences": {
+    "title": "One app, three ways to use it.",
+    "lead": "Each profile sees exactly what it needs.",
+    "tabsLabel": "Saúde+ profiles",
+    "pause": "Pause",
+    "resume": "Resume",
+    "tabs": {
+      "patient": "Patient",
+      "doctor": "Doctor",
+      "admin": "Clinic"
+    },
+    "staff": {
+      "text": "Doctor and staff accounts are created by the clinic. Already have access?",
+      "link": "Sign in"
+    },
+    "patient": {
+      "points": {
+        "first": "Book and reschedule appointments",
+        "second": "See exam results as soon as they are out",
+        "third": "Get medicine reminders"
+      },
+      "mockLabel": "Preview of Saúde+ for patients: Marina's home screen shows her Cardiology appointment confirmed for Friday, December 11 at 9:30 AM, today's medicines and her complete blood count, now available."
+    },
+    "doctor": {
+      "points": {
+        "first": "The day's schedule at a glance",
+        "second": "Problem-oriented charts with SOAP notes",
+        "third": "Digitally signed prescriptions"
+      },
+      "mockLabel": "Preview of Saúde+ for doctors: Dr. Rafael Moura's schedule for today has three appointments and, beside it, Marina's chart shows active high blood pressure, the visit's SOAP note and the signed prescription.",
+      "agenda": "Today's schedule",
+      "date": "Thu, Dec 10",
+      "visits": {
+        "marina": "8:00 AM",
+        "joao": "8:30 AM",
+        "ana": "9:00 AM"
+      },
+      "names": {
+        "joao": "João Pedro Lima",
+        "ana": "Ana Beatriz Rocha"
+      },
+      "types": {
+        "return": "Follow-up",
+        "first": "First visit"
+      },
+      "problems": "Problems",
+      "problem": "High blood pressure",
+      "active": "Active",
+      "note": "Visit note",
+      "soap": {
+        "s": {
+          "letter": "S",
+          "text": "Occasional morning headaches."
+        },
+        "o": {
+          "letter": "O",
+          "text": "BP 138/88 mmHg."
+        },
+        "a": {
+          "letter": "A",
+          "text": "Blood pressure partly under control."
+        },
+        "p": {
+          "letter": "P",
+          "text": "Keep losartan 50 mg and review in 30 days."
+        }
+      },
+      "sign": "Sign prescription",
+      "signed": "Prescription signed"
+    },
+    "admin": {
+      "points": {
+        "first": "Manage people and permissions",
+        "second": "Occupancy and care dashboards",
+        "third": "Reports in Excel or PDF"
+      },
+      "mockLabel": "Preview of Saúde+ for clinics: the Clínica Vida Plena dashboard shows 128 appointments this week, 94% attendance, occupancy by day and hour, the users and the buttons to export to Excel or PDF.",
+      "clinic": "Clínica Vida Plena",
+      "week": "Appointments this week",
+      "attendance": "Attendance rate",
+      "occupancy": "Occupancy by day and hour",
+      "day": "Day",
+      "peak": "Peak",
+      "bookings_one": "{{count}} appointment",
+      "bookings_other": "{{count}} appointments",
+      "days": {
+        "mon": {
+          "label": "Monday",
+          "short": "Mon"
+        },
+        "tue": {
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        "wed": {
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        "thu": {
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        "fri": {
+          "label": "Friday",
+          "short": "Fri"
+        }
+      },
+      "hours": {
+        "h8": "8 AM",
+        "h10": "10 AM",
+        "h12": "12 PM",
+        "h14": "2 PM",
+        "h16": "4 PM"
+      },
+      "users": "Users",
+      "exportExcel": "Export Excel",
+      "exportPdf": "Export PDF"
+    }
+  },
   "mock": {
     "clock": "9:41",
     "patient": "Marina Albuquerque",

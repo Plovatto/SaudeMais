@@ -111,6 +111,125 @@
       "answer": "É um exame de sangue que avalia glóbulos vermelhos, brancos e plaquetas. Seu médico interpreta o resultado."
     }
   },
+  "audiences": {
+    "title": "Um app, três jeitos de usar.",
+    "lead": "Cada perfil vê exatamente o que precisa.",
+    "tabsLabel": "Perfis do Saúde+",
+    "pause": "Pausar",
+    "resume": "Retomar",
+    "tabs": {
+      "patient": "Paciente",
+      "doctor": "Médico",
+      "admin": "Clínica"
+    },
+    "staff": {
+      "text": "O acesso de médicos e da equipe é criado pela clínica. Já tem acesso?",
+      "link": "Entre"
+    },
+    "patient": {
+      "points": {
+        "first": "Marque e remarque consultas",
+        "second": "Veja exames assim que saem",
+        "third": "Receba lembretes de remédio"
+      },
+      "mockLabel": "Prévia do Saúde+ para pacientes: a tela inicial de Marina mostra a consulta de Cardiologia confirmada para sexta, 11 de dezembro, às 09:30, os remédios do dia e o hemograma disponível."
+    },
+    "doctor": {
+      "points": {
+        "first": "Agenda do dia num relance",
+        "second": "Prontuário por problemas com notas SOAP",
+        "third": "Receitas assinadas digitalmente"
+      },
+      "mockLabel": "Prévia do Saúde+ para médicos: a agenda de hoje de Dr. Rafael Moura tem três consultas e, ao lado, o prontuário de Marina mostra hipertensão arterial ativa, a nota SOAP da consulta e a receita assinada.",
+      "agenda": "Agenda de hoje",
+      "date": "qui, 10 dez",
+      "visits": {
+        "marina": "08:00",
+        "joao": "08:30",
+        "ana": "09:00"
+      },
+      "names": {
+        "joao": "João Pedro Lima",
+        "ana": "Ana Beatriz Rocha"
+      },
+      "types": {
+        "return": "Retorno",
+        "first": "Primeira consulta"
+      },
+      "problems": "Problemas",
+      "problem": "Hipertensão arterial",
+      "active": "Ativo",
+      "note": "Nota da consulta",
+      "soap": {
+        "s": {
+          "letter": "S",
+          "text": "Dor de cabeça ocasional pela manhã."
+        },
+        "o": {
+          "letter": "O",
+          "text": "PA 138/88 mmHg."
+        },
+        "a": {
+          "letter": "A",
+          "text": "Hipertensão em controle parcial."
+        },
+        "p": {
+          "letter": "P",
+          "text": "Manter Losartana 50 mg e reavaliar em 30 dias."
+        }
+      },
+      "sign": "Assinar receita",
+      "signed": "Receita assinada"
+    },
+    "admin": {
+      "points": {
+        "first": "Gerencie pessoas e permissões",
+        "second": "Painéis de ocupação e atendimento",
+        "third": "Relatórios em Excel ou PDF"
+      },
+      "mockLabel": "Prévia do Saúde+ para clínicas: o painel da Clínica Vida Plena mostra 128 consultas na semana, 94% de presença, a ocupação por dia e hora, os usuários e os botões para exportar em Excel ou PDF.",
+      "clinic": "Clínica Vida Plena",
+      "week": "Consultas na semana",
+      "attendance": "Taxa de presença",
+      "occupancy": "Ocupação por dia e hora",
+      "day": "Dia",
+      "peak": "Pico",
+      "bookings_one": "{{count}} consulta",
+      "bookings_other": "{{count}} consultas",
+      "days": {
+        "mon": {
+          "label": "Segunda-feira",
+          "short": "Seg"
+        },
+        "tue": {
+          "label": "Terça-feira",
+          "short": "Ter"
+        },
+        "wed": {
+          "label": "Quarta-feira",
+          "short": "Qua"
+        },
+        "thu": {
+          "label": "Quinta-feira",
+          "short": "Qui"
+        },
+        "fri": {
+          "label": "Sexta-feira",
+          "short": "Sex"
+        }
+      },
+      "hours": {
+        "h8": "8h",
+        "h10": "10h",
+        "h12": "12h",
+        "h14": "14h",
+        "h16": "16h"
+      },
+      "users": "Usuários",
+      "exportExcel": "Exportar Excel",
+      "exportPdf": "Exportar PDF"
+    }
+  },
   "mock": {
     "clock": "9:41",
     "patient": "Marina Albuquerque",

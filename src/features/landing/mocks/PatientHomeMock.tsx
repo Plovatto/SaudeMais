@@ -1,33 +1,34 @@
 import { useTranslation } from 'react-i18next';
-import { LuCalendarDays, LuFlaskConical, LuHouse, LuUserRound } from 'react-icons/lu';
+import { LuCalendarDays, LuFlaskConical } from 'react-icons/lu';
 import { Logo } from '@components/layout/Logo';
 import { Avatar, StatusChip } from '@components/ui';
 import { softTones } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import { firstName } from '@lib/initials';
 import { MedicineRow } from './MedicineRow';
-import { mockCard, mockLabel } from './mock-styles';
+import { MockNav } from './MockNav';
+import { mockCard, mockLabel, mockWide } from './mock-styles';
 
 const MEDICINES = [
   { key: 'losartan', taken: true },
   { key: 'atorvastatin', taken: false },
 ] as const;
 
-const DOCK = [
-  { key: 'home', Icon: LuHouse },
-  { key: 'agenda', Icon: LuCalendarDays },
-  { key: 'exams', Icon: LuFlaskConical },
-  { key: 'profile', Icon: LuUserRound },
-];
-
 export function PatientHomeMock({ className }: { className?: string }) {
   const { t } = useTranslation('landing');
   const patient = t('mock.patient');
   const doctor = t('mock.doctor');
   return (
-    <div data-role="patient" className={cx('bg-canvas text-text flex h-full flex-col', className)}>
-      <div data-lp-rows className="flex min-h-0 flex-1 flex-col gap-3 px-4 pt-1 pb-3">
-        <div className="flex items-center justify-between">
+    <div
+      data-role="patient"
+      className={cx('bg-canvas text-text @container flex h-full flex-col', className)}
+    >
+      <div
+        data-lp-rows
+        data-cascade
+        className={cx('flex min-h-0 flex-1 flex-col gap-3 px-4 pt-1 pb-3', mockWide.grid)}
+      >
+        <div className={cx('flex items-center justify-between', mockWide.hidden)}>
           <span data-lp-heart className="relative inline-grid place-items-center">
             <span
               data-lp-heart-ring
@@ -37,7 +38,7 @@ export function PatientHomeMock({ className }: { className?: string }) {
           </span>
           <Avatar name={patient} role="patient" size="sm" />
         </div>
-        <p className="text-xl leading-tight font-bold tracking-[-0.02em]">
+        <p className={cx('text-xl leading-tight font-bold tracking-[-0.02em]', mockWide.full)}>
           {t('mock.patientHome.greeting', { name: firstName(patient) })}
         </p>
         <div className={cx(mockCard, 'flex flex-col gap-2.5 p-3.5')}>
@@ -67,7 +68,7 @@ export function PatientHomeMock({ className }: { className?: string }) {
             ))}
           </ul>
         </div>
-        <div className={cx(mockCard, 'flex items-center gap-3 p-3.5')}>
+        <div className={cx(mockCard, 'flex items-center gap-3 p-3.5', mockWide.full)}>
           <span className={cx(softTones.info, 'rounded-tile grid size-9 shrink-0 place-items-center')}>
             <LuFlaskConical aria-hidden className="size-[1.125rem]" />
           </span>
@@ -78,19 +79,7 @@ export function PatientHomeMock({ className }: { className?: string }) {
           <StatusChip tone="info">{t('mock.patientHome.available')}</StatusChip>
         </div>
       </div>
-      <div className="border-border bg-surface flex shrink-0 justify-around border-t px-4 pt-2.5 pb-6">
-        {DOCK.map(({ key, Icon }, index) => (
-          <span
-            key={key}
-            className={cx(
-              'grid size-9 place-items-center rounded-full',
-              index === 0 ? 'bg-role-soft text-role-strong' : 'text-text-muted',
-            )}
-          >
-            <Icon aria-hidden className="size-5" />
-          </span>
-        ))}
-      </div>
+      <MockNav role="patient" layout="dock" className={mockWide.hidden} />
     </div>
   );
 }
