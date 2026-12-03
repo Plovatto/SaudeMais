@@ -1,0 +1,112 @@
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { stubIntersectionObserver } from '@/test/intersection-observer';
+import { stubMatchMedia } from '@/test/match-media';
+import { useScrollReveal } from './useScrollReveal';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function setup() {
+  const container = document.createElement('div');
+  const visible = document.createElement('p');
+  const below = document.createElement('p');
+  const later = document.createElement('p');
+  for (const element of [visible, below, later]) element.setAttribute('data-reveal', '');
+  vi.spyOn(below, 'getBoundingClientRect').mockReturnValue({ top: 2000 } as DOMRect);
+  vi.spyOn(later, 'getBoundingClientRect').mockReturnValue({ top: 3000 } as DOMRect);
+  container.append(visible, below, later);
+  const { result } = renderHook(() => useScrollReveal<HTMLElement>());
+  const attach = () => {
+    const cleanup = result.current(container);
+    return typeof cleanup === 'function' ? cleanup : undefined;
+  };
+  return { container, visible, below, later, attach };
+}
+
+describe('useScrollReveal', () => {
+  it('hides nothing when motion is reduced', () => {
+    stubMatchMedia(() => false);
+    stubIntersectionObserver();
+    const { container, attach } = setup();
+    attach();
+    expect(container.querySelector('[data-reveal="hidden"]')).toBeNull();
+  });
+
+  it('hides nothing when IntersectionObserver is missing', () => {
+    stubMatchMedia(() => true);
+    const { container, attach } = setup();
+    attach();
+    expect(container.querySelector('[data-reveal="hidden"]')).toBeNull();
+  });
+
+  it('hides nothing without matchMedia', () => {
+    stubIntersectionObserver();
+    const { container, attach } = setup();
+    expect(typeof window.matchMedia).not.toBe('function');
+    attach();
+    expect(container.querySelector('[data-reveal="hidden"]')).toBeNull();
+  });
+
+  it('hides only what is below the fold and reveals it once in view', () => {
+    stubMatchMedia(() => true);
+    const instances = stubIntersectionObserver();
+    const { visible, below, later, attach } = setup();
+    attach();
+    expect(visible.dataset.reveal).toBe('');
+    expect(below.dataset.reveal).toBe('hidden');
+    expect(later.dataset.reveal).toBe('hidden');
+    const observer = instances.at(-1)!;
+    expect(observer.observed).toEqual([below, later]);
+    expect(observer.options).toEqual({ threshold: 0.12, rootMargin: '0px 0px -10% 0px' });
+
+    act(() =>
+      observer.callback([
+        { isIntersecting: true, target: below },
+        { isIntersecting: true, target: later },
+      ]),
+    );
+    expect(below.dataset.reveal).toBe('shown');
+    expect(later.dataset.reveal).toBe('shown');
+    expect(below.style.getPropertyValue('--lp-i')).toBe('0');
+    expect(later.style.getPropertyValue('--lp-i')).toBe('1');
+    expect(observer.unobserve).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps an element hidden while it is not intersecting', () => {
+    stubMatchMedia(() => true);
+    const instances = stubIntersectionObserver();
+    const { below, attach } = setup();
+    attach();
+    act(() => instances.at(-1)?.callback([{ isIntersecting: false, target: below }]));
+    expect(below.dataset.reveal).toBe('hidden');
+  });
+
+  it('caps the stagger index', () => {
+    stubMatchMedia(() => true);
+    const instances = stubIntersectionObserver();
+    const container = document.createElement('div');
+    const items = Array.from({ length: 8 }, () => {
+      const item = document.createElement('p');
+      item.setAttribute('data-reveal', '');
+      vi.spyOn(item, 'getBoundingClientRect').mockReturnValue({ top: 5000 } as DOMRect);
+      return item;
+    });
+    container.append(...items);
+    const { result } = renderHook(() => useScrollReveal<HTMLElement>());
+    result.current(container);
+    act(() =>
+      instances.at(-1)?.callback(items.map((target) => ({ isIntersecting: true, target }))),
+    );
+    expect(items.at(-1)?.style.getPropertyValue('--lp-i')).toBe('5');
+  });
+
+  it('stops observing on cleanup', () => {
+    stubMatchMedia(() => true);
+    const instances = stubIntersectionObserver();
+    const { attach } = setup();
+    attach()?.();
+    expect(instances.at(-1)?.disconnect).toHaveBeenCalled();
+  });
+});

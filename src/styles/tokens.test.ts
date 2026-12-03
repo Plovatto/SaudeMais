@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cssToken } from '@/test/css-tokens';
 import { MOTION_EASE, MOTION_MS } from '@lib/motion';
 import css from './index.css?raw';
 import motionCss from './motion.css?raw';
@@ -150,7 +151,7 @@ describe('interaction variants', () => {
 });
 
 describe('motion tokens', () => {
-  const token = (name: string) => new RegExp(`--${name}:\\s*([^;]+);`).exec(motionCss)?.[1]?.trim();
+  const token = (name: string) => cssToken(motionCss, name);
   const ms = (name: string) => Number.parseFloat(token(name) ?? '');
 
   it('keeps the motion tokens out of the base stylesheet', () => {

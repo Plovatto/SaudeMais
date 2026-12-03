@@ -5,6 +5,7 @@ import { PAGE_TITLE_ID, PageTitle } from '@components/layout/PageTitle';
 import { ButtonLink } from '@components/ui';
 import { SITE_NAME } from '@config/site';
 import { useLocalizedPath } from '@hooks/useLocalizedPath';
+import './landing-motion.css';
 
 export function LandingPage() {
   const { t } = useTranslation('landing');

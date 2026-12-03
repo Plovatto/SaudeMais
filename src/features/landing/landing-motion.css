@@ -1,0 +1,83 @@
+:root {
+  --lp-ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --lp-duration-reveal: 900ms;
+  --lp-duration-reveal-move: 1100ms;
+  --lp-duration-device: 1400ms;
+  --lp-duration-draw: 1600ms;
+  --lp-stagger: 80ms;
+  --lp-stagger-item: 90ms;
+  --lp-shift-reveal: 28px;
+  --lp-blur-reveal: 8px;
+  --lp-scale-reveal: 0.985;
+  --lp-cycle-tabs: 7000ms;
+  --lp-cycle-demo: 6000ms;
+  --lp-spotlight: 420px;
+  --lp-tilt-max: 6deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal='hidden'] {
+    opacity: 0;
+    filter: blur(var(--lp-blur-reveal));
+    transform: translate3d(0, var(--lp-shift-reveal), 0) scale(var(--lp-scale-reveal));
+  }
+
+  [data-reveal='shown'] {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition-property: opacity, filter, transform;
+    transition-duration:
+      var(--lp-duration-reveal), var(--lp-duration-reveal), var(--lp-duration-reveal-move);
+    transition-timing-function: var(--lp-ease-reveal);
+    transition-delay: calc(var(--lp-i, 0) * var(--lp-stagger));
+  }
+
+  [data-reveal-title][data-reveal='hidden'] {
+    opacity: 1;
+    filter: none;
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, 0.6em, 0);
+  }
+
+  [data-reveal-title][data-reveal='shown'] {
+    clip-path: inset(-0.25em);
+    transition-property: transform, clip-path;
+    transition-duration: var(--lp-duration-reveal-move);
+  }
+
+  [data-reveal-lead][data-reveal='hidden'] {
+    filter: blur(6px);
+  }
+
+  [data-reveal-lead][data-reveal='shown'] {
+    transition-delay: calc(var(--lp-i, 0) * var(--lp-stagger) + 260ms);
+  }
+
+  [data-paused],
+  [data-paused] * {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  [data-tilt] {
+    transform: perspective(1000px) rotateX(calc(var(--lp-rx, 0) * var(--lp-tilt-max)))
+      rotateY(calc(var(--lp-ry, 0) * var(--lp-tilt-max)));
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  [data-tilt][data-tilting] {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal='hidden'],
+  [data-reveal='shown'] {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    clip-path: none;
+  }
+}
