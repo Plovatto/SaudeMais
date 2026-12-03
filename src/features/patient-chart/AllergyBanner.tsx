@@ -64,7 +64,7 @@ export function AllergyBanner({ summary, failed, onRetry, action }: AllergyBanne
     <section
       aria-label={t('banner.label')}
       className={cx(
-        'rounded-card flex items-center gap-3 border px-4 py-3 transition-colors duration-300 lg:px-5',
+        'rounded-card flex items-center gap-3 border px-4 py-3 transition-colors duration-(--duration-slow) lg:px-5',
         alarming ? 'border-danger/40 bg-danger-soft' : 'border-border bg-surface shadow-card',
       )}
     >

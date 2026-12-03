@@ -15,16 +15,19 @@ export function ProfileHero({ user, role, onEdit }: ProfileHeroProps) {
   const { t } = useTranslation('profile');
   const age = role === 'patient' && user.birthDate ? ageText(user.birthDate) : null;
   return (
-    <Card as="section" variant="plain" aria-label={t('hero.label')} className="overflow-hidden">
+    <Card as="section" variant="plain" data-cascade aria-label={t('hero.label')} className="overflow-hidden">
       <div
         aria-hidden
         className="h-[72px] bg-[radial-gradient(120%_140%_at_100%_0%,color-mix(in_oklab,var(--role-strong)_32%,transparent),transparent_60%),linear-gradient(120deg,var(--role-soft),color-mix(in_oklab,var(--role-strong)_18%,var(--surface)))] sm:h-[84px]"
       />
-      <div className="-mt-8 flex flex-wrap items-end gap-x-3.5 gap-y-3 px-[18px] sm:-mt-[42px] sm:flex-nowrap sm:gap-[18px] sm:px-6">
+      <div
+        data-cascade
+        className="-mt-8 flex flex-wrap items-end gap-x-3.5 gap-y-3 px-[18px] sm:-mt-[42px] sm:flex-nowrap sm:gap-[18px] sm:px-6"
+      >
         <Avatar
           name={user.fullName}
           seed={user.id}
-          className="motion-safe:animate-pop size-[72px] text-2xl shadow-[0_0_0_4px_var(--surface),0_8px_20px_-10px_rgb(16_42_41/0.4)] sm:size-[84px] sm:text-[28px]"
+          className="size-[72px] text-2xl shadow-[0_0_0_4px_var(--surface),0_8px_20px_-10px_rgb(16_42_41/0.4)] sm:size-[84px] sm:text-[28px]"
         />
         <div className="mt-9 flex min-w-0 flex-1 basis-[calc(100%-90px)] flex-col gap-1 pb-1 sm:mt-[42px] sm:basis-0">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
@@ -45,7 +48,10 @@ export function ProfileHero({ user, role, onEdit }: ProfileHeroProps) {
           {t('hero.edit')}
         </Button>
       </div>
-      <div className="border-border text-text-secondary mx-[18px] mt-4 flex flex-col gap-x-[22px] gap-y-2 border-t pt-3.5 pb-4 text-[0.84375rem] sm:mx-6 sm:mt-[18px] sm:flex-row sm:flex-wrap sm:pb-[18px]">
+      <div
+        data-cascade
+        className="border-border text-text-secondary mx-[18px] mt-4 flex flex-col gap-x-[22px] gap-y-2 border-t pt-3.5 pb-4 text-[0.84375rem] sm:mx-6 sm:mt-[18px] sm:flex-row sm:flex-wrap sm:pb-[18px]"
+      >
         <span className="inline-flex min-w-0 items-center gap-2">
           <LuMail aria-hidden className="text-text-muted shrink-0" />
           <span className="truncate">{user.email}</span>

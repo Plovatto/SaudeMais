@@ -18,7 +18,6 @@
     "openMenu": ", open account menu",
     "group": "Account",
     "switchProfile": "Switch profile",
-    "morePages": "More pages",
     "profile": "My profile",
     "signOut": "Sign out",
     "signOutConfirm": {
@@ -73,6 +72,9 @@
     "resize": "Drag to adjust the height",
     "expanded": "Expanded",
     "collapsed": "Collapsed"
+  },
+  "filterBar": {
+    "clear": "Clear all filters"
   },
   "consent": {
     "title": "Can we measure how the site is used?",
@@ -153,6 +155,15 @@
   "date": {
     "unavailable": "date unavailable",
     "when": "{{day}} at {{time}}"
+  },
+  "picker": {
+    "openDate": "Choose a date",
+    "openTime": "Choose a time",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "today": "Today",
+    "hours": "Hours",
+    "minutes": "Minutes"
   },
   "units": {
     "minute": "{{value}} minute",

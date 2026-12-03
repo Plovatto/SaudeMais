@@ -54,14 +54,22 @@ describe('patient bookings in English', { timeout: 15_000 }, () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'My bookings' })).toBeVisible();
     expect(screen.getByRole('tab', { name: /^Upcoming/ })).toBeVisible();
     expect(await screen.findByText('2 bookings')).toBeVisible();
-    expect(screen.getByText('Confirmed')).toBeVisible();
-    expect(screen.getByText('Cancelled')).toBeVisible();
+    expect(await screen.findByText('Confirmed')).toBeVisible();
+    expect(await screen.findByText('Cancelled')).toBeVisible();
 
-    await user.click(screen.getByRole('button', { name: 'Filter, all' }));
-    const filter = within(await screen.findByRole('dialog', { name: 'Filter bookings' }));
-    expect(filter.getByRole('radio', { name: 'Appointments' })).toBeVisible();
-    expect(filter.getByRole('radio', { name: 'Pending' })).toBeVisible();
-    await user.click(filter.getByRole('button', { name: 'Clear' }));
+    const type = screen.getByRole('button', { name: /^Type/ });
+    expect(type).toHaveTextContent('Type: All');
+    await user.click(type);
+    const kinds = within(await screen.findByRole('listbox', { name: 'Type' }));
+    expect(kinds.getByRole('option', { name: 'Appointments' })).toBeVisible();
+    await user.click(kinds.getByRole('option', { name: 'Exams' }));
+    expect(type).toHaveTextContent('Type: Exams');
+    await user.click(await screen.findByRole('button', { name: 'Clear all filters' }));
+    expect(type).toHaveTextContent('Type: All');
+    await user.click(screen.getByRole('button', { name: /^Status/ }));
+    const statuses = within(await screen.findByRole('listbox', { name: 'Status' }));
+    expect(statuses.getByRole('option', { name: 'Pending' })).toBeVisible();
+    await user.keyboard('{Escape}');
 
     await user.click(
       (await screen.findAllByRole('button', { name: /Dr\. João Silveira/ }))[1] as HTMLElement,

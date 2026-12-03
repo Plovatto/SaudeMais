@@ -1,21 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import type { ReactNode } from 'react';
 import { cx } from '@lib/cx';
+import { dockTab } from './dock-tab';
 import { ariaCurrent, type NavItem } from './useNavItems';
 
 function Tab({ item }: { item: NavItem }) {
   return (
     <li className="min-w-0">
-      <Link
-        to={item.to}
-        aria-current={ariaCurrent(item)}
-        className={cx(
-          'pressable:scale-95 relative flex min-h-12 flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold transition-[color,scale] duration-(--duration-fast)',
-          item.active
-            ? 'text-role-text [&_svg]:text-role-strong dark:[&_svg]:text-role-text'
-            : 'text-text-muted',
-        )}
-      >
+      <Link to={item.to} aria-current={ariaCurrent(item)} className={dockTab(Boolean(item.active))}>
         <item.icon aria-hidden className="size-[22px]" />
         <span className="max-w-full truncate">{item.short}</span>
       </Link>
@@ -26,14 +19,16 @@ function Tab({ item }: { item: NavItem }) {
 export function BottomNav({
   tabs,
   fab,
+  menu,
   leaving = false,
 }: {
   tabs: NavItem[];
   fab: NavItem | undefined;
+  menu: ReactNode;
   leaving?: boolean;
 }) {
   const { t } = useTranslation('nav');
-  const middle = Math.ceil(tabs.length / 2);
+  const middle = Math.ceil((tabs.length + 1) / 2);
   return (
     <nav
       aria-label={t('main')}
@@ -63,6 +58,7 @@ export function BottomNav({
         {tabs.slice(middle).map((item) => (
           <Tab key={item.key} item={item} />
         ))}
+        <li className="min-w-0">{menu}</li>
       </ul>
     </nav>
   );

@@ -20,6 +20,7 @@ export function UserRow({ user, isSelf, onOpen }: UserRowProps) {
     <ListRow
       onClick={() => onOpen(user)}
       aria-haspopup="dialog"
+      compact
       className="cursor-pointer"
       leading={<Avatar name={name} seed={user.id} muted={inactive} />}
       title={name}

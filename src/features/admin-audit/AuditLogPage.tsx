@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useId, useRef, useState } from 'react';
+import { Fragment, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuHistory, LuSearchX } from 'react-icons/lu';
 import { PageHeader } from '@components/layout/PageHeader';
@@ -17,14 +17,14 @@ import {
   Pagination,
   QueryError,
   Reveal,
-  Dropdown,
+  FilterBar,
   type DropdownOption,
-  stagger,
   Swap,
 } from '@components/ui';
 import { groupHeader } from '@components/ui/styles';
 import { useCursorPages } from '@hooks/useCursorPages';
 import { useSearchParam } from '@hooks/useSearchParam';
+import { useSettledKey } from '@hooks/useSettledKey';
 import { ApiError } from '@lib/api/api-error';
 import { cx } from '@lib/cx';
 import { addDays, civilDateInSaoPaulo, formatLongDay, formatTime, todayInSaoPaulo } from '@lib/date';
@@ -120,13 +120,13 @@ function AuditDay({
 }) {
   const headingId = useId();
   return (
-    <div className="border-border border-t first:border-t-0">
+    <div data-cascade className="border-border border-t first:border-t-0">
       <h2 id={headingId} className={cx(groupHeader, 'text-text-muted text-xs font-semibold')}>
         {dayLabel(day)}
       </h2>
-      <ul aria-labelledby={headingId} className="divide-border divide-y">
-        {entries.map((entry, index) => (
-          <li key={entry.id} className={stagger(index, 'row')}>
+      <ul data-cascade aria-labelledby={headingId} className="divide-border divide-y">
+        {entries.map((entry) => (
+          <li key={entry.id}>
             <AuditRow entry={entry} onOpen={onOpen} />
           </li>
         ))}
@@ -152,24 +152,26 @@ function AuditFiltersCard() {
   const [action, setAction] = useSearchParam('acao');
   const [entity, setEntity] = useSearchParam('item');
   return (
-    <Card className="flex flex-col gap-3 p-3 sm:flex-row lg:p-4">
-      <Dropdown
-        label={t('filters.action')}
-        placeholder={t('filters.allActions')}
-        options={actionOptions()}
-        value={isAuditAction(action) ? action : ''}
-        onChange={(value) => setAction(value, { replace: true })}
-        className="sm:flex-1"
-      />
-      <Dropdown
-        label={t('filters.entity')}
-        placeholder={t('filters.allEntities')}
-        options={entityOptions()}
-        value={Object.hasOwn(ENTITY_LABELS, entity) ? entity : ''}
-        onChange={(value) => setEntity(value, { replace: true })}
-        className="sm:w-64"
-      />
-    </Card>
+    <FilterBar
+      className="sm:-ms-3"
+      onClear={() => setAction('', { replace: true, reset: ['item'] })}
+      filters={[
+        {
+          key: 'acao',
+          label: t('filters.action'),
+          options: actionOptions(),
+          value: isAuditAction(action) ? action : '',
+          onChange: (value) => setAction(value, { replace: true }),
+        },
+        {
+          key: 'item',
+          label: t('filters.entity'),
+          options: entityOptions(),
+          value: Object.hasOwn(ENTITY_LABELS, entity) ? entity : '',
+          onChange: (value) => setEntity(value, { replace: true }),
+        },
+      ]}
+    />
   );
 }
 
@@ -204,6 +206,7 @@ export function AuditLogPage() {
   const showError = query.isError && !query.data && !fieldErrors;
   const showEmpty = query.isSuccess && entries.length === 0;
   const listState = showError ? 'error' : showEmpty ? 'empty' : entries.length > 0 ? 'list' : 'none';
+  const shown = useSettledKey(`${JSON.stringify(filters)}|${page}`, !query.isPlaceholderData);
   const filtered = filters.from !== '' || filters.action !== undefined || filters.entityType !== '';
 
   return (
@@ -240,20 +243,25 @@ export function AuditLogPage() {
               <>
                 <Card
                   as="section"
+                  data-cascade
                   ref={listRef}
                   tabIndex={-1}
                   variant="plain"
                   aria-label={t('page.entries')}
                   className="overflow-hidden focus:outline-none"
                 >
-                  {groupConsecutive(entries, dayOf).map((group) => (
-                    <AuditDay
-                      key={group.key}
-                      day={group.key}
-                      entries={group.items}
-                      onOpen={(entry) => setOpenId(entry.id)}
-                    />
-                  ))}
+                  <Swap state={shown} sequential>
+                    <Fragment key={shown}>
+                      {groupConsecutive(entries, dayOf).map((group) => (
+                        <AuditDay
+                          key={group.key}
+                          day={group.key}
+                          entries={group.items}
+                          onOpen={(entry) => setOpenId(entry.id)}
+                        />
+                      ))}
+                    </Fragment>
+                  </Swap>
                   <CardFooter>
                     <Pagination
                       label={t('page.pages')}

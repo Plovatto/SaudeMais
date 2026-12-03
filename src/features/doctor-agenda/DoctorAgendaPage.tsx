@@ -26,7 +26,6 @@ import {
   AGENDA_VIEWS,
   agendaDayLimits,
 } from '@constants/doctor-agenda';
-import { useHasChanged } from '@hooks/useHasChanged';
 import { useListSelection } from '@hooks/useListSelection';
 import { useNow } from '@hooks/useNow';
 import { useSearchDraft } from '@hooks/useSearchDraft';
@@ -101,7 +100,6 @@ export function DoctorAgendaPage() {
   const [dayParam, setDay] = useSearchParam(AGENDA_DAY_PARAM, today);
   const limits = agendaDayLimits(today);
   const day = isDateWithin(dayParam, limits) ? dayParam : today;
-  const dayChanged = useHasChanged(day);
   const { search, setSearch, searchParam } = useSearchDraft(SEARCH_PARAM, RESET_SELECTION);
   const current: View = view === AGENDA_VIEWS.list ? AGENDA_VIEWS.list : AGENDA_VIEWS.week;
   const actions = useAppointmentActions(current === AGENDA_VIEWS.week ? dayList : results);
@@ -132,6 +130,10 @@ export function DoctorAgendaPage() {
     AGENDA_STATUS_PARAM,
   );
   const counts = list.lastData?.counts;
+  const found = (count: number) => {
+    const text = t(`agenda.found.${list.tab.tab}`, { count });
+    return searchParam ? t('agenda.foundSearch', { found: text, search: searchParam }) : text;
+  };
   const allParams: AgendaParams = { tab: 'all', page: 1, from: today };
   const allCount = useQuery({
     queryKey: queryKeys.doctor.appointments(allParams),
@@ -214,26 +216,30 @@ export function DoctorAgendaPage() {
         </Reveal>
         <Reveal value={current === AGENDA_VIEWS.list || null} className="[--reveal-gap:--spacing(4)]">
           {() => (
-            <Card className="flex flex-col gap-3 p-3 lg:p-4">
-              <SearchInput
-                label={t('agenda.search')}
-                placeholder={t('agenda.search')}
-                value={search}
-                maxLength={120}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-              <Tabs<StatusValue>
-                id={STATUS_ID}
-                label={t('agenda.status.label')}
-                variant="chip"
-                items={STATUS_TABS.map(({ value, tab, label }) => ({
-                  value,
-                  label: t(label),
-                  count: counts && tab !== 'all' ? counts[tab] : undefined,
-                }))}
-                value={list.tab.value}
-                onValueChange={list.selectTab}
-              />
+            <Card className="@container p-3 lg:p-4">
+              <div className="flex flex-col gap-3 @min-[1040px]:flex-row @min-[1040px]:items-center @min-[1040px]:gap-4">
+                <SearchInput
+                  className="@min-[1040px]:min-w-60 @min-[1040px]:flex-1"
+                  label={t('agenda.search')}
+                  placeholder={t('agenda.search')}
+                  value={search}
+                  maxLength={120}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+                <Tabs<StatusValue>
+                  id={STATUS_ID}
+                  label={t('agenda.status.label')}
+                  variant="chip"
+                  items={STATUS_TABS.map(({ value, tab, label }) => ({
+                    value,
+                    label: t(label),
+                    count: counts && tab !== 'all' ? counts[tab] : undefined,
+                  }))}
+                  value={list.tab.value}
+                  onValueChange={list.selectTab}
+                  className="max-lg:-mx-3 max-lg:px-3 @min-[1040px]:shrink-0 @min-[1040px]:flex-nowrap"
+                />
+              </div>
             </Card>
           )}
         </Reveal>
@@ -250,16 +256,19 @@ export function DoctorAgendaPage() {
                 className="overflow-hidden"
               >
                 <Loaded when={!week.isPending} fallback={<ListSkeleton />}>
-                  <div key={day} className={dayChanged ? 'motion-safe:animate-fade-quick' : undefined}>
+                  <div>
                     <Swap
-                      state={week.isError && !week.data ? 'error' : dayItems?.length === 0 ? 'empty' : 'list'}
+                      state={
+                        week.isError && !week.data
+                          ? 'error'
+                          : `${dayItems?.length === 0 ? 'empty' : 'list'}:${day}`
+                      }
                     >
                       {week.isError && !week.data && (
                         <QueryError padded error={week.error} onRetry={() => void week.refetch()} />
                       )}
                       {dayItems?.length === 0 && (
                         <EmptyState
-                          still={dayChanged}
                           icon={<LuCalendarX />}
                           title={t('agenda.emptyDay')}
                           description={t('agenda.emptyDayHint')}
@@ -267,10 +276,10 @@ export function DoctorAgendaPage() {
                       )}
                       {dayItems && dayItems.length > 0 && (
                         <AgendaRows
+                          key={day}
                           items={dayItems}
                           now={now}
                           showNow={day === today}
-                          appear={!dayChanged}
                           groupOf={periodLabel}
                           row={row}
                         />
@@ -286,7 +295,8 @@ export function DoctorAgendaPage() {
                     bare
                     listLabel={t('agenda.listLabel')}
                     list={list}
-                    found={(count) => t('appointments', { count })}
+                    viewKey={`${list.tab.value}|${searchParam}`}
+                    found={found}
                     resultsRef={results}
                     empty={
                       <Card variant="plain">
@@ -321,24 +331,22 @@ export function DoctorAgendaPage() {
             className={cx(current === AGENDA_VIEWS.list && (list.items?.length ?? 0) > 0 && 'mt-8')}
             onClose={closeSheet}
           >
-            {({ sheet, onClose }) => (
-              <Swap state={selected ? 'detail' : 'empty'}>
-                {selected ? (
-                  <AppointmentDetail
-                    appointment={selected}
-                    titleId={detailId}
-                    {...(sheet && { onClose })}
-                    {...detailState}
-                  />
-                ) : (
-                  <EmptyState
-                    icon={<LuCalendarX />}
-                    title={t('agenda.noSelection')}
-                    description={t('agenda.noSelectionHint')}
-                  />
-                )}
-              </Swap>
-            )}
+            {({ sheet, onClose }) =>
+              selected ? (
+                <AppointmentDetail
+                  appointment={selected}
+                  titleId={detailId}
+                  {...(sheet && { onClose })}
+                  {...detailState}
+                />
+              ) : (
+                <EmptyState
+                  icon={<LuCalendarX />}
+                  title={t('agenda.noSelection')}
+                  description={t('agenda.noSelectionHint')}
+                />
+              )
+            }
           </DetailPane>
         </div>
       </TabPanel>

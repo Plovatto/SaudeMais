@@ -8,7 +8,7 @@ import type { AssistantPeriod } from '@components/assistant/assistant-types';
 import { formatPeriod } from '@components/assistant/cards/card-format';
 import { NewConversationButton } from '@components/assistant/NewConversationButton';
 import { useAssistantConversation, type AssistantConversation } from '@components/assistant/useAssistant';
-import { Button, Drawer, IconButton, useToast } from '@components/ui';
+import { Button, Drawer, IconButton, Reveal, useToast } from '@components/ui';
 import { usePresence } from '@hooks/usePresence';
 import { cx } from '@lib/cx';
 import { MOTION_MS } from '@lib/motion';
@@ -66,24 +66,26 @@ function ContextBar({
   return (
     <div className="border-border flex items-center justify-between gap-3 border-b px-4 py-2.5">
       <p className="bg-surface-strong text-text-secondary inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium tabular-nums">
-        <LuCalendarRange aria-hidden className="size-3.5 shrink-0" />
+        <LuCalendarRange aria-hidden className="mb-px size-3.5 shrink-0" />
         <span aria-hidden className="truncate">
           {range}
         </span>
         <span className="sr-only">{t('reports.period', { period: range })}</span>
       </p>
-      {usage && (
-        <p className="text-text-muted flex shrink-0 items-center gap-2 text-xs tabular-nums">
-          <span aria-hidden className="bg-surface-strong h-1 w-10 overflow-hidden rounded-full">
-            <span
-              className="bg-role-strong block h-full rounded-full motion-safe:transition-[width] motion-safe:duration-(--duration-base) motion-safe:ease-out"
-              style={{ width: `${Math.min(100, (usage.used / Math.max(usage.limit, 1)) * 100)}%` }}
-            />
-          </span>
-          <span aria-hidden>{t('reports.usage', { used: usage.used, limit: usage.limit })}</span>
-          <span className="sr-only">{t('reports.usageLabel', { used: usage.used, limit: usage.limit })}</span>
-        </p>
-      )}
+      <Reveal value={usage} className="shrink-0">
+        {({ used, limit }) => (
+          <p className="text-text-muted flex items-center gap-2 text-xs tabular-nums">
+            <span aria-hidden className="bg-surface-strong h-1 w-10 overflow-hidden rounded-full">
+              <span
+                className="bg-role-strong block h-full rounded-full motion-safe:transition-[width] motion-safe:duration-(--duration-base) motion-safe:ease-out"
+                style={{ width: `${Math.min(100, (used / Math.max(limit, 1)) * 100)}%` }}
+              />
+            </span>
+            <span aria-hidden>{t('reports.usage', { used, limit })}</span>
+            <span className="sr-only">{t('reports.usageLabel', { used, limit })}</span>
+          </p>
+        )}
+      </Reveal>
     </div>
   );
 }
@@ -109,11 +111,7 @@ function ReportsAssistantBody({ conversation, period, onApplyPeriod, inputRef, c
       <AssistantPanel
         conversation={conversation}
         role={REPORTS_SCOPE.role}
-        welcome={
-          <div className="motion-safe:animate-rise">
-            <AssistantIntro heading={t('reports.welcome.heading')} intro={t('reports.welcome.intro')} />
-          </div>
-        }
+        welcome={<AssistantIntro heading={t('reports.welcome.heading')} intro={t('reports.welcome.intro')} />}
         lead={
           <ReportsAssistantSummary
             scope={REPORTS_SCOPE}
@@ -195,7 +193,13 @@ export function ReportsAssistant({ control, period, onApplyPeriod, toggleRef }: 
 
   if (!docked)
     return (
-      <Drawer open={open} onClose={() => setOpen(false)} title={t('reports.title')} actions={newConversation}>
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        title={t('reports.title')}
+        actions={newConversation}
+        tall
+      >
         {open && <div className={cx(DRAWER_PANEL_HEIGHT, 'flex flex-col')}>{body}</div>}
       </Drawer>
     );

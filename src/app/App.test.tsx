@@ -56,14 +56,25 @@ describe('role areas', () => {
   });
 
   it.each([
-    ['/paciente', ['Início', 'Agenda', 'Agendar consulta', 'Avisos', 'Perfil']],
-    ['/medico', ['Início', 'Agenda', 'Horários de atendimento', 'Avisos', 'Perfil']],
+    ['/paciente', ['Início', 'Agenda', 'Agendar consulta', 'Avisos']],
+    ['/medico', ['Início', 'Agenda', 'Horários de atendimento', 'Avisos']],
     ['/admin', ['Painel', 'Usuários', 'Relatórios', 'Ajustes']],
   ])('puts the main actions of %s in the bottom bar', async (path, labels) => {
     renderAt(path);
 
     const bar = await navigation('Principal');
     expect(bar.getAllByRole('link').map(itemName)).toEqual(labels);
+  });
+
+  it('opens every screen of the area from the bottom bar menu', async () => {
+    const { user } = renderAt('/paciente');
+
+    const bar = await navigation('Principal');
+    await user.click(bar.getByRole('button', { name: 'Menu' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Menu' }));
+    expect(sheet.getByRole('link', { name: 'Minha saúde' })).toBeVisible();
+    expect(sheet.getByRole('link', { name: 'Agendar exame' })).toBeVisible();
+    expect(sheet.getByRole('link', { name: 'Início' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('does not move the focus on the first load', async () => {

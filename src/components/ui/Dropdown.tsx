@@ -1,13 +1,14 @@
 import { Fragment, useEffect, useId, useRef, type ReactNode, type Ref, type RefObject } from 'react';
 import { LuCheck, LuChevronDown } from 'react-icons/lu';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
+import { assignRef } from '@lib/assign-ref';
 import { cx } from '@lib/cx';
 import { moveFocus } from '@lib/roving-index';
 import { Dialog } from './Dialog';
 import type { FieldProps } from './field-props';
 import { FieldControl } from './FieldControl';
 import { IconSlot } from './IconSlot';
-import { floatingPanel, softTones } from './styles';
+import { fieldIcon, floatingPanel, inlinePill } from './styles';
 import { useFloating } from './useFloating';
 
 export interface DropdownOption {
@@ -24,9 +25,12 @@ export interface DropdownProps extends FieldProps {
   onBlur?: (() => void) | undefined;
   placeholder: string;
   icon?: ReactNode;
+  prefix?: string | undefined;
   disabled?: boolean | undefined;
   autoFocus?: boolean | undefined;
   compact?: boolean | undefined;
+  inline?: boolean | undefined;
+  active?: boolean | undefined;
   className?: string | undefined;
   ref?: Ref<HTMLButtonElement>;
 }
@@ -129,15 +133,20 @@ export function Dropdown({
   onBlur,
   placeholder,
   icon,
+  prefix,
   disabled,
   autoFocus,
   compact = false,
+  inline = false,
+  active = Boolean(value),
   className,
   ref,
   ...field
 }: DropdownProps) {
   const desktop = useMediaQuery(DESKTOP_QUERY);
-  const { open, setOpen, dismiss, rootRef, contentId, triggerProps, placement, presence } = useFloating();
+  const { open, setOpen, dismiss, rootRef, contentId, triggerProps, placement, presence } = useFloating(
+    compact || inline ? 'end' : 'start',
+  );
   const listId = useId();
   const initialRef = useRef<HTMLButtonElement>(null);
   const chosen = options.find((option) => option.value === value);
@@ -163,6 +172,7 @@ export function Dropdown({
         boxClassName={cx(
           'has-[button:focus-visible]:border-role-strong has-[button:focus-visible]:outline-focus has-[button:disabled]:bg-surface-muted p-0 has-[button:disabled]:cursor-not-allowed has-[button:disabled]:opacity-60 has-[button:disabled]:shadow-none has-[button:focus-visible]:shadow-[0_0_0_3px_var(--role-soft-strong)] has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-offset-2',
           compact && 'min-h-10 lg:min-h-8',
+          inline && 'min-h-0 rounded-full border-0 bg-transparent px-0 shadow-none lg:min-h-0',
         )}
       >
         {(control) => (
@@ -170,8 +180,7 @@ export function Dropdown({
             {...control}
             ref={(node) => {
               triggerProps.ref.current = node;
-              if (typeof ref === 'function') ref(node);
-              else if (ref) ref.current = node;
+              assignRef(ref, node);
             }}
             type="button"
             disabled={disabled}
@@ -185,27 +194,31 @@ export function Dropdown({
             className={cx(
               'flex min-h-[inherit] w-full min-w-0 items-center gap-2.5 text-start focus-visible:outline-none disabled:cursor-not-allowed',
               compact ? 'px-2.5' : 'px-3',
+              inline && inlinePill(active),
             )}
           >
-            {icon && (
-              <IconSlot className={cx(softTones.info, 'size-7 justify-center rounded-[8px] text-base')}>
-                {icon}
-              </IconSlot>
-            )}
+            {icon && <IconSlot className={fieldIcon}>{icon}</IconSlot>}
             <span
               id={`${control.id}-value`}
               className={cx(
                 'min-w-0 flex-1 truncate text-[0.9375rem] font-semibold lg:text-sm',
                 !chosen && 'text-text-muted font-normal',
+                inline && 'flex-none text-sm text-current max-sm:flex-1',
               )}
             >
+              {prefix && (
+                <span className={cx('font-medium', inline ? 'opacity-75' : 'text-text-muted')}>
+                  {prefix}{' '}
+                </span>
+              )}
               {chosen?.label ?? placeholder}
             </span>
             <LuChevronDown
               aria-hidden
               className={cx(
-                'text-text-muted shrink-0 transition-transform duration-(--duration-base) ease-in-out',
-                compact ? 'size-3.5' : 'size-4',
+                'shrink-0 transition-transform duration-(--duration-base) ease-in-out',
+                inline ? 'opacity-70' : 'text-text-muted',
+                compact || inline ? 'size-3.5' : 'size-4',
                 open && 'rotate-180',
               )}
             />
@@ -218,8 +231,9 @@ export function Dropdown({
           inert={presence.leaving}
           style={placement.style}
           className={cx(
-            floatingPanel(compact ? 'end' : 'start', placement.side, presence.leaving),
+            floatingPanel(placement.align, placement.side, presence.leaving),
             'max-h-[min(20rem,var(--floating-room,20rem))] w-full min-w-48 p-1.5',
+            inline && 'w-max min-w-56',
           )}
         >
           {list}

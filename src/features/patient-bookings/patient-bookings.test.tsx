@@ -185,6 +185,8 @@ describe('patient bookings', { timeout: 15_000 }, () => {
 
     const detail = await openDetail(user, /Dr\. João Silveira/);
 
+    await user.click(await detail.findByRole('tab', { name: 'Atendimento' }));
+
     expect(await detail.findByText('Beber bastante água.')).toBeVisible();
     expect(detail.getByText('Orientações do médico')).toBeVisible();
   });
@@ -220,7 +222,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
     expect(router.state.location.search).toBe('?id=b1');
     expect(detail.getByRole('heading', { name: 'Dr. João Silveira' })).toBeVisible();
     expect(detail.getByText('Cardiologia')).toBeVisible();
-    expect(detail.getByText('Rotina')).toBeVisible();
+    expect(detail.getByText('· Rotina')).toBeVisible();
     expect(detail.getByText('Quinta, 10 de janeiro')).toBeVisible();
     expect(detail.getByText('10:00 · 30 minutos')).toBeVisible();
     expect(detail.getByText('Rua das Flores, 123')).toBeVisible();
@@ -622,103 +624,108 @@ describe('patient bookings', { timeout: 15_000 }, () => {
   });
 
   describe('filter', () => {
-    const openFilter = async (
+    const typeButton = () => screen.findByRole('button', { name: /^Tipo/ });
+    const statusButton = () => screen.findByRole('button', { name: /^Status/ });
+    const clearButton = () => screen.queryByRole('button', { name: 'Limpar todos os filtros' });
+
+    const pick = async (
       user: ReturnType<typeof renderApp>['user'],
-      name: string | RegExp = /^Filtrar/,
+      trigger: HTMLElement,
+      group: string,
+      option: string,
     ) => {
-      await user.click(await screen.findByRole('button', { name }));
-      return screen.getByRole('dialog', { name: 'Filtrar agendamentos' });
+      await user.click(trigger);
+      const listbox = await screen.findByRole('listbox', { name: group });
+      await user.click(within(listbox).getByRole('option', { name: option }));
+      await waitFor(() => expect(screen.queryByRole('listbox', { name: group })).not.toBeInTheDocument());
     };
 
-    const labels = (radios: HTMLElement[]) => radios.map((radio) => radio.closest('label')?.textContent);
-
-    const radioLabels = (dialog: HTMLElement, group: string) =>
-      labels(within(within(dialog).getByRole('group', { name: group })).getAllByRole('radio'));
-
-    const expectAllSelected = (dialog: HTMLElement) =>
-      expect(labels(within(dialog).getAllByRole('radio', { checked: true }))).toEqual(['Todos', 'Todos']);
+    const optionNames = async (
+      user: ReturnType<typeof renderApp>['user'],
+      trigger: HTMLElement,
+      group: string,
+    ) => {
+      await user.click(trigger);
+      const listbox = await screen.findByRole('listbox', { name: group });
+      const names = within(listbox)
+        .getAllByRole('option')
+        .map((option) => option.textContent);
+      await user.keyboard('{Escape}');
+      act(() => listbox.closest('dialog')?.close());
+      await waitFor(() => expect(screen.queryByRole('listbox', { name: group })).not.toBeInTheDocument());
+      return names;
+    };
 
     it('applies type and status through the URL, sends them and shows the count', async () => {
       const { calls } = serve({ upcoming: [booking('b1'), exam('b2', { status: 'pending' })] });
       const { user, router } = renderApp('/paciente/agendamentos');
 
-      const filter = await screen.findByRole('button', { name: 'Filtrar, todos' });
-      expect(filter).toHaveAttribute('aria-haspopup', 'dialog');
-      const dialog = await openFilter(user);
-      expectAllSelected(dialog);
-      await user.click(within(dialog).getByRole('radio', { name: 'Exames' }));
-      await user.click(within(dialog).getByRole('radio', { name: 'Pendente' }));
-      await user.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
+      const type = await typeButton();
+      const status = await statusButton();
+      expect(type).toHaveAttribute('aria-haspopup', 'listbox');
+      expect(type).toHaveTextContent('Tipo: Todos');
+      expect(status).toHaveTextContent('Status: Todos');
+      expect(clearButton()).not.toBeInTheDocument();
+      await pick(user, type, 'Tipo', 'Exames');
+      await pick(user, status, 'Status', 'Pendente');
 
       expect(router.state.location.search).toBe('?tipo=exame&status=pendente');
-      await waitFor(() => expect(dialog).not.toBeVisible());
-      expect(document.activeElement).toBe(filter);
-      expect(filter).toHaveAccessibleName('Filtrar, filtros: 2 ativos');
-      expect(within(filter).getByText('2')).toBeVisible();
+      expect(type).toHaveTextContent('Tipo: Exames');
+      expect(status).toHaveTextContent('Status: Pendente');
+      expect(clearButton()).toBeVisible();
       await waitFor(() => {
         const params = listCalls(calls).at(-1)?.url.searchParams;
         expect(params?.get('kind')).toBe('exam');
         expect(params?.get('status')).toBe('pending');
       });
-      expect(await screen.findByText('1 agendamento com esses filtros')).toBeVisible();
+      expect(await screen.findByText('1 agendamento de exames com status pendente')).toBeVisible();
       expect(screen.queryByRole('button', { name: /Dr\. João Silveira/ })).not.toBeInTheDocument();
       expect(screen.getByRole('tab', { name: /^Próximos/ })).toBeVisible();
     });
 
-    it('clears the filters from the sheet and resets the page', async () => {
+    it('clears the filters with the clear button and resets the page', async () => {
       const { calls } = serve({ upcoming: [booking('b1')] }, undefined, 25);
       const { user, router } = renderApp('/paciente/agendamentos?pagina=2&tipo=consulta');
 
-      const dialog = await openFilter(user, 'Filtrar, filtros: 1 ativo');
-      expect(within(dialog).getByRole('radio', { name: 'Consultas' })).toBeChecked();
-      await user.click(within(dialog).getByRole('button', { name: 'Limpar' }));
+      expect(await typeButton()).toHaveTextContent('Tipo: Consultas');
+      await user.click(await screen.findByRole('button', { name: 'Limpar todos os filtros' }));
 
       expect(router.state.location.search).toBe('');
-      expect(screen.getByRole('button', { name: 'Filtrar, todos' })).toBeVisible();
+      expect(await typeButton()).toHaveTextContent('Tipo: Todos');
+      expect(clearButton()).not.toBeInTheDocument();
       await waitFor(() => expect(listCalls(calls).at(-1)?.url.searchParams.has('kind')).toBe(false));
     });
 
-    it('discards an unapplied choice when the sheet is closed', async () => {
+    it('does not apply a choice that is dismissed with Escape', async () => {
       serve({ upcoming: [booking('b1')] });
       const { user, router } = renderApp('/paciente/agendamentos');
 
-      let dialog = await openFilter(user);
-      await user.click(within(dialog).getByRole('radio', { name: 'Consultas' }));
-      await user.click(within(dialog).getByRole('button', { name: 'Fechar' }));
-      expect(router.state.location.search).toBe('');
-
-      dialog = await openFilter(user);
-      expectAllSelected(dialog);
-    });
-
-    it('closes with Escape without applying and returns the focus', async () => {
-      serve({ upcoming: [booking('b1')] });
-      const { user, router } = renderApp('/paciente/agendamentos');
-
-      const filter = await screen.findByRole('button', { name: 'Filtrar, todos' });
-      const dialog = await openFilter(user);
-      await user.click(within(dialog).getByRole('radio', { name: 'Exames' }));
+      const type = await typeButton();
+      await user.click(type);
+      const listbox = await screen.findByRole('listbox', { name: 'Tipo' });
+      expect(listbox).toBeVisible();
       await user.keyboard('{Escape}');
-      act(() => (dialog as HTMLDialogElement).close());
+      act(() => listbox.closest('dialog')?.close());
 
-      expect(dialog).not.toBeVisible();
-      expect(document.activeElement).toBe(filter);
+      await waitFor(() => expect(screen.queryByRole('listbox', { name: 'Tipo' })).not.toBeInTheDocument());
+      expect(document.activeElement).toBe(type);
       expect(router.state.location.search).toBe('');
-      expect(filter).toHaveAccessibleName('Filtrar, todos');
+      expect(type).toHaveTextContent('Tipo: Todos');
     });
 
     it('offers only the statuses of the open tab', async () => {
       serve({});
       const { user } = renderApp('/paciente/agendamentos');
 
-      let dialog = await openFilter(user);
-      expect(radioLabels(dialog, 'Tipo')).toEqual(['Todos', 'Consultas', 'Exames']);
-      expect(radioLabels(dialog, 'Status')).toEqual(['Todos', 'Pendente', 'Confirmado']);
-      await user.click(within(dialog).getByRole('button', { name: 'Fechar' }));
+      expect(await optionNames(user, await typeButton(), 'Tipo')).toEqual(['Todos', 'Consultas', 'Exames']);
+      expect(await optionNames(user, await statusButton(), 'Status')).toEqual([
+        'Todos',
+        'Pendente',
+        'Confirmado',
+      ]);
 
       await user.click(screen.getByRole('tab', { name: /^Histórico/ }));
-      dialog = await openFilter(user);
-      expect(radioLabels(dialog, 'Status')).toEqual([
+      expect(await optionNames(user, await statusButton(), 'Status')).toEqual([
         'Todos',
         'Aguardando conclusão',
         'Concluída',
@@ -732,7 +739,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
       const { calls } = serve({ past: [booking('b1', { startsAt: PAST, actions: closed })] });
       renderApp('/paciente/agendamentos?aba=realizados&status=aguardando-registro');
 
-      expect(await screen.findByText('1 agendamento com esses filtros')).toBeVisible();
+      expect(await screen.findByText('1 agendamento com status aguardando conclusão')).toBeVisible();
       expect(listCalls(calls).at(-1)?.url.searchParams.get('status')).toBe('confirmed');
     });
 
@@ -745,14 +752,15 @@ describe('patient bookings', { timeout: 15_000 }, () => {
       const params = listCalls(calls)[0]?.url.searchParams;
       expect(params?.has('kind')).toBe(false);
       expect(params?.has('status')).toBe(false);
-      expect(screen.getByRole('button', { name: 'Filtrar, todos' })).toBeVisible();
+      expect(await typeButton()).toHaveTextContent('Tipo: Todos');
+      expect(clearButton()).not.toBeInTheDocument();
     });
 
     it('drops a status that the new tab does not offer', async () => {
       const { calls } = serve({ upcoming: [exam('b1', { status: 'pending' })], past: [] });
       const { user, router } = renderApp('/paciente/agendamentos?tipo=exame&status=pendente');
 
-      await screen.findByRole('button', { name: 'Filtrar, filtros: 2 ativos' });
+      expect(await statusButton()).toHaveTextContent('Status: Pendente');
       await user.click(screen.getByRole('tab', { name: /^Histórico/ }));
 
       await waitFor(() => expect(router.state.location.search).toBe('?tipo=exame&aba=realizados'));
@@ -761,7 +769,8 @@ describe('patient bookings', { timeout: 15_000 }, () => {
       expect(params?.get('scope')).toBe('past');
       expect(params?.get('kind')).toBe('exam');
       expect(params?.has('status')).toBe(false);
-      expect(screen.getByRole('button', { name: 'Filtrar, filtros: 1 ativo' })).toBeVisible();
+      expect(await statusButton()).toHaveTextContent('Status: Todos');
+      expect(await typeButton()).toHaveTextContent('Tipo: Exames');
     });
 
     it('explains a filtered empty list and clears the filters from it', async () => {

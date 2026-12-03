@@ -161,42 +161,72 @@
 }
 
 :root[data-theme='dark'] [data-role='patient'] {
-  --role: #5cb3b2;
-  --role-strong: #2a7d7c;
-  --role-strong-hover: #236e6d;
+  --canvas: #0b1213;
+  --surface: #111a1b;
+  --surface-muted: #151f20;
+  --surface-strong: #1b2627;
+  --border: #233031;
+  --border-strong: #313f40;
+  --border-field: #637576;
+  --text: #e2eaea;
+  --text-secondary: #a6b6b6;
+  --text-muted: #879898;
+  --role: #2c9596;
+  --role-strong: #18757a;
+  --role-strong-hover: #13666a;
   --on-role: #ffffff;
-  --role-soft: #162a2a;
-  --role-soft-strong: #1d3838;
-  --role-text: #7cc4c3;
-  --role-deep: #0d1c1c;
+  --role-soft: #0f2324;
+  --role-soft-strong: #153031;
+  --role-text: #5aaead;
+  --role-deep: #082a2b;
   --role-glow: rgb(0 0 0 / 0.55);
-  --focus: #6dbcbb;
+  --focus: #4fa6a5;
 }
 
 :root[data-theme='dark'] [data-role='doctor'] {
-  --role: #7fa6d6;
-  --role-strong: #4170aa;
-  --role-strong-hover: #375f94;
+  --canvas: #0b1018;
+  --surface: #111722;
+  --surface-muted: #151c28;
+  --surface-strong: #1b2331;
+  --border: #222c3b;
+  --border-strong: #2f3b4d;
+  --border-field: #63728a;
+  --text: #e2e8f1;
+  --text-secondary: #a7b2c4;
+  --text-muted: #8794a8;
+  --role: #4a7fc0;
+  --role-strong: #2f6ab4;
+  --role-strong-hover: #295da0;
   --on-role: #ffffff;
-  --role-soft: #172232;
-  --role-soft-strong: #1f2d42;
-  --role-text: #9dbbe2;
-  --role-deep: #0e1622;
+  --role-soft: #111c2e;
+  --role-soft-strong: #17263d;
+  --role-text: #7aa2d4;
+  --role-deep: #0c1f3a;
   --role-glow: rgb(0 0 0 / 0.55);
-  --focus: #87acda;
+  --focus: #6894cc;
 }
 
 :root[data-theme='dark'] [data-role='admin'] {
-  --role: #9ba5ae;
-  --role-strong: #d3dae0;
-  --role-strong-hover: #bcc5cd;
-  --on-role: #14191d;
-  --role-soft: #20262b;
-  --role-soft-strong: #2a3238;
-  --role-text: #b8c1c8;
-  --role-deep: #14191d;
+  --canvas: #0e1215;
+  --surface: #14191d;
+  --surface-muted: #181e23;
+  --surface-strong: #1e252b;
+  --border: #262e35;
+  --border-strong: #333c45;
+  --border-field: #6a7682;
+  --text: #e4e8ec;
+  --text-secondary: #a9b3bd;
+  --text-muted: #8a95a0;
+  --role: #75838f;
+  --role-strong: #5b6c7d;
+  --role-strong-hover: #4f5f6f;
+  --on-role: #ffffff;
+  --role-soft: #1c232a;
+  --role-soft-strong: #252e37;
+  --role-text: #a0acb7;
+  --role-deep: #161d24;
   --role-glow: rgb(0 0 0 / 0.55);
-  --focus: #aab4bc;
+  --focus: #8c99a5;
 }
 
 @theme {
@@ -212,6 +242,7 @@
   --radius-tile: 12px;
   --radius-card: 16px;
   --radius-sheet: 22px;
+  --container-page: 856px;
 }
 
 @theme inline {
@@ -303,6 +334,10 @@
 }
 
 @layer base {
+  input[data-temporal]::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+
   html {
     scroll-padding-top: 84px;
     scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));

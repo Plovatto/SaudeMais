@@ -226,13 +226,14 @@ describe('admin audit log', () => {
     expect(await screen.findByText('Nenhum registro no período')).toBeInTheDocument();
   });
 
-  it('reaches the audit log from the account menu on the phone', async () => {
+  it('reaches the audit log from the menu on the phone', async () => {
     serve(() => ({ status: 200, body: { items: [], nextCursor: null } }));
     const { user, router } = renderApp('/admin');
 
-    const triggers = await screen.findAllByRole('button', { name: /abrir menu da conta/ });
-    await user.click(triggers.at(-1)!);
-    await user.click(await screen.findByRole('menuitem', { name: 'Auditoria' }));
+    const bar = within(await screen.findByRole('navigation', { name: 'Principal' }));
+    await user.click(bar.getByRole('button', { name: 'Menu' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Menu' }));
+    await user.click(sheet.getByRole('link', { name: 'Auditoria' }));
 
     expect(router.state.location.pathname).toBe('/admin/auditoria');
   });

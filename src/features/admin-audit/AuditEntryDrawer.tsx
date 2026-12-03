@@ -1,8 +1,7 @@
 import { useId, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuClock, LuGlobe, LuShapes, LuUserRound } from 'react-icons/lu';
-import { Drawer, DrawerBody, InfoList, staggerChildren, type InfoItem } from '@components/ui';
-import { cx } from '@lib/cx';
+import { Drawer, DrawerBody, InfoList, type InfoItem } from '@components/ui';
 import { formatDateTime } from '@lib/date';
 import { i18n } from '@lib/i18n';
 import type { AuditLog } from './audit-api';
@@ -63,7 +62,7 @@ export function AuditEntryDrawer({ entry, onClose, fallbackFocus }: AuditEntryDr
     >
       {entry && area && (
         <DrawerBody>
-          <div className={cx('flex flex-col gap-4', staggerChildren('rise', 1))}>
+          <div data-cascade className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
               <AuditAreaIcon action={entry.action} />
               <p className="text-text-secondary text-[0.8125rem]">{area.label}</p>

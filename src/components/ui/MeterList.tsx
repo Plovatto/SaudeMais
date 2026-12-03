@@ -29,7 +29,7 @@ export function MeterBar({ share, className }: { share: number; className?: stri
 
 export function MeterList({ label, items, max }: MeterListProps) {
   return (
-    <ul aria-label={label} className="flex flex-col gap-3.5">
+    <ul aria-label={label} className="flex flex-col gap-3.5 [--stagger-start:120ms] [--stagger-step:80ms]">
       {items.map(({ key, label: itemLabel, value }, index) => (
         <li key={key} className="flex flex-col gap-1.5">
           <div className="text-text flex items-center justify-between gap-3 text-sm">

@@ -101,29 +101,31 @@ function RatingForm({ booking, onClose }: { booking: PatientBooking; onClose: ()
                 />
               )}
             />
-            <Controller
-              control={control}
-              name="tags"
-              render={({ field }) => (
-                <CheckChips
-                  ref={field.ref}
-                  legend={t('tags.legend')}
-                  options={RATING_TAGS.map((tag) => ({ value: tag, label: t(`tags.${tag}`) }))}
-                  values={field.value}
-                  onValuesChange={field.onChange}
-                  error={errors.tags?.message}
-                />
-              )}
-            />
-            <Textarea
-              label={t('sheet.comment')}
-              labelNote={t('sheet.commentNote')}
-              placeholder={t('sheet.commentPlaceholder')}
-              hint={t('sheet.commentHint')}
-              maxLength={FREE_TEXT_MAX}
-              error={errors.comment?.message}
-              {...register('comment')}
-            />
+            <div className="flex flex-col gap-5 pt-1">
+              <Controller
+                control={control}
+                name="tags"
+                render={({ field }) => (
+                  <CheckChips
+                    ref={field.ref}
+                    legend={t('tags.legend')}
+                    options={RATING_TAGS.map((tag) => ({ value: tag, label: t(`tags.${tag}`) }))}
+                    values={field.value}
+                    onValuesChange={field.onChange}
+                    error={errors.tags?.message}
+                  />
+                )}
+              />
+              <Textarea
+                label={t('sheet.comment')}
+                labelNote={t('sheet.commentNote')}
+                placeholder={t('sheet.commentPlaceholder')}
+                hint={t('sheet.commentHint')}
+                maxLength={FREE_TEXT_MAX}
+                error={errors.comment?.message}
+                {...register('comment')}
+              />
+            </div>
             {alert && <FormAlert>{alert}</FormAlert>}
           </DrawerBody>
           <DrawerFooter>

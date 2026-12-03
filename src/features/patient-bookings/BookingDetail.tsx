@@ -1,13 +1,17 @@
 import type { TFunction } from 'i18next';
+import { useQuery } from '@tanstack/react-query';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuCalendar, LuClock, LuFileText, LuMapPin, LuPhone } from 'react-icons/lu';
 import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
 import { CancellationNote, PhoneLink } from '@components/bookings/BookingDetails';
+import { bookingDocumentsQuery } from '@components/clinical-documents/documents-api';
 import { PatientDocuments } from '@components/clinical-documents/PatientDocuments';
 import { bookingStatus, bookingTitle, hasStarted, isMuted } from '@components/bookings/booking-display';
 import { ConfirmAttendanceButton } from '@components/bookings/ConfirmAttendanceButton';
 import { DateTile } from '@components/bookings/DateTile';
+import { DetailTabs } from '@components/bookings/DetailTabs';
+import { shownTabs, type DetailTab } from '@components/bookings/detail-tabs';
 import { rescheduleBlockedNotes, reschedulesLeftText } from '@components/bookings/reschedule-text';
 import {
   Button,
@@ -29,6 +33,7 @@ import type { PatientBooking } from '@lib/api/models';
 import { formatDuration, formatLongDay, formatTime } from '@lib/date';
 import { RatingSummary } from '@features/visit-ratings';
 import { blockedNotes } from './booking-text';
+import { instructionsQuery } from './bookings-api';
 import { DoctorInstructions } from './DoctorInstructions';
 
 const rescheduleUrl = ({ kind, id }: PatientBooking) =>
@@ -137,6 +142,58 @@ export function BookingDetail({
     actions.cancelBlockedReason && blockedNotes[actions.cancelBlockedReason],
     actions.rescheduleBlockedReason && rescheduleBlockedNotes[actions.rescheduleBlockedReason],
   ].filter((note): note is string => Boolean(note));
+  const visited = booking.kind === 'appointment' && booking.status === 'completed';
+  const instructions = useQuery({ ...instructionsQuery(booking.id), enabled: visited });
+  const documents = useQuery({
+    ...bookingDocumentsQuery(booking.id, 1),
+    enabled: booking.kind === 'appointment' && hasStarted(booking.startsAt),
+  });
+  const summary = (
+    <div className="flex flex-col gap-[18px]">
+      <InfoList items={detailItems(booking, t)} />
+      <Reveal value={cancellation} className="[--reveal-gap:--spacing(4.5)]">
+        {(reason) => (
+          <dl>
+            <CancellationNote cancellation={reason} viewer="patient" />
+          </dl>
+        )}
+      </Reveal>
+      <Reveal value={blocked.length > 0 ? blocked : null} className="[--reveal-gap:--spacing(4.5)]">
+        {(notes) => (
+          <div className="flex flex-col gap-[18px]">
+            {notes.map((note) => (
+              <FormAlert key={note} tone="warning" role="note">
+                {note}
+              </FormAlert>
+            ))}
+          </div>
+        )}
+      </Reveal>
+      <Reveal value={tips || null} className="[--reveal-gap:--spacing(4.5)]">
+        {() => <Tips id={tipsId} {...tipsFor(booking, t)} />}
+      </Reveal>
+    </div>
+  );
+  const tabs: DetailTab<'summary' | 'visit' | 'documents'>[] = [
+    { value: 'summary', label: t('detail.tabs.summary'), content: summary },
+    {
+      value: 'visit',
+      label: t('detail.tabs.visit'),
+      available: Boolean(instructions.data || booking.rating || (booking.canRate && onRate)),
+      content: (
+        <div className="flex flex-col gap-3">
+          {visited && <DoctorInstructions appointmentId={booking.id} />}
+          <RatingSummary booking={booking} onRate={onRate && (() => onRate(booking))} />
+        </div>
+      ),
+    },
+    {
+      value: 'documents',
+      label: t('detail.tabs.documents'),
+      available: (documents.data?.total ?? 0) > 0,
+      content: <PatientDocuments key={booking.id} bookingId={booking.id} />,
+    },
+  ];
 
   return (
     <article aria-labelledby={titleId} className="flex flex-col">
@@ -146,11 +203,16 @@ export function BookingDetail({
         <span className="flex-1" />
         {onClose && <CloseButton onClick={onClose} />}
       </header>
-      <div className="flex flex-col gap-[18px] px-4 pb-5 lg:px-5">
+      <div data-cascade className="flex flex-col gap-[18px] px-4 pb-5 lg:px-5">
         <Reveal value={confirmation} className="[--reveal-gap:--spacing(4.5)]">
           {(message) => <BookedNote message={message} />}
         </Reveal>
-        <div className="border-border flex items-center gap-4 border-b pb-[18px]">
+        <div
+          className={cx(
+            'flex items-center gap-4',
+            shownTabs(tabs).length < 2 && 'border-border border-b pb-[18px]',
+          )}
+        >
           <DateTile startsAt={booking.startsAt} size="lg" muted={muted} />
           <div className="flex min-w-0 flex-col">
             <h2
@@ -159,39 +221,13 @@ export function BookingDetail({
             >
               {title}
             </h2>
-            <p className="text-text-secondary mt-1.5 text-sm">{lead}</p>
-            {detail && <p className="text-text-muted text-[0.8125rem]">{detail}</p>}
+            <p className="text-text-secondary mt-1 text-sm">
+              {lead}
+              {detail && <span className="text-text-muted"> · {detail}</span>}
+            </p>
           </div>
         </div>
-        <InfoList items={detailItems(booking, t)} />
-        {booking.kind === 'appointment' && booking.status === 'completed' && (
-          <DoctorInstructions appointmentId={booking.id} />
-        )}
-        <Reveal value={cancellation} className="[--reveal-gap:--spacing(4.5)]">
-          {(reason) => (
-            <dl>
-              <CancellationNote cancellation={reason} viewer="patient" />
-            </dl>
-          )}
-        </Reveal>
-        <RatingSummary booking={booking} onRate={onRate && (() => onRate(booking))} />
-        <Reveal value={blocked.length > 0 ? blocked : null} className="[--reveal-gap:--spacing(4.5)]">
-          {(notes) => (
-            <div className="flex flex-col gap-[18px]">
-              {notes.map((note) => (
-                <FormAlert key={note} tone="warning" role="note">
-                  {note}
-                </FormAlert>
-              ))}
-            </div>
-          )}
-        </Reveal>
-        {booking.kind === 'appointment' && hasStarted(booking.startsAt) && (
-          <PatientDocuments key={booking.id} bookingId={booking.id} />
-        )}
-        <Reveal value={tips || null} className="[--reveal-gap:--spacing(4.5)]">
-          {() => <Tips id={tipsId} {...tipsFor(booking, t)} />}
-        </Reveal>
+        <DetailTabs label={t('detail.sections')} tabs={tabs} resetKey={booking.id} />
       </div>
       <Reveal
         className={pinnedFooter}
@@ -235,7 +271,7 @@ export function BookingDetail({
               </ButtonLink>
             )}
             {actions.canReschedule && (
-              <p id={leftId} className="text-text-muted basis-full text-center text-xs">
+              <p id={leftId} className="text-text-muted mt-1.5 basis-full text-center text-xs">
                 {reschedulesLeftText(actions.reschedulesLeft)}
               </p>
             )}

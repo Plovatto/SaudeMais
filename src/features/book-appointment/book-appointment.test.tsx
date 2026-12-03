@@ -113,7 +113,7 @@ type User = ReturnType<typeof renderApp>['user'];
 const MONDAY = 'Segunda, 23 de novembro';
 const TUESDAY = 'Terça, 24 de novembro';
 
-const notes = () => screen.getByRole('textbox', { name: 'Observação' });
+const notes = () => screen.getByRole('textbox', { name: /^Observação/ });
 const doctorList = () => screen.getByRole('radiogroup', { name: 'Médico' });
 const doctorNames = () =>
   within(doctorList())

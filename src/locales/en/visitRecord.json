@@ -1,8 +1,6 @@
 {
   "steps": {
-    "done": "(done)",
     "label": "Record steps",
-    "progress": "Step {{current}} of {{total}}: {{name}}",
     "metrics": "Measurements",
     "note": "Clinical note",
     "exams": "Exams",
@@ -18,11 +16,17 @@
     "assessment": "Assessment",
     "plan": "Plan",
     "patientInstructions": "Instructions for the patient",
+    "privateTitle": "Clinical record",
     "privateHint": "Complaint, findings, assessment and plan are visible only to doctors.",
+    "patientTitle": "For the patient",
     "instructionsHint": "The patient sees this text on the booking."
   },
   "exams": {
     "legend": "Catalog exams",
+    "requested": "Requested exams",
+    "search": "Search the catalog",
+    "noMatch": "No exam found.",
+    "remove": "Remove {{exam}}",
     "loading": "Loading the catalog exams.",
     "noteLabel": "Note for {{exam}}",
     "notePlaceholder": "E.g. fast for 8 hours",
@@ -32,6 +36,8 @@
     "limit": "Limit of {{max}} exams per visit."
   },
   "followUp": {
+    "title": "Follow-up",
+    "hint": "Choose when the patient should come back.",
     "legend": "Follow-up in",
     "none": "No follow-up",
     "days_one": "{{count}} day",
@@ -84,7 +90,8 @@
     "overdue": "Due date passed on {{date}}",
     "bookExam": "Book exam",
     "bookFollowUp": "Book follow-up",
-    "pagination": "Pending care pages"
+    "pagination": "Pending care pages",
+    "empty": "No pending care"
   },
   "instructions": {
     "title": "Doctor's instructions"

@@ -193,9 +193,7 @@ describe('doctor profile in English', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Doctor profile' });
     expect(
-      await within(dialog).findByText(
-        'Specialties with upcoming appointments cannot be removed, and the unit only changes without upcoming appointments.',
-      ),
+      await within(dialog).findByText('Only changes when there are no upcoming appointments.'),
     ).toBeInTheDocument();
     expect(within(dialog).getByText('The account stays active as a patient.')).toBeInTheDocument();
     expect(within(dialog).getByText('Primary')).toBeInTheDocument();

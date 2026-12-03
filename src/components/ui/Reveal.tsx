@@ -29,6 +29,7 @@ export function Reveal<T>({ value, children, className }: RevealProps<T>) {
   if (!mounted || !isShown(shown)) return null;
   return (
     <div
+      data-cascade
       inert={leaving}
       data-leaving={leaving || undefined}
       className={cx(
@@ -38,7 +39,9 @@ export function Reveal<T>({ value, children, className }: RevealProps<T>) {
         className,
       )}
     >
-      <div className="-mx-1.5 min-h-0 overflow-hidden px-1.5">{children(shown)}</div>
+      <div data-cascade className="-mx-1.5 min-h-0 overflow-hidden px-1.5">
+        {children(shown)}
+      </div>
     </div>
   );
 }

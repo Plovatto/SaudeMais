@@ -50,13 +50,13 @@ describe('admin integrations', () => {
 
     await waitFor(() => expect(document.getElementById('integracoes')).toHaveFocus());
     expect(within(active).getByText('slab_ab12cd34_…')).toBeInTheDocument();
-    expect(within(active).getByText('há 5 min.')).toBeInTheDocument();
+    expect(within(active).getByText(/ · Último uso: há 5 min/)).toBeInTheDocument();
     expect(within(active).getByText('Ativa')).toBeInTheDocument();
     expect(within(active).getByRole('button', { name: 'Revogar Laboratório A' })).toBeInTheDocument();
-    expect(within(revoked).getByText(/^Revogada em /)).toBeInTheDocument();
-    expect(within(revoked).queryByText('Nunca usada')).not.toBeInTheDocument();
+    expect(within(revoked).getByText(/ · Revogada em /)).toBeInTheDocument();
+    expect(within(revoked).queryByText(/Nunca usada/)).not.toBeInTheDocument();
     expect(
-      within(screen.getByText('Laboratório C').closest('li') as HTMLElement).getByText('Nunca usada'),
+      within(screen.getByText('Laboratório C').closest('li') as HTMLElement).getByText(/ · Último uso: Nunca usada$/),
     ).toBeInTheDocument();
     expect(within(revoked).getByText('Revogada')).toBeInTheDocument();
     expect(within(revoked).queryByRole('button', { name: /Revogar/ })).not.toBeInTheDocument();
@@ -290,11 +290,11 @@ describe('admin integrations in English', () => {
     const active = screen.getByText('Laboratório A').closest('li') as HTMLElement;
     const revoked = screen.getByText('Laboratório B').closest('li') as HTMLElement;
     expect(within(active).getByText('Active')).toBeInTheDocument();
-    expect(within(active).getByText('Never used')).toBeInTheDocument();
+    expect(within(active).getByText(/ · Last used: Never used$/)).toBeInTheDocument();
     expect(within(active).getByText(/^Created /)).toBeInTheDocument();
     expect(within(active).getByRole('button', { name: 'Revoke Laboratório A' })).toBeInTheDocument();
     expect(within(revoked).getByText('Revoked')).toBeInTheDocument();
-    expect(within(revoked).getByText(/^Revoked /)).toBeInTheDocument();
+    expect(within(revoked).getByText(/ · Revoked /)).toBeInTheDocument();
 
     await user.click(within(active).getByRole('button', { name: 'Revoke Laboratório A' }));
     const confirm = within(await screen.findByRole('dialog', { name: 'Revoke the Laboratório A key?' }));

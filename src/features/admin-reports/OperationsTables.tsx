@@ -13,6 +13,8 @@ import { TabbedCard } from './ReportTables';
 
 const PAGE_SIZE = 10;
 
+const COMMENTS_PAGE_SIZE = 5;
+
 type OperationRow = AdminOperations['doctors'][number];
 
 const share = (value: number | null) => (value === null ? '—' : formatPercent(value));
@@ -24,16 +26,17 @@ interface PagedProps<T> {
   items: readonly T[];
   param: string;
   empty: string;
-  children: (shown: readonly T[]) => ReactNode;
+  pageSize?: number;
+  children: (shown: readonly T[], page: number) => ReactNode;
 }
 
-function Paged<T>({ title, items, param, empty, children }: PagedProps<T>) {
+function Paged<T>({ title, items, param, empty, pageSize = PAGE_SIZE, children }: PagedProps<T>) {
   const { t } = useTranslation('reports');
-  const { page, setPage, lastPage, shown } = usePagedItems(items, param, PAGE_SIZE);
+  const { page, setPage, lastPage, shown } = usePagedItems(items, param, pageSize);
   if (items.length === 0) return <p className="text-text-secondary text-sm">{empty}</p>;
   return (
     <>
-      {children(shown ?? [])}
+      {children(shown ?? [], page)}
       <CardFooter>
         <Pagination
           label={t('series.pages', { title: title.toLowerCase() })}
@@ -221,27 +224,34 @@ function CommentsCard({ operations }: { operations: AdminOperations }) {
         items={operations.comments}
         param="pagina-comentarios"
         empty={t('operations.noComments')}
+        pageSize={COMMENTS_PAGE_SIZE}
       >
-        {(shown) => (
-          <ul aria-label={title} className="divide-border flex flex-col divide-y px-4 sm:px-5 lg:px-6">
-            {shown.map((comment, index) => (
-              <li
-                key={`comment-${index}-${comment.visitedIn}-${comment.score}`}
-                className="motion-safe:animate-fade-quick flex flex-col gap-1.5 py-4"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  <Stars score={comment.score} />
-                  <span className="text-text-muted text-xs">
-                    {formatMonth(`${comment.visitedIn}-15T12:00:00Z`)}
-                  </span>
-                </div>
-                <p className="text-text text-sm leading-relaxed">{comment.comment}</p>
-                <p className="text-text-secondary text-xs">
-                  {[comment.doctor ?? t('operations.exam'), comment.unit].join(' · ')}
-                </p>
-              </li>
-            ))}
-          </ul>
+        {(shown, page) => (
+          <Swap state={String(page)} sequential>
+            <ul
+              data-cascade
+              aria-label={title}
+              className="divide-border flex flex-col divide-y px-4 sm:px-5 lg:px-6"
+            >
+              {shown.map((comment, index) => (
+                <li
+                  key={`comment-${index}-${comment.visitedIn}-${comment.score}`}
+                  className="flex flex-col gap-1.5 py-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <Stars score={comment.score} />
+                    <span className="text-text-muted text-xs">
+                      {formatMonth(`${comment.visitedIn}-15T12:00:00Z`)}
+                    </span>
+                  </div>
+                  <p className="text-text text-sm leading-relaxed">{comment.comment}</p>
+                  <p className="text-text-secondary text-xs">
+                    {[comment.doctor ?? t('operations.exam'), comment.unit].join(' · ')}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </Swap>
         )}
       </Paged>
     </SectionCard>

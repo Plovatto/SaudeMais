@@ -98,8 +98,8 @@ describe('site pages', () => {
     expect(localizedPath('/en/patient/bookings?tab=past&id=b1#x', 'pt')).toBe(
       '/paciente/agendamentos?aba=realizados&id=b1#x',
     );
-    expect(localizedPath('/admin/configuracoes?pagina-glossario=2&origem-glossario=padrao', 'en')).toBe(
-      '/en/admin/settings?glossary-page=2&glossary-origin=built-in',
+    expect(localizedPath('/admin/configuracoes?pagina-especialidades=2&pagina-unidades=3', 'en')).toBe(
+      '/en/admin/settings?specialties-page=2&units-page=3',
     );
     expect(localizedPath('/admin/relatorios?pagina-ocupacao-medicos=3', 'en')).toBe(
       '/en/admin/reports?occupancy-page-doctors=3',

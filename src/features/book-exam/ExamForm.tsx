@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { LuClock, LuFlaskConical, LuMapPin } from 'react-icons/lu';
-import { BookingForm, fieldGrid, NotesCard, WhenCard } from '@components/booking-form/BookingForm';
+import { BookingForm, fieldGrid, WhenCard } from '@components/booking-form/BookingForm';
 import { Reveal } from '@components/booking-form/Reveal';
 import { whenItem } from '@components/booking-form/when';
 import { toBody } from '@components/booking-form/slot-schema';
@@ -85,6 +85,7 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
       label={t('exam.formLabel')}
       heading={{ title: t('exam.title'), subtitle: t('exam.subtitle') }}
       booking={booking}
+      notesPlaceholder={t('exam.notesPlaceholder')}
       submitLabel={t('exam.submit')}
       shortLabel={t('exam.submitShort')}
       summary={{
@@ -100,6 +101,7 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
                 icon: <LuFlaskConical />,
                 label: examType ? kind : t('exam.summary.exam'),
                 value: examType?.name ?? '—',
+                changeKey: examType?.id ?? '',
                 hint: examType && (examType.preparationNotes ?? noPreparation()),
               },
               {
@@ -107,6 +109,7 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
                 icon: <LuMapPin />,
                 label: t('common:fields.unit'),
                 value: unit?.name ?? '—',
+                changeKey: unit?.name ?? '',
                 hint: unit?.address,
               },
               whenItem(booking.startsAt),
@@ -205,7 +208,6 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
       </SectionCard>
       <Reveal show={examTypeId !== '' && unitId !== ''} className="flex flex-col gap-4 lg:gap-5">
         <WhenCard booking={booking} emptyNote={t('exam.noSlots')} />
-        <NotesCard booking={booking} placeholder={t('exam.notesPlaceholder')} />
       </Reveal>
     </BookingForm>
   );

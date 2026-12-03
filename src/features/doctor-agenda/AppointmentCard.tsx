@@ -1,11 +1,20 @@
 import { useTranslation } from 'react-i18next';
-import { LuCircleX, LuClock, LuFileText, LuHistory, LuMapPin, LuPhone } from 'react-icons/lu';
+import {
+  LuCircleX,
+  LuClock,
+  LuFileText,
+  LuHistory,
+  LuMapPin,
+  LuMessageSquareText,
+  LuPhone,
+} from 'react-icons/lu';
 import { AttendanceBadge } from '@components/bookings/AttendanceBadge';
-import { CancellationNote, Note, PhoneLink } from '@components/bookings/BookingDetails';
+import { CancellationNote, PhoneLink } from '@components/bookings/BookingDetails';
 import { bookingStatus, hasStarted } from '@components/bookings/booking-display';
 import { DateTile } from '@components/bookings/DateTile';
+import { DetailSection } from '@components/bookings/DetailSection';
 import { Button, ButtonLink, InfoList, Morph, Reveal, StatusChip } from '@components/ui';
-import { footerBar, pinnedFooter } from '@components/ui/styles';
+import { footerBar, pinnedFooter, quote } from '@components/ui/styles';
 import { chartLink, patientMorph, resultsLink } from '@constants/patient-results';
 import { visitTypeLabels } from '@constants/visit-types';
 import type { DoctorAppointment } from '@lib/api/models';
@@ -44,11 +53,12 @@ export function AppointmentStatus({
 interface AppointmentHeadingProps {
   appointment: DoctorAppointment;
   titleId: string;
+  divided?: boolean;
 }
 
-export function AppointmentHeading({ appointment, titleId }: AppointmentHeadingProps) {
+export function AppointmentHeading({ appointment, titleId, divided = true }: AppointmentHeadingProps) {
   return (
-    <div className="border-border flex items-center gap-4 border-b pb-[18px]">
+    <div className={cx('flex items-center gap-4', divided && 'border-border border-b pb-[18px]')}>
       <DateTile startsAt={appointment.startsAt} size="lg" muted={hasStarted(appointment.startsAt)} />
       <div className="flex min-w-0 flex-col items-start">
         <Morph name={patientMorph(MORPH_SOURCE, appointment.id)}>
@@ -103,11 +113,17 @@ export function AppointmentInfo({ appointment }: { appointment: DoctorAppointmen
           },
         ]}
       />
-      <Reveal value={notes || cancellation ? appointment : null} className="[--reveal-gap:18px]">
-        {() => (
-          <dl className="flex flex-col gap-3 text-sm">
-            {notes && <Note label={t('detail.notes')}>{notes}</Note>}
-            {cancellation && <CancellationNote cancellation={cancellation} viewer="doctor" />}
+      <Reveal value={notes || null} className="[--reveal-gap:18px]">
+        {(text) => (
+          <DetailSection icon={<LuMessageSquareText />} title={t('detail.notes')}>
+            <p className={quote}>{text}</p>
+          </DetailSection>
+        )}
+      </Reveal>
+      <Reveal value={cancellation} className="[--reveal-gap:18px]">
+        {(reason) => (
+          <dl className="text-sm">
+            <CancellationNote cancellation={reason} viewer="doctor" />
           </dl>
         )}
       </Reveal>

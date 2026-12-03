@@ -7,10 +7,9 @@ import { ProblemRow } from '@components/clinical-lists/ClinicalRows';
 import type { Problem } from '@components/clinical-lists/clinical-types';
 import { MedicationsCard } from '@components/clinical-lists/ReportedListCards';
 import { useEntryActions } from '@components/clinical-lists/useEntryActions';
-import { CardAddButton, Card, ListSkeleton, QueryError, stagger, Swap } from '@components/ui';
+import { CardAddButton, Card, ListSkeleton, QueryError, Swap } from '@components/ui';
 import { useConfirmedAction } from '@hooks/useConfirmedAction';
 import { useRefreshQueries } from '@hooks/useRefreshQueries';
-import { cx } from '@lib/cx';
 import { queryKeys } from '@lib/query-keys';
 import { clinicalApi, type ClinicalApi, type ClinicalSummary } from './clinical-api';
 import { LastVisitCard } from './LastVisitCard';
@@ -29,7 +28,7 @@ function ProblemsCard({
   api: ClinicalApi;
   patientId: string;
   originAppointmentId: string | undefined;
-  className: string;
+  className?: string | undefined;
 }) {
   const { t } = useTranslation('clinicalLists');
   const cardRef = useRef<HTMLElement>(null);
@@ -130,27 +129,26 @@ export function ClinicalSummaryTab({ patientId, summary }: ClinicalSummaryTabPro
   return (
     <Swap state={data ? 'ready' : summary.isError ? 'error' : 'loading'}>
       {data ? (
-        <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
-          <div className={column}>
+        <div data-cascade className="grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
+          <div data-cascade className={column}>
             <ProblemsCard
-              className={stagger(0)}
               problems={data.problems}
               api={api}
               patientId={patientId}
               originAppointmentId={originAppointmentId}
             />
-            <PendingCard className={cx(stagger(2), 'max-lg:order-3')} pending={data.pending} />
+            <PendingCard className="max-lg:order-3" pending={data.pending} />
           </div>
-          <div className={column}>
+          <div data-cascade className={column}>
             <MedicationsCard
-              className={cx(stagger(1), 'max-lg:order-2')}
+              className="max-lg:order-2"
               audience="doctor"
               items={data.medications}
               api={api}
               invalidate={invalidate}
               confirm={api.confirmMedication}
             />
-            <LastVisitCard className={cx(stagger(3), 'max-lg:order-4')} visit={data.lastVisit} />
+            <LastVisitCard className="max-lg:order-4" visit={data.lastVisit} />
           </div>
         </div>
       ) : summary.isError ? (

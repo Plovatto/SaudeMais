@@ -8,6 +8,7 @@ import {
   ctaButton,
   FieldError,
   FormAlert,
+  MonthCalendar,
   QueryError,
   Reveal,
   SectionCard,
@@ -17,9 +18,9 @@ import {
 } from '@components/ui';
 import { footerBar, sectionPad } from '@components/ui/styles';
 import { cx } from '@lib/cx';
+import { todayInSaoPaulo } from '@lib/date';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
 import { FREE_TEXT_MAX } from '@lib/validation/text';
-import { MonthCalendar } from './MonthCalendar';
 import { SlotPicker } from './SlotPicker';
 import type { BookingFormState } from './useBookingForm';
 
@@ -46,6 +47,10 @@ export function WhenCard({ booking, emptyNote, title, hint, current }: WhenCardP
   const { t } = useTranslation('booking', { keyPrefix: 'shared' });
   const { days, slots, loading, loadingMore, failure, retry, empty, reach, showUntil, sourceKey, messages } =
     booking.slots;
+  const { t: calendarText } = useTranslation('booking', { keyPrefix: 'calendar' });
+  const openDays = new Set(days.map((day) => day.date));
+  const firstDay = days[0]?.date ?? todayInSaoPaulo();
+  const lastDay = days.at(-1)?.date ?? todayInSaoPaulo();
   const error = booking.errors.date ?? booking.errors.startsAt;
   const errorId = useId();
   const state = loading ? 'loading' : failure ? 'error' : empty ? 'empty' : 'ready';
@@ -75,10 +80,15 @@ export function WhenCard({ booking, emptyNote, title, hint, current }: WhenCardP
             <div className={cx('min-w-0', sectionPad)}>
               <MonthCalendar
                 key={sourceKey}
-                available={days.map((day) => day.date)}
+                label={calendarText('label')}
+                isOpen={(date) => openDays.has(date)}
+                marked
+                from={firstDay}
+                to={reach && reach > lastDay ? reach : lastDay}
+                closedNote={calendarText('noSlots')}
+                loadingLabel={calendarText('loadingSlots')}
                 selected={booking.date}
                 onSelect={booking.pickDate}
-                reach={reach}
                 loading={loadingMore}
                 onShowMonth={showUntil}
                 focusRef={booking.focusRef('date')}
@@ -128,19 +138,26 @@ export function WhenCard({ booking, emptyNote, title, hint, current }: WhenCardP
   );
 }
 
-export function NotesCard({ booking, placeholder }: { booking: BookingFormState; placeholder: string }) {
-  const { t } = useTranslation('booking', { keyPrefix: 'shared' });
+function NotesField({
+  booking,
+  placeholder,
+  labelHidden = false,
+}: {
+  booking: BookingFormState;
+  placeholder: string;
+  labelHidden?: boolean;
+}) {
+  const { t } = useTranslation(['booking', 'common']);
   return (
-    <SectionCard title={t('notes')} optional>
-      <Textarea
-        label={t('notes')}
-        labelHidden
-        placeholder={placeholder}
-        rows={3}
-        maxLength={FREE_TEXT_MAX}
-        {...booking.field('notes')}
-      />
-    </SectionCard>
+    <Textarea
+      label={t('booking:shared.notes')}
+      labelNote={t('common:status.optionalNote')}
+      labelHidden={labelHidden}
+      placeholder={placeholder}
+      rows={3}
+      maxLength={FREE_TEXT_MAX}
+      {...booking.field('notes')}
+    />
   );
 }
 
@@ -159,6 +176,7 @@ interface BookingFormProps {
   submitLabel: string;
   shortLabel: string;
   summary: BookingSummary;
+  notesPlaceholder?: string | undefined;
   ready?: boolean;
   children: ReactNode;
 }
@@ -170,6 +188,7 @@ export function BookingForm({
   submitLabel,
   shortLabel,
   summary,
+  notesPlaceholder,
   ready = booking.startsAt !== '',
   children,
 }: BookingFormProps) {
@@ -184,7 +203,7 @@ export function BookingForm({
       loadingLabel={t('sending')}
       data-ready={ready}
       aria-disabled={!ready || booking.submitting || undefined}
-      className={cx('transition-none', className)}
+      className={cx('data-[ready=true]:motion-safe:animate-ready transition-none', className)}
     >
       {text}
     </Button>
@@ -201,6 +220,11 @@ export function BookingForm({
         <div className="grid items-start gap-4 lg:gap-5 @min-[900px]:grid-cols-[minmax(0,1fr)_400px]">
           <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
             {children}
+            {!desktop && notesPlaceholder !== undefined && (
+              <SectionCard title={t('notes')} optional>
+                <NotesField booking={booking} placeholder={notesPlaceholder} labelHidden />
+              </SectionCard>
+            )}
             <Reveal
               value={booking.banner || null}
               className="[--reveal-gap:--spacing(4)] lg:[--reveal-gap:--spacing(5)]"
@@ -211,6 +235,11 @@ export function BookingForm({
           {desktop ? (
             <SectionCard title={summary.title} raised className="motion-safe:animate-rise sticky top-4">
               {summary.details}
+              {notesPlaceholder !== undefined && (
+                <div className="border-border border-t pt-4">
+                  <NotesField booking={booking} placeholder={notesPlaceholder} />
+                </div>
+              )}
               <div className={cx(footerBar, '-mx-5 -mb-5 flex flex-col gap-2.5 px-5 pt-4 pb-[18px]')}>
                 {submit(submitLabel, FULL_WIDTH, <LuCheck />)}
                 <p className="text-text-muted text-center text-xs">{summary.note}</p>

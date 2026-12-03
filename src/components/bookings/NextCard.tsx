@@ -50,9 +50,9 @@ function NextBody({ label, query, next, empty }: NextCardProps) {
     return <QueryError error={query.error} onRetry={() => void query.refetch()} />;
   if (!next) {
     return (
-      <section aria-label={label} className={cx(cardClass, 'shadow-card')}>
+      <section data-cascade="frame" aria-label={label} className={cx(cardClass, 'shadow-card')}>
         <p className={nextLabel}>{label}</p>
-        <div className="flex items-center gap-3.5">
+        <div data-cascade className="flex items-center gap-3.5">
           <IconSlot className={cx(softTones.neutral, 'rounded-field size-11 justify-center text-xl')}>
             <LuCalendar />
           </IconSlot>
@@ -81,11 +81,11 @@ function NextBody({ label, query, next, empty }: NextCardProps) {
   const className = cx(cardClass, !withAction && lift, interactiveCard, 'group w-full min-w-0 text-start');
   const content = (
     <>
-      <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+      <span data-cascade className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <span className={cx(nextLabel, 'min-w-0 wrap-break-word')}>{label}</span>
         {next.tag}
       </span>
-      <span className="flex items-center gap-3.5 min-[561px]:gap-[18px]">
+      <span data-cascade className="flex items-center gap-3.5 min-[561px]:gap-[18px]">
         <DateTile startsAt={next.startsAt} size="lg" />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className={cx(whenClass, 'tabular-nums')}>{next.when}</span>
@@ -98,13 +98,13 @@ function NextBody({ label, query, next, empty }: NextCardProps) {
   );
   const target = cx(className, withAction && 'pb-[78px]');
   const card = (
-    <Link to={next.to} className={target}>
+    <Link to={next.to} data-cascade={withAction ? '' : 'frame'} className={target}>
       {content}
     </Link>
   );
   if (!withAction) return card;
   return (
-    <div className={cx(lift, 'relative')}>
+    <div data-cascade="frame" className={cx(lift, 'relative')}>
       {card}
       <div className="absolute inset-x-5 bottom-5 flex">{next.action}</div>
     </div>

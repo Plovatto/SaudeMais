@@ -13,7 +13,7 @@ import { cx } from '@lib/cx';
 import { NotificationList } from './NotificationList';
 import { ReadAllButton } from './ReadAllButton';
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 8;
 
 function UnreadSummary({ role }: { role: Role }) {
   const { t } = useTranslation('notificationsPage');
@@ -56,11 +56,18 @@ export function NotificationsPage() {
       <div className="flex flex-col gap-4">
         <Card
           role="region"
+          data-cascade
           aria-label={t('page.region', { role: areas[role].label })}
           className="min-w-0 overflow-hidden p-0"
         >
           <UnreadSummary role={role} />
-          <NotificationList query={query} role={role} variant="page" placeholders={4} />
+          <NotificationList
+            query={query}
+            role={role}
+            variant="page"
+            placeholders={4}
+            viewKey={String(page)}
+          />
           <Reveal value={query.data?.total ? true : null}>
             {() => (
               <CardFooter>

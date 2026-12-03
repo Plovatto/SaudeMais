@@ -61,8 +61,8 @@ describe('rowExtra', () => {
     [32, 4, 8],
     [48, 4, 12],
     [49, 4, 0],
-    [64, 8, 8],
-    [65, 8, 0],
+    [96, 8, 12],
+    [97, 8, 0],
     [0, 4, 0],
     [20, 0, 0],
   ])('spreads a gap of %i px over %i rows as %i px each', (gap, rows, extra) => {

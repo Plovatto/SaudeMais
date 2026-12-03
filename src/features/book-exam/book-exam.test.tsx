@@ -101,7 +101,7 @@ function serve(
 
 const MONDAY = 'Segunda, 23 de novembro';
 
-const notes = () => screen.getByRole('textbox', { name: 'Observação' });
+const notes = () => screen.getByRole('textbox', { name: /^Observação/ });
 
 const openOptions = async (user: User, label: string) => {
   await user.click(dropdown(label));

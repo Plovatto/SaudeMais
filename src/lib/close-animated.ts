@@ -1,4 +1,8 @@
-import { MOTION_EASE, motionAllowed } from './motion';
+import { cascade, uncascade } from './cascade';
+import { MOTION_EASE, MOTION_MS, motionAllowed } from './motion';
+
+const CLOSING = 'close-animated';
+const PARTS = 'form, fieldset';
 
 function nativeExit(): boolean {
   return typeof CSS === 'undefined' || typeof CSS.supports !== 'function' || CSS.supports('overlay', 'auto');
@@ -12,16 +16,37 @@ function toMs(value: string): number {
 
 const reopened = new WeakSet<HTMLDialogElement>();
 
+function cancelClosing(dialog: HTMLDialogElement) {
+  dialog.getAnimations({ subtree: true }).forEach((animation) => {
+    if (animation.id === CLOSING) animation.cancel();
+  });
+}
+
 export function stopClosing(dialog: HTMLDialogElement) {
   reopened.add(dialog);
-  dialog.getAnimations({ subtree: true }).forEach((animation) => {
-    if (animation.id === 'close-animated') animation.cancel();
+  cancelClosing(dialog);
+}
+
+const fadeOf = (style: CSSStyleDeclaration) => Number.parseFloat(style.getPropertyValue('--dialog-fade'));
+
+export function enterContent(dialog: HTMLDialogElement): () => void {
+  if (typeof dialog.getAnimations !== 'function') return () => undefined;
+  cancelClosing(dialog);
+  return cascade(dialog, { start: MOTION_MS.fast, offscreen: true, expand: PARTS });
+}
+
+function leaveContent(dialog: HTMLDialogElement) {
+  if (fadeOf(getComputedStyle(dialog)) !== 0) return;
+  const animations = uncascade(dialog, { id: CLOSING, expand: PARTS });
+  void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+    if (!dialog.open) animations.forEach((animation) => animation.cancel());
   });
 }
 
 export async function closeAnimated(dialog: HTMLDialogElement | null, from?: string): Promise<void> {
   if (!dialog?.open) return;
   reopened.delete(dialog);
+  leaveContent(dialog);
   if (nativeExit() || !motionAllowed() || typeof dialog.animate !== 'function') {
     dialog.close();
     return;
@@ -33,12 +58,12 @@ export async function closeAnimated(dialog: HTMLDialogElement | null, from?: str
     return;
   }
   const timing: KeyframeAnimationOptions = {
-    id: 'close-animated',
+    id: CLOSING,
     duration,
-    easing: MOTION_EASE.out,
+    easing: style.getPropertyValue('--dialog-ease').trim() || MOTION_EASE.out,
     fill: 'forwards',
   };
-  const fade = Number.parseFloat(style.getPropertyValue('--dialog-fade'));
+  const fade = fadeOf(style);
   const animations = [
     dialog.animate(
       [

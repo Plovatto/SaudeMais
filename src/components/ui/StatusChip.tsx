@@ -26,7 +26,7 @@ export function StatusChip({ tone, icon, dot = true, children, className }: Stat
         className,
       )}
     >
-      {icon && <IconSlot className="[&_svg]:size-3.5">{icon}</IconSlot>}
+      {icon && <IconSlot className="[&_svg]:size-3">{icon}</IconSlot>}
       {children}
     </span>
   );

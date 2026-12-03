@@ -75,6 +75,7 @@
     "description": "Dias sem horários livres para os pacientes.",
     "add": "Bloquear",
     "addLabel": "Bloquear uma data",
+    "pages": "Páginas de folgas e bloqueios",
     "listLabel": "Datas bloqueadas",
     "noReason": "Sem motivo informado",
     "remove": "Remover bloqueio de {{day}}",

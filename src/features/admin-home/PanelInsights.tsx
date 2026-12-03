@@ -1,8 +1,7 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { LuCalendarCheck, LuStar } from 'react-icons/lu';
-import { fetchAdminInsights, type AdminInsights, type Period } from '@components/reports/reports-api';
+import type { AdminInsights, Period } from '@components/reports/reports-api';
 import { PANEL_GRID, panelSpan } from '@components/reports/panel-grid';
 import {
   Card,
@@ -13,14 +12,13 @@ import {
   SectionCard,
   Skeleton,
   StatTile,
-  stagger,
   Swap,
   type HeatmapAxis,
 } from '@components/ui';
 import { cx } from '@lib/cx';
 import { weekdayName } from '@lib/date';
 import { formatCount, formatLeadTime, formatPercent, formatScore } from '@lib/number';
-import { queryKeys } from '@lib/query-keys';
+import { useAdminInsights } from './useAdminInsights';
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 
@@ -77,13 +75,15 @@ function DemandCard({ heatmap, className }: { heatmap: AdminInsights['heatmap'];
       {heatmap.length === 0 ? (
         <p className="text-text-secondary text-sm">{t('demand.empty')}</p>
       ) : (
-        <Heatmap
-          label={t('demand.label')}
-          rowHeader={t('reports:series.rowHeaderDay')}
-          peakLabel={t('demand.peak')}
-          describe={describeBookings(t)}
-          {...demandGrid(heatmap, t)}
-        />
+        <div className="my-auto">
+          <Heatmap
+            label={t('demand.label')}
+            rowHeader={t('reports:series.rowHeaderDay')}
+            peakLabel={t('demand.peak')}
+            describe={describeBookings(t)}
+            {...demandGrid(heatmap, t)}
+          />
+        </div>
       )}
     </SectionCard>
   );
@@ -117,52 +117,52 @@ function LeadTimeCard({ leadTime, className }: { leadTime: AdminInsights['leadTi
   );
 }
 
-function ExperienceTiles({ insights }: { insights: AdminInsights }) {
+export function ExperienceTiles({ period }: { period: Period }) {
   const { t } = useTranslation('adminHome');
-  const { satisfaction, occupancy } = insights;
-  const averages = satisfaction.series.flatMap(({ average }) => (average === null ? [] : [average]));
+  const { data, isError } = useAdminInsights(period);
+  const satisfaction = data?.satisfaction;
+  const occupancy = data?.occupancy;
+  const averages = satisfaction?.series.flatMap(({ average }) => (average === null ? [] : [average])) ?? [];
   return (
-    <div className={cx('grid grid-cols-2 gap-3 lg:gap-4', panelSpan.full, stagger(6))}>
+    <>
       <StatTile
         label={t('experience.satisfaction')}
         icon={<LuStar />}
-        value={satisfaction.average ?? '—'}
+        value={isError ? '—' : satisfaction && (satisfaction.average ?? '—')}
         format={formatScore}
         trend={averages.length > 1 ? averages : undefined}
         foot={
-          satisfaction.ratings === 0
+          satisfaction &&
+          (satisfaction.ratings === 0
             ? t('experience.noRatings')
             : t('experience.satisfactionFoot', {
                 count: satisfaction.ratings,
                 value: formatCount(satisfaction.ratings),
-              })
+              }))
         }
       />
       <StatTile
         label={t('experience.occupancy')}
         icon={<LuCalendarCheck />}
-        value={occupancy.occupancy ?? '—'}
+        value={isError ? '—' : occupancy && (occupancy.occupancy ?? '—')}
         format={formatPercent}
-        meter={occupancy.occupancy ?? undefined}
+        meter={occupancy?.occupancy ?? undefined}
         foot={
-          occupancy.offered === 0
+          occupancy &&
+          (occupancy.offered === 0
             ? t('experience.noSlots')
             : t('experience.occupancyFoot', {
                 booked: formatCount(occupancy.booked),
                 offered: formatCount(occupancy.offered),
-              })
+              }))
         }
       />
-    </div>
+    </>
   );
 }
 
 export function PanelInsights({ period }: { period: Period }) {
-  const query = useQuery({
-    queryKey: queryKeys.adminInsights(period),
-    queryFn: ({ signal }) => fetchAdminInsights(period, signal),
-    placeholderData: keepPreviousData,
-  });
+  const query = useAdminInsights(period);
   const state = query.isError ? 'error' : query.data ? 'ready' : 'loading';
   return (
     <Swap state={state}>
@@ -171,18 +171,16 @@ export function PanelInsights({ period }: { period: Period }) {
           <QueryError error={query.error} onRetry={() => void query.refetch()} />
         </Card>
       ) : (
-        <div aria-busy={query.isPending} className={PANEL_GRID}>
+        <div aria-busy={query.isPending} className={cx(PANEL_GRID, 'items-stretch')}>
           {query.data ? (
             <>
-              <DemandCard heatmap={query.data.heatmap} className={cx(panelSpan.wide, stagger(5))} />
-              <LeadTimeCard leadTime={query.data.leadTime} className={cx(panelSpan.side, stagger(5))} />
-              <ExperienceTiles insights={query.data} />
+              <DemandCard heatmap={query.data.heatmap} className={panelSpan.wide} />
+              <LeadTimeCard leadTime={query.data.leadTime} className={panelSpan.side} />
             </>
           ) : (
             <>
               <Skeleton className={cx('h-80', panelSpan.wide)} />
               <Skeleton className={cx('h-80', panelSpan.side)} />
-              <Skeleton className={cx('h-32', panelSpan.full)} />
             </>
           )}
         </div>

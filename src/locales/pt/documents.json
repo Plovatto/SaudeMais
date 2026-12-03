@@ -3,6 +3,8 @@
     "title": "Documentos",
     "issueLabel": "Emitir documento",
     "listLabel": "Documentos emitidos",
+    "count_one": "{{count}} documento emitido",
+    "count_other": "{{count}} documentos emitidos",
     "pagesLabel": "Páginas de documentos",
     "empty": "Nenhum documento emitido nesta consulta.",
     "emptyPatient": "Nenhum documento emitido nesta consulta ainda.",

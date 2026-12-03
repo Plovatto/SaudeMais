@@ -991,9 +991,7 @@ describe('doctor specialties', () => {
     expect(await screen.findByText('2 de 3')).toBeInTheDocument();
     expect(within(rows()[0] ?? document.body).getByText('Principal')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'RQE de Cardiologia' })).toHaveValue('4521');
-    expect(
-      screen.getByText('Só especialidades do CRM. A primeira é a principal. RQE opcional.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/^Só do CRM\. A primeira é a principal\./)).toBeInTheDocument();
 
     const up = screen.getByRole('button', { name: 'Subir Clínica Geral' });
     await user.click(up);

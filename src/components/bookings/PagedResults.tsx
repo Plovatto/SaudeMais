@@ -1,7 +1,8 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { Fragment, type ReactNode, type RefObject } from 'react';
-import { Card, CardFooter, Loaded, Pagination, QueryError, Skeleton } from '@components/ui';
+import { Card, CardFooter, Loaded, Pagination, QueryError, Skeleton, Swap } from '@components/ui';
 import type { PageMeta } from '@hooks/usePageParam';
+import { useSettledKey } from '@hooks/useSettledKey';
 import { cx } from '@lib/cx';
 
 interface PagedList<Item> {
@@ -21,6 +22,7 @@ export interface PagedResultsProps<Item> {
   footer?: ReactNode;
   bare?: boolean;
   listLabel?: string;
+  viewKey?: string;
 }
 
 export function PagedResults<Item>({
@@ -32,8 +34,12 @@ export function PagedResults<Item>({
   footer,
   bare = false,
   listLabel,
+  viewKey = '',
 }: PagedResultsProps<Item>) {
   const total = items && query.data ? query.data.total : 0;
+  const shown = useSettledKey(`${viewKey}|${page}`, !query.isPlaceholderData);
+  const foundText = useSettledKey(total > 0 ? found(total) : '', !query.isPlaceholderData);
+  const view = query.isError ? 'error' : items?.length === 0 ? 'empty' : 'list';
   const pagination = <Pagination page={page} totalPages={lastPage} onPageChange={(next) => setPage(next)} />;
 
   return (
@@ -44,7 +50,11 @@ export function PagedResults<Item>({
         aria-live="polite"
         className={cx('text-text-secondary text-sm focus-visible:outline-none', total === 0 && 'sr-only')}
       >
-        {total > 0 ? found(total) : null}
+        {foundText && (
+          <span key={foundText} className="motion-safe:animate-fade">
+            {foundText}
+          </span>
+        )}
       </p>
       <Loaded
         when={!query.isPending}
@@ -57,19 +67,32 @@ export function PagedResults<Item>({
         }
         className="flex flex-col gap-[inherit]"
       >
-        {query.isError && <QueryError error={query.error} onRetry={() => void query.refetch()} />}
-        {items?.length === 0 && (bare ? empty : <Card>{empty}</Card>)}
-        {items && items.length > 0 && (
-          <>
-            <Card variant="plain" className="overflow-hidden">
-              <section aria-label={listLabel} className={bare ? undefined : 'p-4 sm:p-6'}>
-                <Fragment key={page}>{children(items)}</Fragment>
-              </section>
-              <CardFooter>{pagination}</CardFooter>
-            </Card>
-            {footer}
-          </>
-        )}
+        <Swap state={view} sequential>
+          {view === 'error' ? (
+            <QueryError error={query.error} onRetry={() => void query.refetch()} />
+          ) : view === 'empty' ? (
+            bare ? (
+              empty
+            ) : (
+              <Card>{empty}</Card>
+            )
+          ) : (
+            items &&
+            items.length > 0 && (
+              <div className="flex flex-col gap-[inherit]">
+                <Card variant="plain" className="overflow-hidden">
+                  <section data-cascade aria-label={listLabel} className={bare ? undefined : 'p-4 sm:p-6'}>
+                    <Swap state={shown} sequential>
+                      <Fragment key={shown}>{children(items)}</Fragment>
+                    </Swap>
+                  </section>
+                  <CardFooter>{pagination}</CardFooter>
+                </Card>
+                {footer}
+              </div>
+            )
+          )}
+        </Swap>
       </Loaded>
     </>
   );

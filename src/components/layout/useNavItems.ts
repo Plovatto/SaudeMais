@@ -87,5 +87,5 @@ export function useNavItems(area: Area) {
     icon: area.fab.icon,
     active: navState(area, area.fab.path, pathname),
   };
-  return { menu, account, tabs: tabs.length < 4 ? [...tabs, ...account] : tabs, fab };
+  return { menu, account, tabs: tabs.length < 4 ? [...tabs, ...account.slice(0, 1)] : tabs, fab };
 }

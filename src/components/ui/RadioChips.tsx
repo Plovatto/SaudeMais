@@ -179,6 +179,7 @@ export interface CheckChipsProps<T extends string> {
   values: readonly T[];
   onValuesChange: (values: T[]) => void;
   error?: string | undefined;
+  hideLegend?: boolean;
   ref?: Ref<HTMLInputElement>;
 }
 
@@ -188,6 +189,7 @@ export function CheckChips<T extends string>({
   values,
   onValuesChange,
   error,
+  hideLegend = false,
   ref,
 }: CheckChipsProps<T>) {
   const toggle = (value: T) =>
@@ -197,7 +199,7 @@ export function CheckChips<T extends string>({
         .filter((item) => (item === value ? !values.includes(item) : values.includes(item))),
     );
   return (
-    <ChipGroup legend={legend} error={error}>
+    <ChipGroup legend={legend} error={error} hideLegend={hideLegend}>
       {(name, errorId) =>
         options.map((option, index) => (
           <Chip

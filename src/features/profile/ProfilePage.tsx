@@ -5,7 +5,7 @@ import { PageColumn } from '@components/layout/PageColumn';
 import { PageHeader } from '@components/layout/PageHeader';
 import { useAreaRole } from '@components/layout/route-handle';
 import { useSignOutConfirm } from '@components/layout/useSignOutConfirm';
-import { stagger, TabPanel, Tabs } from '@components/ui';
+import { TabPanel, Tabs } from '@components/ui';
 import { areas, TAB_PARAM } from '@constants/areas';
 import { useSearchParam } from '@hooks/useSearchParam';
 import { useCurrentUser } from '@lib/auth/useSession';
@@ -64,11 +64,9 @@ export function ProfilePage() {
           back
           backFallback={Area.base}
         />
-        <div className="flex flex-col gap-4 lg:gap-5">
-          <div className={stagger(0)}>
-            <ProfileHero user={user} role={role} onEdit={() => setPanel('edit')} />
-          </div>
-          <div className={stagger(1)}>
+        <div data-cascade className="flex flex-col gap-4 lg:gap-5">
+          <ProfileHero user={user} role={role} onEdit={() => setPanel('edit')} />
+          <div data-cascade>
             <Tabs<TabValue>
               id={TABS_ID}
               label={t('tabsLabel')}

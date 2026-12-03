@@ -2,11 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { LuFileText } from 'react-icons/lu';
-import { ListPlaceholder, ListRow, QueryError, SectionCard, staggerChildren, Swap } from '@components/ui';
+import { ListPlaceholder, ListRow, QueryError, SectionCard, Swap } from '@components/ui';
 import { tile } from '@components/ui/styles';
 import { examResultUrl } from '@constants/areas';
-import { useWaited } from '@hooks/useWaited';
-import { cx } from '@lib/cx';
 import { formatCivilDate } from '@lib/date';
 import { recentResultsQuery, type ResultSummary } from './patient-home-api';
 
@@ -16,13 +14,20 @@ function summaryText(t: TFunction<'patientHome'>, { summary }: ResultSummary): s
   return t('recent.off', { count: summary.outOfRange });
 }
 
+const RESULT_ROW_HEIGHT = 101;
+const RESULT_FLOOR_ROWS = 4;
+
 export function RecentResults() {
   const { t } = useTranslation('patientHome');
   const query = useQuery(recentResultsQuery);
   const items = query.data?.items;
-  const waited = useWaited(!query.isPending);
   return (
-    <SectionCard title={t('recent.title')} flush aria-busy={query.isPending}>
+    <SectionCard
+      title={t('recent.title')}
+      flush
+      floor={RESULT_FLOOR_ROWS * RESULT_ROW_HEIGHT}
+      aria-busy={query.isPending}
+    >
       <Swap
         state={
           query.isError && !items ? 'error' : items?.length ? 'list' : query.isPending ? 'loading' : 'empty'
@@ -31,7 +36,7 @@ export function RecentResults() {
         {query.isError && !items ? (
           <QueryError padded error={query.error} onRetry={() => void query.refetch()} />
         ) : items?.length ? (
-          <ul className={cx('divide-border divide-y', waited && staggerChildren('row'))}>
+          <ul data-cascade className="divide-border divide-y pb-2">
             {items.map((result) => (
               <li key={result.bookingId}>
                 <ListRow
@@ -48,7 +53,7 @@ export function RecentResults() {
             ))}
           </ul>
         ) : (
-          <ListPlaceholder pending={query.isPending} message={t('recent.empty')} />
+          <ListPlaceholder pending={query.isPending} message={t('recent.empty')} icon={<LuFileText />} />
         )}
       </Swap>
     </SectionCard>

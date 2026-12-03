@@ -3,8 +3,9 @@ import { useEffect, type RefObject } from 'react';
 export const LEVEL_ROW = 'level-row';
 
 const EXTRA = '--row-extra';
+const LEAD_HEIGHT = '--lead-height';
 const MAX_ROW_EXTRA = 12;
-const MAX_COLUMN_EXTRA = 64;
+const MAX_COLUMN_EXTRA = 96;
 
 export function rowExtra(gap: number, rows: number) {
   return gap > 0 && gap <= Math.min(MAX_COLUMN_EXTRA, rows * MAX_ROW_EXTRA) ? gap / rows : 0;
@@ -18,10 +19,19 @@ function measure(column: HTMLElement) {
   return { column, rows, applied, natural: column.offsetHeight - applied * rows };
 }
 
+function matchLead(first: HTMLElement, second: HTMLElement, sideBySide: boolean) {
+  const lead = first.firstElementChild;
+  const height = sideBySide && lead instanceof HTMLElement ? `${lead.offsetHeight}px` : '';
+  if (second.style.getPropertyValue(LEAD_HEIGHT) === height) return;
+  if (height) second.style.setProperty(LEAD_HEIGHT, height);
+  else second.style.removeProperty(LEAD_HEIGHT);
+}
+
 function level(first: HTMLElement, second: HTMLElement) {
   const sides = [measure(first), measure(second)] as const;
   const [short, tall] = sides[0].natural < sides[1].natural ? sides : [sides[1], sides[0]];
   const sideBySide = first.offsetTop === second.offsetTop;
+  matchLead(first, second, sideBySide);
   const extra = sideBySide ? rowExtra(tall.natural - short.natural, short.rows) : 0;
   tall.column.style.removeProperty(EXTRA);
   if (Math.abs(extra - short.applied) * short.rows <= 1) return;

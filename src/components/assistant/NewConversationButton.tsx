@@ -15,6 +15,7 @@ export function NewConversationButton({ conversation, onReset }: NewConversation
     <IconButton
       label={t('header.newConversation')}
       icon={<LuSquarePen />}
+      className="-me-2 [&_svg]:size-[19px] [&_svg]:translate-x-px [&_svg]:-translate-y-px"
       disabled={
         empty || conversation.resetting || conversation.sending || conversation.resolving !== undefined
       }

@@ -1,4 +1,4 @@
-import { useId, type ComponentProps, type ReactNode } from 'react';
+import { useId, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '@lib/cx';
 import { headerBar } from './styles';
@@ -12,6 +12,7 @@ export interface SectionCardProps extends Omit<ComponentProps<'section'>, 'title
   flush?: boolean;
   raised?: boolean;
   bare?: boolean;
+  floor?: number | undefined;
 }
 
 export function SectionCard({
@@ -23,6 +24,7 @@ export function SectionCard({
   flush = false,
   raised = false,
   bare = false,
+  floor,
   className,
   children,
   ...props
@@ -32,6 +34,7 @@ export function SectionCard({
   const hasAction = Boolean(action);
   return (
     <section
+      data-cascade="frame"
       aria-labelledby={titleId}
       className={cx(
         'flex min-w-0 flex-col',
@@ -88,9 +91,12 @@ export function SectionCard({
         )}
       </header>
       <div
-        className={
-          flush ? 'border-border flex-1 border-t' : 'flex flex-1 flex-col gap-4 px-4 pt-1 pb-5 lg:px-5'
-        }
+        data-cascade
+        className={cx(
+          flush ? 'border-border flex-1 border-t' : 'flex flex-1 flex-col gap-4 px-4 pt-1 pb-5 lg:px-5',
+          floor !== undefined && 'flex flex-col @min-[880px]/columns:min-h-(--floor)',
+        )}
+        style={floor === undefined ? undefined : ({ '--floor': `${floor}px` } as CSSProperties)}
       >
         {children}
       </div>

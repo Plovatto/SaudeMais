@@ -16,7 +16,7 @@ import {
   type ReportFormat,
 } from '@components/reports/reports-api';
 import { usePeriod } from '@components/reports/usePeriod';
-import { Button, Card, QueryError, Reveal, Skeleton, stagger, Swap, useToast } from '@components/ui';
+import { Button, Card, QueryError, Reveal, Skeleton, Swap, useToast } from '@components/ui';
 import { useLeaveSignal } from '@hooks/useLeaveSignal';
 import { ApiError } from '@lib/api/api-error';
 import { cx } from '@lib/cx';
@@ -155,6 +155,7 @@ export function AdminReportsPage() {
           )}
           {data && (
             <div
+              data-cascade
               aria-busy={query.isPlaceholderData}
               className={cx(
                 'flex flex-col gap-4 transition-opacity duration-(--duration-base) lg:gap-5',
@@ -165,7 +166,7 @@ export function AdminReportsPage() {
                 <NoBookings />
               ) : (
                 <>
-                  <div className={PANEL_GRID}>
+                  <div data-cascade className={PANEL_GRID}>
                     <ReportSummary
                       report={data}
                       insights={insights.data}
@@ -174,9 +175,9 @@ export function AdminReportsPage() {
                           <QueryError error={insights.error} onRetry={() => void insights.refetch()} />
                         ) : undefined
                       }
-                      className={cx(panelSpan.full, stagger(0))}
+                      className={panelSpan.full}
                     />
-                    <SeriesCard report={data} className={cx(panelSpan.full, stagger(1))} />
+                    <SeriesCard report={data} className={panelSpan.full} />
                     <ReportTables report={data} />
                   </div>
                   <Reveal value={!insights.isError || null} className="[--reveal-gap:--spacing(4)]">

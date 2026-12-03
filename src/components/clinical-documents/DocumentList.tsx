@@ -14,6 +14,7 @@ import {
   Reveal,
   Spinner,
   StatusChip,
+  Swap,
 } from '@components/ui';
 import { softTones } from '@components/ui/styles';
 import type { Page } from '@lib/api/page';
@@ -102,7 +103,7 @@ function DocumentRow({ document, viewer, downloading, onDownload, actions }: Doc
           label={held ? t('row.downloadHeld', { kind: kindName }) : t('row.download', { kind: kindName })}
           icon={downloading ? <Spinner /> : <LuDownload />}
           aria-busy={downloading || undefined}
-          disabled={held}
+          disabled={held || Boolean(revoked)}
           onClick={() => {
             if (!downloading) onDownload();
           }}
@@ -127,39 +128,48 @@ export function DocumentList({ query, viewer, page, onPageChange, empty, actions
   const { t } = useTranslation('documents');
   const { download, pendingId } = useDocumentDownload(viewer);
   const data = query.data;
+  const view = data ? (data.items.length === 0 ? 'empty' : 'list') : 'error';
   const totalPages = data ? Math.max(1, Math.ceil(data.total / DOCUMENTS_PAGE_SIZE)) : 1;
 
   return (
     <Loaded when={!query.isPending} fallback={<ListSkeleton />}>
-      {query.isError && !data && <QueryError error={query.error} onRetry={() => void query.refetch()} />}
-      {data?.items.length === 0 && <ListMessage>{empty}</ListMessage>}
-      {data && data.items.length > 0 && (
-        <div className="flex flex-col">
-          <AnimatedList
-            aria-label={t('section.listLabel')}
-            className="divide-border flex flex-col divide-y"
-            items={data.items}
-            getKey={(document) => document.id}
-            renderItem={(document) => (
-              <DocumentRow
-                document={document}
-                viewer={viewer}
-                downloading={pendingId === document.id}
-                onDownload={() => download(document)}
-                actions={actions?.(document)}
-              />
-            )}
-          />
-          <div className="border-border flex justify-end border-t pt-2">
-            <Pagination
-              page={page}
-              totalPages={totalPages}
-              onPageChange={onPageChange}
-              label={t('section.pagesLabel')}
+      <Swap state={view} sequential>
+        {view === 'error' && query.isError && (
+          <QueryError error={query.error} onRetry={() => void query.refetch()} />
+        )}
+        {view === 'empty' && <ListMessage>{empty}</ListMessage>}
+        {view === 'list' && data && (
+          <div className="flex flex-col">
+            <AnimatedList
+              aria-label={t('section.listLabel')}
+              className="divide-border flex flex-col divide-y"
+              items={data.items}
+              getKey={(document) => document.id}
+              renderItem={(document) => (
+                <DocumentRow
+                  document={document}
+                  viewer={viewer}
+                  downloading={pendingId === document.id}
+                  onDownload={() => download(document)}
+                  actions={actions?.(document)}
+                />
+              )}
             />
+            <Reveal value={totalPages} className="border-border border-t pt-2">
+              {(pages) => (
+                <div className="flex justify-end">
+                  <Pagination
+                    page={page}
+                    totalPages={pages}
+                    onPageChange={onPageChange}
+                    label={t('section.pagesLabel')}
+                  />
+                </div>
+              )}
+            </Reveal>
           </div>
-        </div>
-      )}
+        )}
+      </Swap>
     </Loaded>
   );
 }

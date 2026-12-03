@@ -27,7 +27,9 @@
     "allConfirmed": "Tudo confirmado",
     "allConfirmedHint": "Novos pedidos de consulta aparecem aqui.",
     "pendingRecords": "Registros pendentes",
-    "pendingRecordsPages": "Páginas dos registros pendentes"
+    "pendingRecordsPages": "Páginas dos registros pendentes",
+    "noPendingRecords": "Nenhum registro pendente",
+    "noPendingRecordsHint": "Consultas atendidas que aguardam registro aparecem aqui."
   },
   "queue": {
     "total": "{{total}} no total"
@@ -39,6 +41,19 @@
   },
   "agenda": {
     "title": "Agenda",
+    "found": {
+      "all_one": "{{count}} consulta de hoje em diante",
+      "all_other": "{{count}} consultas de hoje em diante",
+      "pending_one": "{{count}} consulta a confirmar",
+      "pending_other": "{{count}} consultas a confirmar",
+      "confirmed_one": "{{count}} consulta confirmada",
+      "confirmed_other": "{{count}} consultas confirmadas",
+      "awaiting_one": "{{count}} consulta com registro pendente",
+      "awaiting_other": "{{count}} consultas com registro pendente",
+      "history_one": "{{count}} consulta no histórico",
+      "history_other": "{{count}} consultas no histórico"
+    },
+    "foundSearch": "{{found}} para “{{search}}”",
     "weekSubtitle": "Consultas da semana.",
     "weekRange_zero": "{{count}} consultas de {{from}} a {{to}}",
     "weekRange_one": "{{count}} consulta de {{from}} a {{to}}",
@@ -74,7 +89,10 @@
     "navigate": "Navegar na agenda",
     "previous": "Semana anterior",
     "today": "Hoje",
-    "next": "Próxima semana"
+    "next": "Próxima semana",
+    "total_zero": "Nenhuma consulta nesta semana",
+    "total_one": "{{count}} consulta nesta semana",
+    "total_other": "{{count}} consultas nesta semana"
   },
   "detail": {
     "title": "Detalhes da consulta",
@@ -84,7 +102,13 @@
     "notes": "Observações do paciente",
     "decline": "Recusar",
     "cancel": "Cancelar consulta",
-    "results": "Ver exames do paciente"
+    "results": "Ver exames do paciente",
+    "sections": "Seções da consulta",
+    "tabs": {
+      "summary": "Resumo",
+      "record": "Registro",
+      "documents": "Documentos"
+    }
   },
   "cancel": {
     "declineTitle": "Recusar pedido?",
@@ -116,6 +140,7 @@
   "complete": {
     "title": "Concluir consulta",
     "description": "{{patient}}, {{date}}. Registre as medidas, a evolução, os exames e o retorno, se houver; todos os campos são opcionais.",
+    "body": "Medidas corporais",
     "pressure": "Pressão arterial",
     "systolic": "Sistólica (mmHg)",
     "diastolic": "Diastólica (mmHg)",

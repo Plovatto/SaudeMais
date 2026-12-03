@@ -42,17 +42,14 @@ const CAPABILITIES: Record<Role, Capability[]> = {
 export function AssistantWelcome({ role }: { role: Role }) {
   const { t } = useTranslation('assistant');
   return (
-    <div className="motion-safe:animate-rise flex flex-col gap-5">
+    <div data-cascade className="flex flex-col gap-6">
       <AssistantIntro heading={t('welcome.heading')} intro={t('welcome.intro')} />
-      <div className="flex flex-col gap-2">
+      <div data-cascade className="flex flex-col gap-2">
         <p className="text-text-muted text-xs font-semibold">{t('welcome.canDo')}</p>
-        <ul className="flex flex-col gap-2.5">
+        <ul data-cascade className="flex flex-col gap-2">
           {CAPABILITIES[role].map(({ key, icon }) => (
-            <li key={key} className="text-text flex items-center gap-3 text-sm">
-              <span
-                aria-hidden
-                className="text-role-text bg-surface-muted grid size-8 shrink-0 place-items-center rounded-[10px] [&_svg]:size-4"
-              >
+            <li key={key} className="text-text-secondary flex items-start gap-2.5 text-sm">
+              <span aria-hidden className="text-role-text mt-0.5 shrink-0 [&_svg]:size-4">
                 {icon}
               </span>
               {t(key)}

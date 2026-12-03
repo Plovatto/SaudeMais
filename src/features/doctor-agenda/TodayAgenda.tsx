@@ -1,7 +1,8 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { LuCalendarCheck } from 'react-icons/lu';
 import {
-  ListMessage,
+  ListPlaceholder,
   ListSkeleton,
   Loaded,
   QueryError,
@@ -25,6 +26,8 @@ const nearest = (items: readonly DoctorAppointment[], now: Date, limit: number) 
   return items.filter((item) => kept.has(item));
 };
 
+const TODAY_FLOOR = 260;
+
 export function TodayAgenda({ query, now }: TodayAgendaProps) {
   const { t } = useTranslation('doctorAgenda');
   const items = query.data;
@@ -33,6 +36,7 @@ export function TodayAgenda({ query, now }: TodayAgendaProps) {
     <SectionCard
       title={t('today.title')}
       flush
+      floor={TODAY_FLOOR}
       aria-busy={query.isPending}
       action={
         <>
@@ -45,12 +49,14 @@ export function TodayAgenda({ query, now }: TodayAgendaProps) {
         </>
       }
     >
-      <Loaded when={!query.isPending} fallback={<ListSkeleton />}>
+      <Loaded when={!query.isPending} fallback={<ListSkeleton />} className="flex flex-1 flex-col">
         <Swap state={query.isError && !items ? 'error' : items?.length === 0 ? 'empty' : 'list'}>
           {query.isError && !items && (
             <QueryError padded error={query.error} onRetry={() => void query.refetch()} />
           )}
-          {items?.length === 0 && <ListMessage>{t('today.empty')}</ListMessage>}
+          {items?.length === 0 && (
+            <ListPlaceholder pending={false} message={t('today.empty')} icon={<LuCalendarCheck />} />
+          )}
           {items && items.length > 0 && (
             <AgendaRows
               items={nearest(items, now, HOME_ROWS.doctor.today)}

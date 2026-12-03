@@ -48,7 +48,7 @@ describe('patient exams tracking', { timeout: 15_000 }, () => {
     expect(router.state.location.search).toBe('?etapa=pedidos');
     expect(await screen.findByText('Nada nesta etapa')).toBeVisible();
     expect(calls.at(-1)?.url.searchParams.get('status')).toBe('requested');
-    expect(calls.at(-1)?.url.searchParams.get('limit')).toBe('10');
+    expect(calls.at(-1)?.url.searchParams.get('limit')).toBe('5');
   });
 
   it('opens the results view from a resulted exam', async () => {

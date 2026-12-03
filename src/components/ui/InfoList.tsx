@@ -10,12 +10,13 @@ export interface InfoItem {
   value: ReactNode;
   hint?: ReactNode;
   boxed?: boolean;
+  changeKey?: string;
 }
 
 export function InfoList({ items, className }: { items: InfoItem[]; className?: string }) {
   return (
-    <dl className={cx('divide-border flex flex-col divide-y', className)}>
-      {items.map(({ key, icon, label, labelHidden = false, value, hint, boxed = true }) => (
+    <dl data-cascade className={cx('divide-border flex flex-col divide-y', className)}>
+      {items.map(({ key, icon, label, labelHidden = false, value, hint, boxed = true, changeKey }) => (
         <div
           key={key}
           className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 py-3 first:pt-0 last:pb-0"
@@ -32,8 +33,26 @@ export function InfoList({ items, className }: { items: InfoItem[]; className?: 
           >
             {icon}
           </dd>
-          <dd className="text-text col-start-2 text-sm font-semibold break-words">{value}</dd>
-          {hint && <dd className="text-text-secondary col-start-2 text-[0.8125rem]">{hint}</dd>}
+          <dd
+            key={`value-${changeKey ?? ''}`}
+            className={cx(
+              'text-text col-start-2 text-sm font-semibold break-words',
+              changeKey !== undefined && 'motion-safe:animate-rise',
+            )}
+          >
+            {value}
+          </dd>
+          {hint && (
+            <dd
+              key={`hint-${changeKey ?? ''}`}
+              className={cx(
+                'text-text-secondary col-start-2 text-[0.8125rem]',
+                changeKey !== undefined && 'motion-safe:animate-rise motion-safe:[animation-delay:60ms]',
+              )}
+            >
+              {hint}
+            </dd>
+          )}
         </div>
       ))}
     </dl>

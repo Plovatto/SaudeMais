@@ -5,6 +5,7 @@ import { i18n } from '@lib/i18n';
 
 export const whenItem = (startsAt: string): InfoItem => ({
   key: 'when',
+  changeKey: startsAt,
   icon: <LuCalendar />,
   label: i18n.t('booking:shared.whenTitle'),
   value: startsAt ? (

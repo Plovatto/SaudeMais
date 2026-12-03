@@ -84,11 +84,13 @@ export function ReportsAssistantSummary({ scope, period, locked, lockedHint }: R
             >
               {t('reports.summary.generate')}
             </Button>
-            {hint && (
-              <p id={hintId} className="text-text-muted text-xs">
-                {hint}
-              </p>
-            )}
+            <Reveal value={hint}>
+              {(text) => (
+                <p id={hintId} className="text-text-muted text-xs">
+                  {text}
+                </p>
+              )}
+            </Reveal>
           </div>
         )}
       </Swap>

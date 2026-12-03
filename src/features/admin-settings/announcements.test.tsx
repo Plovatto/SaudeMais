@@ -276,41 +276,33 @@ describe('admin announcements', { timeout: 15_000 }, () => {
     });
   });
 
-  it('edits the English translation of the title and body only', async () => {
+  it('edits the title in the interface language and sends only what changed', async () => {
     const { calls } = serve({
       [API]: () => ({
         status: 200,
         body: page([
           announcement('A', {
-            translations: { pt: { title: 'Comunicado A' }, en: { title: 'Notice A', body: 'Old text.' } },
-            staleTranslations: [{ locale: 'en', field: 'body' }],
+            translations: { pt: { title: 'Comunicado A', body: 'Texto novo.' } },
+            staleTranslations: [{ locale: 'pt', field: 'body' }],
           }),
         ]),
       }),
       [`${API}/A`]: () => ({ status: 200, body: announcement('A') }),
-      '/api/admin/translations/suggest': () => ({
-        status: 200,
-        body: { text: 'The system will be down on Saturday.', from: 'pt' },
-      }),
     });
     const { user } = renderApp(PATH);
     await user.click(await screen.findByRole('button', { name: 'Editar Comunicado A' }));
     const panel = within(await screen.findByRole('dialog', { name: 'Editar comunicado' }));
 
-    expect(panel.getByLabelText('Título (English)')).toHaveValue('Notice A');
-    expect(panel.getByLabelText('Mensagem (English)')).toHaveAccessibleDescription(
+    expect(panel.getByLabelText('Título')).toHaveValue('Comunicado A');
+    expect(panel.queryByLabelText(/\(English\)/)).not.toBeInTheDocument();
+    expect(panel.getByLabelText('Mensagem')).toHaveAccessibleDescription(
       'O texto original mudou depois desta tradução. Revise e salve de novo.',
     );
-    await user.click(panel.getByRole('button', { name: 'Sugerir tradução de Mensagem' }));
-    await waitFor(() =>
-      expect(panel.getByLabelText('Mensagem (English)')).toHaveValue('The system will be down on Saturday.'),
-    );
+    await user.type(panel.getByLabelText('Título'), ' B');
     await user.click(panel.getByRole('button', { name: 'Salvar' }));
 
     expect(await screen.findByText('Comunicado atualizado.')).toBeInTheDocument();
-    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({
-      translations: { en: { body: 'The system will be down on Saturday.' } },
-    });
+    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ title: 'Comunicado A B' });
   });
 
   it('puts a scheduled announcement on the air when the start is cleared and only saves real changes', async () => {

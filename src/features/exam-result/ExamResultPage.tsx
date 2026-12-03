@@ -19,14 +19,12 @@ import {
   SectionCard,
   Skeleton,
   Swap,
-  stagger,
   useToast,
 } from '@components/ui';
 import { PATIENT_PAST_PATH } from '@constants/areas';
 import { useLeaveSignal } from '@hooks/useLeaveSignal';
 import { ApiError } from '@lib/api/api-error';
 import { apiFetch } from '@lib/api/api-fetch';
-import { cx } from '@lib/cx';
 import { civilDateInSaoPaulo, formatCivilDate } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
@@ -124,25 +122,21 @@ export function ExamResultPage() {
             <>
               <ResultSummary items={current.items} />
               <ResultItems items={current.items} meta={meta} />
-              <div className={cx('-mt-3', stagger(3))}>
+              <div className="-mt-3">
                 <FormAlert tone="quiet" role="note" icon={<LuFileText />}>
                   {t('page.note')}
                 </FormAlert>
               </div>
             </>
           ) : (
-            <SectionCard title={t('report')} action={meta} className={stagger(0)}>
+            <SectionCard title={t('report')} action={meta}>
               <ReportText report={current.report ?? ''} />
               <ResultImages images={current.images} />
             </SectionCard>
           )}
         </Swap>
         <Reveal value={previous.length > 0 || null} className="[--reveal-gap:--spacing(6)]">
-          {() => (
-            <div className={stagger(4)}>
-              <PreviousVersions versions={previous} headingLevel={2} />
-            </div>
-          )}
+          {() => <PreviousVersions versions={previous} headingLevel={2} />}
         </Reveal>
       </div>
     </PageColumn>

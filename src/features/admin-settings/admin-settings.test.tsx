@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { stubMatchMedia } from '@/test/match-media';
-import { holdRequests, openTab, renderApp } from '@/test/render-app';
+import { openTab, renderApp } from '@/test/render-app';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
 import { i18n } from '@lib/i18n';
 import { MOTION_QUERY } from '@lib/motion';
@@ -69,15 +69,12 @@ describe('admin settings', () => {
       }),
       '/api/admin/units': () => ({ status: 200, body: page([unit()]) }),
     });
-    const { user, router } = renderApp('/admin/configuracoes');
+    const { user, router } = renderApp('/admin/configuracoes/catalogo');
 
     expect(await screen.findByText('Especialidade 1')).toBeInTheDocument();
     expect(screen.getByText('CRN · consultas de 30 min')).toBeInTheDocument();
     expect(within(row('Especialidade 2')).getByText('Inativa')).toBeInTheDocument();
-    expect(await screen.findByText('Rua A, 1 · sem horário definido')).toBeInTheDocument();
-    for (const title of ['Unidades', 'Exames por unidade', 'Integrações', 'Agendamento', 'Tipos de exame']) {
-      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
-    }
+    expect(screen.getByRole('heading', { name: 'Tipos de exame' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Página 2' }));
 
@@ -89,7 +86,7 @@ describe('admin settings', () => {
     const { fetchMock } = serve({
       '/api/admin/specialties': () => ({ status: 200, body: page([specialty(1)], 45) }),
     });
-    const { router } = renderApp('/admin/configuracoes?pagina-especialidades=9');
+    const { router } = renderApp('/admin/configuracoes/catalogo?pagina-especialidades=9');
 
     await waitFor(() => expect(router.state.location.search).toBe('?pagina-especialidades=3'));
     expect(requestUrls(fetchMock).some((url) => url.includes('page=9'))).toBe(true);
@@ -133,10 +130,9 @@ describe('admin settings', () => {
   it('scrolls to a deep linked card again once the cards above it have loaded', async () => {
     const unitLoaded: boolean[] = [];
     vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
-      if (this.id === 'exames')
-        unitLoaded.push(screen.queryByText('Rua A, 1 · sem horário definido') !== null);
+      if (this.id === 'exames') unitLoaded.push(screen.queryByText('Especialidade 1') !== null);
     });
-    serve({ '/api/admin/units': () => ({ status: 200, body: page([unit()]) }) });
+    serve({ '/api/admin/specialties': () => ({ status: 200, body: page([specialty(1)]) }) });
     renderApp('/admin/configuracoes/exames');
 
     await waitFor(() => expect(unitLoaded.at(-1)).toBe(true));
@@ -145,10 +141,11 @@ describe('admin settings', () => {
 
   it('shows an empty state for a list without items', async () => {
     serve({});
-    renderApp('/admin/configuracoes');
+    const { user } = renderApp('/admin/configuracoes/catalogo');
 
     expect(await screen.findByText('Nenhum tipo de exame cadastrado.')).toBeInTheDocument();
-    expect(screen.getByText('Escolha uma unidade para ver os exames que ela faz.')).toBeInTheDocument();
+    await openTab(user, 'Unidades');
+    expect(await screen.findByText('Escolha uma unidade para ver os exames que ela faz.')).toBeInTheDocument();
   });
 
   it('validates a new exam type and sends empty preparation notes as null', async () => {
@@ -162,29 +159,29 @@ describe('admin settings', () => {
           : { status: 201, body: { id: 'e1', isActive: true, ...(body as object) } };
       },
     });
-    const { user } = renderApp('/admin/configuracoes');
+    const { user } = renderApp('/admin/configuracoes/catalogo');
     await user.click(await screen.findByRole('button', { name: 'Adicionar tipo de exame' }));
     const form = await findForm('Novo tipo de exame');
     const duration = within(form).getByLabelText('Duração (minutos)');
 
     await user.type(within(form).getByLabelText('Nome'), 'Hemograma');
-    await user.type(within(form).getByLabelText('Código'), 'Hemo-grama');
+    await user.type(within(form).getByLabelText('Código'), '1 Hemograma');
     await user.clear(duration);
     await user.type(duration, '17');
     await user.click(within(form).getByRole('button', { name: 'Salvar' }));
 
-    expect(await within(form).findByText(/Use letras minúsculas, números e _/)).toBeInTheDocument();
+    expect(await within(form).findByText(/Use letras, números e espaços, começando por letra/)).toBeInTheDocument();
     expect(within(form).getByText('Use múltiplos de 5 minutos.')).toBeInTheDocument();
 
     await user.clear(within(form).getByLabelText('Código'));
-    await user.type(within(form).getByLabelText('Código'), 'hemograma');
+    await user.type(within(form).getByLabelText('Código'), 'Hemo-grama');
     await user.clear(duration);
     await user.type(duration, '20');
     await user.click(within(form).getByRole('button', { name: 'Salvar' }));
 
     expect(await within(form).findByText('Já existe um tipo de exame com esse código.')).toBeInTheDocument();
     expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
-      code: 'hemograma',
+      code: 'hemo_grama',
       name: 'Hemograma',
       kind: 'lab',
       durationMin: 20,
@@ -206,7 +203,7 @@ describe('admin settings', () => {
             }
           : { status: 200, body: page([]) },
     });
-    const { user } = renderApp('/admin/configuracoes');
+    const { user } = renderApp('/admin/configuracoes/catalogo');
     await user.click(await screen.findByRole('button', { name: 'Adicionar especialidade' }));
     const form = await findForm('Nova especialidade');
 
@@ -247,7 +244,7 @@ describe('admin settings', () => {
           : { status: 200, body: specialty(1, { isActive: false }) };
       },
     });
-    const { user } = renderApp('/admin/configuracoes');
+    const { user } = renderApp('/admin/configuracoes/catalogo');
     await screen.findByText('Especialidade 1');
     await user.click(row('Especialidade 1'));
     const form = await findForm('Editar especialidade');
@@ -273,7 +270,7 @@ describe('admin settings', () => {
       '/api/admin/units': (method) =>
         method === 'POST' ? { status: 201, body: unit() } : { status: 200, body: page([]) },
     });
-    const { user } = renderApp('/admin/configuracoes');
+    const { user } = renderApp('/admin/configuracoes/unidades');
     await user.click(await screen.findByRole('button', { name: 'Adicionar unidade' }));
     const form = await findForm('Nova unidade');
 
@@ -318,7 +315,7 @@ describe('admin settings', () => {
         body: { message: 'Nome em uso.', code: 'NAME_TAKEN' },
       }),
     });
-    const { user } = renderApp('/admin/configuracoes');
+    const { user } = renderApp('/admin/configuracoes/unidades');
     await screen.findByText('Rua A, 1 · aberta 1 dia por semana');
     await user.click(row('Central'));
     const form = await findForm('Editar unidade');
@@ -532,7 +529,7 @@ describe('admin settings', () => {
         body: { message: 'Specialty not found.', code: 'NOT_FOUND' },
       }),
     });
-    const { user } = renderApp('/admin/configuracoes');
+    const { user } = renderApp('/admin/configuracoes/catalogo');
     await screen.findByText('Especialidade 1');
     await user.click(row('Especialidade 1'));
     const form = await findForm('Editar especialidade');
@@ -576,7 +573,7 @@ describe('admin settings', () => {
         body: { message: 'Inativo.', code: 'EXAM_TYPE_INACTIVE' },
       }),
     });
-    const { user, router } = renderApp('/admin/configuracoes');
+    const { user, router } = renderApp('/admin/configuracoes/unidades');
 
     await user.click(await screen.findByRole('button', { name: /^Unidade Escolha a unidade/ }));
     await user.click(await screen.findByRole('option', { name: /^Central/ }));
@@ -628,7 +625,7 @@ describe('admin settings', () => {
       '/api/admin/specialties': (method) =>
         method === 'POST' ? { status: 201, body: specialty(1) } : { status: 200, body: page([]) },
     });
-    const { user, queryClient } = renderApp('/admin/configuracoes');
+    const { user, queryClient } = renderApp('/admin/configuracoes/catalogo');
     queryClient.setQueryData(['catalog', 'active-specialties'], []);
     queryClient.setQueryData(['catalog', 'active-units', 'e1'], []);
     queryClient.setQueryData(['catalog', 'active-exam-types'], []);
@@ -652,7 +649,7 @@ describe('admin settings', () => {
           ? { status: 200, body: page([unit({ id: 'u51', name: 'Filial 51' })], 51, 2) }
           : { status: 200, body: page([unit()], 51) },
     });
-    const { user } = renderApp('/admin/configuracoes');
+    const { user } = renderApp('/admin/configuracoes/unidades');
 
     await user.click(await screen.findByRole('button', { name: /^Unidade Escolha a unidade/ }));
 
@@ -660,14 +657,14 @@ describe('admin settings', () => {
   });
 
   it.each([
-    ['specialty', 'Adicionar especialidade', 'Nova especialidade', 'Cardiologia', '/api/admin/specialties'],
-    ['unit', 'Adicionar unidade', 'Nova unidade', 'Filial', '/api/admin/units'],
-  ])('refreshes users and doctor schedules after saving a %s', async (_kind, add, formName, name, path) => {
+    ['specialty', 'catalogo', 'Adicionar especialidade', 'Nova especialidade', 'Cardiologia', '/api/admin/specialties'],
+    ['unit', 'unidades', 'Adicionar unidade', 'Nova unidade', 'Filial', '/api/admin/units'],
+  ])('refreshes users and doctor schedules after saving a %s', async (_kind, tab, add, formName, name, path) => {
     serve({
       [path]: (method) =>
         method === 'POST' ? { status: 201, body: unit() } : { status: 200, body: page([]) },
     });
-    const { user, queryClient } = renderApp('/admin/configuracoes');
+    const { user, queryClient } = renderApp(`/admin/configuracoes/${tab}`);
     queryClient.setQueryData(['admin-users', 'list', {}], []);
     queryClient.setQueryData(['doctor-schedule'], []);
     queryClient.setQueryData(['doctor-time-off'], []);
@@ -731,16 +728,10 @@ describe('admin settings in English', () => {
       }),
     });
     const { user } = renderApp('/admin/configuracoes');
-    await screen.findByText('Especialidade 1');
+    await screen.findByRole('tab', { name: 'Agendamento' });
     await act(() => i18n.changeLanguage('en'));
 
-    expect(await screen.findByText('CRN · 30-min appointments')).toBeInTheDocument();
-    expect(within(row('Especialidade 1')).getByText('Inactive')).toBeInTheDocument();
-    expect(screen.getByText('Rua A, 1 · open 1 day a week')).toBeInTheDocument();
-    expect(screen.getByText('Rua A, 1 · no hours set')).toBeInTheDocument();
-    for (const title of ['Specialties', 'Locations', 'Exams by location', 'Integrations', 'Scheduling']) {
-      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
-    }
+    expect(screen.getByRole('heading', { name: 'Scheduling' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Scheduling' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('How many days ahead the patient can book.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Open schedule/ })).toHaveTextContent('60 days');
@@ -750,6 +741,18 @@ describe('admin settings in English', () => {
     );
     expect(screen.getByRole('region', { name: 'Reminders' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Automatic completion/ })).not.toBeInTheDocument();
+
+    await openTab(user, 'Catalog');
+    expect(await screen.findByText('CRN · 30-min appointments')).toBeInTheDocument();
+    expect(within(row('Especialidade 1')).getByText('Inactive')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Specialties' })).toBeInTheDocument();
+
+    await openTab(user, 'Locations');
+    expect(await screen.findByText('Rua A, 1 · open 1 day a week')).toBeInTheDocument();
+    expect(screen.getByText('Rua A, 1 · no hours set')).toBeInTheDocument();
+    for (const title of ['Locations', 'Exams by location']) {
+      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+    }
     expect(screen.getByText('Choose a location to see the exams it offers.')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Add location' }));
@@ -762,7 +765,7 @@ describe('admin settings in English', () => {
 
   it('validates a new specialty in English', async () => {
     serve({});
-    const { user } = renderApp('/admin/configuracoes');
+    const { user } = renderApp('/admin/configuracoes/catalogo');
     await screen.findByRole('button', { name: 'Adicionar especialidade' });
     await act(() => i18n.changeLanguage('en'));
     await user.click(screen.getByRole('button', { name: 'Add specialty' }));
@@ -778,8 +781,6 @@ describe('admin settings in English', () => {
 });
 
 describe('catalog translations', () => {
-  const SUGGEST = '/api/admin/translations/suggest';
-
   const translatedSpecialty = (overrides: Record<string, unknown> = {}) =>
     specialty(1, {
       name: 'Cardiologia',
@@ -787,17 +788,12 @@ describe('catalog translations', () => {
       ...overrides,
     });
 
-  const openSpecialty = async (
-    body: ReturnType<typeof specialty>,
-    routes: Parameters<typeof serve>[0] = {},
-    english = false,
-  ) => {
+  const openSpecialty = async (body: ReturnType<typeof specialty>, english = false) => {
     const served = serve({
       '/api/admin/specialties': () => ({ status: 200, body: page([body]) }),
       '/api/admin/specialties/spec-1': () => ({ status: 200, body }),
-      ...routes,
     });
-    const rendered = renderApp('/admin/configuracoes');
+    const rendered = renderApp('/admin/configuracoes/catalogo');
     await screen.findByText(body.name);
     if (english) await act(() => i18n.changeLanguage('en'));
     await rendered.user.click(row(body.name, 'especialidades'));
@@ -812,145 +808,21 @@ describe('catalog translations', () => {
     await act(() => i18n.changeLanguage('pt'));
   });
 
-  it('shows the translation in the other language and flags a stale one', async () => {
-    const { form } = await openSpecialty(
-      translatedSpecialty({ staleTranslations: [{ locale: 'en', field: 'name' }] }),
-    );
+  it('fills the form with the text in the interface language and has no translation fields', async () => {
+    const { form } = await openSpecialty(translatedSpecialty({ name: 'Cardiology' }));
 
     expect(within(form).getByLabelText('Nome')).toHaveValue('Cardiologia');
-    expect(within(form).getByRole('group', { name: 'English' })).toBeInTheDocument();
-    expect(within(form).getByLabelText('Nome (English)')).toHaveValue('Cardiology');
-    expect(within(form).getByLabelText('Nome (English)')).toHaveAccessibleDescription(
-      'O texto original mudou depois desta tradução. Revise e salve de novo.',
-    );
-    expect(within(form).getByLabelText('Nome')).not.toHaveAccessibleDescription(/mudou/);
+    expect(within(form).queryByRole('group', { name: 'English' })).not.toBeInTheDocument();
+    expect(within(form).queryByLabelText(/\(English\)/)).not.toBeInTheDocument();
+    expect(within(form).queryByRole('button', { name: /^Sugerir tradução/ })).not.toBeInTheDocument();
   });
 
-  it('keeps a stale translation by sending the same text again', async () => {
-    const { user, form, calls } = await openSpecialty(
-      translatedSpecialty({ staleTranslations: [{ locale: 'en', field: 'name' }] }),
-    );
-    const save = within(form).getByRole('button', { name: 'Salvar' });
-    const field = within(form).getByLabelText('Nome (English)');
-
-    expect(save).toBeDisabled();
-    await user.click(within(form).getByRole('button', { name: 'Manter tradução de Nome' }));
-
-    expect(field).toHaveFocus();
-    expect(field).not.toHaveAccessibleDescription(/mudou/);
-    expect(within(form).queryByRole('button', { name: 'Manter tradução de Nome' })).not.toBeInTheDocument();
-    expect(save).toBeEnabled();
-    await user.click(save);
-
-    expect(await screen.findByText('Especialidade atualizada.')).toBeInTheDocument();
-    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({
-      translations: { en: { name: 'Cardiology' } },
-    });
-  });
-
-  it('fills the translation from the suggestion and sends only what changed', async () => {
-    const { user, form, calls } = await openSpecialty(specialty(1, { name: 'Cardiologia' }), {
-      [SUGGEST]: () => ({ status: 200, body: { text: 'Cardiology', from: 'pt' } }),
-    });
-    const field = within(form).getByLabelText('Nome (English)');
-
-    expect(field).toHaveValue('');
-    await user.click(within(form).getByRole('button', { name: 'Sugerir tradução de Nome' }));
-
-    await waitFor(() => expect(field).toHaveValue('Cardiology'));
-    expect(calls.find((call) => call.url.pathname === SUGGEST)?.body).toEqual({
-      text: 'Cardiologia',
-      from: 'pt',
-      to: 'en',
-    });
-    await user.click(within(form).getByRole('button', { name: 'Salvar' }));
-
-    expect(await screen.findByText('Especialidade atualizada.')).toBeInTheDocument();
-    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({
-      translations: { en: { name: 'Cardiology' } },
-    });
-  });
-
-  it('explains when no suggestion is available', async () => {
-    const { user, form } = await openSpecialty(specialty(1, { name: 'Cardiologia' }), {
-      [SUGGEST]: () => ({ status: 200, body: { text: null, from: null } }),
-    });
-
-    await user.click(within(form).getByRole('button', { name: 'Sugerir tradução de Nome' }));
-
-    expect(
-      await within(form).findByText('Nenhuma sugestão disponível agora. Escreva a tradução.'),
-    ).toBeInTheDocument();
-    expect(within(form).getByLabelText('Nome (English)')).toHaveValue('');
-  });
-
-  it('sends the changed exam fields with the cleared and edited translations', async () => {
-    const { calls } = serve({
-      '/api/admin/exam-types': () => ({
-        status: 200,
-        body: page([
-          {
-            ...examType('e1', 'Hemograma'),
-            preparationNotes: 'Jejum de 8 horas.',
-            translations: {
-              pt: { name: 'Hemograma', preparationNotes: 'Jejum de 8 horas.' },
-              en: { name: 'Blood count', preparationNotes: 'Fast for 8 hours.' },
-            },
-          },
-        ]),
-      }),
-      '/api/admin/exam-types/e1': () => ({ status: 200, body: examType('e1', 'Hemograma') }),
-    });
-    const { user } = renderApp('/admin/configuracoes');
-    await user.click(await screen.findByRole('button', { name: /^Hemograma/ }));
-    const form = await findForm('Editar tipo de exame');
-    const duration = within(form).getByLabelText('Duração (minutos)');
-
-    await user.clear(duration);
-    await user.type(duration, '20');
-    await user.clear(within(form).getByLabelText('Nome (English)'));
-    await user.clear(within(form).getByLabelText('Preparo (English)'));
-    await user.type(within(form).getByLabelText('Preparo (English)'), 'Fast for 12 hours.');
-    await user.click(within(form).getByRole('button', { name: 'Salvar' }));
-
-    expect(await screen.findByText('Tipo de exame atualizado.')).toBeInTheDocument();
-    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({
-      durationMin: 20,
-      translations: { en: { name: null, preparationNotes: 'Fast for 12 hours.' } },
-    });
-  });
-
-  it('edits the Portuguese original from the English interface', async () => {
-    const { user, form, calls } = await openSpecialty(translatedSpecialty({ name: 'Cardiology' }), {}, true);
+  it('saves a change made from the English interface for that language', async () => {
+    const { user, form, calls } = await openSpecialty(translatedSpecialty({ name: 'Cardiology' }), true);
 
     expect(within(form).getByLabelText('Name')).toHaveValue('Cardiology');
-    expect(within(form).getByRole('group', { name: 'Português (original)' })).toBeInTheDocument();
-    expect(within(form).getByRole('button', { name: 'Suggest translation for Name' })).toBeInTheDocument();
-    const original = within(form).getByLabelText('Name (Português)');
-    expect(original).toHaveValue('Cardiologia');
-    expect(original).toHaveAttribute('lang', 'pt-BR');
-
-    await user.type(original, ' Clínica');
+    await user.type(within(form).getByLabelText('Name'), ' Care');
     await user.click(within(form).getByRole('button', { name: 'Save' }));
-
-    expect(await screen.findByText('Specialty updated.')).toBeInTheDocument();
-    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({
-      translations: { pt: { name: 'Cardiologia Clínica' } },
-    });
-  });
-
-  it('reopens the form in the new language and saves for it', async () => {
-    const { user, form, calls } = await openSpecialty(translatedSpecialty());
-    expect(within(form).getByLabelText('Nome (English)')).toHaveValue('Cardiology');
-
-    await act(() => i18n.changeLanguage('en'));
-    const english = await findForm('Edit specialty');
-
-    expect(within(english).getByLabelText('Name')).toHaveValue('Cardiology');
-    expect(within(english).getByRole('group', { name: 'Português (original)' })).toBeInTheDocument();
-    expect(within(english).getByLabelText('Name (Português)')).toHaveValue('Cardiologia');
-    await user.type(within(english).getByLabelText('Name'), ' Care');
-    await user.click(within(english).getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText('Specialty updated.')).toBeInTheDocument();
     expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ name: 'Cardiology Care' });
@@ -966,62 +838,8 @@ describe('catalog translations', () => {
     expect(main).toHaveAccessibleDescription(
       'O texto original mudou depois desta tradução. Revise e salve de novo.',
     );
-    expect(within(form).getByRole('group', { name: 'English (original)' })).toBeInTheDocument();
     await user.type(main, ' Geral');
 
     expect(main).not.toHaveAccessibleDescription(/mudou/);
-  });
-
-  it('keeps what the admin typed when a suggestion arrives late', async () => {
-    const { user, form, fetchMock } = await openSpecialty(specialty(1, { name: 'Cardiologia' }), {
-      [SUGGEST]: () => ({ status: 200, body: { text: 'Cardiology', from: 'pt' } }),
-    });
-    const held = holdRequests(fetchMock, (path) => path === SUGGEST);
-    const field = within(form).getByLabelText('Nome (English)');
-
-    await user.click(within(form).getByRole('button', { name: 'Sugerir tradução de Nome' }));
-    await waitFor(() => expect(held).toHaveLength(1));
-    await user.type(field, 'Heart care');
-    act(() => held[0]?.release());
-
-    await waitFor(() =>
-      expect(within(form).getByRole('button', { name: 'Sugerir tradução de Nome' })).not.toHaveAttribute(
-        'aria-busy',
-      ),
-    );
-    expect(field).toHaveValue('Heart care');
-  });
-
-  it('clears and explains the translation of an emptied main text and does not send it', async () => {
-    const { calls } = serve({
-      '/api/admin/exam-types': () => ({
-        status: 200,
-        body: page([
-          {
-            ...examType('e1', 'Hemograma'),
-            preparationNotes: 'Jejum de 8 horas.',
-            translations: {
-              pt: { name: 'Hemograma', preparationNotes: 'Jejum de 8 horas.' },
-              en: { name: 'Blood count', preparationNotes: 'Fast for 8 hours.' },
-            },
-          },
-        ]),
-      }),
-      '/api/admin/exam-types/e1': () => ({ status: 200, body: examType('e1', 'Hemograma') }),
-    });
-    const { user } = renderApp('/admin/configuracoes');
-    await user.click(await screen.findByRole('button', { name: /^Hemograma/ }));
-    const form = await findForm('Editar tipo de exame');
-    const translated = within(form).getByLabelText('Preparo (English)');
-
-    await user.clear(within(form).getByLabelText('Preparo (opcional)'));
-
-    await waitFor(() => expect(translated).toHaveValue(''));
-    expect(translated).toBeDisabled();
-    expect(translated).toHaveAccessibleDescription('Preencha o texto principal antes de traduzir.');
-    await user.click(within(form).getByRole('button', { name: 'Salvar' }));
-
-    expect(await screen.findByText('Tipo de exame atualizado.')).toBeInTheDocument();
-    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ preparationNotes: null });
   });
 });

@@ -148,7 +148,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     expect(router.state.location.search).toBe('?aba=consultas');
     const consultas = screen.getByRole('tab', { name: 'Consultas' });
     expect(consultas).toHaveAttribute('aria-selected', 'true');
-    expect(await screen.findByText('2 consultas de hoje em diante')).toBeVisible();
+    expect(await screen.findByText('2 consultas de hoje em diante', { selector: 'span' })).toBeVisible();
     expect(screen.getByRole('tab', { name: 'Todas' })).toHaveAttribute('aria-selected', 'true');
     const all = listCalls(calls).at(-1)?.url.searchParams;
     expect(all?.get('tab')).toBe('all');
@@ -171,7 +171,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     const consultas = await screen.findByRole('tab', { name: 'Consultas' });
     expect(consultas).toHaveTextContent(/^Consultas$/);
     await user.click(consultas);
-    expect(await screen.findByText('2 consultas de hoje em diante')).toBeVisible();
+    expect(await screen.findByText('2 consultas de hoje em diante', { selector: 'span' })).toBeVisible();
   });
 
   it('opens the awaiting status from the URL', async () => {
@@ -372,7 +372,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     const { user } = renderApp(PENDING_URL);
 
     const scope = await openDetail(user);
-    const results = screen.getByText('1 consulta');
+    const results = (await screen.findByText('1 consulta a confirmar')).closest('p');
     await user.click(scope.getByRole('button', { name: /^Confirmar/ }));
 
     expect(await screen.findByText('Nenhuma consulta encontrada')).toBeVisible();
@@ -787,7 +787,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     });
     const { user } = renderApp(AWAITING_URL);
     const scope = await openDetail(user);
-    const results = screen.getByText('1 consulta');
+    const results = (await screen.findByText('1 consulta com registro pendente')).closest('p');
     await user.click(scope.getByRole('button', { name: /^Não compareceu/ }));
     await user.click(screen.getByRole('button', { name: 'Registrar falta' }));
     expect(await screen.findByText('Nenhuma consulta encontrada')).toBeVisible();
@@ -806,7 +806,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     });
     const { user } = renderApp(AWAITING_URL);
     const scope = await openDetail(user);
-    const results = screen.getByText('2 consultas');
+    const results = (await screen.findByText('2 consultas com registro pendente')).closest('p');
     await user.click(scope.getByRole('button', { name: /^Não compareceu/ }));
     await user.click(screen.getByRole('button', { name: 'Registrar falta' }));
     await waitFor(() =>
@@ -826,7 +826,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     });
     const { user } = renderApp(AWAITING_URL);
     const scope = await openDetail(user);
-    const results = screen.getByText('1 consulta');
+    const results = (await screen.findByText('1 consulta com registro pendente')).closest('p');
     await complete(user, scope);
     expect(await screen.findByText(STALE)).toBeVisible();
     expect(await screen.findByText('Nenhuma consulta encontrada')).toBeVisible();
@@ -931,7 +931,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     const { calls } = serve({ lists: { pending: [appointment('a1')] }, totals: { pending: 25 } });
     const { user, router } = renderApp(PENDING_URL);
 
-    expect(await screen.findByText('25 consultas')).toBeVisible();
+    expect(await screen.findByText('25 consultas a confirmar')).toBeVisible();
     const pages = screen.getByRole('navigation', { name: 'Paginação' });
     await user.click(within(pages).getByRole('button', { name: 'Página 2' }));
 

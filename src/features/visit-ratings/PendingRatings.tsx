@@ -2,23 +2,29 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuStar } from 'react-icons/lu';
 import { BookingRow } from '@components/bookings/BookingRow';
-import { AnimatedList, Reveal, SectionCard, StatusChip } from '@components/ui';
+import { AnimatedList, ListPlaceholder, SectionCard, StatusChip, Swap } from '@components/ui';
+import { HOME_ROWS } from '@constants/preview';
 import type { PatientBooking } from '@lib/api/models';
 import { RatingSheet } from './RatingSheet';
+
+const RATING_ROW_HEIGHT = 116;
 
 export function PendingRatings({ items }: { items: PatientBooking[] | undefined }) {
   const { t } = useTranslation('ratings');
   const [rating, setRating] = useState<PatientBooking | null>(null);
   return (
     <>
-      <Reveal
-        value={items?.length ? items : null}
-        className="[--reveal-gap:--spacing(4)] lg:[--reveal-gap:--spacing(5)]"
+      <SectionCard
+        title={t('card.title')}
+        description={t('card.description')}
+        flush
+        floor={HOME_ROWS.patient.ratings * RATING_ROW_HEIGHT}
+        aria-busy={items === undefined}
       >
-        {(pending) => (
-          <SectionCard title={t('card.title')} description={t('card.description')} flush>
+        <Swap state={items?.length ? 'list' : items ? 'empty' : 'loading'}>
+          {items?.length ? (
             <AnimatedList
-              items={pending}
+              items={items}
               getKey={(booking) => booking.id}
               appear={false}
               className="divide-border divide-y"
@@ -28,20 +34,18 @@ export function PendingRatings({ items }: { items: PatientBooking[] | undefined 
                   onSelect={() => setRating(booking)}
                   opensDialog
                   trailing={
-                    <StatusChip
-                      tone="warning"
-                      icon={<LuStar className="-translate-y-px" />}
-                      className="shrink-0"
-                    >
+                    <StatusChip tone="warning" icon={<LuStar />} className="shrink-0">
                       {t('card.rate')}
                     </StatusChip>
                   }
                 />
               )}
             />
-          </SectionCard>
-        )}
-      </Reveal>
+          ) : (
+            <ListPlaceholder pending={items === undefined} message={t('card.empty')} icon={<LuStar />} />
+          )}
+        </Swap>
+      </SectionCard>
       <RatingSheet booking={rating} onClose={() => setRating(null)} />
     </>
   );

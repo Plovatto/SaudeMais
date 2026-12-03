@@ -322,7 +322,7 @@ describe('notifications', { timeout: 15_000 }, () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Notificações' })).toBeVisible();
     expect(await region('Médico')).toBeVisible();
     await waitFor(() =>
-      expect(callsTo(calls, '/api/notifications').at(-1)?.url.searchParams.get('pageSize')).toBe('20'),
+      expect(callsTo(calls, '/api/notifications').at(-1)?.url.searchParams.get('pageSize')).toBe('8'),
     );
     expect(callsTo(calls, '/api/notifications').at(-1)?.url.searchParams.get('role')).toBe('doctor');
   });

@@ -32,6 +32,7 @@ import { BookingDetail } from './BookingDetail';
 import {
   activeCount,
   filterQuery,
+  foundText,
   normalizeFilters,
   NO_FILTERS,
   type BookingFilters,
@@ -84,7 +85,7 @@ export function PatientBookingsPage() {
   const counts = list.lastData?.counts;
   const valid = normalizeFilters(list.tab.scope, raw);
   const filtered = activeCount(valid) > 0 && !list.query.isPlaceholderData;
-  const found = (total: number) => t(filtered ? 'page.foundFiltered' : 'page.found', { count: total });
+  const found = (total: number) => foundText(list.tab.scope, valid, total);
   const applyFilters = (next: BookingFilters) => setParams(next, resetPageAnd(RESET_SELECTION));
   const clearFilters = () => {
     applyFilters(NO_FILTERS);
@@ -136,7 +137,7 @@ export function PatientBookingsPage() {
           </ButtonLink>
         }
       />
-      <div className="border-border flex items-end gap-3 border-b">
+      <div className="sm:border-border flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap sm:border-b">
         <Tabs<TabValue>
           id={TABS_ID}
           label={t('page.tabsLabel')}
@@ -148,7 +149,7 @@ export function PatientBookingsPage() {
           }))}
           value={list.tab.value}
           onValueChange={list.selectTab}
-          className="min-w-0 flex-1 border-b-0"
+          className="min-w-0 flex-1 max-sm:basis-full sm:shadow-none"
         />
         <BookingsFilter scope={list.tab.scope} filters={valid} onApply={applyFilters} />
       </div>
@@ -162,6 +163,7 @@ export function PatientBookingsPage() {
             bare
             listLabel={t('page.listLabel')}
             list={list}
+            viewKey={`${list.tab.value}|${valid.tipo}|${valid.status}`}
             found={found}
             resultsRef={results}
             empty={
@@ -192,7 +194,7 @@ export function PatientBookingsPage() {
           >
             {(items) => (
               <AnimatedList
-                key={`${list.tab.value}|${valid.tipo}|${valid.status}`}
+                appear={false}
                 items={monthRows(items)}
                 getKey={(row) => row.key}
                 className="divide-border divide-y"

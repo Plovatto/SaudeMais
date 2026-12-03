@@ -109,7 +109,7 @@
   },
   "doctor": {
     "sectionTitle": "Dados profissionais",
-    "hintEdit": "Especialidades com consultas futuras não podem ser removidas, e a unidade só muda sem consultas futuras.",
+    "registration": "Registro e unidade",
     "hintCreate": "Preencha os dados profissionais para dar o perfil de médico a esta conta.",
     "updated": "Perfil de médico atualizado.",
     "created": "{{name}} agora tem perfil de médico.",
@@ -123,7 +123,8 @@
       "uf": "UF",
       "ufPlaceholder": "UF",
       "unit": "Unidade",
-      "unitPlaceholder": "Escolha a unidade"
+      "unitPlaceholder": "Escolha a unidade",
+      "unitHintEdit": "Só muda quando não há consultas futuras."
     },
     "inactiveOption": "{{name}} (desativada)",
     "specialties": {
@@ -140,8 +141,9 @@
       "add": "Adicionar especialidade",
       "choose": "Escolha a especialidade",
       "limitReached": "Limite de especialidades atingido",
-      "hint": "A primeira é a principal. RQE opcional.",
-      "hintCouncil": "Só especialidades do {{council}}. A primeira é a principal. RQE opcional.",
+      "hint": "A primeira é a principal.",
+      "hintCouncil": "Só do {{council}}. A primeira é a principal.",
+      "lockedHint": "Com consultas futuras, não dá para remover.",
       "aboveLimit_one": "Tem {{count}}, acima do limite de {{limit}}. Mantém a atual, mas não pode adicionar.",
       "aboveLimit_other": "Tem {{count}}, acima do limite de {{limit}}. Mantém as atuais, mas não pode adicionar.",
       "moved": "{{name}} agora está na posição {{position}}.",

@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuHistory, LuPencil, LuPlus } from 'react-icons/lu';
+import { LuCalendarClock, LuFlaskConical, LuHistory, LuPencil, LuPlus } from 'react-icons/lu';
+import { DetailSection } from '@components/bookings/DetailSection';
 import { RecordStatusChip } from '@components/bookings/RecordStatusChip';
 import { Button, QueryError, Skeleton, StatusChip, Swap } from '@components/ui';
-import { overline } from '@components/ui/styles';
 import type { DoctorAppointment } from '@lib/api/models';
 import { formatDate, formatDateTime } from '@lib/date';
 import { visitRecordQuery, type VisitRecord } from './doctor-api';
@@ -29,13 +29,12 @@ function RecordBody({ record }: { record: VisitRecord }) {
       <NoteTextList note={record.note} />
       <AddendaList addenda={record.addenda} />
       {record.examRequests.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <h4 className={overline}>{t('record.exams')}</h4>
+        <DetailSection icon={<LuFlaskConical />} title={t('record.exams')}>
           <ul className="divide-border flex flex-col divide-y">
             {record.examRequests.map((request) => (
               <li
                 key={request.id}
-                className="flex items-start justify-between gap-3 py-2 first:pt-0 last:pb-0"
+                className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
               >
                 <span className="flex min-w-0 flex-col">
                   <span className="text-text text-sm font-semibold break-words">{request.examType.name}</span>
@@ -47,11 +46,10 @@ function RecordBody({ record }: { record: VisitRecord }) {
               </li>
             ))}
           </ul>
-        </div>
+        </DetailSection>
       )}
       {record.followUp && (
-        <div className="flex flex-col gap-2">
-          <h4 className={overline}>{t('record.followUp')}</h4>
+        <DetailSection icon={<LuCalendarClock />} title={t('record.followUp')}>
           <div className="flex items-start justify-between gap-3">
             <span className="flex min-w-0 flex-col">
               <span className="text-text text-sm font-semibold tabular-nums">
@@ -66,7 +64,7 @@ function RecordBody({ record }: { record: VisitRecord }) {
             </span>
             <RecordStatusChip status={record.followUp.status} />
           </div>
-        </div>
+        </DetailSection>
       )}
     </div>
   );
@@ -96,25 +94,18 @@ export function VisitRecordPanel({ appointment }: { appointment: DoctorAppointme
   const canEdit = Boolean(record?.canEdit && record.editableUntil);
   const hasHistory = Boolean(record?.note || record?.addenda.length);
   return (
-    <section
-      aria-labelledby={titleId}
-      aria-busy={query.isPending}
-      className="border-border flex flex-col gap-3 border-t pt-[18px]"
-    >
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex flex-wrap items-center gap-2">
-          <h3 id={titleId} className="text-text text-[0.9375rem] font-semibold">
-            {t('record.title')}
-          </h3>
-          {record?.note?.edited && <StatusChip tone="accent">{tAssessment('edited')}</StatusChip>}
-        </span>
+    <section aria-labelledby={titleId} aria-busy={query.isPending} className="flex flex-col gap-3">
+      <header className="flex flex-col items-start gap-2">
+        <h3 id={titleId} className="sr-only">
+          {t('record.title')}
+        </h3>
+        {record?.note?.edited && <StatusChip tone="accent">{tAssessment('edited')}</StatusChip>}
         {record && (
-          <span className="motion-safe:animate-fade flex flex-wrap items-center gap-2">
+          <span className="motion-safe:animate-fade grid w-full auto-cols-fr grid-flow-col gap-2">
             {hasHistory && (
               <Button
                 ref={historyRef}
-                variant="secondary"
-                size="sm"
+                variant="soft"
                 icon={<LuHistory />}
                 onClick={() => setPanel('history')}
               >
@@ -124,8 +115,7 @@ export function VisitRecordPanel({ appointment }: { appointment: DoctorAppointme
             {canEdit ? (
               <Button
                 ref={editRef}
-                variant="secondary"
-                size="sm"
+                variant="soft"
                 icon={<LuPencil />}
                 onClick={() => setEditing(record)}
                 aria-describedby={`${titleId}-until`}
@@ -133,17 +123,13 @@ export function VisitRecordPanel({ appointment }: { appointment: DoctorAppointme
                 {t('edit.action')}
               </Button>
             ) : record.canAddend ? (
-              <Button
-                ref={addendumRef}
-                variant="secondary"
-                size="sm"
-                icon={<LuPlus />}
-                onClick={() => setPanel('addendum')}
-              >
+              <Button ref={addendumRef} variant="soft" icon={<LuPlus />} onClick={() => setPanel('addendum')}>
                 {tAssessment('addendum.action')}
               </Button>
             ) : (
-              <StatusChip tone="neutral">{t('record.readOnly')}</StatusChip>
+              <StatusChip tone="neutral" className="justify-self-start">
+                {t('record.readOnly')}
+              </StatusChip>
             )}
           </span>
         )}

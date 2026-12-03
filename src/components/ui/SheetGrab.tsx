@@ -6,6 +6,7 @@ export function SheetGrab(props: ComponentProps<'div'>) {
   return (
     <div
       role="separator"
+      data-cascade="off"
       aria-orientation="horizontal"
       aria-label={t('sheet.resize')}
       aria-valuemin={0}

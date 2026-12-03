@@ -4,7 +4,7 @@ import { ClinicalListCard } from '@components/clinical-lists/ClinicalListCard';
 import { ProblemRow } from '@components/clinical-lists/ClinicalRows';
 import { AllergiesCard, MedicationsCard } from '@components/clinical-lists/ReportedListCards';
 import { PageHeader } from '@components/layout/PageHeader';
-import { Card, ListSkeleton, QueryError, stagger, Swap } from '@components/ui';
+import { Card, ListSkeleton, QueryError, Swap } from '@components/ui';
 import { queryKeys } from '@lib/query-keys';
 import { fetchMyHealth, myHealthApi } from './my-health-api';
 
@@ -22,9 +22,11 @@ export function MyHealthPage() {
       <PageHeader title={t('myHealth.title')} subtitle={t('myHealth.subtitle')} />
       <Swap state={data ? 'ready' : query.isError ? 'error' : 'loading'}>
         {data ? (
-          <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
+          <div
+            data-cascade
+            className="grid items-start gap-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-5"
+          >
             <AllergiesCard
-              className={stagger(0)}
               audience="patient"
               items={data.allergies.items}
               state={data.allergies.state}
@@ -32,14 +34,14 @@ export function MyHealthPage() {
               invalidate={INVALIDATE}
             />
             <MedicationsCard
-              className={stagger(1)}
+              className="lg:col-start-2 lg:row-span-2 lg:row-start-1"
               audience="patient"
               items={data.medications}
               api={myHealthApi}
               invalidate={INVALIDATE}
             />
             <ClinicalListCard
-              className={`${stagger(2)} lg:col-span-2`}
+              className="lg:col-start-1"
               title={t('myHealth.problems')}
               description={t('myHealth.problemsHint')}
               items={data.problems}

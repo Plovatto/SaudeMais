@@ -18,15 +18,7 @@
     "appointment": "Appointment",
     "exam": "Test",
     "withYou": "With you",
-    "records": "Encounter records",
     "badges": {
-      "note": "Clinical note",
-      "exams_one": "{{count}} test",
-      "exams_other": "{{count}} tests",
-      "followUp": "Follow-up",
-      "documents_one": "{{count}} document",
-      "documents_other": "{{count}} documents",
-      "metrics": "Measurements",
       "result": "Result"
     }
   },

@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { LuStar } from 'react-icons/lu';
+import { DetailSection } from '@components/bookings/DetailSection';
 import { Button, Reveal, StatusChip } from '@components/ui';
-import { overline } from '@components/ui/styles';
+import { quote } from '@components/ui/styles';
 import type { PatientBooking } from '@lib/api/models';
 import { formatLongDay } from '@lib/date';
 import { Stars } from './StarRating';
@@ -9,12 +10,7 @@ import { Stars } from './StarRating';
 function GivenRating({ rating }: { rating: NonNullable<PatientBooking['rating']> }) {
   const { t } = useTranslation('ratings');
   return (
-    <section
-      aria-label={t('detail.title')}
-      className="border-border flex flex-col gap-2.5 border-t pt-[18px]"
-    >
-      <p className={overline}>{t('detail.title')}</p>
-      <Stars score={rating.score} />
+    <DetailSection icon={<LuStar />} title={t('detail.title')} aside={<Stars score={rating.score} />}>
       {rating.tags.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
           {rating.tags.map((tag) => (
@@ -26,28 +22,20 @@ function GivenRating({ rating }: { rating: NonNullable<PatientBooking['rating']>
           ))}
         </ul>
       )}
-      {rating.comment && (
-        <p className="text-text-secondary text-sm break-words whitespace-pre-line">{rating.comment}</p>
-      )}
-    </section>
+      {rating.comment && <p className={quote}>{rating.comment}</p>}
+    </DetailSection>
   );
 }
 
 function RatePrompt({ booking, onRate }: { booking: PatientBooking; onRate: () => void }) {
   const { t } = useTranslation('ratings');
   return (
-    <section
-      aria-label={t('card.title')}
-      className="border-border bg-surface-muted rounded-tile flex flex-col gap-3 border p-4"
-    >
-      <div className="flex flex-col gap-0.5">
-        <p className="text-text text-[0.9375rem] font-semibold">{t('card.title')}</p>
-        <p className="text-text-secondary text-[0.8125rem]">
-          {booking.rateUntil
-            ? t('detail.until', { date: formatLongDay(booking.rateUntil) })
-            : t('detail.prompt')}
-        </p>
-      </div>
+    <DetailSection icon={<LuStar />} title={t('card.title')}>
+      <p className="text-text-secondary text-[0.8125rem]">
+        {booking.rateUntil
+          ? t('detail.until', { date: formatLongDay(booking.rateUntil) })
+          : t('detail.prompt')}
+      </p>
       <Button
         variant="secondary"
         icon={<LuStar />}
@@ -57,7 +45,7 @@ function RatePrompt({ booking, onRate }: { booking: PatientBooking; onRate: () =
       >
         {t('detail.rate')}
       </Button>
-    </section>
+    </DetailSection>
   );
 }
 

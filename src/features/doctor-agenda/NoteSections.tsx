@@ -1,6 +1,5 @@
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Note } from '@components/bookings/BookingDetails';
 import { AnimatedList, StatusChip } from '@components/ui';
 import { overline } from '@components/ui/styles';
 import type { NoteKey } from '@constants/visit-record';
@@ -15,13 +14,24 @@ type Diagnosis = NonNullable<VisitRecord['note']>['diagnoses'][number];
 
 type NoteContent = Partial<Record<NoteKey, string | null>> & { diagnoses?: Diagnosis[] };
 
+function NoteRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1 px-3.5 py-3">
+      <dt className="text-text-muted text-xs font-semibold">{label}</dt>
+      <dd className="text-text text-sm/relaxed break-words whitespace-pre-line">{children}</dd>
+    </div>
+  );
+}
+
 function DiagnosisCodes({ diagnoses }: { diagnoses: Diagnosis[] }) {
   const { t } = useTranslation('clinicalLists');
   return (
     <ul className="flex flex-col gap-1.5 whitespace-normal">
       {diagnoses.map(({ icd, verification }) => (
         <li key={icd.id} className="flex items-baseline gap-2">
-          <span className="text-role-text w-10 shrink-0 text-xs font-semibold tabular-nums">{icd.code}</span>
+          <span className="bg-role-soft text-role-text rounded-field shrink-0 px-1.5 py-0.5 text-xs font-semibold tabular-nums">
+            {icd.code}
+          </span>
           <span className="flex min-w-0 flex-col items-start gap-1">
             <span className={cx(verification === 'hypothesis' && 'italic')}>{icd.name}</span>
             {verification === 'hypothesis' && (
@@ -40,16 +50,16 @@ export function NoteTextList({ note }: { note: NoteContent | null | undefined })
   const diagnoses = note?.diagnoses ?? [];
   if (notes.length === 0) return null;
   const codes = diagnoses.length > 0 && (
-    <Note key="diagnoses" label={t('visitAssessment:diagnoses.title')}>
+    <NoteRow key="diagnoses" label={t('visitAssessment:diagnoses.title')}>
       <DiagnosisCodes diagnoses={diagnoses} />
-    </Note>
+    </NoteRow>
   );
   const after = notes.some(({ key }) => key === 'assessment') ? 'assessment' : null;
   return (
-    <dl className="flex flex-col gap-2">
+    <dl className="border-border bg-surface rounded-tile divide-border flex flex-col divide-y border">
       {notes.map(({ key, text }) => (
         <Fragment key={key}>
-          <Note label={t(`note.${key}`)}>{text}</Note>
+          <NoteRow label={t(`note.${key}`)}>{text}</NoteRow>
           {key === after && codes}
         </Fragment>
       ))}

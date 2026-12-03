@@ -55,13 +55,13 @@ export function PageHeader({
           <PageTitle>{title}</PageTitle>
         </Morph>
         {subtitle && (
-          <p className="text-text-muted mt-0.5 line-clamp-1 text-[0.8125rem] lg:mt-1 lg:line-clamp-none lg:text-sm lg:leading-normal">
+          <p className="text-text-muted mt-0.5 line-clamp-2 text-[0.8125rem] text-pretty lg:mt-1 lg:line-clamp-none lg:text-sm lg:leading-normal">
             {subtitle}
           </p>
         )}
       </div>
       {action && (
-        <div className="flex shrink-0 gap-2 max-lg:basis-full max-lg:not-has-[>:not(.max-lg:hidden)]:hidden max-lg:[&_svg]:size-[18px] max-lg:[&>*]:min-h-[50px] max-lg:[&>*]:flex-1 max-lg:[&>*]:rounded-[14px] max-lg:[&>*]:text-[0.9375rem]">
+        <div className="flex shrink-0 gap-2 max-lg:basis-full max-lg:flex-wrap max-lg:not-has-[>:not(.max-lg:hidden)]:hidden max-lg:[&_svg]:size-[18px] max-lg:[&>*]:min-h-[50px] max-lg:[&>*]:flex-1 max-lg:[&>*]:rounded-[14px] max-lg:[&>*]:text-[0.9375rem]">
           {action}
         </div>
       )}

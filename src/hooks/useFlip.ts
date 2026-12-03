@@ -52,7 +52,7 @@ export function useFlip(
       if (Math.abs(delta) < 1 || !visible) return;
       const animation = item.animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], {
         duration: MOTION_MS.base,
-        easing: MOTION_EASE.inOut,
+        easing: MOTION_EASE.out,
         composite: 'add',
       });
       slides.current.set(item, { animation, delta });

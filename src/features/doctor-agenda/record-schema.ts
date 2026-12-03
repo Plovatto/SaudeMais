@@ -82,6 +82,8 @@ export const NOTE_LIMITS = {
 
 export const STEPS = ['metrics', 'note', 'exams', 'followUp'] as const;
 
+export type StepName = (typeof STEPS)[number];
+
 export const PRIVATE_NOTE_KEYS = NOTE_KEYS.filter((key) => key !== 'patientInstructions');
 
 export const REQUEST_NOTE_MAX = 500;

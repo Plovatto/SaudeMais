@@ -59,7 +59,7 @@ export function DiagnosesField({ value, onChange, error, inputRef }: DiagnosesFi
         items={value}
         getKey={(item) => item.icd.id}
         appear={false}
-        className="flex flex-col gap-2"
+        className="flex flex-col gap-2 empty:hidden"
         aria-label={t('diagnoses.list')}
         renderItem={(item) => (
           <IcdCodeTile

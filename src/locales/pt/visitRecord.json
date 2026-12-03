@@ -1,8 +1,6 @@
 {
   "steps": {
-    "done": "(concluída)",
     "label": "Etapas do registro",
-    "progress": "Etapa {{current}} de {{total}}: {{name}}",
     "metrics": "Medidas",
     "note": "Evolução",
     "exams": "Exames",
@@ -18,11 +16,17 @@
     "assessment": "Avaliação",
     "plan": "Conduta",
     "patientInstructions": "Orientações ao paciente",
+    "privateTitle": "Registro clínico",
     "privateHint": "Queixa, achados, avaliação e conduta ficam só para médicos.",
+    "patientTitle": "Para o paciente",
     "instructionsHint": "O paciente vê este texto no agendamento."
   },
   "exams": {
     "legend": "Exames do catálogo",
+    "requested": "Exames pedidos",
+    "search": "Buscar exame no catálogo",
+    "noMatch": "Nenhum exame encontrado.",
+    "remove": "Remover {{exam}}",
     "loading": "Carregando os exames do catálogo.",
     "noteLabel": "Observação para {{exam}}",
     "notePlaceholder": "Ex.: em jejum de 8 horas",
@@ -32,6 +36,8 @@
     "limit": "Limite de {{max}} exames por consulta."
   },
   "followUp": {
+    "title": "Retorno",
+    "hint": "Escolha em quanto tempo o paciente deve voltar.",
     "legend": "Retorno em",
     "none": "Sem retorno",
     "days_one": "{{count}} dia",
@@ -84,7 +90,8 @@
     "overdue": "Prazo venceu em {{date}}",
     "bookExam": "Agendar exame",
     "bookFollowUp": "Agendar retorno",
-    "pagination": "Páginas dos cuidados pendentes"
+    "pagination": "Páginas dos cuidados pendentes",
+    "empty": "Nenhum cuidado pendente"
   },
   "instructions": {
     "title": "Orientações do médico"

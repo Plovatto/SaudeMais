@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { closeAnimated } from '@lib/close-animated';
+import { MOTION_EASE, MOTION_MS, motionAllowed } from '@lib/motion';
 
 export const SHEET_QUERY = '(width < 40rem)';
 
@@ -19,6 +20,7 @@ const TAP_DISTANCE = 5;
 const SNAP_RATIO = 0.35;
 const COLLAPSED_RATIO = 0.73;
 const PICKER_RATIO = 0.7;
+const TALL_RATIO = 0.86;
 
 interface Limits {
   min: number;
@@ -73,9 +75,17 @@ interface SheetDragOptions {
   present: boolean;
   dismissible: boolean;
   picker?: boolean;
+  tall?: boolean;
 }
 
-export function useSheetDrag({ dialogRef, active, present, dismissible, picker = false }: SheetDragOptions) {
+export function useSheetDrag({
+  dialogRef,
+  active,
+  present,
+  dismissible,
+  picker = false,
+  tall = false,
+}: SheetDragOptions) {
   const { t } = useTranslation('common');
   const [full, setFull] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -98,7 +108,7 @@ export function useSheetDrag({ dialogRef, active, present, dismissible, picker =
   const refresh = useEffectEvent(() => {
     const dialog = dialogRef.current;
     if (!dialog || drag.current) return;
-    limits.current = measure(dialog, full, picker ? PICKER_RATIO : COLLAPSED_RATIO);
+    limits.current = measure(dialog, full, picker ? PICKER_RATIO : tall ? TALL_RATIO : COLLAPSED_RATIO);
     const grows = canGrow();
     const stillFull = full && grows;
     dialog.dataset.grow = String(grows);
@@ -136,12 +146,16 @@ export function useSheetDrag({ dialogRef, active, present, dismissible, picker =
   }, [present, dialogRef]);
 
   const settle = (dialog: HTMLElement, target: boolean) => {
-    if (!dialog.style.height) {
-      dialog.style.height = `${dialog.offsetHeight}px`;
-      dialog.getBoundingClientRect();
-    }
+    const from = { height: `${dialog.offsetHeight}px`, transform: dialog.style.transform || 'none' };
+    const height = `${target ? limits.current.max : limits.current.min}px`;
     dialog.style.transform = '';
-    dialog.style.height = `${target ? limits.current.max : limits.current.min}px`;
+    dialog.style.height = height;
+    if (motionAllowed() && typeof dialog.animate === 'function' && from.height !== height) {
+      dialog.animate([from, { height, transform: 'none' }], {
+        duration: MOTION_MS.slow,
+        easing: MOTION_EASE.sheet,
+      });
+    }
     setFull(target);
   };
 

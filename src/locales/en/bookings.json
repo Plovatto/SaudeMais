@@ -38,17 +38,16 @@
       "appointment": "Appointments",
       "exam": "Exams"
     },
-    "button": "Filter",
-    "ariaAll": "Filter, all",
-    "ariaActive_one": "Filter, filters: {{count}} active",
-    "ariaActive_other": "Filter, filters: {{count}} active",
-    "title": "Filter bookings",
     "type": "Type",
-    "status": "Status",
-    "clear": "Clear",
-    "apply": "Apply"
+    "status": "Status"
   },
   "detail": {
+    "sections": "Booking sections",
+    "tabs": {
+      "summary": "Summary",
+      "visit": "Visit",
+      "documents": "Documents"
+    },
     "when": "When",
     "where": "Where",
     "unitPhone": "Unit phone",
@@ -105,8 +104,12 @@
     },
     "found_one": "{{count}} booking",
     "found_other": "{{count}} bookings",
-    "foundFiltered_one": "{{count}} booking matching these filters",
-    "foundFiltered_other": "{{count}} bookings matching these filters",
+    "foundKind_one": "{{count}} booking for {{kind}}",
+    "foundKind_other": "{{count}} bookings for {{kind}}",
+    "foundStatus_one": "{{count}} booking with status {{status}}",
+    "foundStatus_other": "{{count}} bookings with status {{status}}",
+    "foundKindStatus_one": "{{count}} booking for {{kind}} with status {{status}}",
+    "foundKindStatus_other": "{{count}} bookings for {{kind}} with status {{status}}",
     "filteredEmptyTitle": "No bookings match these filters",
     "filteredEmptyDescription": "Change or clear the filters to see other bookings.",
     "clearFilters": "Clear filters"

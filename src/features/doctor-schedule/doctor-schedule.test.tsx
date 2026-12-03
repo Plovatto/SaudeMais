@@ -125,7 +125,7 @@ describe('doctor schedule', { timeout: 15_000 }, () => {
     const days = screen
       .getAllByRole('heading', { level: 2 })
       .map((heading) => heading.textContent)
-      .filter((name) => name !== 'Consultas' && name !== 'Folgas e bloqueios');
+      .filter((name) => !['Consultas', 'Folgas e bloqueios', 'Unidade fechada'].includes(name ?? ''));
     expect(days).toEqual([
       'Segunda-feira',
       'Terça-feira',
@@ -978,14 +978,14 @@ describe('unit closures notice', { timeout: 15_000 }, () => {
     renderApp(PAGE);
 
     const card = await sectionOf('Unidade fechada');
-    const list = within(card.getByRole('list', { name: 'Próximos fechamentos da unidade' }));
+    const list = within(await card.findByRole('list', { name: 'Próximos fechamentos da unidade' }));
     expect(list.getByText('Reforma')).toBeInTheDocument();
     expect(list.getByText(/Manutenção · 24\/12 a 26\/12\/2026/)).toBeInTheDocument();
     expect(list.getByText(/Feriado · 01\/01\/2027 · Todas as unidades/)).toBeInTheDocument();
     expect(card.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('shows five closures at a time and keeps the others on the next page', async () => {
+  it('shows three closures at a time and keeps the others on the next pages', async () => {
     serve({
       extra: {
         '/api/doctor/closures': () => ({
@@ -1005,18 +1005,20 @@ describe('unit closures notice', { timeout: 15_000 }, () => {
     const { user } = renderApp(PAGE);
 
     const card = await sectionOf('Unidade fechada');
-    expect(card.getByText('Feriado 4')).toBeInTheDocument();
-    expect(card.queryByText('Feriado 5')).not.toBeInTheDocument();
-    await user.click(card.getByRole('button', { name: 'Página 2' }));
+    expect(await card.findByText('Feriado 2')).toBeInTheDocument();
+    expect(card.queryByText('Feriado 3')).not.toBeInTheDocument();
+    await user.click(card.getByRole('button', { name: 'Página 3' }));
 
     expect(await card.findByText('Feriado 6')).toBeInTheDocument();
+    expect(card.queryByText('Feriado 2')).not.toBeInTheDocument();
   });
 
-  it('stays hidden without closures', async () => {
+  it('shows the empty state without closures', async () => {
     serve({ extra: { '/api/doctor/closures': () => ({ status: 200, body: { items: [] } }) } });
     renderApp(PAGE);
 
-    await sectionOf('Segunda-feira');
-    expect(screen.queryByRole('heading', { name: 'Unidade fechada' })).not.toBeInTheDocument();
+    const card = await sectionOf('Unidade fechada');
+    expect(await card.findByText('Nenhum fechamento previsto')).toBeInTheDocument();
+    expect(card.queryByRole('list')).not.toBeInTheDocument();
   });
 });

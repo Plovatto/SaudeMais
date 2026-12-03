@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LuLock } from 'react-icons/lu';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { PageHeader } from '@components/layout/PageHeader';
-import { ButtonLink, Card, EmptyState, QueryError, stagger, Swap, TabPanel, Tabs } from '@components/ui';
+import { ButtonLink, Card, EmptyState, QueryError, Swap, TabPanel, Tabs } from '@components/ui';
 import { useCanonicalPathname } from '@hooks/useCanonicalPathname';
 import { doctorAgendaUrl } from '@constants/doctor-agenda';
 import {
@@ -88,11 +88,11 @@ export function PatientChartPage() {
             <QueryError error={summary.error} onRetry={() => void summary.refetch()} />
           </Card>
         ) : (
-          <div className="flex flex-col gap-4 lg:gap-5">
-            <div className={stagger(0)}>
+          <div data-cascade className="flex flex-col gap-4 lg:gap-5">
+            <div>
               <PatientHeader summary={summary.data} name={name ?? t('page.title')} />
             </div>
-            <div className={stagger(1)}>
+            <div>
               <AllergyBanner
                 summary={clinical.data}
                 failed={clinical.isError}
@@ -103,7 +103,7 @@ export function PatientChartPage() {
               />
             </div>
             <MetricTrends summary={summary.data} />
-            <div className={stagger(3)}>
+            <div>
               <Tabs<ChartTab>
                 id={TABS_ID}
                 label={t('tabs.label')}

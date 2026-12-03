@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from '@hooks/useMediaQuery';
 import { usePresence } from '@hooks/usePresence';
 import { SHEET_QUERY, useSheetDrag } from '@hooks/useSheetDrag';
-import { closeAnimated, stopClosing } from '@lib/close-animated';
+import { closeAnimated, enterContent, stopClosing } from '@lib/close-animated';
 import { cx } from '@lib/cx';
 import { canTakeFocus } from '@lib/focus';
 import { MOTION_MS } from '@lib/motion';
@@ -23,13 +23,15 @@ export interface DialogProps {
   tone?: 'role' | 'danger';
   bare?: boolean;
   centered?: boolean;
-  placement?: 'center' | 'side' | 'sheet' | 'drawer';
+  placement?: 'center' | 'side' | 'sheet' | 'drawer' | 'start';
   wide?: boolean | 'split';
   closeLabel?: string;
   dismissible?: boolean;
   picker?: boolean;
+  tall?: boolean;
   fallbackFocus?: RefObject<HTMLElement | null> | undefined;
   initialFocus?: RefObject<HTMLElement | null>;
+  className?: string | undefined;
   children?: ReactNode;
 }
 
@@ -54,8 +56,10 @@ export function Dialog({
   closeLabel,
   dismissible = true,
   picker = false,
+  tall = false,
   fallbackFocus,
   initialFocus,
+  className,
   children,
 }: DialogProps) {
   const { t } = useTranslation();
@@ -78,6 +82,7 @@ export function Dialog({
       returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       dialog.showModal();
       endViewTransition();
+      enterContent(dialog);
       initialFocus?.current?.focus();
     } else if (!open && dialog.open) {
       closingFromProp.current = true;
@@ -92,6 +97,7 @@ export function Dialog({
     present: presence.mounted && draggable,
     dismissible,
     picker,
+    tall,
   });
 
   const onDialogClose = useEffectEvent(() => {
@@ -142,9 +148,11 @@ export function Dialog({
         (placement === 'side' || placement === 'drawer') &&
           'max-w-lg lg:me-0 lg:h-dvh lg:max-h-dvh lg:w-full lg:rounded-e-none lg:border-y-0 lg:border-e-0',
         placement === 'drawer' && !wide && 'lg:max-w-[440px]',
-        wide &&
-          'motion-safe:transition-[max-width] motion-safe:duration-(--duration-base) motion-safe:ease-out sm:max-w-2xl lg:max-w-[760px]',
+        wide && 'sm:max-w-2xl lg:max-w-[760px]',
         wide === 'split' && 'lg:max-w-[1080px]',
+        placement === 'start' &&
+          'my-0 ms-0 me-auto h-dvh max-h-dvh w-[min(300px,calc(100%-3.5rem))] max-w-none rounded-none rounded-e-[22px] border-0 bg-transparent shadow-[8px_0_32px_-8px_rgb(0_0_0/0.35)]',
+        className,
       )}
     >
       {draggable && <SheetGrab {...sheet.grabProps} />}
@@ -173,13 +181,12 @@ export function Dialog({
                   className={cx(
                     'size-12 justify-center rounded-full text-[22px]',
                     softTones[tone === 'danger' ? 'danger' : 'info'],
-                    centered && 'motion-safe:animate-pop motion-safe:[animation-delay:var(--stagger-step)]',
                   )}
                 >
                   {icon}
                 </IconSlot>
               )}
-              <div className="flex flex-col gap-1">
+              <div data-cascade className="flex flex-col gap-1">
                 <h2 id={titleId} className="text-lg font-semibold">
                   {title}
                 </h2>

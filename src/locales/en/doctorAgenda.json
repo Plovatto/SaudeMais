@@ -27,7 +27,9 @@
     "allConfirmed": "All confirmed",
     "allConfirmedHint": "New appointment requests show up here.",
     "pendingRecords": "Pending records",
-    "pendingRecordsPages": "Pending records pages"
+    "pendingRecordsPages": "Pending records pages",
+    "noPendingRecords": "No pending records",
+    "noPendingRecordsHint": "Visits waiting for a record show up here."
   },
   "queue": {
     "total": "{{total}} in total"
@@ -39,6 +41,19 @@
   },
   "agenda": {
     "title": "Schedule",
+    "found": {
+      "all_one": "{{count}} appointment from today on",
+      "all_other": "{{count}} appointments from today on",
+      "pending_one": "{{count}} appointment to confirm",
+      "pending_other": "{{count}} appointments to confirm",
+      "confirmed_one": "{{count}} confirmed appointment",
+      "confirmed_other": "{{count}} confirmed appointments",
+      "awaiting_one": "{{count}} appointment awaiting a record",
+      "awaiting_other": "{{count}} appointments awaiting a record",
+      "history_one": "{{count}} appointment in history",
+      "history_other": "{{count}} appointments in history"
+    },
+    "foundSearch": "{{found}} matching “{{search}}”",
     "weekSubtitle": "Appointments of the week.",
     "weekRange_zero": "{{count}} appointments from {{from}} to {{to}}",
     "weekRange_one": "{{count}} appointment from {{from}} to {{to}}",
@@ -74,7 +89,10 @@
     "navigate": "Browse the agenda",
     "previous": "Previous week",
     "today": "Today",
-    "next": "Next week"
+    "next": "Next week",
+    "total_zero": "No appointments this week",
+    "total_one": "{{count}} appointment this week",
+    "total_other": "{{count}} appointments this week"
   },
   "detail": {
     "title": "Appointment details",
@@ -84,7 +102,13 @@
     "notes": "Patient's notes",
     "decline": "Decline",
     "cancel": "Cancel appointment",
-    "results": "View patient's test results"
+    "results": "View patient's test results",
+    "sections": "Appointment sections",
+    "tabs": {
+      "summary": "Summary",
+      "record": "Record",
+      "documents": "Documents"
+    }
   },
   "cancel": {
     "declineTitle": "Decline request?",
@@ -116,6 +140,7 @@
   "complete": {
     "title": "Complete appointment",
     "description": "{{patient}}, {{date}}. Record the measurements, the clinical note, the exams and the follow-up, if any; every field is optional.",
+    "body": "Body measurements",
     "pressure": "Blood pressure",
     "systolic": "Systolic (mmHg)",
     "diastolic": "Diastolic (mmHg)",

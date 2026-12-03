@@ -1,10 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { CloseButton, IconButton, Reveal, useToast } from '@components/ui';
 import type { Role } from '@constants/areas';
-import { usePresence } from '@hooks/usePresence';
 import { useScrolledPast } from '@hooks/useScrolledPast';
 import {
   dismissAnnouncement,
@@ -13,6 +12,7 @@ import {
 } from '@lib/api/announcements-api';
 import { focusMain } from '@lib/focus';
 import { errorMessage } from '@lib/messages/errors';
+import { cascade } from '@lib/cascade';
 import { MOTION_MS } from '@lib/motion';
 import { queryKeys } from '@lib/query-keys';
 import { AnnouncementCard } from './AnnouncementCard';
@@ -24,12 +24,6 @@ const pagerButton = 'size-8 lg:size-8 [&_svg]:size-4';
 
 type Direction = -1 | 0 | 1;
 
-const slides: Record<Direction, string | undefined> = {
-  [-1]: 'motion-safe:animate-nudge [--nudge:-8px]',
-  0: undefined,
-  1: 'motion-safe:animate-nudge [--nudge:8px]',
-};
-
 interface PagerProps {
   index: number;
   total: number;
@@ -39,14 +33,14 @@ interface PagerProps {
 function Pager({ index, total, onChange }: PagerProps) {
   const { t } = useTranslation('announcements');
   return (
-    <div className="-ms-2 mt-1 flex items-center gap-1">
+    <div className="motion-safe:animate-fade flex items-center">
       <IconButton
         label={t('banner.previous')}
         icon={<LuChevronLeft />}
         onClick={() => onChange((index - 1 + total) % total, -1)}
         className={pagerButton}
       />
-      <span className="text-text-muted min-w-12 text-center text-xs font-semibold tabular-nums">
+      <span className="text-text-muted min-w-10 text-center text-xs font-semibold tabular-nums">
         {t('banner.position', { index: index + 1, total })}
       </span>
       <IconButton
@@ -85,6 +79,16 @@ function useDismissAnnouncement(role: Role) {
   });
 }
 
+function CascadeIn({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => (ref.current ? cascade(ref.current, { start: MOTION_MS.fast }) : undefined), []);
+  return (
+    <div ref={ref} data-cascade>
+      {children}
+    </div>
+  );
+}
+
 export function AnnouncementBanner({ role }: { role: Role }) {
   const { t } = useTranslation('announcements');
   const [index, setIndex] = useState(0);
@@ -97,12 +101,8 @@ export function AnnouncementBanner({ role }: { role: Role }) {
   const visible = [...(query.data?.items ?? [])].sort((a, b) => RANK[a.severity] - RANK[b.severity]);
   const current = Math.min(index, visible.length - 1);
   const latest: VisibleAnnouncement | undefined = visible[current];
-  const [held, setHeld] = useState(latest);
-  if (latest && latest !== held) setHeld(latest);
-  const presence = usePresence(latest !== undefined, MOTION_MS.baseExit);
-  const announcement = latest ?? (presence.mounted ? held : undefined);
   const bannerRef = useRef<HTMLElement>(null);
-  const scrolledPast = useScrolledPast(bannerRef, announcement !== undefined);
+  const scrolledPast = useScrolledPast(bannerRef, latest !== undefined);
   const spoken =
     latest && `${ANNOUNCEMENT_SEVERITIES[latest.severity].label}: ${latest.title}. ${latest.body}`;
   const critical = latest?.severity === 'critical';
@@ -116,42 +116,45 @@ export function AnnouncementBanner({ role }: { role: Role }) {
       </div>
     </>
   );
-  if (!announcement) return live;
-
-  const dismiss = () => {
+  const dismiss = (id: string) => {
     setDirection(1);
-    dismissal.mutate(announcement.id);
+    dismissal.mutate(id);
     if (visible.length === 1) focusMain();
   };
   const page = (next: number, towards: Direction) => {
     setDirection(towards);
     setIndex(next);
   };
-  const slide = slides[direction];
 
   return (
     <>
       {live}
-      <section
-        ref={bannerRef}
-        data-vt={scrolledPast ? 'banner' : undefined}
-        aria-label={t('banner.label')}
-        className="motion-safe:animate-reveal-down mb-4 lg:mb-5 print:hidden"
-      >
-        <AnnouncementCard
-          announcement={announcement}
-          leaving={presence.leaving}
-          slide={slide}
-          footer={
-            <Reveal value={visible.length > 1 || null} className="[--reveal-gap:--spacing(0.5)]">
-              {() => <Pager index={current} total={visible.length} onChange={page} />}
-            </Reveal>
-          }
-          action={
-            <CloseButton label={t('banner.dismiss', { title: announcement.title })} onClick={dismiss} />
-          }
-        />
-      </section>
+      <Reveal value={latest} className="in-[main:has([data-page-column])]:max-w-page print:hidden">
+        {(announcement) => (
+          <section
+            ref={bannerRef}
+            data-vt={scrolledPast ? 'banner' : undefined}
+            aria-label={t('banner.label')}
+            className="pb-4 lg:pb-5"
+          >
+            <CascadeIn>
+              <AnnouncementCard
+                announcement={announcement}
+                direction={direction}
+                footer={
+                  visible.length > 1 && <Pager index={current} total={visible.length} onChange={page} />
+                }
+                action={
+                  <CloseButton
+                    label={t('banner.dismiss', { title: announcement.title })}
+                    onClick={() => dismiss(announcement.id)}
+                  />
+                }
+              />
+            </CascadeIn>
+          </section>
+        )}
+      </Reveal>
     </>
   );
 }

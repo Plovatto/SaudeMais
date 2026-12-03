@@ -2,7 +2,8 @@
   "card": {
     "title": "How was your visit?",
     "description": "Your rating helps the clinic take better care of you.",
-    "rate": "Rate"
+    "rate": "Rate",
+    "empty": "No visits to rate"
   },
   "stars": {
     "legend": "Your score",

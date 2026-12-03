@@ -1,7 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pagination, Reveal } from '@components/ui';
+import { LuCheck, LuClipboardCheck } from 'react-icons/lu';
+import { Pagination } from '@components/ui';
 import { AGENDA_TABS, doctorAgendaRecordUrl, doctorAgendaUrl } from '@constants/doctor-agenda';
 import { HOME_ROWS } from '@constants/preview';
 import { useToday } from '@hooks/useToday';
@@ -35,59 +36,64 @@ export function PendingRecords({ meta, decisions, className }: PendingRecordsPro
   const data = query.data;
   const lastPage = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE_SIZE));
   if (data && !query.isPlaceholderData && page > lastPage) setPage(lastPage);
+  const shownPage = data?.page ?? page;
 
   return (
-    <Reveal value={data && data.total > 0 ? data : null} className="[--reveal-gap:--spacing(4)]">
-      {(shown) => (
-        <div className={className}>
-          <AppointmentQueue
-            title={t('home.pendingRecords')}
-            total={shown.total}
-            items={shown.items}
-            listKey={String(shown.page)}
-            more={doctorAgendaUrl(AGENDA_TABS.awaiting)}
-            meta={meta}
-            link={(appointment) =>
-              doctorAgendaRecordUrl(
-                appointment.startsAt,
-                appointment.id,
-                (shown.page - 1) * PAGE_SIZE + shown.items.indexOf(appointment),
-                today,
-              )
-            }
-            badge="bg-warning-soft text-warning-text"
-            placeholder={null}
-            actions={(appointment) => (
-              <>
-                <DecisionButton
-                  decision={NO_SHOW}
-                  variant="secondary"
-                  icon={null}
-                  size="sm"
-                  appointment={appointment}
-                  {...decisions(appointment)}
-                />
-                <DecisionButton
-                  decision={COMPLETE}
-                  variant="primary"
-                  icon={null}
-                  size="sm"
-                  appointment={appointment}
-                  {...decisions(appointment)}
-                />
-              </>
-            )}
-            footer={
-              <Pagination
-                label={t('home.pendingRecordsPages')}
-                page={Math.min(page, lastPage)}
-                totalPages={lastPage}
-                onPageChange={setPage}
-              />
-            }
-          />
-        </div>
-      )}
-    </Reveal>
+    <div className={className}>
+      <AppointmentQueue
+        title={t('home.pendingRecords')}
+        total={data?.total}
+        items={data?.items}
+        listKey={String(shownPage)}
+        more={doctorAgendaUrl(AGENDA_TABS.awaiting)}
+        meta={meta}
+        link={(appointment) =>
+          doctorAgendaRecordUrl(
+            appointment.startsAt,
+            appointment.id,
+            (shownPage - 1) * PAGE_SIZE + (data?.items.indexOf(appointment) ?? 0),
+            today,
+          )
+        }
+        badge="bg-warning-soft text-warning-text"
+        rows={PAGE_SIZE}
+        paged
+        empty={{
+          icon: <LuClipboardCheck />,
+          title: t('home.noPendingRecords'),
+          description: t('home.noPendingRecordsHint'),
+        }}
+        failure={query.isError ? { error: query.error, onRetry: () => void query.refetch() } : undefined}
+        actions={(appointment) => (
+          <>
+            <DecisionButton
+              decision={NO_SHOW}
+              variant="danger-soft-outline"
+              size="sm"
+              appointment={appointment}
+              {...decisions(appointment)}
+            />
+            <DecisionButton
+              decision={COMPLETE}
+              variant="primary"
+              icon={<LuCheck />}
+              size="sm"
+              appointment={appointment}
+              {...decisions(appointment)}
+            />
+          </>
+        )}
+        footer={
+          lastPage > 1 && (
+            <Pagination
+              label={t('home.pendingRecordsPages')}
+              page={Math.min(page, lastPage)}
+              totalPages={lastPage}
+              onPageChange={setPage}
+            />
+          )
+        }
+      />
+    </div>
   );
 }

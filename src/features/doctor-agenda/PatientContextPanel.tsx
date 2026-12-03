@@ -1,14 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useEffectEvent, useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuClipboardList, LuLock, LuPanelRightClose, LuPanelRightOpen } from 'react-icons/lu';
 import { AllergyRow, MedicationRow, ProblemRow } from '@components/clinical-lists/ClinicalRows';
-import { Button, Drawer, DrawerBody, QueryError, Skeleton, Swap } from '@components/ui';
+import { IconButton, QueryError, Skeleton, Swap } from '@components/ui';
 import { overline } from '@components/ui/styles';
 import { fetchClinicalSummary, type ClinicalSummary } from '@features/patient-chart/clinical-api';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
+import { cascade } from '@lib/cascade';
 import { cx } from '@lib/cx';
 import { formatCivilDate } from '@lib/date';
+import { MOTION_MS } from '@lib/motion';
 import { queryKeys } from '@lib/query-keys';
 import { NoteTextList } from './NoteSections';
 
@@ -82,7 +84,7 @@ function SummarySections({ summary }: { summary: ClinicalSummary }) {
   const { t } = useTranslation('clinicalLists');
   const { allergies, problems, medications } = summary;
   return (
-    <div className="flex flex-col gap-5">
+    <div className="divide-border flex flex-col divide-y *:py-4 *:first:pt-0 *:last:pb-0">
       <ContextList
         title={t('allergies.title')}
         items={allergies.items}
@@ -136,17 +138,41 @@ export function PatientContextPanel({ patientId }: { patientId: string }) {
   );
 }
 
+function useOnChange(when: boolean, run: () => void | (() => void)) {
+  const first = useRef(true);
+  const latest = useEffectEvent(run);
+  useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return undefined;
+    }
+    return when ? latest() : undefined;
+  }, [when]);
+}
+
+function useFocusOnChange(ref: RefObject<HTMLElement | null>, when: boolean) {
+  useOnChange(when, () => ref.current?.focus());
+}
+
 export function PatientContextAside({
   id,
   open,
+  onToggle,
   patientId,
 }: {
   id: string;
   open: boolean;
+  onToggle: () => void;
   patientId: string;
 }) {
   const { t } = useTranslation('visitAssessment');
   const desktop = useMediaQuery(DESKTOP_QUERY);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useFocusOnChange(closeRef, open);
+  useOnChange(open, () =>
+    bodyRef.current ? cascade(bodyRef.current, { start: MOTION_MS.fast }) : undefined,
+  );
   if (!desktop) return null;
   return (
     <aside
@@ -158,9 +184,22 @@ export function PatientContextAside({
         open ? 'ms-6 w-[300px] opacity-100' : 'ms-0 w-0 opacity-0',
       )}
     >
-      <div className="border-border flex w-[300px] flex-col gap-4 border-s ps-6">
-        <h3 className="text-text text-[0.9375rem] font-semibold">{t('context.title')}</h3>
-        <PatientContextPanel patientId={patientId} />
+      <div className="border-border flex max-h-[calc(100dvh-8rem)] w-[300px] flex-col gap-3 border-s ps-6">
+        <div className="flex items-center gap-2">
+          <h3 className="text-text min-w-0 flex-1 text-[0.9375rem] font-semibold">{t('context.title')}</h3>
+          <IconButton
+            ref={closeRef}
+            label={t('context.hide')}
+            icon={<LuPanelRightClose />}
+            aria-expanded={open}
+            aria-controls={id}
+            onClick={onToggle}
+            className="size-9 lg:size-9"
+          />
+        </div>
+        <div ref={bodyRef} className="-me-3 [scrollbar-width:thin] overflow-y-auto overscroll-contain pe-3">
+          <PatientContextPanel patientId={patientId} />
+        </div>
       </div>
     </aside>
   );
@@ -170,48 +209,22 @@ export interface PatientContextToggleProps {
   asideId: string;
   open: boolean;
   onToggle: () => void;
-  patientId: string;
 }
 
-export function PatientContextToggle({ asideId, open, onToggle, patientId }: PatientContextToggleProps) {
+export function PatientContextToggle({ asideId, open, onToggle }: PatientContextToggleProps) {
   const { t } = useTranslation('visitAssessment');
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const [sheet, setSheet] = useState(false);
+  useFocusOnChange(buttonRef, desktop && !open);
+  if (desktop && open) return null;
   return (
-    <>
-      {desktop ? (
-        <Button
-          ref={buttonRef}
-          variant="ghost"
-          size="sm"
-          icon={open ? <LuPanelRightClose /> : <LuPanelRightOpen />}
-          aria-expanded={open}
-          aria-controls={asideId}
-          onClick={onToggle}
-        >
-          {t(open ? 'context.hide' : 'context.show')}
-        </Button>
-      ) : (
-        <Button
-          ref={buttonRef}
-          variant="ghost"
-          size="sm"
-          icon={<LuClipboardList />}
-          aria-haspopup="dialog"
-          onClick={() => setSheet(true)}
-        >
-          {t('context.open')}
-        </Button>
-      )}
-      <Drawer
-        open={sheet && !desktop}
-        onClose={() => setSheet(false)}
-        title={t('context.title')}
-        fallbackFocus={buttonRef}
-      >
-        <DrawerBody>{sheet && !desktop && <PatientContextPanel patientId={patientId} />}</DrawerBody>
-      </Drawer>
-    </>
+    <IconButton
+      ref={buttonRef}
+      label={t(open ? 'context.hide' : 'context.show')}
+      icon={desktop ? <LuPanelRightOpen /> : <LuClipboardList />}
+      {...(desktop ? { 'aria-expanded': open, 'aria-controls': asideId } : { 'aria-pressed': open })}
+      onClick={onToggle}
+      className={cx('size-9 lg:size-9', open && 'bg-role-soft text-role-text can-hover:bg-role-soft-strong')}
+    />
   );
 }

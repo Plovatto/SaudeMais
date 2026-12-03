@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LuHeart } from 'react-icons/lu';
-import { ScaleIcon, StatTile, stagger } from '@components/ui';
+import { ScaleIcon, StatTile } from '@components/ui';
 import { civilDateInSaoPaulo, formatAgo, formatDate } from '@lib/date';
 import { formatList } from '@lib/intl';
 import { formatMeasurement, formatPressure } from '@lib/number';
@@ -57,9 +57,9 @@ export function MetricTrends({ summary }: { summary: PatientSummary | undefined 
     },
   ];
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-4">
-      {tiles.map((tile, index) => (
-        <div key={tile.key} className={stagger(index + 1)}>
+    <div data-cascade className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-4">
+      {tiles.map((tile) => (
+        <div key={tile.key}>
           <StatTile
             label={tile.label}
             icon={tile.icon}

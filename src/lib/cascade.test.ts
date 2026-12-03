@@ -112,7 +112,10 @@ describe('cascade', () => {
   });
 
   it('caps the delay so long pages do not keep building up', () => {
-    const items = Array.from({ length: 12 }, (_, i) => `<p id="i${i}" data-top="${i * 10}"></p>`).join('');
+    const items = Array.from(
+      { length: CASCADE_STEPS + 6 },
+      (_, i) => `<p id="i${i}" data-top="${i * 10}"></p>`,
+    ).join('');
     cascade(mount(items));
     const last = animations.at(-1)?.options.delay;
     expect(last).toBe((CASCADE_STEPS - 1) * MOTION_MS.cascadeStep);

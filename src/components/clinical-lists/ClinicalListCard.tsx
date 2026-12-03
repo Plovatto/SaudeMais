@@ -33,7 +33,7 @@ export function ClinicalListCard<T>({
   return (
     <SectionCard flush {...card}>
       {before}
-      <ItemList items={shown} keyOf={keyOf} renderItem={renderItem} empty={empty} />
+      <ItemList cascade items={shown} keyOf={keyOf} renderItem={renderItem} empty={empty} />
       {after}
       {totalPages > 1 && (
         <CardFooter>

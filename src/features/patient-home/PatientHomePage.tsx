@@ -9,7 +9,7 @@ import { NextCard } from '@components/bookings/NextCard';
 import { HomeColumns } from '@components/layout/HomeColumns';
 import { PageTitle } from '@components/layout/PageTitle';
 import { HomeNotice } from '@components/notifications/LastNotification';
-import { QuickActions, stagger, StatusChip, type QuickAction } from '@components/ui';
+import { QuickActions, StatusChip, type QuickAction } from '@components/ui';
 import { areas, bookingUrl, PATIENT_BOOKINGS_PATH } from '@constants/areas';
 import { HOME_ROWS } from '@constants/preview';
 import type { PatientBooking } from '@lib/api/models';
@@ -95,31 +95,23 @@ export function PatientHomePage() {
       <HomeColumns
         main={
           <>
-            <div className={stagger(0)}>
-              <NextCard
-                label={t('nextLabel')}
-                query={nextQuery}
-                next={next && nextItem(next)}
-                empty={emptyNext(t, pendingCount)}
-              />
-            </div>
-            <div className={stagger(1)}>
-              <QuickActions label={t('quickLabel')} actions={quickActions(t)} />
-            </div>
-            <PendingCare className="[--reveal-gap:--spacing(4)] lg:[--reveal-gap:--spacing(5)]" />
-            <div className={stagger(2)}>
-              <LaterBookings items={query.data ? later : undefined} pending={query.isPending} />
-            </div>
+            <NextCard
+              label={t('nextLabel')}
+              query={nextQuery}
+              next={next && nextItem(next)}
+              empty={emptyNext(t, pendingCount)}
+            />
+            <QuickActions label={t('quickLabel')} actions={quickActions(t)} />
+            <PendingCare />
+            <LaterBookings items={query.data ? later : undefined} pending={query.isPending} />
           </>
         }
         side={
           <>
-            <div className={stagger(3)}>
-              <HealthSummary metrics={query.data?.metrics} />
+            <div data-cascade className="flex min-h-(--lead-height) flex-col">
+              <HealthSummary metrics={query.data?.metrics} className="flex-1" />
             </div>
-            <div className={stagger(4)}>
-              <RecentResults />
-            </div>
+            <RecentResults />
             <PendingRatings items={query.data?.pendingRatings.slice(0, HOME_ROWS.patient.ratings)} />
           </>
         }

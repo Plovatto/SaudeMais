@@ -95,7 +95,6 @@ export const queryKeys = {
     policy: ['catalog', 'policy'] as const,
     integrations: ['catalog', 'integrations'] as const,
     announcements: ['catalog', 'announcements'] as const,
-    glossary: ['catalog', 'glossary'] as const,
     closures: ['catalog', 'closures'] as const,
     holidays: (year: number) => ['catalog', 'closures', 'holidays', year] as const,
     activeSpecialties: ['catalog', 'active-specialties'] as const,

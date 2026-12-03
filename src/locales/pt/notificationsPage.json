@@ -20,6 +20,7 @@
   },
   "list": {
     "today": "Hoje",
+    "week": "Últimos 7 dias",
     "earlier": "Anteriores",
     "emptyTitle": "Nenhuma notificação",
     "emptyDescription": "Quando houver novidades, elas aparecem aqui."

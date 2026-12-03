@@ -74,6 +74,11 @@ const openDetail = async (user: User) => {
   return within(screen.getByRole('dialog', { name: 'Detalhes da consulta' }));
 };
 
+const openRecord = async (user: User, detail: Awaited<ReturnType<typeof openDetail>>) => {
+  await user.click(detail.getByRole('tab', { name: 'Registro' }));
+  return within(await detail.findByRole('region', { name: 'Registro do atendimento' }));
+};
+
 const completeCall = (calls: ApiCall[]) =>
   calls.find((call) => call.method === 'POST' && call.url.pathname === '/api/appointments/a1/complete');
 
@@ -86,8 +91,8 @@ describe('visit record', { timeout: 20_000 }, () => {
     const { user, queryClient } = renderApp(AWAITING_URL);
     queryClient.setQueryData(queryKeys.catalog.activeExamTypes, examTypes);
     const dialog = await openComplete(user, await openDetail(user));
-    const steps = dialog.getByRole('navigation', { name: 'Etapas do registro' });
-    expect(within(steps).getByRole('button', { name: 'Medidas' })).toHaveAttribute('aria-current', 'step');
+    const steps = dialog.getByRole('tablist', { name: 'Etapas do registro' });
+    expect(within(steps).getByRole('tab', { name: 'Medidas' })).toHaveAttribute('aria-selected', 'true');
 
     await user.click(dialog.getByRole('button', { name: 'Próximo' }));
     const complaint = await dialog.findByRole('textbox', { name: 'Queixa principal' });
@@ -130,10 +135,10 @@ describe('visit record', { timeout: 20_000 }, () => {
     const { user } = renderApp(AWAITING_URL);
     const dialog = await openComplete(user, await openDetail(user));
 
-    await user.click(dialog.getByRole('button', { name: 'Retorno' }));
+    await user.click(dialog.getByRole('tab', { name: 'Retorno' }));
     await user.click(await dialog.findByRole('radio', { name: 'Outro prazo' }));
     await user.type(await dialog.findByRole('textbox', { name: /^Prazo em dias/ }), '3');
-    await user.click(dialog.getByRole('button', { name: 'Medidas (concluída)' }));
+    await user.click(dialog.getByRole('tab', { name: 'Medidas' }));
     await user.click(dialog.getByRole('button', { name: 'Concluir consulta' }));
 
     const days = await dialog.findByRole('textbox', { name: /^Prazo em dias/ });
@@ -155,7 +160,7 @@ describe('visit record', { timeout: 20_000 }, () => {
     });
     const { user } = renderApp(AWAITING_URL);
     const dialog = await openComplete(user, await openDetail(user));
-    await user.click(dialog.getByRole('button', { name: 'Evolução' }));
+    await user.click(dialog.getByRole('tab', { name: 'Evolução' }));
 
     const search = await dialog.findByRole('combobox', { name: 'Diagnóstico (CID-10)' });
     await user.type(search, 'hiper');
@@ -205,7 +210,7 @@ describe('visit record', { timeout: 20_000 }, () => {
     });
     const { user } = renderApp(HISTORY_URL);
     const detail = await openDetail(user);
-    const section = within(await detail.findByRole('region', { name: 'Registro do atendimento' }));
+    const section = await openRecord(user, detail);
 
     expect(await section.findByText('Hipertensão essencial (primária)')).toBeVisible();
     await user.click(section.getByRole('button', { name: 'Editar evolução' }));
@@ -233,7 +238,7 @@ describe('visit record', { timeout: 20_000 }, () => {
     });
     const { user } = renderApp(HISTORY_URL);
     const detail = await openDetail(user);
-    const section = within(await detail.findByRole('region', { name: 'Registro do atendimento' }));
+    const section = await openRecord(user, detail);
 
     expect(await section.findByText('Dor de cabeça')).toBeVisible();
     expect(section.getByText('Hemograma')).toBeVisible();
@@ -258,7 +263,7 @@ describe('visit record', { timeout: 20_000 }, () => {
     });
     const { user } = renderApp(HISTORY_URL);
     const detail = await openDetail(user);
-    const section = within(await detail.findByRole('region', { name: 'Registro do atendimento' }));
+    const section = await openRecord(user, detail);
 
     expect(await section.findByText('Somente leitura')).toBeVisible();
     expect(section.queryByRole('button', { name: 'Editar evolução' })).not.toBeInTheDocument();
@@ -297,7 +302,7 @@ describe('visit record', { timeout: 20_000 }, () => {
     });
     const { user } = renderApp(HISTORY_URL);
     const detail = await openDetail(user);
-    const section = within(await detail.findByRole('region', { name: 'Registro do atendimento' }));
+    const section = await openRecord(user, detail);
 
     expect(await section.findByText('Editada')).toBeVisible();
     expect(section.getByText('Cefaleia tensional')).toBeVisible();
@@ -326,7 +331,7 @@ describe('visit record', { timeout: 20_000 }, () => {
     expect(section.getByText(/^Dra\. Helena Prado · /)).toBeVisible();
   });
 
-  it('opens the patient summary beside the record form', async () => {
+  it('opens the patient summary in place of the record form on small screens', async () => {
     serve({
       lists: { awaiting: [unrecorded('a1')] },
       routes: {
@@ -336,12 +341,15 @@ describe('visit record', { timeout: 20_000 }, () => {
     const { user } = renderApp(AWAITING_URL);
     const dialog = await openComplete(user, await openDetail(user));
 
-    await user.click(dialog.getByRole('button', { name: 'Resumo do paciente' }));
-    const summary = within(await screen.findByRole('dialog', { name: 'Resumo do paciente' }));
+    await user.click(dialog.getByRole('button', { name: 'Mostrar o resumo do paciente' }));
+    expect(dialog.getByRole('button', { name: 'Ocultar o resumo do paciente' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
 
-    expect(await summary.findByText('Dipirona')).toBeVisible();
-    expect(summary.getByText('Hipertensão essencial (primária)')).toBeVisible();
-    expect(summary.getByText('Losartana', { exact: false })).toBeVisible();
-    expect(summary.getByText('Dor no peito')).toBeVisible();
+    expect(await dialog.findByText('Dipirona')).toBeVisible();
+    expect(dialog.getByText('Hipertensão essencial (primária)')).toBeVisible();
+    expect(dialog.getByText('Losartana', { exact: false })).toBeVisible();
+    expect(dialog.getByText('Dor no peito')).toBeVisible();
   });
 });

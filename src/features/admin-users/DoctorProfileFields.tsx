@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { FormDropdown } from '@components/forms/FormFields';
+import { StepSection, stepStack } from '@components/forms/StepSection';
 import { FormAlert, Input, Reveal, Skeleton, Swap } from '@components/ui';
 import { UFS } from '@constants/ufs';
 import { errorMessage } from '@lib/messages/errors';
@@ -23,6 +24,7 @@ export interface DoctorProfileFieldsProps<T extends FieldValues> {
   registryNumberError: string | undefined;
   disabled?: boolean;
   autoFocus?: boolean;
+  editing?: boolean;
 }
 
 export function DoctorProfileFields<T extends FieldValues>({
@@ -33,6 +35,7 @@ export function DoctorProfileFields<T extends FieldValues>({
   registryNumberError,
   disabled = false,
   autoFocus = false,
+  editing = false,
 }: DoctorProfileFieldsProps<T>) {
   const { t } = useTranslation('adminUsers');
   const loading = catalog.loading && !catalog.error;
@@ -47,37 +50,50 @@ export function DoctorProfileFields<T extends FieldValues>({
         </div>
       ) : (
         <>
-          <SpecialtyListField {...specialties} catalog={catalog} disabled={locked} autoFocus={autoFocus} />
-          <div className="grid gap-5 sm:grid-cols-[1fr_8rem]">
-            <Input
-              label={
-                council ? t('doctor.fields.councilNumber', { council }) : t('doctor.fields.registryNumber')
-              }
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder={t('doctor.fields.registryPlaceholder')}
-              hint={council ? undefined : t('doctor.fields.registryHint')}
+          <div className={stepStack}>
+            <StepSection title={t('doctor.registration')}>
+              <div className="grid gap-5 sm:grid-cols-[1fr_8rem]">
+                <Input
+                  label={
+                    council
+                      ? t('doctor.fields.councilNumber', { council })
+                      : t('doctor.fields.registryNumber')
+                  }
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder={t('doctor.fields.registryPlaceholder')}
+                  hint={council ? undefined : t('doctor.fields.registryHint')}
+                  disabled={locked}
+                  error={registryNumberError}
+                  {...form.register(names.registryNumber)}
+                />
+                <FormDropdown
+                  control={form.control}
+                  name={names.registryUf}
+                  label={t('doctor.fields.uf')}
+                  placeholder={t('doctor.fields.ufPlaceholder')}
+                  options={UF_OPTIONS}
+                  disabled={locked}
+                />
+              </div>
+              <FormDropdown
+                control={form.control}
+                name={names.unitId}
+                label={t('doctor.fields.unit')}
+                hint={editing ? t('doctor.fields.unitHintEdit') : undefined}
+                placeholder={t('doctor.fields.unitPlaceholder')}
+                options={unitOptions}
+                disabled={locked}
+              />
+            </StepSection>
+            <SpecialtyListField
+              {...specialties}
+              catalog={catalog}
               disabled={locked}
-              error={registryNumberError}
-              {...form.register(names.registryNumber)}
-            />
-            <FormDropdown
-              control={form.control}
-              name={names.registryUf}
-              label={t('doctor.fields.uf')}
-              placeholder={t('doctor.fields.ufPlaceholder')}
-              options={UF_OPTIONS}
-              disabled={locked}
+              autoFocus={autoFocus}
+              editing={editing}
             />
           </div>
-          <FormDropdown
-            control={form.control}
-            name={names.unitId}
-            label={t('doctor.fields.unit')}
-            placeholder={t('doctor.fields.unitPlaceholder')}
-            options={unitOptions}
-            disabled={locked}
-          />
           <Reveal
             value={catalog.error && errorMessage(catalog.error)}
             className="[--reveal-gap:--spacing(4)]"

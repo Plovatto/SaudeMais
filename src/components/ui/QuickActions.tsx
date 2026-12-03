@@ -2,7 +2,7 @@ import type { IconType } from 'react-icons';
 import { LuArrowRight } from 'react-icons/lu';
 import { Link } from 'react-router';
 import { cx } from '@lib/cx';
-import { interactiveCard, lift, softTones } from './styles';
+import { hoverRing, interactiveCard, lift, sheenSweep, softTones } from './styles';
 
 export interface QuickAction {
   to: string;
@@ -19,17 +19,23 @@ export interface QuickActionsProps {
 
 export function QuickActions({ label, actions }: QuickActionsProps) {
   return (
-    <nav aria-label={label} className="@container">
-      <div className="grid grid-cols-2 gap-2.5 @min-[640px]:gap-4">
+    <nav data-cascade aria-label={label} className="@container">
+      <div data-cascade className="grid grid-cols-2 gap-2.5 @min-[640px]:gap-4">
         {actions.map(({ to, title, hint, icon: Icon, primary }) => (
           <Link
             key={to}
             to={to}
+            data-cascade="frame"
             className={cx(
               lift,
+              hoverRing,
               'group flex min-w-0 flex-col items-start gap-3 rounded-[18px] border p-4 @min-[640px]:flex-row @min-[640px]:items-center @min-[640px]:gap-4 @min-[640px]:px-[22px] @min-[640px]:py-5',
               primary
-                ? 'border-role-strong bg-role-strong text-on-role shadow-card can-hover:border-role-strong-hover can-hover:bg-role-strong-hover can-hover:shadow-raised'
+                ? cx(
+                    'border-role-strong bg-role-strong text-on-role shadow-card can-hover:border-role-strong-hover can-hover:bg-role-strong-hover',
+                    sheenSweep,
+                    'motion-safe:before:animate-sheen-once',
+                  )
                 : cx('border-border bg-surface text-text', interactiveCard),
             )}
           >
@@ -48,7 +54,7 @@ export function QuickActions({ label, actions }: QuickActionsProps) {
               <span
                 className={cx(
                   'text-xs/normal @min-[640px]:text-[0.8125rem]',
-                  primary ? 'text-on-role' : 'text-text-secondary',
+                  primary ? 'text-on-role/85' : 'text-text-secondary',
                 )}
               >
                 {hint}

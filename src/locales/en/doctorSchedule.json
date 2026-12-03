@@ -75,6 +75,7 @@
     "description": "Days with no open slots for patients.",
     "add": "Block",
     "addLabel": "Block a date",
+    "pages": "Time off pages",
     "listLabel": "Blocked dates",
     "noReason": "No reason given",
     "remove": "Remove block on {{day}}",

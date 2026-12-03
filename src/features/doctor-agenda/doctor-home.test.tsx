@@ -30,6 +30,12 @@ const patient = (id: string, fullName: string) => ({ id, fullName, phone: null }
 
 const region = (name: string) => screen.findByRole('region', { name });
 
+const settled = async (name: string) => {
+  const card = await region(name);
+  await waitFor(() => expect(card).toHaveAttribute('aria-busy', 'false'));
+  return card;
+};
+
 type FetchMock = ReturnType<typeof serve>['fetchMock'];
 
 const intercept = (
@@ -93,7 +99,7 @@ describe('doctor home', { timeout: 15_000 }, () => {
       '/medico/disponibilidade',
     );
 
-    const awaiting = await region('Registros pendentes');
+    const awaiting = await settled('Registros pendentes');
     expect(within(awaiting).getByText('1 no total')).toBeInTheDocument();
     const record = within(awaiting).getByRole('link', { name: /^Beatriz Neves, ver detalhes/ });
     expect(record).toHaveTextContent('Rotina · Sex, 10/01 às 10:00');
@@ -146,7 +152,8 @@ describe('doctor home', { timeout: 15_000 }, () => {
     expect(await screen.findByText('Tudo confirmado')).toBeVisible();
     expect(screen.getByText('Novos pedidos de consulta aparecem aqui.')).toBeVisible();
     expect(await screen.findByText('Sem consultas hoje.')).toBeVisible();
-    expect(screen.queryByRole('region', { name: 'Registros pendentes' })).not.toBeInTheDocument();
+    expect(await screen.findByText('Nenhum registro pendente')).toBeVisible();
+    expect(screen.getByText('Consultas atendidas que aguardam registro aparecem aqui.')).toBeVisible();
     expect(within(await region('Agenda de hoje')).getByText('0 consultas')).toBeVisible();
   });
 
@@ -261,7 +268,7 @@ describe('doctor home', { timeout: 15_000 }, () => {
     serve({ lists: { awaiting: [unrecorded('a1')] }, totals: { awaiting: 15 } });
     const { user, router } = renderApp('/medico');
 
-    const pending = await region('Registros pendentes');
+    const pending = await settled('Registros pendentes');
     await user.click(within(pending).getByRole('button', { name: 'Página 4' }));
     await waitFor(() =>
       expect(within(pending).getByRole('link', { name: /^Andreia Soares/ })).toHaveAttribute(
@@ -280,14 +287,14 @@ describe('doctor home', { timeout: 15_000 }, () => {
     serve({ lists: { awaiting: [unrecorded('a1', { startsAt: '2030-01-09T13:00:00.000Z' })] } });
     renderApp('/medico');
 
-    const pending = await region('Registros pendentes');
+    const pending = await settled('Registros pendentes');
     expect(within(pending).getByRole('link', { name: /^Andreia Soares/ })).toHaveAttribute(
       'href',
       '/medico/agenda?dia=2030-01-09&consulta=a1',
     );
   });
 
-  it('previews three requests with the link to the others', async () => {
+  it('previews four requests with the link to the others', async () => {
     const pending = Array.from({ length: 5 }, (_, index) =>
       appointment(`r${index}`, { startsAt: TOMORROW, patient: patient(`pr${index}`, `Paciente ${index}`) }),
     );
@@ -295,7 +302,7 @@ describe('doctor home', { timeout: 15_000 }, () => {
     renderApp('/medico');
 
     const requests = await region('Pedidos a confirmar');
-    expect(await within(requests).findAllByRole('link', { name: /ver detalhes/ })).toHaveLength(3);
+    expect(await within(requests).findAllByRole('link', { name: /ver detalhes/ })).toHaveLength(4);
     expect(within(requests).getByRole('link', { name: 'Ver todos' })).toBeVisible();
   });
 
@@ -404,7 +411,7 @@ describe('doctor home', { timeout: 15_000 }, () => {
     });
     const { user } = renderApp('/medico');
 
-    const awaiting = await region('Registros pendentes');
+    const awaiting = await settled('Registros pendentes');
     const dialog = await openComplete(user, within(awaiting));
     expect(dialog.getByRole('textbox', { name: 'Peso (kg)' })).toBeInTheDocument();
     await user.click(dialog.getByRole('button', { name: 'Concluir consulta' }));
@@ -421,7 +428,7 @@ describe('doctor home', { timeout: 15_000 }, () => {
     });
     const { user } = renderApp('/medico');
 
-    const awaiting = await region('Registros pendentes');
+    const awaiting = await settled('Registros pendentes');
     await user.click(within(awaiting).getByRole('button', { name: /^Não compareceu/ }));
     expect(posts(calls)).toHaveLength(0);
     const dialog = screen.getByRole('dialog', { name: 'Registrar falta?' });
@@ -444,7 +451,7 @@ describe('doctor home', { timeout: 15_000 }, () => {
 
     const requests = await region('Pedidos a confirmar');
     expect(within(requests).queryByRole('button', { name: /^Recusar/ })).not.toBeInTheDocument();
-    const awaiting = await region('Registros pendentes');
+    const awaiting = await settled('Registros pendentes');
     expect(within(awaiting).queryByRole('button', { name: /^Concluir/ })).not.toBeInTheDocument();
     expect(within(awaiting).getByRole('button', { name: /^Não compareceu/ })).toBeVisible();
   });
@@ -460,7 +467,7 @@ describe('doctor home', { timeout: 15_000 }, () => {
     });
     const { user } = renderApp('/medico');
 
-    const pending = await region('Registros pendentes');
+    const pending = await settled('Registros pendentes');
     expect(within(pending).getByText('7 no total')).toBeInTheDocument();
     const pages = within(pending).getByRole('navigation', { name: 'Páginas dos registros pendentes' });
     await user.click(within(pages).getByRole('button', { name: 'Página 2' }));
