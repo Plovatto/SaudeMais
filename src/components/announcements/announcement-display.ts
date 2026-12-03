@@ -19,7 +19,7 @@ export const ANNOUNCEMENT_SEVERITIES: Record<
   AnnouncementSeverity,
   { label: string; tone: SoftTone; icon: IconType }
 > = {
-  info: severityEntry('info', 'info', LuInfo),
+  info: severityEntry('info', 'accent', LuInfo),
   warning: severityEntry('warning', 'warning', LuTriangleAlert),
   critical: severityEntry('critical', 'danger', LuOctagonAlert),
 };

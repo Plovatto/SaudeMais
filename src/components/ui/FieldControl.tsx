@@ -42,6 +42,7 @@ export function FieldControl({
   labelHidden,
   labelNote,
   hint,
+  hintAction,
   error,
   invalid: flagged,
   'aria-describedby': describedBy,
@@ -68,10 +69,15 @@ export function FieldControl({
         {end}
       </div>
       <FieldError id={errorId}>{error}</FieldError>
-      {hint && (
-        <p id={hintId} className="text-text-muted text-[0.78125rem]">
-          {hint}
-        </p>
+      {(hint || hintAction) && (
+        <div className="flex items-start justify-between gap-3">
+          {hint && (
+            <p id={hintId} className="text-text-muted text-[0.78125rem]">
+              {hint}
+            </p>
+          )}
+          {hintAction && <div className="ms-auto -me-2 -mt-1 shrink-0">{hintAction}</div>}
+        </div>
       )}
     </div>
   );

@@ -9,7 +9,6 @@ import { queryKeys } from '@lib/query-keys';
 import { CatalogCard } from './CatalogCard';
 import { examTypesApi, type ExamType } from './settings-api';
 import { examTypeSchema, type ExamTypeValues } from './settings-schemas';
-import { TranslationFields } from './TranslationFields';
 import { useCatalogForm } from './useCatalogForm';
 import { useContentTranslations, type ContentTranslations } from './useContentTranslations';
 
@@ -25,11 +24,9 @@ const KIND_OPTIONS = KINDS.map((value) =>
   ),
 );
 
-const TRANSLATED = ['name', 'preparationNotes'] as const;
-
 const valuesOf = (
   examType: ExamType | null,
-  translation: ContentTranslations<(typeof TRANSLATED)[number]>,
+  translation: ContentTranslations<'name' | 'preparationNotes'>,
 ): ExamTypeValues => ({
   code: examType?.code ?? '',
   name: translation.main('name', examType?.name ?? ''),
@@ -37,7 +34,6 @@ const valuesOf = (
   durationMin: examType?.durationMin ?? 15,
   preparationNotes: translation.main('preparationNotes', examType?.preparationNotes ?? ''),
   isActive: examType?.isActive ?? true,
-  translations: translation.defaults,
 });
 
 const toBody = <V extends { preparationNotes: string }>({ preparationNotes, ...values }: V) => ({
@@ -47,16 +43,13 @@ const toBody = <V extends { preparationNotes: string }>({ preparationNotes, ...v
 
 function ExamTypeForm({ examType, onDone }: { examType: ExamType | null; onDone: () => void }) {
   const { t } = useTranslation('adminSettings');
-  const translation = useContentTranslations(examType, TRANSLATED);
+  const translation = useContentTranslations(examType);
   const form = useCatalogForm({
     schema: examTypeSchema,
     defaultValues: valuesOf(examType, translation),
     fields: ['code', 'name', 'kind', 'durationMin', 'preparationNotes'],
-    aliases: translation.aliases,
     editing: examType !== null,
-    pendingChanges: translation.hasKept,
-    save: (values, dirty) =>
-      examTypesApi.save(examType?.id ?? null, toBody(translation.withTranslations(values, dirty)), dirty),
+    save: (values, dirty) => examTypesApi.save(examType?.id ?? null, toBody(values), dirty),
     invalidate: [
       queryKeys.catalog.examTypes,
       queryKeys.catalog.activeExamTypes,
@@ -114,14 +107,6 @@ function ExamTypeForm({ examType, onDone }: { examType: ExamType | null; onDone:
         {...translation.mainProps('preparationNotes', dirtyFields.preparationNotes, t('examTypes.notesHint'))}
         error={errors.preparationNotes?.message}
         {...form.register('preparationNotes')}
-      />
-      <TranslationFields
-        control={form.control}
-        translation={translation}
-        fields={[
-          { name: 'name', label: t('catalog.name'), maxLength: 80 },
-          { name: 'preparationNotes', label: t('examTypes.notesName'), multiline: true, maxLength: 1000 },
-        ]}
       />
       {examType && (
         <ActiveField

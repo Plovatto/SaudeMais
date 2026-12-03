@@ -96,6 +96,7 @@ export function AssistantWidget({ role, flow = false }: AssistantWidgetProps) {
           'motion-safe:animate-pop',
           flow && 'max-lg:hidden',
           '[html:has([data-cta-bar])_&]:max-lg:hidden',
+          '[html:has([role=menu])_&]:pointer-events-none [html:has([role=menu])_&]:opacity-0',
           floating && 'opacity-0',
         )}
       >
@@ -138,14 +139,16 @@ export function AssistantWidget({ role, flow = false }: AssistantWidgetProps) {
                   </h2>
                   <p className="text-text-muted truncate text-xs">{t(`header.${role}`)}</p>
                 </div>
-                {newConversation}
-                <CloseButton onClick={close} />
+                <div className="-me-0.5 flex items-center">
+                  {newConversation}
+                  <CloseButton onClick={close} className="[&_svg]:size-5" />
+                </div>
               </header>,
             )}
           </div>
         </section>
       )}
-      <Drawer open={open && sheet} onClose={close} title={t('title')} actions={newConversation}>
+      <Drawer open={open && sheet} onClose={close} title={t('title')} actions={newConversation} tall>
         {open && sheet && <div className={cx(SHEET_PANEL_HEIGHT, 'flex flex-col')}>{panel()}</div>}
       </Drawer>
     </>

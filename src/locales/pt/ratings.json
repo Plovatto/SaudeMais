@@ -2,7 +2,8 @@
   "card": {
     "title": "Como foi seu atendimento?",
     "description": "Sua avaliação ajuda a clínica a cuidar melhor de você.",
-    "rate": "Avaliar"
+    "rate": "Avaliar",
+    "empty": "Nenhum atendimento para avaliar"
   },
   "stars": {
     "legend": "Sua nota",

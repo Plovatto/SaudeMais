@@ -1,6 +1,7 @@
 import { useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '@lib/cx';
+import { Swap } from '@components/ui';
 import { segment } from '@components/ui/styles';
 import { moveFocus } from '@lib/roving-index';
 import { formatLongDay, formatTime, hourInSaoPaulo, middayOf } from '@lib/date';
@@ -115,45 +116,48 @@ export function SlotPicker({ date, slots, value, onPick, current, focusRef, desc
           onChoose={setChosenHour}
         />
       )}
-      <div
-        key={`${active?.id}:${activeHour}`}
-        ref={focusRef}
-        tabIndex={-1}
-        role="radiogroup"
-        aria-label={t('list')}
-        aria-describedby={describedBy}
-        onKeyDown={(event) => moveFocus(event, '[role="radio"]', 'horizontal', { check: true })}
-        className="motion-safe:animate-fade grid grid-cols-3 gap-2 focus-visible:outline-none"
-      >
-        {shown.map((slot) => {
-          const selected = slot.startsAt === value;
-          const isCurrent = slot.startsAt === current;
-          const places = placesLeft(slot);
-          return (
-            <button
-              key={slot.startsAt}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              tabIndex={selected || (!hasChecked && slot.startsAt === firstFree) ? 0 : -1}
-              disabled={isCurrent}
-              onClick={() => onPick(slot.startsAt)}
-              className={cx(
-                'rounded-field pressable:scale-95 h-11 border px-1 text-[0.9375rem] font-semibold tabular-nums transition-[background-color,border-color,color,scale] duration-(--duration-fast)',
-                selected
-                  ? 'border-role-strong bg-role-strong text-on-role'
-                  : 'border-border-strong bg-surface text-text can-hover:border-role-strong can-hover:text-role-text',
-                isCurrent && 'border-border bg-surface-muted text-text-muted cursor-not-allowed line-through',
-              )}
-            >
-              {formatTime(slot.startsAt)}
-              {(isCurrent || places) && (
-                <span className="sr-only">, {isCurrent ? t('current') : places}</span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <Swap state={`${active?.id}:${activeHour}`}>
+        <div
+          ref={focusRef}
+          tabIndex={-1}
+          role="radiogroup"
+          aria-label={t('list')}
+          aria-describedby={describedBy}
+          onKeyDown={(event) => moveFocus(event, '[role="radio"]', 'horizontal', { check: true })}
+          data-cascade
+          className="grid grid-cols-3 gap-2 focus-visible:outline-none"
+        >
+          {shown.map((slot) => {
+            const selected = slot.startsAt === value;
+            const isCurrent = slot.startsAt === current;
+            const places = placesLeft(slot);
+            return (
+              <button
+                key={slot.startsAt}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                tabIndex={selected || (!hasChecked && slot.startsAt === firstFree) ? 0 : -1}
+                disabled={isCurrent}
+                onClick={() => onPick(slot.startsAt)}
+                className={cx(
+                  'rounded-field pressable:scale-95 h-11 border px-1 text-[0.9375rem] font-semibold tabular-nums transition-[background-color,border-color,color,scale] duration-(--duration-fast)',
+                  selected
+                    ? 'border-role-strong bg-role-strong text-on-role'
+                    : 'border-border-strong bg-surface text-text can-hover:border-role-strong can-hover:text-role-text',
+                  isCurrent &&
+                    'border-border bg-surface-muted text-text-muted cursor-not-allowed line-through',
+                )}
+              >
+                {formatTime(slot.startsAt)}
+                {(isCurrent || places) && (
+                  <span className="sr-only">, {isCurrent ? t('current') : places}</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </Swap>
     </div>
   );
 }

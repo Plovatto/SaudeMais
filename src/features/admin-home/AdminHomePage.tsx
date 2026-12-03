@@ -21,7 +21,7 @@ import {
 import { NoBookings } from '@components/reports/NoBookings';
 import { seriesCopy, TOP_LISTS, topListCopy } from '@components/reports/report-copy';
 import { outcomeLabel, outcomeRows, outcomeSeries } from '@components/reports/report-chart';
-import { fetchAdminReport, type AdminReport } from '@components/reports/reports-api';
+import { fetchAdminReport, type AdminReport, type Period } from '@components/reports/reports-api';
 import { PANEL, PANEL_GRID, panelSpan } from '@components/reports/panel-grid';
 import {
   Card,
@@ -32,7 +32,6 @@ import {
   Skeleton,
   StackedColumns,
   StatTile,
-  stagger,
   Swap,
   AnimatedNumber,
   DeltaBadge,
@@ -43,7 +42,7 @@ import { formatDate } from '@lib/date';
 import { formatAverage, formatCount, formatPercent } from '@lib/number';
 import { queryKeys } from '@lib/query-keys';
 import { fetchAdminHome } from './admin-home-api';
-import { PanelInsights } from './PanelInsights';
+import { ExperienceTiles, PanelInsights } from './PanelInsights';
 import { StatusDonut } from './StatusDonut';
 
 const isPanelPreset = (value: string): value is PanelPreset =>
@@ -73,7 +72,6 @@ function TodayTile() {
               doctors: t('today.doctors', { count: data.doctors, value: formatCount(data.doctors) }),
             })
       }
-      className={stagger(3)}
     />
   );
 }
@@ -83,9 +81,10 @@ interface StatsProps {
   previous: Outcomes | undefined;
   report: AdminReport | undefined;
   versus: string;
+  period: Period;
 }
 
-function PanelStats({ outcomes, previous, report, versus }: StatsProps) {
+function PanelStats({ outcomes, previous, report, versus, period }: StatsProps) {
   const { t } = useTranslation(['adminHome', 'reports']);
   const points = report?.series.map(outcomesOf) ?? [];
   const done = outcomes && countDelta(outcomes.completed, previous?.completed);
@@ -95,7 +94,7 @@ function PanelStats({ outcomes, previous, report, versus }: StatsProps) {
     previous &&
     rateDelta(cancellationRate(outcomes), cancellationRate(previous), { higherIsBetter: false });
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+    <div data-cascade className="grid grid-cols-2 gap-3 lg:gap-4 @min-[40rem]/panel:grid-cols-3">
       <StatTile
         label={outcomeLabel('completed')}
         icon={<LuCheck />}
@@ -103,7 +102,6 @@ function PanelStats({ outcomes, previous, report, versus }: StatsProps) {
         delta={done}
         foot={done && versus}
         trend={points.map((point) => point.completed)}
-        className={stagger(0)}
       />
       <StatTile
         label={t('reports:words.attendance')}
@@ -113,7 +111,6 @@ function PanelStats({ outcomes, previous, report, versus }: StatsProps) {
         delta={attendance}
         foot={attendance && versus}
         trend={present(points.map(attendanceRate))}
-        className={stagger(1)}
       />
       <StatTile
         label={t('stats.cancellations')}
@@ -123,9 +120,9 @@ function PanelStats({ outcomes, previous, report, versus }: StatsProps) {
         delta={cancelled}
         foot={cancelled && versus}
         trend={present(points.map(cancellationRate))}
-        className={stagger(2)}
       />
       <TodayTile />
+      <ExperienceTiles period={period} />
     </div>
   );
 }
@@ -155,12 +152,8 @@ function PanelCharts({
   const delta = countDelta(outcomes.total, previous?.total);
   const average = outcomes.total / Math.max(report.series.length, 1);
   return (
-    <div className={PANEL_GRID}>
-      <SectionCard
-        title={t('volume.title')}
-        description={t('volume.description')}
-        className={cx(panelSpan.wide, stagger(1))}
-      >
+    <div data-cascade className={cx(PANEL_GRID, 'items-stretch')}>
+      <SectionCard title={t('volume.title')} description={t('volume.description')} className={panelSpan.wide}>
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2.5">
             <span className="text-text text-[1.875rem]/[1.1] font-[650] tracking-[-0.02em] tabular-nums">
@@ -187,7 +180,7 @@ function PanelCharts({
       <SectionCard
         title={t('reports:status.title')}
         description={t('status.description')}
-        className={cx(panelSpan.side, stagger(2))}
+        className={panelSpan.side}
       >
         <StatusDonut
           total={outcomes.total}
@@ -223,12 +216,12 @@ function PanelCharts({
           ]}
         />
       </SectionCard>
-      {TOP_LISTS.map((list, index) => {
+      {TOP_LISTS.map((list) => {
         const { key } = list;
         const { title, empty } = topListCopy(list);
         const items = report[key];
         return (
-          <SectionCard key={key} title={title} className={cx(panelSpan.half, stagger(3 + index))}>
+          <SectionCard key={key} title={title} className={panelSpan.half}>
             {items.length === 0 ? (
               <p className="text-text-secondary text-sm">{empty}</p>
             ) : (
@@ -296,7 +289,13 @@ export function AdminHomePage() {
               current.isPlaceholderData && 'opacity-60',
             )}
           >
-            <PanelStats outcomes={outcomes} previous={previous} report={report} versus={versus} />
+            <PanelStats
+              outcomes={outcomes}
+              previous={previous}
+              report={report}
+              versus={versus}
+              period={period}
+            />
             <Swap state={!report || !outcomes ? 'loading' : outcomes.total === 0 ? 'empty' : 'ready'}>
               {!report || !outcomes ? (
                 <PanelSkeleton />

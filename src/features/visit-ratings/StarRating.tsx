@@ -53,10 +53,13 @@ export function StarRating({ value, onChange, error, ref }: StarRatingProps) {
   const previewing = preview !== null && preview !== value;
   return (
     <fieldset
-      className="flex flex-col items-center gap-2"
+      className="border-border bg-surface-muted rounded-card flex flex-col items-center gap-1 border px-4 pt-4 pb-3.5"
       aria-describedby={cx(levelId, error && errorId) || undefined}
     >
       <legend className="sr-only">{t('stars.legend')}</legend>
+      <p aria-hidden className="text-text-muted text-xs font-semibold">
+        {t('stars.legend')}
+      </p>
       <div className="flex items-center gap-1" onPointerLeave={() => setPreview(null)}>
         {SCORES.map((score) => (
           <label
@@ -88,7 +91,14 @@ export function StarRating({ value, onChange, error, ref }: StarRatingProps) {
           </label>
         ))}
       </div>
-      <p aria-hidden className="text-text-secondary min-h-5 text-sm font-medium">
+      <p
+        key={shown}
+        aria-hidden
+        className={cx(
+          'motion-safe:animate-fade min-h-5 text-sm',
+          shown > 0 ? 'text-warning-text font-semibold' : 'text-text-secondary',
+        )}
+      >
         {shown > 0 ? t(levelKey(shown)) : t('stars.pick')}
       </p>
       <p id={levelId} aria-live="polite" className="sr-only">

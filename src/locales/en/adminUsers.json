@@ -109,7 +109,7 @@
   },
   "doctor": {
     "sectionTitle": "Professional details",
-    "hintEdit": "Specialties with upcoming appointments cannot be removed, and the unit only changes without upcoming appointments.",
+    "registration": "Registration and unit",
     "hintCreate": "Fill in the professional details to give this account a doctor profile.",
     "updated": "Doctor profile updated.",
     "created": "{{name}} now has a doctor profile.",
@@ -123,7 +123,8 @@
       "uf": "State",
       "ufPlaceholder": "State",
       "unit": "Unit",
-      "unitPlaceholder": "Choose the unit"
+      "unitPlaceholder": "Choose the unit",
+      "unitHintEdit": "Only changes when there are no upcoming appointments."
     },
     "inactiveOption": "{{name}} (inactive)",
     "specialties": {
@@ -140,8 +141,9 @@
       "add": "Add specialty",
       "choose": "Choose the specialty",
       "limitReached": "Specialty limit reached",
-      "hint": "The first one is the primary. RQE optional.",
-      "hintCouncil": "Only {{council}} specialties. The first one is the primary. RQE optional.",
+      "hint": "The first one is the primary.",
+      "hintCouncil": "Only {{council}} specialties. The first one is the primary.",
+      "lockedHint": "With upcoming appointments, it cannot be removed.",
       "aboveLimit_one": "Has {{count}}, above the limit of {{limit}}. Keeps the current one but cannot add.",
       "aboveLimit_other": "Has {{count}}, above the limit of {{limit}}. Keeps the current ones but cannot add.",
       "moved": "{{name}} is now in position {{position}}.",

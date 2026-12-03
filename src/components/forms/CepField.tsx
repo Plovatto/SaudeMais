@@ -40,7 +40,7 @@ export function CepField({ onFound }: CepFieldProps) {
         ? t('address.cepNotFound')
         : undefined;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div>
       <Input
         label={t('address.cep')}
         inputMode="numeric"
@@ -48,7 +48,21 @@ export function CepField({ onFound }: CepFieldProps) {
         placeholder={t('address.cepPlaceholder')}
         hint={t('address.cepHint')}
         icon={<LuMapPin />}
-        end={query.isFetching ? <Spinner className="text-text-muted me-3.5" /> : undefined}
+        end={
+          <span className="flex shrink-0 items-center gap-2 pe-1.5">
+            {query.isFetching && <Spinner className="text-text-muted" />}
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<LuSearch />}
+              aria-haspopup="dialog"
+              className="text-role-text"
+              onClick={() => setSearching(true)}
+            >
+              {t('address.dontKnowCep')}
+            </Button>
+          </span>
+        }
         error={error}
         aria-busy={query.isFetching}
         value={value}
@@ -60,16 +74,6 @@ export function CepField({ onFound }: CepFieldProps) {
           setValue(event.target.value);
         }}
       />
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={<LuSearch />}
-        aria-haspopup="dialog"
-        className="self-start"
-        onClick={() => setSearching(true)}
-      >
-        {t('address.dontKnowCep')}
-      </Button>
       <CepSearchDialog
         open={searching}
         onClose={() => setSearching(false)}

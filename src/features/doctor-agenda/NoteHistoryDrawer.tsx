@@ -56,7 +56,7 @@ function HistoryBody({ history }: { history: NoteHistory }) {
         <h3 id={versionsId} className={overline}>
           {t('history.versions')}
         </h3>
-        <ul className="flex flex-col gap-2.5">
+        <ul data-cascade className="flex flex-col gap-2.5">
           {history.versions.map((version, index) => (
             <li key={version.version}>
               <VersionItem version={version} current={index === 0} />

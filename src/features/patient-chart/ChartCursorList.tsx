@@ -1,5 +1,5 @@
 import { useQuery, type QueryKey } from '@tanstack/react-query';
-import { useRef, type ReactNode } from 'react';
+import { Fragment, useRef, type ReactNode } from 'react';
 import { DetailPane, type DetailPaneView } from '@components/bookings/DetailPane';
 import {
   AnimatedList,
@@ -16,6 +16,7 @@ import {
 import { groupHeader, headerBar, overline } from '@components/ui/styles';
 import { useCursorPages } from '@hooks/useCursorPages';
 import { useListSelection } from '@hooks/useListSelection';
+import { useSettledKey } from '@hooks/useSettledKey';
 import { cx } from '@lib/cx';
 import { civilDateInSaoPaulo, formatMonth } from '@lib/date';
 import { groupConsecutive } from '@lib/group';
@@ -87,6 +88,7 @@ export function ChartCursorList<T>({
     detail?.param ?? '',
     detail && query.data?.items.map((item) => ({ id: getKey(item), item })),
   );
+  const shown = useSettledKey(JSON.stringify(queryKey(cursor ?? '')), !query.isPlaceholderData);
   const state = showError ? 'error' : query.isSuccess && items.length === 0 ? 'empty' : 'list';
   const rows: Row<T>[] = groupConsecutive(items, (item) => monthOf(dateOf(item))).flatMap(
     ({ key, items: group }) => [
@@ -124,21 +126,25 @@ export function ChartCursorList<T>({
                   query.isPlaceholderData && 'opacity-60',
                 )}
               >
-                <AnimatedList
-                  items={rows}
-                  getKey={(row) => row.key}
-                  className="divide-border divide-y"
-                  renderItem={(row) =>
-                    row.kind === 'month' ? (
-                      <h3 className={cx(groupHeader, overline)}>{row.label}</h3>
-                    ) : (
-                      renderItem(row.item, {
-                        selected: selected?.id === getKey(row.item),
-                        onSelect: () => select({ id: getKey(row.item), item: row.item }),
-                      })
-                    )
-                  }
-                />
+                <Swap state={shown} sequential>
+                  <Fragment key={shown}>
+                    <AnimatedList
+                      items={rows}
+                      getKey={(row) => row.key}
+                      className="divide-border divide-y"
+                      renderItem={(row) =>
+                        row.kind === 'month' ? (
+                          <h3 className={cx(groupHeader, overline)}>{row.label}</h3>
+                        ) : (
+                          renderItem(row.item, {
+                            selected: selected?.id === getKey(row.item),
+                            onSelect: () => select({ id: getKey(row.item), item: row.item }),
+                          })
+                        )
+                      }
+                    />
+                  </Fragment>
+                </Swap>
                 <CardFooter>
                   <Pagination
                     label={pagesLabel}

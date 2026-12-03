@@ -40,8 +40,8 @@ export function StatusDonut({
     .join(', ');
 
   return (
-    <div className="flex flex-col gap-5">
-      <div role="img" aria-label={summary} className="relative size-40 shrink-0 self-center">
+    <div className="flex flex-1 flex-col gap-5">
+      <div role="img" aria-label={summary} className="relative my-auto size-44 shrink-0 self-center">
         <svg viewBox="0 0 100 100" className="size-full -rotate-90">
           <mask id={sweep}>
             <circle
@@ -83,7 +83,7 @@ export function StatusDonut({
           <span className="text-text-muted text-[0.71875rem]">{center}</span>
         </div>
       </div>
-      <ul className="border-border flex flex-col gap-2.5 border-t pt-4 text-[0.84375rem]">
+      <ul data-cascade className="border-border flex flex-col gap-2.5 border-t pt-4 text-[0.84375rem]">
         {parts.map(({ key, label, value, swatch }) => (
           <li key={key} className="flex items-center gap-2.5">
             <span aria-hidden className={cx('size-2.5 shrink-0 rounded-full', swatch)} />

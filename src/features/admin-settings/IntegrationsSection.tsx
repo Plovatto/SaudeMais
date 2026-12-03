@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { LuKeyRound } from 'react-icons/lu';
+import type { IconType } from 'react-icons';
+import { LuFlaskConical, LuSignature } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
 import { Button, CardAddButton, Input, ItemList, RadioChips, SettingRow, StatusChip } from '@components/ui';
 import { softTones, tile } from '@components/ui/styles';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
 import { cx } from '@lib/cx';
-import { formatDateTime, formatRelative } from '@lib/date';
+import { formatCivilDate, formatRelative } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
 import { ApiKeyDialog } from './ApiKeyDialog';
 import { integrationMessages } from './catalog-messages';
@@ -76,21 +77,27 @@ function IntegrationForm({
 
 const KEY_PREFIXES: Record<IntegrationClient['scope'], string> = { lab: 'slab', signature: 'ssig' };
 
+const SCOPE_ICONS: Record<IntegrationClient['scope'], IconType> = {
+  lab: LuFlaskConical,
+  signature: LuSignature,
+};
+
 function ClientDetails({ client }: { client: IntegrationClient }) {
   const { t } = useTranslation('adminSettings');
+  const usage = client.revokedAt
+    ? t('integrations.revokedAt', { date: formatCivilDate(client.revokedAt) })
+    : `${t('integrations.lastUse')} ${client.lastUsedAt ? formatRelative(client.lastUsedAt) : t('integrations.neverUsed')}`;
   return (
-    <span className="flex flex-col gap-0.5">
-      <span>{t(`integrations.scopes.${client.scope}`)}</span>
-      <span className="text-text mb-1 font-mono break-all">{`${KEY_PREFIXES[client.scope]}_${client.keyPrefix}_…`}</span>
-      <span>{t('integrations.createdAt', { date: formatDateTime(client.createdAt) })}</span>
-      {client.revokedAt ? (
-        <span>{t('integrations.revokedAt', { date: formatDateTime(client.revokedAt) })}</span>
-      ) : (
-        <span>
-          {t('integrations.lastUse')}{' '}
-          <span>{client.lastUsedAt ? formatRelative(client.lastUsedAt) : t('integrations.neverUsed')}</span>
-        </span>
-      )}
+    <span className="flex flex-col gap-1">
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span>{t(`integrations.scopes.${client.scope}`)}</span>
+        <code className="bg-surface-muted text-text-secondary rounded-md px-1.5 py-px font-mono text-[0.75rem] break-all">
+          {`${KEY_PREFIXES[client.scope]}_${client.keyPrefix}_…`}
+        </code>
+      </span>
+      <span className="text-text-muted">
+        {[t('integrations.createdAt', { date: formatCivilDate(client.createdAt) }), usage].join(' · ')}
+      </span>
     </span>
   );
 }
@@ -136,40 +143,43 @@ export function IntegrationsSection() {
             items={items}
             keyOf={idOf}
             empty={t('integrations.empty')}
-            renderItem={(client) => (
-              <SettingRow
-                className="flex-wrap gap-x-3.5 gap-y-2 px-4 py-3.5 lg:px-5"
-                leading={
-                  <span aria-hidden className={cx(tile, client.revokedAt && softTones.neutral)}>
-                    <LuKeyRound />
-                  </span>
-                }
-                title={
-                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="min-w-0 break-words">{client.name}</span>
-                    <StatusChip tone={client.revokedAt ? 'neutral' : 'success'}>
-                      {client.revokedAt ? t('integrations.statusRevoked') : t('integrations.statusActive')}
-                    </StatusChip>
-                  </span>
-                }
-                meta={<ClientDetails client={client} />}
-                metaClassName="tabular-nums"
-                trailing={
-                  !client.revokedAt && (
-                    <Button
-                      variant="danger-outline"
-                      size="sm"
-                      className="max-sm:ms-[50px]"
-                      aria-label={t('integrations.revokeLabel', { name: client.name })}
-                      loading={revoke.isBusy(client)}
-                      onClick={() => revoke.ask(client)}
-                    >
-                      {t('integrations.revoke')}
-                    </Button>
-                  )
-                }
-              />
-            )}
+            renderItem={(client) => {
+              const ScopeIcon = SCOPE_ICONS[client.scope];
+              return (
+                <SettingRow
+                  className="flex-wrap gap-x-3.5 gap-y-2 px-4 py-3.5 lg:px-5"
+                  leading={
+                    <span aria-hidden className={cx(tile, client.revokedAt && softTones.neutral)}>
+                      <ScopeIcon />
+                    </span>
+                  }
+                  title={
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="min-w-0 break-words">{client.name}</span>
+                      <StatusChip tone={client.revokedAt ? 'neutral' : 'success'}>
+                        {client.revokedAt ? t('integrations.statusRevoked') : t('integrations.statusActive')}
+                      </StatusChip>
+                    </span>
+                  }
+                  meta={<ClientDetails client={client} />}
+                  metaClassName="tabular-nums"
+                  trailing={
+                    !client.revokedAt && (
+                      <Button
+                        variant="danger-outline"
+                        size="sm"
+                        className="max-sm:ms-[50px]"
+                        aria-label={t('integrations.revokeLabel', { name: client.name })}
+                        loading={revoke.isBusy(client)}
+                        onClick={() => revoke.ask(client)}
+                      >
+                        {t('integrations.revoke')}
+                      </Button>
+                    )
+                  }
+                />
+              );
+            }}
           />
         )}
       </PagedList>

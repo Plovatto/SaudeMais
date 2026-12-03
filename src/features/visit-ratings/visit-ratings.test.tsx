@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { bookingUrl } from '@constants/areas';
@@ -48,7 +48,7 @@ const openSheet = async () => {
   const card = within(
     await screen.findByRole('region', { name: 'Como foi seu atendimento?' }, { timeout: 10_000 }),
   );
-  await userEvent.click(card.getByRole('button', { name: /Avaliar/ }));
+  await userEvent.click(await card.findByRole('button', { name: /Avaliar/ }));
   return within(await screen.findByRole('dialog', { name: 'Avaliar atendimento' }));
 };
 
@@ -80,9 +80,9 @@ describe('visit ratings', { timeout: 15_000 }, () => {
       comment: 'Muito atenciosa.',
     });
     await userEvent.click(sheet.getByRole('button', { name: 'Pronto' }));
-    await waitFor(() =>
-      expect(screen.queryByRole('region', { name: 'Como foi seu atendimento?' })).toBeNull(),
-    );
+    const card = within(screen.getByRole('region', { name: 'Como foi seu atendimento?' }));
+    expect(await card.findByText('Nenhum atendimento para avaliar')).toBeVisible();
+    expect(card.queryByRole('button', { name: /Avaliar/ })).toBeNull();
   });
 
   it('shows the server reason when the visit can no longer be rated', async () => {
@@ -115,6 +115,7 @@ describe('visit ratings', { timeout: 15_000 }, () => {
       }),
     });
     renderApp(bookingUrl('b2', true));
+    await userEvent.click(await screen.findByRole('tab', { name: 'Atendimento' }, { timeout: 10_000 }));
 
     const given = within(await screen.findByRole('region', { name: 'Sua avaliação' }, { timeout: 10_000 }));
     expect(given.getByRole('img', { name: 'Nota 5 de 5' })).toBeVisible();
@@ -153,6 +154,7 @@ describe('visit ratings', { timeout: 15_000 }, () => {
       }),
     });
     renderApp(bookingUrl('b7', true));
+    await userEvent.click(await screen.findByRole('tab', { name: 'Atendimento' }, { timeout: 10_000 }));
 
     const prompt = within(
       await screen.findByRole('region', { name: 'Como foi seu atendimento?' }, { timeout: 10_000 }),

@@ -7,32 +7,25 @@ import { queryKeys } from '@lib/query-keys';
 import { CatalogCard } from './CatalogCard';
 import { specialtiesApi, type Specialty } from './settings-api';
 import { specialtySchema } from './settings-schemas';
-import { TranslationFields } from './TranslationFields';
 import { useCatalogForm } from './useCatalogForm';
 import { useContentTranslations, type ContentTranslations } from './useContentTranslations';
-
-const TRANSLATED = ['name'] as const;
 
 const valuesOf = (specialty: Specialty | null, translation: ContentTranslations<'name'>) => ({
   name: translation.main('name', specialty?.name ?? ''),
   council: specialty?.council ?? 'CRM',
   appointmentDurationMin: specialty?.appointmentDurationMin ?? 30,
   isActive: specialty?.isActive ?? true,
-  translations: translation.defaults,
 });
 
 function SpecialtyForm({ specialty, onDone }: { specialty: Specialty | null; onDone: () => void }) {
   const { t } = useTranslation('adminSettings');
-  const translation = useContentTranslations(specialty, TRANSLATED);
+  const translation = useContentTranslations(specialty);
   const form = useCatalogForm({
     schema: specialtySchema,
     defaultValues: valuesOf(specialty, translation),
     fields: ['name', 'council', 'appointmentDurationMin'],
-    aliases: translation.aliases,
     editing: specialty !== null,
-    pendingChanges: translation.hasKept,
-    save: (values, dirty) =>
-      specialtiesApi.save(specialty?.id ?? null, translation.withTranslations(values, dirty), dirty),
+    save: (values, dirty) => specialtiesApi.save(specialty?.id ?? null, values, dirty),
     invalidate: [
       queryKeys.catalog.specialties,
       queryKeys.catalog.activeSpecialties,
@@ -76,11 +69,6 @@ function SpecialtyForm({ specialty, onDone }: { specialty: Specialty | null; onD
         hint={t('specialties.durationHint')}
         error={errors.appointmentDurationMin?.message}
         {...form.register('appointmentDurationMin', { valueAsNumber: true })}
-      />
-      <TranslationFields
-        control={form.control}
-        translation={translation}
-        fields={[{ name: 'name', label: t('catalog.name'), maxLength: 80 }]}
       />
       {specialty && (
         <ActiveField

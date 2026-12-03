@@ -4,7 +4,8 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type RefO
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { isStale } from '@components/bookings/stale-appointment';
-import { Button, Dialog, FormAlert, Input, Reveal, Swap } from '@components/ui';
+import { StepSection, stepStack } from '@components/forms/StepSection';
+import { Button, Dialog, FormAlert, Input, Reveal, Swap, TabPanel, Tabs } from '@components/ui';
 import { useActiveExamTypes } from '@hooks/useActiveCatalog';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
@@ -24,10 +25,13 @@ import {
   type CompleteOutput,
   type CompleteValues,
   type FollowUpChoice,
+  type StepName,
 } from './record-schema';
 import { DiagnosesControl } from './DiagnosesField';
-import { PatientContextAside, PatientContextToggle } from './PatientContextPanel';
-import { ExamsStep, FollowUpStep, NoteFields, StepProgress } from './RecordSteps';
+import { PatientContextAside, PatientContextPanel, PatientContextToggle } from './PatientContextPanel';
+import { ExamsStep, FollowUpStep, NoteFields } from './RecordSteps';
+
+const STEPS_ID = 'complete-steps';
 
 const METRIC_FIELDS = ['metrics.systolic', 'metrics.diastolic', 'metrics.weightKg'] as const;
 
@@ -189,87 +193,105 @@ function CompleteForm({
   const systolic = register('metrics.systolic');
   const name = STEPS[step] ?? 'metrics';
   const asideId = useId();
+  const desktop = useMediaQuery(DESKTOP_QUERY);
+  const summary = !desktop && contextOpen;
 
   return (
-    <div className="flex items-start">
+    <div data-cascade className="flex flex-1 items-stretch">
       <form
+        data-cascade
         noValidate
         onSubmit={(event) => void submit(event)}
-        className="flex min-w-0 flex-1 flex-col gap-5"
+        className="flex min-w-0 flex-1 flex-col"
       >
-        <div className="-mt-2 -mb-1 flex justify-end">
-          <PatientContextToggle
-            asideId={asideId}
-            open={contextOpen}
-            onToggle={onToggleContext}
-            patientId={patientId}
+        <div className="border-border flex items-end gap-2 border-b">
+          <Tabs<StepName>
+            id={STEPS_ID}
+            label={tRecord('steps.label')}
+            variant="line"
+            items={STEPS.map((value) => ({ value, label: tRecord(`steps.${value}`) }))}
+            value={name}
+            onValueChange={(next) => {
+              if (summary) onToggleContext();
+              goTo(STEPS.indexOf(next));
+            }}
+            className="min-w-0 flex-1 shadow-none"
           />
-        </div>
-        <StepProgress step={step} onStep={(target) => goTo(target)} />
-        <fieldset disabled={loading} className="flex min-w-0 flex-col">
-          <legend className="sr-only">{tRecord(`steps.${name}`)}</legend>
-          <div ref={stepRef} className="min-w-0">
-            <Swap state={name}>
-              {name === 'metrics' ? (
-                <div className="flex flex-col gap-4">
-                  <fieldset className="flex min-w-0 flex-col gap-3">
-                    <legend className="text-text mb-3 text-[0.9375rem] font-semibold">
-                      {t('complete.pressure')}
-                    </legend>
-                    <div className="grid grid-cols-2 gap-3">
-                      <Input
-                        label={t('complete.systolic')}
-                        placeholder="120"
-                        error={errors.metrics?.systolic?.message}
-                        {...pressure}
-                        {...systolic}
-                        ref={(element) => {
-                          systolic.ref(element);
-                          firstFieldRef.current = element;
-                        }}
-                      />
-                      <Input
-                        label={t('complete.diastolic')}
-                        placeholder="80"
-                        error={errors.metrics?.diastolic?.message}
-                        {...pressure}
-                        {...register('metrics.diastolic')}
-                      />
-                    </div>
-                  </fieldset>
-                  <Input
-                    label={t('complete.weight')}
-                    placeholder={t('complete.weightPlaceholder')}
-                    hint={t('complete.weightHint')}
-                    inputMode="decimal"
-                    autoComplete="off"
-                    error={errors.metrics?.weightKg?.message}
-                    {...register('metrics.weightKg')}
-                  />
-                </div>
-              ) : name === 'note' ? (
-                <NoteFields
-                  field={(key) => register(`record.note.${key}`)}
-                  error={(key) => errors.record?.note?.[key]?.message}
-                  diagnoses={<DiagnosesControl control={control} name="record.note.diagnoses" />}
-                />
-              ) : name === 'exams' ? (
-                <ExamsStep control={control} register={register} errors={errors} />
-              ) : (
-                <FollowUpStep
-                  control={control}
-                  register={register}
-                  errors={errors}
-                  onChoice={(choice: FollowUpChoice) => setValue('record.followUp.choice', choice)}
-                />
-              )}
-            </Swap>
+          <div className="shrink-0 pb-1">
+            <PatientContextToggle asideId={asideId} open={contextOpen} onToggle={onToggleContext} />
           </div>
-        </fieldset>
+        </div>
+        <Swap state={summary ? 'summary' : 'form'}>
+          {summary ? (
+            <div className="pt-6 pb-6">
+              <PatientContextPanel patientId={patientId} />
+            </div>
+          ) : (
+            <fieldset data-cascade disabled={loading} className="flex min-w-0 flex-col pt-6 pb-6">
+              <legend className="sr-only">{tRecord(`steps.${name}`)}</legend>
+              <div ref={stepRef} className="min-w-0">
+                <TabPanel tabsId={STEPS_ID} value={name} className="focus-visible:outline-none">
+                  {name === 'metrics' ? (
+                    <div className={stepStack}>
+                      <StepSection title={t('complete.pressure')}>
+                        <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+                          <Input
+                            label={t('complete.systolic')}
+                            placeholder="120"
+                            error={errors.metrics?.systolic?.message}
+                            {...pressure}
+                            {...systolic}
+                            ref={(element) => {
+                              systolic.ref(element);
+                              firstFieldRef.current = element;
+                            }}
+                          />
+                          <Input
+                            label={t('complete.diastolic')}
+                            placeholder="80"
+                            error={errors.metrics?.diastolic?.message}
+                            {...pressure}
+                            {...register('metrics.diastolic')}
+                          />
+                        </div>
+                      </StepSection>
+                      <StepSection title={t('complete.body')}>
+                        <Input
+                          label={t('complete.weight')}
+                          placeholder={t('complete.weightPlaceholder')}
+                          hint={t('complete.weightHint')}
+                          inputMode="decimal"
+                          autoComplete="off"
+                          error={errors.metrics?.weightKg?.message}
+                          {...register('metrics.weightKg')}
+                        />
+                      </StepSection>
+                    </div>
+                  ) : name === 'note' ? (
+                    <NoteFields
+                      field={(key) => register(`record.note.${key}`)}
+                      error={(key) => errors.record?.note?.[key]?.message}
+                      diagnoses={<DiagnosesControl control={control} name="record.note.diagnoses" />}
+                    />
+                  ) : name === 'exams' ? (
+                    <ExamsStep control={control} register={register} errors={errors} />
+                  ) : (
+                    <FollowUpStep
+                      control={control}
+                      register={register}
+                      errors={errors}
+                      onChoice={(choice: FollowUpChoice) => setValue('record.followUp.choice', choice)}
+                    />
+                  )}
+                </TabPanel>
+              </div>
+            </fieldset>
+          )}
+        </Swap>
         <Reveal value={alert} className="[--reveal-gap:--spacing(4)]">
           {(message) => <FormAlert>{message}</FormAlert>}
         </Reveal>
-        <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:justify-end">
+        <div className="border-border bg-surface sticky bottom-0 z-10 mt-auto -mb-6 grid grid-cols-2 gap-3 border-t pt-4 pb-6 sm:flex sm:flex-wrap sm:justify-end">
           <Button
             variant="secondary"
             disabled={loading}
@@ -293,7 +315,7 @@ function CompleteForm({
           </Button>
         </div>
       </form>
-      <PatientContextAside id={asideId} open={contextOpen} patientId={patientId} />
+      <PatientContextAside id={asideId} open={contextOpen} onToggle={onToggleContext} patientId={patientId} />
     </div>
   );
 }
@@ -313,7 +335,9 @@ export function CompleteDialog({
   const { t } = useTranslation('doctorAgenda');
   const firstFieldRef = useRef<HTMLInputElement>(null);
   const desktop = useMediaQuery(DESKTOP_QUERY);
-  const [contextOpen, setContextOpen] = useState(true);
+  const [asideOpen, setAsideOpen] = useState(true);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const contextOpen = desktop ? asideOpen : summaryOpen;
   return (
     <Dialog
       placement="drawer"
@@ -328,6 +352,8 @@ export function CompleteDialog({
         })
       }
       wide={desktop && contextOpen ? 'split' : true}
+      tall
+      className="max-sm:open:flex max-sm:open:min-h-[85dvh] max-sm:open:flex-col lg:[&>div]:min-h-full max-sm:[&>div:last-child]:flex-1"
       dismissible={!loading}
       initialFocus={firstFieldRef}
       fallbackFocus={fallbackFocus}
@@ -341,7 +367,7 @@ export function CompleteDialog({
           firstFieldRef={firstFieldRef}
           patientId={appointment.patient.id}
           contextOpen={contextOpen}
-          onToggleContext={() => setContextOpen((open) => !open)}
+          onToggleContext={() => (desktop ? setAsideOpen : setSummaryOpen)((open) => !open)}
         />
       )}
     </Dialog>

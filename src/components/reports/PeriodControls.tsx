@@ -52,7 +52,7 @@ function CustomPeriodForm({ config, period, errors, onApply }: CustomPeriodProps
     <form
       noValidate
       aria-label={t('period.customAria')}
-      className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-x-2 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] @min-[56rem]/period:w-auto @min-[56rem]/period:grid-cols-[10.5rem_auto_10.5rem_auto]"
+      className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-x-2 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] @min-[56rem]/period:w-auto @min-[56rem]/period:grid-cols-[12.5rem_auto_12.5rem_auto]"
       onSubmit={(event) => {
         event.preventDefault();
         const found = validate(draft, config, t);

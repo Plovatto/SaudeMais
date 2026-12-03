@@ -13,7 +13,6 @@ import {
   QueryError,
   Reveal,
   Skeleton,
-  stagger,
   Swap,
   useToast,
 } from '@components/ui';
@@ -34,7 +33,7 @@ import { WarningAlert } from './WarningAlert';
 
 const SCHEDULE_FORM_ID = 'doctor-schedule-form';
 
-const layout = 'grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-5';
+const layout = 'grid items-start gap-4 @min-[880px]/columns:grid-cols-[minmax(0,1fr)_360px] lg:gap-5';
 
 const column = 'flex min-w-0 flex-col gap-3.5';
 
@@ -141,6 +140,7 @@ function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
     <>
       <ScheduleHeader action={desktop && isDirty && save(t('save'))} />
       <form
+        data-cascade
         id={SCHEDULE_FORM_ID}
         tabIndex={-1}
         aria-label={t('formLabel')}
@@ -149,7 +149,7 @@ function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
           setFocusTarget(undefined);
           void onSubmit(event);
         }}
-        className="flex flex-col gap-4 outline-none lg:gap-5"
+        className="@container/columns flex flex-col gap-4 outline-none lg:gap-5"
       >
         <WarningAlert
           ref={warningRef}
@@ -159,9 +159,9 @@ function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
         <Reveal value={alert} className="[--reveal-gap:--spacing(4)]">
           {(message) => <FormAlert>{message}</FormAlert>}
         </Reveal>
-        <fieldset disabled={isSubmitting} className={cx(layout, 'min-w-0 lg:items-stretch')}>
+        <fieldset data-cascade disabled={isSubmitting} className={cx(layout, 'min-w-0')}>
           <legend className="sr-only">{t('daysLegend')}</legend>
-          <div className={cx(column, stagger(0))}>
+          <div data-cascade className={column}>
             {DAY_ORDER.map((weekday) => (
               <DayCard
                 key={weekday}
@@ -173,7 +173,7 @@ function ScheduleForm({ schedule }: { schedule: DoctorSchedule }) {
               />
             ))}
           </div>
-          <div className={cx('flex min-w-0 flex-col gap-4 max-lg:order-first lg:gap-5', stagger(1))}>
+          <div data-cascade className="flex min-w-0 flex-col gap-4 lg:gap-5 @max-[880px]/columns:order-first">
             <DurationCard control={control} schedule={base} slots={slots} />
             {timeOff.card}
             <UnitClosuresCard />
@@ -211,13 +211,15 @@ export function DoctorSchedulePage() {
         <>
           <ScheduleHeader />
           {schedule.isPending && (
-            <div className={layout} aria-busy>
-              <span className="sr-only">{t('loading')}</span>
-              <Skeleton className="rounded-card h-48 lg:order-last" />
-              <div className={column}>
-                {DAY_ORDER.map((weekday) => (
-                  <Skeleton key={weekday} className="rounded-card h-[74px]" />
-                ))}
+            <div className="@container/columns">
+              <div className={layout} aria-busy>
+                <span className="sr-only">{t('loading')}</span>
+                <Skeleton className="rounded-card h-48 @min-[880px]/columns:order-last" />
+                <div className={column}>
+                  {DAY_ORDER.map((weekday) => (
+                    <Skeleton key={weekday} className="rounded-card h-[74px]" />
+                  ))}
+                </div>
               </div>
             </div>
           )}

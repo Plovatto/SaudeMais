@@ -119,7 +119,7 @@ export function IcdCombobox({ value, onChange, error, inputRef: fieldRef }: IcdC
         }}
         onKeyDown={onKeyDown}
       />
-      <p className="text-text-muted flex items-center gap-2 text-xs" aria-live="polite">
+      <p className="text-text-muted flex items-center gap-2 text-xs empty:-mt-2" aria-live="polite">
         {enabled && query.isFetching && <Spinner className="size-3.5" />}
         {status}
       </p>

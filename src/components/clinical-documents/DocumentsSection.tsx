@@ -2,8 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuBan } from 'react-icons/lu';
-import { Button, IconButton, IconSlot, Reveal } from '@components/ui';
-import { overline } from '@components/ui/styles';
+import { IconButton, Reveal } from '@components/ui';
+import { pressableTile, tileLarge } from '@components/ui/styles';
+import { cx } from '@lib/cx';
 import { DOCUMENT_KINDS } from '@constants/documents';
 import type { DoctorAppointment } from '@lib/api/models';
 import { canIssueDocuments, DOCUMENT_ICONS, documentTitleKey } from './document-display';
@@ -26,28 +27,36 @@ export function DocumentsSection({ appointment }: { appointment: DoctorAppointme
   };
 
   return (
-    <section aria-labelledby={titleId} className="border-border flex flex-col gap-3 border-t pt-[18px]">
-      <h3 id={titleId} className={overline}>
+    <section aria-labelledby={titleId} className="flex flex-col gap-3">
+      <h3 id={titleId} className="sr-only">
         {t('section.title')}
       </h3>
       {canIssueDocuments(appointment) && (
-        <div role="group" aria-label={t('section.issueLabel')} className="@container grid grid-cols-3 gap-2">
-          {DOCUMENT_KINDS.map((kind) => (
-            <Button
-              key={kind}
-              variant="secondary"
-              size="sm"
-              aria-label={t(`kinds.${kind}`)}
-              className="min-w-0 px-2"
-              onClick={(event) => {
-                remember(event.currentTarget);
-                setIssuing(kind);
-              }}
-            >
-              <IconSlot className="@max-[22rem]:hidden">{DOCUMENT_ICONS[kind]}</IconSlot>
-              <span className="truncate">{t(`kindsShort.${kind}`)}</span>
-            </Button>
-          ))}
+        <div role="group" aria-labelledby={`${titleId}-issue`} className="flex flex-col gap-2">
+          <p id={`${titleId}-issue`} className="text-text-muted text-xs font-semibold">
+            {t('section.issueLabel')}
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            {DOCUMENT_KINDS.map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                aria-label={t(`kinds.${kind}`)}
+                className={cx(pressableTile, 'flex min-w-0 flex-col items-center gap-2 px-2 py-3.5')}
+                onClick={(event) => {
+                  remember(event.currentTarget);
+                  setIssuing(kind);
+                }}
+              >
+                <span aria-hidden className={tileLarge}>
+                  {DOCUMENT_ICONS[kind]}
+                </span>
+                <span className="text-text max-w-full truncate text-[0.8125rem] font-semibold">
+                  {t(`kindsShort.${kind}`)}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
       <Reveal value={shown || null} className="[--reveal-gap:--spacing(3)]">

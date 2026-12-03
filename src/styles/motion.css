@@ -1,6 +1,8 @@
 @theme {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-chart: cubic-bezier(0.34, 1.32, 0.64, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-hover: ease;
   --ease-ambient: ease-in-out;
   --ease-spring: linear(
@@ -38,9 +40,11 @@
   --duration-fast-exit: 120ms;
   --duration-base-exit: 180ms;
   --duration-slow-exit: 240ms;
+  --duration-sheet: 500ms;
+  --duration-sheet-exit: 320ms;
   --duration-spring: 360ms;
   --duration-shake: 300ms;
-  --duration-chart: 600ms;
+  --duration-chart: 900ms;
   --duration-intro: 600ms;
   --stagger-step: 40ms;
   --animate-rise: rise var(--duration-slow) var(--ease-out) backwards;
@@ -50,6 +54,8 @@
   --animate-drop: drop var(--duration-fast) var(--ease-out) both;
   --animate-lift: lift var(--duration-fast) var(--ease-out) both;
   --animate-drop-out: drop-out var(--duration-fast-exit) var(--ease-out) both;
+  --animate-popover-in: popover-in var(--duration-spring) var(--ease-spring) both;
+  --animate-popover-out: popover-out var(--duration-base-exit) var(--ease-out) both;
   --animate-lift-out: lift-out var(--duration-fast-exit) var(--ease-out) both;
   --animate-reveal-down: reveal-down var(--duration-base) var(--ease-out) both;
   --animate-row-in: row-in var(--duration-base) var(--ease-out) backwards;
@@ -59,19 +65,20 @@
   --animate-toast-out: toast-out var(--duration-base-exit) var(--ease-out) both;
   --animate-toast-out-down: toast-out-down var(--duration-base-exit) var(--ease-out) both;
   --animate-badge: badge var(--duration-spring) var(--ease-spring) both;
-  --animate-draw: progress var(--duration-chart) var(--ease-out) both;
+  --animate-draw: progress 1200ms var(--ease-in-out) both;
   --animate-check: progress var(--duration-slow) var(--ease-out) var(--duration-instant) both;
   --animate-shake: shake var(--duration-shake) var(--ease-in-out) both;
   --animate-reveal-shake:
     reveal-down var(--duration-base) var(--ease-out) both,
     shake var(--duration-shake) var(--ease-in-out) var(--duration-base);
-  --animate-cell: fade var(--duration-base) var(--ease-out) backwards;
+  --animate-cell: cell-pop var(--duration-slow) var(--ease-spring) backwards;
   --animate-progress-bar: progress-bar 1.2s var(--ease-in-out) infinite;
   --animate-pop: pop var(--duration-base) var(--ease-out) both;
+  --animate-ready: ready var(--duration-intro) var(--ease-out) both;
   --animate-sheet: sheet var(--duration-slow) var(--ease-out) both;
   --animate-shimmer: shimmer 1.5s linear infinite;
-  --animate-grow: grow var(--duration-chart) var(--ease-out) both;
-  --animate-grow-x: grow-x var(--duration-chart) var(--ease-out) both;
+  --animate-grow: grow var(--duration-chart) var(--ease-chart) both;
+  --animate-grow-x: grow-x var(--duration-chart) var(--ease-chart) both;
   --animate-wipe-x: wipe-x var(--duration-chart) var(--ease-out) both;
   --animate-nudge: nudge var(--duration-base) var(--ease-out) both;
   --animate-enter: enter var(--duration-slow) var(--ease-out) backwards;
@@ -90,6 +97,7 @@
   --animate-sheet-up: sheet-up var(--duration-slow) var(--ease-out) backwards;
   --animate-auth-sheet: auth-sheet-in var(--duration-intro) var(--ease-out) backwards;
   --animate-sheen: sheen 7s var(--ease-in-out) 2.5s infinite;
+  --animate-sheen-once: sheen 7s var(--ease-in-out) 1s both;
   --animate-check-pop: check-pop var(--duration-spring) var(--ease-spring);
   --animate-check-tap: check-pop var(--duration-fast) var(--ease-out);
   --animate-panel: panel var(--duration-slow) var(--ease-out) backwards;
@@ -160,7 +168,7 @@
   @keyframes page-push-in {
     from {
       opacity: 0;
-      transform: translateX(calc(var(--shift-xl) * var(--nav-sign)));
+      transform: translateX(calc(var(--shift-lg) * var(--nav-sign)));
     }
   }
 
@@ -441,6 +449,12 @@
     }
   }
 
+  @keyframes ready {
+    35% {
+      transform: scale(1.03);
+    }
+  }
+
   @keyframes pop {
     from {
       opacity: 0;
@@ -458,6 +472,20 @@
     to {
       opacity: 0;
       transform: translateY(4px);
+    }
+  }
+
+  @keyframes popover-in {
+    from {
+      opacity: 0;
+      transform: translateY(calc(var(--shift-sm) * -1)) scale(0.9);
+    }
+  }
+
+  @keyframes popover-out {
+    to {
+      opacity: 0;
+      transform: translateY(calc(var(--shift-sm) * -1)) scale(0.94);
     }
   }
 
@@ -555,7 +583,15 @@
 
   @keyframes grow {
     from {
+      opacity: 0;
       transform: scaleY(0);
+    }
+  }
+
+  @keyframes cell-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.35);
     }
   }
 
@@ -656,11 +692,12 @@
       --dialog-hidden: translateY(var(--shift-md)) scale(var(--scale-enter));
       --dialog-fade: 0;
       --dialog-exit: var(--duration-base-exit);
+      --dialog-ease: var(--ease-in-out);
       opacity: var(--dialog-fade);
       transform: var(--dialog-hidden);
-      transition-property: opacity, transform, overlay, display;
+      transition-property: opacity, transform, overlay, display, max-width;
       transition-duration: var(--dialog-exit);
-      transition-timing-function: var(--ease-out);
+      transition-timing-function: var(--dialog-ease);
       transition-behavior: allow-discrete;
     }
 
@@ -707,24 +744,40 @@
       }
     }
 
+    dialog[data-motion='start'] {
+      --dialog-hidden: translateX(-100%);
+      --dialog-fade: 1;
+      --dialog-exit: var(--duration-sheet-exit);
+      --dialog-ease: var(--ease-sheet);
+      transition-duration: var(--dialog-exit);
+      transition-timing-function: var(--ease-sheet);
+    }
+
+    dialog[data-motion='start'][open] {
+      transition-duration: var(--duration-sheet);
+    }
+
     @media (width < 40rem) {
       dialog:is([data-motion='sheet'], [data-motion='drawer']) {
         --dialog-hidden: translateY(100%);
         --dialog-fade: 1;
-        --dialog-exit: var(--duration-slow-exit);
+        --dialog-exit: var(--duration-sheet-exit);
+        --dialog-ease: var(--ease-sheet);
         transition-duration: var(--dialog-exit);
+        transition-timing-function: var(--ease-sheet);
       }
 
       dialog:is([data-motion='sheet'], [data-motion='drawer'])[open] {
-        transition-duration: var(--duration-slow);
+        transition-duration: var(--duration-sheet);
+        transition-timing-function: var(--ease-sheet);
       }
 
       dialog:is([data-motion='sheet'], [data-motion='drawer'])::backdrop {
-        transition-duration: var(--duration-slow-exit);
+        transition-duration: var(--duration-sheet-exit);
       }
 
       dialog:is([data-motion='sheet'], [data-motion='drawer'])[open]::backdrop {
-        transition-duration: var(--duration-slow);
+        transition-duration: var(--duration-sheet);
       }
 
       dialog[data-motion][data-dragging] {
@@ -737,6 +790,7 @@
         --dialog-hidden: translateX(100%);
         --dialog-fade: 1;
         --dialog-exit: var(--duration-slow-exit);
+        --dialog-ease: var(--ease-out);
         transition-duration: var(--dialog-exit);
       }
 
@@ -794,10 +848,6 @@ html:not([data-theme-reveal]) {
     view-transition-name: shell-launcher;
   }
 
-  [data-vt='pill'] {
-    view-transition-name: nav-pill;
-  }
-
   [data-vt='auth-sheet'] {
     view-transition-name: auth-sheet;
   }
@@ -837,11 +887,11 @@ html[data-nav-direction='back'] {
 }
 
 html[data-nav-direction]::view-transition-old(.page) {
-  animation: page-push-out var(--duration-base-exit) var(--ease-out) both;
+  animation: page-push-out var(--duration-fast-exit) var(--ease-out) both;
 }
 
 html[data-nav-direction]::view-transition-new(.page) {
-  animation: page-push-in var(--duration-slow) var(--ease-out) both;
+  animation: page-push-in var(--duration-slow) var(--ease-out) calc(var(--duration-fast-exit) / 2) both;
 }
 
 ::view-transition-new(page-banner) {
@@ -876,11 +926,6 @@ html[data-nav-direction]::view-transition-new(.page) {
 ::view-transition-old(shell-cta),
 ::view-transition-old(shell-launcher) {
   display: none;
-}
-
-::view-transition-group(nav-pill) {
-  animation-duration: var(--duration-base);
-  animation-timing-function: var(--ease-in-out);
 }
 
 ::view-transition-group(auth-sheet),

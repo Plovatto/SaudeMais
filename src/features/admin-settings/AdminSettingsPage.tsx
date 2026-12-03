@@ -5,17 +5,15 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { PageColumn } from '@components/layout/PageColumn';
 import { PageHeader } from '@components/layout/PageHeader';
-import { Button, CtaBar, ctaButton, stagger, TabPanel, Tabs } from '@components/ui';
+import { Button, CtaBar, ctaButton, TabPanel, Tabs } from '@components/ui';
 import { useCanonicalPathname } from '@hooks/useCanonicalPathname';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
 import { usePresence } from '@hooks/usePresence';
-import { cx } from '@lib/cx';
 import { MOTION_MS } from '@lib/motion';
 import { queryKeys } from '@lib/query-keys';
 import { AnnouncementsSection } from './AnnouncementsSection';
 import { ClosuresSection } from './ClosuresSection';
 import { ExamTypesSection } from './ExamTypesSection';
-import { GlossarySection } from './GlossarySection';
 import { IntegrationsSection } from './IntegrationsSection';
 import { OffersSection } from './OffersSection';
 import { PolicySection } from './PolicySection';
@@ -26,15 +24,7 @@ import { UnitsSection } from './UnitsSection';
 const BASE = '/admin/configuracoes';
 const TABS_ID = 'admin-settings';
 
-const TABS = [
-  'agendamento',
-  'unidades',
-  'catalogo',
-  'glossario',
-  'integracoes',
-  'comunicados',
-  'fechamentos',
-] as const;
+const TABS = ['agendamento', 'unidades', 'catalogo', 'integracoes', 'comunicados', 'fechamentos'] as const;
 
 type TabValue = (typeof TABS)[number];
 
@@ -50,7 +40,6 @@ const TAB_OF: Record<string, TabValue> = {
   catalogo: 'catalogo',
   especialidades: 'catalogo',
   exames: 'catalogo',
-  glossario: 'glossario',
   integracoes: 'integracoes',
   comunicados: 'comunicados',
   fechamentos: 'fechamentos',
@@ -114,15 +103,24 @@ export function AdminSettingsPage() {
       state: { fromTab: true },
     });
 
-  const panel = (value: TabValue, children: ReactNode) => (
-    <TabPanel
-      tabsId={TABS_ID}
-      value={value}
-      className={cx('flex flex-col gap-4 focus-visible:outline-none lg:gap-5', tab !== value && 'hidden')}
-    >
-      {children}
-    </TabPanel>
-  );
+  const panels: Record<TabValue, ReactNode> = {
+    agendamento: <PolicySection policy={policy} />,
+    unidades: (
+      <>
+        <UnitsSection />
+        <OffersSection />
+      </>
+    ),
+    catalogo: (
+      <>
+        <SpecialtiesSection />
+        <ExamTypesSection />
+      </>
+    ),
+    integracoes: <IntegrationsSection />,
+    comunicados: <AnnouncementsSection />,
+    fechamentos: <ClosuresSection />,
+  };
 
   return (
     <>
@@ -140,7 +138,7 @@ export function AdminSettingsPage() {
             )
           }
         />
-        <div className={cx('flex flex-col gap-4 lg:gap-5', stagger(0))}>
+        <div data-cascade className="flex flex-col gap-4 lg:gap-5">
           <Tabs<TabValue>
             id={TABS_ID}
             label={t('page.tabsLabel')}
@@ -149,25 +147,13 @@ export function AdminSettingsPage() {
             value={tab}
             onValueChange={showTab}
           />
-          {panel('agendamento', <PolicySection policy={policy} />)}
-          {panel(
-            'unidades',
-            <>
-              <UnitsSection />
-              <OffersSection />
-            </>,
-          )}
-          {panel(
-            'catalogo',
-            <>
-              <SpecialtiesSection />
-              <ExamTypesSection />
-            </>,
-          )}
-          {panel('glossario', <GlossarySection />)}
-          {panel('integracoes', <IntegrationsSection />)}
-          {panel('comunicados', <AnnouncementsSection />)}
-          {panel('fechamentos', <ClosuresSection />)}
+          <TabPanel
+            tabsId={TABS_ID}
+            value={tab}
+            className="flex flex-col gap-4 focus-visible:outline-none lg:gap-5"
+          >
+            {panels[tab]}
+          </TabPanel>
         </div>
       </PageColumn>
       <CtaBar

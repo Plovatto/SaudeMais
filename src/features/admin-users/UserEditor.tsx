@@ -312,24 +312,25 @@ export function UserEditor({
                   locked={locks.isInactive}
                   ownAccount={false}
                 />
-                <div className="flex flex-col gap-1.5">
-                  <MaskedCpfField cpf={user.cpf} />
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    icon={correctingCpf ? <LuUndo2 /> : <LuPencil />}
-                    disabled={locks.isInactive}
-                    aria-expanded={correctingCpf}
-                    aria-controls={correctingCpf ? cpfFieldId : undefined}
-                    className="-ms-3 self-start"
-                    onClick={() => {
-                      if (correctingCpf) resetField('cpf');
-                      setCorrectingCpf(!correctingCpf);
-                    }}
-                  >
-                    {t(correctingCpf ? 'editor.cpf.keep' : 'editor.cpf.correct')}
-                  </Button>
-                </div>
+                <MaskedCpfField
+                  cpf={user.cpf}
+                  action={
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon={correctingCpf ? <LuUndo2 /> : <LuPencil />}
+                      disabled={locks.isInactive}
+                      aria-expanded={correctingCpf}
+                      aria-controls={correctingCpf ? cpfFieldId : undefined}
+                      onClick={() => {
+                        if (correctingCpf) resetField('cpf');
+                        setCorrectingCpf(!correctingCpf);
+                      }}
+                    >
+                      {t(correctingCpf ? 'editor.cpf.keep' : 'editor.cpf.correct')}
+                    </Button>
+                  }
+                />
                 <Reveal value={correctingCpf || null} className="[--reveal-gap:--spacing(1)]">
                   {() => (
                     <div id={cpfFieldId}>

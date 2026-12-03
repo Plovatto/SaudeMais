@@ -2,21 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuCalendarDays, LuCheck, LuClock } from 'react-icons/lu';
+import { LuCalendarDays, LuCheck, LuClock, LuX } from 'react-icons/lu';
 import { NextCard, type NextItem } from '@components/bookings/NextCard';
-import { HomeColumns } from '@components/layout/HomeColumns';
+import { HomeColumns, homeLead } from '@components/layout/HomeColumns';
 import { PageTitle } from '@components/layout/PageTitle';
 import { HomeNotice } from '@components/notifications/LastNotification';
-import {
-  Button,
-  EmptyState,
-  ListSkeleton,
-  QueryError,
-  QuickActions,
-  stagger,
-  Swap,
-  type QuickAction,
-} from '@components/ui';
+import { Button, QuickActions, type QuickAction } from '@components/ui';
 import { areas } from '@constants/areas';
 import { AGENDA_TABS, doctorAgendaUrl, doctorAgendaVisitUrl } from '@constants/doctor-agenda';
 import { HOME_ROWS } from '@constants/preview';
@@ -101,7 +92,7 @@ export function DoctorHomePage() {
       detail: `${appointment.patient.fullName} · ${visitTypeLabels[appointment.visitType]}`,
       tag: isToday && (
         <span className="bg-role-soft text-role-text inline-flex items-center gap-[5px] rounded-full px-2.5 py-[3px] text-xs font-semibold whitespace-nowrap tabular-nums">
-          <LuClock aria-hidden className="size-3" />
+          <LuClock aria-hidden className="mb-px size-3" />
           {untilText(t, minutes)}
         </span>
       ),
@@ -115,7 +106,7 @@ export function DoctorHomePage() {
       <HomeColumns
         main={
           <>
-            <div className={stagger(0)}>
+            <div data-cascade className={homeLead}>
               <NextCard
                 label={t('home.next')}
                 query={next}
@@ -126,8 +117,8 @@ export function DoctorHomePage() {
                 }}
               />
             </div>
-            <PendingRecords className={stagger(1)} meta={meta} decisions={decisionState} />
-            <div className={stagger(2)}>
+            <PendingRecords meta={meta} decisions={decisionState} />
+            <div data-cascade>
               <AppointmentQueue
                 sectionRef={requests}
                 title={t('home.requests')}
@@ -137,28 +128,20 @@ export function DoctorHomePage() {
                 meta={meta}
                 link={visitLink}
                 badge="bg-role-strong text-on-role"
-                placeholder={
-                  <Swap state={home.isError && !data ? 'error' : data ? 'empty' : 'loading'}>
-                    {home.isError && !data ? (
-                      <QueryError padded error={home.error} onRetry={() => void home.refetch()} />
-                    ) : data ? (
-                      <EmptyState
-                        icon={<LuCheck />}
-                        title={t('home.allConfirmed')}
-                        description={t('home.allConfirmedHint')}
-                        className="gap-5 py-[60px]"
-                      />
-                    ) : (
-                      <ListSkeleton />
-                    )}
-                  </Swap>
-                }
+                rows={HOME_ROWS.doctor.requests}
+                empty={{
+                  icon: <LuCheck />,
+                  title: t('home.allConfirmed'),
+                  description: t('home.allConfirmedHint'),
+                }}
+                failure={home.isError ? { error: home.error, onRetry: () => void home.refetch() } : undefined}
                 actions={(appointment) => (
                   <>
                     {appointment.actions.canCancel && (
                       <Button
                         variant="danger-soft-outline"
                         size="sm"
+                        icon={<LuX />}
                         onClick={() => actions.cancel(appointment)}
                       >
                         {t('detail.decline')}
@@ -179,18 +162,18 @@ export function DoctorHomePage() {
         }
         side={
           <>
-            <div className={stagger(3)}>
+            <div data-cascade className={homeLead}>
               <QuickActions label={t('home.shortcuts')} actions={quickActions(t)} />
             </div>
-            <div className={stagger(4)}>
+            <div data-cascade>
               <TodayAgenda query={day} now={now} />
+            </div>
+            <div data-cascade>
+              <InsightsSummary />
             </div>
           </>
         }
       />
-      <div className={stagger(5)}>
-        <InsightsSummary />
-      </div>
       {actions.dialogs}
     </div>
   );

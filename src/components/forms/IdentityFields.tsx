@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { FieldValues, Path, UseFormRegisterReturn, UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { LuCake, LuIdCard, LuLock, LuPersonStanding } from 'react-icons/lu';
@@ -89,7 +90,7 @@ export function CpfInput({ registration, label, hint, error }: CpfInputProps) {
   );
 }
 
-export function MaskedCpfField({ cpf }: { cpf: string | null }) {
+export function MaskedCpfField({ cpf, action }: { cpf: string | null; action?: ReactNode }) {
   const { t } = useTranslation('identity');
   return (
     <Input
@@ -99,6 +100,7 @@ export function MaskedCpfField({ cpf }: { cpf: string | null }) {
       icon={<LuIdCard />}
       end={<LuLock aria-hidden className="text-text-muted me-3.5 shrink-0" />}
       hint={t('fields.maskedHint')}
+      hintAction={action}
     />
   );
 }

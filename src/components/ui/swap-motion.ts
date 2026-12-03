@@ -20,3 +20,5 @@ export const swapExit = (direction: number): Keyframe[] =>
       ];
 
 export const SwapHoldContext = createContext(false);
+
+export const SwapCascadeContext = createContext(false);

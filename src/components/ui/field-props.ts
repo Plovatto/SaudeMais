@@ -1,8 +1,11 @@
+import type { ReactNode } from 'react';
+
 export interface FieldProps {
   label: string;
   labelHidden?: boolean | undefined;
   labelNote?: string | undefined;
   hint?: string | undefined;
+  hintAction?: ReactNode;
   error?: string | undefined;
   invalid?: boolean | undefined;
   'aria-describedby'?: string | undefined;
@@ -20,6 +23,7 @@ export function splitFieldProps<T extends FieldOwnProps>(props: T) {
     labelHidden,
     labelNote,
     hint,
+    hintAction,
     error,
     invalid,
     'aria-describedby': describedBy,
@@ -32,6 +36,7 @@ export function splitFieldProps<T extends FieldOwnProps>(props: T) {
     labelHidden,
     labelNote,
     hint,
+    hintAction,
     error,
     invalid,
     'aria-describedby': describedBy,

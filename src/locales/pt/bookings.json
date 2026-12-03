@@ -38,17 +38,16 @@
       "appointment": "Consultas",
       "exam": "Exames"
     },
-    "button": "Filtrar",
-    "ariaAll": "Filtrar, todos",
-    "ariaActive_one": "Filtrar, filtros: {{count}} ativo",
-    "ariaActive_other": "Filtrar, filtros: {{count}} ativos",
-    "title": "Filtrar agendamentos",
     "type": "Tipo",
-    "status": "Status",
-    "clear": "Limpar",
-    "apply": "Aplicar"
+    "status": "Status"
   },
   "detail": {
+    "sections": "Seções do agendamento",
+    "tabs": {
+      "summary": "Resumo",
+      "visit": "Atendimento",
+      "documents": "Documentos"
+    },
     "when": "Quando",
     "where": "Onde",
     "unitPhone": "Telefone da unidade",
@@ -105,8 +104,12 @@
     },
     "found_one": "{{count}} agendamento",
     "found_other": "{{count}} agendamentos",
-    "foundFiltered_one": "{{count}} agendamento com esses filtros",
-    "foundFiltered_other": "{{count}} agendamentos com esses filtros",
+    "foundKind_one": "{{count}} agendamento de {{kind}}",
+    "foundKind_other": "{{count}} agendamentos de {{kind}}",
+    "foundStatus_one": "{{count}} agendamento com status {{status}}",
+    "foundStatus_other": "{{count}} agendamentos com status {{status}}",
+    "foundKindStatus_one": "{{count}} agendamento de {{kind}} com status {{status}}",
+    "foundKindStatus_other": "{{count}} agendamentos de {{kind}} com status {{status}}",
     "filteredEmptyTitle": "Nenhum agendamento com esses filtros",
     "filteredEmptyDescription": "Altere ou limpe os filtros para ver outros agendamentos.",
     "clearFilters": "Limpar filtros"

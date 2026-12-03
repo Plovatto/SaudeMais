@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { TabPanel, Tabs } from '@components/ui';
+import { Swap, TabPanel, Tabs, tabOrder } from '@components/ui';
 
 export interface FormTab {
   value: string;
@@ -41,7 +41,7 @@ export function FormTabs({ id, label, tabs, initial, listClassName, attempt = 0 
       ?.focus();
   }, [focusToken]);
   return (
-    <div className="flex flex-col gap-5">
+    <div data-cascade className="flex flex-col gap-5">
       <Tabs
         id={id}
         label={label}
@@ -52,17 +52,19 @@ export function FormTabs({ id, label, tabs, initial, listClassName, attempt = 0 
         onValueChange={setCurrent}
       />
       <div ref={panels} className="contents">
-        {tabs.map((tab) => (
-          <div key={tab.value} hidden={tab.value !== current}>
-            <TabPanel
-              tabsId={id}
-              value={tab.value}
-              className="flex flex-col gap-5 focus-visible:outline-none"
-            >
-              {tab.content}
-            </TabPanel>
-          </div>
-        ))}
+        <Swap state={current} direction={tabOrder(id)} sequential>
+          {tabs.map((tab) => (
+            <div key={tab.value} data-cascade hidden={tab.value !== current}>
+              <TabPanel
+                tabsId={id}
+                value={tab.value}
+                className="flex flex-col gap-5 focus-visible:outline-none"
+              >
+                {tab.content}
+              </TabPanel>
+            </div>
+          ))}
+        </Swap>
       </div>
     </div>
   );

@@ -35,7 +35,6 @@
   },
   "context": {
     "title": "Resumo do paciente",
-    "open": "Resumo do paciente",
     "show": "Mostrar o resumo do paciente",
     "hide": "Ocultar o resumo do paciente"
   }

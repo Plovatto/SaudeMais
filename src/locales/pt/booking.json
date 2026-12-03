@@ -9,8 +9,6 @@
   },
   "calendar": {
     "label": "Calendário",
-    "previousMonth": "Mês anterior",
-    "nextMonth": "Próximo mês",
     "loadingSlots": "Carregando horários…",
     "noSlots": ", sem horários"
   },

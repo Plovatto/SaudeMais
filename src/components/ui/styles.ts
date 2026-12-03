@@ -11,20 +11,40 @@ export const softTones = {
 
 export type SoftTone = keyof typeof softTones;
 
+export const hoverRing =
+  'can-hover:shadow-[0_0_0_3px_color-mix(in_oklab,var(--hover-tint,var(--role-strong))_16%,transparent),0_2px_8px_-3px_color-mix(in_oklab,var(--hover-tint,var(--role-strong))_32%,transparent)]';
+
+const dangerHoverTint = '[--hover-tint:var(--danger-strong)]';
+
 export const disabledState = 'unavailable:cursor-not-allowed unavailable:opacity-45 unavailable:shadow-none';
 
+export const CARD_FOOTER_HEIGHT = 49;
+
 export const buttonVariants = {
-  primary:
+  primary: cx(
     'border border-transparent bg-role-strong text-on-role shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(16_42_41/0.12),0_4px_12px_-4px_var(--role-soft-strong)] can-hover:bg-role-strong-hover',
-  secondary:
+    hoverRing,
+  ),
+  secondary: cx(
     'border border-border-strong bg-surface text-text shadow-button can-hover:border-border-field can-hover:bg-surface-muted',
+    hoverRing,
+  ),
   ghost: 'border border-transparent text-role-text can-hover:bg-role-soft',
-  'role-outline': 'border border-role-strong bg-transparent text-role-text can-hover:bg-role-soft',
+  'role-outline': cx(
+    'border border-role-strong bg-transparent text-role-text can-hover:bg-role-soft',
+    hoverRing,
+  ),
   soft: cx('border border-transparent can-hover:bg-role-soft-strong', softTones.info),
-  danger:
+  danger: cx(
     'border border-transparent bg-danger-strong text-on-danger shadow-button can-hover:bg-danger-strong-hover',
-  'danger-outline':
+    hoverRing,
+    dangerHoverTint,
+  ),
+  'danger-outline': cx(
     'border border-border-strong bg-surface text-danger-text shadow-button can-hover:border-danger can-hover:bg-danger-soft',
+    hoverRing,
+    dangerHoverTint,
+  ),
   'danger-ghost': 'border border-transparent text-danger-text can-hover:bg-danger-soft',
   'danger-soft-outline':
     'border border-[color-mix(in_oklab,var(--danger)_35%,var(--border-strong))] bg-surface text-danger-text can-hover:bg-danger-soft',
@@ -59,7 +79,12 @@ export function buttonClass({ variant = 'primary', size = 'md', fullWidth = fals
 export const lift =
   'transition-[translate,scale,box-shadow,border-color,background-color] duration-(--duration-base) ease-out can-hover:-translate-y-0.5 pressable:scale-97';
 
-export const interactiveCard = 'shadow-card can-hover:border-role-soft-strong can-hover:shadow-raised';
+export const interactiveCard = cx('shadow-card can-hover:border-role-soft-strong', hoverRing);
+
+export const pressableTile = cx(
+  interactiveCard,
+  'border-border bg-surface rounded-tile border transition-[border-color,box-shadow] duration-(--duration-base) ease-out',
+);
 
 export const squareButton = cx(
   'relative inline-flex size-11 shrink-0 lg:size-10 items-center justify-center rounded-field transition-colors duration-(--duration-fast)',
@@ -70,6 +95,16 @@ export const iconButton = cx(
   squareButton,
   'text-text-secondary can-hover:bg-surface-strong can-hover:text-text aria-expanded:bg-surface-strong aria-expanded:text-text',
 );
+
+export const inlinePill = (active: boolean) =>
+  cx(
+    'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold whitespace-nowrap transition-colors duration-(--duration-fast) max-sm:h-9 max-sm:border',
+    active
+      ? 'bg-role-soft text-role-text max-sm:border-role-strong max-sm:bg-surface max-sm:shadow-button'
+      : 'text-text-secondary can-hover:bg-surface-muted can-hover:text-text max-sm:border-border-strong max-sm:bg-surface max-sm:shadow-button',
+  );
+
+export const fieldIcon = cx(softTones.info, 'size-7 justify-center rounded-[8px] text-base');
 
 export const controlInput =
   'min-w-0 flex-1 bg-transparent py-2.5 text-[0.9375rem] outline-none focus-visible:outline-none disabled:cursor-not-allowed lg:text-sm';
@@ -132,6 +167,11 @@ export const tile = cx(
   'inline-grid size-9 shrink-0 place-items-center rounded-field [&_svg]:size-[18px]',
 );
 
+export const quote =
+  'text-text-secondary border-border-strong border-s-2 ps-3 text-sm/relaxed break-words whitespace-pre-line';
+
+export const tileLarge = cx(tile, 'size-10 rounded-[12px] [&_svg]:size-[18px]');
+
 export const sectionPad = 'p-4 lg:p-5';
 
 export const ghostEnd = '-me-3';
@@ -142,14 +182,16 @@ export const headerBar = 'flex min-h-14 items-center gap-x-3 px-4 lg:px-5';
 
 export const footerBar = 'border-border bg-surface-muted rounded-b-card border-t';
 
-export const pinnedFooter =
-  'sticky bottom-0 z-10 max-sm:*:*:rounded-none lg:[html:has([data-assistant-launcher])_&_footer]:pe-[4.75rem]';
+export const pinnedFooter = 'sticky bottom-0 z-10 max-sm:*:*:rounded-none';
 
 export const hitArea =
   'relative after:absolute after:-inset-x-1 after:top-1/2 after:h-11 after:-translate-y-1/2';
 
 export const textLink =
   'text-role-text can-hover:decoration-2 font-medium underline decoration-1 underline-offset-2';
+
+export const sheenSweep =
+  'relative isolate overflow-hidden before:pointer-events-none before:absolute before:inset-y-0 before:start-0 before:-z-10 before:w-2/5 before:-translate-x-[150%] before:-skew-x-12 before:bg-linear-to-r before:from-transparent before:via-white/25 before:to-transparent';
 
 export const overline = 'text-[0.6875rem] font-semibold tracking-[0.06em] text-text-muted uppercase';
 
@@ -169,7 +211,7 @@ export const dataTable = {
 };
 
 export const brandSurface =
-  'bg-role-deep bg-[radial-gradient(120%_60%_at_0%_0%,rgb(255_255_255/0.08),transparent_60%),radial-gradient(circle,rgb(255_255_255/0.06)_1px,transparent_1.4px)] bg-size-[100%_100%,18px_18px] text-white [--focus:#fff] dark:bg-[color-mix(in_oklab,var(--role-deep)_70%,#000)]';
+  'bg-role-deep bg-[radial-gradient(120%_60%_at_0%_0%,rgb(255_255_255/0.08),transparent_60%),radial-gradient(circle,rgb(255_255_255/0.06)_1px,transparent_1.4px)] bg-size-[100%_100%,18px_18px] text-white [--focus:#fff]';
 
 export const selectableRow = (selected: boolean) =>
   cx(

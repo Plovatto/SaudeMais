@@ -6,6 +6,8 @@ import { LuTrash2 } from 'react-icons/lu';
 import { FormShell } from '@components/forms/FormShell';
 import { IdentityHeader } from '@components/forms/IdentityHeader';
 import { Button, SettingRow, useToast } from '@components/ui';
+import { overline } from '@components/ui/styles';
+import { cx } from '@lib/cx';
 import { DoctorProfileFields } from './DoctorProfileFields';
 import { specialtyFieldProps } from './specialty-field';
 import { useDoctorCatalog } from './useDoctorCatalog';
@@ -111,14 +113,13 @@ export function DoctorProfileForm({
       submitDisabled={locked || catalog.loading || catalog.error !== null || (profile !== null && !isDirty)}
     >
       <IdentityHeader name={user.fullName} seed={user.id} detail={user.email} />
-      <fieldset className="border-border flex flex-col gap-4 border-t pt-5">
+      <fieldset className="border-border flex flex-col gap-5 border-t pt-5">
         <legend className="contents">
-          <span className="text-text block text-[0.9375rem] font-semibold">{t('doctor.sectionTitle')}</span>
+          <span className={cx(overline, 'block')}>{t('doctor.sectionTitle')}</span>
         </legend>
-        <p className="text-text-muted -mt-2 text-[0.8125rem]">
-          {t(profile ? 'doctor.hintEdit' : 'doctor.hintCreate')}
-        </p>
+        {!profile && <p className="text-text-secondary -mt-3 text-[0.8125rem]">{t('doctor.hintCreate')}</p>}
         <DoctorProfileFields
+          editing={profile !== null}
           catalog={catalog}
           form={{ register, control }}
           names={{
@@ -134,7 +135,7 @@ export function DoctorProfileForm({
       </fieldset>
       {profile && (
         <SettingRow
-          className="border-border gap-3 border-t pt-5"
+          className="border-danger/25 bg-danger-soft/40 rounded-tile mt-2 gap-3 border px-4 py-3"
           title={t('doctor.removeTitle')}
           meta={t('doctor.removeMeta')}
           trailing={

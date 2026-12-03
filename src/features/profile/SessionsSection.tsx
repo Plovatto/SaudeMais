@@ -91,6 +91,7 @@ export function SessionsSection() {
       <Swap state={list ? 'ready' : sessions.isError ? 'error' : 'loading'}>
         {list ? (
           <AnimatedList
+            cascade
             className="divide-border divide-y"
             items={list}
             getKey={(session) => String(session.id)}

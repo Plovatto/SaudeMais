@@ -40,15 +40,10 @@ import { PagedList } from './PagedList';
 import { announcementsApi, type Announcement, type AnnouncementStatus } from './settings-api';
 import { announcementSchema, type AnnouncementValues } from './settings-schemas';
 import { actionRow, rowActions, SettingsCard } from './SettingsCard';
-import { TranslationFields } from './TranslationFields';
 import { useCatalogEditor } from '@hooks/useCatalogEditor';
 import { useCatalogForm } from './useCatalogForm';
 import { useConfirmedAction } from '@hooks/useConfirmedAction';
-import {
-  useContentTranslations,
-  type ContentTranslations,
-  type TranslationsBody,
-} from './useContentTranslations';
+import { useContentTranslations, type ContentTranslations } from './useContentTranslations';
 
 const statusEntry = (status: AnnouncementStatus, tone: SoftTone) =>
   liveLabels({ tone }, ['label', 'filter'] as const, (key) =>
@@ -79,13 +74,9 @@ const invalidate = [queryKeys.catalog.announcements, queryKeys.announcements.all
 
 const localOf = (iso: string | null | undefined) => (iso ? toSaoPauloLocal(iso) : '');
 
-const TRANSLATED = ['title', 'body'] as const;
-
-type AnnouncementFields = Omit<AnnouncementValues, 'translations'> & TranslationsBody<'title' | 'body'>;
-
 const valuesOf = (
   announcement: Announcement | null,
-  translation: ContentTranslations<(typeof TRANSLATED)[number]>,
+  translation: ContentTranslations<'title' | 'body'>,
 ): AnnouncementValues => ({
   title: translation.main('title', announcement?.title ?? ''),
   body: translation.main('body', announcement?.body ?? ''),
@@ -95,13 +86,12 @@ const valuesOf = (
   audienceSpecialtyIds: announcement?.audienceSpecialtyIds ?? [],
   startsAt: localOf(announcement?.startsAt),
   endsAt: localOf(announcement?.endsAt),
-  translations: translation.defaults,
 });
 
 type CreateBody = BodyOf<'/api/admin/announcements', 'post'>;
 type UpdateBody = BodyOf<'/api/admin/announcements/{id}', 'patch'>;
 
-function createBody({ startsAt, endsAt, ...values }: AnnouncementFields): CreateBody {
+function createBody({ startsAt, endsAt, ...values }: AnnouncementValues): CreateBody {
   return {
     ...values,
     ...(startsAt && { startsAt: fromSaoPauloLocal(startsAt) }),
@@ -109,7 +99,7 @@ function createBody({ startsAt, endsAt, ...values }: AnnouncementFields): Create
   };
 }
 
-function updateBody({ startsAt, endsAt, ...values }: AnnouncementFields, dirty: DirtyFlags): UpdateBody {
+function updateBody({ startsAt, endsAt, ...values }: AnnouncementValues, dirty: DirtyFlags): UpdateBody {
   return changedOnly(
     {
       ...values,
@@ -120,7 +110,7 @@ function updateBody({ startsAt, endsAt, ...values }: AnnouncementFields, dirty: 
   );
 }
 
-const save = (announcement: Announcement | null, values: AnnouncementFields, dirty: DirtyFlags) =>
+const save = (announcement: Announcement | null, values: AnnouncementValues, dirty: DirtyFlags) =>
   announcement
     ? announcementsApi.update(announcement.id, updateBody(values, dirty))
     : announcementsApi.create(createBody(values));
@@ -133,7 +123,7 @@ function AnnouncementForm({
   onDone: () => void;
 }) {
   const { t } = useTranslation(['adminSettings', 'common']);
-  const translation = useContentTranslations(announcement, TRANSLATED);
+  const translation = useContentTranslations(announcement);
   const form = useCatalogForm({
     schema: announcementSchema,
     defaultValues: valuesOf(announcement, translation),
@@ -147,10 +137,8 @@ function AnnouncementForm({
       'startsAt',
       'endsAt',
     ],
-    aliases: translation.aliases,
     editing: announcement !== null,
-    pendingChanges: translation.hasKept,
-    save: (values, dirty) => save(announcement, translation.withTranslations(values, dirty), dirty),
+    save: (values, dirty) => save(announcement, values, dirty),
     invalidate,
     success: announcement ? t('announcements.updated') : t('announcements.published'),
     messages: announcementMessages,
@@ -183,14 +171,6 @@ function AnnouncementForm({
         maxLength={500}
         error={errors.body?.message}
         {...form.register('body')}
-      />
-      <TranslationFields
-        control={form.control}
-        translation={translation}
-        fields={[
-          { name: 'title', label: t('announcements.titleLabel'), maxLength: 80 },
-          { name: 'body', label: t('announcements.bodyLabel'), multiline: true, maxLength: 500 },
-        ]}
       />
       <Controller
         control={form.control}

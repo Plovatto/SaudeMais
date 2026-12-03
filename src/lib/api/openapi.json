@@ -18151,7 +18151,7 @@
             }
           },
           "422": {
-            "description": "Nonexistent slot (`OUTSIDE_AVAILABILITY`), unit closed on that day (`UNIT_CLOSED`), active bookings limit (`ACTIVE_LIMIT`), specialty the doctor does not cover (`SPECIALTY_MISMATCH`), appointment with oneself (`SELF_BOOKING`), suggested follow-up that is not open (`FOLLOW_UP_UNAVAILABLE`), follow-up appointment with another type (`FOLLOW_UP_VISIT_TYPE`) or follow-up with a doctor the patient never had a completed appointment with, without a suggested follow-up (`FOLLOW_UP_WITHOUT_VISIT`). Conta sem CPF, sexo ou data de nascimento não agenda (`PATIENT_IDENTITY_INCOMPLETE`); veja `identityComplete` em `GET /api/me`.",
+            "description": "Nonexistent slot (`OUTSIDE_AVAILABILITY`), unit closed on that day (`UNIT_CLOSED`), active bookings limit (`ACTIVE_LIMIT`), specialty the doctor does not cover (`SPECIALTY_MISMATCH`), appointment with oneself (`SELF_BOOKING`), suggested follow-up that is not open (`FOLLOW_UP_UNAVAILABLE`), follow-up appointment with another type (`FOLLOW_UP_VISIT_TYPE`), follow-up with a doctor the patient never had a completed appointment with, without a suggested follow-up (`FOLLOW_UP_WITHOUT_VISIT`), or first visit with a doctor the patient already had a completed appointment with (`FIRST_VISIT_AFTER_VISIT`). Conta sem CPF, sexo ou data de nascimento não agenda (`PATIENT_IDENTITY_INCOMPLETE`); veja `identityComplete` em `GET /api/me`.",
             "content": {
               "application/json": {
                 "example": {

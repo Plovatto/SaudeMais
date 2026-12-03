@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuFileText } from 'react-icons/lu';
-import { Button, Chevron, CountBadge, Drawer } from '@components/ui';
+import { LuFolderOpen } from 'react-icons/lu';
+import { Chevron, Drawer } from '@components/ui';
+import { pressableTile, tileLarge } from '@components/ui/styles';
+import { cx } from '@lib/cx';
 import { DocumentList, type DocumentListProps } from './DocumentList';
 
 export function IssuedDocuments(props: DocumentListProps) {
@@ -12,26 +14,25 @@ export function IssuedDocuments(props: DocumentListProps) {
 
   return (
     <>
-      <Button
+      <button
         ref={trigger}
-        variant="secondary"
+        type="button"
         aria-haspopup="dialog"
-        className="w-full justify-between"
+        aria-label={t('section.listLabel')}
         onClick={() => setOpen(true)}
+        className={cx(pressableTile, 'group flex w-full items-center gap-3 p-4 text-start')}
       >
-        <span className="flex items-center gap-2">
-          <LuFileText aria-hidden className="size-4" />
-          {t('section.listLabel')}
+        <span aria-hidden className={tileLarge}>
+          <LuFolderOpen />
         </span>
-        <span className="flex items-center gap-2">
-          {total !== undefined && (
-            <CountBadge inline className="bg-role-soft text-role-text">
-              {total}
-            </CountBadge>
-          )}
-          <Chevron />
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-text text-sm font-semibold">{t('section.title')}</span>
+          <span className="text-text-secondary text-[0.8125rem] tabular-nums">
+            {total === undefined ? t('section.listLabel') : t('section.count', { count: total })}
+          </span>
         </span>
-      </Button>
+        <Chevron />
+      </button>
       <Drawer
         open={open}
         onClose={() => setOpen(false)}

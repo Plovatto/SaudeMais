@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { scrollFadeClass, useScrollFade } from '@hooks/useScrollFade';
+import { staggerChildren } from '@components/ui';
 import { dataTable } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 
@@ -77,7 +78,7 @@ export function ReportTable({ label, rowHeader, columns, rows, total, align }: R
             ))}
           </tr>
         </thead>
-        <tbody key={signature} className="motion-safe:animate-fade-quick">
+        <tbody key={signature} className={staggerChildren('row')}>
           {rows.map(({ key, header, cells }) => (
             <tr key={key} className={dataTable.row}>
               <th

@@ -6,14 +6,26 @@ import {
   type UseFormRegister,
   type UseFormRegisterReturn,
 } from 'react-hook-form';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AnimatedList, CheckChips, Input, Reveal, RadioChips, Textarea } from '@components/ui';
+import { LuCalendarCheck } from 'react-icons/lu';
+import { StepSection, stepStack } from '@components/forms/StepSection';
+import {
+  AnimatedList,
+  CheckChips,
+  CloseButton,
+  Input,
+  Reveal,
+  RadioChips,
+  SearchInput,
+  Textarea,
+} from '@components/ui';
 import { overline } from '@components/ui/styles';
 import type { NoteKey } from '@constants/visit-record';
 import { useActiveExamTypes } from '@hooks/useActiveCatalog';
 import { addDays, formatDate, todayInSaoPaulo } from '@lib/date';
 import { cx } from '@lib/cx';
+import { foldText } from '@lib/fold';
 import {
   CUSTOM_DAYS,
   FOLLOW_UP_DAYS,
@@ -21,7 +33,6 @@ import {
   MAX_EXAM_REQUESTS,
   NOTE_LIMITS,
   PRIVATE_NOTE_KEYS,
-  STEPS,
   type CompleteOutput,
   type CompleteValues,
   type FollowUpChoice,
@@ -31,50 +42,6 @@ interface StepFields {
   control: Control<CompleteValues, unknown, CompleteOutput>;
   register: UseFormRegister<CompleteValues>;
   errors: FieldErrors<CompleteValues>;
-}
-
-export function StepProgress({ step, onStep }: { step: number; onStep: (step: number) => void }) {
-  const { t } = useTranslation('visitRecord');
-  const current = STEPS[step] ?? 'metrics';
-  return (
-    <nav aria-label={t('steps.label')} className="flex flex-col gap-2.5">
-      <ol className="grid grid-cols-4 gap-1.5">
-        {STEPS.map((name, index) => (
-          <li key={name} className="min-w-0">
-            <button
-              type="button"
-              aria-current={index === step ? 'step' : undefined}
-              onClick={() => onStep(index)}
-              className={cx(
-                'focus-visible:outline-focus flex w-full min-w-0 flex-col gap-1.5 rounded-md pt-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2',
-                index === step ? 'text-text' : 'text-text-muted can-hover:hover:text-text-secondary',
-              )}
-            >
-              <span
-                aria-hidden
-                className={cx(
-                  'h-1 w-full origin-left rounded-full transition-colors duration-(--duration-base) ease-out',
-                  index <= step ? 'bg-role-strong' : 'bg-surface-strong',
-                )}
-              />
-              <span className="truncate text-xs font-semibold">
-                {t(`steps.${name}`)}
-                {index < step && (
-                  <>
-                    {' '}
-                    <span className="sr-only">{t('steps.done')}</span>
-                  </>
-                )}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      <p className="sr-only">
-        {t('steps.progress', { current: step + 1, total: STEPS.length, name: t(`steps.${current}`) })}
-      </p>
-    </nav>
-  );
 }
 
 export interface NoteFieldsProps {
@@ -92,23 +59,23 @@ export function NoteFields({ field, error, diagnoses }: NoteFieldsProps) {
       placeholder={t(`notePlaceholder.${key}`)}
       rows={key === 'patientInstructions' ? 3 : 2}
       maxLength={NOTE_LIMITS[key]}
-      hint={key === 'patientInstructions' ? t('note.instructionsHint') : undefined}
       error={error(key)}
       {...field(key)}
     />
   );
   return (
-    <div className="flex flex-col gap-4">
-      <fieldset className="flex min-w-0 flex-col gap-4">
-        <legend className="text-text-secondary mb-4 text-[0.8125rem]">{t('note.privateHint')}</legend>
+    <div className={stepStack}>
+      <StepSection title={t('note.privateTitle')} hint={t('note.privateHint')}>
         {PRIVATE_NOTE_KEYS.map((key) => (
           <Fragment key={key}>
             {textarea(key)}
             {key === 'assessment' && diagnoses}
           </Fragment>
         ))}
-      </fieldset>
-      {textarea('patientInstructions')}
+      </StepSection>
+      <StepSection title={t('note.patientTitle')} hint={t('note.instructionsHint')}>
+        {textarea('patientInstructions')}
+      </StepSection>
     </div>
   );
 }
@@ -116,10 +83,17 @@ export function NoteFields({ field, error, diagnoses }: NoteFieldsProps) {
 export function ExamsStep({ control, register, errors }: StepFields) {
   const { t } = useTranslation('visitRecord');
   const examTypes = useActiveExamTypes();
+  const [search, setSearch] = useState('');
   const { fields, append, remove } = useFieldArray({ control, name: 'record.examRequests', keyName: 'key' });
   const selected = fields.map((field) => field.examTypeId);
   const nameOf = (id: string) => examTypes.data?.find((item) => item.id === id)?.name ?? '';
-  const choose = (next: string[]) => {
+  const query = foldText(search);
+  const options = (examTypes.data ?? [])
+    .filter((item) => foldText(item.name).includes(query))
+    .map((item) => ({ value: item.id, label: item.name }));
+  const choose = (visible: string[]) => {
+    const shown = options.map((option) => option.value);
+    const next = [...selected.filter((id) => !shown.includes(id)), ...visible];
     next
       .filter((id) => !selected.includes(id))
       .slice(0, MAX_EXAM_REQUESTS - selected.length)
@@ -127,43 +101,80 @@ export function ExamsStep({ control, register, errors }: StepFields) {
     const removed = selected.flatMap((id, index) => (next.includes(id) ? [] : [index]));
     if (removed.length > 0) remove(removed);
   };
+  const limitText =
+    fields.length >= MAX_EXAM_REQUESTS ? t('exams.limit', { max: MAX_EXAM_REQUESTS }) : undefined;
   return (
-    <div className="flex flex-col gap-4">
-      {examTypes.data ? (
-        <CheckChips
-          legend={t('exams.legend')}
-          options={examTypes.data.map((item) => ({ value: item.id, label: item.name }))}
-          values={selected}
-          onValuesChange={choose}
+    <div className={stepStack}>
+      <StepSection title={t('exams.requested')} hint={limitText}>
+        <p aria-live="polite" className={cx(overline, fields.length > 0 && 'sr-only')}>
+          {t('exams.selected', { count: fields.length })}
+        </p>
+        <AnimatedList
+          items={fields}
+          getKey={(field) => field.examTypeId}
+          appear={false}
+          className="flex flex-col gap-2.5 empty:hidden"
+          renderItem={(field) => {
+            const index = fields.findIndex((item) => item.examTypeId === field.examTypeId);
+            const exam = nameOf(field.examTypeId);
+            return (
+              <div className="border-border bg-surface-muted/60 rounded-tile flex flex-col gap-2 border p-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-text min-w-0 flex-1 text-sm font-semibold break-words">{exam}</span>
+                  <CloseButton
+                    label={t('exams.remove', { exam })}
+                    disabled={index < 0}
+                    onClick={() => remove(index)}
+                    className="-my-1.5 -me-1.5"
+                  />
+                </div>
+                {index < 0 ? (
+                  <Input
+                    label={t('exams.noteLabel', { exam })}
+                    placeholder={t('exams.notePlaceholder')}
+                    disabled
+                  />
+                ) : (
+                  <Input
+                    label={t('exams.noteLabel', { exam })}
+                    placeholder={t('exams.notePlaceholder')}
+                    autoComplete="off"
+                    error={errors.record?.examRequests?.[index]?.note?.message}
+                    {...register(`record.examRequests.${index}.note`)}
+                  />
+                )}
+              </div>
+            );
+          }}
         />
-      ) : (
-        <p className="text-text-secondary text-sm">{t('exams.loading')}</p>
-      )}
-      <p aria-live="polite" className={cx(overline)}>
-        {t('exams.selected', { count: fields.length })}
-        {fields.length >= MAX_EXAM_REQUESTS && ` ${t('exams.limit', { max: MAX_EXAM_REQUESTS })}`}
-      </p>
-      <AnimatedList
-        items={fields}
-        getKey={(field) => field.examTypeId}
-        appear={false}
-        className="flex flex-col gap-3"
-        renderItem={(field) => {
-          const index = fields.findIndex((item) => item.examTypeId === field.examTypeId);
-          const exam = nameOf(field.examTypeId);
-          return index < 0 ? (
-            <Input label={t('exams.noteLabel', { exam })} placeholder={t('exams.notePlaceholder')} disabled />
-          ) : (
-            <Input
-              label={t('exams.noteLabel', { exam })}
-              placeholder={t('exams.notePlaceholder')}
-              autoComplete="off"
-              error={errors.record?.examRequests?.[index]?.note?.message}
-              {...register(`record.examRequests.${index}.note`)}
+      </StepSection>
+      <StepSection title={t('exams.legend')}>
+        {examTypes.data ? (
+          <>
+            <SearchInput
+              label={t('exams.search')}
+              placeholder={t('exams.search')}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
             />
-          );
-        }}
-      />
+            <div className="border-border rounded-tile max-h-44 [scrollbar-width:thin] overflow-y-auto overscroll-contain border p-2.5 [&_label]:grow [&_label]:justify-center">
+              {options.length > 0 ? (
+                <CheckChips
+                  legend={t('exams.legend')}
+                  hideLegend
+                  options={options}
+                  values={selected}
+                  onValuesChange={choose}
+                />
+              ) : (
+                <p className="text-text-muted py-4 text-center text-sm">{t('exams.noMatch')}</p>
+              )}
+            </div>
+          </>
+        ) : (
+          <p className="text-text-secondary text-sm">{t('exams.loading')}</p>
+        )}
+      </StepSection>
     </div>
   );
 }
@@ -195,9 +206,10 @@ export function FollowUpStep({
   const dueText = due && t('followUp.due', { date: due });
   const daysError = errors.record?.followUp?.customDays?.message;
   return (
-    <div className="flex flex-col gap-4">
+    <StepSection title={t('followUp.title')} hint={t('followUp.hint')}>
       <RadioChips
         legend={t('followUp.legend')}
+        hideLegend
         options={options}
         value={choice as FollowUpChoice}
         onValueChange={onChoice}
@@ -207,7 +219,7 @@ export function FollowUpStep({
           <Input
             label={t('followUp.customLabel')}
             placeholder={t('followUp.customPlaceholder')}
-            hint={daysError ? undefined : dueText || t('followUp.customHint')}
+            hint={daysError ? undefined : t('followUp.customHint')}
             inputMode="numeric"
             autoComplete="off"
             error={daysError}
@@ -215,22 +227,25 @@ export function FollowUpStep({
           />
         )}
       </Reveal>
-      <Reveal value={choice ? true : null} className="[--reveal-gap:--spacing(4)]">
-        {() => (
-          <div className="flex flex-col gap-4">
-            {choice !== CUSTOM_DAYS && dueText && (
-              <p className="text-text-secondary text-sm tabular-nums">{dueText}</p>
-            )}
-            <Input
-              label={t('followUp.note')}
-              placeholder={t('followUp.notePlaceholder')}
-              autoComplete="off"
-              error={errors.record?.followUp?.note?.message}
-              {...register('record.followUp.note')}
-            />
-          </div>
+      <Reveal value={dueText || null} className="[--reveal-gap:--spacing(4)]">
+        {(text) => (
+          <p className="bg-role-soft text-role-text rounded-tile flex items-center gap-2.5 px-3.5 py-3 text-sm font-semibold tabular-nums">
+            <LuCalendarCheck aria-hidden className="size-[18px] shrink-0" />
+            {text}
+          </p>
         )}
       </Reveal>
-    </div>
+      <Reveal value={choice ? true : null} className="[--reveal-gap:--spacing(4)]">
+        {() => (
+          <Input
+            label={t('followUp.note')}
+            placeholder={t('followUp.notePlaceholder')}
+            autoComplete="off"
+            error={errors.record?.followUp?.note?.message}
+            {...register('record.followUp.note')}
+          />
+        )}
+      </Reveal>
+    </StepSection>
   );
 }

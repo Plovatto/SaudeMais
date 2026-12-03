@@ -22,7 +22,7 @@ export function LastNotification({ notification, role }: LastNotificationProps) 
   const unread = notification.readAt === null;
 
   return (
-    <section aria-labelledby={labelId}>
+    <section data-cascade="frame" aria-labelledby={labelId}>
       <h2 id={labelId} className="sr-only">
         {t('last.heading')}
       </h2>
@@ -31,6 +31,7 @@ export function LastNotification({ notification, role }: LastNotificationProps) 
         onClick={() => markRead(notification)}
         className="rounded-card border-border bg-surface shadow-card border"
         leading={null}
+        fixed={false}
         title={
           <>
             <span className={cx(overline, 'mb-1 flex items-center gap-1.5')}>
@@ -69,9 +70,7 @@ export function HomeNotice({ notification, pending, role }: HomeNoticeProps) {
         shown === PENDING ? (
           <Skeleton aria-hidden className="rounded-card h-[109px] lg:h-[89px]" />
         ) : (
-          <div className="motion-safe:animate-fade-quick">
-            <LastNotification notification={shown} role={role} />
-          </div>
+          <LastNotification notification={shown} role={role} />
         )
       }
     </Reveal>

@@ -7,7 +7,7 @@ import {
   AnimatedList,
   Button,
   Card,
-  Dropdown,
+  FilterBar,
   EmptyState,
   SearchInput,
   TabPanel,
@@ -18,7 +18,6 @@ import { RESET_PAGE } from '@hooks/usePageParam';
 import { useSearchDraft } from '@hooks/useSearchDraft';
 import { scrollFadeClass, useScrollFade } from '@hooks/useScrollFade';
 import { useSearchParam } from '@hooks/useSearchParam';
-import { useSettledKey } from '@hooks/useSettledKey';
 import { useTabbedList } from '@hooks/useTabbedList';
 import { useCurrentUser } from '@lib/auth/useSession';
 import { i18n } from '@lib/i18n';
@@ -89,10 +88,6 @@ export function UsersPage() {
     [],
     'perfil',
   );
-  const listKey = useSettledKey(
-    [list.tab.value, list.page, searchParam, statusOption.value].join('|'),
-    !list.query.isPlaceholderData,
-  );
   const openUser = (user: AdminUser) => setUserParam(user.id);
   const filtered = searchParam !== '' || list.tab.role !== '' || statusOption.status !== '';
 
@@ -119,7 +114,7 @@ export function UsersPage() {
         />
       </div>
       <TabPanel tabsId={TABS_ID} value={list.tab.value} className="mt-4 flex flex-col gap-3">
-        <Card className="flex flex-col gap-3 p-3 sm:flex-row lg:p-4">
+        <Card data-cascade className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center lg:p-4">
           <SearchInput
             label={t('list.search.label')}
             placeholder={t('list.search.placeholder')}
@@ -128,20 +123,25 @@ export function UsersPage() {
             onChange={(event) => setSearch(event.target.value)}
             className="sm:flex-1"
           />
-          <Dropdown
-            label={t('list.filters.situationLabel')}
-            labelHidden
-            placeholder={t('list.filters.situations.all')}
-            options={STATUS_OPTIONS}
-            value={statusOption.value}
-            onChange={(value) => setStatusParam(value, RESET_PAGE)}
-            className="sm:w-56"
+          <FilterBar
+            onClear={() => setStatusParam(STATUS_OPTIONS[0].value, RESET_PAGE)}
+            filters={[
+              {
+                key: 'situacao',
+                label: t('list.filters.situationLabel'),
+                options: STATUS_OPTIONS,
+                value: statusOption.value,
+                all: STATUS_OPTIONS[0].value,
+                onChange: (value) => setStatusParam(value, RESET_PAGE),
+              },
+            ]}
           />
         </Card>
         <PagedResults<AdminUser>
           bare
           listLabel={t('list.listLabel')}
           list={list}
+          viewKey={[list.tab.value, searchParam, statusOption.value].join('|')}
           found={(total) => t('list.found', { count: total })}
           resultsRef={results}
           empty={
@@ -156,7 +156,7 @@ export function UsersPage() {
         >
           {(items) => (
             <AnimatedList
-              key={listKey}
+              appear={false}
               items={items}
               getKey={(user) => user.id}
               renderItem={(user) => (

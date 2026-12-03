@@ -106,6 +106,8 @@
     "title": "Location closed",
     "description": "Days when your location is closed. No slots are offered on these days.",
     "listLabel": "Upcoming closures of your location",
-    "pages": "Location closure pages"
+    "pages": "Location closure pages",
+    "empty": "No closures planned",
+    "emptyHint": "Holidays and days off at your location show up here."
   }
 }

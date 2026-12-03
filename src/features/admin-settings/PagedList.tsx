@@ -32,7 +32,11 @@ export function PagedList<T>({ param, label, queryKey, load, messages, children 
         {query.isError && (
           <QueryError padded error={query.error} messages={messages} onRetry={() => void query.refetch()} />
         )}
-        {query.data && !outOfRange && <Fragment key={shownPage}>{children(query.data.items)}</Fragment>}
+        {query.data && !outOfRange && (
+          <Swap state={shownPage} sequential>
+            <Fragment key={shownPage}>{children(query.data.items)}</Fragment>
+          </Swap>
+        )}
       </Swap>
       <Reveal value={query.data && query.data.total > 0 ? true : null}>
         {() => (

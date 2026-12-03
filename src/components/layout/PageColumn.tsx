@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react';
 
 export function PageColumn({ children }: { children: ReactNode }) {
-  return <div className="w-full max-w-[856px]">{children}</div>;
+  return (
+    <div data-page-column className="max-w-page w-full">
+      {children}
+    </div>
+  );
 }

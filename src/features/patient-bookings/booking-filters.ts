@@ -57,4 +57,19 @@ export function filterQuery(scope: Scope, filters: BookingFilters) {
   };
 }
 
+const labelOf = (options: { value: string; label: string }[], value: string) =>
+  value
+    ? options.find((option) => option.value === value)?.label.toLocaleLowerCase(i18n.language)
+    : undefined;
+
+export function foundText(scope: Scope, filters: BookingFilters, count: number): string {
+  const { tipo, status } = normalizeFilters(scope, filters);
+  const kind = labelOf(typeOptions(), tipo);
+  const state = labelOf(statusOptions(scope), status);
+  if (kind && state) return i18n.t('bookings:page.foundKindStatus', { count, kind, status: state });
+  if (kind) return i18n.t('bookings:page.foundKind', { count, kind });
+  if (state) return i18n.t('bookings:page.foundStatus', { count, status: state });
+  return i18n.t('bookings:page.found', { count });
+}
+
 export const activeCount = ({ tipo, status }: BookingFilters) => Number(tipo !== '') + Number(status !== '');

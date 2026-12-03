@@ -3,6 +3,8 @@
     "title": "Documents",
     "issueLabel": "Issue a document",
     "listLabel": "Issued documents",
+    "count_one": "{{count}} issued document",
+    "count_other": "{{count}} issued documents",
     "pagesLabel": "Document pages",
     "empty": "No documents issued for this appointment.",
     "emptyPatient": "No documents issued for this appointment yet.",

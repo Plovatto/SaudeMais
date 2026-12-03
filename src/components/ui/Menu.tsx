@@ -100,7 +100,8 @@ export function Menu({
 }: MenuProps) {
   const look = surfaces[surface];
   const withMedia = items.some((item) => item.media !== undefined);
-  const { open, setOpen, dismiss, rootRef, contentId, triggerProps, placement, presence } = useFloating();
+  const { open, setOpen, dismiss, rootRef, contentId, triggerProps, placement, presence } =
+    useFloating(align);
   const [focusOnOpen, setFocusOnOpen] = useState(0);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -147,7 +148,7 @@ export function Menu({
           inert={presence.leaving}
           style={placement.style}
           className={cx(
-            floatingPanel(align, placement.side, presence.leaving),
+            floatingPanel(placement.align, placement.side, presence.leaving),
             'min-w-56',
             look.panel,
             panelClassName,

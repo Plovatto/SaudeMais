@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { LuFileText, LuMapPin, LuStethoscope, LuUserRound } from 'react-icons/lu';
-import { BookingForm, fieldGrid, NotesCard, WhenCard } from '@components/booking-form/BookingForm';
+import { BookingForm, fieldGrid, WhenCard } from '@components/booking-form/BookingForm';
 import { Reveal } from '@components/booking-form/Reveal';
 import { whenItem } from '@components/booking-form/when';
 import { toBody } from '@components/booking-form/slot-schema';
@@ -37,8 +37,10 @@ const fieldByCode = {
   SELF_BOOKING: 'doctorId',
 } as const;
 
-const visitOptions = (followUpAllowed: boolean) =>
-  VISIT_TYPES.filter((value) => followUpAllowed || value !== 'follow_up').map((value) => ({
+const visitOptions = (followUpAllowed: boolean, seenBefore: boolean) =>
+  VISIT_TYPES.filter(
+    (value) => (followUpAllowed || value !== 'follow_up') && !(seenBefore && value === 'first_visit'),
+  ).map((value) => ({
     value,
     label: visitTypeLabels[value],
     hint: visitTypeHints[value],
@@ -104,9 +106,11 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
   const linkedFollowUp = followUpId !== '' && specialtyId === followUpSpecialty;
   const followUpAllowed = linkedFollowUp || doctor?.seenBefore === true;
   const followUpRefused = !linkedFollowUp && (doctorId === '' || doctor?.seenBefore === false);
+  const seenBefore = doctor?.seenBefore === true;
   useEffect(() => {
-    if (visitType === 'follow_up' && followUpRefused) setValue('visitType', '');
-  }, [visitType, followUpRefused, setValue]);
+    if ((visitType === 'follow_up' && followUpRefused) || (visitType === 'first_visit' && seenBefore))
+      setValue('visitType', '');
+  }, [visitType, followUpRefused, seenBefore, setValue]);
   const specialty = specialties.data?.find((item) => item.id === specialtyId);
   const catalogError = specialties.error ?? doctors.error;
   const pickDoctor = (next: Doctor) => {
@@ -124,6 +128,7 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
       label={t('appointment.formLabel')}
       heading={{ title: t('appointment.title'), subtitle: t('appointment.subtitle') }}
       booking={booking}
+      notesPlaceholder={t('appointment.notesPlaceholder')}
       submitLabel={t('appointment.submit')}
       shortLabel={t('appointment.submitShort')}
       summary={{
@@ -141,6 +146,7 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
                 label: t('appointment.summary.care'),
                 value:
                   [specialty?.name ?? doctor?.specialty.name, visitLabel].filter(Boolean).join(' · ') || '—',
+                changeKey: `${specialtyId}|${visitType}`,
               },
               {
                 key: 'doctor',
@@ -148,6 +154,7 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
                 boxed: !doctor,
                 label: t('appointment.summary.doctor'),
                 value: doctor?.fullName ?? '—',
+                changeKey: doctorId,
                 hint: doctor && specialtyNames(doctor.specialties),
               },
               {
@@ -155,6 +162,7 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
                 icon: <LuMapPin />,
                 label: t('common:fields.unit'),
                 value: doctor?.unit.name ?? '—',
+                changeKey: doctor?.unit.name ?? '',
                 hint: doctor?.unit.address,
               },
               whenItem(booking.startsAt),
@@ -219,7 +227,7 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
                 label={t('appointment.care.visitType')}
                 placeholder={t('appointment.care.visitTypePlaceholder')}
                 icon={<LuFileText />}
-                options={visitOptions(followUpAllowed)}
+                options={visitOptions(followUpAllowed, seenBefore)}
                 value={field.value}
                 error={fieldState.error?.message}
                 onChange={field.onChange}
@@ -247,7 +255,6 @@ export function AppointmentForm({ onBooked }: { onBooked: (appointment: Appointm
       />
       <Reveal show={doctorId !== ''} className="flex flex-col gap-4 lg:gap-5">
         <WhenCard booking={booking} emptyNote={t('appointment.noSlots')} />
-        <NotesCard booking={booking} placeholder={t('appointment.notesPlaceholder')} />
       </Reveal>
     </BookingForm>
   );

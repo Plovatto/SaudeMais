@@ -140,17 +140,25 @@ function tilesOf(t: TFunction<['doctorInsights', 'reports']>, data: Insights | u
 }
 
 function InsightFigure({ value, format = formatCount, className }: FigureProps) {
-  if (value === undefined) return <Skeleton className="h-7 w-14" />;
   return (
-    <p
-      className={cx('text-text text-[1.375rem]/[1.15] font-[650] tracking-[-0.02em] tabular-nums', className)}
-    >
-      {typeof value === 'number' ? <AnimatedNumber value={value} format={format} /> : value}
-    </p>
+    <Swap state={value === undefined ? 'loading' : 'ready'}>
+      {value === undefined ? (
+        <Skeleton className="h-7 w-14" />
+      ) : (
+        <p
+          className={cx(
+            'text-text text-[1.375rem]/[1.15] font-[650] tracking-[-0.02em] tabular-nums',
+            className,
+          )}
+        >
+          {typeof value === 'number' ? <AnimatedNumber value={value} format={format} /> : value}
+        </p>
+      )}
+    </Swap>
   );
 }
 
-function InsightRow({ label, value, format, delta, foot }: Omit<Tile, 'key'>) {
+function InsightRow({ label, value, format, delta, foot, meter }: Omit<Tile, 'key'>) {
   return (
     <section
       aria-label={label}
@@ -160,9 +168,16 @@ function InsightRow({ label, value, format, delta, foot }: Omit<Tile, 'key'>) {
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
         <p className="text-text text-sm font-semibold">{label}</p>
         {foot && <p className="text-text-muted text-xs">{foot}</p>}
+        {meter !== undefined && (
+          <div className="mt-1 w-full max-w-40">
+            <MeterBar share={meter} />
+          </div>
+        )}
+      </div>
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <InsightFigure value={value} format={format} className="min-w-16 text-end" />
         {delta && <DeltaBadge delta={delta} />}
       </div>
-      <InsightFigure value={value} format={format} className="min-w-16 shrink-0 text-end" />
     </section>
   );
 }
@@ -179,27 +194,17 @@ export function InsightsSummary() {
       action={<SectionLink to={DOCTOR_INSIGHTS_PATH}>{t('common:actions.seeAll')}</SectionLink>}
       flush
     >
-      {query.isError && !query.data ? (
-        <QueryError padded error={query.error} onRetry={() => void query.refetch()} />
-      ) : (
-        <dl className="bg-border rounded-b-card grid grid-cols-2 gap-px overflow-hidden lg:grid-cols-4">
-          {figures.map(({ key, label, value, format, delta, foot, meter }) => (
-            <div key={key} className="bg-surface flex min-w-0 flex-col items-start gap-1.5 px-4 py-4 lg:px-5">
-              <dt className="text-text-secondary text-[0.8125rem] font-semibold">{label}</dt>
-              <dd className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <InsightFigure value={value} format={format} className="text-[1.75rem]" />
-                {delta && <DeltaBadge delta={delta} />}
-              </dd>
-              {foot && <dd className="text-text-muted text-xs">{foot}</dd>}
-              {meter !== undefined && (
-                <dd className="mt-auto w-full pt-1">
-                  <MeterBar share={meter} />
-                </dd>
-              )}
-            </div>
-          ))}
-        </dl>
-      )}
+      <Swap state={query.isError && !query.data ? 'error' : 'rows'}>
+        {query.isError && !query.data ? (
+          <QueryError padded error={query.error} onRetry={() => void query.refetch()} />
+        ) : (
+          <div className="divide-border divide-y">
+            {figures.map(({ key, ...tile }) => (
+              <InsightRow key={key} {...tile} />
+            ))}
+          </div>
+        )}
+      </Swap>
     </SectionCard>
   );
 }

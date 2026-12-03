@@ -6,10 +6,12 @@ import { DateTile } from '@components/bookings/DateTile';
 import {
   AnimatedList,
   Button,
+  CardFooter,
   CloseButton,
   ConfirmDialog,
   EmptyState,
   ListSkeleton,
+  Pagination,
   QueryError,
   SectionCard,
   SettingRow,
@@ -17,9 +19,11 @@ import {
   useToast,
 } from '@components/ui';
 import { sectionPad } from '@components/ui/styles';
+import { usePagedItems } from '@hooks/usePageParam';
 import { ApiError } from '@lib/api/api-error';
 import { formatLongDay, middayOf } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors';
+import { SIDE_PAGE_SIZE, sideListFloor } from './side-list';
 import { timeOffApi, timeOffQuery, type ScheduleWarning, type TimeOff } from './schedule-api';
 import { WarningAlert } from './WarningAlert';
 
@@ -29,6 +33,8 @@ interface TimeOffCardProps {
   onAdd: () => void;
   onRemoved: (date: string) => void;
 }
+
+const PAGE_PARAM = 'folgas';
 
 const dayOf = (date: string) => formatLongDay(middayOf(date));
 
@@ -40,6 +46,7 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
   const queryClient = useQueryClient();
   const { show } = useToast();
   const list = useQuery(timeOffQuery);
+  const { page, setPage, lastPage, shown } = usePagedItems(list.data, PAGE_PARAM, SIDE_PAGE_SIZE);
   const [pending, setPending] = useState<TimeOff | null>(null);
   const refresh = () => queryClient.invalidateQueries({ queryKey: timeOffQuery.queryKey });
   const removal = useMutation({
@@ -61,7 +68,7 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
       title={t('timeOff.title')}
       description={t('timeOff.description')}
       flush
-      className="lg:flex-[1_0_auto]"
+      floor={sideListFloor(list.data)}
       action={
         <Button
           ref={addRef}
@@ -84,8 +91,8 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
         state={
           list.isError
             ? 'error'
-            : list.data && list.data.length > 0
-              ? 'list'
+            : shown && shown.length > 0
+              ? `list:${page}`
               : list.isPending
                 ? 'loading'
                 : 'empty'
@@ -93,11 +100,12 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
       >
         {list.isError ? (
           <QueryError error={list.error} onRetry={() => void list.refetch()} padded />
-        ) : list.data && list.data.length > 0 ? (
+        ) : shown && shown.length > 0 ? (
           <AnimatedList
+            key={page}
             aria-label={t('timeOff.listLabel')}
             className="divide-border divide-y"
-            items={list.data}
+            items={shown}
             getKey={(item) => item.date}
             renderItem={(item) => {
               const day = dayOf(item.date);
@@ -128,10 +136,15 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
             icon={<LuCalendarOff />}
             title={t('timeOff.empty')}
             description={t('timeOff.emptyHint')}
-            className="py-8"
+            className="my-auto py-8"
           />
         )}
       </Swap>
+      {lastPage > 1 && (
+        <CardFooter>
+          <Pagination label={t('timeOff.pages')} page={page} totalPages={lastPage} onPageChange={setPage} />
+        </CardFooter>
+      )}
       <ConfirmDialog
         open={pending !== null}
         onClose={() => setPending(null)}

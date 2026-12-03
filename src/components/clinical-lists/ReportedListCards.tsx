@@ -2,8 +2,8 @@ import { useMutation, type QueryKey } from '@tanstack/react-query';
 import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuPlus, LuShieldCheck, LuShieldQuestion } from 'react-icons/lu';
-import { Button, CardAddButton, Reveal, useToast } from '@components/ui';
-import { softTones } from '@components/ui/styles';
+import { Button, CardAddButton, Reveal, Swap, useToast } from '@components/ui';
+import { softTones, tileLarge } from '@components/ui/styles';
 import { useRefreshQueries } from '@hooks/useRefreshQueries';
 import { cx } from '@lib/cx';
 import { errorMessage } from '@lib/messages/errors';
@@ -69,8 +69,7 @@ function AllergyStatePrompt({
       <span
         aria-hidden
         className={cx(
-          'grid shrink-0 place-items-center rounded-full',
-          stacked ? 'size-14 [&_svg]:size-7' : 'size-10 [&_svg]:size-5',
+          stacked ? 'grid size-14 shrink-0 place-items-center rounded-full [&_svg]:size-7' : tileLarge,
           softTones[denied ? 'success' : 'warning'],
         )}
       >
@@ -146,13 +145,16 @@ export function AllergiesCard({
         <>
           <Reveal value={items.length === 0 ? state : null}>
             {(shown) => (
-              <AllergyStatePrompt
-                audience={audience}
-                state={shown}
-                api={api}
-                invalidate={invalidate}
-                add={bare ? addButton : undefined}
-              />
+              <Swap state={shown} sequential>
+                <AllergyStatePrompt
+                  key={shown}
+                  audience={audience}
+                  state={shown}
+                  api={api}
+                  invalidate={invalidate}
+                  add={bare ? addButton : undefined}
+                />
+              </Swap>
             )}
           </Reveal>
           {bare && items.length > 0 && <div className="border-border border-t p-4 lg:px-5">{addButton}</div>}

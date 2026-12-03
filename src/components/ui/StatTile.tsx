@@ -40,7 +40,7 @@ export function DeltaBadge({ delta }: { delta: StatDelta }) {
         delta.good ? 'bg-success-soft text-success-text' : 'bg-danger-soft text-danger-text',
       )}
     >
-      <Icon aria-hidden className="size-3" />
+      <Icon aria-hidden className="mb-px size-3" />
       {delta.text}
     </span>
   );

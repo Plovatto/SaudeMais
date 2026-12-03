@@ -28,8 +28,8 @@ const SHADES = [24, 40, 58, 78, 100];
 const shade = (value: number, max: number) =>
   value <= 0 || max <= 0 ? 0 : Math.min(SHADES.length, Math.ceil((value / max) * SHADES.length));
 
-const WAVE_STEP_MS = 12;
-const WAVE_MAX_MS = 300;
+const WAVE_STEP_MS = 26;
+const WAVE_MAX_MS = 620;
 
 const waveDelay = (row: number, column: number) =>
   `${Math.min((row + column) * WAVE_STEP_MS, WAVE_MAX_MS)}ms`;

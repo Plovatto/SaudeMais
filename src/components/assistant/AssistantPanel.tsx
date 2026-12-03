@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormAlert, Spinner } from '@components/ui';
+import { FormAlert, Reveal, Spinner } from '@components/ui';
 import type { Role } from '@constants/areas';
-import { motionAllowed } from '@lib/motion';
+import { cascade } from '@lib/cascade';
+import { MOTION_MS, motionAllowed } from '@lib/motion';
 import type { AssistantMessage, AssistantPeriod, AssistantSendBody } from './assistant-types';
 import { CardActionsContext } from './cards/card-context';
 import { plainText } from './cards/card-text';
@@ -14,7 +15,7 @@ import { TypingIndicator } from './TypingIndicator';
 import { assistantError, isPendingMessage, type AssistantConversation } from './useAssistant';
 import { useButtonAction } from './useButtonAction';
 
-export const SHEET_PANEL_HEIGHT = 'h-[calc(min(88dvh,760px)-91px)]';
+export const SHEET_PANEL_HEIGHT = 'h-[calc(85dvh-133px)]';
 
 const SCROLL_GAP_PX = 16;
 const USAGE_WARNING_SHARE = 0.2;
@@ -70,6 +71,14 @@ export function AssistantPanel({
   const { sending } = conversation;
   const busy = sending || conversation.resetting;
   const locked = busy || exhausted || consentRequired;
+  const empty = messages.length === 0;
+  const welcomeRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const node = welcomeRef.current;
+    if (!empty || !node) return;
+    return cascade(node, { start: MOTION_MS.base, offscreen: true });
+  }, [empty]);
 
   const sendText = (text: string) => {
     if (locked) return;
@@ -120,21 +129,24 @@ export function AssistantPanel({
       <div className="flex min-h-0 flex-1 flex-col">
         <div
           ref={scrollRef}
-          className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-5"
+          className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2.5 pb-5"
         >
           {lead}
-          {messages.length === 0 ? (
-            <div className="flex flex-col gap-5">
-              {welcome}
-              <SuggestionChips
-                stacked
-                label={t('welcome.starters')}
-                items={consentRequired ? [] : starters}
-                disabled={locked}
-                onPick={sendText}
-              />
-            </div>
-          ) : (
+          <Reveal value={empty || null}>
+            {() => (
+              <div ref={welcomeRef} data-cascade className="flex flex-col gap-6 pt-1.5">
+                {welcome}
+                <SuggestionChips
+                  stacked
+                  label={t('welcome.starters')}
+                  items={consentRequired ? [] : starters}
+                  disabled={locked}
+                  onPick={sendText}
+                />
+              </div>
+            )}
+          </Reveal>
+          {!empty && (
             <ul aria-label={t('conversation.label')} className="flex flex-col gap-4">
               {messages.map((message) => (
                 <MessageBubble

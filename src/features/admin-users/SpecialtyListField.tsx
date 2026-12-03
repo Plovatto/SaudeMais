@@ -1,7 +1,8 @@
-import { useId, useLayoutEffect, useRef, useState, type Ref } from 'react';
+import { useLayoutEffect, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuArrowDown, LuArrowUp, LuPlus, LuX } from 'react-icons/lu';
+import { LuChevronDown, LuChevronUp, LuPlus, LuX } from 'react-icons/lu';
 import { AnimatedList, Dropdown, FormAlert, IconButton, Input, Reveal, StatusChip } from '@components/ui';
+import { StepSection } from '@components/forms/StepSection';
 import type { DoctorCatalog } from './useDoctorCatalog';
 import type { DoctorSpecialtyValue } from './user-schemas';
 
@@ -15,8 +16,11 @@ export interface SpecialtyListFieldProps {
   rqeErrors?: readonly (string | undefined)[] | undefined;
   disabled?: boolean;
   autoFocus?: boolean;
+  editing?: boolean;
   focusRef?: Ref<HTMLButtonElement>;
 }
+
+const reorderButton = 'size-6 rounded-md text-base';
 
 export function SpecialtyListField({
   value,
@@ -26,11 +30,11 @@ export function SpecialtyListField({
   rqeErrors,
   disabled = false,
   autoFocus = false,
+  editing = false,
   focusRef,
 }: SpecialtyListFieldProps) {
   const { t } = useTranslation('adminUsers', { keyPrefix: 'doctor.specialties' });
-  const titleId = useId();
-  const listRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLFieldSetElement>(null);
   const pending = useRef<{ key: string; move: Move } | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const nameOf = (id: string) => catalog.specialties.find((item) => item.id === id)?.name ?? '';
@@ -42,6 +46,9 @@ export function SpecialtyListField({
   const limit = catalog.specialtyLimit;
   const atLimit = limit !== undefined && value.length >= limit;
   const above = limit !== undefined && value.length > limit;
+  const hint = [council ? t('hintCouncil', { council }) : t('hint'), editing && t('lockedHint')]
+    .filter(Boolean)
+    .join(' ');
 
   useLayoutEffect(() => {
     const target = pending.current;
@@ -85,21 +92,25 @@ export function SpecialtyListField({
   };
 
   return (
-    <div ref={listRef} className="@container flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3">
-        <span id={titleId} className="text-text text-[0.8125rem] font-semibold">
-          {t('title')}
-        </span>
-        {limit !== undefined && (
+    <StepSection
+      ref={listRef}
+      className="@container"
+      title={t('title')}
+      hint={hint}
+      aside={
+        limit !== undefined && (
           <span
             className={
-              above ? 'text-warning-text text-xs tabular-nums' : 'text-text-muted text-xs tabular-nums'
+              above
+                ? 'text-warning-text text-xs whitespace-nowrap tabular-nums'
+                : 'text-text-muted text-xs whitespace-nowrap tabular-nums'
             }
           >
             {t('count', { count: value.length, limit })}
           </span>
-        )}
-      </div>
+        )
+      }
+    >
       <Reveal value={above || null} className="[--reveal-gap:--spacing(0)]">
         {() => (
           <FormAlert tone="warning" role="note">
@@ -109,9 +120,9 @@ export function SpecialtyListField({
       </Reveal>
       <AnimatedList
         as="ol"
-        aria-labelledby={titleId}
+        aria-label={t('title')}
         appear={false}
-        className="flex flex-col gap-2 empty:hidden"
+        className="border-border divide-border rounded-tile flex flex-col divide-y border empty:hidden"
         items={value.map((item, index) => ({ ...item, index }))}
         getKey={(item) => item.specialtyId}
         renderItem={(item, state) => {
@@ -121,23 +132,35 @@ export function SpecialtyListField({
           return (
             <div
               data-key={item.specialtyId}
-              className="rounded-tile border-border bg-surface-muted grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border py-2 ps-3 pe-1.5 [grid-template-areas:'num_name_actions'_'._rqe_rqe'] @[30rem]:grid-cols-[auto_minmax(0,1fr)_7.5rem_auto] @[30rem]:[grid-template-areas:'num_name_rqe_actions']"
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-2 py-2.5 ps-1.5 pe-1.5 [grid-template-areas:'order_name_remove'_'order_rqe_remove'] @[30rem]:grid-cols-[auto_minmax(0,1fr)_9rem_auto] @[30rem]:[grid-template-areas:'order_name_rqe_remove']"
             >
-              <span
-                aria-hidden
-                className="bg-surface text-text-secondary border-border grid size-7 place-items-center rounded-full border text-xs font-semibold tabular-nums [grid-area:num]"
-              >
-                {leaving ? null : item.index + 1}
-              </span>
+              <div className="text-text-muted flex flex-col [grid-area:order]">
+                <IconButton
+                  label={t('moveUp', { name })}
+                  icon={<LuChevronUp />}
+                  data-move="up"
+                  className={reorderButton}
+                  disabled={disabled || leaving || item.index === 0}
+                  onClick={() => move(item.index, item.index - 1)}
+                />
+                <IconButton
+                  label={t('moveDown', { name })}
+                  icon={<LuChevronDown />}
+                  data-move="down"
+                  className={reorderButton}
+                  disabled={disabled || leaving || item.index === value.length - 1}
+                  onClick={() => move(item.index, item.index + 1)}
+                />
+              </div>
               <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 [grid-area:name]">
-                <span className="text-text truncate text-sm font-medium">{name}</span>
+                <span className="text-text truncate text-sm font-semibold">{name}</span>
                 {primary && (
                   <StatusChip tone="info" dot={false}>
                     {t('primary')}
                   </StatusChip>
                 )}
               </div>
-              <div className="pe-1.5 [grid-area:rqe] @[30rem]:pe-0">
+              <div className="[grid-area:rqe]">
                 <Input
                   label={t('rqeLabel', { name })}
                   labelHidden
@@ -146,6 +169,7 @@ export function SpecialtyListField({
                   inputMode="numeric"
                   autoComplete="off"
                   maxLength={6}
+                  boxClassName="min-h-9 lg:min-h-9 [&_input]:py-1.5"
                   disabled={disabled || leaving}
                   value={item.rqe}
                   error={leaving ? undefined : rqeErrors?.[item.index]}
@@ -158,29 +182,14 @@ export function SpecialtyListField({
                   }
                 />
               </div>
-              <div className="flex items-center [grid-area:actions]">
-                <IconButton
-                  label={t('moveUp', { name })}
-                  icon={<LuArrowUp />}
-                  data-move="up"
-                  disabled={disabled || leaving || item.index === 0}
-                  onClick={() => move(item.index, item.index - 1)}
-                />
-                <IconButton
-                  label={t('moveDown', { name })}
-                  icon={<LuArrowDown />}
-                  data-move="down"
-                  disabled={disabled || leaving || item.index === value.length - 1}
-                  onClick={() => move(item.index, item.index + 1)}
-                />
-                <IconButton
-                  label={t('remove', { name })}
-                  icon={<LuX />}
-                  data-move="remove"
-                  disabled={disabled || leaving}
-                  onClick={() => remove(item.index)}
-                />
-              </div>
+              <IconButton
+                label={t('remove', { name })}
+                icon={<LuX />}
+                data-move="remove"
+                className="text-text-muted self-start [grid-area:remove] @[30rem]:self-center"
+                disabled={disabled || leaving}
+                onClick={() => remove(item.index)}
+              />
             </div>
           );
         }}
@@ -200,10 +209,9 @@ export function SpecialtyListField({
           onChange={add}
         />
       </div>
-      <p className="text-text-muted -mt-1 text-xs">{council ? t('hintCouncil', { council }) : t('hint')}</p>
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
       </p>
-    </div>
+    </StepSection>
   );
 }

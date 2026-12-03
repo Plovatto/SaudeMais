@@ -13,7 +13,7 @@ export type ChartExamPage = ResponseOf<'/api/doctor/patients/{patientId}/exams',
 
 export type ChartExam = ChartExamPage['items'][number];
 
-export const CHART_PAGE_SIZE = 10;
+export const CHART_PAGE_SIZE = 5;
 
 export const ENCOUNTER_FILTERS = ['all', 'mine', 'specialties'] as const;
 

@@ -20,6 +20,7 @@
   },
   "list": {
     "today": "Today",
+    "week": "Last 7 days",
     "earlier": "Earlier",
     "emptyTitle": "No notifications",
     "emptyDescription": "When there is news, it will show up here."

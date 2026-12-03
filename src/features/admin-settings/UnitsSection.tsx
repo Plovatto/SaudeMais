@@ -15,11 +15,8 @@ import { CatalogCard } from './CatalogCard';
 import { HoursEditor } from './HoursEditor';
 import { unitsApi, type Unit } from './settings-api';
 import { unitSchema, type UnitValues } from './settings-schemas';
-import { TranslationFields } from './TranslationFields';
 import { useCatalogForm } from './useCatalogForm';
 import { useContentTranslations, type ContentTranslations } from './useContentTranslations';
-
-const TRANSLATED = ['name'] as const;
 
 function valuesOf(unit: Unit | null, translation: ContentTranslations<'name'>): UnitValues {
   return {
@@ -33,7 +30,6 @@ function valuesOf(unit: Unit | null, translation: ContentTranslations<'name'>): 
         : { open: false, start: '08:00', end: '18:00' };
     }),
     isActive: unit?.isActive ?? true,
-    translations: translation.defaults,
   };
 }
 
@@ -48,16 +44,13 @@ function toBody<V extends Pick<UnitValues, 'hours'>>({ hours, ...values }: V) {
 
 function UnitForm({ unit, onDone }: { unit: Unit | null; onDone: () => void }) {
   const { t } = useTranslation(['adminSettings', 'common']);
-  const translation = useContentTranslations(unit, TRANSLATED);
+  const translation = useContentTranslations(unit);
   const form = useCatalogForm({
     schema: unitSchema,
     defaultValues: valuesOf(unit, translation),
     fields: ['name', 'address', 'phone'],
-    aliases: translation.aliases,
     editing: unit !== null,
-    pendingChanges: translation.hasKept,
-    save: (values, dirty) =>
-      unitsApi.save(unit?.id ?? null, toBody(translation.withTranslations(values, dirty)), dirty),
+    save: (values, dirty) => unitsApi.save(unit?.id ?? null, toBody(values), dirty),
     invalidate: [
       queryKeys.catalog.units,
       queryKeys.catalog.activeUnits,
@@ -84,7 +77,7 @@ function UnitForm({ unit, onDone }: { unit: Unit | null; onDone: () => void }) {
           {
             value: 'dados',
             label: t('units.tabData'),
-            invalid: Boolean(errors.name ?? errors.address ?? errors.phone ?? errors.translations),
+            invalid: Boolean(errors.name ?? errors.address ?? errors.phone),
             content: (
               <>
                 <Input
@@ -119,11 +112,6 @@ function UnitForm({ unit, onDone }: { unit: Unit | null; onDone: () => void }) {
                   icon={<LuPhone />}
                   error={errors.phone?.message}
                   {...form.register('phone')}
-                />
-                <TranslationFields
-                  control={form.control}
-                  translation={translation}
-                  fields={[{ name: 'name', label: t('catalog.name'), maxLength: 80 }]}
                 />
                 {unit && (
                   <ActiveField

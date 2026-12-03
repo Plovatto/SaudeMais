@@ -42,7 +42,6 @@ export const ROUTE_SEGMENTS: Readonly<Record<string, string>> = {
   ofertas: 'offers',
   catalogo: 'catalog',
   especialidades: 'specialties',
-  glossario: 'glossary',
   integracoes: 'integrations',
   comunicados: 'announcements',
   fechamentos: 'closures',
@@ -51,9 +50,6 @@ export const ROUTE_SEGMENTS: Readonly<Record<string, string>> = {
 export const QUERY_NAMES: Readonly<Record<string, string>> = {
   'pagina-comunicados': 'announcements-page',
   'pagina-fechamentos': 'closures-page',
-  'pagina-glossario': 'glossary-page',
-  'busca-glossario': 'glossary-search',
-  'origem-glossario': 'glossary-origin',
   'pagina-ofertas': 'offers-page',
   'pagina-integracoes': 'integrations-page',
   'pagina-serie': 'series-page',
@@ -148,12 +144,6 @@ export const QUERY_VALUES: Readonly<Record<string, Readonly<Record<string, Words
   secao: areaSlugs('medico'),
   vista: inEnglish({ pedidos: 'requests', resultados: 'results' }),
   periodo: inEnglish({ tudo: 'all', hoje: 'today', mes: 'month', 'mes-passado': 'last-month' }),
-  'origem-glossario': inEnglish({
-    padrao: 'built-in',
-    alterado: 'changed',
-    personalizado: 'custom',
-    'sem-padrao': 'orphaned',
-  }),
   etapa: inPortuguese({
     all: 'todos',
     requested: 'pedidos',

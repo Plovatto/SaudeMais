@@ -84,7 +84,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
       expect.stringContaining('Dr. Carlos Mendes'),
     ]);
     expect(items[0]).toHaveTextContent('Com você');
-    expect(items[0]).toHaveTextContent('Presença confirmada');
+    expect(items[0]).toHaveTextContent('Registro pendente');
     expect(within(list).getByRole('heading', { name: /novembro de 2026/i })).toBeVisible();
     expect(within(list).getByRole('heading', { name: /outubro de 2026/i })).toBeVisible();
     expect(screen.getByRole('tab', { name: 'Atendimentos' })).toHaveAttribute('aria-selected', 'true');
@@ -98,15 +98,12 @@ describe('patient chart', { timeout: 15_000 }, () => {
     return { user, item, panel: await screen.findByRole('dialog', { name: 'Detalhes do atendimento' }) };
   };
 
-  it('summarizes an encounter with badges and opens the note and the linked items in a panel', async () => {
+  it('summarizes an encounter with its status and opens the note and the linked items in a panel', async () => {
     serve();
     const { user, item, panel } = await openEncounter(2);
 
-    expect(
-      within(within(item).getByRole('list', { name: 'Registros do atendimento' }))
-        .getAllByRole('listitem')
-        .map((badge) => badge.textContent),
-    ).toEqual(['Evolução', '1 exame', 'Retorno', '1 documento', 'Medidas']);
+    expect(within(item).getAllByText('Concluída').length).toBeGreaterThan(0);
+    expect(within(item).queryByRole('list', { name: 'Registros do atendimento' })).not.toBeInTheDocument();
     expect(within(item).queryByText('Dor no peito ao subir escadas')).not.toBeInTheDocument();
     expect(within(panel).getByRole('heading', { name: 'Cardiologia · Rotina' })).toBeVisible();
     expect(within(panel).getByText('Dra. Helena Prado')).toBeVisible();
@@ -240,7 +237,7 @@ describe('patient chart', { timeout: 15_000 }, () => {
     expect(router.state.location.search).toBe('?pagina=2');
     expect(await screen.findByText(/janeiro de 2025/i)).toBeVisible();
     expect(calls.at(-1)?.url.searchParams.get('cursor')).toBe('c2');
-    expect(calls.at(-1)?.url.searchParams.get('limit')).toBe('10');
+    expect(calls.at(-1)?.url.searchParams.get('limit')).toBe('5');
     expect(calls.at(-1)?.url.searchParams.get('filter')).toBe('all');
   });
 

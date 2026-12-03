@@ -29,8 +29,8 @@ export interface StackedColumnsProps<K extends string> {
 }
 
 const DENSE_ROWS = 31;
-const STAGGER_MS = 20;
-const STAGGER_SPAN_MS = 240;
+const STAGGER_MS = 32;
+const STAGGER_SPAN_MS = 560;
 
 const growDelay = (index: number, count: number) =>
   `${Math.round(index * Math.min(STAGGER_MS, STAGGER_SPAN_MS / Math.max(count - 1, 1)))}ms`;

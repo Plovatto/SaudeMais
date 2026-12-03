@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LuCheck, LuMousePointerClick, LuUsers } from 'react-icons/lu';
+import { hoverRing } from '@components/ui/styles';
 import { areas } from '@constants/areas';
 import { EXAMPLE_ACCOUNTS, type ExampleAccount } from '@constants/example-accounts';
 import { cx } from '@lib/cx';
@@ -45,7 +46,8 @@ export function ExampleAccounts({ selected, onFill }: ExampleAccountsProps) {
                 'group rounded-tile shadow-card pressable:translate-y-px flex w-full items-center gap-3.5 border p-3.5 text-start transition-[background-color,border-color,box-shadow,translate] duration-(--duration-base) ease-out',
                 active
                   ? 'border-role-strong bg-role-soft'
-                  : 'border-border bg-surface-muted can-hover:border-role-strong can-hover:bg-surface can-hover:shadow-raised',
+                  : 'border-border bg-surface-muted can-hover:border-role-strong can-hover:bg-surface',
+                hoverRing,
               )}
             >
               <span

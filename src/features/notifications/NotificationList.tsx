@@ -1,5 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query';
-import { useId } from 'react';
+import { Fragment, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { IconType } from 'react-icons';
 import {
@@ -22,10 +22,11 @@ import type { Role } from '@constants/areas';
 import type { UserNotification } from '@lib/api/models';
 import { useMarkNotificationRead, type NotificationPage } from '@lib/api/notifications-api';
 import { usePresence } from '@hooks/usePresence';
+import { useSettledKey } from '@hooks/useSettledKey';
 import { cx } from '@lib/cx';
 import { MOTION_MS } from '@lib/motion';
 import { groupHeader, sectionPad, softTones, type SoftTone } from '@components/ui/styles';
-import { civilDateInSaoPaulo, formatDateTime, formatSince, todayInSaoPaulo } from '@lib/date';
+import { addDays, civilDateInSaoPaulo, formatDateTime, formatSince, todayInSaoPaulo } from '@lib/date';
 import { notificationTarget, notificationText } from '@lib/messages/notifications';
 
 interface Visual {
@@ -58,15 +59,15 @@ const looks = {
     group: 'border-border border-t first:border-t-0',
     day: cx(groupHeader, 'text-text-muted text-xs font-semibold'),
     list: 'divide-border divide-y',
-    row: 'can-hover:bg-surface-muted items-start gap-3.5 px-4 py-4 lg:px-5',
-    read: '',
-    unread: '',
+    row: 'items-start gap-3.5 px-4 py-3.5 lg:px-5',
+    read: 'can-hover:bg-surface-muted',
+    unread: 'bg-surface-muted/70 can-hover:bg-surface-muted shadow-[inset_3px_0_0_var(--role-strong)]',
     icon: 'size-10 rounded-[11px] [&_svg]:size-[18px]',
     badge: 'ring-surface size-[11px]',
-    body: 'flex flex-col gap-0.5',
+    body: 'grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 pt-px',
     title: 'text-sm',
-    text: 'text-[0.8125rem]',
-    time: 'mt-1 text-xs',
+    text: 'col-span-full text-[0.8125rem] leading-[1.45]',
+    time: 'col-start-2 row-start-1 mt-px text-xs',
   },
   popover: {
     group: '',
@@ -122,7 +123,7 @@ function NotificationItem({ notification, role, variant, index }: ItemProps) {
       to={notificationTarget(notification, role)}
       onClick={() => markRead(notification)}
       className={cx(
-        'flex min-h-11 min-w-0 transition-colors duration-(--duration-base)',
+        'flex min-h-11 min-w-0 transition-[background-color,color,box-shadow] duration-(--duration-slow) ease-out',
         look.row,
         unread ? look.unread : look.read,
       )}
@@ -167,7 +168,9 @@ function NotificationItem({ notification, role, variant, index }: ItemProps) {
   );
 }
 
-type Day = 'today' | 'earlier';
+type Day = 'today' | 'week' | 'earlier';
+
+const WEEK_DAYS = 7;
 
 interface Group {
   day: Day;
@@ -176,11 +179,15 @@ interface Group {
 
 function groupByRecency(items: UserNotification[], perGroup: number): Group[] {
   const today = todayInSaoPaulo();
-  const isToday = (item: UserNotification) => civilDateInSaoPaulo(new Date(item.createdAt)) === today;
-  const groups: Group[] = [
-    { day: 'today', items: items.filter(isToday) },
-    { day: 'earlier', items: items.filter((item) => !isToday(item)) },
-  ];
+  const weekStart = addDays(today, -WEEK_DAYS);
+  const dayOf = (item: UserNotification): Day => {
+    const date = civilDateInSaoPaulo(new Date(item.createdAt));
+    return date === today ? 'today' : date >= weekStart ? 'week' : 'earlier';
+  };
+  const groups: Group[] = (['today', 'week', 'earlier'] as const).map((day) => ({
+    day,
+    items: items.filter((item) => dayOf(item) === day),
+  }));
   return groups
     .map((group) => ({ ...group, items: group.items.slice(0, perGroup) }))
     .filter((group) => group.items.length > 0);
@@ -198,12 +205,13 @@ function NotificationGroup({ group, role, variant }: GroupProps) {
   const look = looks[variant];
   const Heading = variant === 'page' ? 'h2' : 'h3';
   return (
-    <div className={look.group}>
+    <div data-cascade className={look.group}>
       <Heading id={dayId} className={look.day}>
         {t(`list.${group.day}`)}
       </Heading>
       <AnimatedList
         aria-labelledby={dayId}
+        cascade={variant === 'page'}
         className={look.list}
         items={group.items}
         getKey={(notification) => String(notification.id)}
@@ -226,6 +234,7 @@ export interface NotificationListProps {
   variant: NotificationVariant;
   placeholders: number;
   perGroup?: number;
+  viewKey?: string;
 }
 
 export function NotificationList({
@@ -234,8 +243,10 @@ export function NotificationList({
   variant,
   placeholders,
   perGroup = Number.POSITIVE_INFINITY,
+  viewKey = '',
 }: NotificationListProps) {
   const { t } = useTranslation('notificationsPage');
+  const shown = useSettledKey(viewKey, !query.isPlaceholderData);
   const padding = variant === 'page' ? sectionPad : 'px-4 py-3';
   const state = query.isPending
     ? 'loading'
@@ -243,9 +254,9 @@ export function NotificationList({
       ? 'error'
       : query.data.items.length === 0
         ? 'empty'
-        : 'groups';
+        : `groups:${shown}`;
   return (
-    <Swap state={state}>
+    <Swap state={state} sequential>
       {query.isPending ? (
         <div aria-busy="true" className={cx('flex flex-col gap-2', padding)}>
           {Array.from({ length: placeholders }, (_, index) => (
@@ -264,9 +275,11 @@ export function NotificationList({
           className="px-4 py-8"
         />
       ) : (
-        groupByRecency(query.data.items, perGroup).map((group) => (
-          <NotificationGroup key={group.day} group={group} role={role} variant={variant} />
-        ))
+        <Fragment key={shown}>
+          {groupByRecency(query.data.items, perGroup).map((group) => (
+            <NotificationGroup key={group.day} group={group} role={role} variant={variant} />
+          ))}
+        </Fragment>
       )}
     </Swap>
   );

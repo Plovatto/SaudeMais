@@ -18,7 +18,7 @@ type Entry =
 function NowLine({ now }: { now: Date }) {
   const { t } = useTranslation('doctorAgenda');
   return (
-    <div className="text-danger-text after:bg-danger flex items-center gap-2.5 px-4 py-1 text-[0.6875rem] font-bold tracking-[0.05em] uppercase after:h-px after:flex-1 after:opacity-45 lg:px-5">
+    <div className="text-danger-text after:bg-danger flex items-center gap-2.5 px-4 py-2 text-[0.6875rem] font-bold tracking-[0.05em] uppercase after:h-px after:flex-1 after:opacity-45 lg:px-5">
       {t('now', { time: formatTime(now.toISOString()) })}
     </div>
   );

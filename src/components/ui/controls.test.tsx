@@ -178,7 +178,7 @@ describe('Tabs', () => {
     await waitFor(() =>
       expect(animate).toHaveBeenCalledWith(
         swapEnter(1),
-        expect.objectContaining({ duration: MOTION_MS.slow, easing: MOTION_EASE.out }),
+        expect.objectContaining({ duration: MOTION_MS.cascade, easing: MOTION_EASE.out }),
       ),
     );
     const entered = animate.mock.calls.findIndex(
@@ -268,12 +268,12 @@ describe('Tabs', () => {
     const { container } = render(<Line />);
     const indicator = () => container.querySelector('[data-tab-indicator]');
 
-    expect(indicator()).toHaveStyle({ left: '14px', width: '32px' });
-    expect(indicator()).not.toHaveClass('transition-[left]');
+    expect(indicator()).toHaveStyle({ translate: '14px 0', width: '32px' });
+    expect(indicator()).not.toHaveClass('transition-[translate]');
 
     await user.click(screen.getByRole('tab', { name: 'Semana' }));
-    expect(indicator()).toHaveStyle({ left: '88px', width: '32px' });
-    expect(indicator()).toHaveClass('transition-[left]');
+    expect(indicator()).toHaveStyle({ translate: '88px 0', width: '32px' });
+    expect(indicator()).toHaveClass('transition-[translate]');
     vi.restoreAllMocks();
   });
 });

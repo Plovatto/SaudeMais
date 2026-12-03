@@ -46,7 +46,7 @@ describe('pending care on the patient home', () => {
     renderApp('/paciente');
 
     const card = within(await screen.findByRole('region', { name: 'Cuidados pendentes' }));
-    const followUp = card.getByRole('link', { name: /^Retorno sugerido · Cardiologia/ });
+    const followUp = await card.findByRole('link', { name: /^Retorno sugerido · Cardiologia/ });
     const exam = card.getByRole('link', { name: /^Hemograma/ });
 
     expect(followUp).toHaveAttribute(
@@ -73,19 +73,21 @@ describe('pending care on the patient home', () => {
     const { user } = renderApp('/paciente');
 
     const card = within(await screen.findByRole('region', { name: 'Cuidados pendentes' }));
-    expect(card.getAllByRole('link')).toHaveLength(4);
+    await waitFor(() => expect(card.getAllByRole('link')).toHaveLength(4));
     await user.click(card.getByRole('button', { name: 'Página 3' }));
 
     expect(await card.findByRole('link', { name: /^Exame 8/ })).toBeVisible();
     await waitFor(() => expect(card.getAllByRole('link')).toHaveLength(1));
   });
 
-  it('hides the card when nothing is pending', async () => {
+  it('shows the empty state when nothing is pending', async () => {
     serve(plan({ examRequests: [], followUps: [] }));
     renderApp('/paciente');
 
     expect(await screen.findByRole('heading', { name: 'Resultados recentes' })).toBeVisible();
-    expect(screen.queryByRole('region', { name: 'Cuidados pendentes' })).not.toBeInTheDocument();
+    const card = within(screen.getByRole('region', { name: 'Cuidados pendentes' }));
+    expect(await card.findByText('Nenhum cuidado pendente')).toBeVisible();
+    expect(card.queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('marks a follow-up whose due date has passed', async () => {
@@ -93,6 +95,6 @@ describe('pending care on the patient home', () => {
     renderApp('/paciente');
 
     const card = within(await screen.findByRole('region', { name: 'Cuidados pendentes' }));
-    expect(card.getByRole('link', { name: /Prazo venceu em 10\/01\/2020/ })).toBeVisible();
+    expect(await card.findByRole('link', { name: /Prazo venceu em 10\/01\/2020/ })).toBeVisible();
   });
 });

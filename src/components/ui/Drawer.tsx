@@ -8,6 +8,7 @@ export interface DrawerProps {
   title: string;
   dismissible?: boolean;
   wide?: boolean;
+  tall?: boolean;
   fallbackFocus?: RefObject<HTMLElement | null> | undefined;
   actions?: ReactNode;
   children?: ReactNode;
@@ -19,6 +20,7 @@ export function Drawer({
   title,
   dismissible = true,
   wide = false,
+  tall = false,
   fallbackFocus,
   actions,
   children,
@@ -30,6 +32,7 @@ export function Drawer({
       title={title}
       placement="drawer"
       wide={wide}
+      tall={tall}
       dismissible={dismissible}
       fallbackFocus={fallbackFocus}
       bare
@@ -49,7 +52,11 @@ export function Drawer({
 }
 
 export function DrawerBody({ children }: { children: ReactNode }) {
-  return <div className="flex flex-1 flex-col gap-4 p-5">{children}</div>;
+  return (
+    <div data-cascade className="flex flex-1 flex-col gap-4 p-5">
+      {children}
+    </div>
+  );
 }
 
 export function DrawerFooter({ children }: { children: ReactNode }) {

@@ -1,87 +1,22 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuChevronDown, LuChevronsUpDown, LuLogOut, LuUserRound } from 'react-icons/lu';
-import { useNavigate } from 'react-router';
-import { Avatar, Menu, type MenuItem } from '@components/ui';
-import { areas, pageUrl, profileUrl, type Area } from '@constants/areas';
+import { LuChevronDown, LuChevronsUpDown } from 'react-icons/lu';
+import { Avatar, Menu } from '@components/ui';
+import type { Area } from '@constants/areas';
 import { useCurrentUser } from '@lib/auth/useSession';
 import { cx } from '@lib/cx';
-import { crossfadeNextTransition } from '@lib/view-transition';
-import { useLanguageItems } from './useLanguageItems';
 import { RoleLogo } from './RoleLogo';
+import { useAccountItems } from './useAccountItems';
 import { useSignOutConfirm } from './useSignOutConfirm';
 
-type Placement = 'sidebar' | 'topbar';
+export type AccountPlacement = 'sidebar' | 'topbar';
 
-const extraPages = (area: Area) =>
-  area.pages.filter((page) => page.nav && !area.tabs.includes(page.path) && page.path !== area.fab?.path);
-
-function useAccountItems(area: Area, placement: Placement, onSignOut: () => void): MenuItem[] {
-  const user = useCurrentUser();
-  const navigate = useNavigate();
-  const { t } = useTranslation(['common', 'nav']);
-  const languages = useLanguageItems(t('language.label'));
-  const accountGroup = t('account.group');
-  const owned = Object.values(areas).filter((item) => user.roles.includes(item.role));
-  const switches: MenuItem[] =
-    owned.length > 1
-      ? owned.map((item) => ({
-          label: item.label,
-          group: t('account.switchProfile'),
-          checked: item.role === area.role,
-          media: (
-            <span data-role={item.role} className="contents">
-              <RoleLogo area={item} className="size-8 rounded-[10px] shadow-none [&_svg]:size-4" />
-            </span>
-          ),
-          onSelect: () => {
-            if (item.role === area.role) return;
-            crossfadeNextTransition();
-            void navigate(item.base, { viewTransition: true });
-          },
-        }))
-      : [];
-  const pages: MenuItem[] =
-    placement === 'topbar'
-      ? extraPages(area).flatMap(({ nav, path }) =>
-          nav
-            ? [
-                {
-                  label: t(`nav:${nav.label}`),
-                  group: t('account.morePages'),
-                  icon: <nav.icon />,
-                  onSelect: () => void navigate(pageUrl(area, { path })),
-                },
-              ]
-            : [],
-        )
-      : [];
-  return [
-    ...switches,
-    ...pages,
-    ...languages,
-    {
-      label: t('account.profile'),
-      group: accountGroup,
-      icon: <LuUserRound />,
-      onSelect: () => void navigate(profileUrl(area.role)),
-    },
-    {
-      label: t('account.signOut'),
-      group: accountGroup,
-      icon: <LuLogOut />,
-      tone: 'danger',
-      onSelect: onSignOut,
-    },
-  ];
-}
-
-export function AccountMenu({ area, placement }: { area: Area; placement: Placement }) {
+export function AccountMenu({ area, placement }: { area: Area; placement: AccountPlacement }) {
   const user = useCurrentUser();
   const { t } = useTranslation();
   const returnFocus = useRef<HTMLButtonElement>(null);
   const logout = useSignOutConfirm(returnFocus);
-  const items = useAccountItems(area, placement, logout.ask);
+  const items = useAccountItems(area, logout.ask);
   const sidebar = placement === 'sidebar';
 
   return (

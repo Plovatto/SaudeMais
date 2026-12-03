@@ -15,7 +15,7 @@ export function SlidingIndicator({ index, count, gap, inset = 0, className }: Sl
       aria-hidden
       data-sliding-indicator
       className={cx(
-        'pointer-events-none absolute transition-transform duration-(--duration-base) ease-in-out',
+        'pointer-events-none absolute transition-transform duration-(--duration-base) ease-out',
         className,
       )}
       style={{

@@ -6,14 +6,22 @@ import {
   Avatar,
   CardFooter,
   CountBadge,
+  EmptyState,
+  ListSkeleton,
+  QueryError,
   RowText,
   SectionCard,
   SectionLink,
   Swap,
+  type EmptyStateProps,
+  type QueryErrorProps,
 } from '@components/ui';
+import { CARD_FOOTER_HEIGHT } from '@components/ui/styles';
 import { LEVEL_ROW } from '@hooks/useLevelColumns';
 import type { DoctorAppointment } from '@lib/api/models';
 import { cx } from '@lib/cx';
+
+const QUEUE_ROW_HEIGHT = 73;
 
 export interface AppointmentQueueProps {
   title: string;
@@ -24,7 +32,10 @@ export interface AppointmentQueueProps {
   actions: (appointment: DoctorAppointment) => ReactNode;
   link: (appointment: DoctorAppointment) => string;
   badge: string;
-  placeholder: ReactNode;
+  rows: number;
+  paged?: boolean;
+  empty: Pick<EmptyStateProps, 'icon' | 'title' | 'description'>;
+  failure?: Pick<QueryErrorProps, 'error' | 'onRetry'> | undefined;
   sectionRef?: Ref<HTMLElement>;
   footer?: ReactNode;
   listKey?: string;
@@ -39,7 +50,10 @@ export function AppointmentQueue({
   actions,
   link,
   badge,
-  placeholder,
+  rows,
+  paged = false,
+  empty,
+  failure,
   sectionRef,
   footer,
   listKey,
@@ -51,6 +65,7 @@ export function AppointmentQueue({
       tabIndex={-1}
       title={title}
       flush
+      floor={rows * QUEUE_ROW_HEIGHT + (paged ? CARD_FOOTER_HEIGHT : 0)}
       aria-busy={items === undefined}
       action={
         total !== undefined &&
@@ -67,7 +82,7 @@ export function AppointmentQueue({
         )
       }
     >
-      <Swap state={items?.length ? 'list' : 'placeholder'}>
+      <Swap state={items?.length ? 'list' : failure && !items ? 'error' : items ? 'empty' : 'loading'}>
         {items?.length ? (
           <AnimatedList
             key={listKey}
@@ -97,14 +112,18 @@ export function AppointmentQueue({
                     metaClassName="tabular-nums"
                   />
                 </Link>
-                <div className="max-[560px]:*:rounded-tile flex shrink-0 gap-2 max-[560px]:grid max-[560px]:min-w-0 max-[560px]:basis-full max-[560px]:auto-cols-fr max-[560px]:grid-flow-col max-[560px]:gap-2.5 max-[560px]:*:min-h-[46px] max-[560px]:*:w-full max-[560px]:*:px-2 max-[560px]:*:text-[0.9375rem] max-[560px]:*:whitespace-normal max-lg:*:min-h-11 min-[561px]:*:min-w-28">
+                <div className="flex shrink-0 gap-2 max-[560px]:grid max-[560px]:min-w-0 max-[560px]:basis-full max-[560px]:auto-cols-fr max-[560px]:grid-flow-col max-[560px]:*:w-full max-[560px]:*:px-2 max-[560px]:*:text-sm max-[560px]:*:whitespace-normal max-lg:*:min-h-11 min-[561px]:*:min-w-28">
                   {actions(appointment)}
                 </div>
               </>
             )}
           />
+        ) : failure && !items ? (
+          <QueryError padded {...failure} />
+        ) : items ? (
+          <EmptyState {...empty} className="my-auto gap-5 py-[60px]" />
         ) : (
-          placeholder
+          <ListSkeleton />
         )}
       </Swap>
       {footer && <CardFooter>{footer}</CardFooter>}

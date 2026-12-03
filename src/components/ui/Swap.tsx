@@ -2,7 +2,7 @@ import { Component, createRef, type ReactNode } from 'react';
 import { cascade } from '@lib/cascade';
 import { cx } from '@lib/cx';
 import { MOTION_EASE, MOTION_MS, motionAllowed } from '@lib/motion';
-import { SWAP_ENTER, SwapHoldContext, swapEnter, swapExit } from './swap-motion';
+import { SWAP_ENTER, SwapCascadeContext, SwapHoldContext, swapEnter, swapExit } from './swap-motion';
 
 interface Ghost {
   node: HTMLElement;
@@ -25,6 +25,7 @@ export interface SwapProps {
   state: string;
   waiting?: boolean;
   flat?: boolean;
+  sequential?: boolean;
   direction?: (from: string, to: string) => number;
   children: ReactNode;
 }
@@ -82,7 +83,7 @@ function capture(box: HTMLElement): Ghost[] {
     .filter(({ rect }) => rect.width > 0 && rect.height > 0);
 }
 
-function float({ node, rect, top, left }: Ghost, box: HTMLElement, direction: number) {
+function float({ node, rect, top, left }: Ghost, box: HTMLElement, direction: number, duration: number) {
   const parent = host(box);
   if (!parent) return;
   node.dataset.ghost = '';
@@ -103,7 +104,7 @@ function float({ node, rect, top, left }: Ghost, box: HTMLElement, direction: nu
   const release = anchor(parent);
   box.append(node);
   const fade = node.animate(swapExit(direction), {
-    duration: MOTION_MS.baseExit,
+    duration,
     easing: MOTION_EASE.out,
     fill: 'both',
   });
@@ -119,23 +120,40 @@ const entering = (box: HTMLElement) =>
     (child): child is HTMLElement => child instanceof HTMLElement && !child.hasAttribute('data-ghost'),
   );
 
-function fadeIn(box: HTMLElement) {
+function fadeIn(box: HTMLElement, delay: number) {
   entering(box).forEach((node) =>
-    node.animate(SWAP_ENTER, { duration: MOTION_MS.base, easing: MOTION_EASE.out, fill: 'backwards' }),
+    node.animate(SWAP_ENTER, { duration: MOTION_MS.base, delay, easing: MOTION_EASE.out, fill: 'backwards' }),
   );
 }
 
-function slideIn(box: HTMLElement, direction: number) {
+function slideIn(box: HTMLElement, direction: number, delay: number) {
   const parent = host(box);
   const release = parent ? clipX(parent) : () => undefined;
   const slides = entering(box).map((node) =>
     node.animate(swapEnter(direction), {
-      duration: MOTION_MS.slow,
+      duration: delay ? MOTION_MS.cascade : MOTION_MS.slow,
+      delay,
       easing: MOTION_EASE.out,
       fill: 'backwards',
     }),
   );
   Promise.allSettled(slides.map((slide) => slide.finished)).then(release, release);
+}
+
+function morphHeight(box: HTMLElement, ghosts: Ghost[]) {
+  const [node, ...others] = entering(box);
+  const [ghost] = ghosts;
+  if (!node || !ghost || others.length > 0 || ghosts.length > 1) return;
+  const to = node.offsetHeight;
+  const from = ghost.rect.height;
+  if (Math.abs(from - to) < 1) return;
+  node.animate(
+    [
+      { height: `${from}px`, overflow: 'clip' },
+      { height: `${to}px`, overflow: 'clip' },
+    ],
+    { duration: MOTION_MS.cascade, easing: MOTION_EASE.inOut },
+  );
 }
 
 export class Swap extends Component<SwapProps> {
@@ -166,16 +184,22 @@ export class Swap extends Component<SwapProps> {
     this.last = this.shown().state;
     const box = this.box.current;
     if (!box || !snapshot) return;
-    if (snapshot.direction !== 0) slideIn(box, snapshot.direction);
-    else if (this.props.flat) fadeIn(box);
-    else cascade(box);
-    snapshot.ghosts.forEach((ghost) => float(ghost, box, snapshot.direction));
+    const sequential = this.props.sequential && snapshot.ghosts.length > 0;
+    const start = sequential ? MOTION_MS.fastExit : 0;
+    if (snapshot.direction !== 0) {
+      slideIn(box, snapshot.direction, start);
+      if (sequential) cascade(box, { start });
+    } else if (this.props.flat) fadeIn(box, start);
+    else cascade(box, { start });
+    if (sequential) morphHeight(box, snapshot.ghosts);
+    const exit = sequential ? MOTION_MS.fastExit : MOTION_MS.baseExit;
+    snapshot.ghosts.forEach((ghost) => float(ghost, box, snapshot.direction, exit));
   }
 
   override render() {
     return (
       <div ref={this.box} className={cx('contents', this.props.waiting && '*:invisible')}>
-        {this.shown().children}
+        <SwapCascadeContext value={!this.props.flat}>{this.shown().children}</SwapCascadeContext>
       </div>
     );
   }

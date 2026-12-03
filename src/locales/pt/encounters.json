@@ -18,15 +18,7 @@
     "appointment": "Consulta",
     "exam": "Exame",
     "withYou": "Com você",
-    "records": "Registros do atendimento",
     "badges": {
-      "note": "Evolução",
-      "exams_one": "{{count}} exame",
-      "exams_other": "{{count}} exames",
-      "followUp": "Retorno",
-      "documents_one": "{{count}} documento",
-      "documents_other": "{{count}} documentos",
-      "metrics": "Medidas",
       "result": "Resultado"
     }
   },
