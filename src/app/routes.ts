@@ -80,7 +80,7 @@ const landingPage = async () => {
 const landingLanguage: LoaderFunction = ({ request }) => {
   const { pathname, search } = new URL(request.url);
   if (pathname !== '/' || storedLanguagePreference() !== 'en') return null;
-  return redirect(`${localizedPagePath(HOME_PAGE, 'en')}${search}`);
+  return redirect(`${localizedPagePath(HOME_PAGE, 'en')}${search}${window.location.hash}`);
 };
 
 const authScreen = (name: AuthScreenName) => lazyComponent(async () => (await loadAuthFeature())[name]);

@@ -1,8 +1,9 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi, type MockInstance } from 'vitest';
 import { stubIntersectionObserver } from '@/test/intersection-observer';
 import { stubMatchMedia } from '@/test/match-media';
 import { mockFetch, renderApp, signIn, TEST_TOKEN } from '@/test/render-app';
+import { PAGE_TITLE_ID } from '@components/layout/PageTitle';
 import { SESSION_STORAGE_KEY } from '@lib/auth/token-store';
 import { LANGUAGE_STORAGE_KEY } from '@lib/i18n';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
@@ -13,13 +14,23 @@ const renderAt = (path: string) => renderApp(path);
 
 const landingHeading = () => screen.findByRole('heading', { level: 1, name: TITLE });
 
-const heroActions = () => within(screen.getByRole('main'));
+const heroActions = () => {
+  const hero = document.querySelector<HTMLElement>('[data-lp-hero]');
+  if (!hero) throw new Error('Hero section not found');
+  return within(hero);
+};
 
 const landingHeader = () => {
   const header = document.querySelector<HTMLElement>('header[data-vt="landing-header"]');
   if (!header) throw new Error('Landing header not found');
   return header;
 };
+
+const titleFocusCalls = (focus: MockInstance<HTMLElement['focus']>) =>
+  focus.mock.calls.filter((_call, index) => {
+    const element: unknown = focus.mock.contexts[index];
+    return element instanceof HTMLElement && element.id === PAGE_TITLE_ID;
+  });
 
 const onDesktop = () => stubMatchMedia((query) => query === DESKTOP_QUERY);
 
@@ -125,6 +136,15 @@ describe('landing language', () => {
     expect(router.state.location.search).toBe('?source=pwa');
   });
 
+  it('keeps the section anchor when redirecting the root to /en/', async () => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+    window.history.replaceState(null, '', '/#faq');
+    const { router } = renderAt('/#faq');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/en/'));
+    expect(router.state.location.hash).toBe('#faq');
+  });
+
   it('keeps the Portuguese landing when there is no stored preference', async () => {
     vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['en-US']);
     const { router } = renderAt('/');
@@ -174,7 +194,7 @@ describe('landing header', () => {
     const menu = within(await screen.findByRole('dialog', { name: 'Menu' }));
     await user.click(menu.getByRole('link', { name: 'Dúvidas' }));
 
-    const heading = await screen.findByRole('heading', { level: 2, name: 'Dúvidas' });
+    const heading = await screen.findByRole('heading', { level: 2, name: 'Dúvidas frequentes.' });
     await waitFor(() => expect(heading).toHaveFocus());
     expect(menuButton).not.toHaveFocus();
     expect(scrollIntoView.mock.contexts).toContain(heading.closest('section'));
@@ -251,6 +271,7 @@ describe('landing header', () => {
     const { user, router } = renderAt('/');
     await landingHeading();
     scrollTo.mockClear();
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
 
     await user.click(within(landingHeader()).getByRole('button', { name: 'Idioma: Português' }));
     await user.click(screen.getByRole('menuitemradio', { name: 'English' }));
@@ -259,7 +280,20 @@ describe('landing header', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'All your health in one place.' }),
     ).toBeInTheDocument();
+    await waitFor(() => expect(titleFocusCalls(focus)).toEqual([[{ preventScroll: true }]]));
     expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('moves focus to the new page title with a plain focus on a real route change', async () => {
+    const { user } = renderAt('/');
+    await landingHeading();
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+
+    await user.click(heroActions().getByRole('link', { name: 'Entrar' }));
+
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Entrar' });
+    await waitFor(() => expect(heading).toHaveFocus());
+    expect(titleFocusCalls(focus)).toEqual([[]]);
   });
 });
 
@@ -270,7 +304,11 @@ describe('landing hero', () => {
     if (!hero) throw new Error('Hero section not found');
 
     const actions = ['Criar conta', 'Entrar'];
-    expect(within(hero).getAllByRole('link').map((link) => link.textContent)).toEqual(actions);
+    expect(
+      within(hero)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(actions);
     expect(within(hero).queryAllByRole('button')).toEqual([]);
     const focusable = [
       ...hero.querySelectorAll<HTMLElement>(

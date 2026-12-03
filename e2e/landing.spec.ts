@@ -32,10 +32,10 @@ const hasHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 
 async function useTheme(page: Page, theme: Theme) {
-  await page.addInitScript(
-    ([key, value]) => localStorage.setItem(key, value),
-    [THEME_STORAGE_KEY, theme] as const,
-  );
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [
+    THEME_STORAGE_KEY,
+    theme,
+  ] as const);
 }
 
 async function expectClearOfHeader(page: Page, title: Locator) {
@@ -52,10 +52,7 @@ async function expectClearOfHeader(page: Page, title: Locator) {
 async function openSection(page: Page, label: string) {
   if (isMobile(page)) {
     await page.getByRole('button', { name: 'Abrir menu' }).click();
-    await page
-      .getByRole('dialog', { name: 'Menu' })
-      .getByRole('link', { name: label, exact: true })
-      .click();
+    await page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: label, exact: true }).click();
     return;
   }
   await page
@@ -103,9 +100,7 @@ for (const [language, copy] of Object.entries(COPY)) {
   });
 }
 
-test('a signed-in patient opening the landing address ends up in the patient area', async ({
-  signedIn,
-}) => {
+test('a signed-in patient opening the landing address ends up in the patient area', async ({ signedIn }) => {
   const page = await signedIn('patient');
   await page.goto('');
   await expect(page).toHaveURL(/\/paciente$/);
@@ -161,10 +156,24 @@ test('opening the address with the FAQ anchor lands on the FAQ section', async (
   await expectClearOfHeader(page, title);
 });
 
+test('switching the language from the footer keeps the reader where they were', async ({ page }) => {
+  await page.goto('');
+  await expect(heading(page, COPY.pt.title)).toBeVisible();
+  const footer = page.getByRole('contentinfo');
+  await footer.scrollIntoViewIfNeeded();
+  await footer.getByRole('button', { name: 'Idioma: Português' }).click();
+  await page.getByRole('menuitemradio', { name: 'English' }).click();
+  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(heading(page, COPY.en.title)).toBeAttached();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+});
+
 test.describe('with motion allowed', () => {
   test.use({ reducedMotion: 'no-preference' });
 
-  test('scrolling to the end reveals every section and keeps the console clean', async ({ page }, testInfo) => {
+  test('scrolling to the end reveals every section and keeps the console clean', async ({
+    page,
+  }, testInfo) => {
     test.skip(testInfo.project.name !== REVEAL_PROJECT, 'Runs once, on desktop Chromium');
     const problems = watchConsole(page);
     await page.goto('');
