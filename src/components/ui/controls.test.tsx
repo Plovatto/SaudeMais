@@ -239,6 +239,79 @@ describe('Tabs', () => {
     expect(screen.getByRole('tab', { name: 'Confirmadas' })).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('moves with the up and down arrows when vertical', async () => {
+    const user = userEvent.setup();
+    function Vertical() {
+      const [tab, setTab] = useState<'um' | 'dois' | 'tres'>('um');
+      return (
+        <Tabs
+          id="perfis"
+          label="Perfis"
+          variant="list"
+          orientation="vertical"
+          value={tab}
+          onValueChange={setTab}
+          items={[
+            { value: 'um', label: 'Um', accessory: <span data-testid="accessory" /> },
+            { value: 'dois', label: 'Dois' },
+            { value: 'tres', label: 'Três' },
+          ]}
+        />
+      );
+    }
+    render(<Vertical />);
+
+    expect(screen.getByRole('tablist', { name: 'Perfis' })).toHaveAttribute('aria-orientation', 'vertical');
+    expect(screen.getByRole('tab', { name: 'Um' })).toContainElement(screen.getByTestId('accessory'));
+    await user.click(screen.getByRole('tab', { name: 'Um' }));
+
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('tab', { name: 'Dois' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'Dois' })).toHaveAttribute('aria-selected', 'true');
+
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Dois' })).toHaveAttribute('aria-selected', 'true');
+
+    await user.keyboard('{ArrowUp}{ArrowUp}');
+    expect(screen.getByRole('tab', { name: 'Três' })).toHaveFocus();
+  });
+
+  it('keeps the panel still when its swap is turned off', async () => {
+    stubMatchMedia((query) => query === MOTION_QUERY);
+    const animate = vi.fn(() => ({ finished: Promise.resolve() }));
+    Object.defineProperty(HTMLElement.prototype, 'animate', { value: animate, configurable: true });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 320, 40));
+    const user = userEvent.setup();
+    function Still() {
+      const [tab, setTab] = useState<'hoje' | 'semana'>('hoje');
+      return (
+        <>
+          <Tabs
+            id="quando"
+            label="Quando"
+            value={tab}
+            onValueChange={setTab}
+            items={[
+              { value: 'hoje', label: 'Hoje' },
+              { value: 'semana', label: 'Semana' },
+            ]}
+          />
+          <TabPanel tabsId="quando" value={tab} swap={false}>
+            Conteúdo {tab}
+          </TabPanel>
+        </>
+      );
+    }
+    render(<Still />);
+
+    await user.click(screen.getByRole('tab', { name: 'Semana' }));
+
+    expect(screen.getByRole('tabpanel', { name: 'Semana' })).toHaveTextContent('Conteúdo semana');
+    expect(animate).not.toHaveBeenCalled();
+    Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+    vi.restoreAllMocks();
+  });
+
   it('centers a fixed-width line indicator under the selected tab', async () => {
     const offsets: Record<string, [number, number]> = { Hoje: [0, 60], Semana: [64, 80] };
     const box = (element: HTMLElement) => offsets[element.textContent] ?? [0, 0];

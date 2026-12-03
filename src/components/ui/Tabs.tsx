@@ -6,6 +6,7 @@ import { MOTION_EASE, MOTION_MS, motionAllowed } from '@lib/motion';
 import { revealInRow } from '@lib/scroll-row';
 import { rovingIndex } from '@lib/roving-index';
 import { CountBadge } from './CountBadge';
+import { IconSlot } from './IconSlot';
 import { pill } from './styles';
 import { Swap } from './Swap';
 import { panelId, tabId, tabOrder } from './tab-ids';
@@ -18,6 +19,7 @@ export interface TabItem<T extends string> {
   label: string;
   icon?: ReactNode;
   count?: ReactNode;
+  accessory?: ReactNode;
 }
 
 export interface TabsProps<T extends string> {
@@ -26,7 +28,8 @@ export interface TabsProps<T extends string> {
   items: readonly TabItem<T>[];
   value: T;
   onValueChange: (value: T) => void;
-  variant?: 'pill' | 'tile' | 'line' | 'chip';
+  variant?: 'pill' | 'tile' | 'line' | 'chip' | 'list';
+  orientation?: 'horizontal' | 'vertical';
   className?: string | undefined;
 }
 
@@ -35,6 +38,16 @@ const listLayout: Record<NonNullable<TabsProps<string>['variant']>, string> = {
   tile: 'gap-3',
   line: 'gap-6 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--border)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
   chip: '-mx-1 gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden',
+  list: 'gap-1.5',
+};
+
+const listTab = {
+  base: 'relative flex min-h-16 flex-1 items-center overflow-hidden rounded-card font-semibold transition-[background-color,color,box-shadow,scale] duration-(--duration-slow) ease-out pressable:scale-97',
+  horizontal: 'flex-col justify-center gap-1.5 px-2 py-2.5 text-center text-sm',
+  vertical: 'gap-3.5 px-4 py-3 text-start text-base',
+  selected: 'bg-surface text-text shadow-card',
+  idle: 'text-text-secondary can-hover:bg-surface/60 can-hover:text-text',
+  icon: 'bg-role-soft text-role-strong size-9 justify-center rounded-full transition-colors duration-(--duration-slow) [&_svg]:size-[1.125rem]',
 };
 
 const INDICATOR_WIDTH = 32;
@@ -96,6 +109,7 @@ export function Tabs<T extends string>({
   value,
   onValueChange,
   variant = 'pill',
+  orientation = 'horizontal',
   className,
 }: TabsProps<T>) {
   const listRef = useRef<HTMLDivElement>(null);
@@ -121,7 +135,7 @@ export function Tabs<T extends string>({
   }, [value, variant]);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const current = items.findIndex((item) => item.value === value);
-    const next = rovingIndex(event.key, current, items.length, 'horizontal');
+    const next = rovingIndex(event.key, current, items.length, orientation);
     const target = next === undefined ? undefined : items[next];
     if (!target) return;
     event.preventDefault();
@@ -134,10 +148,12 @@ export function Tabs<T extends string>({
       ref={listRef}
       role="tablist"
       aria-label={label}
+      aria-orientation={orientation === 'vertical' ? orientation : undefined}
       onKeyDown={onKeyDown}
       data-fade={fade}
       className={cx(
         'flex',
+        orientation === 'vertical' && 'flex-col',
         (variant === 'line' || variant === 'chip') && 'relative',
         (variant === 'chip' || variant === 'line') && scrollFadeClass,
         listLayout[variant],
@@ -156,6 +172,20 @@ export function Tabs<T extends string>({
           tabIndex: selected ? 0 : -1,
           onClick: () => onValueChange(item.value),
         } as const;
+        if (variant === 'list') {
+          return (
+            <button
+              key={item.value}
+              type="button"
+              {...tab}
+              className={cx(listTab.base, listTab[orientation], selected ? listTab.selected : listTab.idle)}
+            >
+              {item.icon && <IconSlot className={listTab.icon}>{item.icon}</IconSlot>}
+              <span>{item.label}</span>
+              {item.accessory}
+            </button>
+          );
+        }
         if (variant === 'line') {
           return (
             <button
@@ -227,21 +257,26 @@ export interface TabPanelProps {
   value: string;
   children: ReactNode;
   className?: string;
+  swap?: boolean;
 }
 
-export function TabPanel({ tabsId, value, children, className }: TabPanelProps) {
+export function TabPanel({ tabsId, value, children, className, swap = true }: TabPanelProps) {
+  const panel = (
+    <div
+      id={panelId(tabsId, value)}
+      data-cascade
+      role="tabpanel"
+      aria-labelledby={tabId(tabsId, value)}
+      tabIndex={0}
+      className={className}
+    >
+      {children}
+    </div>
+  );
+  if (!swap) return panel;
   return (
     <Swap state={value} direction={tabOrder(tabsId)} sequential>
-      <div
-        id={panelId(tabsId, value)}
-        data-cascade
-        role="tabpanel"
-        aria-labelledby={tabId(tabsId, value)}
-        tabIndex={0}
-        className={className}
-      >
-        {children}
-      </div>
+      {panel}
     </Swap>
   );
 }
