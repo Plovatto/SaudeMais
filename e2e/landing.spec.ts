@@ -181,11 +181,13 @@ test.describe('with motion allowed', () => {
 
     await page.evaluate(async () => {
       const root = document.documentElement;
-      const step = window.innerHeight * 0.6;
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
       for (let turns = 0; turns < 200; turns += 1) {
         if (window.scrollY + window.innerHeight >= root.scrollHeight - 1) return;
-        window.scrollBy(0, step);
-        await new Promise((resolve) => setTimeout(resolve, 150));
+        window.scrollBy(0, window.innerHeight);
+        await frame();
+        await frame();
+        await new Promise((resolve) => setTimeout(resolve, 200));
       }
     });
 

@@ -84,6 +84,21 @@ describe('useScrollReveal', () => {
     expect(below.dataset.reveal).toBe('hidden');
   });
 
+  it('shows at once what a jump scrolled past without it ever intersecting', () => {
+    stubMatchMedia(() => true);
+    const instances = stubIntersectionObserver();
+    const { below, later, attach } = setup();
+    attach();
+    vi.spyOn(below, 'getBoundingClientRect').mockReturnValue({ top: -900, bottom: -400 } as DOMRect);
+
+    act(() => instances.at(-1)?.callback([{ isIntersecting: true, target: later }]));
+
+    expect(later.dataset.reveal).toBe('shown');
+    expect(below.dataset.reveal).toBe('shown');
+    expect(below.style.getPropertyValue('--lp-i')).toBe('0');
+    expect(instances.at(-1)?.unobserve).toHaveBeenCalledWith(below);
+  });
+
   it('caps the stagger index', () => {
     stubMatchMedia(() => true);
     const instances = stubIntersectionObserver();
