@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contrast, cssToken } from '@/test/css-tokens';
 import indexCss from '@/styles/index.css?raw';
-import { heroBackdrop, heroMutedText } from './auth-backdrop';
+import { authBackdrop, heroBackdrop, heroMutedText } from './auth-backdrop';
 
 const WHITE = '#ffffff';
 
@@ -31,6 +31,13 @@ const mutedAlpha = Number(/^text-white\/(\d+)$/.exec(heroMutedText)?.[1]) / 100;
 describe('hero backdrop', () => {
   it('keeps one deep gradient at every width', () => {
     expect(classes.filter((name) => name !== 'dark:bg-(image:--brand-backdrop)')).toEqual([lightGradient]);
+  });
+
+  it('keeps the light mobile gradient on the auth screens', () => {
+    const mobile = authBackdrop.split(' ').find((name) => name.startsWith('max-lg:bg-[linear-gradient('));
+    expect(authBackdrop.startsWith(heroBackdrop)).toBe(true);
+    expect(gradientEnds(mobile)[1]).toBe('#25c3c6');
+    expect(authBackdrop.split(' ')).toContain('dark:max-lg:bg-(image:--brand-backdrop)');
   });
 
   it.each([

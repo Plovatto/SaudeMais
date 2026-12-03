@@ -14,6 +14,7 @@ import {
 } from '@config/site';
 import { adminUserUrl, DOCTOR_SECTION } from '@constants/admin-users';
 import { areas, NOTIFICATIONS_PATH, type Area, type NavKey } from '@constants/areas';
+import { loadAuthFeature } from '@features/auth/load-auth-feature';
 import { ForbiddenPage, NotFoundPage, RouteError, RouteErrorBoundary } from '@features/errors';
 import { sessionToken } from '@lib/auth/session';
 import {
@@ -81,8 +82,6 @@ const landingLanguage: LoaderFunction = ({ request }) => {
   if (pathname !== '/' || storedLanguagePreference() !== 'en') return null;
   return redirect(`${localizedPagePath(HOME_PAGE, 'en')}${search}`);
 };
-
-export const loadAuthFeature = () => import('@features/auth');
 
 const authScreen = (name: AuthScreenName) => lazyComponent(async () => (await loadAuthFeature())[name]);
 

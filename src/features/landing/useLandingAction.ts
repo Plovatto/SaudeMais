@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { loadAuthFeature } from '@app/routes';
+import { loadAuthFeature } from '@features/auth/load-auth-feature';
 import { useLocalizedPath } from '@hooks/useLocalizedPath';
 
 export const LANDING_ACTION_PATH = { signIn: '/login', signUp: '/cadastro' } as const;

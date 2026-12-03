@@ -50,11 +50,11 @@ export function Hero({ endRef, entrance }: HeroProps) {
         )}
       >
         <div className="flex flex-col items-start lg:col-span-6">
-          <PageTitle className="text-(length:--lp-text-h1) leading-[1.02] font-[650] tracking-[-0.035em] text-white lg:text-(length:--lp-text-h1)">
-            <span data-lp-part="title" className="block lg:whitespace-nowrap">
+          <PageTitle className="max-w-[14ch] text-(length:--lp-text-h1) leading-[1.02] font-[650] tracking-[-0.035em] text-white lg:text-(length:--lp-text-h1)">
+            <span data-lp-part="title" className="block">
               {t('hero.title.start')}
             </span>{' '}
-            <span data-lp-part="title" className="block lg:whitespace-nowrap">
+            <span data-lp-part="title" className="block">
               {t('hero.title.end')}
             </span>
           </PageTitle>
@@ -92,6 +92,7 @@ export function Hero({ endRef, entrance }: HeroProps) {
           </p>
         </div>
         <div
+          ref={tilt}
           data-role="patient"
           className="relative mx-auto w-[86%] max-w-[21rem] lg:col-span-6 lg:w-[19rem] lg:max-w-none"
         >
@@ -109,7 +110,7 @@ export function Hero({ endRef, entrance }: HeroProps) {
           </div>
           <MockDescription label={t('hero.mockLabel')} className="relative">
             <div data-lp-part="device" onAnimationEnd={settle}>
-              <div ref={tilt} data-tilt className="perspective-[1600px]">
+              <div data-tilt className="perspective-[1600px]">
                 <PhoneFrame className="lg:-rotate-y-6">
                   <PatientHomeMock />
                 </PhoneFrame>
