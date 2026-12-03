@@ -1,9 +1,6 @@
 <div align="center">
   <a href="https://saudemais.plovatto.dev/">
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="./.github/assets/hero-still-pt.webp">
-      <img alt="Saúde+: plataforma de clínica para pacientes, médicos e administradores. Cuidado calmo e claro, agendado em poucos toques. Uma animação passa pela área do paciente no celular, pela agenda semanal do médico e pelo painel da administração" src="./.github/assets/hero-pt.webp" width="100%">
-    </picture>
+    <img alt="Saúde+: sua saúde e sua agenda num só lugar. Uma parede de celulares mostra a tela de login, a escolha de perfil, o painel do administrador, um resultado de colesterol com itens fora da referência e a lista de agendamentos" src="./.github/assets/screens.webp" width="100%">
   </a>
 
   <br>
@@ -38,7 +35,6 @@
 - [Para pacientes](#para-pacientes)
 - [Para médicos](#para-médicos)
 - [Para a clínica](#para-a-clínica)
-- [Todas as telas, um sistema](#todas-as-telas-um-sistema)
 - [Calmo por natureza](#calmo-por-natureza)
 - [Experimente](#experimente)
 - [Funcionalidades](#funcionalidades)
@@ -79,12 +75,6 @@ Pedidos para confirmar, a agenda do dia e os registros pendentes, organizados po
 Comparecimento, cancelamentos, ocupação e demanda, atualizados para qualquer período.
 
 <img alt="A clínica inteira num relance: o painel da administração com 2.388 consultas concluídas, 92,2% de comparecimento, satisfação de 4,3, volume de agendamentos por status, status dos agendamentos e um mapa de calor dos horários mais procurados por dia e hora" src="./.github/assets/admin.webp" width="100%">
-
-## Todas as telas, um sistema
-
-Login, escolha de perfil, agendamentos, resultados de exame e o painel usam os mesmos componentes, no celular e no computador, nos temas claro e escuro.
-
-<img alt="Saúde+, sua saúde e sua agenda num só lugar: uma parede de celulares com a tela de login, a escolha de perfil, o painel do administrador, um resultado de colesterol com itens fora da referência e a lista de agendamentos" src="./.github/assets/screens.webp" width="100%">
 
 ## Calmo por natureza
 

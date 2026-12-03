@@ -1,9 +1,6 @@
 <div align="center">
   <a href="https://saudemais.plovatto.dev/en/">
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="./.github/assets/hero-still-en.webp">
-      <img alt="Saúde+: a clinic platform for patients, doctors, and administrators. Calm, clear care, booked in a few taps. An animation moves through the patient area on the phone, the doctor's weekly schedule, and the administration dashboard" src="./.github/assets/hero-en.webp" width="100%">
-    </picture>
+    <img alt="Saúde+: your health and your schedule, all in one place. A wall of phones shows the sign-in screen, the profile choice, the administrator dashboard, a cholesterol result with items outside the reference range, and the bookings list" src="./.github/assets/screens.webp" width="100%">
   </a>
 
   <br>
@@ -38,7 +35,6 @@
 - [For patients](#for-patients)
 - [For doctors](#for-doctors)
 - [For the clinic](#for-the-clinic)
-- [Every screen, one system](#every-screen-one-system)
 - [Calm by design](#calm-by-design)
 - [Try it](#try-it)
 - [Features](#features)
@@ -79,12 +75,6 @@ Requests to confirm, today's agenda, and pending records, organized by time.
 Attendance, cancellations, occupancy, and demand, updated for any period.
 
 <img alt="The whole clinic at a glance: the administration dashboard with 2,388 appointments completed, 92.2% attendance, 4.3 patient satisfaction, booking volume by status, booking status, and a heatmap of the busiest times by day and hour" src="./.github/assets/admin.webp" width="100%">
-
-## Every screen, one system
-
-Sign in, profile choice, bookings, exam results, and the dashboard share the same components, on the phone and on the computer, in light and dark themes.
-
-<img alt="Saúde+, your health and your schedule, all in one place: a wall of phones with the sign-in screen, the profile choice, the administrator dashboard, a cholesterol result with items outside the reference range, and the bookings list" src="./.github/assets/screens.webp" width="100%">
 
 ## Calm by design
 
