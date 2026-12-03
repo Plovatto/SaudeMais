@@ -3,7 +3,12 @@ import { cx } from '@lib/cx';
 
 const PULSE_PATH = 'M0 32H96l10-7 10 7h20l8-26 14 52 12-40 8 14h24l10-8 10 8h20l10-8 10 8H400';
 
-export function PulseLine({ className }: { className?: string }) {
+interface PulseLineProps {
+  className?: string;
+  loop?: boolean;
+}
+
+export function PulseLine({ className, loop = true }: PulseLineProps) {
   const gradient = useId();
   return (
     <svg viewBox="0 0 400 64" fill="none" aria-hidden className={cx('h-auto overflow-visible', className)}>
@@ -16,13 +21,17 @@ export function PulseLine({ className }: { className?: string }) {
         </linearGradient>
       </defs>
       <path
+        data-pulse="track"
         d={PULSE_PATH}
+        pathLength="1"
         stroke={`url(#${gradient})`}
         strokeOpacity="0.28"
         strokeWidth="2"
         strokeLinecap="round"
+        strokeDasharray="1"
       />
       <path
+        data-pulse="trace"
         d={PULSE_PATH}
         pathLength="1"
         stroke={`url(#${gradient})`}
@@ -30,7 +39,7 @@ export function PulseLine({ className }: { className?: string }) {
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeDasharray="1"
-        className="motion-safe:animate-ecg drop-shadow-[0_0_6px_rgb(255_255_255/0.6)]"
+        className={cx(loop && 'motion-safe:animate-ecg', 'drop-shadow-[0_0_6px_rgb(255_255_255/0.6)]')}
       />
     </svg>
   );

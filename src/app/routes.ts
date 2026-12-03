@@ -82,8 +82,9 @@ const landingLanguage: LoaderFunction = ({ request }) => {
   return redirect(`${localizedPagePath(HOME_PAGE, 'en')}${search}`);
 };
 
-const authScreen = (name: AuthScreenName) =>
-  lazyComponent(async () => (await import('@features/auth'))[name]);
+export const loadAuthFeature = () => import('@features/auth');
+
+const authScreen = (name: AuthScreenName) => lazyComponent(async () => (await loadAuthFeature())[name]);
 
 const areaScreens: Record<string, typeof placeholder> = {
   perfil: lazyComponent(async () => (await import('@features/profile')).ProfilePage),

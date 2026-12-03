@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { LuMenu } from 'react-icons/lu';
 import { LanguageSwitch } from '@components/layout/LanguageSwitch';
 import { ThemeToggle } from '@components/layout/ThemeToggle';
-import { ButtonLink, Drawer, DrawerBody, DrawerFooter, IconButton } from '@components/ui';
+import { Drawer, DrawerBody, DrawerFooter, IconButton } from '@components/ui';
 import { cx } from '@lib/cx';
-import { useLocalizedPath } from '@hooks/useLocalizedPath';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
 import { useScrolledPast } from '@hooks/useScrolledPast';
 import { goToSection, LANDING_SECTIONS, type LandingSection } from '../landing-sections';
 import { LandingBrand } from './LandingBrand';
+import { LandingCta } from './LandingCta';
 import { SectionAnchor } from './SectionAnchor';
 
 const pill = {
@@ -24,10 +24,6 @@ const anchor = {
   brand: 'text-white/85 can-hover:bg-white/10 can-hover:text-white',
   default: 'text-text-secondary can-hover:bg-surface-strong can-hover:text-text',
 };
-
-const signIn = { brand: 'text-white can-hover:bg-white/10', default: '' };
-
-const signUp = { brand: 'bg-white text-role-deep can-hover:bg-white/90', default: '' };
 
 const menuButton = {
   brand:
@@ -48,7 +44,6 @@ interface LandingHeaderProps {
 
 export function LandingHeader({ heroEndRef, entrance }: LandingHeaderProps) {
   const { t } = useTranslation('landing');
-  const localize = useLocalizedPath();
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const scrolled = useScrolledPast(heroEndRef);
   const tone = scrolled ? 'default' : 'brand';
@@ -65,11 +60,7 @@ export function LandingHeader({ heroEndRef, entrance }: LandingHeaderProps) {
     dialog.addEventListener('close', () => goToSection(section), { once: true });
   };
 
-  const signInLink = (
-    <ButtonLink to={localize('/login')} variant="ghost" className={signIn[tone]}>
-      {t('actions.signIn')}
-    </ButtonLink>
-  );
+  const signInLink = <LandingCta action="signIn" tone={tone} />;
 
   return (
     <>
@@ -96,9 +87,7 @@ export function LandingHeader({ heroEndRef, entrance }: LandingHeaderProps) {
                 <ThemeToggle tone={tone} />
                 <span aria-hidden className="mx-1.5 h-5 w-px bg-current opacity-20" />
                 {signInLink}
-                <ButtonLink to={localize('/cadastro')} className={signUp[tone]}>
-                  {t('actions.signUp')}
-                </ButtonLink>
+                <LandingCta action="signUp" tone={tone} />
               </div>
             </>
           ) : (
@@ -135,9 +124,7 @@ export function LandingHeader({ heroEndRef, entrance }: LandingHeaderProps) {
               <LanguageSwitch />
               <ThemeToggle />
             </div>
-            <ButtonLink to={localize('/cadastro')} size="lg">
-              {t('actions.signUp')}
-            </ButtonLink>
+            <LandingCta action="signUp" size="lg" />
           </DrawerFooter>
         </Drawer>
       )}

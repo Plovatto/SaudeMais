@@ -4,7 +4,8 @@ import { Link } from 'react-router';
 import { LanguageSwitch } from '@components/layout/LanguageSwitch';
 import { ThemeToggle } from '@components/layout/ThemeToggle';
 import { PUBLIC_PAGE } from '@config/site';
-import { useLocalizedPage, useLocalizedPath } from '@hooks/useLocalizedPath';
+import { useLocalizedPage } from '@hooks/useLocalizedPath';
+import { useLandingAction } from '../useLandingAction';
 import { LandingBrand } from './LandingBrand';
 import { SectionAnchor } from './SectionAnchor';
 
@@ -17,8 +18,9 @@ function FooterColumn({ children }: { children: ReactNode }) {
 
 export function LandingFooter() {
   const { t } = useTranslation('landing');
-  const localize = useLocalizedPath();
   const localizePage = useLocalizedPage();
+  const signIn = useLandingAction('signIn');
+  const signUp = useLandingAction('signUp');
   return (
     <footer className="border-border border-t">
       <div className="mx-auto flex w-full max-w-[75rem] flex-col gap-10 px-[clamp(1.25rem,4vw,2.5rem)] py-12 md:py-16">
@@ -41,14 +43,10 @@ export function LandingFooter() {
             </FooterColumn>
             <FooterColumn>
               <li>
-                <Link to={localize('/login')} className={footerLink}>
-                  {t('actions.signIn')}
-                </Link>
+                <Link {...signIn} className={footerLink} />
               </li>
               <li>
-                <Link to={localize('/cadastro')} className={footerLink}>
-                  {t('actions.signUp')}
-                </Link>
+                <Link {...signUp} className={footerLink} />
               </li>
             </FooterColumn>
             <FooterColumn>
