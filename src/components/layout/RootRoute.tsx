@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
-import { localizedPath, pathLanguage, publicPageOf, publicPageTitle } from '@config/site';
+import { canonicalPath, localizedPath, pathLanguage, publicPageOf, publicPageTitle } from '@config/site';
 import { useSessionToken } from '@lib/auth/useSession';
 import { useThemeColorSync } from '@hooks/useThemeColorSync';
 import { changeLanguage, currentLanguage, onLanguageChange, type Language } from '@lib/i18n';
@@ -30,7 +30,7 @@ function useLanguageAddress(): void {
     const state: unknown = location.state;
     const address = `${pathname}${search}${hash}`;
     const target = localizedPath(address, language);
-    if (target !== address) void navigate(target, { replace: true, state });
+    if (target !== address) void navigate(target, { replace: true, state, preventScrollReset: true });
   });
 
   useEffect(() => onLanguageChange((language) => follow(language)), []);
@@ -54,16 +54,19 @@ function useRouteAnnouncement(): void {
   }, [documentTitle, description, imageAlt, indexable, pathname, language]);
 
   useLayoutEffect(() => {
-    if (previousPathname.current === pathname) return;
+    const previous = previousPathname.current;
+    if (previous === pathname) return;
     previousPathname.current = pathname;
-    document.getElementById(PAGE_TITLE_ID)?.focus();
+    const heading = document.getElementById(PAGE_TITLE_ID);
+    if (canonicalPath(previous) === canonicalPath(pathname)) heading?.focus({ preventScroll: true });
+    else heading?.focus();
   }, [pathname]);
 }
 
 export function RootRoute() {
   const { surface } = useRouteHandle();
   usePageLanguage();
-  useThemeColorSync(surface === 'brand');
+  useThemeColorSync(surface === 'brand' || surface === 'landing');
   useLanguageAddress();
   useRouteAnnouncement();
   return (

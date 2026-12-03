@@ -27,7 +27,7 @@ describe('auth screens in English', () => {
     const examples = within(screen.getByRole('region', { name: 'Example accounts' })).getAllByRole('button');
     expect(examples[0]).toHaveTextContent('Full account');
     expect(examples[0]).toHaveTextContent('Patient, doctor, and administrator');
-    await waitFor(() => expect(document.title).toBe('Saúde+'));
+    await waitFor(() => expect(document.title).toBe('Sign in · Saúde+'));
     expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://saudemais.plovatto.dev/en/login',

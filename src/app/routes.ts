@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import { generatePath, redirect, type LoaderFunction, type RouteObject } from 'react-router';
 import { RootFallback, RootRoute } from '@components/layout/RootRoute';
-import type { RouteSeo } from '@components/layout/route-handle';
+import type { RouteHandle, RouteSeo } from '@components/layout/route-handle';
 import {
   HOME_PAGE,
   LANGUAGE_PREFIX,
@@ -14,9 +14,17 @@ import {
 } from '@config/site';
 import { adminUserUrl, DOCTOR_SECTION } from '@constants/admin-users';
 import { areas, NOTIFICATIONS_PATH, type Area, type NavKey } from '@constants/areas';
+import { loadAuthFeature } from '@features/auth/load-auth-feature';
 import { ForbiddenPage, NotFoundPage, RouteError, RouteErrorBoundary } from '@features/errors';
 import { sessionToken } from '@lib/auth/session';
-import { currentLanguage, DEFAULT_LANGUAGE, detectLanguage, LANGUAGES, type Language } from '@lib/i18n';
+import {
+  currentLanguage,
+  DEFAULT_LANGUAGE,
+  i18n,
+  LANGUAGES,
+  storedLanguagePreference,
+  type Language,
+} from '@lib/i18n';
 import { PublicOnly, RequireRole, RequireSession } from './guards';
 
 const lazyComponent = (load: () => Promise<ComponentType>) => async () => ({ Component: await load() });
@@ -35,19 +43,21 @@ const notFound: RouteObject = {
 
 interface PageOptions {
   lazy?: typeof placeholder;
-  surface?: 'brand';
+  surface?: RouteHandle['surface'];
   crumb?: NavKey | undefined;
   seo?: RouteSeo;
+  loader?: LoaderFunction;
 }
 
 const page = (
   path: string,
   title: NavKey,
-  { lazy = placeholder, surface, crumb, seo }: PageOptions = {},
+  { lazy = placeholder, surface, crumb, seo, loader }: PageOptions = {},
 ): RouteObject => ({
   ...(path === '' ? { index: true } : { path }),
   handle: { title, ...(surface && { surface }), ...(crumb && { crumb }), ...(seo && { seo }) },
   ErrorBoundary: RouteError,
+  ...(loader && { loader, shouldRevalidate: () => false }),
   lazy,
 });
 
@@ -62,8 +72,18 @@ type AuthScreenName =
   | 'PrivacyPage'
   | 'RoleSelectPage';
 
-const authScreen = (name: AuthScreenName) =>
-  lazyComponent(async () => (await import('@features/auth'))[name]);
+const landingPage = async () => {
+  const [{ LandingPage }] = await Promise.all([import('@features/landing'), i18n.loadNamespaces('landing')]);
+  return { Component: LandingPage };
+};
+
+const landingLanguage: LoaderFunction = ({ request }) => {
+  const { pathname, search } = new URL(request.url);
+  if (pathname !== '/' || storedLanguagePreference() !== 'en') return null;
+  return redirect(`${localizedPagePath(HOME_PAGE, 'en')}${search}${window.location.hash}`);
+};
+
+const authScreen = (name: AuthScreenName) => lazyComponent(async () => (await loadAuthFeature())[name]);
 
 const areaScreens: Record<string, typeof placeholder> = {
   perfil: lazyComponent(async () => (await import('@features/profile')).ProfilePage),
@@ -149,10 +169,10 @@ const appRoutes: RouteObject[] = [
   {
     lazy: lazyComponent(async () => (await import('@components/layout/PublicLayout')).PublicLayout),
     children: [
-      { index: true, loader: () => redirect(localizedPagePath(HOME_PAGE, detectLanguage())) },
       {
         Component: PublicOnly,
         children: [
+          seoPage('home', { lazy: landingPage, surface: 'landing', loader: landingLanguage }),
           seoPage('login', { lazy: authScreen('LoginPage'), surface: 'brand' }),
           seoPage('register', { lazy: authScreen('RegisterPage'), surface: 'brand' }),
         ],

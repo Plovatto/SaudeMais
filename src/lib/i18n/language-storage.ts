@@ -1,5 +1,5 @@
 import { pathLanguage } from '@config/site';
-import { resolvePreferredLanguage, type Language } from './language';
+import { DEFAULT_LANGUAGE, isLanguage, resolvePreferredLanguage, type Language } from './language';
 
 export const LANGUAGE_STORAGE_KEY = 'saudemais:v1:language';
 
@@ -9,6 +9,11 @@ export function readStoredLanguage(): string | null {
   } catch {
     return null;
   }
+}
+
+export function storedLanguagePreference(): Language | undefined {
+  const stored = readStoredLanguage();
+  return isLanguage(stored) ? stored : undefined;
 }
 
 export function storeLanguage(language: Language): void {
@@ -24,7 +29,11 @@ export function systemLanguages(): readonly string[] {
   return navigator.languages.length > 0 ? navigator.languages : [navigator.language];
 }
 
+const isBareRoot = () => typeof location !== 'undefined' && location.pathname === '/';
+
 export function detectLanguage(): Language {
   const fromPath = typeof location === 'undefined' ? undefined : pathLanguage(location.pathname);
-  return fromPath ?? resolvePreferredLanguage(readStoredLanguage(), systemLanguages());
+  if (fromPath) return fromPath;
+  if (isBareRoot()) return storedLanguagePreference() ?? DEFAULT_LANGUAGE;
+  return resolvePreferredLanguage(readStoredLanguage(), systemLanguages());
 }

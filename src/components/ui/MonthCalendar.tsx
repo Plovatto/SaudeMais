@@ -49,6 +49,7 @@ export interface MonthCalendarProps {
   initialRef?: RefObject<HTMLButtonElement | null>;
   describedBy?: string | undefined;
   onShowMonth?: (lastDay: string) => void;
+  today?: string | undefined;
 }
 
 export function MonthCalendar({
@@ -66,9 +67,9 @@ export function MonthCalendar({
   initialRef,
   describedBy,
   onShowMonth,
+  today = todayInSaoPaulo(),
 }: MonthCalendarProps) {
   const { t } = useTranslation();
-  const today = todayInSaoPaulo();
   const first = from ? monthOf(from) : '';
   const last = to ? monthOf(to) : '';
   const [shown, setShown] = useState(monthOf(selected || from || today));

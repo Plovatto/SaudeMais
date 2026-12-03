@@ -1,6 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { localizedPagePath, localizedPath, PRIVATE_PATHS, PUBLIC_PAGES, SITE_URL } from '../src/config/site';
+import {
+  localizedPagePath,
+  localizedPath,
+  PRIVATE_PATHS,
+  PUBLIC_PAGE,
+  PUBLIC_PAGES,
+  SITE_URL,
+} from '../src/config/site';
 import enNav from '../src/locales/en/nav.json';
 import enSeo from '../src/locales/en/seo.json';
 import ptNav from '../src/locales/pt/nav.json';
@@ -10,6 +17,7 @@ import {
   devPage,
   jsonLdScript,
   manifestShortcuts,
+  PAGE_SHELL_FILES,
   pageCopy,
   renderHead,
   renderManifest,
@@ -24,8 +32,8 @@ import {
 const template =
   '<html lang="pt-BR"><head><!--seo:head--></head><body><!--seo:noscript--><div id="root"></div></body></html>';
 
-const [home, signUp] = PUBLIC_PAGES;
-if (!home || !signUp) throw new Error('Public pages are missing');
+const home = PUBLIC_PAGE.home;
+const signUp = PUBLIC_PAGE.register;
 
 describe('seo pages', () => {
   it('fills the head with title, description, canonical, share cards and structured data', () => {
@@ -34,7 +42,7 @@ describe('seo pages', () => {
 
     expect(head).toContain(`<title>${title}</title>`);
     expect(head).toContain(`<meta name="description" content="${description}" />`);
-    expect(head).toContain(`<link rel="canonical" href="${SITE_URL}/login" />`);
+    expect(head).toContain(`<link rel="canonical" href="${SITE_URL}/" />`);
     expect(head).toContain('<meta name="robots" content="index, follow');
     expect(head).toContain('<meta property="og:locale" content="pt_BR" />');
     expect(head).toContain('<meta property="og:locale:alternate" content="en_US" />');
@@ -51,6 +59,19 @@ describe('seo pages', () => {
       expect(head).toContain(`<link rel="alternate" hreflang="en" href="${SITE_URL}/en/sign-up" />`);
       expect(head).toContain(`<link rel="alternate" hreflang="x-default" href="${SITE_URL}/cadastro" />`);
     }
+  });
+
+  it('gives the home the root canonical in Portuguese and the slash-terminated one in English', () => {
+    expect(renderHead(home, 'pt')).toContain(`<link rel="canonical" href="${SITE_URL}/" />`);
+    expect(renderHead(home, 'en')).toContain(`<link rel="canonical" href="${SITE_URL}/en/" />`);
+  });
+
+  it('links the home alternates to the root of each language', () => {
+    const head = renderHead(home, 'en');
+
+    expect(head).toContain(`<link rel="alternate" hreflang="pt-BR" href="${SITE_URL}/" />`);
+    expect(head).toContain(`<link rel="alternate" hreflang="en" href="${SITE_URL}/en/" />`);
+    expect(head).toContain(`<link rel="alternate" hreflang="x-default" href="${SITE_URL}/" />`);
   });
 
   it('renders the English page with its own canonical, locale and copy', () => {
@@ -78,6 +99,27 @@ describe('seo pages', () => {
     expect(graph(signUp)).toEqual(['WebSite', 'WebPage']);
   });
 
+  it('lists the product features of the home in each language', () => {
+    for (const [language, seo] of [
+      ['pt', ptSeo],
+      ['en', enSeo],
+    ] as const) {
+      const application = structuredData(home, language)['@graph'].find(
+        (node) => node['@type'] === 'WebApplication',
+      );
+
+      expect(application).toMatchObject({ featureList: seo.featureList });
+      expect(seo.featureList).toHaveLength(5);
+    }
+  });
+
+  it('writes no shell file for the home, which is emitted as the index of each language', () => {
+    expect(PAGE_SHELL_FILES).toContain('login.html');
+    expect(PAGE_SHELL_FILES).toContain('en/login.html');
+    expect(PAGE_SHELL_FILES.filter((name) => name === '.html' || name.endsWith('/.html'))).toEqual([]);
+    expect(PAGE_SHELL_FILES).toHaveLength((PUBLIC_PAGES.length - 1) * 2);
+  });
+
   it('keeps the json from closing the script tag early', () => {
     const script = jsonLdScript({ description: 'texto </script><b>' });
 
@@ -97,8 +139,10 @@ describe('seo pages', () => {
 
   it('links the other public pages of the same language inside the noscript block', () => {
     expect(renderNoscript('pt')).toContain('href="/cadastro"');
-    expect(renderNoscript('pt')).not.toContain('href="/login"');
+    expect(renderNoscript('pt')).toContain('href="/login"');
+    expect(renderNoscript('pt')).not.toContain('href="/"');
     expect(renderNoscript('en')).toContain('href="/en/sign-up"');
+    expect(renderNoscript('en')).not.toContain('href="/en/"');
     expect(renderNoscript('en')).toContain('Turn on JavaScript');
   });
 
@@ -124,6 +168,19 @@ describe('seo pages', () => {
     expect(sitemap.match(/<url>/g)).toHaveLength(PUBLIC_PAGES.length * 2);
   });
 
+  it('ranks the home above the sign-in page in the sitemap', () => {
+    const sitemap = renderSitemap();
+    const entry = (page: typeof home) => {
+      const loc = `<loc>${SITE_URL}${localizedPagePath(page, 'pt')}</loc>`;
+      return sitemap.split('<url>').find((block) => block.includes(loc)) ?? '';
+    };
+
+    expect(entry(home)).toContain('<priority>1.0</priority>');
+    expect(entry(PUBLIC_PAGE.login)).toContain('<priority>0.9</priority>');
+    expect(sitemap).toContain(`<loc>${SITE_URL}/</loc>`);
+    expect(sitemap).toContain(`<loc>${SITE_URL}/en/</loc>`);
+  });
+
   it('dates the sitemap with the build, honoring SOURCE_DATE_EPOCH', () => {
     expect(buildDate('1764374400')).toBe('2025-11-29');
     expect(buildDate('')).toBe(new Date().toISOString().slice(0, 10));
@@ -131,7 +188,7 @@ describe('seo pages', () => {
   });
 
   it('picks the page and language of the dev server request', () => {
-    expect(devPage('/en/terms?x=1')).toEqual({ page: PUBLIC_PAGES[2], language: 'en' });
+    expect(devPage('/en/terms?x=1')).toEqual({ page: PUBLIC_PAGE.terms, language: 'en' });
     expect(devPage('/en')).toEqual({ page: home, language: 'en' });
     expect(devPage('/en/patient/bookings')).toEqual({ page: home, language: 'en' });
     expect(devPage('/paciente')).toEqual({ page: home, language: 'pt' });
@@ -156,7 +213,7 @@ describe('seo pages', () => {
       lang: 'pt-BR',
       dir: 'ltr',
       description: ptSeo.description,
-      start_url: '/?source=pwa',
+      start_url: '/login?source=pwa',
       scope: '/',
     });
     expect(english).toMatchObject({
@@ -166,7 +223,7 @@ describe('seo pages', () => {
       lang: 'en',
       dir: 'ltr',
       description: enSeo.description,
-      start_url: '/en/?source=pwa',
+      start_url: '/en/login?source=pwa',
       scope: '/',
     });
     expect(english['icons']).toEqual(portuguese['icons']);

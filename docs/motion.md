@@ -28,7 +28,7 @@ No component uses an ad hoc duration or curve. In classes, use `duration-(--dura
 | `--duration-*-exit`  | 120 / 180 / 240ms | exits, about 20% faster than the entrance |
 | `--duration-spring`  | 360ms             | toast and success spring                  |
 | `--duration-shake`   | 300ms             | validation error                          |
-| `--duration-chart`   | 600ms             | charts                                    |
+| `--duration-chart`   | 900ms             | charts                                    |
 | `--duration-intro`   | 600ms             | splash, login and theme reveal (rare)     |
 
 Product interactions never exceed 300ms.
@@ -116,6 +116,35 @@ if (motionAllowed()) {
   );
 }
 ```
+
+## Landing page (marketing exception)
+
+The public landing page is seen once, not used all day, so it may run slower and more theatrical than the product. The exception is fenced in:
+
+- The tokens live only in `src/features/landing/landing-motion.css`, all prefixed `--lp-`, and are mirrored in `src/features/landing/landing-motion.ts` (`LANDING_MS`). `motion.css` and `index.css` never contain them, and `landing-motion.test.ts` keeps CSS and JS in sync.
+- Only the landing imports that stylesheet. Controls on the page (press, hover, Drawer, FAQ) keep the product tokens and the 300ms ceiling.
+- Hidden states exist only under `prefers-reduced-motion: no-preference`; with reduced motion everything is already in its final state.
+
+| Token                       | Value                           | Use                             |
+| --------------------------- | ------------------------------- | ------------------------------- |
+| `--lp-ease-reveal`          | `cubic-bezier(0.16, 1, 0.3, 1)` | every landing reveal            |
+| `--lp-duration-reveal`      | 900ms                           | opacity and blur of a reveal    |
+| `--lp-duration-reveal-move` | 1100ms                          | transform and title clip-path   |
+| `--lp-duration-device`      | 1400ms                          | phone mock entrance             |
+| `--lp-duration-draw`        | 1600ms                          | ECG line drawing                |
+| `--lp-stagger`              | 80ms (index capped at 5)        | delay between revealed siblings |
+| `--lp-stagger-item`         | 90ms                            | rows inside the mocks           |
+| `--lp-shift-reveal`         | 28px                            | reveal travel                   |
+| `--lp-blur-reveal`          | 8px                             | reveal blur                     |
+| `--lp-scale-reveal`         | 0.985                           | reveal start scale              |
+| `--lp-cycle-tabs`           | 7000ms                          | feature tabs autoplay step      |
+| `--lp-cycle-demo`           | 6000ms                          | bento demo step                 |
+| `--lp-spotlight`            | 420px                           | pointer spotlight radius        |
+| `--lp-tilt-max`             | 6deg                            | card tilt limit                 |
+
+Hooks: `useInView` (`src/hooks`) wraps IntersectionObserver; `useScrollReveal` marks `[data-reveal]` children `hidden` or `shown` once and skips what is already on screen; `useCycle` steps through durations only while active and visible and stops after `rounds` laps; `useCardTilt` writes `--lp-mx`, `--lp-my` and `--lp-rx`/`--lp-ry` (-1 to 1) from rAF on fine pointers; `useEntranceOnce` plays the hero entrance once per session. Without IntersectionObserver or with reduced motion nothing is hidden. Loops stop after a few cycles (WCAG 2.2.2) and `[data-paused]` pauses CSS animations. Stop an animation by cancelling it, never with `animation: none`. The page may not use `<style>` elements or `setAttribute('style', ...)`: the CSP is `style-src 'self'`.
+
+The bento cards override `--lp-tilt-max` to 3deg on `[data-lp-bento]`, so the larger cards lean half as far as the hero phone.
 
 ## Reduced motion
 

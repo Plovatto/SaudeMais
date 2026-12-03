@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubMatchMedia } from '@/test/match-media';
-import { CASCADE_ENTER, CASCADE_ENTER_TALL, CASCADE_STEPS, cascade } from './cascade';
+import { CASCADE_ENTER, CASCADE_ENTER_TALL, CASCADE_STEPS, cancelAnimations, cascade } from './cascade';
 import { MOTION_MS, MOTION_QUERY } from './motion';
 
 interface FakeAnimation {
@@ -141,5 +141,30 @@ describe('cascade', () => {
     const stop = cascade(mount('<p id="a"></p><p id="b"></p>'));
     stop();
     expect(created.every((animation) => animation.cancel.mock.calls.length === 1)).toBe(true);
+  });
+});
+
+describe('cancelAnimations', () => {
+  it('cancels what runs inside a block but lets color transitions finish', () => {
+    class FakeTransition {
+      cancel = vi.fn();
+    }
+    vi.stubGlobal('CSSTransition', FakeTransition);
+    const root = mount('<p id="a"></p>');
+    const transition = new FakeTransition();
+    const entrance = { cancel: vi.fn() };
+    const getAnimations = vi.fn(() => [transition, entrance]);
+    Object.defineProperty(root, 'getAnimations', { configurable: true, value: getAnimations });
+
+    cancelAnimations(root);
+
+    expect(getAnimations).toHaveBeenCalledWith({ subtree: true });
+    expect(entrance.cancel).toHaveBeenCalledOnce();
+    expect(transition.cancel).not.toHaveBeenCalled();
+  });
+
+  it('does nothing without a block or animation support', () => {
+    expect(() => cancelAnimations(null)).not.toThrow();
+    expect(() => cancelAnimations(mount('<p id="a"></p>'))).not.toThrow();
   });
 });

@@ -1,0 +1,354 @@
+{
+  "hero": {
+    "title": {
+      "start": "Toda a sua saúde",
+      "end": "em um só lugar."
+    },
+    "lead": "Marque consultas, veja resultados de exames e acompanhe suas receitas e remédios, no celular ou no computador.",
+    "note": "Funciona no navegador e como app.",
+    "mockLabel": "Prévia do Saúde+ no celular: a tela inicial de Marina mostra a consulta de Cardiologia com Dr. Rafael Moura confirmada para sexta, 11 de dezembro, às 09:30, os remédios do dia e o aviso de que o resultado do hemograma está disponível.",
+    "confirmed": {
+      "title": "Consulta confirmada",
+      "when": "Sex, 11 dez, às 09:30"
+    },
+    "result": {
+      "time": "agora",
+      "title": "Resultado disponível"
+    }
+  },
+  "nav": {
+    "label": "Principal",
+    "features": "Recursos",
+    "audiences": "Para quem é",
+    "security": "Segurança",
+    "faq": "Dúvidas",
+    "openMenu": "Abrir menu",
+    "menuTitle": "Menu"
+  },
+  "actions": {
+    "signIn": "Entrar",
+    "signUp": "Criar conta"
+  },
+  "footer": {
+    "label": "Rodapé",
+    "tagline": "Consultas, exames e receitas em um só lugar.",
+    "terms": "Termos de uso",
+    "privacy": "Política de privacidade",
+    "copyright": "© 2026 Saúde+"
+  },
+  "features": {
+    "title": "Feito para o dia a dia da sua saúde.",
+    "lead": "Cada parte do Saúde+ resolve uma tarefa real, sem telas sobrando.",
+    "booking": {
+      "title": "Agende em poucos toques",
+      "text": "Escolha especialidade, profissional e horário livre.",
+      "mockLabel": "Demonstração do agendamento: no calendário de dezembro, Marina escolhe sexta, dia 11, o horário das 09:30 de Cardiologia com Dr. Rafael Moura e a consulta fica marcada.",
+      "calendar": "Dias livres em dezembro",
+      "slots": "Horários livres",
+      "early": "08:30",
+      "late": "10:00",
+      "confirm": "Confirmar",
+      "done": "Consulta marcada"
+    },
+    "results": {
+      "title": "Resultados de exames",
+      "text": "Veja assim que o laboratório liberar.",
+      "mockLabel": "Demonstração de exames: o colesterol total de 168 mg/dL chega marcado como novo, dentro da faixa de referência, acima da glicemia em jejum de 92 mg/dL e do hemograma completo já disponível.",
+      "new": "Novo",
+      "cholesterol": {
+        "name": "Colesterol total",
+        "value": "168 mg/dL",
+        "range": "Ref. < 190"
+      },
+      "glucose": {
+        "name": "Glicemia em jejum",
+        "value": "92 mg/dL",
+        "range": "Ref. 70–99"
+      },
+      "bloodCountDate": "Liberado em 9 dez"
+    },
+    "prescription": {
+      "title": "Receita vira lista de remédios",
+      "text": "Assinada pelo médico, organizada para você.",
+      "mockLabel": "Demonstração da receita: Dr. Rafael Moura assina digitalmente a receita de Losartana 50 mg e Atorvastatina 20 mg, que vira a lista de remédios de Marina com lembretes ativados.",
+      "card": "Receita",
+      "dosage": "1 comprimido às {{time}}",
+      "signed": "Assinada digitalmente por {{doctor}}",
+      "from": "Da receita de {{doctor}}",
+      "reminders": "Lembretes ativados"
+    },
+    "chart": {
+      "title": "Minha saúde",
+      "text": "Alergias e problemas sempre à mão.",
+      "mockLabel": "Demonstração de Minha saúde: as alergias a dipirona e a penicilina e a hipertensão em acompanhamento aparecem uma a uma no registro de Marina.",
+      "allergies": "Alergias",
+      "problems": "Problemas de saúde",
+      "dipyrone": "Alergia a dipirona",
+      "penicillin": "Penicilina",
+      "hypertension": "Hipertensão, em acompanhamento"
+    },
+    "notices": {
+      "title": "Avisos no celular",
+      "text": "Lembretes de consulta e de remédio.",
+      "mockLabel": "Demonstração de avisos: na tela do celular chegam o lembrete da consulta de amanhã às 09:30 e, depois, o da hora de tomar Losartana 50 mg.",
+      "clock": "08:00",
+      "date": "quinta-feira, 10 de dezembro",
+      "appointment": {
+        "title": "Consulta amanhã às {{time}}",
+        "body": "{{specialty}} com {{doctor}}"
+      },
+      "medicine": {
+        "title": "Hora do remédio: {{name}} {{dose}}",
+        "body": "Toque para marcar como tomado."
+      }
+    },
+    "assistant": {
+      "title": "Assistente para tirar dúvidas",
+      "text": "Pergunte sobre o app e sobre termos dos seus exames.",
+      "mockLabel": "Demonstração do assistente: Marina pergunta o que é hemograma e o assistente explica que é um exame de sangue que avalia glóbulos vermelhos, brancos e plaquetas, e que o médico interpreta o resultado.",
+      "name": "Assistente",
+      "question": "O que é hemograma?",
+      "answer": "É um exame de sangue que avalia glóbulos vermelhos, brancos e plaquetas. Seu médico interpreta o resultado."
+    }
+  },
+  "audiences": {
+    "title": "Um app, três jeitos de usar.",
+    "lead": "Cada perfil vê exatamente o que precisa.",
+    "tabsLabel": "Perfis do Saúde+",
+    "pause": "Pausar",
+    "resume": "Retomar",
+    "tabs": {
+      "patient": "Paciente",
+      "doctor": "Médico",
+      "admin": "Clínica"
+    },
+    "staff": {
+      "text": "O acesso de médicos e da equipe é criado pela clínica. Já tem acesso? <signIn>Entre</signIn>."
+    },
+    "patient": {
+      "points": {
+        "first": "Marque e remarque consultas",
+        "second": "Veja exames assim que saem",
+        "third": "Receba lembretes de remédio"
+      },
+      "mockLabel": "Prévia do Saúde+ para pacientes: a tela inicial de Marina mostra a consulta de Cardiologia confirmada para sexta, 11 de dezembro, às 09:30, os remédios do dia e o hemograma disponível."
+    },
+    "doctor": {
+      "points": {
+        "first": "Agenda do dia num relance",
+        "second": "Prontuário por problemas com notas SOAP",
+        "third": "Receitas assinadas digitalmente"
+      },
+      "mockLabel": "Prévia do Saúde+ para médicos: a agenda de hoje de Dr. Rafael Moura tem três consultas e, ao lado, o prontuário de Marina mostra hipertensão arterial ativa, a nota SOAP da consulta e a receita assinada.",
+      "agenda": "Agenda de hoje",
+      "date": "qui, 10 dez",
+      "visits": {
+        "marina": "08:00",
+        "joao": "08:30",
+        "ana": "09:00"
+      },
+      "names": {
+        "joao": "João Pedro Lima",
+        "ana": "Ana Beatriz Rocha"
+      },
+      "types": {
+        "return": "Retorno",
+        "first": "Primeira consulta"
+      },
+      "problems": "Problemas",
+      "problem": "Hipertensão arterial",
+      "active": "Ativo",
+      "note": "Nota da consulta",
+      "soap": {
+        "s": {
+          "letter": "S",
+          "text": "Dor de cabeça ocasional pela manhã."
+        },
+        "o": {
+          "letter": "O",
+          "text": "PA 138/88 mmHg."
+        },
+        "a": {
+          "letter": "A",
+          "text": "Hipertensão em controle parcial."
+        },
+        "p": {
+          "letter": "P",
+          "text": "Manter Losartana 50 mg e reavaliar em 30 dias."
+        }
+      },
+      "sign": "Assinar receita",
+      "signed": "Receita assinada"
+    },
+    "admin": {
+      "points": {
+        "first": "Gerencie pessoas e permissões",
+        "second": "Painéis de ocupação e atendimento",
+        "third": "Relatórios em Excel ou PDF"
+      },
+      "mockLabel": "Prévia do Saúde+ para clínicas: o painel da Clínica Vida Plena mostra 128 consultas na semana, 94% de presença, a ocupação por dia e hora, os usuários e os botões para exportar em Excel ou PDF.",
+      "clinic": "Clínica Vida Plena",
+      "week": "Consultas na semana",
+      "attendance": "Taxa de presença",
+      "occupancy": "Ocupação por dia e hora",
+      "day": "Dia",
+      "peak": "Pico",
+      "bookings_one": "{{count}} consulta",
+      "bookings_other": "{{count}} consultas",
+      "days": {
+        "mon": {
+          "label": "Segunda-feira",
+          "short": "Seg"
+        },
+        "tue": {
+          "label": "Terça-feira",
+          "short": "Ter"
+        },
+        "wed": {
+          "label": "Quarta-feira",
+          "short": "Qua"
+        },
+        "thu": {
+          "label": "Quinta-feira",
+          "short": "Qui"
+        },
+        "fri": {
+          "label": "Sexta-feira",
+          "short": "Sex"
+        }
+      },
+      "hours": {
+        "h8": "8h",
+        "h10": "10h",
+        "h12": "12h",
+        "h14": "14h",
+        "h16": "16h"
+      },
+      "users": "Usuários",
+      "exportExcel": "Exportar Excel",
+      "exportPdf": "Exportar PDF"
+    }
+  },
+  "steps": {
+    "title": "Comece em três passos.",
+    "items": {
+      "account": {
+        "title": "Crie sua conta",
+        "text": "Use seu e-mail e confirme pelo link que enviamos."
+      },
+      "booking": {
+        "title": "Marque sua consulta",
+        "text": "Escolha especialidade, profissional e horário."
+      },
+      "follow": {
+        "title": "Acompanhe tudo",
+        "text": "Resultados, receitas e lembretes chegam no app."
+      }
+    }
+  },
+  "security": {
+    "title": "Seus dados de saúde, bem guardados.",
+    "lead": "Informação de saúde é sensível. O Saúde+ foi construído com isso em primeiro lugar.",
+    "items": {
+      "roles": {
+        "title": "Acesso por perfil",
+        "text": "Cada pessoa vê só o que o seu papel permite."
+      },
+      "email": {
+        "title": "Cadastro confirmado por e-mail",
+        "text": "A conta só é ativada depois que você confirma o endereço."
+      },
+      "attempts": {
+        "title": "Proteção contra tentativas repetidas",
+        "text": "Acessos em excesso são bloqueados por um tempo."
+      },
+      "connection": {
+        "title": "Conexão protegida",
+        "text": "Os dados trafegam criptografados entre o app e o servidor."
+      }
+    },
+    "vault": {
+      "mockLabel": "Prévia de um registro protegido: o registro de saúde de Marina Albuquerque se abre e mostra alergia a dipirona, hipertensão arterial ativa e a receita de losartana 50 mg uma vez ao dia.",
+      "title": "Registro de saúde",
+      "allergies": {
+        "label": "Alergias",
+        "value": "Dipirona"
+      },
+      "problems": {
+        "label": "Problemas",
+        "value": "Hipertensão arterial, ativo"
+      },
+      "prescriptions": {
+        "label": "Receitas",
+        "value": "Losartana 50 mg, 1x ao dia"
+      }
+    }
+  },
+  "facts": {
+    "title": "O Saúde+ em resumo",
+    "roles": "Paciente, médico e clínica",
+    "languages": "Português e inglês",
+    "themes": "Tema claro e escuro",
+    "install": "Instala como app no celular",
+    "reports": "Relatórios em Excel e PDF"
+  },
+  "faq": {
+    "title": "Dúvidas frequentes.",
+    "items": {
+      "install": {
+        "question": "Preciso instalar alguma coisa?",
+        "answer": "Não. O Saúde+ abre no navegador. Se preferir, instale como app no celular ou no computador para abrir com um toque e receber avisos."
+      },
+      "privacy": {
+        "question": "Quem pode ver meus dados?",
+        "answer": "Você e os profissionais que atendem você. Cada perfil enxerga apenas o necessário para o seu trabalho."
+      },
+      "results": {
+        "question": "Como recebo os resultados dos exames?",
+        "answer": "Quando o laboratório libera, o resultado aparece em Exames e você recebe um aviso."
+      },
+      "medicines": {
+        "question": "Os remédios da receita aparecem no app?",
+        "answer": "Sim. Quando o médico assina a receita, os remédios entram na sua lista com dose e horário."
+      },
+      "reschedule": {
+        "question": "Posso remarcar ou cancelar uma consulta?",
+        "answer": "Sim, pela tela da consulta, dentro do prazo da clínica."
+      },
+      "assistant": {
+        "question": "O assistente substitui o médico?",
+        "answer": "Não. Ele ajuda a usar o app e a entender termos, mas não faz diagnóstico nem receita."
+      }
+    }
+  },
+  "finalCta": {
+    "title": "Comece a cuidar da sua saúde em um só lugar."
+  },
+  "mock": {
+    "clock": "9:41",
+    "patient": "Marina Albuquerque",
+    "doctor": "Dr. Rafael Moura",
+    "specialty": "Cardiologia",
+    "bloodCount": "Hemograma completo",
+    "patientHome": {
+      "greeting": "Bom dia, {{name}}",
+      "next": "Próxima consulta",
+      "day": "sex, 11 dez",
+      "time": "09:30",
+      "confirmed": "Confirmada",
+      "medicines": "Remédios de hoje",
+      "losartan": {
+        "name": "Losartana",
+        "dose": "50 mg",
+        "time": "08:00"
+      },
+      "atorvastatin": {
+        "name": "Atorvastatina",
+        "dose": "20 mg",
+        "time": "21:00"
+      },
+      "exams": "Exames",
+      "available": "Disponível"
+    }
+  }
+}

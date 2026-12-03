@@ -57,7 +57,15 @@ jobs:
             done
             grep -q '<html lang="en"' "dist/$en.html"
           done
-          grep -q 'rel="canonical" href="https://saudemais.plovatto.dev/en/login"' dist/en/index.html
+          grep -q 'rel="canonical" href="https://saudemais.plovatto.dev/"' dist/index.html
+          grep -q 'rel="canonical" href="https://saudemais.plovatto.dev/en/"' dist/en/index.html
+          for home in index.html en/index.html; do
+            grep -q 'hreflang="pt-BR" href="https://saudemais.plovatto.dev/"' "dist/$home"
+            grep -q 'hreflang="en" href="https://saudemais.plovatto.dev/en/"' "dist/$home"
+          done
+          grep -q '<html lang="en"' dist/en/index.html
+          grep -q '<loc>https://saudemais.plovatto.dev/</loc>' dist/sitemap.xml
+          grep -q '<loc>https://saudemais.plovatto.dev/en/</loc>' dist/sitemap.xml
           head -c 300 dist/index.html | grep -q 'http-equiv="Content-Security-Policy"'
           grep -q 'src="/assets/' dist/index.html
       - run: npm audit --omit=dev --audit-level=moderate

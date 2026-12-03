@@ -11,14 +11,16 @@ Saúde+ is a web app for booking medical appointments and exams, with separate a
 
 ## Páginas em português
 
-- [App](https://saudemais.plovatto.dev/login)
+- [Início](https://saudemais.plovatto.dev/)
+- [Entrar](https://saudemais.plovatto.dev/login)
 - [Criar conta](https://saudemais.plovatto.dev/cadastro)
 - [Termos de uso](https://saudemais.plovatto.dev/termos)
 - [Política de privacidade](https://saudemais.plovatto.dev/privacidade)
 
 ## Pages in English
 
-- [App](https://saudemais.plovatto.dev/en/login)
+- [Home](https://saudemais.plovatto.dev/en/)
+- [Sign in](https://saudemais.plovatto.dev/en/login)
 - [Create account](https://saudemais.plovatto.dev/en/sign-up)
 - [Terms of use](https://saudemais.plovatto.dev/en/terms)
 - [Privacy policy](https://saudemais.plovatto.dev/en/privacy)

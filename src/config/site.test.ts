@@ -6,19 +6,21 @@ import {
   addressLanguage,
   canonicalPath,
   canonicalSearchParams,
+  HOME_PAGE,
+  localizedPagePath,
   localizedPath,
   localizedSearchParams,
   pageTitle,
   pathLanguage,
   PRIVATE_PATHS,
+  PUBLIC_PAGE,
   publicPageOf,
   publicPageTitle,
-  PUBLIC_PAGES,
   translateRoutePath,
 } from './site';
 
-const [home, signUp] = PUBLIC_PAGES;
-if (!home || !signUp) throw new Error('Public pages are missing');
+const home = PUBLIC_PAGE.home;
+const signUp = PUBLIC_PAGE.register;
 
 describe('site pages', () => {
   it('keeps every signed-in area and the account pages out of the indexable addresses', () => {
@@ -38,8 +40,20 @@ describe('site pages', () => {
     expect(publicPageOf('/sign-up')).toBeUndefined();
   });
 
+  it('maps the home page to the root of each language', () => {
+    expect(localizedPagePath(PUBLIC_PAGE.home, 'pt')).toBe('/');
+    expect(localizedPagePath(PUBLIC_PAGE.home, 'en')).toBe('/en/');
+    expect(publicPageOf('/')).toEqual({ page: PUBLIC_PAGE.home, language: 'pt' });
+    expect(publicPageOf('/')?.page).toBe(PUBLIC_PAGE.home);
+    expect(publicPageOf('/en')).toEqual({ page: PUBLIC_PAGE.home, language: 'en' });
+    expect(publicPageOf('/en/')).toEqual({ page: PUBLIC_PAGE.home, language: 'en' });
+    expect(HOME_PAGE.key).toBe('home');
+  });
+
   it('reads the language from the prefix or from a Portuguese public page only', () => {
+    expect(pathLanguage('/')).toBeUndefined();
     expect(pathLanguage('/en')).toBe('en');
+    expect(pathLanguage('/en/')).toBe('en');
     expect(pathLanguage('/en/qualquer')).toBe('en');
     expect(pathLanguage('/termos')).toBe('pt');
     expect(pathLanguage('/english')).toBeUndefined();
@@ -69,8 +83,11 @@ describe('site pages', () => {
     expect(localizedPath('/en/patient/appointments/new', 'pt')).toBe('/paciente/consultas/nova');
     expect(localizedPath('/en/patient/exams/new', 'pt')).toBe('/paciente/exames/novo');
     expect(localizedPath('/en/admin/users', 'en')).toBe('/en/admin/users');
-    expect(localizedPath('/', 'en')).toBe('/en');
+    expect(localizedPath('/', 'en')).toBe('/en/');
+    expect(localizedPath('/?source=pwa#faq', 'en')).toBe('/en/?source=pwa#faq');
     expect(localizedPath('/en', 'pt')).toBe('/');
+    expect(localizedPath('/en/', 'pt')).toBe('/');
+    expect(localizedPath('/en/', 'en')).toBe('/en/');
     expect(localizedPath('relative', 'en')).toBe('relative');
   });
 

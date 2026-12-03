@@ -13,7 +13,7 @@ export interface RouteHandle {
   seo?: RouteSeo;
   crumb?: NavKey;
   role?: Role;
-  surface?: 'brand';
+  surface?: 'brand' | 'landing';
 }
 
 export const APP_NAME = SITE_NAME;

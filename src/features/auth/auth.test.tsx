@@ -5,7 +5,7 @@ import type { Role } from '@constants/areas';
 import { chooseOption } from '@/test/dropdown';
 import { holdRequests, mockApi, renderApp, requestBody, TEST_TOKEN, testUser } from '@/test/render-app';
 import { EXAMPLE_ALL_PROFILES } from '@constants/example-accounts';
-import { i18n, LANGUAGE_STORAGE_KEY } from '@lib/i18n';
+import { i18n } from '@lib/i18n';
 import { RESEND_SECONDS } from './useEmailLink';
 
 const renderAt = (path: string) => renderApp(path);
@@ -18,14 +18,13 @@ const session = (roles: Role[]) => ({
 
 describe('login', () => {
   it.each([
-    ['pt', '/login'],
-    ['en', '/en/login'],
-  ])('sends the root address to the login screen in the detected language (%s)', async (language, path) => {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
-    onTestFinished(() => localStorage.removeItem(LANGUAGE_STORAGE_KEY));
-    const { router } = renderAt('/');
+    ['pt', '/login', 'Entrar'],
+    ['en', '/en/login', 'Sign in'],
+  ])('keeps opening the login screen at its own address (%s)', async (_language, path, heading) => {
+    const { router } = renderAt(path);
 
-    await waitFor(() => expect(router.state.location.pathname).toBe(path));
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(path);
   });
 
   it('validates the fields before calling the API and focuses the first invalid one', async () => {

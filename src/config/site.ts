@@ -99,7 +99,7 @@ const localizedSlugs = (slug: string): Record<Language, string> => ({
   en: translateRoutePath(slug, 'en'),
 });
 
-export type PublicPageKey = 'login' | 'register' | 'terms' | 'privacy';
+export type PublicPageKey = 'home' | 'login' | 'register' | 'terms' | 'privacy';
 
 export interface PublicPage {
   key: PublicPageKey;
@@ -109,7 +109,8 @@ export interface PublicPage {
 }
 
 export const PUBLIC_PAGE: Record<PublicPageKey, PublicPage> = {
-  login: { key: 'login', slugs: localizedSlugs('login'), changefreq: 'weekly', priority: '1.0' },
+  home: { key: 'home', slugs: { pt: '', en: '' }, changefreq: 'weekly', priority: '1.0' },
+  login: { key: 'login', slugs: localizedSlugs('login'), changefreq: 'weekly', priority: '0.9' },
   register: { key: 'register', slugs: localizedSlugs('cadastro'), changefreq: 'monthly', priority: '0.8' },
   terms: { key: 'terms', slugs: localizedSlugs('termos'), changefreq: 'yearly', priority: '0.3' },
   privacy: { key: 'privacy', slugs: localizedSlugs('privacidade'), changefreq: 'yearly', priority: '0.3' },
@@ -117,7 +118,7 @@ export const PUBLIC_PAGE: Record<PublicPageKey, PublicPage> = {
 
 export const PUBLIC_PAGES: readonly PublicPage[] = Object.values(PUBLIC_PAGE);
 
-export const HOME_PAGE = PUBLIC_PAGE.login;
+export const HOME_PAGE = PUBLIC_PAGE.home;
 
 export const LANGUAGE_PREFIX: Record<Language, string> = { pt: '', en: '/en' };
 
@@ -151,7 +152,11 @@ export const publicPageTitle = (page: PublicPage, title: string) =>
 
 export function publicPageOf(pathname: string): { page: PublicPage; language: Language } | undefined {
   for (const language of LANGUAGES) {
-    const page = PUBLIC_PAGES.find((candidate) => pathname === localizedPagePath(candidate, language));
+    const page = PUBLIC_PAGES.find(
+      (candidate) =>
+        pathname === localizedPagePath(candidate, language) ||
+        (candidate.slugs[language] === '' && pathname === LANGUAGE_PREFIX[language]),
+    );
     if (page) return { page, language };
   }
   return undefined;
@@ -165,7 +170,7 @@ function prefixLanguage(pathname: string): Language | undefined {
 }
 
 export function pathLanguage(pathname: string): Language | undefined {
-  return prefixLanguage(pathname) ?? publicPageOf(pathname)?.language;
+  return prefixLanguage(pathname) ?? (pathname === '/' ? undefined : publicPageOf(pathname)?.language);
 }
 
 export function canonicalPath(pathname: string): string {
@@ -183,7 +188,7 @@ export const addressLanguage = (pathname: string): Language => prefixLanguage(pa
 function languagePath(pathname: string, language: Language): string {
   const prefix = LANGUAGE_PREFIX[language];
   const translated = translateRoutePath(pathname, language);
-  return prefix && translated === '/' ? prefix : `${prefix}${translated}`;
+  return `${prefix}${translated}`;
 }
 
 export function localizedPath(path: string, language: Language): string {

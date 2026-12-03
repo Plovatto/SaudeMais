@@ -855,13 +855,18 @@ html:not([data-theme-reveal]) {
   [data-vt='auth-art'] {
     view-transition-name: auth-art;
   }
+
+  [data-vt='landing-header'] {
+    view-transition-name: landing-header;
+  }
 }
 
 ::view-transition-group(shell-top),
 ::view-transition-group(shell-side),
 ::view-transition-group(shell-nav),
 ::view-transition-group(shell-cta),
-::view-transition-group(shell-launcher) {
+::view-transition-group(shell-launcher),
+::view-transition-group(landing-header) {
   z-index: 3;
   animation: none;
 }
@@ -915,7 +920,8 @@ html[data-nav-direction]::view-transition-new(.page) {
 ::view-transition-new(shell-side),
 ::view-transition-new(shell-nav),
 ::view-transition-new(shell-cta),
-::view-transition-new(shell-launcher) {
+::view-transition-new(shell-launcher),
+::view-transition-new(landing-header) {
   animation: none;
   mix-blend-mode: normal;
 }
@@ -924,7 +930,8 @@ html[data-nav-direction]::view-transition-new(.page) {
 ::view-transition-old(shell-side),
 ::view-transition-old(shell-nav),
 ::view-transition-old(shell-cta),
-::view-transition-old(shell-launcher) {
+::view-transition-old(shell-launcher),
+::view-transition-old(landing-header) {
   display: none;
 }
 

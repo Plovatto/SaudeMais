@@ -180,3 +180,10 @@ export function uncascade(root: HTMLElement, { id = '', expand }: UncascadeOptio
       });
     });
 }
+
+export function cancelAnimations(root: Element | null | undefined): void {
+  root
+    ?.getAnimations?.({ subtree: true })
+    .filter((animation) => !(animation instanceof CSSTransition))
+    .forEach((animation) => animation.cancel());
+}
