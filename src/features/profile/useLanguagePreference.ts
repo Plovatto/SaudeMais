@@ -1,17 +1,34 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { sessionQuery, type CurrentUser } from '@lib/auth/useSession';
-import { changeLanguage, currentLanguage, isLanguage, type Language } from '@lib/i18n';
+import { chooseLanguage, isLanguage, systemLanguage, type Language } from '@lib/i18n';
 import { updateProfile } from './profile-api';
 
 const LOCALE_MUTATION = ['session', 'locale'] as const;
 
-function lastRequestedLocale(queryClient: QueryClient) {
+interface LocaleChoice {
+  locale: Language;
+  localeChosen: boolean;
+}
+
+const isLocaleChoice = (value: unknown): value is LocaleChoice =>
+  typeof value === 'object' &&
+  value !== null &&
+  'locale' in value &&
+  isLanguage(value.locale) &&
+  'localeChosen' in value &&
+  typeof value.localeChosen === 'boolean';
+
+function lastRequestedChoice(queryClient: QueryClient): LocaleChoice | undefined {
   const pending = queryClient
     .getMutationCache()
     .findAll({ mutationKey: LOCALE_MUTATION, status: 'pending' })
     .at(-1)?.state.variables;
-  return isLanguage(pending) ? pending : queryClient.getQueryData(sessionQuery.queryKey)?.locale;
+  if (isLocaleChoice(pending)) return pending;
+  const user = queryClient.getQueryData(sessionQuery.queryKey);
+  return user && isLanguage(user.locale)
+    ? { locale: user.locale, localeChosen: user.localeChosen }
+    : undefined;
 }
 
 function useSaveLocale() {
@@ -19,7 +36,7 @@ function useSaveLocale() {
   const { mutate } = useMutation({
     mutationKey: LOCALE_MUTATION,
     scope: { id: 'locale' },
-    mutationFn: (locale: Language) => updateProfile({ locale }),
+    mutationFn: (choice: LocaleChoice) => updateProfile(choice),
     onSuccess: (user) => queryClient.setQueryData(sessionQuery.queryKey, user),
   });
   return mutate;
@@ -30,9 +47,10 @@ export function useSelectLanguage() {
   const save = useSaveLocale();
   return useCallback(
     (language: Language) => {
-      void changeLanguage(language);
+      void chooseLanguage(language);
       if (!queryClient.getQueryData(sessionQuery.queryKey)) return;
-      if (lastRequestedLocale(queryClient) !== language) save(language);
+      const last = lastRequestedChoice(queryClient);
+      if (last?.locale !== language || !last.localeChosen) save({ locale: language, localeChosen: true });
     },
     [queryClient, save],
   );
@@ -43,10 +61,17 @@ export function useSyncLanguagePreference(user: CurrentUser | undefined) {
   const synced = useRef<string>(undefined);
   const id = user?.id;
   const locale = user?.locale;
+  const localeChosen = user?.localeChosen;
   useEffect(() => {
-    if (id === undefined || locale === undefined || synced.current === id) return;
+    if (id === undefined || locale === undefined || localeChosen === undefined || synced.current === id) {
+      return;
+    }
     synced.current = id;
-    if (locale === null) save(currentLanguage());
-    else void changeLanguage(locale);
-  }, [id, locale, save]);
+    if (localeChosen && locale !== null) {
+      void chooseLanguage(locale);
+      return;
+    }
+    const system = systemLanguage();
+    if (locale !== system) save({ locale: system, localeChosen: false });
+  }, [id, locale, localeChosen, save]);
 }

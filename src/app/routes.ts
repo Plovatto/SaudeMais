@@ -3,11 +3,8 @@ import { generatePath, redirect, type LoaderFunction, type RouteObject } from 'r
 import { RootFallback, RootRoute } from '@components/layout/RootRoute';
 import type { RouteHandle, RouteSeo } from '@components/layout/route-handle';
 import {
-  HOME_PAGE,
   LANGUAGE_PREFIX,
-  localizedPagePath,
   localizedPath,
-  pathLanguage,
   PUBLIC_PAGE,
   translateRoutePath,
   type PublicPageKey,
@@ -16,15 +13,7 @@ import { adminUserUrl, DOCTOR_SECTION } from '@constants/admin-users';
 import { areas, NOTIFICATIONS_PATH, type Area, type NavKey } from '@constants/areas';
 import { loadAuthFeature } from '@features/auth/load-auth-feature';
 import { ForbiddenPage, NotFoundPage, RouteError, RouteErrorBoundary } from '@features/errors';
-import { sessionToken } from '@lib/auth/session';
-import {
-  currentLanguage,
-  DEFAULT_LANGUAGE,
-  i18n,
-  LANGUAGES,
-  storedLanguagePreference,
-  type Language,
-} from '@lib/i18n';
+import { currentLanguage, DEFAULT_LANGUAGE, i18n, LANGUAGES, type Language } from '@lib/i18n';
 import { PublicOnly, RequireRole, RequireSession } from './guards';
 
 const lazyComponent = (load: () => Promise<ComponentType>) => async () => ({ Component: await load() });
@@ -75,12 +64,6 @@ type AuthScreenName =
 const landingPage = async () => {
   const [{ LandingPage }] = await Promise.all([import('@features/landing'), i18n.loadNamespaces('landing')]);
   return { Component: LandingPage };
-};
-
-const landingLanguage: LoaderFunction = ({ request }) => {
-  const { pathname, search } = new URL(request.url);
-  if (pathname !== '/' || storedLanguagePreference() !== 'en') return null;
-  return redirect(`${localizedPagePath(HOME_PAGE, 'en')}${search}${window.location.hash}`);
 };
 
 const authScreen = (name: AuthScreenName) => lazyComponent(async () => (await loadAuthFeature())[name]);
@@ -172,7 +155,7 @@ const appRoutes: RouteObject[] = [
       {
         Component: PublicOnly,
         children: [
-          seoPage('home', { lazy: landingPage, surface: 'landing', loader: landingLanguage }),
+          seoPage('home', { lazy: landingPage, surface: 'landing' }),
           seoPage('login', { lazy: authScreen('LoginPage'), surface: 'brand' }),
           seoPage('register', { lazy: authScreen('RegisterPage'), surface: 'brand' }),
         ],
@@ -217,8 +200,9 @@ const followLanguage =
     const language = currentLanguage();
     if (language === routeLanguage) return null;
     const path = generatePath(pattern || '/', params);
-    if (sessionToken() === null && pathLanguage(path)) return null;
-    return redirect(localizedPath(`${path}${new URL(request.url).search}`, language));
+    const { pathname, search } = new URL(request.url);
+    const hash = window.location.pathname === pathname ? window.location.hash : '';
+    return redirect(localizedPath(`${path}${search}${hash}`, language));
   };
 
 function localizeRoute(route: RouteObject, language: Language, parent: string, prefix = ''): RouteObject {

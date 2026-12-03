@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROUTE_SEGMENTS } from '@config/route-segments';
 import { canonicalPath, LANGUAGE_PREFIX, localizedPath } from '@config/site';
 import { SESSION_STORAGE_KEY } from '@lib/auth/token-store';
-import { LANGUAGE_STORAGE_KEY } from '@lib/i18n';
+import { LANGUAGE_CHOICE_KEY } from '@lib/i18n';
 import { routes } from './routes';
 
 function patterns(list: readonly RouteObject[], parent = ''): string[] {
@@ -58,6 +58,7 @@ describe('first load before the translations are ready', () => {
     sessionStorage.clear();
     localStorage.clear();
     window.history.replaceState(null, '', '/');
+    vi.restoreAllMocks();
   });
 
   async function firstLoad(path: string) {
@@ -75,9 +76,37 @@ describe('first load before the translations are ready', () => {
     expect(await firstLoad('/en/patient')).toBe('/en/patient');
   });
 
-  it('sends a Portuguese address to English when the stored language is English', async () => {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+  it('sends a Portuguese address to English when the chosen language is English', async () => {
+    localStorage.setItem(LANGUAGE_CHOICE_KEY, 'en');
 
     expect(await firstLoad('/paciente/agendamentos')).toBe('/en/patient/bookings');
+  });
+
+  it('sends a Portuguese address to English when the system language is English', async () => {
+    vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['en-US']);
+
+    expect(await firstLoad('/paciente/agendamentos')).toBe('/en/patient/bookings');
+  });
+
+  it('sends an English address to Portuguese when the system language is Portuguese', async () => {
+    vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['pt-BR']);
+
+    expect(await firstLoad('/en/patient/bookings')).toBe('/paciente/agendamentos');
+  });
+
+  it('prefers the chosen language over the system language', async () => {
+    vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['pt-BR']);
+    localStorage.setItem(LANGUAGE_CHOICE_KEY, 'en');
+
+    expect(await firstLoad('/paciente/agendamentos')).toBe('/en/patient/bookings');
+  });
+
+  it('keeps the address language for crawlers', async () => {
+    vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['pt-BR']);
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(
+      'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    );
+
+    expect(await firstLoad('/en/patient')).toBe('/en/patient');
   });
 });

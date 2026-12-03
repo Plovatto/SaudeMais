@@ -5,7 +5,7 @@ import { setLanguageProvider } from '@lib/api/api-fetch';
 import { setIntlSource } from '@lib/intl';
 import { languageNextTransition, withViewTransition } from '@lib/view-transition';
 import { HTML_LANG, isLanguage, LANGUAGES, type Language } from './language';
-import { detectLanguage, LANGUAGE_STORAGE_KEY, storeLanguage } from './language-storage';
+import { detectLanguage, LANGUAGE_CHOICE_KEY, storeLanguageChoice } from './language-storage';
 
 type Translations = { default: ResourceKey };
 
@@ -77,7 +77,7 @@ export async function initI18n(language: Language = detectLanguage()): Promise<v
     });
 }
 
-async function applyLanguage(language: Language): Promise<void> {
+export async function changeLanguage(language: Language): Promise<void> {
   if (language === (requested ?? currentLanguage())) return;
   requested = language;
   await i18n.loadLanguages(language);
@@ -91,15 +91,15 @@ async function applyLanguage(language: Language): Promise<void> {
   });
 }
 
-export async function changeLanguage(language: Language): Promise<void> {
-  storeLanguage(language);
-  await applyLanguage(language);
+export async function chooseLanguage(language: Language): Promise<void> {
+  storeLanguageChoice(language);
+  await changeLanguage(language);
 }
 
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
-    if (event.key !== LANGUAGE_STORAGE_KEY || !i18n.isInitialized || !isLanguage(event.newValue)) return;
-    void applyLanguage(event.newValue);
+    if (event.key !== LANGUAGE_CHOICE_KEY || !i18n.isInitialized || !isLanguage(event.newValue)) return;
+    void changeLanguage(event.newValue);
   });
 }
 
