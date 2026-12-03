@@ -39,3 +39,8 @@ export function stubIntersectionObserver() {
   );
   return instances;
 }
+
+export function reportIntersection(observers: readonly FakeObserver[], isIntersecting: boolean) {
+  for (const observer of observers)
+    observer.callback(observer.observed.map((target) => ({ isIntersecting, target })));
+}
