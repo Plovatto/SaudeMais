@@ -4,6 +4,7 @@ import { AssistantMark } from '@components/assistant/AssistantMark';
 import { bubble } from '@components/assistant/bubble-styles';
 import { TypingIndicator } from '@components/assistant/TypingIndicator';
 import { cx } from '@lib/cx';
+import { mockSurface } from '../mock-styles';
 import { DemoFrame } from './DemoFrame';
 import { cycleSteps, useDemoFrame, type DemoProps } from './useDemoFrame';
 
@@ -12,6 +13,8 @@ const STEPS = cycleSteps([600, 800, 900]);
 const FRAME = { question: 1, typing: 2, answer: 3 } as const;
 
 const message = 'py-2 text-[0.8125rem] leading-relaxed break-words';
+
+const modelBubble = cx(bubble.model, mockSurface);
 
 export function AssistantDemo({ playing }: DemoProps) {
   const { t } = useTranslation('landing');
@@ -31,13 +34,13 @@ export function AssistantDemo({ playing }: DemoProps) {
         )}
         {frame === FRAME.typing && (
           <li>
-            <TypingIndicator />
+            <TypingIndicator bubbleClassName={modelBubble} />
           </li>
         )}
         {frame >= FRAME.answer && (
-          <li className="flex items-start gap-2.5">
+          <li className="flex items-start gap-2">
             <AssistantMark className="mt-0.5" />
-            <p className={cx(bubble.model, message, 'min-w-0')}>
+            <p className={cx(modelBubble, message, 'min-w-0')}>
               {words.map((word, index) => (
                 <Fragment key={`${index}-${word}`}>
                   {index > 0 && ' '}

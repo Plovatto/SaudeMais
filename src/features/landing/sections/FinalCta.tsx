@@ -26,11 +26,14 @@ export function FinalCta() {
           data-lp-shown={shown ? '' : undefined}
           className={cx(
             heroBackdrop,
-            'relative isolate flex flex-col items-center overflow-hidden px-[clamp(1.25rem,4vw,2.5rem)] py-[clamp(4.5rem,9vw,7.5rem)] text-center text-white [--focus:rgb(255_255_255/0.7)] md:rounded-[32px]',
+            'relative isolate flex flex-col items-center overflow-hidden px-[clamp(1.25rem,4vw,2.5rem)] py-[clamp(3.5rem,7vw,6rem)] text-center text-white [--focus:rgb(255_255_255/0.7)] md:rounded-[32px]',
           )}
         >
           <span aria-hidden data-lp-grain className="pointer-events-none absolute inset-0 -z-5" />
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 -z-5 -translate-y-1/2">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 -z-5 translate-y-1/4 opacity-50"
+          >
             <PulseLine loop={false} trace={false} className="w-full" />
           </div>
           <span data-lp-heart className="inline-grid">

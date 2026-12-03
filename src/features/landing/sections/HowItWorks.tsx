@@ -56,7 +56,7 @@ export function HowItWorks() {
           <div
             aria-hidden
             data-lp-connector
-            className="text-role [container-type:size] pointer-events-none absolute start-6 top-6 -bottom-6 row-[1/3] w-0 md:[container-type:normal] md:-end-6 md:bottom-auto md:col-[1/3] md:row-1 md:h-0 md:w-auto"
+            className="text-role [container-type:size] pointer-events-none absolute start-6 top-6 -bottom-6 row-[1/3] w-0 md:[container-type:normal] md:start-[calc(100%/6)] md:end-[calc(100%/6)] md:bottom-auto md:col-[1/-1] md:row-1 md:h-0 md:w-auto"
           >
             <PulseLine
               loop={false}
@@ -69,10 +69,10 @@ export function HowItWorks() {
               <li
                 key={step}
                 data-reveal
-                className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-5 pb-10 last:pb-0 md:grid-cols-1 md:content-start md:gap-y-6 md:pe-10 md:pb-0 md:last:pe-0"
+                className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-5 pb-10 last:pb-0 md:grid-cols-1 md:content-start md:justify-items-center md:gap-y-10 md:px-5 md:pb-0 md:text-center"
               >
                 <StepNode number={index + 1} />
-                <div className="flex flex-col gap-2 pt-2.5 md:pt-0">
+                <div className="flex flex-col gap-2 pt-2.5 md:items-center md:pt-0">
                   <h3 className={LANDING_CARD_TITLE}>{t(`steps.items.${step}.title`)}</h3>
                   <p className={cx(LANDING_CARD_TEXT, 'max-w-[32ch]')}>{t(`steps.items.${step}.text`)}</p>
                 </div>

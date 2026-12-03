@@ -5,12 +5,12 @@ import { bubble } from './bubble-styles';
 
 const DOTS = ['0ms', '160ms', '320ms'];
 
-export function TypingIndicator() {
+export function TypingIndicator({ bubbleClassName }: { bubbleClassName?: string }) {
   const { t } = useTranslation('assistant');
   return (
     <div role="status" className="motion-safe:animate-fade flex items-center gap-2.5">
       <AssistantMark />
-      <span className={cx(bubble.model, 'inline-flex h-9 items-center gap-1')}>
+      <span className={cx(bubble.model, 'inline-flex h-9 items-center gap-1', bubbleClassName)}>
         <span className="sr-only">{t('conversation.typing')}</span>
         {DOTS.map((delay) => (
           <span

@@ -15,7 +15,7 @@ export const SECTION_ANCHOR_CLASS = 'scroll-mt-[88px]';
 
 export const LANDING_CONTAINER = 'mx-auto w-full max-w-[75rem] px-[clamp(1.25rem,4vw,2.5rem)]';
 
-export const LANDING_SECTION_PAD = 'py-[clamp(5rem,10vw,9rem)]';
+export const LANDING_SECTION_PAD = 'py-[clamp(4.5rem,8vw,7.5rem)]';
 
 export const LANDING_TITLE =
   'text-text max-w-[20ch] text-(length:--lp-text-h2) leading-[1.06] font-[620] tracking-[-0.03em] text-balance focus-visible:outline-none';
