@@ -30,7 +30,7 @@ function useLanguageAddress(): void {
     const state: unknown = location.state;
     const address = `${pathname}${search}${hash}`;
     const target = localizedPath(address, language);
-    if (target !== address) void navigate(target, { replace: true, state });
+    if (target !== address) void navigate(target, { replace: true, state, preventScrollReset: true });
   });
 
   useEffect(() => onLanguageChange((language) => follow(language)), []);

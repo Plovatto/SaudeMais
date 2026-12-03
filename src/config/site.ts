@@ -188,7 +188,7 @@ export const addressLanguage = (pathname: string): Language => prefixLanguage(pa
 function languagePath(pathname: string, language: Language): string {
   const prefix = LANGUAGE_PREFIX[language];
   const translated = translateRoutePath(pathname, language);
-  return prefix && translated === '/' ? prefix : `${prefix}${translated}`;
+  return `${prefix}${translated}`;
 }
 
 export function localizedPath(path: string, language: Language): string {

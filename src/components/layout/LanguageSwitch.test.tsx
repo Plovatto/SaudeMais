@@ -106,8 +106,10 @@ describe('language switch', { timeout: 20_000 }, () => {
     mockFetch(() => undefined);
     const { router } = renderApp('/en');
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/en/login'));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'All your health in one place.' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/en');
   });
 
   it('saves the choice to the account when signed in', async () => {

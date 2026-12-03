@@ -83,8 +83,11 @@ describe('site pages', () => {
     expect(localizedPath('/en/patient/appointments/new', 'pt')).toBe('/paciente/consultas/nova');
     expect(localizedPath('/en/patient/exams/new', 'pt')).toBe('/paciente/exames/novo');
     expect(localizedPath('/en/admin/users', 'en')).toBe('/en/admin/users');
-    expect(localizedPath('/', 'en')).toBe('/en');
+    expect(localizedPath('/', 'en')).toBe('/en/');
+    expect(localizedPath('/?source=pwa#faq', 'en')).toBe('/en/?source=pwa#faq');
     expect(localizedPath('/en', 'pt')).toBe('/');
+    expect(localizedPath('/en/', 'pt')).toBe('/');
+    expect(localizedPath('/en/', 'en')).toBe('/en/');
     expect(localizedPath('relative', 'en')).toBe('relative');
   });
 
