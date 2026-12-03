@@ -7,6 +7,8 @@ import { cx } from '@lib/cx';
 import { MOTION_QUERY } from '@lib/motion';
 import { LANDING_DEMO_VIEW } from '../landing-motion';
 import {
+  LANDING_CARD_TEXT,
+  LANDING_CARD_TITLE,
   LANDING_CONTAINER,
   LANDING_SECTION,
   LANDING_SECTION_PAD,
@@ -21,7 +23,7 @@ import { PrescriptionDemo } from '../mocks/demos/PrescriptionDemo';
 import { ResultsDemo } from '../mocks/demos/ResultsDemo';
 import type { DemoProps } from '../mocks/demos/useDemoFrame';
 import { MockDescription } from '../mocks/MockDescription';
-import { mockSurface } from '../mocks/mock-styles';
+import { mockStage, mockSurface } from '../mocks/mock-styles';
 import { useCardTilt } from '../useCardTilt';
 import { useScrollReveal } from '../useScrollReveal';
 import { SectionIntro } from './SectionIntro';
@@ -56,18 +58,13 @@ function BentoCard({ card: { key, Demo, span, stage }, motionOk }: { card: Featu
         <article data-tilt className={cx(mockSurface, 'relative flex w-full flex-col rounded-[28px] p-3')}>
           <MockDescription
             label={t(`features.${key}.mockLabel`)}
-            className={cx(
-              'bg-canvas rounded-card relative isolate flex overflow-hidden bg-[radial-gradient(120%_70%_at_50%_0%,var(--role-soft),transparent_70%)]',
-              stage,
-            )}
+            className={cx(mockStage, 'flex', stage)}
           >
             <Demo playing={inView && motionOk} />
           </MockDescription>
           <div className="flex flex-col gap-1.5 px-3 pt-5 pb-3">
-            <h3 className="text-text text-xl leading-[1.3] font-semibold">{t(`features.${key}.title`)}</h3>
-            <p className="text-text-secondary text-[0.9375rem] leading-normal text-pretty">
-              {t(`features.${key}.text`)}
-            </p>
+            <h3 className={LANDING_CARD_TITLE}>{t(`features.${key}.title`)}</h3>
+            <p className={LANDING_CARD_TEXT}>{t(`features.${key}.text`)}</p>
           </div>
           <span
             aria-hidden
@@ -94,7 +91,11 @@ export function FeatureBento() {
       className={cx(SECTION_ANCHOR_CLASS, LANDING_SECTION_PAD)}
     >
       <div className={LANDING_CONTAINER}>
-        <SectionIntro section="features" title={t('features.title')} lead={t('features.lead')} />
+        <SectionIntro
+          titleId={sectionTitleId('features')}
+          title={t('features.title')}
+          lead={t('features.lead')}
+        />
         <ul className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:mt-16 lg:grid-cols-12 lg:gap-5">
           {FEATURE_CARDS.map((card) => (
             <BentoCard key={card.key} card={card} motionOk={motionOk} />

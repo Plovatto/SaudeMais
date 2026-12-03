@@ -204,7 +204,9 @@ describe('landing header', () => {
 
     await user.click(within(landingHeader()).getByRole('link', { name: 'Segurança' }));
 
-    expect(await screen.findByRole('heading', { level: 2, name: 'Segurança' })).toHaveFocus();
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Seus dados de saúde, bem guardados.' }),
+    ).toHaveFocus();
     expect(scrollIntoView.mock.contexts).toContain(document.getElementById('security'));
   });
 

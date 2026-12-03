@@ -230,6 +230,69 @@
       "exportPdf": "Exportar PDF"
     }
   },
+  "steps": {
+    "title": "Comece em três passos.",
+    "items": {
+      "account": {
+        "title": "Crie sua conta",
+        "text": "Use seu e-mail e confirme pelo link que enviamos."
+      },
+      "booking": {
+        "title": "Marque sua consulta",
+        "text": "Escolha especialidade, profissional e horário."
+      },
+      "follow": {
+        "title": "Acompanhe tudo",
+        "text": "Resultados, receitas e lembretes chegam no app."
+      }
+    }
+  },
+  "security": {
+    "title": "Seus dados de saúde, bem guardados.",
+    "lead": "Informação de saúde é sensível. O Saúde+ foi construído com isso em primeiro lugar.",
+    "items": {
+      "roles": {
+        "title": "Acesso por perfil",
+        "text": "Cada pessoa vê só o que o seu papel permite."
+      },
+      "email": {
+        "title": "Cadastro confirmado por e-mail",
+        "text": "A conta só é ativada depois que você confirma o endereço."
+      },
+      "attempts": {
+        "title": "Proteção contra tentativas repetidas",
+        "text": "Acessos em excesso são bloqueados por um tempo."
+      },
+      "connection": {
+        "title": "Conexão protegida",
+        "text": "Os dados trafegam criptografados entre o app e o servidor."
+      }
+    },
+    "vault": {
+      "mockLabel": "Prévia de um registro protegido: o registro de saúde de Marina Albuquerque se abre e mostra alergia a dipirona, hipertensão arterial ativa e a receita de losartana 50 mg uma vez ao dia.",
+      "title": "Registro de saúde",
+      "allergies": {
+        "label": "Alergias",
+        "value": "Dipirona"
+      },
+      "problems": {
+        "label": "Problemas",
+        "value": "Hipertensão arterial, ativo"
+      },
+      "prescriptions": {
+        "label": "Receitas",
+        "value": "Losartana 50 mg, 1x ao dia"
+      }
+    }
+  },
+  "facts": {
+    "title": "O Saúde+ em resumo",
+    "roles": "Paciente, médico e clínica",
+    "languages": "Português e inglês",
+    "themes": "Tema claro e escuro",
+    "install": "Instala como app no celular",
+    "reports": "Relatórios em Excel e PDF"
+  },
   "mock": {
     "clock": "9:41",
     "patient": "Marina Albuquerque",

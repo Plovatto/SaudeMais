@@ -5,6 +5,9 @@ export const mockSurface =
 
 export const mockCard = cx('rounded-card', mockSurface);
 
+export const mockStage =
+  'bg-canvas rounded-card relative isolate overflow-hidden bg-[radial-gradient(120%_70%_at_50%_0%,var(--role-soft),transparent_70%)]';
+
 export const mockLabel = 'text-text-secondary text-[0.6875rem] font-semibold tracking-[0.04em] uppercase';
 
 export const mockWide = {

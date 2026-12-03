@@ -13,12 +13,10 @@ import { PhoneFrame } from '../mocks/PhoneFrame';
 import { PushNotice } from '../mocks/PushNotice';
 import { LANDING_CONTAINER } from '../landing-sections';
 import { useCardTilt } from '../useCardTilt';
-import { LandingCta } from './LandingCta';
+import { LandingCtaPair } from './LandingCta';
 
 const floatingCard =
   'bg-surface text-text absolute flex gap-3 rounded-[1.25rem] p-3 pe-4 shadow-[0_1px_2px_rgb(0_0_0/0.1),0_24px_48px_-16px_rgb(0_0_0/0.5)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.1),0_24px_48px_-16px_rgb(0_0_0/0.5),inset_0_0_0_1px_rgb(255_255_255/0.08)]';
-
-const heroCta = 'min-h-12 w-full sm:w-auto';
 
 const settle = (event: AnimationEvent<HTMLElement>) => {
   if (event.target === event.currentTarget) event.currentTarget.dataset.lpSettled = '';
@@ -66,25 +64,7 @@ export function Hero({ endRef, entrance }: HeroProps) {
           >
             {t('hero.lead')}
           </p>
-          <div className="mt-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <LandingCta
-              action="signUp"
-              tone="brand"
-              size="lg"
-              data-lp-part="cta"
-              className={cx(heroCta, 'shadow-[0_1px_2px_rgb(0_0_0/0.12),0_12px_28px_-10px_rgb(0_0_0/0.5)]')}
-            />
-            <LandingCta
-              action="signIn"
-              tone="brand"
-              size="lg"
-              data-lp-part="cta"
-              className={cx(
-                heroCta,
-                'can-hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.6)] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.4)]',
-              )}
-            />
-          </div>
+          <LandingCtaPair part="cta" className="mt-10" />
           <p data-lp-part="note" className={cx(heroMutedText, 'mt-5 flex items-center gap-2 text-sm')}>
             <LuMonitorSmartphone aria-hidden className="size-4 shrink-0" />
             {t('hero.note')}

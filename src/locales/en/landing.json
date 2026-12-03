@@ -230,6 +230,69 @@
       "exportPdf": "Export PDF"
     }
   },
+  "steps": {
+    "title": "Get started in three steps.",
+    "items": {
+      "account": {
+        "title": "Create your account",
+        "text": "Sign up with your e-mail and confirm through the link we send you."
+      },
+      "booking": {
+        "title": "Book your appointment",
+        "text": "Choose the specialty, the professional and the time."
+      },
+      "follow": {
+        "title": "Keep track of everything",
+        "text": "Results, prescriptions and reminders arrive in the app."
+      }
+    }
+  },
+  "security": {
+    "title": "Your health data, kept safe.",
+    "lead": "Health information is sensitive. Saúde+ was built with that in mind from day one.",
+    "items": {
+      "roles": {
+        "title": "Role-based access",
+        "text": "Each person sees only what their role allows."
+      },
+      "email": {
+        "title": "Sign-up confirmed by e-mail",
+        "text": "Your account is activated only after you confirm the address."
+      },
+      "attempts": {
+        "title": "Protection against repeated attempts",
+        "text": "Too many attempts are blocked for a while."
+      },
+      "connection": {
+        "title": "Protected connection",
+        "text": "Data travels encrypted between the app and the server."
+      }
+    },
+    "vault": {
+      "mockLabel": "Preview of a protected record: Marina Albuquerque's health record opens and shows a dipyrone allergy, active high blood pressure and a losartan 50 mg prescription once a day.",
+      "title": "Health record",
+      "allergies": {
+        "label": "Allergies",
+        "value": "Dipyrone"
+      },
+      "problems": {
+        "label": "Problems",
+        "value": "High blood pressure, active"
+      },
+      "prescriptions": {
+        "label": "Prescriptions",
+        "value": "Losartan 50 mg, once a day"
+      }
+    }
+  },
+  "facts": {
+    "title": "Saúde+ at a glance",
+    "roles": "Patient, doctor and clinic",
+    "languages": "Portuguese and English",
+    "themes": "Light and dark theme",
+    "install": "Installs as an app on your phone",
+    "reports": "Reports in Excel and PDF"
+  },
   "mock": {
     "clock": "9:41",
     "patient": "Marina Albuquerque",

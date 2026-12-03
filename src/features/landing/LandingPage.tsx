@@ -12,12 +12,15 @@ import {
 import { AudienceShowcase } from './sections/AudienceShowcase';
 import { FeatureBento } from './sections/FeatureBento';
 import { Hero } from './sections/Hero';
+import { HowItWorks } from './sections/HowItWorks';
 import { LandingFooter } from './sections/LandingFooter';
 import { LandingHeader } from './sections/LandingHeader';
+import { ProductFacts } from './sections/ProductFacts';
+import { SecuritySection } from './sections/SecuritySection';
 import { useEntranceOnce } from './useEntranceOnce';
 import './landing-motion.css';
 
-const BUILT_SECTIONS: readonly LandingSection[] = ['features', 'audiences'];
+const BUILT_SECTIONS: readonly LandingSection[] = ['features', 'audiences', 'security'];
 
 const PENDING_SECTIONS = LANDING_SECTIONS.filter((section) => !BUILT_SECTIONS.includes(section));
 
@@ -32,6 +35,9 @@ export function LandingPage() {
         <Hero endRef={heroEnd} entrance={entrance} />
         <FeatureBento />
         <AudienceShowcase />
+        <HowItWorks />
+        <SecuritySection />
+        <ProductFacts />
         <div className="mx-auto max-w-5xl px-4">
           {PENDING_SECTIONS.map((section) => (
             <section

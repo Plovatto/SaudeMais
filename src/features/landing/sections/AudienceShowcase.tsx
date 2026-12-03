@@ -233,7 +233,11 @@ export function AudienceShowcase() {
     >
       <div className={LANDING_CONTAINER}>
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-          <SectionIntro section="audiences" title={t('audiences.title')} lead={t('audiences.lead')} />
+          <SectionIntro
+            titleId={sectionTitleId('audiences')}
+            title={t('audiences.title')}
+            lead={t('audiences.lead')}
+          />
           {motionOk ? (
             <Button
               variant="secondary"
