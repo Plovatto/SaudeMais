@@ -36,6 +36,81 @@
     "privacy": "Privacy policy",
     "copyright": "© 2026 Saúde+"
   },
+  "features": {
+    "title": "Made for the everyday care of your health.",
+    "lead": "Every part of Saúde+ handles a real task, with no screens to spare.",
+    "booking": {
+      "title": "Book in a few taps",
+      "text": "Pick a specialty, a professional and an open time.",
+      "mockLabel": "Booking demo: on the December calendar, Marina picks Friday the 11th and the 9:30 AM Cardiology slot with Dr. Rafael Moura, and the appointment is booked.",
+      "calendar": "Open days in December",
+      "slots": "Open times",
+      "early": "8:30 AM",
+      "late": "10:00 AM",
+      "confirm": "Confirm",
+      "done": "Appointment booked"
+    },
+    "results": {
+      "title": "Exam results",
+      "text": "See them as soon as the lab releases them.",
+      "mockLabel": "Exam results demo: total cholesterol at 168 mg/dL arrives marked as new and within the reference range, above fasting glucose at 92 mg/dL and the complete blood count that is already available.",
+      "new": "New",
+      "cholesterol": {
+        "name": "Total cholesterol",
+        "value": "168 mg/dL",
+        "range": "Ref. < 190"
+      },
+      "glucose": {
+        "name": "Fasting glucose",
+        "value": "92 mg/dL",
+        "range": "Ref. 70–99"
+      },
+      "bloodCountDate": "Released Dec 9"
+    },
+    "prescription": {
+      "title": "Prescriptions become a medicine list",
+      "text": "Signed by your doctor, organized for you.",
+      "mockLabel": "Prescription demo: Dr. Rafael Moura digitally signs a prescription for Losartan 50 mg and Atorvastatin 20 mg, which turns into Marina's medicine list with reminders on.",
+      "card": "Prescription",
+      "dosage": "1 tablet at {{time}}",
+      "signed": "Digitally signed by {{doctor}}",
+      "from": "From {{doctor}}'s prescription",
+      "reminders": "Reminders on"
+    },
+    "chart": {
+      "title": "My health",
+      "text": "Allergies and conditions always at hand.",
+      "mockLabel": "My health demo: allergies to dipyrone and penicillin and hypertension under monitoring appear one by one in Marina's record.",
+      "allergies": "Allergies",
+      "problems": "Health conditions",
+      "dipyrone": "Dipyrone allergy",
+      "penicillin": "Penicillin",
+      "hypertension": "Hypertension, being monitored"
+    },
+    "notices": {
+      "title": "Phone notifications",
+      "text": "Reminders for appointments and medicines.",
+      "mockLabel": "Notifications demo: the phone shows a reminder for tomorrow's 9:30 AM appointment and then one that it is time to take Losartan 50 mg.",
+      "clock": "8:00",
+      "date": "Thursday, December 10",
+      "appointment": {
+        "title": "Appointment tomorrow at {{time}}",
+        "body": "{{specialty}} with {{doctor}}"
+      },
+      "medicine": {
+        "title": "Time for your medicine: {{name}} {{dose}}",
+        "body": "Tap to mark it as taken."
+      }
+    },
+    "assistant": {
+      "title": "An assistant for your questions",
+      "text": "Ask about the app and about terms in your exam results.",
+      "mockLabel": "Assistant demo: Marina asks what a complete blood count is and the assistant explains it is a blood test that checks red cells, white cells and platelets, and that her doctor interprets the result.",
+      "name": "Assistant",
+      "question": "What is a complete blood count?",
+      "answer": "It's a blood test that checks red cells, white cells and platelets. Your doctor interprets the result."
+    }
+  },
   "mock": {
     "clock": "9:41",
     "patient": "Marina Albuquerque",

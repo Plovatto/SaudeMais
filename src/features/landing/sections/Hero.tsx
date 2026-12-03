@@ -2,16 +2,15 @@ import type { AnimationEvent, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuMonitorSmartphone } from 'react-icons/lu';
 import { heroBackdrop, heroMutedText } from '@components/layout/auth-backdrop';
-import { Logo } from '@components/layout/Logo';
 import { PAGE_TITLE_ID, PageTitle } from '@components/layout/PageTitle';
 import { PulseLine } from '@components/layout/PulseLine';
 import { SuccessCheck } from '@components/ui';
-import { SITE_NAME } from '@config/site';
 import { usePageVisible } from '@hooks/usePageVisible';
 import { cx } from '@lib/cx';
 import { MockDescription } from '../mocks/MockDescription';
 import { PatientHomeMock } from '../mocks/PatientHomeMock';
 import { PhoneFrame } from '../mocks/PhoneFrame';
+import { PushNotice } from '../mocks/PushNotice';
 import { LANDING_CONTAINER } from '../landing-sections';
 import { useCardTilt } from '../useCardTilt';
 import { LandingCta } from './LandingCta';
@@ -132,23 +131,13 @@ export function Hero({ endRef, entrance }: HeroProps) {
                 <span className="text-text-secondary text-xs tabular-nums">{t('hero.confirmed.when')}</span>
               </span>
             </div>
-            <div
+            <PushNotice
               data-lp-part="card-b"
               onAnimationEnd={settle}
-              className={cx(floatingCard, 'top-[7%] -end-[6%] w-[15.5rem] items-start lg:top-[9%] lg:-end-[22%]')}
-            >
-              <span className="bg-role-strong text-on-role grid size-9 shrink-0 place-items-center rounded-[0.625rem]">
-                <Logo className="w-5" />
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-text-secondary flex items-center justify-between gap-2 text-[0.6875rem]">
-                  <span className="font-semibold tracking-[0.04em] uppercase">{SITE_NAME}</span>
-                  <span>{t('hero.result.time')}</span>
-                </span>
-                <span className="text-sm font-semibold">{t('hero.result.title')}</span>
-                <span className="text-text-secondary truncate text-xs">{t('mock.bloodCount')}</span>
-              </span>
-            </div>
+              title={t('hero.result.title')}
+              body={t('mock.bloodCount')}
+              className={cx(floatingCard, 'top-[7%] -end-[6%] w-[15.5rem] lg:top-[9%] lg:-end-[22%]')}
+            />
           </MockDescription>
         </div>
       </div>

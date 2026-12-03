@@ -3,11 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { MainContent } from '@components/layout/MainContent';
 import { LANDING_ENTRANCE_KEY } from './landing-motion';
 import { LANDING_SECTION, LANDING_SECTIONS, SECTION_ANCHOR_CLASS, sectionTitleId } from './landing-sections';
+import { FeatureBento } from './sections/FeatureBento';
 import { Hero } from './sections/Hero';
 import { LandingFooter } from './sections/LandingFooter';
 import { LandingHeader } from './sections/LandingHeader';
 import { useEntranceOnce } from './useEntranceOnce';
 import './landing-motion.css';
+
+const PENDING_SECTIONS = LANDING_SECTIONS.filter((section) => section !== 'features');
 
 export function LandingPage() {
   const { t } = useTranslation('landing');
@@ -18,8 +21,9 @@ export function LandingPage() {
       <LandingHeader heroEndRef={heroEnd} entrance={entrance} />
       <MainContent className="pb-16">
         <Hero endRef={heroEnd} entrance={entrance} />
+        <FeatureBento />
         <div className="mx-auto max-w-5xl px-4">
-          {LANDING_SECTIONS.map((section) => (
+          {PENDING_SECTIONS.map((section) => (
             <section
               key={section}
               id={LANDING_SECTION[section]}

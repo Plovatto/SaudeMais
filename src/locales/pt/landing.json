@@ -36,6 +36,81 @@
     "privacy": "Política de privacidade",
     "copyright": "© 2026 Saúde+"
   },
+  "features": {
+    "title": "Feito para o dia a dia da sua saúde.",
+    "lead": "Cada parte do Saúde+ resolve uma tarefa real, sem telas sobrando.",
+    "booking": {
+      "title": "Agende em poucos toques",
+      "text": "Escolha especialidade, profissional e horário livre.",
+      "mockLabel": "Demonstração do agendamento: no calendário de dezembro, Marina escolhe sexta, dia 11, o horário das 09:30 de Cardiologia com Dr. Rafael Moura e a consulta fica marcada.",
+      "calendar": "Dias livres em dezembro",
+      "slots": "Horários livres",
+      "early": "08:30",
+      "late": "10:00",
+      "confirm": "Confirmar",
+      "done": "Consulta marcada"
+    },
+    "results": {
+      "title": "Resultados de exames",
+      "text": "Veja assim que o laboratório liberar.",
+      "mockLabel": "Demonstração de exames: o colesterol total de 168 mg/dL chega marcado como novo, dentro da faixa de referência, acima da glicemia em jejum de 92 mg/dL e do hemograma completo já disponível.",
+      "new": "Novo",
+      "cholesterol": {
+        "name": "Colesterol total",
+        "value": "168 mg/dL",
+        "range": "Ref. < 190"
+      },
+      "glucose": {
+        "name": "Glicemia em jejum",
+        "value": "92 mg/dL",
+        "range": "Ref. 70–99"
+      },
+      "bloodCountDate": "Liberado em 9 dez"
+    },
+    "prescription": {
+      "title": "Receita vira lista de remédios",
+      "text": "Assinada pelo médico, organizada para você.",
+      "mockLabel": "Demonstração da receita: Dr. Rafael Moura assina digitalmente a receita de Losartana 50 mg e Atorvastatina 20 mg, que vira a lista de remédios de Marina com lembretes ativados.",
+      "card": "Receita",
+      "dosage": "1 comprimido às {{time}}",
+      "signed": "Assinada digitalmente por {{doctor}}",
+      "from": "Da receita de {{doctor}}",
+      "reminders": "Lembretes ativados"
+    },
+    "chart": {
+      "title": "Minha saúde",
+      "text": "Alergias e problemas sempre à mão.",
+      "mockLabel": "Demonstração de Minha saúde: as alergias a dipirona e a penicilina e a hipertensão em acompanhamento aparecem uma a uma no registro de Marina.",
+      "allergies": "Alergias",
+      "problems": "Problemas de saúde",
+      "dipyrone": "Alergia a dipirona",
+      "penicillin": "Penicilina",
+      "hypertension": "Hipertensão, em acompanhamento"
+    },
+    "notices": {
+      "title": "Avisos no celular",
+      "text": "Lembretes de consulta e de remédio.",
+      "mockLabel": "Demonstração de avisos: na tela do celular chegam o lembrete da consulta de amanhã às 09:30 e, depois, o da hora de tomar Losartana 50 mg.",
+      "clock": "08:00",
+      "date": "quinta-feira, 10 de dezembro",
+      "appointment": {
+        "title": "Consulta amanhã às {{time}}",
+        "body": "{{specialty}} com {{doctor}}"
+      },
+      "medicine": {
+        "title": "Hora do remédio: {{name}} {{dose}}",
+        "body": "Toque para marcar como tomado."
+      }
+    },
+    "assistant": {
+      "title": "Assistente para tirar dúvidas",
+      "text": "Pergunte sobre o app e sobre termos dos seus exames.",
+      "mockLabel": "Demonstração do assistente: Marina pergunta o que é hemograma e o assistente explica que é um exame de sangue que avalia glóbulos vermelhos, brancos e plaquetas, e que o médico interpreta o resultado.",
+      "name": "Assistente",
+      "question": "O que é hemograma?",
+      "answer": "É um exame de sangue que avalia glóbulos vermelhos, brancos e plaquetas. Seu médico interpreta o resultado."
+    }
+  },
   "mock": {
     "clock": "9:41",
     "patient": "Marina Albuquerque",

@@ -231,7 +231,9 @@ describe('landing header', () => {
     expect(header).not.toHaveAttribute('data-scrolled');
     expect(language.className).toContain('text-white/80');
 
-    const hero = observers.filter((observer) => observer.observed.some((el) => el.closest('main'))).at(-1);
+    const hero = observers
+      .filter((observer) => observer.observed.some((el) => el.closest('[data-lp-hero]')))
+      .at(-1);
     if (!hero) throw new Error('Hero marker is not observed');
     act(() =>
       hero.callback([{ isIntersecting: false, boundingClientRect: { bottom: -1 } as DOMRectReadOnly }]),

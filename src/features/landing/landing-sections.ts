@@ -15,6 +15,8 @@ export const SECTION_ANCHOR_CLASS = 'scroll-mt-[88px]';
 
 export const LANDING_CONTAINER = 'mx-auto w-full max-w-[75rem] px-[clamp(1.25rem,4vw,2.5rem)]';
 
+export const LANDING_SECTION_PAD = 'py-[clamp(5rem,10vw,9rem)]';
+
 export const sectionTitleId = (section: LandingSection) => `${LANDING_SECTION[section]}-title`;
 
 export function goToSection(section: LandingSection): void {

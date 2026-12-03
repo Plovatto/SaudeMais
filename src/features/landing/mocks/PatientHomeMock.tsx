@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { LuCalendarDays, LuFlaskConical, LuHouse, LuUserRound } from 'react-icons/lu';
 import { Logo } from '@components/layout/Logo';
-import { Avatar, CheckMark, StatusChip } from '@components/ui';
+import { Avatar, StatusChip } from '@components/ui';
 import { softTones } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import { firstName } from '@lib/initials';
+import { MedicineRow } from './MedicineRow';
 import { mockCard, mockLabel } from './mock-styles';
 
 const MEDICINES = [
@@ -62,25 +63,7 @@ export function PatientHomeMock({ className }: { className?: string }) {
           <span className={mockLabel}>{t('mock.patientHome.medicines')}</span>
           <ul className="flex flex-col gap-2">
             {MEDICINES.map(({ key, taken }) => (
-              <li key={key} className="flex items-center gap-2.5">
-                <span
-                  className={cx(
-                    'grid size-6 shrink-0 place-items-center rounded-full',
-                    taken ? softTones.success : 'border-border-strong border-2',
-                  )}
-                >
-                  {taken && <CheckMark className="size-3.5" />}
-                </span>
-                <span className="min-w-0 flex-1 text-[0.8125rem] font-semibold">
-                  {t(`mock.patientHome.${key}.name`)}{' '}
-                  <span className="text-text-secondary font-medium tabular-nums">
-                    {t(`mock.patientHome.${key}.dose`)}
-                  </span>
-                </span>
-                <span className="text-text-secondary text-xs tabular-nums">
-                  {t(`mock.patientHome.${key}.time`)}
-                </span>
-              </li>
+              <MedicineRow key={key} medicine={key} taken={taken} />
             ))}
           </ul>
         </div>
