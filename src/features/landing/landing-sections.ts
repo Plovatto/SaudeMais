@@ -24,7 +24,7 @@ export const LANDING_CARD_TITLE = 'text-text text-xl leading-[1.3] font-semibold
 
 export const LANDING_CARD_TEXT = 'text-text-secondary text-[0.9375rem] leading-normal text-pretty';
 
-export const sectionTitleId =(section: LandingSection) => `${LANDING_SECTION[section]}-title`;
+export const sectionTitleId = (section: LandingSection) => `${LANDING_SECTION[section]}-title`;
 
 export function goToSection(section: LandingSection): void {
   const target = document.getElementById(LANDING_SECTION[section]);

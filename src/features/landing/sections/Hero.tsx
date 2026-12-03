@@ -36,7 +36,10 @@ export function Hero({ endRef, entrance }: HeroProps) {
       aria-labelledby={PAGE_TITLE_ID}
       data-lp-hero={entrance ? 'entrance' : 'still'}
       data-paused={visible ? undefined : ''}
-      className={cx(heroBackdrop, 'relative isolate overflow-hidden text-white [--focus:rgb(255_255_255/0.7)]')}
+      className={cx(
+        heroBackdrop,
+        'relative isolate overflow-hidden text-white [--focus:rgb(255_255_255/0.7)]',
+      )}
     >
       <span ref={endRef} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 bottom-20" />
       <span aria-hidden data-lp-grain className="pointer-events-none absolute inset-0 -z-5" />
@@ -100,7 +103,7 @@ export function Hero({ endRef, entrance }: HeroProps) {
               onAnimationEnd={settle}
               className={cx(
                 floatingCard,
-                'bottom-[9%] -start-[6%] w-max items-center lg:top-[37%] lg:bottom-auto lg:-start-[24%]',
+                '-start-[6%] bottom-[9%] w-max items-center lg:-start-[24%] lg:top-[37%] lg:bottom-auto',
               )}
             >
               <span data-lp-check>
@@ -116,7 +119,7 @@ export function Hero({ endRef, entrance }: HeroProps) {
               onAnimationEnd={settle}
               title={t('hero.result.title')}
               body={t('mock.bloodCount')}
-              className={cx(floatingCard, 'top-[7%] -end-[6%] w-[15.5rem] lg:top-[9%] lg:-end-[22%]')}
+              className={cx(floatingCard, '-end-[6%] top-[7%] w-[15.5rem] lg:-end-[22%] lg:top-[9%]')}
             />
           </MockDescription>
         </div>

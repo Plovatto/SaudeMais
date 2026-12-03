@@ -3,7 +3,10 @@ import type { ButtonVariant } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import { useLandingAction, type LandingAction } from '../useLandingAction';
 
-const variant = { signIn: 'ghost', signUp: 'primary' } as const satisfies Record<LandingAction, ButtonVariant>;
+const variant = { signIn: 'ghost', signUp: 'primary' } as const satisfies Record<
+  LandingAction,
+  ButtonVariant
+>;
 
 const onBrand = {
   signIn: 'text-white can-hover:bg-white/10',

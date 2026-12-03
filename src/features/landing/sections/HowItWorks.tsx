@@ -56,7 +56,7 @@ export function HowItWorks() {
           <div
             aria-hidden
             data-lp-connector
-            className="text-role pointer-events-none absolute start-6 top-6 -bottom-6 row-[1/3] w-0 [container-type:size] md:-end-6 md:bottom-auto md:col-[1/3] md:row-1 md:h-0 md:w-auto md:[container-type:normal]"
+            className="text-role [container-type:size] pointer-events-none absolute start-6 top-6 -bottom-6 row-[1/3] w-0 md:[container-type:normal] md:-end-6 md:bottom-auto md:col-[1/3] md:row-1 md:h-0 md:w-auto"
           >
             <PulseLine
               loop={false}

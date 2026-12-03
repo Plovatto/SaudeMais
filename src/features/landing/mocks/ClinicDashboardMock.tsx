@@ -75,7 +75,12 @@ export function ClinicDashboardMock() {
         </div>
         <div className="grid grid-cols-2 gap-3 @min-[34rem]:col-start-2 @min-[34rem]:row-start-2">
           <StatTile compact label={t('audiences.admin.week')} value={WEEK_BOOKINGS} />
-          <StatTile compact label={t('audiences.admin.attendance')} value={ATTENDANCE} format={formatPercent} />
+          <StatTile
+            compact
+            label={t('audiences.admin.attendance')}
+            value={ATTENDANCE}
+            format={formatPercent}
+          />
         </div>
         <div
           className={cx(
@@ -95,7 +100,12 @@ export function ClinicDashboardMock() {
             peakLabel={t('audiences.admin.peak')}
           />
         </div>
-        <div className={cx(mockCard, 'flex flex-col gap-1 p-3 @min-[34rem]:col-start-2 @min-[34rem]:row-start-3')}>
+        <div
+          className={cx(
+            mockCard,
+            'flex flex-col gap-1 p-3 @min-[34rem]:col-start-2 @min-[34rem]:row-start-3',
+          )}
+        >
           <span className={cx(mockLabel, 'px-1 pb-1')}>{t('audiences.admin.users')}</span>
           <ul data-cascade className="flex flex-col">
             {USERS.map(({ key, name, role }) => (

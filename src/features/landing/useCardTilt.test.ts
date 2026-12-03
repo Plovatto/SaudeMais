@@ -8,8 +8,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const fakeFrames = () =>
-  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+const fakeFrames = () => vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
 
 function setup() {
   const node = document.createElement('div');

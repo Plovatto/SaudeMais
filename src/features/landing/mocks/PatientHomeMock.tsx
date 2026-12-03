@@ -19,10 +19,7 @@ export function PatientHomeMock({ className }: { className?: string }) {
   const patient = t('mock.patient');
   const doctor = t('mock.doctor');
   return (
-    <div
-      data-role="patient"
-      className={cx('bg-canvas text-text @container flex h-full flex-col', className)}
-    >
+    <div data-role="patient" className={cx('bg-canvas text-text @container flex h-full flex-col', className)}>
       <div
         data-lp-rows
         data-cascade

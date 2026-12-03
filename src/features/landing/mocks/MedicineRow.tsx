@@ -29,7 +29,9 @@ export function MedicineRow({ medicine, taken = false, className }: MedicineRowP
           {t(`mock.patientHome.${medicine}.dose`)}
         </span>
       </span>
-      <span className="text-text-secondary text-xs tabular-nums">{t(`mock.patientHome.${medicine}.time`)}</span>
+      <span className="text-text-secondary text-xs tabular-nums">
+        {t(`mock.patientHome.${medicine}.time`)}
+      </span>
     </li>
   );
 }

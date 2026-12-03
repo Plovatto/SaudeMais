@@ -223,7 +223,7 @@ export function AudienceShowcase() {
           >
             <span
               ref={setBar}
-              className="bg-role-strong block h-full origin-left rounded-full [transform:scaleX(0)]"
+              className="bg-role-strong block h-full origin-left [transform:scaleX(0)] rounded-full"
             />
           </span>
         ) : undefined,

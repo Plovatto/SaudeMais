@@ -56,10 +56,7 @@ function BentoCard({ card: { key, Demo, span, stage }, motionOk }: { card: Featu
     <li ref={view} data-reveal data-lp-bento className={cx('flex min-w-0', span)}>
       <div ref={tilt} data-role="patient" className="flex w-full">
         <article data-tilt className={cx(mockSurface, 'relative flex w-full flex-col rounded-[28px] p-3')}>
-          <MockDescription
-            label={t(`features.${key}.mockLabel`)}
-            className={cx(mockStage, 'flex', stage)}
-          >
+          <MockDescription label={t(`features.${key}.mockLabel`)} className={cx(mockStage, 'flex', stage)}>
             <Demo playing={inView && motionOk} />
           </MockDescription>
           <div className="flex flex-col gap-1.5 px-3 pt-5 pb-3">
