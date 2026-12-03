@@ -293,6 +293,38 @@
     "install": "Installs as an app on your phone",
     "reports": "Reports in Excel and PDF"
   },
+  "faq": {
+    "title": "Frequently asked questions.",
+    "items": {
+      "install": {
+        "question": "Do I need to install anything?",
+        "answer": "No. Saúde+ opens in your browser. If you prefer, install it as an app on your phone or computer to open it with one tap and get notifications."
+      },
+      "privacy": {
+        "question": "Who can see my data?",
+        "answer": "You and the professionals who care for you. Each profile sees only what its work requires."
+      },
+      "results": {
+        "question": "How do I get my exam results?",
+        "answer": "When the lab releases a result, it shows up in Exams and you get a notification."
+      },
+      "medicines": {
+        "question": "Do the prescribed medicines show up in the app?",
+        "answer": "Yes. When the doctor signs the prescription, the medicines join your list with dose and time."
+      },
+      "reschedule": {
+        "question": "Can I reschedule or cancel an appointment?",
+        "answer": "Yes, from the appointment screen, within the clinic's deadline."
+      },
+      "assistant": {
+        "question": "Does the assistant replace the doctor?",
+        "answer": "No. It helps you use the app and understand terms, but it doesn't diagnose or prescribe."
+      }
+    }
+  },
+  "finalCta": {
+    "title": "Start caring for your health, all in one place."
+  },
   "mock": {
     "clock": "9:41",
     "patient": "Marina Albuquerque",

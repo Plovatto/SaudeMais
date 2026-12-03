@@ -293,6 +293,38 @@
     "install": "Instala como app no celular",
     "reports": "Relatórios em Excel e PDF"
   },
+  "faq": {
+    "title": "Dúvidas frequentes.",
+    "items": {
+      "install": {
+        "question": "Preciso instalar alguma coisa?",
+        "answer": "Não. O Saúde+ abre no navegador. Se preferir, instale como app no celular ou no computador para abrir com um toque e receber avisos."
+      },
+      "privacy": {
+        "question": "Quem pode ver meus dados?",
+        "answer": "Você e os profissionais que atendem você. Cada perfil enxerga apenas o necessário para o seu trabalho."
+      },
+      "results": {
+        "question": "Como recebo os resultados dos exames?",
+        "answer": "Quando o laboratório libera, o resultado aparece em Exames e você recebe um aviso."
+      },
+      "medicines": {
+        "question": "Os remédios da receita aparecem no app?",
+        "answer": "Sim. Quando o médico assina a receita, os remédios entram na sua lista com dose e horário."
+      },
+      "reschedule": {
+        "question": "Posso remarcar ou cancelar uma consulta?",
+        "answer": "Sim, pela tela da consulta, dentro do prazo da clínica."
+      },
+      "assistant": {
+        "question": "O assistente substitui o médico?",
+        "answer": "Não. Ele ajuda a usar o app e a entender termos, mas não faz diagnóstico nem receita."
+      }
+    }
+  },
+  "finalCta": {
+    "title": "Comece a cuidar da sua saúde em um só lugar."
+  },
   "mock": {
     "clock": "9:41",
     "patient": "Marina Albuquerque",

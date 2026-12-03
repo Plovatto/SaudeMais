@@ -542,3 +542,9 @@
     }
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-lp-final][data-lp-shown] [data-lp-heart] {
+    animation: heartbeat 1.6s var(--ease-out) 300ms;
+  }
+}
