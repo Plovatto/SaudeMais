@@ -4,5 +4,25 @@
     "lead": "Book appointments, see your exam results and keep track of your prescriptions and medicines, on your phone or your computer.",
     "signUp": "Create account",
     "signIn": "Sign in"
+  },
+  "nav": {
+    "label": "Main",
+    "features": "Features",
+    "audiences": "Who it's for",
+    "security": "Security",
+    "faq": "FAQ",
+    "openMenu": "Open menu",
+    "menuTitle": "Menu"
+  },
+  "actions": {
+    "signIn": "Sign in",
+    "signUp": "Create account"
+  },
+  "footer": {
+    "label": "Footer",
+    "tagline": "Appointments, exams and prescriptions in one place.",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "copyright": "© 2026 Saúde+"
   }
 }

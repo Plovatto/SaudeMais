@@ -60,6 +60,24 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  [data-lp-entrance] {
+    animation: lp-header-drop 600ms var(--lp-ease-reveal) backwards;
+  }
+
+  @keyframes lp-header-drop {
+    from {
+      opacity: 0;
+      transform: translate3d(0, -20px, 0);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   [data-tilt] {
     transform: perspective(1000px) rotateX(calc(var(--lp-rx, 0) * var(--lp-tilt-max)))

@@ -4,5 +4,25 @@
     "lead": "Marque consultas, veja resultados de exames e acompanhe suas receitas e remédios, no celular ou no computador.",
     "signUp": "Criar conta",
     "signIn": "Entrar"
+  },
+  "nav": {
+    "label": "Principal",
+    "features": "Recursos",
+    "audiences": "Para quem é",
+    "security": "Segurança",
+    "faq": "Dúvidas",
+    "openMenu": "Abrir menu",
+    "menuTitle": "Menu"
+  },
+  "actions": {
+    "signIn": "Entrar",
+    "signUp": "Criar conta"
+  },
+  "footer": {
+    "label": "Rodapé",
+    "tagline": "Consultas, exames e receitas em um só lugar.",
+    "terms": "Termos de uso",
+    "privacy": "Política de privacidade",
+    "copyright": "© 2026 Saúde+"
   }
 }
