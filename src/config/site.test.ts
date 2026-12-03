@@ -10,15 +10,17 @@ import {
   localizedSearchParams,
   pageTitle,
   pathLanguage,
+  HOME_PAGE,
+  localizedPagePath,
   PRIVATE_PATHS,
+  PUBLIC_PAGE,
   publicPageOf,
   publicPageTitle,
-  PUBLIC_PAGES,
   translateRoutePath,
 } from './site';
 
-const [home, signUp] = PUBLIC_PAGES;
-if (!home || !signUp) throw new Error('Public pages are missing');
+const home = PUBLIC_PAGE.home;
+const signUp = PUBLIC_PAGE.register;
 
 describe('site pages', () => {
   it('keeps every signed-in area and the account pages out of the indexable addresses', () => {
@@ -36,6 +38,15 @@ describe('site pages', () => {
     expect(publicPageOf('/en/paciente')).toBeUndefined();
     expect(publicPageOf('/en/cadastro')).toBeUndefined();
     expect(publicPageOf('/sign-up')).toBeUndefined();
+  });
+
+  it('maps the home page to the root of each language', () => {
+    expect(localizedPagePath(PUBLIC_PAGE.home, 'pt')).toBe('/');
+    expect(localizedPagePath(PUBLIC_PAGE.home, 'en')).toBe('/en/');
+    expect(publicPageOf('/')).toEqual({ page: PUBLIC_PAGE.home, language: 'pt' });
+    expect(publicPageOf('/en')).toEqual({ page: PUBLIC_PAGE.home, language: 'en' });
+    expect(publicPageOf('/en/')).toEqual({ page: PUBLIC_PAGE.home, language: 'en' });
+    expect(HOME_PAGE.key).toBe('home');
   });
 
   it('reads the language from the prefix or from a Portuguese public page only', () => {

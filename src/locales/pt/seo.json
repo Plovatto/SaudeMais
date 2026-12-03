@@ -4,6 +4,7 @@
   "browserRequirements": "Requer JavaScript",
   "noscript": "Ative o JavaScript no navegador para agendar consultas e exames.",
   "pages": {
+    "home": "Marque consultas, veja resultados de exames e acompanhe receitas e remédios em um só lugar. Conheça o Saúde+.",
     "login": "Agende consultas e exames, acompanhe seus agendamentos e receba os resultados em um só lugar. Crie sua conta no Saúde+.",
     "register": "Crie sua conta no Saúde+ para agendar consultas e exames e acompanhar seus agendamentos e resultados.",
     "terms": "Leia os termos de uso do Saúde+, o serviço para agendar consultas e exames.",

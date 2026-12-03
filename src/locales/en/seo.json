@@ -4,6 +4,7 @@
   "browserRequirements": "Requires JavaScript",
   "noscript": "Turn on JavaScript in your browser to book appointments and exams.",
   "pages": {
+    "home": "Book appointments, see exam results and keep track of prescriptions and medications in one place. Meet Saúde+.",
     "login": "Book medical appointments and exams, track your bookings and get your results in one place. Create your Saúde+ account.",
     "register": "Create your Saúde+ account to book appointments and exams and keep track of your bookings and results.",
     "terms": "Read the terms of use of Saúde+, the service for booking medical appointments and exams.",

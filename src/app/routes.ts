@@ -3,7 +3,6 @@ import { generatePath, redirect, type LoaderFunction, type RouteObject } from 'r
 import { RootFallback, RootRoute } from '@components/layout/RootRoute';
 import type { RouteSeo } from '@components/layout/route-handle';
 import {
-  HOME_PAGE,
   LANGUAGE_PREFIX,
   localizedPagePath,
   localizedPath,
@@ -149,7 +148,7 @@ const appRoutes: RouteObject[] = [
   {
     lazy: lazyComponent(async () => (await import('@components/layout/PublicLayout')).PublicLayout),
     children: [
-      { index: true, loader: () => redirect(localizedPagePath(HOME_PAGE, detectLanguage())) },
+      { index: true, loader: () => redirect(localizedPagePath(PUBLIC_PAGE.login, detectLanguage())) },
       {
         Component: PublicOnly,
         children: [
