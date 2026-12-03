@@ -67,11 +67,11 @@ export function LandingHeader({ scrolled, entrance }: LandingHeaderProps) {
         data-lp-entrance={entrance ? '' : undefined}
         data-scrolled={scrolled ? '' : undefined}
         className={cx(
-          'fixed inset-x-3 top-3 z-30 mx-auto h-14 max-w-[1080px] rounded-full backdrop-blur-lg backdrop-saturate-150 transition-[background-color,box-shadow,color] duration-300 ease-out',
+          'fixed inset-x-[1%] top-2.5 z-30 h-15 rounded-[18px] backdrop-blur-lg backdrop-saturate-150 transition-[background-color,box-shadow,color] duration-300 ease-out',
           pill[tone],
         )}
       >
-        <div className="flex h-full items-center gap-2 ps-5 pe-1.5">
+        <div className="flex h-full items-center gap-2 ps-5 pe-2.5">
           <LandingBrand logoClassName={cx('transition-colors duration-300', logo[tone])} />
           {desktop ? (
             <>
