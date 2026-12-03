@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { renderApp } from '@/test/render-app';
 import { i18n } from '@lib/i18n';
 import { ConnectionErrorPage, UnexpectedErrorPage } from './ErrorPages';
 
@@ -28,5 +29,11 @@ describe('error pages in English', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Something went wrong' })).toBeInTheDocument();
     expect(screen.getByText('Try again. If it keeps happening, come back later.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+
+  it('links the error page home in the current language', async () => {
+    renderApp('/en/nowhere');
+
+    expect(await screen.findByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/en/');
   });
 });

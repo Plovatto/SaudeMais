@@ -1,7 +1,7 @@
 import { publicPageOf, type PublicPageKey } from '@config/site';
 import { areas, type Role } from '@constants/areas';
 
-const PUBLIC_ONLY: readonly PublicPageKey[] = ['login', 'register'];
+const PUBLIC_ONLY: readonly PublicPageKey[] = ['home', 'login', 'register'];
 
 export const ROLE_SELECT_PATH = '/perfis';
 

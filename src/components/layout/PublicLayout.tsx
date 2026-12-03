@@ -9,12 +9,14 @@ import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeToggle } from './ThemeToggle';
 
 export function PublicLayout() {
-  const brand = useRouteHandle().surface === 'brand';
+  const { surface } = useRouteHandle();
   return (
     <RoleSurface role={DEFAULT_ROLE}>
       <SkipLink />
       <NavProgress />
-      {brand ? (
+      {surface === 'landing' ? (
+        <Outlet />
+      ) : surface === 'brand' ? (
         <MainContent className="min-h-dvh">
           <Outlet />
         </MainContent>

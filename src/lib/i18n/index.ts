@@ -9,4 +9,10 @@ export {
   resolvePreferredLanguage,
   type Language,
 } from './language';
-export { detectLanguage, LANGUAGE_STORAGE_KEY, readStoredLanguage, storeLanguage } from './language-storage';
+export {
+  detectLanguage,
+  LANGUAGE_STORAGE_KEY,
+  readStoredLanguage,
+  storedLanguagePreference,
+  storeLanguage,
+} from './language-storage';

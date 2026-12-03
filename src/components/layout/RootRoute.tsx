@@ -63,7 +63,7 @@ function useRouteAnnouncement(): void {
 export function RootRoute() {
   const { surface } = useRouteHandle();
   usePageLanguage();
-  useThemeColorSync(surface === 'brand');
+  useThemeColorSync(surface === 'brand' || surface === 'landing');
   useLanguageAddress();
   useRouteAnnouncement();
   return (

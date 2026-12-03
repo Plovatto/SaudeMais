@@ -41,6 +41,7 @@ describe('SplashGate', () => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     sessionStorage.clear();
+    window.history.replaceState(null, '', '/');
   });
 
   it('leaves the app reachable by keyboard and screen readers when the session is ready', async () => {
@@ -85,6 +86,25 @@ describe('SplashGate', () => {
     await act(() => vi.advanceTimersByTimeAsync(600));
 
     expect(document.querySelector('[data-splash-layer]')).not.toBeInTheDocument();
+  });
+
+  it('skips the splash for a visitor opening the home page', async () => {
+    await mountGate(true, () => {
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      window.history.replaceState(null, '', '/');
+    });
+
+    expect(document.querySelector('[data-splash-layer]')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeVisible();
+  });
+
+  it('still shows the splash on the login page', async () => {
+    await mountGate(true, () => {
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      window.history.replaceState(null, '', '/login');
+    });
+
+    expect(document.querySelector('[data-splash-layer]')).toBeInTheDocument();
   });
 
   it('goes straight in on a reload within the same browser session', async () => {

@@ -17,6 +17,10 @@ export const NAMESPACES = Object.keys(loaders)
   .map((path) => /\/locales\/pt\/([\w-]+)\.json$/.exec(path)?.[1])
   .filter((namespace) => namespace !== undefined);
 
+const ROUTE_NAMESPACES: readonly string[] = ['landing'];
+
+const INITIAL_NAMESPACES = NAMESPACES.filter((namespace) => !ROUTE_NAMESPACES.includes(namespace));
+
 const backend: BackendModule = {
   type: 'backend',
   init: () => undefined,
@@ -66,7 +70,7 @@ export async function initI18n(language: Language = detectLanguage()): Promise<v
       lng: language,
       fallbackLng: false,
       supportedLngs: LANGUAGES,
-      ns: NAMESPACES,
+      ns: INITIAL_NAMESPACES,
       defaultNS: 'common',
       interpolation: { escapeValue: false },
       react: { useSuspense: false },

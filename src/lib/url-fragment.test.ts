@@ -16,6 +16,24 @@ describe('url fragment', () => {
     expect(capturedFragment('/login')).toBeNull();
   });
 
+  it('keeps a plain section hash in the url', () => {
+    window.history.replaceState(null, '', '/#faq');
+
+    captureUrlFragment();
+
+    expect(window.location.hash).toBe('#faq');
+    expect(capturedFragment('/')).toBeNull();
+  });
+
+  it('still captures a parameter hash', () => {
+    window.history.replaceState(null, '', '/#token=abc');
+
+    captureUrlFragment();
+
+    expect(window.location.hash).toBe('');
+    expect(capturedFragment('/')?.get('token')).toBe('abc');
+  });
+
   it('keeps the fragment when the address moves to the same page in another language', () => {
     window.history.replaceState(null, '', '/redefinir-senha#token=abc');
 
