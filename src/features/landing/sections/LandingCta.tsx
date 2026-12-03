@@ -33,9 +33,10 @@ export function LandingCta({ action, tone = 'default', className, ...props }: La
 const PAIR_ACTIONS = ['signUp', 'signIn'] as const satisfies readonly LandingAction[];
 
 const pairFinish = {
-  signUp: 'shadow-[0_1px_2px_rgb(0_0_0/0.12),0_12px_28px_-10px_rgb(0_0_0/0.5)]',
+  signUp:
+    'shadow-[0_0_0_1px_rgb(255_255_255/0.6),0_10px_28px_-10px_rgb(33_191_194/0.7),0_0_44px_-14px_rgb(127_243_234/0.7)] can-hover:shadow-[0_0_0_1px_rgb(255_255_255/0.8),0_14px_36px_-10px_rgb(33_191_194/0.85),0_0_64px_-12px_rgb(127_243_234/0.9)]',
   signIn:
-    'can-hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.85)] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.6)]',
+    'bg-white/[0.07] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.28),inset_0_1px_0_rgb(255_255_255/0.16)] can-hover:bg-white/[0.12] can-hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.5),inset_0_1px_0_rgb(255_255_255/0.2)]',
 } satisfies Record<LandingAction, string>;
 
 interface LandingCtaPairProps {

@@ -1,0 +1,476 @@
+[data-lp-hero] {
+  --lp-hero-ink: #021a1b;
+  --lp-hero-abyss: #032c2d;
+  --lp-hero-deep: #06403f;
+  --lp-hero-tide: #0b6c6f;
+  --lp-hero-teal: #21bfc2;
+  --lp-hero-mint: #5ee6c4;
+  --lp-hero-glow: #7ff3ea;
+  --lp-text-hero: clamp(2.625rem, 0.75rem + 4.5vw, 5.25rem);
+  --lp-ecg-period: 3600ms;
+  --lp-ecg-hit: 0.53;
+  --lp-ignite: 0ms;
+  background:
+    radial-gradient(60% 55% at 78% 40%, color-mix(in srgb, var(--lp-hero-tide) 85%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--lp-hero-deep) 0%, var(--lp-hero-abyss) 55%, var(--lp-hero-ink) 100%);
+}
+
+[data-lp-hero='entrance'] {
+  --lp-ignite: 1450ms;
+}
+
+[data-lp-hero] [data-lp-grain] {
+  opacity: 0.05;
+}
+
+[data-lp-aurora] {
+  position: absolute;
+  inset: 0;
+}
+
+[data-lp-blob] {
+  position: absolute;
+  width: var(--lp-blob-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--lp-blob-color), transparent);
+}
+
+[data-lp-blob='halo'] {
+  --lp-blob-size: 70vmax;
+  --lp-blob-color: color-mix(in srgb, var(--lp-hero-teal) 34%, transparent);
+  --lp-blob-x: -5vw;
+  --lp-blob-y: 4vh;
+  --lp-blob-drift: 26s;
+  top: -18vmax;
+  right: -24vmax;
+}
+
+[data-lp-blob='tide'] {
+  --lp-blob-size: 48vmax;
+  --lp-blob-color: color-mix(in srgb, var(--lp-hero-mint) 16%, transparent);
+  --lp-blob-x: 6vw;
+  --lp-blob-y: -4vh;
+  --lp-blob-drift: 32s;
+  bottom: -26vmax;
+  left: -16vmax;
+}
+
+[data-lp-keyword-line] {
+  clip-path: inset(-0.1em -0.4em -0.22em);
+}
+
+[data-lp-keyword] {
+  display: inline-block;
+  padding-bottom: 0.06em;
+  background-image: linear-gradient(100deg, #5fe3e5 0%, #a3f7d8 48%, #fff 66%, var(--lp-hero-glow) 100%);
+  background-clip: text;
+  color: transparent;
+}
+
+[data-lp-scene] {
+  --lp-phone-w: min(17.5rem, 72cqi);
+  position: relative;
+  container-type: inline-size;
+}
+
+[data-lp-stage] {
+  position: relative;
+  height: calc(var(--lp-phone-w) * 2.111 + 1rem);
+}
+
+[data-lp-ecg] {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 140%;
+  padding-block: 1rem;
+  overflow: hidden;
+  translate: 0 -50%;
+  color: var(--lp-hero-glow);
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 62%, transparent 92%);
+}
+
+[data-lp-ecg] svg {
+  width: 170%;
+  max-width: none;
+  margin-inline-start: -54%;
+}
+
+[data-lp-ecg] [data-pulse='track'] {
+  stroke-opacity: 0.32;
+  stroke-width: 0.8;
+}
+
+[data-lp-ecg] [data-pulse='trace'] {
+  stroke-width: 1.3;
+  stroke-dasharray: 0.06 0.94;
+  stroke-opacity: 0;
+}
+
+[data-lp-phone] {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--lp-phone-w);
+  translate: -50% 0;
+  transform: perspective(1600px) rotateY(-12deg) rotateX(5deg);
+}
+
+[data-lp-halo] {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--lp-hero-teal) 42%, transparent), transparent);
+}
+
+[data-lp-ripple] {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: 92%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px solid color-mix(in srgb, var(--lp-hero-glow) 40%, transparent);
+  border-radius: 50%;
+}
+
+[data-lp-device] {
+  position: relative;
+  border-radius: 44px;
+  box-shadow:
+    0 60px 100px -40px rgb(0 0 0 / 0.85),
+    0 0 90px -24px color-mix(in srgb, var(--lp-hero-teal) 60%, transparent);
+}
+
+[data-lp-sheen] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+[data-lp-sheen]::before {
+  content: '';
+  position: absolute;
+  inset-block: -10%;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(105deg, transparent 20%, rgb(255 255 255 / 0.22) 50%, transparent 80%);
+  translate: -150% 0;
+}
+
+[data-lp-card] {
+  position: absolute;
+  display: none;
+}
+
+[data-lp-card='result'] {
+  top: -6%;
+  right: -18%;
+  width: 15rem;
+}
+
+[data-lp-card='confirmed'] {
+  bottom: 4%;
+  left: -32%;
+}
+
+[data-lp-surface] {
+  border-radius: 1.375rem;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 60%), rgb(4 38 39 / 0.92);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 24px 48px -24px rgb(0 0 0 / 0.75);
+}
+
+@media (min-width: 40rem) {
+  [data-lp-card] {
+    display: block;
+  }
+}
+
+@media (min-width: 64rem) {
+  [data-lp-scene] {
+    --lp-phone-w: min(20rem, 36svh, 70cqi);
+  }
+}
+
+@media (min-width: 80rem) {
+  [data-lp-hero] {
+    --lp-ecg-hit: 0.57;
+  }
+
+  [data-lp-phone] {
+    left: 60%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-lp-blob] {
+    animation: lp-blob-drift var(--lp-blob-drift) var(--ease-ambient) infinite;
+  }
+
+  [data-lp-keyword] {
+    animation: lp-keyword 2400ms linear infinite backwards;
+  }
+
+  [data-lp-ecg] [data-pulse='trace'] {
+    stroke-opacity: 1;
+    animation: sweep var(--lp-ecg-period) linear var(--lp-ignite) infinite backwards;
+  }
+
+  [data-lp-hero] [data-lp-heart] {
+    animation: heartbeat var(--lp-ecg-period) var(--ease-out)
+      calc(var(--lp-ignite) + var(--lp-ecg-period) * (var(--lp-ecg-hit) - 0.55)) infinite;
+  }
+
+  [data-lp-hero] :is([data-lp-heart-ring], [data-lp-ripple]) {
+    animation: pulse-ring var(--lp-ecg-period) var(--ease-out)
+      calc(var(--lp-ignite) + var(--lp-ecg-period) * (var(--lp-ecg-hit) - 0.52)) infinite backwards;
+  }
+
+  [data-lp-device] {
+    animation: lp-float 16s var(--ease-ambient) infinite;
+  }
+
+  [data-lp-sheen]::before {
+    animation: sheen 12s var(--ease-in-out) 2400ms infinite;
+  }
+
+  [data-lp-surface] {
+    animation: lp-float var(--lp-float) var(--ease-ambient) var(--lp-float-phase) infinite;
+  }
+
+  [data-lp-card='result'] {
+    --lp-float: 14s;
+    --lp-float-phase: -3s;
+  }
+
+  [data-lp-card='confirmed'] {
+    --lp-float: 17s;
+    --lp-float-phase: -9s;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-aurora] {
+    animation: fade 1600ms var(--ease-out) backwards;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-keyword] {
+    animation-delay: 120ms;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-word] {
+    animation: lp-hero-word 820ms var(--lp-ease-reveal) backwards;
+    animation-delay: calc(200ms + var(--lp-n, 0) * 55ms);
+  }
+
+  [data-lp-hero='entrance'] [data-lp-part='lead'] {
+    animation: lp-hero-rise 800ms var(--lp-ease-reveal) 540ms backwards;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-part='cta'] {
+    animation: lp-hero-rise 700ms var(--lp-ease-reveal) 660ms backwards;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-part='cta']:nth-child(2) {
+    animation-delay: 740ms;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-part='note'] {
+    animation: lp-hero-rise 700ms var(--lp-ease-reveal) 840ms backwards;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-in] {
+    animation: lp-phone-in 1200ms var(--lp-ease-reveal) 360ms backwards;
+  }
+
+  [data-lp-hero='entrance'] :is([data-lp-halo], [data-lp-ecg]) {
+    animation: fade 1400ms var(--ease-out) 600ms backwards;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-rows] > * {
+    animation: row-in 560ms var(--ease-out) 780ms backwards;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-rows] > :nth-child(2) {
+    animation-delay: 850ms;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-rows] > :nth-child(3) {
+    animation-delay: 920ms;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-rows] > :nth-child(4) {
+    animation-delay: 990ms;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-rows] > :nth-child(5) {
+    animation-delay: 1060ms;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-card] {
+    animation: lp-card-in 700ms var(--ease-spring) backwards;
+    animation-delay: calc(1080ms + var(--lp-n, 0) * 140ms);
+  }
+
+  [data-lp-hero='entrance'] [data-lp-check] > * {
+    animation-delay: 1400ms;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-check] path {
+    animation-delay: 1500ms;
+  }
+
+  [data-lp-hero='entrance'] [data-lp-ecg] [data-pulse='track'] {
+    animation: progress 1100ms var(--ease-in-out) 900ms backwards;
+  }
+
+  @keyframes lp-blob-drift {
+    0%,
+    100% {
+      translate: 0 0;
+      scale: 1;
+    }
+
+    50% {
+      translate: var(--lp-blob-x) var(--lp-blob-y);
+      scale: 1.08;
+    }
+  }
+
+  @keyframes lp-keyword {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 0.5em, 0);
+      animation-timing-function: var(--lp-ease-reveal);
+    }
+
+    18% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    86% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      animation-timing-function: var(--ease-in-out);
+    }
+
+    100% {
+      opacity: 0;
+      transform: translate3d(0, -0.45em, 0);
+    }
+  }
+
+  @keyframes lp-hero-word {
+    from {
+      opacity: 0;
+      filter: blur(10px);
+      transform: translate3d(0, 0.38em, 0);
+    }
+
+    to {
+      opacity: 1;
+      filter: blur(0);
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes lp-hero-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 1rem, 0);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes lp-phone-in {
+    from {
+      opacity: 0;
+      transform: perspective(1400px) translate3d(0, 3.5rem, -6rem) rotateY(-14deg);
+    }
+
+    to {
+      opacity: 1;
+      transform: perspective(1400px) translate3d(0, 0, 0) rotateY(0deg);
+    }
+  }
+
+  @keyframes lp-card-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 1rem, 0) scale(0.9);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes lp-float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+
+    50% {
+      translate: 0 -0.6rem;
+    }
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-lp-copy] {
+      animation: lp-copy-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 85vh;
+    }
+
+    [data-lp-stage] {
+      animation: lp-stage-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    [data-lp-hero][data-paused] :is([data-lp-copy], [data-lp-stage]) {
+      animation-play-state: running !important;
+    }
+
+    @keyframes lp-copy-out {
+      from {
+        opacity: 1;
+        translate: 0 0;
+      }
+
+      to {
+        opacity: 0.2;
+        translate: 0 -3rem;
+      }
+    }
+
+    @keyframes lp-stage-out {
+      from {
+        scale: 1;
+        translate: 0 0;
+      }
+
+      to {
+        scale: 0.92;
+        translate: 0 -2.5rem;
+      }
+    }
+  }
+}

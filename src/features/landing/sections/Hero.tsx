@@ -1,129 +1,87 @@
-import type { AnimationEvent, RefObject } from 'react';
+import { Fragment, useState, type CSSProperties, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuMonitorSmartphone } from 'react-icons/lu';
-import { heroBackdrop, heroMutedText } from '@components/layout/auth-backdrop';
+import { LuMonitorSmartphone, LuPause, LuPlay } from 'react-icons/lu';
+import { heroMutedText } from '@components/layout/auth-backdrop';
 import { PAGE_TITLE_ID, PageTitle } from '@components/layout/PageTitle';
-import { PulseLine } from '@components/layout/PulseLine';
-import { SuccessCheck } from '@components/ui';
 import { usePageVisible } from '@hooks/usePageVisible';
 import { cx } from '@lib/cx';
-import { MockDescription } from '../mocks/MockDescription';
-import { PatientHomeMock } from '../mocks/PatientHomeMock';
-import { PhoneFrame } from '../mocks/PhoneFrame';
-import { PushNotice } from '../mocks/PushNotice';
 import { LANDING_CONTAINER } from '../landing-sections';
-import { useCardTilt } from '../useCardTilt';
+import { HeroBackdrop } from './HeroBackdrop';
+import { HeroKeyword } from './HeroKeyword';
+import { HeroScene } from './HeroScene';
 import { LandingCtaPair } from './LandingCta';
+import '../hero-scene.css';
 
-const floatingCard =
-  'bg-surface text-text absolute flex gap-3 rounded-[1.25rem] p-3 pe-4 shadow-[0_1px_2px_rgb(0_0_0/0.1),0_24px_48px_-16px_rgb(0_0_0/0.5)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.1),0_24px_48px_-16px_rgb(0_0_0/0.5),inset_0_0_0_1px_rgb(255_255_255/0.08)]';
-
-const settle = (event: AnimationEvent<HTMLElement>) => {
-  if (event.target === event.currentTarget) event.currentTarget.dataset.lpSettled = '';
-};
+function TitleLine({ text, from }: { text: string; from: number }) {
+  return (
+    <span className="block">
+      {text.split(' ').map((word, index) => (
+        <Fragment key={index}>
+          {index > 0 ? ' ' : undefined}
+          <span data-lp-word className="inline-block" style={{ '--lp-n': from + index } as CSSProperties}>
+            {word}
+          </span>
+        </Fragment>
+      ))}
+    </span>
+  );
+}
 
 interface HeroProps {
   endRef: RefObject<HTMLSpanElement | null>;
   entrance: boolean;
+  offscreen: boolean;
 }
 
-export function Hero({ endRef, entrance }: HeroProps) {
+export function Hero({ endRef, entrance, offscreen }: HeroProps) {
   const { t } = useTranslation('landing');
   const visible = usePageVisible();
-  const tilt = useCardTilt<HTMLDivElement>();
+  const [paused, setPaused] = useState(false);
+  const start = t('hero.title.start');
+  const motionLabel = t(paused ? 'hero.motion.resume' : 'hero.motion.pause');
   return (
     <section
       aria-labelledby={PAGE_TITLE_ID}
       data-lp-hero={entrance ? 'entrance' : 'still'}
-      data-paused={visible ? undefined : ''}
-      className={cx(
-        heroBackdrop,
-        'relative isolate overflow-hidden text-white [--focus:rgb(255_255_255/0.7)]',
-      )}
+      data-paused={paused || offscreen || !visible ? '' : undefined}
+      className="relative isolate overflow-hidden text-white [--focus:rgb(255_255_255/0.7)]"
     >
       <span ref={endRef} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 bottom-20" />
-      <span aria-hidden data-lp-grain className="pointer-events-none absolute inset-0 -z-5" />
+      <HeroBackdrop />
       <div
         className={cx(
           LANDING_CONTAINER,
-          'grid items-center gap-x-8 gap-y-24 pt-32 pb-28 lg:min-h-[min(100svh,60rem)] lg:grid-cols-12 lg:pt-40',
+          'relative grid items-center gap-x-6 gap-y-20 pt-32 pb-24 lg:min-h-[max(42rem,min(100svh,64rem))] lg:grid-cols-12 lg:pt-28 lg:pb-20',
         )}
       >
-        <div className="flex flex-col items-start lg:col-span-6">
-          <PageTitle className="max-w-[14ch] text-(length:--lp-text-h1) leading-[1.02] font-[650] tracking-[-0.035em] text-white lg:text-(length:--lp-text-h1)">
-            <span data-lp-part="title" className="block">
-              {t('hero.title.start')}
-            </span>{' '}
-            <span data-lp-part="title" className="block">
-              {t('hero.title.end')}
-            </span>
+        <div data-lp-copy className="relative z-10 flex flex-col items-start lg:col-span-7">
+          <PageTitle className="max-w-none text-(length:--lp-text-hero) leading-[1.02] font-[680] tracking-[-0.04em] text-white lg:text-(length:--lp-text-hero)">
+            <HeroKeyword /> <TitleLine text={start} from={0} />{' '}
+            <TitleLine text={t('hero.title.end')} from={start.split(' ').length} />
           </PageTitle>
           <p
             data-lp-part="lead"
-            className={cx(
-              heroMutedText,
-              'mt-6 max-w-[56ch] text-(length:--lp-text-lead) leading-normal text-pretty',
-            )}
+            className={cx(heroMutedText, 'mt-7 max-w-[40ch] text-(length:--lp-text-lead) leading-normal text-pretty')}
           >
             {t('hero.lead')}
           </p>
           <LandingCtaPair part="cta" className="mt-10" />
-          <p data-lp-part="note" className={cx(heroMutedText, 'mt-5 flex items-center gap-2 text-sm')}>
+          <p data-lp-part="note" className={cx(heroMutedText, 'mt-6 flex items-center gap-2 text-sm')}>
             <LuMonitorSmartphone aria-hidden className="size-4 shrink-0" />
             {t('hero.note')}
           </p>
         </div>
-        <div
-          ref={tilt}
-          data-role="patient"
-          className="relative mx-auto w-[90%] max-w-[21rem] lg:col-span-6 lg:w-[19rem] lg:max-w-none"
-        >
-          <span
-            aria-hidden
-            data-lp-part="glow"
-            className="pointer-events-none absolute -inset-x-[55%] -inset-y-[22%] -z-10 bg-[radial-gradient(closest-side,rgb(33_191_194/0.28),transparent)]"
-          />
-          <div
-            aria-hidden
-            data-lp-part="ecg"
-            className="pointer-events-none absolute -start-[122%] top-[70%] -z-5 w-[260%] -translate-y-1/2"
-          >
-            <PulseLine loop={false} className="w-full" />
-          </div>
-          <MockDescription label={t('hero.mockLabel')} className="relative">
-            <div data-lp-part="device" onAnimationEnd={settle}>
-              <div data-tilt className="perspective-[1600px]">
-                <PhoneFrame className="lg:-rotate-y-6">
-                  <PatientHomeMock />
-                </PhoneFrame>
-              </div>
-            </div>
-            <div
-              data-lp-part="card-a"
-              onAnimationEnd={settle}
-              className={cx(
-                floatingCard,
-                '-start-[4%] top-[calc(100%-1rem)] w-max items-center lg:-start-[24%] lg:top-auto lg:bottom-[12%]',
-              )}
-            >
-              <span data-lp-check>
-                <SuccessCheck label={t('hero.confirmed.title')} className="size-10" />
-              </span>
-              <span className="flex flex-col">
-                <span className="text-sm font-semibold">{t('hero.confirmed.title')}</span>
-                <span className="text-text-secondary text-xs tabular-nums">{t('hero.confirmed.when')}</span>
-              </span>
-            </div>
-            <PushNotice
-              data-lp-part="card-b"
-              onAnimationEnd={settle}
-              title={t('hero.result.title')}
-              body={t('mock.bloodCount')}
-              className={cx(floatingCard, '-end-[4%] bottom-[calc(100%-0.75rem)] w-[15.5rem] lg:-end-[22%]')}
-            />
-          </MockDescription>
-        </div>
+        <HeroScene />
       </div>
+      <button
+        type="button"
+        aria-label={motionLabel}
+        title={motionLabel}
+        onClick={() => setPaused((current) => !current)}
+        className="can-hover:bg-white/10 can-hover:text-white absolute end-3 bottom-3 z-20 grid size-11 place-items-center rounded-full text-white/55 transition-colors duration-(--duration-fast) focus-visible:text-white motion-reduce:hidden lg:end-5 lg:bottom-5"
+      >
+        {paused ? <LuPlay aria-hidden className="size-4" /> : <LuPause aria-hidden className="size-4" />}
+      </button>
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrast, cssToken } from '@/test/css-tokens';
+import { contrast, cssToken, overlay } from '@/test/css-tokens';
 import indexCss from '@/styles/index.css?raw';
 import { authBackdrop, heroBackdrop, heroMutedText } from './auth-backdrop';
 
@@ -12,14 +12,6 @@ const gradientEnds = (gradient: string | undefined): [string, string] => {
   if (!first || !last || stops.length < 2) throw new Error(`Expected hex gradient stops in ${gradient}`);
   return [first, last];
 };
-
-const channel = (hex: string, index: number) => parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
-
-const overlay = (top: string, alpha: number, bottom: string) =>
-  `#${[0, 1, 2]
-    .map((index) => Math.round(channel(top, index) * alpha + channel(bottom, index) * (1 - alpha)))
-    .map((value) => value.toString(16).padStart(2, '0'))
-    .join('')}`;
 
 const classes = heroBackdrop.split(' ');
 const lightGradient = classes.find((name) => name.startsWith('bg-[linear-gradient('));

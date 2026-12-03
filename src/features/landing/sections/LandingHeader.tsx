@@ -1,4 +1,4 @@
-import { useRef, useState, type RefObject } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuMenu } from 'react-icons/lu';
 import { LanguageSwitch } from '@components/layout/LanguageSwitch';
@@ -6,7 +6,6 @@ import { ThemeToggle } from '@components/layout/ThemeToggle';
 import { Drawer, DrawerBody, DrawerFooter, IconButton } from '@components/ui';
 import { cx } from '@lib/cx';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
-import { useScrolledPast } from '@hooks/useScrolledPast';
 import { goToSection, LANDING_SECTIONS, type LandingSection } from '../landing-sections';
 import { LandingBrand } from './LandingBrand';
 import { LandingCta } from './LandingCta';
@@ -38,14 +37,13 @@ const drawerAnchor =
   'text-text can-hover:bg-surface-strong rounded-tile flex min-h-12 items-center px-3 text-lg font-semibold tracking-[-0.01em] transition-colors duration-(--duration-fast)';
 
 interface LandingHeaderProps {
-  heroEndRef: RefObject<HTMLElement | null>;
+  scrolled: boolean;
   entrance: boolean;
 }
 
-export function LandingHeader({ heroEndRef, entrance }: LandingHeaderProps) {
+export function LandingHeader({ scrolled, entrance }: LandingHeaderProps) {
   const { t } = useTranslation('landing');
   const desktop = useMediaQuery(DESKTOP_QUERY);
-  const scrolled = useScrolledPast(heroEndRef);
   const tone = scrolled ? 'default' : 'brand';
   const [menuOpen, setMenuOpen] = useState(false);
   const menuNav = useRef<HTMLElement>(null);

@@ -4,6 +4,12 @@
       "start": "All your health",
       "end": "in one place."
     },
+    "keywords": {
+      "appointments": "Appointments.",
+      "exams": "Lab results.",
+      "prescriptions": "Prescriptions.",
+      "reminders": "Reminders."
+    },
     "lead": "Book appointments, see your exam results and keep track of your prescriptions and medicines, on your phone or your computer.",
     "note": "Works in your browser and as an app.",
     "mockLabel": "Preview of Saúde+ on a phone: Marina's home screen shows her cardiology appointment with Dr. Rafael Moura confirmed for Friday, December 11 at 9:30 AM, today's medicines and a notice that her complete blood count result is available.",
@@ -14,6 +20,10 @@
     "result": {
       "time": "now",
       "title": "Result available"
+    },
+    "motion": {
+      "pause": "Pause animations",
+      "resume": "Resume animations"
     }
   },
   "nav": {

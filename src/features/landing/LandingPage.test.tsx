@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import {
   afterEach,
   beforeAll,
@@ -332,18 +332,34 @@ describe('landing hero', () => {
         .getAllByRole('link')
         .map((link) => link.textContent),
     ).toEqual(actions);
-    expect(within(hero).queryAllByRole('button')).toEqual([]);
+    expect(within(hero).getByRole('button', { name: 'Pausar animações' })).toBeInTheDocument();
     const focusable = [
       ...hero.querySelectorAll<HTMLElement>(
         'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])',
       ),
     ].filter((element) => !element.closest('[inert]'));
-    expect(focusable.map((element) => element.textContent)).toEqual(actions);
+    expect(focusable.map((element) => element.textContent || element.getAttribute('aria-label'))).toEqual([
+      ...actions,
+      'Pausar animações',
+    ]);
 
     const mock = hero.querySelector('[aria-hidden="true"][inert]');
     expect(mock).toHaveTextContent('Bom dia, Marina');
     expect(mock).toHaveTextContent('Consulta confirmada');
     expect(within(hero).getByText(/^Prévia do Saúde\+ no celular/)).toHaveClass('sr-only');
+  });
+});
+
+describe('landing hero entrance', () => {
+  it('plays the hero entrance only on the first landing of the visit', async () => {
+    renderAt('/');
+    await landingHeading();
+    cleanup();
+
+    renderAt('/');
+    await landingHeading();
+
+    expect(document.querySelector('[data-lp-hero]')).toHaveAttribute('data-lp-hero', 'still');
   });
 });
 

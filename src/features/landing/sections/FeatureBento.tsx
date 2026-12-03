@@ -24,7 +24,6 @@ import { ResultsDemo } from '../mocks/demos/ResultsDemo';
 import type { DemoProps } from '../mocks/demos/useDemoFrame';
 import { MockDescription } from '../mocks/MockDescription';
 import { mockStage, mockSurface } from '../mocks/mock-styles';
-import { useCardTilt } from '../useCardTilt';
 import { useScrollReveal } from '../useScrollReveal';
 import { SectionIntro } from './SectionIntro';
 
@@ -51,11 +50,10 @@ const FEATURE_CARDS: readonly FeatureCard[] = [
 function BentoCard({ card: { key, Demo, span, stage }, motionOk }: { card: FeatureCard; motionOk: boolean }) {
   const { t } = useTranslation('landing');
   const [view, inView] = useInView<HTMLLIElement>(LANDING_DEMO_VIEW);
-  const tilt = useCardTilt<HTMLDivElement>();
   return (
     <li ref={view} data-reveal data-lp-bento className={cx('flex min-w-0', span)}>
-      <div ref={tilt} data-role="patient" className="flex w-full">
-        <article data-tilt className={cx(mockSurface, 'relative flex w-full flex-col rounded-[28px] p-3')}>
+      <div data-role="patient" className="flex w-full">
+        <article className={cx(mockSurface, 'relative flex w-full flex-col rounded-[28px] p-3')}>
           <MockDescription label={t(`features.${key}.mockLabel`)} className={cx(mockStage, 'flex', stage)}>
             <Demo playing={inView && motionOk} />
           </MockDescription>
@@ -63,11 +61,6 @@ function BentoCard({ card: { key, Demo, span, stage }, motionOk }: { card: Featu
             <h3 className={LANDING_CARD_TITLE}>{t(`features.${key}.title`)}</h3>
             <p className={LANDING_CARD_TEXT}>{t(`features.${key}.text`)}</p>
           </div>
-          <span
-            aria-hidden
-            data-spotlight="edge"
-            className="pointer-events-none absolute inset-0 rounded-[inherit]"
-          />
         </article>
       </div>
     </li>
