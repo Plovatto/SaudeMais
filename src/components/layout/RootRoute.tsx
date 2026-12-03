@@ -5,12 +5,15 @@ import { canonicalPath, localizedPath, pathLanguage, publicPageOf, publicPageTit
 import { useSessionToken } from '@lib/auth/useSession';
 import { useThemeColorSync } from '@hooks/useThemeColorSync';
 import { changeLanguage, currentLanguage, onLanguageChange, type Language } from '@lib/i18n';
+import { createScrollKey, pageWasReloaded } from '@lib/scroll-key';
 import { applyPageSeo } from '@lib/seo';
 import { ConsentBanner } from './ConsentBanner';
 import { PAGE_TITLE_ID } from './PageTitle';
 import { pageTitle, useRouteHandle } from './route-handle';
 import { LogoBadge, SplashScreen } from './SplashScreen';
 import { authBackdrop } from './auth-backdrop';
+
+const scrollKey = createScrollKey(pageWasReloaded());
 
 function usePageLanguage(): void {
   const { pathname } = useLocation();
@@ -71,7 +74,7 @@ export function RootRoute() {
   useRouteAnnouncement();
   return (
     <>
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
       <Outlet />
       <ConsentBanner />
     </>
