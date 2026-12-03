@@ -1,6 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { clinicalSummary, emptySummary, icdCode, reportedAllergy } from '@/test/clinical-fixtures';
+import {
+  clinicalSummary,
+  emptySummary,
+  icdCode,
+  medication,
+  reportedAllergy,
+} from '@/test/clinical-fixtures';
 import { CHART_PATIENT, chartRoutes, clinicalSummaryPath } from '@/test/patient-chart-fixtures';
 import { renderApp, serveApi, type ApiRoute } from '@/test/render-app';
 
@@ -76,6 +82,23 @@ describe('clinical summary', { timeout: 20_000 }, () => {
     expect(within(visit).getByText('Com Dr. Carlos Mendes')).toBeVisible();
     await user.click(within(visit).getByRole('button', { name: 'Ver evolução' }));
     expect(await within(visit).findByText('Dor no peito')).toBeVisible();
+  });
+
+  it('shows until when a prescribed medication is taken and when the treatment ended', async () => {
+    serve(() => ({
+      status: 200,
+      body: clinicalSummary({
+        medications: [
+          medication({ id: 'm1', name: 'Cefalexina 500 mg', dose: null, endsOn: '2099-12-31' }),
+          medication({ id: 'm2', name: 'Prednisona 20 mg', dose: null, endsOn: '2020-01-10' }),
+        ],
+      }),
+    }));
+    renderApp(PAGE);
+
+    const medications = await card('Medicamentos em uso');
+    expect(within(medications).getByText(/Tomar até 31\/12\/2099/)).toBeVisible();
+    expect(within(medications).getByText(/Tratamento terminou em 10\/01\/2020/)).toBeVisible();
   });
 
   it('previews five open orders and keeps the others on the next page', async () => {

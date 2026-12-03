@@ -9872,6 +9872,13 @@
                           ],
                           "maxLength": 60,
                           "example": "1 box with 21 capsules"
+                        },
+                        "days": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 365,
+                          "description": "Treatment length in days, counted from the issue day. Leave it out for continuous use. Sets the end date in the patient's medication list.",
+                          "example": 7
                         }
                       },
                       "required": [
@@ -10149,6 +10156,9 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "days": {
+                          "type": "integer"
                         }
                       },
                       "required": [
@@ -12617,6 +12627,15 @@
             ],
             "format": "date"
           },
+          "endsOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Last day of use set by a prescription with a treatment length; `null` for continuous use.",
+            "example": "2026-12-08"
+          },
           "source": {
             "type": "string",
             "enum": [
@@ -12693,6 +12712,7 @@
           "startedOn",
           "status",
           "stoppedOn",
+          "endsOn",
           "source",
           "recordedBy",
           "confirmedBy",

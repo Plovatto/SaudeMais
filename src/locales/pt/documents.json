@@ -35,7 +35,7 @@
   },
   "prescription": {
     "title": "Nova receita",
-    "intro": "Inclua cada medicamento com a posologia. Quantidade e orientações são opcionais.",
+    "intro": "Inclua cada medicamento com a posologia. Quantidade, dias de uso e orientações são opcionais. Os medicamentos entram na lista do paciente.",
     "item": "Medicamento {{number}}",
     "medication": "Medicamento",
     "medicationPlaceholder": "Ex.: Amoxicilina 500 mg",
@@ -43,8 +43,10 @@
     "dosagePlaceholder": "Ex.: 1 cápsula de 8 em 8 horas",
     "quantity": "Quantidade",
     "quantityPlaceholder": "Ex.: 1 caixa",
+    "days": "Dias de uso",
+    "daysPlaceholder": "Contínuo",
     "instructions": "Orientações",
-    "instructionsPlaceholder": "Ex.: tomar por 7 dias",
+    "instructionsPlaceholder": "Ex.: tomar após as refeições",
     "add": "Adicionar medicamento",
     "remove": "Remover o medicamento {{number}}",
     "count": "{{count}} de {{max}} medicamentos",
@@ -93,6 +95,7 @@
   "errors": {
     "medication": "Informe o medicamento, com até {{max}} caracteres.",
     "dosage": "Informe a posologia, com até {{max}} caracteres.",
+    "itemDays": "Use de {{min}} a {{max}} dias ou deixe em branco para uso contínuo.",
     "items": "Inclua pelo menos um medicamento.",
     "itemsMax": "Inclua no máximo {{max}} medicamentos.",
     "startDate": "Escolha o dia da consulta ou até {{days}} dias depois.",

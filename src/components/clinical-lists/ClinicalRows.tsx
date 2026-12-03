@@ -4,7 +4,7 @@ import { LuActivity, LuPill, LuShieldAlert } from 'react-icons/lu';
 import { Menu, type MenuItem, SettingRow, StatusChip } from '@components/ui';
 import { softTones, tile, type SoftTone } from '@components/ui/styles';
 import { cx } from '@lib/cx';
-import { formatDate } from '@lib/date';
+import { formatDate, todayInSaoPaulo } from '@lib/date';
 import { SEVERITY_TONE, type Allergy, type Medication, type Problem } from './clinical-types';
 
 export interface ClinicalRowProps {
@@ -110,12 +110,20 @@ export function MedicationRow({ entry, actions }: RowProps<Medication>) {
     stopped && entry.stoppedOn
       ? t('medications.stoppedOn', { date: formatDate(entry.stoppedOn) })
       : entry.startedOn && t('medications.since', { date: formatDate(entry.startedOn) });
+  const until =
+    !stopped &&
+    entry.endsOn &&
+    t(entry.endsOn < todayInSaoPaulo() ? 'medications.ended' : 'medications.until', {
+      date: formatDate(entry.endsOn),
+    });
   return (
     <ClinicalRow
       icon={<LuPill />}
       tone={stopped ? 'neutral' : 'info'}
       title={[entry.name, entry.dose].filter(Boolean).join(' · ')}
-      details={entry.instructions || when ? [entry.instructions, when] : [t('medications.noDetails')]}
+      details={
+        entry.instructions || when || until ? [entry.instructions, when, until] : [t('medications.noDetails')]
+      }
       actions={actions}
       actionsLabel={t('actions.label', { name: entry.name })}
       chips={
