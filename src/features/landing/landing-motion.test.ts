@@ -55,4 +55,16 @@ describe('landing motion tokens', () => {
     expect(allowedAt).toBeGreaterThanOrEqual(0);
     expect(css.indexOf("[data-reveal='hidden']")).toBeGreaterThan(allowedAt);
   });
+
+  it('borrows only product keyframes that Tailwind keeps', () => {
+    const own = new Set([...css.matchAll(/@keyframes ([\w-]+)/g)].map((match) => match[1]));
+    const used = [...css.matchAll(/animation:\s*([^;]+);/g)].flatMap((match) =>
+      match[1]!.split(',').map((layer) => layer.trim().split(/\s+/)[0]!),
+    );
+    const borrowed = [...new Set(used.filter((name) => !own.has(name)))];
+    expect(borrowed.length).toBeGreaterThan(0);
+    for (const name of borrowed) {
+      expect(motionCss, name).toMatch(new RegExp(`--animate-[\\w-]+:\\s*${name}\\s`));
+    }
+  });
 });

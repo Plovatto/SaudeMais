@@ -1,7 +1,20 @@
 {
   "hero": {
-    "title": "All your health in one place.",
-    "lead": "Book appointments, see your exam results and keep track of your prescriptions and medicines, on your phone or your computer."
+    "title": {
+      "start": "All your health",
+      "end": "in one place."
+    },
+    "lead": "Book appointments, see your exam results and keep track of your prescriptions and medicines, on your phone or your computer.",
+    "note": "Opens in your browser and can be installed as an app.",
+    "mockLabel": "Preview of Saúde+ on a phone: Marina's home screen shows her cardiology appointment with Dr. Rafael Moura confirmed for Friday, December 11 at 9:30 AM, today's medicines and a notice that her complete blood count result is available.",
+    "confirmed": {
+      "title": "Appointment confirmed",
+      "when": "Fri, Dec 11 at 9:30 AM"
+    },
+    "result": {
+      "time": "now",
+      "title": "Result available"
+    }
   },
   "nav": {
     "label": "Main",
@@ -22,5 +35,32 @@
     "terms": "Terms of use",
     "privacy": "Privacy policy",
     "copyright": "© 2026 Saúde+"
+  },
+  "mock": {
+    "clock": "9:41",
+    "patient": "Marina Albuquerque",
+    "doctor": "Dr. Rafael Moura",
+    "specialty": "Cardiology",
+    "bloodCount": "Complete blood count",
+    "patientHome": {
+      "greeting": "Good morning, {{name}}",
+      "next": "Next appointment",
+      "day": "Fri, Dec 11",
+      "time": "9:30 AM",
+      "confirmed": "Confirmed",
+      "medicines": "Today's medicines",
+      "losartan": {
+        "name": "Losartan",
+        "dose": "50 mg",
+        "time": "8:00 AM"
+      },
+      "atorvastatin": {
+        "name": "Atorvastatin",
+        "dose": "20 mg",
+        "time": "9:00 PM"
+      },
+      "exams": "Exams",
+      "available": "Available"
+    }
   }
 }

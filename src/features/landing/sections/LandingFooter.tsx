@@ -5,6 +5,8 @@ import { LanguageSwitch } from '@components/layout/LanguageSwitch';
 import { ThemeToggle } from '@components/layout/ThemeToggle';
 import { PUBLIC_PAGE } from '@config/site';
 import { useLocalizedPage } from '@hooks/useLocalizedPath';
+import { cx } from '@lib/cx';
+import { LANDING_CONTAINER } from '../landing-sections';
 import { useLandingAction } from '../useLandingAction';
 import { LandingBrand } from './LandingBrand';
 import { SectionAnchor } from './SectionAnchor';
@@ -23,7 +25,7 @@ export function LandingFooter() {
   const signUp = useLandingAction('signUp');
   return (
     <footer className="border-border border-t">
-      <div className="mx-auto flex w-full max-w-[75rem] flex-col gap-10 px-[clamp(1.25rem,4vw,2.5rem)] py-12 md:py-16">
+      <div className={cx(LANDING_CONTAINER, 'flex flex-col gap-10 py-12 md:py-16')}>
         <div className="flex flex-col gap-10 md:flex-row md:justify-between">
           <div className="flex max-w-xs flex-col gap-3">
             <LandingBrand logoClassName="text-role-strong" />

@@ -259,6 +259,29 @@ describe('landing header', () => {
   });
 });
 
+describe('landing hero', () => {
+  it('keeps the hero mock out of the accessibility tree', async () => {
+    renderAt('/');
+    const hero = (await landingHeading()).closest('section');
+    if (!hero) throw new Error('Hero section not found');
+
+    const actions = ['Criar conta', 'Entrar'];
+    expect(within(hero).getAllByRole('link').map((link) => link.textContent)).toEqual(actions);
+    expect(within(hero).queryAllByRole('button')).toEqual([]);
+    const focusable = [
+      ...hero.querySelectorAll<HTMLElement>(
+        'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      ),
+    ].filter((element) => !element.closest('[inert]'));
+    expect(focusable.map((element) => element.textContent)).toEqual(actions);
+
+    const mock = hero.querySelector('[aria-hidden="true"][inert]');
+    expect(mock).toHaveTextContent('Bom dia, Marina');
+    expect(mock).toHaveTextContent('Consulta confirmada');
+    expect(within(hero).getByText(/^Prévia do Saúde\+ no celular/)).toHaveClass('sr-only');
+  });
+});
+
 describe('landing footer', () => {
   it('links the sections, the account pages and the legal pages', async () => {
     renderAt('/');

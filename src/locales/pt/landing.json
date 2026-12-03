@@ -1,7 +1,20 @@
 {
   "hero": {
-    "title": "Toda a sua saúde em um só lugar.",
-    "lead": "Marque consultas, veja resultados de exames e acompanhe suas receitas e remédios, no celular ou no computador."
+    "title": {
+      "start": "Toda a sua saúde",
+      "end": "em um só lugar."
+    },
+    "lead": "Marque consultas, veja resultados de exames e acompanhe suas receitas e remédios, no celular ou no computador.",
+    "note": "Abre no navegador e pode ser instalado como app.",
+    "mockLabel": "Prévia do Saúde+ no celular: a tela inicial de Marina mostra a consulta de Cardiologia com Dr. Rafael Moura confirmada para sexta, 11 de dezembro, às 09:30, os remédios do dia e o aviso de que o resultado do hemograma está disponível.",
+    "confirmed": {
+      "title": "Consulta confirmada",
+      "when": "Sex, 11 dez, às 09:30"
+    },
+    "result": {
+      "time": "agora",
+      "title": "Resultado disponível"
+    }
   },
   "nav": {
     "label": "Principal",
@@ -22,5 +35,32 @@
     "terms": "Termos de uso",
     "privacy": "Política de privacidade",
     "copyright": "© 2026 Saúde+"
+  },
+  "mock": {
+    "clock": "9:41",
+    "patient": "Marina Albuquerque",
+    "doctor": "Dr. Rafael Moura",
+    "specialty": "Cardiologia",
+    "bloodCount": "Hemograma completo",
+    "patientHome": {
+      "greeting": "Bom dia, {{name}}",
+      "next": "Próxima consulta",
+      "day": "sex, 11 dez",
+      "time": "09:30",
+      "confirmed": "Confirmada",
+      "medicines": "Remédios de hoje",
+      "losartan": {
+        "name": "Losartana",
+        "dose": "50 mg",
+        "time": "08:00"
+      },
+      "atorvastatin": {
+        "name": "Atorvastatina",
+        "dose": "20 mg",
+        "time": "21:00"
+      },
+      "exams": "Exames",
+      "available": "Disponível"
+    }
   }
 }

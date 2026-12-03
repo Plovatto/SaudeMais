@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cssToken } from '@/test/css-tokens';
+import { contrast, cssToken } from '@/test/css-tokens';
 import { MOTION_EASE, MOTION_MS } from '@lib/motion';
 import css from './index.css?raw';
 import motionCss from './motion.css?raw';
@@ -13,19 +13,6 @@ function block(selector: string): Record<string, string> {
     m[2]!.trim(),
   ]);
   return Object.fromEntries(entries);
-}
-
-function luminance(hex: string): number {
-  if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error(`Expected a 6-digit hex color, got ${hex}`);
-  const channels = (hex.slice(1).match(/../g) ?? [])
-    .map((part) => parseInt(part, 16) / 255)
-    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
-}
-
-function contrast(a: string | undefined, b: string | undefined): number {
-  const [light, dark] = [luminance(a ?? ''), luminance(b ?? '')].sort((x, y) => y - x);
-  return (light! + 0.05) / (dark! + 0.05);
 }
 
 const LIGHT = ":root,\n[data-theme='light']";
