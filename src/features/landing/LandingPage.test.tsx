@@ -376,9 +376,12 @@ describe('landing footer', () => {
       ['Dúvidas', '#faq'],
       ['Entrar', '/login'],
       ['Criar conta', '/cadastro'],
-      ['Termos de uso', '/termos'],
-      ['Política de privacidade', '/privacidade'],
     ]);
+    expect(footer.getByRole('link', { name: 'Termos de uso' })).toHaveAttribute('href', '/termos');
+    expect(footer.getByRole('link', { name: 'Política de privacidade' })).toHaveAttribute(
+      'href',
+      '/privacidade',
+    );
     expect(footer.getByText('Consultas, exames e receitas em um só lugar.')).toBeInTheDocument();
     expect(footer.getByText('© 2026 Saúde+')).toBeInTheDocument();
     expect(footer.getByRole('button', { name: 'Idioma: Português' })).toBeInTheDocument();
@@ -389,15 +392,16 @@ describe('landing footer', () => {
     renderAt('/en/');
     await screen.findByRole('heading', { level: 1, name: 'All your health in one place.' });
 
-    const nav = within(screen.getByRole('contentinfo')).getByRole('navigation', { name: 'Footer' });
+    const footer = within(screen.getByRole('contentinfo'));
+    const nav = footer.getByRole('navigation', { name: 'Footer' });
     expect(linksOf(nav)).toEqual([
       ['Features', '#features'],
       ['Security', '#security'],
       ['FAQ', '#faq'],
       ['Sign in', '/en/login'],
       ['Create account', '/en/sign-up'],
-      ['Terms of use', '/en/terms'],
-      ['Privacy policy', '/en/privacy'],
     ]);
+    expect(footer.getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '/en/terms');
+    expect(footer.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/en/privacy');
   });
 });
