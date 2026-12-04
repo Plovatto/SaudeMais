@@ -4,10 +4,12 @@ export const pageWasReloaded = (): boolean =>
   typeof performance?.getEntriesByType === 'function' &&
   performance.getEntriesByType('navigation').some((entry) => (entry as PerformanceNavigationTiming).type === 'reload');
 
-export function createScrollKey(reloaded: boolean): (location: Location) => string {
+export const pageLoadId = (): string => String(Math.round(performance.timeOrigin));
+
+export function createScrollKey(reloaded: boolean, loadId: string): (location: Location) => string {
   let first: string | undefined;
   return (location) => {
     first ??= location.key;
-    return reloaded && location.key === first ? `${location.key}:reloaded` : location.key;
+    return reloaded && location.key === first ? `${location.key}:${loadId}` : location.key;
   };
 }
