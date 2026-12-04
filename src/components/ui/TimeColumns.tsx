@@ -2,13 +2,12 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '@lib/cx';
 import { moveFocus } from '@lib/roving-index';
+import { pad2 } from '@lib/time-of-day';
 
-const pad = (value: number) => String(value).padStart(2, '0');
-
-const HOURS = Array.from({ length: 24 }, (_, hour) => pad(hour));
+const HOURS = Array.from({ length: 24 }, (_, hour) => pad2(hour));
 
 const minutesFor = (step: number, current: string) => {
-  const list = Array.from({ length: Math.ceil(60 / step) }, (_, index) => pad(index * step));
+  const list = Array.from({ length: Math.ceil(60 / step) }, (_, index) => pad2(index * step));
   return current && !list.includes(current) ? [...list, current].sort() : list;
 };
 
