@@ -48,17 +48,25 @@ interface LandingCtaPairProps {
 export function LandingCtaPair({ part, reveal = false, className }: LandingCtaPairProps) {
   return (
     <div className={cx('flex w-full flex-col gap-3 sm:w-auto sm:flex-row', className)}>
-      {PAIR_ACTIONS.map((action) => (
-        <LandingCta
-          key={action}
-          action={action}
-          tone="brand"
-          size="lg"
-          data-lp-part={part}
-          data-reveal={reveal ? '' : undefined}
-          className={cx('min-h-12 w-full sm:w-auto', pairFinish[action])}
-        />
-      ))}
+      {PAIR_ACTIONS.map((action) => {
+        const cta = (
+          <LandingCta
+            key={action}
+            action={action}
+            tone="brand"
+            size="lg"
+            data-lp-part={part}
+            className={cx('min-h-12 w-full sm:w-auto', pairFinish[action])}
+          />
+        );
+        return reveal ? (
+          <div key={action} data-reveal className="flex w-full sm:w-auto">
+            {cta}
+          </div>
+        ) : (
+          cta
+        );
+      })}
     </div>
   );
 }
