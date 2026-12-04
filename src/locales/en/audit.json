@@ -66,7 +66,8 @@
       "role_granted": "Role granted",
       "role_revoked": "Role revoked",
       "data_exported": "Personal data downloaded",
-      "anonymized": "Account deleted by its owner"
+      "anonymized": "Account deleted by its owner",
+      "cpf_held": "Account created with a CPF already in use"
     },
     "doctor_profile": {
       "created": "Doctor profile created",

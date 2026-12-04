@@ -310,6 +310,19 @@ describe('assistant widget', { timeout: 15_000 }, () => {
     expect(reset?.url.searchParams.get('role')).toBe('patient');
   });
 
+  it('asks to wait when a new conversation is requested while an answer is still running', async () => {
+    serveAssistant(state({ messages: [question('m1', 'Oi'), reply('m2', 'Olá!')] }), {
+      '/api/assistant/conversation': () => apiError(409, 'ASSISTANT_BUSY'),
+    });
+    renderApp('/paciente/perfil');
+    const assistant = await openAssistant();
+    await userEvent.click(assistant.getByRole('button', { name: 'Nova conversa' }));
+    expect(
+      await assistant.findByText('Ainda estou respondendo a mensagem anterior. Aguarde um instante.'),
+    ).toBeVisible();
+    expect(assistant.getByText('Olá!')).toBeVisible();
+  });
+
   it('stays closed after visiting a screen with its own assistant', async () => {
     serveApi(['admin'], { '/api/assistant/state': () => ok(state()) });
     const { user } = renderApp('/admin');

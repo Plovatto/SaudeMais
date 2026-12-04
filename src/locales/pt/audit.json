@@ -66,7 +66,8 @@
       "role_granted": "Perfil concedido",
       "role_revoked": "Perfil retirado",
       "data_exported": "Dados pessoais baixados",
-      "anonymized": "Conta excluída pela própria pessoa"
+      "anonymized": "Conta excluída pela própria pessoa",
+      "cpf_held": "Conta criada com um CPF já em uso"
     },
     "doctor_profile": {
       "created": "Perfil de médico criado",

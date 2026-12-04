@@ -1,12 +1,19 @@
-import { apiFetch } from '@lib/api/api-fetch';
+import { apiFetch, type ResponseOf } from '@lib/api/api-fetch';
 import type { EmailLinkValues, LoginValues, RegisterBody, ResetPasswordValues } from './auth-schemas';
+import { clearSignUpKey, readSignUpKey, saveSignUpKey } from './sign-up-key-store';
 
 export function login(values: LoginValues) {
   return apiFetch('post', '/api/users/login', { body: values });
 }
 
-export function register({ acceptTerms: _accepted, ...values }: RegisterBody) {
-  return apiFetch('post', '/api/users/register', { body: { ...values, acceptTerms: true } });
+export async function register({ acceptTerms: _accepted, ...values }: RegisterBody) {
+  const receipt: ResponseOf<'/api/users/register', 'post'> | undefined = await apiFetch(
+    'post',
+    '/api/users/register',
+    { body: { ...values, acceptTerms: true } },
+  );
+  if (receipt) saveSignUpKey(receipt.requestKey);
+  return receipt;
 }
 
 export function requestPasswordReset(body: EmailLinkValues) {
@@ -17,8 +24,13 @@ export function confirmPasswordReset(token: string, values: ResetPasswordValues)
   return apiFetch('post', '/api/password-reset/confirm', { body: { token, ...values } });
 }
 
-export function verifyEmail(token: string) {
-  return apiFetch('post', '/api/users/verify-email', { body: { token } });
+export async function verifyEmail(token: string) {
+  const requestKey = readSignUpKey();
+  const session = await apiFetch('post', '/api/users/verify-email', {
+    body: { token, ...(requestKey !== null && { requestKey }) },
+  });
+  clearSignUpKey();
+  return session;
 }
 
 export function previewAttendance(token: string) {

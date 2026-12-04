@@ -6,6 +6,7 @@ import { chooseOption } from '@/test/dropdown';
 import { holdRequests, mockApi, renderApp, requestBody, TEST_TOKEN, testUser } from '@/test/render-app';
 import { EXAMPLE_ALL_PROFILES } from '@constants/example-accounts';
 import { i18n, initI18n, type Language } from '@lib/i18n';
+import { readSignUpKey, SIGN_UP_KEY_STORAGE_KEY } from './sign-up-key-store';
 import { RESEND_SECONDS } from './useEmailLink';
 
 const renderAt = (path: string) => renderApp(path);
@@ -263,6 +264,29 @@ describe('register', () => {
       birthDate: '1990-02-03',
       acceptTerms: true,
     });
+  });
+
+  it('keeps the request key of the sign-up on the device and replaces it when the link is resent', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+      localStorage.removeItem(SIGN_UP_KEY_STORAGE_KEY);
+    });
+    mockApi(
+      { status: 202, body: { requestKey: 'a'.repeat(43) } },
+      { status: 202, body: { requestKey: 'b'.repeat(43) } },
+    );
+    const { user } = renderAt('/cadastro');
+
+    await fillForm(user);
+    await user.click(screen.getByRole('button', { name: 'Cadastrar-se' }));
+    await screen.findByRole('heading', { level: 1, name: 'Confira seu e-mail' });
+    expect(readSignUpKey()).toBe('a'.repeat(43));
+
+    vi.setSystemTime(Date.now() + (RESEND_SECONDS + 1) * 1000);
+    await user.click(await screen.findByRole('button', { name: 'Reenviar link' }, { timeout: 3000 }));
+    await screen.findByText('Link reenviado.');
+    expect(readSignUpKey()).toBe('b'.repeat(43));
   });
 
   it('resends the link after the wait and announces it', async () => {

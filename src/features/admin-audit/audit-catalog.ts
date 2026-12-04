@@ -85,6 +85,7 @@ const ACTIONS = Object.keys({
   'user.role_revoked': true,
   'user.data_exported': true,
   'user.anonymized': true,
+  'user.cpf_held': true,
   'doctor_profile.created': true,
   'doctor_profile.updated': true,
   'doctor_profile.deleted': true,

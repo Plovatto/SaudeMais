@@ -16,7 +16,8 @@ type Responses<P extends keyof paths, M extends MethodOf<P>> =
   Operation<P, M> extends { responses: infer R } ? R : never;
 type SuccessStatus = 200 | 201 | 202 | 204;
 
-const EMPTY_STATUSES = new Set([202, 204]);
+const NO_CONTENT = 204;
+const ACCEPTED = 202;
 
 export type ResponseOf<P extends keyof paths, M extends MethodOf<P>> = JsonOf<
   Responses<P, M>[Extract<keyof Responses<P, M>, SuccessStatus>]
@@ -61,8 +62,12 @@ async function readBody(
   timeout: AbortSignal,
   signal: AbortSignal | undefined,
 ): Promise<unknown> {
-  if (EMPTY_STATUSES.has(response.status)) return undefined;
+  if (response.status === NO_CONTENT) return undefined;
   try {
+    if (response.status === ACCEPTED) {
+      const text = await response.text();
+      return text === '' ? undefined : (JSON.parse(text) as unknown);
+    }
     return (await response.json()) as unknown;
   } catch (error) {
     if (signal?.aborted || timeout.aborted) throw connectionError(timeout, signal, error);
