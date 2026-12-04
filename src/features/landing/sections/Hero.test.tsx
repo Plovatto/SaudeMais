@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -73,18 +72,6 @@ describe('hero', () => {
     fireEvent.animationIteration(inner);
 
     expect(keyword()).toHaveTextContent(KEYWORDS[0]!);
-  });
-
-  it('pauses and resumes the ambient motion from a labelled control', async () => {
-    const user = userEvent.setup();
-    const { hero } = renderHero();
-    expect(hero()).not.toHaveAttribute('data-paused');
-
-    await user.click(screen.getByRole('button', { name: 'Pausar animações' }));
-    expect(hero()).toHaveAttribute('data-paused');
-
-    await user.click(screen.getByRole('button', { name: 'Retomar animações' }));
-    expect(hero()).not.toHaveAttribute('data-paused');
   });
 
   it('pauses while the hero is off screen or the tab is hidden', () => {

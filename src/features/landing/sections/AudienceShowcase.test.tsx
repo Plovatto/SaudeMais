@@ -143,26 +143,6 @@ describe('audience showcase', () => {
     expect(clocks).toHaveLength(1);
   });
 
-  it('pauses with the pause button', async () => {
-    allowMotion();
-    const clocks = stubClocks();
-    const user = userEvent.setup();
-    renderShowcase();
-    const clock = clocks[0];
-    expect(clock?.pause).not.toHaveBeenCalled();
-
-    await user.click(screen.getByRole('button', { name: 'Pausar' }));
-
-    expect(screen.getByRole('button', { name: 'Retomar' })).toBeInTheDocument();
-    expect(clock?.pause).toHaveBeenCalled();
-    expect(tab('Paciente')).toHaveAttribute('aria-selected', 'true');
-
-    await user.click(screen.getByRole('button', { name: 'Retomar' }));
-
-    expect(screen.getByRole('button', { name: 'Pausar' })).toBeInTheDocument();
-    expect(clock?.play).toHaveBeenCalledTimes(2);
-  });
-
   it('never autoplays when motion is reduced', () => {
     stubMatchMedia(() => false);
     const clocks = stubClocks();

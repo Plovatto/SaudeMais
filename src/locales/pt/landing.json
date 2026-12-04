@@ -20,10 +20,6 @@
     "result": {
       "time": "agora",
       "title": "Resultado disponível"
-    },
-    "motion": {
-      "pause": "Pausar animações",
-      "resume": "Retomar animações"
     }
   },
   "nav": {
@@ -125,8 +121,6 @@
     "title": "Um app, <accent>três jeitos de usar.</accent>",
     "lead": "Cada perfil vê exatamente o que precisa.",
     "tabsLabel": "Perfis do Saúde+",
-    "pause": "Pausar",
-    "resume": "Retomar",
     "tabs": {
       "patient": "Paciente",
       "doctor": "Médico",
@@ -284,9 +278,7 @@
     "languages": "Português e inglês",
     "themes": "Tema claro e escuro",
     "install": "Instala como app no celular",
-    "reports": "Relatórios em Excel e PDF",
-    "pause": "Pausar faixa",
-    "resume": "Retomar faixa"
+    "reports": "Relatórios em Excel e PDF"
   },
   "faq": {
     "title": "Dúvidas frequentes.",

@@ -1,5 +1,4 @@
 import { act, render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { reportIntersection, stubIntersectionObserver } from '@/test/intersection-observer';
 import { stubMatchMedia } from '@/test/match-media';
@@ -66,19 +65,6 @@ describe('product facts marquee', () => {
     expect(strip()).toHaveAttribute('data-paused');
   });
 
-  it('stops with the pause button and starts again with resume', async () => {
-    const user = userEvent.setup();
-    const report = renderMoving();
-    report(true);
-
-    await user.click(screen.getByRole('button', { name: 'Pausar faixa' }));
-    expect(strip()).toHaveAttribute('data-paused');
-
-    await user.click(screen.getByRole('button', { name: 'Retomar faixa' }));
-    expect(strip()).not.toHaveAttribute('data-paused');
-    expect(screen.getByRole('button', { name: 'Pausar faixa' })).toBeInTheDocument();
-  });
-
   it('freezes while the tab is hidden', () => {
     const report = renderMoving();
     report(true);
@@ -90,7 +76,7 @@ describe('product facts marquee', () => {
     expect(strip()).not.toHaveAttribute('data-paused');
   });
 
-  it('shows a still list without the loop copy or the pause button when motion is reduced', () => {
+  it('shows a still list without the loop copy when motion is reduced', () => {
     stubMatchMedia(() => false);
     render(<ProductFacts />);
 

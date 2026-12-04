@@ -11,8 +11,8 @@ import {
 } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { IconType } from 'react-icons';
-import { LuBuilding2, LuCheck, LuPause, LuPlay, LuStethoscope, LuUserRound } from 'react-icons/lu';
-import { Button, TabPanel, Tabs, TextLink, type TabItem } from '@components/ui';
+import { LuBuilding2, LuCheck, LuStethoscope, LuUserRound } from 'react-icons/lu';
+import { TabPanel, Tabs, TextLink, type TabItem } from '@components/ui';
 import type { Role } from '@constants/roles';
 import { useInView } from '@hooks/useInView';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
@@ -186,7 +186,6 @@ export function AudienceShowcase() {
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const [selected, setSelected] = useState<Audience>(AUDIENCES[0]);
   const [auto, setAuto] = useState(() => !readSessionFlag(MANUAL_FLAG));
-  const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const { shown, go, screen, caption } = useSequentialSwap(AUDIENCES[0]);
@@ -197,7 +196,7 @@ export function AudienceShowcase() {
     setSelected(next);
     go(next);
   };
-  const running = autoplay && inView && visible && !paused && !hovered && !focused;
+  const running = autoplay && inView && visible && !hovered && !focused;
   const setBar = useProgressClock(running, () => select(nextAudience(selected)));
   const choose = (next: Audience) => {
     if (auto) {
@@ -256,18 +255,6 @@ export function AudienceShowcase() {
             title={<Trans t={t} i18nKey="audiences.title" components={TITLE_ACCENT} />}
             lead={t('audiences.lead')}
           />
-          {motionOk ? (
-            <Button
-              variant="secondary"
-              icon={paused ? <LuPlay /> : <LuPause />}
-              onClick={() => setPaused((was) => !was)}
-              aria-hidden={auto ? undefined : true}
-              inert={!auto}
-              className={cx('min-h-11 min-w-32', !auto && 'invisible')}
-            >
-              {t(paused ? 'audiences.resume' : 'audiences.pause')}
-            </Button>
-          ) : undefined}
         </div>
         <div
           ref={view}

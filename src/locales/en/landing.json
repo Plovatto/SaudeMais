@@ -20,10 +20,6 @@
     "result": {
       "time": "now",
       "title": "Result available"
-    },
-    "motion": {
-      "pause": "Pause animations",
-      "resume": "Resume animations"
     }
   },
   "nav": {
@@ -125,8 +121,6 @@
     "title": "One app, <accent>three ways to use it.</accent>",
     "lead": "Each profile sees exactly what it needs.",
     "tabsLabel": "Saúde+ profiles",
-    "pause": "Pause",
-    "resume": "Resume",
     "tabs": {
       "patient": "Patient",
       "doctor": "Doctor",
@@ -284,9 +278,7 @@
     "languages": "Portuguese and English",
     "themes": "Light and dark theme",
     "install": "Installs as an app on your phone",
-    "reports": "Reports in Excel and PDF",
-    "pause": "Pause strip",
-    "resume": "Resume strip"
+    "reports": "Reports in Excel and PDF"
   },
   "faq": {
     "title": "Frequently asked questions.",

@@ -1,16 +1,13 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { IconType } from 'react-icons';
 import {
   LuFileSpreadsheet,
   LuLanguages,
-  LuPause,
-  LuPlay,
   LuSmartphone,
   LuSunMoon,
   LuUsersRound,
 } from 'react-icons/lu';
-import { Button } from '@components/ui';
 import { useMediaQuery } from '@hooks/useMediaQuery';
 import { cx } from '@lib/cx';
 import { MOTION_QUERY } from '@lib/motion';
@@ -49,13 +46,12 @@ export function ProductFacts() {
   const titleId = useId();
   const motionOk = useMediaQuery(MOTION_QUERY);
   const [view, offscreen] = useOffscreenPause<HTMLElement>();
-  const [stopped, setStopped] = useState(false);
   return (
     <section
       ref={view}
       aria-labelledby={titleId}
       data-role="patient"
-      data-paused={stopped || offscreen ? '' : undefined}
+      data-paused={offscreen ? '' : undefined}
       className="py-[clamp(3.5rem,7vw,6rem)]"
     >
       <h2 id={titleId} className="sr-only">
@@ -67,19 +63,6 @@ export function ProductFacts() {
           {motionOk ? <FactList copy /> : undefined}
         </div>
       </div>
-      {motionOk ? (
-        <div className={cx(LANDING_CONTAINER, 'mt-5 flex justify-center')}>
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={stopped ? <LuPlay /> : <LuPause />}
-            onClick={() => setStopped((was) => !was)}
-            className="min-h-11 lg:min-h-11"
-          >
-            {t(stopped ? 'facts.resume' : 'facts.pause')}
-          </Button>
-        </div>
-      ) : undefined}
     </section>
   );
 }
