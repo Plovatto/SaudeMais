@@ -1,8 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
-import { DEFAULT_PAGE_SIZE } from '@lib/api/page';
 import { ON_AGENDA } from '@constants/doctor-agenda';
 import { apiFetch, type ResponseOf } from '@lib/api/api-fetch';
-import { fetchAllPages } from '@lib/api/page';
+import { DEFAULT_PAGE_SIZE, fetchAllPages } from '@lib/api/page';
 import type { DoctorAppointment, HealthMetricsInput } from '@lib/api/models';
 import { MINUTE_MS } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
