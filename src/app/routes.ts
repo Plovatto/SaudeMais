@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { generatePath, redirect, type LoaderFunction, type RouteObject } from 'react-router';
+import { generatePath, redirect, replace, type LoaderFunction, type RouteObject } from 'react-router';
 import { RootFallback, RootRoute } from '@components/layout/RootRoute';
 import type { RouteHandle, RouteSeo } from '@components/layout/route-handle';
 import {
@@ -202,7 +202,7 @@ const followLanguage =
     const { pathname, search } = new URL(request.url);
     if (language === routeLanguage && localizedPath(pathname, language) === pathname) return null;
     const hash = window.location.pathname === pathname ? window.location.hash : '';
-    return redirect(localizedPath(`${path}${search}${hash}`, language));
+    return replace(localizedPath(`${path}${search}${hash}`, language));
   };
 
 function localizeRoute(route: RouteObject, language: Language, parent: string, prefix = ''): RouteObject {

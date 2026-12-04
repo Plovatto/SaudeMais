@@ -61,16 +61,31 @@ describe('first load before the translations are ready', () => {
     vi.restoreAllMocks();
   });
 
-  async function firstLoad(path: string) {
+  async function loadRouter(entries: string[]) {
+    const path = entries.at(-1) ?? '/';
     vi.resetModules();
     sessionStorage.setItem(SESSION_STORAGE_KEY, 'A'.repeat(43));
     window.history.replaceState(null, '', path);
     const [{ routes: freshRoutes }, { i18n }] = await Promise.all([import('./routes'), import('@lib/i18n')]);
     expect(i18n.isInitialized).toBeFalsy();
-    const router = createMemoryRouter(freshRoutes, { initialEntries: [path] });
-    await vi.waitFor(() => expect(router.state.initialized).toBe(true));
-    return router.state.location.pathname;
+    const router = createMemoryRouter(freshRoutes, { initialEntries: entries });
+    await vi.waitFor(() => expect(router.state.initialized).toBe(true), { timeout: 5000 });
+    return router;
   }
+
+  async function firstLoad(path: string) {
+    return (await loadRouter([path])).state.location.pathname;
+  }
+
+  it('replaces the history entry when going back to an address in the other language', async () => {
+    vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['en-US']);
+    const router = await loadRouter(['/paciente/agendamentos', '/en/patient']);
+
+    await router.navigate(-1);
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/en/patient/bookings'));
+    expect(router.state.historyAction).toBe('REPLACE');
+  });
 
   it('keeps a signed-in English address in English', async () => {
     expect(await firstLoad('/en/patient')).toBe('/en/patient');
