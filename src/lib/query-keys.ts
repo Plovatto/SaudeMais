@@ -11,9 +11,13 @@ export const queryKeys = {
     subscription: ['push', 'subscription'] as const,
   },
   adminHome: ['admin-home'] as const,
+  adminReports: ['admin-report'] as const,
   adminReport: (period: object) => ['admin-report', period] as const,
+  adminInsightsAll: ['admin-insights'] as const,
   adminInsights: (period: object) => ['admin-insights', period] as const,
+  adminOperationsAll: ['admin-operations'] as const,
   adminOperations: (period: object) => ['admin-operations', period] as const,
+  adminAuditAll: ['admin-audit'] as const,
   adminAudit: (filters: object) => ['admin-audit', filters] as const,
   announcements: {
     all: ['announcements'] as const,

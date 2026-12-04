@@ -6,6 +6,7 @@ import type { AdminUserDetail } from './users-api';
 function refreshTotals(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: queryKeys.adminUsers.lists });
   void queryClient.invalidateQueries({ queryKey: queryKeys.adminHome });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.adminAuditAll });
 }
 
 export function refreshUser(queryClient: QueryClient, id: string) {

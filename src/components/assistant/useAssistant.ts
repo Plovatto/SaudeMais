@@ -3,6 +3,7 @@ import { ApiError } from '@lib/api/api-error';
 import { i18n } from '@lib/i18n';
 import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
+import { refreshPatientBookings } from '@lib/refresh-patient-bookings';
 import { assistantApi } from './assistant-api';
 import type { AssistantMessage, AssistantScope, AssistantSendBody, AssistantState } from './assistant-types';
 
@@ -107,9 +108,14 @@ export function useAssistantConversation(scope: AssistantScope) {
   const resolve = useMutation({
     mutationFn: ({ id, decision }: { id: string; decision: Decision }) =>
       decision === 'confirm' ? assistantApi.confirm(id) : assistantApi.cancel(id),
-    onSuccess: ({ messages }) => {
+    onSuccess: ({ messages }, { decision }) => {
       append(messages);
       void client.invalidateQueries({ queryKey: key });
+      if (decision === 'confirm') {
+        void refreshPatientBookings(client);
+        void client.invalidateQueries({ queryKey: queryKeys.doctor.all });
+        void client.invalidateQueries({ queryKey: queryKeys.doctorTimeOff });
+      }
     },
     onError: refreshWhenStale,
   });
