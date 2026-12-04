@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Plovatto/SaudeMais/security/advisories/new
+    about: Report security issues privately, never in a public issue.
+  - name: Report a problem with the API
+    url: https://github.com/Plovatto/API-SaudeMais/issues
+    about: Server, booking rule, email, and lab integration problems belong in the API repository.
+  - name: Open Saúde+
+    url: https://saudemais.plovatto.dev/en/
+    about: Check whether the problem still happens on the published version.
