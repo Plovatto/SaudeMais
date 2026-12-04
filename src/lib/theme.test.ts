@@ -200,4 +200,35 @@ describe('theme-init script', () => {
     expect(top.location).toBe('https://plovatto.github.io/SaudeMais/');
     document.documentElement.style.display = '';
   });
+
+  it('stays visible when the portfolio embeds it', () => {
+    const top = { location: '' };
+    runThemeInit({
+      top,
+      self: {},
+      location: {
+        href: 'https://saudemais.plovatto.dev/',
+        ancestorOrigins: ['https://plovatto.dev'],
+      },
+    });
+
+    expect(document.documentElement.style.display).toBe('');
+    expect(top.location).toBe('');
+  });
+
+  it('leaves the frame when the portfolio is itself embedded by another site', () => {
+    const top = { location: '' };
+    runThemeInit({
+      top,
+      self: {},
+      location: {
+        href: 'https://saudemais.plovatto.dev/',
+        ancestorOrigins: ['https://plovatto.dev', 'https://evil.example'],
+      },
+    });
+
+    expect(document.documentElement.style.display).toBe('none');
+    expect(top.location).toBe('https://saudemais.plovatto.dev/');
+    document.documentElement.style.display = '';
+  });
 });

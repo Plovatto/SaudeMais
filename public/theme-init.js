@@ -1,5 +1,13 @@
 (function () {
-  if (window.top !== window.self) {
+  var trustedEmbedders = ['https://plovatto.dev'];
+  var ancestors = window.location.ancestorOrigins;
+  var embeddedByTrusted =
+    !!ancestors &&
+    ancestors.length > 0 &&
+    Array.prototype.every.call(ancestors, function (origin) {
+      return trustedEmbedders.indexOf(origin) !== -1;
+    });
+  if (window.top !== window.self && !embeddedByTrusted) {
     document.documentElement.style.display = 'none';
     try {
       window.top.location = window.location.href;
