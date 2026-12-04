@@ -1089,7 +1089,7 @@ export interface paths {
         };
         /**
          * Download the result report as PDF
-         * @description Generates the PDF result report of the current version of the exam `bookingId` of the logged-in patient: unit, patient name, exam code, dates and the items with value, reference and flag, or the result report of the imaging exam. Labels, dates and numbers follow the request language (`Accept-Language`). Responds as an attachment (`Content-Disposition: attachment; filename=report-<code>.pdf`, or `laudo-<code>.pdf` in Portuguese). Another person's exam, an appointment or an exam without a result respond 404. Each report generated is recorded in the audit log as `exam_result.read`, as on read. Limit: 20 reports per minute per IP.
+         * @description Generates the PDF result report of the current version of the exam `bookingId` of the logged-in patient: unit, patient name, exam code, dates and the items with value, reference and flag, or the result report of the imaging exam. Labels, dates and numbers follow the request language (`Accept-Language`), and so do the item names, text values, references, the result report and the image captions, with a machine translation when they were written in another language. Responds as an attachment (`Content-Disposition: attachment; filename=report-<code>.pdf`, or `laudo-<code>.pdf` in Portuguese). Another person's exam, an appointment or an exam without a result respond 404. Each report generated is recorded in the audit log as `exam_result.read`, as on read. Limit: 20 reports per minute per IP.
          */
         get: operations["downloadPatientExamResultPdf"];
         put?: never;
@@ -1547,7 +1547,7 @@ export interface paths {
         head?: never;
         /**
          * Update personal and identification data
-         * @description Updates only the fields sent; if one of them is refused, nothing changes. The date of birth cannot be in the future (São Paulo time zone) or before 1900, and cannot be removed. The CPF can only be provided while the account has none: once saved, only the clinic staff can correct it, so that the account does not change identity. The sex can be corrected but not removed. The e-mail cannot be changed in this version. Limits: 120 profile requests per minute per IP and 10 refused changes per account every hour.
+         * @description Updates only the fields sent; if one of them is refused, nothing changes. The date of birth cannot be in the future (São Paulo time zone) or before 1900, and cannot be removed. The CPF can only be provided while the account has none: once saved, only the clinic staff can correct it, so that the account does not change identity. The sex can be corrected but not removed. The e-mail cannot be changed in this version. The language goes with `localeChosen`: the client saves the system language with `localeChosen: false` on each sign-in while the person has not picked one, and `localeChosen: true` when the person switches it by hand; omitting the flag counts as automatic. Limits: 120 profile requests per minute per IP and 10 refused changes per account every hour.
          */
         patch: operations["updateProfile"];
         trace?: never;
@@ -1959,7 +1959,7 @@ export interface paths {
         put?: never;
         /**
          * Issue an appointment document
-         * @description Issues a prescription (`prescription`), a certificate (`certificate`) or an attendance declaration (`attendance_declaration`) for appointment `id`. Only the doctor who sees the appointment can issue, and only with a confirmed appointment that has already started or a completed one (`INVALID_STATE`). Each appointment accepts up to 20 documents (`DOCUMENT_LIMIT`). The certificate starts on the appointment day or within 30 days and only stores the ICD code with `includeCid`, which records the patient authorization. For the declaration, without `startsAt` and `endsAt` the appointment time is used; with them, both must fall on the appointment day. Each document gets a unique verification code `DOC-XXXXXX`, is audited as `clinical_document.issued` (without the content) and, after the commit, the patient receives the `document_issued` notification. The doctor texts stay exactly as they were written, with no automatic translation; only the PDF labels follow the request language. Simultaneous issuances on the same appointment are processed one at a time. For other doctors, the appointment responds as nonexistent. Limit: 60 requests per minute per IP.
+         * @description Issues a prescription (`prescription`), a certificate (`certificate`) or an attendance declaration (`attendance_declaration`) for appointment `id`. Only the doctor who sees the appointment can issue, and only with a confirmed appointment that has already started or a completed one (`INVALID_STATE`). Each appointment accepts up to 20 documents (`DOCUMENT_LIMIT`). The certificate starts on the appointment day or within 30 days and only stores the ICD code with `includeCid`, which records the patient authorization. For the declaration, without `startsAt` and `endsAt` the appointment time is used; with them, both must fall on the appointment day. Each document gets a unique verification code `DOC-XXXXXX`, is audited as `clinical_document.issued` (without the content) and, after the commit, the patient receives the `document_issued` notification. The document is stored, signed and verified with the doctor texts exactly as they were written. Responses and PDFs show the labels and the free text (medication, dosage, instructions, quantity, notes and revocation reason) in the request language, with a machine translation when the text was written in another language; names, addresses and codes are never translated. Simultaneous issuances on the same appointment are processed one at a time. For other doctors, the appointment responds as nonexistent. Limit: 60 requests per minute per IP.
          */
         post: operations["issueClinicalDocument"];
         delete?: never;
@@ -1997,7 +1997,7 @@ export interface paths {
         };
         /**
          * Download an issued document as PDF
-         * @description Generates the PDF of a document issued by the signed-in doctor. The PDF has the unit header, the doctor with council, registry number and state, the patient name, the document content, the issue date and the verification code with the public verification address. A document with a valid digital signature comes out with the signature seal (holder, certificate, issuing CA and time, in a demo environment); without it, with a notice that there is no ICP-Brasil digital signature. Antimicrobial and special-control prescriptions come out in two copies, with the validity. The certificate ICD code only appears when the patient authorized it. A revoked document comes out with the revocation notice and the reason. The doctor texts stay exactly as they were written, with no automatic translation; only the PDF labels follow the request language. Each generated PDF is audited as `clinical_document.read`. A document from another doctor responds as nonexistent. Limit: 20 PDFs per minute per IP.
+         * @description Generates the PDF of a document issued by the signed-in doctor. The PDF has the unit header, the doctor with council, registry number and state, the patient name, the document content, the issue date and the verification code with the public verification address. A document with a valid digital signature comes out with the signature seal (holder, certificate, issuing CA and time, in a demo environment); without it, with a notice that there is no ICP-Brasil digital signature. Antimicrobial and special-control prescriptions come out in two copies, with the validity. The certificate ICD code only appears when the patient authorized it. A revoked document comes out with the revocation notice and the reason. The document is stored, signed and verified with the doctor texts exactly as they were written. Responses and PDFs show the labels and the free text (medication, dosage, instructions, quantity, notes and revocation reason) in the request language, with a machine translation when the text was written in another language; names, addresses and codes are never translated. Each generated PDF is audited as `clinical_document.read`. A document from another doctor responds as nonexistent. Limit: 20 PDFs per minute per IP.
          */
         get: operations["downloadDoctorClinicalDocumentPdf"];
         put?: never;
@@ -2037,7 +2037,7 @@ export interface paths {
         };
         /**
          * Download a medical document as PDF
-         * @description Generates the PDF of a document issued to the signed-in patient. The PDF has the unit header, the doctor with council, registry number and state, the patient name, the document content, the issue date and the verification code with the public verification address. A document with a valid digital signature comes out with the signature seal (holder, certificate, issuing CA and time, in a demo environment); without it, with a notice that there is no ICP-Brasil digital signature. Antimicrobial and special-control prescriptions come out in two copies, with the validity. The certificate ICD code only appears when the patient authorized it. A revoked document comes out with the revocation notice and the reason. The doctor texts stay exactly as they were written, with no automatic translation; only the PDF labels follow the request language. Each generated PDF is audited as `clinical_document.read`. A special-control prescription is only released after it is digitally signed, with the signature stored and the content intact (`SIGNATURE_PENDING`). A document from another person responds as nonexistent. Limit: 20 PDFs per minute per IP.
+         * @description Generates the PDF of a document issued to the signed-in patient. The PDF has the unit header, the doctor with council, registry number and state, the patient name, the document content, the issue date and the verification code with the public verification address. A document with a valid digital signature comes out with the signature seal (holder, certificate, issuing CA and time, in a demo environment); without it, with a notice that there is no ICP-Brasil digital signature. Antimicrobial and special-control prescriptions come out in two copies, with the validity. The certificate ICD code only appears when the patient authorized it. A revoked document comes out with the revocation notice and the reason. The document is stored, signed and verified with the doctor texts exactly as they were written. Responses and PDFs show the labels and the free text (medication, dosage, instructions, quantity, notes and revocation reason) in the request language, with a machine translation when the text was written in another language; names, addresses and codes are never translated. Each generated PDF is audited as `clinical_document.read`. A special-control prescription is only released after it is digitally signed, with the signature stored and the content intact (`SIGNATURE_PENDING`). A document from another person responds as nonexistent. Limit: 20 PDFs per minute per IP.
          */
         get: operations["downloadPatientClinicalDocumentPdf"];
         put?: never;
@@ -2973,7 +2973,7 @@ export interface components {
             entityType: string | null;
             /** @example 0190a5d2-7c1e-7b3a-9f4d-2e8b6c1a5f30 */
             entityId: string | null;
-            /** @description Details of the action, such as the changed fields. Never stores passwords or keys. */
+            /** @description Details of the action, such as the changed fields. Never stores passwords or keys. The `title` of a notice and the `name` of a catalog item are free text written by people. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original. */
             metadata: {
                 [key: string]: unknown;
             };
@@ -3571,13 +3571,13 @@ export interface components {
              */
             birthDate?: string;
             /**
-             * @description Language chosen for the interface, e-mails and exports: `pt` (Portuguese) or `en` (English).
+             * @description Language for the interface, e-mails, push notifications and exports: `pt` (Portuguese) or `en` (English). Send it with `localeChosen`.
              * @example en
              * @enum {string}
              */
             locale?: "pt" | "en";
             /**
-             * @description Whether `locale` was picked by the person (`true`) or detected from the system language (`false`). Meant to be sent together with `locale`.
+             * @description Whether the person picked `locale` by hand (`true`) or the client saved the system language automatically (`false`, the default when omitted). Only accepted together with `locale`.
              * @example true
              */
             localeChosen?: boolean;
@@ -3636,14 +3636,14 @@ export interface components {
             /** @example +5511987654321 */
             phone: string | null;
             /**
-             * @description Language chosen by the person: `pt` (Portuguese) or `en` (English). Null until they choose one; in that case e-mails and exports are in Portuguese.
+             * @description Language of the person: `pt` (Portuguese) or `en` (English). The client saves the system language on each sign-in until the person picks one by hand. Null while nothing was saved; e-mails then follow the language of the request that caused them, or Portuguese.
              * @example pt
              * @enum {string|null}
              */
             locale: "pt" | "en" | null;
             /**
-             * @description Whether `locale` was picked by the person (`true`) or detected from the system language (`false`). Only a chosen language is applied on every device.
-             * @example true
+             * @description Whether the person picked `locale` by hand. While false, the client replaces `locale` with the system language on each sign-in; once true, the choice sticks.
+             * @example false
              */
             localeChosen: boolean;
             /**
@@ -3930,7 +3930,6 @@ export interface components {
         };
         PushUnsubscribeRequest: {
             /**
-             * Format: uri
              * @description Endpoint of the subscription to remove; only subscriptions of the signed-in account are removed.
              * @example https://fcm.googleapis.com/fcm/send/abc123
              */
@@ -5900,7 +5899,7 @@ export interface components {
                      */
                     name: string;
                     /**
-                     * @description Number or text, such as `Negative`.
+                     * @description Number, or text such as `Negative`; text values follow the free-text rule. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original.
                      * @example 13.8
                      */
                     value: number | string;
@@ -5910,7 +5909,7 @@ export interface components {
                      */
                     unit: string | null;
                     /**
-                     * @description Reference range with the numbers written in the format of the request language (`12,0 a 16,0` in pt, `12.0 to 16.0` in en); texts that are not a numeric range come as the lab sent them.
+                     * @description Reference range with the numbers and the words of a numeric range written in the request language (`12,0 a 16,0` and `até 200` in pt, `12.0 to 16.0` and `up to 200` in en); texts that are not a numeric range, such as `Negative`, follow the free-text rule. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original.
                      * @example 12.0 to 16.0
                      */
                     referenceRange: string | null;
@@ -5937,7 +5936,7 @@ export interface components {
                     about: string | null;
                 }[] | null;
                 /**
-                 * @description Result report of the imaging exam; null for a lab exam.
+                 * @description Result report of the imaging exam; null for a lab exam. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original.
                  * @example null
                  */
                 report: string | null;
@@ -5956,7 +5955,7 @@ export interface components {
                     /** @example 48213 */
                     sizeBytes: number;
                     /**
-                     * @description Alternative text of the image.
+                     * @description Alternative text and caption of the image. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original.
                      * @example Demonstration illustration of a chest X-ray.
                      */
                     description: string;
@@ -5989,7 +5988,7 @@ export interface components {
                      */
                     name: string;
                     /**
-                     * @description Number or text, such as `Negative`.
+                     * @description Number, or text such as `Negative`; text values follow the free-text rule. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original.
                      * @example 13.8
                      */
                     value: number | string;
@@ -5999,7 +5998,7 @@ export interface components {
                      */
                     unit: string | null;
                     /**
-                     * @description Reference range with the numbers written in the format of the request language (`12,0 a 16,0` in pt, `12.0 to 16.0` in en); texts that are not a numeric range come as the lab sent them.
+                     * @description Reference range with the numbers and the words of a numeric range written in the request language (`12,0 a 16,0` and `até 200` in pt, `12.0 to 16.0` and `up to 200` in en); texts that are not a numeric range, such as `Negative`, follow the free-text rule. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original.
                      * @example 12.0 to 16.0
                      */
                     referenceRange: string | null;
@@ -6026,7 +6025,7 @@ export interface components {
                     about: string | null;
                 }[] | null;
                 /**
-                 * @description Result report of the imaging exam; null for a lab exam.
+                 * @description Result report of the imaging exam; null for a lab exam. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original.
                  * @example null
                  */
                 report: string | null;
@@ -6045,7 +6044,7 @@ export interface components {
                     /** @example 48213 */
                     sizeBytes: number;
                     /**
-                     * @description Alternative text of the image.
+                     * @description Alternative text and caption of the image. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original.
                      * @example Demonstration illustration of a chest X-ray.
                      */
                     description: string;
@@ -7486,7 +7485,7 @@ export interface components {
         };
         RevokeClinicalDocumentRequest: {
             /**
-             * @description Reason for the revocation, stored as written and shown to the patient.
+             * @description Reason for the revocation, stored as written and shown to the patient in the patient language.
              * @example Dose prescribed with a typing error.
              */
             reason: string;
@@ -7499,7 +7498,7 @@ export interface components {
             /** @example DOC-7F3K2Q */
             verificationCode: string;
             /**
-             * @description Interface language of the issuer; the text stays as it was written.
+             * @description Interface language of the issuer. The stored text, the signature and the verification keep what the doctor wrote; responses and PDFs show the free text in the reader language.
              * @enum {string}
              */
             locale: "pt" | "en";
@@ -7507,7 +7506,7 @@ export interface components {
             issuedAt: string;
             /** Format: date-time */
             revokedAt: string | null;
-            /** @description Reason for the revocation, as the doctor wrote it. */
+            /** @description Reason for the revocation written by the doctor. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original. */
             revokeReason: string | null;
             /**
              * Format: date-time
@@ -7534,9 +7533,13 @@ export interface components {
                 /** @enum {string} */
                 type: "simple" | "antimicrobial" | "special_control";
                 items: {
+                    /** @description Medication as prescribed. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original. */
                     medication: string;
+                    /** @description Dosage. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original. */
                     dosage: string;
+                    /** @description Instructions. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original. */
                     instructions: string | null;
+                    /** @description Quantity. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original. */
                     quantity: string | null;
                     days?: number;
                 }[];
@@ -7559,7 +7562,7 @@ export interface components {
             /** @example DOC-7F3K2Q */
             verificationCode: string;
             /**
-             * @description Interface language of the issuer; the text stays as it was written.
+             * @description Interface language of the issuer. The stored text, the signature and the verification keep what the doctor wrote; responses and PDFs show the free text in the reader language.
              * @enum {string}
              */
             locale: "pt" | "en";
@@ -7567,7 +7570,7 @@ export interface components {
             issuedAt: string;
             /** Format: date-time */
             revokedAt: string | null;
-            /** @description Reason for the revocation, as the doctor wrote it. */
+            /** @description Reason for the revocation written by the doctor. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original. */
             revokeReason: string | null;
             /**
              * Format: date-time
@@ -7597,6 +7600,7 @@ export interface components {
                 includeCid: boolean;
                 /** @description Only present when the patient authorized it. */
                 cid: string | null;
+                /** @description Doctor note. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original. */
                 note: string | null;
             };
         } | {
@@ -7607,7 +7611,7 @@ export interface components {
             /** @example DOC-7F3K2Q */
             verificationCode: string;
             /**
-             * @description Interface language of the issuer; the text stays as it was written.
+             * @description Interface language of the issuer. The stored text, the signature and the verification keep what the doctor wrote; responses and PDFs show the free text in the reader language.
              * @enum {string}
              */
             locale: "pt" | "en";
@@ -7615,7 +7619,7 @@ export interface components {
             issuedAt: string;
             /** Format: date-time */
             revokedAt: string | null;
-            /** @description Reason for the revocation, as the doctor wrote it. */
+            /** @description Reason for the revocation written by the doctor. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original. */
             revokeReason: string | null;
             /**
              * Format: date-time
@@ -7643,6 +7647,7 @@ export interface components {
                 startsAt: string;
                 /** Format: date-time */
                 endsAt: string;
+                /** @description Doctor note. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original. */
                 note: string | null;
             };
         };
@@ -8697,7 +8702,10 @@ export interface components {
             id: string;
             /** @example Losartan */
             name: string;
-            /** @example 50 mg */
+            /**
+             * @description Dose. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original.
+             * @example 50 mg
+             */
             dose: string | null;
             /** @description Frequency and way of use. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original. */
             instructions: string | null;
@@ -9388,13 +9396,14 @@ export interface components {
              */
             author: "user" | "model";
             /**
-             * @description Text in simple markdown, without links; may be empty when the message only carries cards.
+             * @description Text in simple markdown, without links; may be empty when the message only carries cards. The user's own messages and the assistant's replies are stored as written; when the conversation is opened in another language, they follow the free-text rule. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original.
              * @example You have an appointment tomorrow at 2:00 PM.
              */
             text: string;
+            /** @description Cards of the reply. Their visible texts (titles, labels, values, table cells, prompts) follow the free-text rule; keys, identifiers, screens and numbers never change. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original. */
             cards: components["schemas"]["AssistantCard"][];
             /**
-             * @description Up to 3 suggested replies for the user to tap.
+             * @description Up to 3 suggested replies for the user to tap. Returned in the request language (`Accept-Language`): text written in another language arrives with a machine translation made on the server itself (a reviewed translation wins over the machine one) or, if no translation is available, in the original.
              * @example [
              *       "Reschedule"
              *     ]
@@ -19002,7 +19011,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["PushSubscriptionRequest"];
             };
@@ -19090,7 +19099,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["PushUnsubscribeRequest"];
             };
