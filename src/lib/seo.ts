@@ -6,6 +6,7 @@ import {
   publicPageOf,
   ROBOTS_BLOCKED,
   ROBOTS_INDEXABLE,
+  shareImageUrl,
 } from '@config/site';
 import { LANGUAGES, type Language } from '@lib/i18n';
 
@@ -66,6 +67,8 @@ export function applyPageSeo({ title, description, imageAlt, path, index, langua
   setMeta('property', 'og:description', description);
   setMeta('name', 'twitter:title', title);
   setMeta('name', 'twitter:description', description);
+  setMeta('property', 'og:image', shareImageUrl(language));
+  setMeta('name', 'twitter:image', shareImageUrl(language));
   setMeta('property', 'og:image:alt', imageAlt);
   setMeta('name', 'twitter:image:alt', imageAlt);
   const url = pageUrl(path);

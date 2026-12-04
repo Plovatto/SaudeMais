@@ -20,4 +20,20 @@ describe('how it works', () => {
         .map((step) => within(step).getByRole('heading', { level: 3 }).textContent),
     ).toEqual(['Crie sua conta', 'Marque sua consulta', 'Acompanhe tudo']);
   });
+
+  it('keeps the plain sentence as the heading name around the accent words', () => {
+    render(<HowItWorks />);
+
+    const heading = screen.getByRole('heading', { level: 2, name: 'Comece em três passos.' });
+    expect(heading.querySelector('[data-lp-accent]')).toHaveTextContent('três passos.');
+  });
+
+  it('keeps the step numbers out of the accessibility tree', () => {
+    render(<HowItWorks />);
+
+    const list = screen.getByRole('list');
+    expect(list.querySelectorAll('[data-lp-node]')).toHaveLength(3);
+    for (const node of list.querySelectorAll('[data-lp-node]'))
+      expect(node.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
 });

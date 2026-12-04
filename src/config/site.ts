@@ -141,6 +141,9 @@ export const localizedPagePath = (page: PublicPage, language: Language) =>
 
 export const pageUrl = (path: string) => `${SITE_URL}${path}`;
 
+export const shareImageUrl = (language: Language) =>
+  pageUrl(language === DEFAULT_LANGUAGE ? '/og.jpg' : `/og-${language}.jpg`);
+
 export const ogLocale = (language: Language) => INTL_LOCALE[language].replace('-', '_');
 
 export function pageTitle(title: string | undefined): string {

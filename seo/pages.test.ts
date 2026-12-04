@@ -51,6 +51,14 @@ describe('seo pages', () => {
     expect(head).toContain('<script type="application/ld+json">');
   });
 
+  it('shares the preview image of each language', () => {
+    const english = renderHead(home, 'en');
+
+    expect(english).toContain(`<meta property="og:image" content="${SITE_URL}/og-en.jpg" />`);
+    expect(english).toContain(`<meta name="twitter:image" content="${SITE_URL}/og-en.jpg" />`);
+    expect(renderHead(home, 'pt')).toContain(`<meta name="twitter:image" content="${SITE_URL}/og.jpg" />`);
+  });
+
   it('links both languages and points x-default to Portuguese', () => {
     for (const language of ['pt', 'en'] as const) {
       const head = renderHead(signUp, language);

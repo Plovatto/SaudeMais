@@ -1,7 +1,5 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
-import { HOME_PAGE, publicPageOf } from '@config/site';
 import { cx } from '@lib/cx';
-import { sessionToken } from '@lib/auth/session';
 import { useSession } from '@lib/auth/useSession';
 import { motionReduced } from '@lib/motion';
 import { readSessionFlag, setSessionFlag } from '@lib/session-flag';
@@ -19,9 +17,6 @@ let seen = false;
 
 const alreadySeen = () => seen || readSessionFlag(SPLASH_FLAG);
 
-const visitorAtHome = () =>
-  sessionToken() === null && publicPageOf(window.location.pathname)?.page.key === HOME_PAGE.key;
-
 const markSeen = () => {
   seen = true;
   setSessionFlag(SPLASH_FLAG);
@@ -30,7 +25,7 @@ const markSeen = () => {
 const LEAVE_ON = ['keydown', 'pointerdown'] as const;
 
 export function SplashGate({ children }: { children: ReactNode }) {
-  const [phase, setPhase] = useState<Phase>(() => (alreadySeen() || visitorAtHome() ? 'done' : 'show'));
+  const [phase, setPhase] = useState<Phase>(() => (alreadySeen() ? 'done' : 'show'));
   const loading = useSession().status === 'loading';
   const blocking = phase === 'show' && loading;
 

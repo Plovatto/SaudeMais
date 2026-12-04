@@ -29,7 +29,6 @@ export function PhoneFrame({ children, className }: PhoneFrameProps) {
         <span className="absolute top-2.5 left-1/2 z-10 h-6 w-[31%] -translate-x-1/2 rounded-full bg-black" />
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
         <span className="bg-text/70 absolute bottom-1.5 left-1/2 z-10 h-1 w-[34%] -translate-x-1/2 rounded-full" />
-        <span data-spotlight className="pointer-events-none absolute inset-0 z-20" />
       </div>
     </div>
   );
