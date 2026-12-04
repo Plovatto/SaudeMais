@@ -1,24 +1,21 @@
-import { pathLanguage } from '@config/site';
-import { DEFAULT_LANGUAGE, isLanguage, resolvePreferredLanguage, type Language } from './language';
+import { addressLanguage } from '@config/site';
+import { isCrawler } from './crawler';
+import { isLanguage, resolvePreferredLanguage, type Language } from './language';
 
-export const LANGUAGE_STORAGE_KEY = 'saudemais:v1:language';
+export const LANGUAGE_CHOICE_KEY = 'saudemais:v1:language-choice';
 
-export function readStoredLanguage(): string | null {
+export function storedLanguageChoice(): Language | undefined {
   try {
-    return localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    const stored = localStorage.getItem(LANGUAGE_CHOICE_KEY);
+    return isLanguage(stored) ? stored : undefined;
   } catch {
-    return null;
+    return undefined;
   }
 }
 
-export function storedLanguagePreference(): Language | undefined {
-  const stored = readStoredLanguage();
-  return isLanguage(stored) ? stored : undefined;
-}
-
-export function storeLanguage(language: Language): void {
+export function storeLanguageChoice(language: Language): void {
   try {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    localStorage.setItem(LANGUAGE_CHOICE_KEY, language);
   } catch {
     return;
   }
@@ -29,11 +26,9 @@ export function systemLanguages(): readonly string[] {
   return navigator.languages.length > 0 ? navigator.languages : [navigator.language];
 }
 
-const isBareRoot = () => typeof location !== 'undefined' && location.pathname === '/';
+export const systemLanguage = (): Language => resolvePreferredLanguage(null, systemLanguages());
 
 export function detectLanguage(): Language {
-  const fromPath = typeof location === 'undefined' ? undefined : pathLanguage(location.pathname);
-  if (fromPath) return fromPath;
-  if (isBareRoot()) return storedLanguagePreference() ?? DEFAULT_LANGUAGE;
-  return resolvePreferredLanguage(readStoredLanguage(), systemLanguages());
+  if (typeof location !== 'undefined' && isCrawler()) return addressLanguage(location.pathname);
+  return storedLanguageChoice() ?? systemLanguage();
 }

@@ -16,7 +16,7 @@ import { mockFetch, renderApp, signIn, TEST_TOKEN } from '@/test/render-app';
 import { PAGE_TITLE_ID } from '@components/layout/PageTitle';
 import { loadAuthFeature } from '@features/auth/load-auth-feature';
 import { SESSION_STORAGE_KEY } from '@lib/auth/token-store';
-import { i18n, initI18n, LANGUAGE_STORAGE_KEY } from '@lib/i18n';
+import { i18n, initI18n, LANGUAGE_CHOICE_KEY } from '@lib/i18n';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
 
 const TITLE = 'Toda a sua saúde em um só lugar.';
@@ -98,6 +98,7 @@ describe('landing route', () => {
   });
 
   it('shows the English landing at /en/', async () => {
+    await initI18n('en');
     renderAt('/en/');
 
     expect(
@@ -140,19 +141,35 @@ describe('landing route', () => {
 });
 
 describe('landing language', () => {
-  it('redirects the root to /en/ on first load when English is the stored preference', async () => {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+  const systemIs = (...languages: string[]) =>
+    vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(languages);
+
+  const englishHeading = () =>
+    screen.findByRole('heading', { level: 1, name: 'All your health in one place.' });
+
+  it('redirects the root to /en/ on first load when the system is in English', async () => {
+    systemIs('en-US');
+    await initI18n('en');
     window.history.replaceState(null, '', '/');
     const { router } = renderAt('/');
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/en/'));
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'All your health in one place.' }),
-    ).toBeInTheDocument();
+    expect(await englishHeading()).toBeInTheDocument();
+    expect(localStorage.getItem(LANGUAGE_CHOICE_KEY)).toBeNull();
+  });
+
+  it('redirects the root to /en/ when English is the manual choice', async () => {
+    systemIs('pt-BR');
+    localStorage.setItem(LANGUAGE_CHOICE_KEY, 'en');
+    await initI18n('en');
+    const { router } = renderAt('/');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/en/'));
+    expect(await englishHeading()).toBeInTheDocument();
   });
 
   it('keeps the query when redirecting the root to /en/', async () => {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+    await initI18n('en');
     const { router } = renderAt('/?source=pwa');
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/en/'));
@@ -160,7 +177,7 @@ describe('landing language', () => {
   });
 
   it('keeps the section anchor when redirecting the root to /en/', async () => {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+    await initI18n('en');
     window.history.replaceState(null, '', '/#faq');
     const { router } = renderAt('/#faq');
 
@@ -168,22 +185,39 @@ describe('landing language', () => {
     expect(router.state.location.hash).toBe('#faq');
   });
 
-  it('keeps the Portuguese landing when there is no stored preference', async () => {
-    vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['en-US']);
+  it('keeps the Portuguese landing when the system is in Portuguese', async () => {
+    systemIs('pt-BR');
     const { router } = renderAt('/');
 
     expect(await landingHeading()).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
   });
 
-  it('does not send the English landing to Portuguese', async () => {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'pt');
+  it('sends the English landing to Portuguese when the system is in Portuguese', async () => {
+    systemIs('pt-BR');
     const { router } = renderAt('/en/');
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'All your health in one place.' }),
-    ).toBeInTheDocument();
+    expect(await landingHeading()).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/');
+    expect(localStorage.getItem(LANGUAGE_CHOICE_KEY)).toBeNull();
+  });
+
+  it('keeps the English landing when the system is in English', async () => {
+    systemIs('en-US');
+    await initI18n('en');
+    const { router } = renderAt('/en/');
+
+    expect(await englishHeading()).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/en/');
+  });
+
+  it('keeps the Portuguese landing when Portuguese is the manual choice over an English system', async () => {
+    systemIs('en-US');
+    localStorage.setItem(LANGUAGE_CHOICE_KEY, 'pt');
+    const { router } = renderAt('/en/');
+
+    expect(await landingHeading()).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/');
   });
 });
 
@@ -370,6 +404,7 @@ describe('landing footer', () => {
   });
 
   it('points the legal and account links at the English pages', async () => {
+    await initI18n('en');
     renderAt('/en/');
     await screen.findByRole('heading', { level: 1, name: 'All your health in one place.' });
 

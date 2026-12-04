@@ -1,26 +1,15 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
-import { canonicalPath, localizedPath, pathLanguage, publicPageOf, publicPageTitle } from '@config/site';
-import { useSessionToken } from '@lib/auth/useSession';
+import { canonicalPath, localizedPath, publicPageOf, publicPageTitle } from '@config/site';
 import { useThemeColorSync } from '@hooks/useThemeColorSync';
-import { changeLanguage, currentLanguage, onLanguageChange, type Language } from '@lib/i18n';
+import { currentLanguage, onLanguageChange, type Language } from '@lib/i18n';
 import { applyPageSeo } from '@lib/seo';
 import { ConsentBanner } from './ConsentBanner';
 import { PAGE_TITLE_ID } from './PageTitle';
 import { pageTitle, useRouteHandle } from './route-handle';
 import { LogoBadge, SplashScreen } from './SplashScreen';
 import { authBackdrop } from './auth-backdrop';
-
-function usePageLanguage(): void {
-  const { pathname } = useLocation();
-  const language = pathLanguage(pathname);
-  const anonymous = useSessionToken() === null;
-
-  useEffect(() => {
-    if (language && anonymous) void changeLanguage(language);
-  }, [language, anonymous]);
-}
 
 function useLanguageAddress(): void {
   const location = useLocation();
@@ -65,7 +54,6 @@ function useRouteAnnouncement(): void {
 
 export function RootRoute() {
   const { surface } = useRouteHandle();
-  usePageLanguage();
   useThemeColorSync(surface === 'brand' || surface === 'landing');
   useLanguageAddress();
   useRouteAnnouncement();

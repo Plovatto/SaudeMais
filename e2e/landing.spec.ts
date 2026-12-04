@@ -7,12 +7,14 @@ const REVEAL_PROJECT = 'chromium-desktop';
 
 const COPY = {
   pt: {
+    locale: 'pt-BR',
     path: '',
     title: 'Toda a sua saúde em um só lugar.',
     signUp: { name: 'Criar conta', url: /\/cadastro$/ },
     signIn: { name: 'Entrar', url: /\/login$/ },
   },
   en: {
+    locale: 'en-US',
     path: 'en/',
     title: 'All your health in one place.',
     signUp: { name: 'Create account', url: /\/en\/sign-up$/ },
@@ -78,6 +80,8 @@ function watchConsole(page: Page) {
 
 for (const [language, copy] of Object.entries(COPY)) {
   test.describe(`landing in ${language}`, () => {
+    test.use({ locale: copy.locale });
+
     test('a visitor sees the headline and the sign-up and sign-in links lead to the right pages', async ({
       page,
     }) => {
