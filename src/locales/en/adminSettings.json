@@ -51,7 +51,9 @@
     "announcementBody": "Write the message (up to 500 characters).",
     "audience": "Choose at least one role.",
     "endAfterNow": "The end must be after now.",
-    "endAfterStart": "The end must be after the start."
+    "endAfterStart": "The end must be after the start.",
+    "appointmentLimitAboveBookings": "The appointment limit cannot exceed the booking limit.",
+    "examLimitAboveBookings": "The exam limit cannot exceed the booking limit."
   },
   "catalog": {
     "name": "Name",

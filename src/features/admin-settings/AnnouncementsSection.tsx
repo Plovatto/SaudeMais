@@ -125,7 +125,7 @@ function AnnouncementForm({
   const { t } = useTranslation(['adminSettings', 'common']);
   const translation = useContentTranslations(announcement);
   const form = useCatalogForm({
-    schema: announcementSchema,
+    schema: announcementSchema(localOf(announcement?.endsAt)),
     defaultValues: valuesOf(announcement, translation),
     fields: [
       'title',
