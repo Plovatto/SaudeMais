@@ -30,7 +30,7 @@ import { SignatureVerdict } from './SignatureVerdict';
 
 export const CODE_PARAM = 'codigo';
 
-const CODE_PATTERN = /^DOC-[0-9A-HJKMNP-TV-Z]{6}$/;
+const CODE_PATTERN = /^DOC-(?:[0-9A-HJKMNP-TV-Z]{6}|[0-9A-HJKMNP-TV-Z]{10})$/;
 
 const normalize = (value: string) => value.trim().toUpperCase();
 
@@ -206,7 +206,7 @@ export function VerifyDocumentPage() {
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
-              maxLength={12}
+              maxLength={14}
               className="tabular-nums [&_input:not(:placeholder-shown)]:uppercase"
               error={formState.errors.code?.message}
               {...register('code')}

@@ -138,4 +138,39 @@ describe('VerifyDocumentPage', { timeout: 15_000 }, () => {
     expect(await screen.findByRole('heading', { name: 'Valid document' })).toBeVisible();
     await waitFor(() => expect(paths).toContain('/api/documents/verify/DOC-7F3K2Q'));
   });
+
+  it('accepts the 10-character codes of new documents', async () => {
+    await act(() => i18n.changeLanguage('en'));
+    const paths = serve({ status: 200, body: verification('valid') });
+    const { user } = renderApp('/en/verify');
+
+    await user.type(await screen.findByLabelText(/Verification code/), 'doc-7f3k2q8g4m');
+    await user.click(screen.getByRole('button', { name: 'Verify' }));
+
+    expect(await screen.findByRole('heading', { name: 'Valid document' })).toBeVisible();
+    await waitFor(() => expect(paths).toContain('/api/documents/verify/DOC-7F3K2Q8G4M'));
+  });
+
+  it.each(['DOC-7F3K2', 'DOC-7F3K2Q8', 'DOC-7F3K2Q8G4', 'DOC-7F3K2I'])(
+    'rejects the code %s without asking the API',
+    async (code) => {
+      await act(() => i18n.changeLanguage('en'));
+      const paths = serve({ status: 200, body: verification('valid') });
+      const { user } = renderApp('/en/verify');
+
+      await user.type(await screen.findByLabelText(/Verification code/), code);
+      await user.click(screen.getByRole('button', { name: 'Verify' }));
+
+      expect(await screen.findByText('Use the format DOC-XXXXXX.')).toBeVisible();
+      expect(paths.some((path) => path.startsWith('/api/documents/verify/'))).toBe(false);
+    },
+  );
+
+  it('does not ask the API for a linked code longer than 10 characters', async () => {
+    const paths = serve({ status: 200, body: verification('valid') });
+    renderApp('/verificar?codigo=DOC-7F3K2Q8G4M2');
+
+    expect(await screen.findByLabelText(/Código de verificação/)).toBeVisible();
+    expect(paths.some((path) => path.startsWith('/api/documents/verify/'))).toBe(false);
+  });
 });
