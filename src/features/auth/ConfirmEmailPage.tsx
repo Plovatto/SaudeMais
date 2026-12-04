@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormAlert, Spinner, SuccessCheck, useToast } from '@components/ui';
 import { ApiError } from '@lib/api/api-error';
+import { useSessionToken } from '@lib/auth/useSession';
+import { useSignOut } from '@lib/auth/useSignOut';
 import { errorMessage, messageFor } from '@lib/messages/errors';
 import { verifyEmail } from './auth-api';
 import { AuthFooterLink, AuthLink } from './AuthFooterLink';
@@ -12,14 +14,25 @@ import { useSignIn } from './useSignIn';
 
 const INVALID_CODE = 'INVALID_VERIFICATION_TOKEN';
 
-type Status = { kind: 'verifying' } | { kind: 'invalid' } | { kind: 'failed'; message: string };
+type Status =
+  | { kind: 'verifying' }
+  | { kind: 'invalid' }
+  | { kind: 'switch' }
+  | { kind: 'failed'; message: string };
+
+function initialStatus(token: string | null, hasSession: boolean): Status {
+  if (!token) return { kind: 'invalid' };
+  return hasSession ? { kind: 'switch' } : { kind: 'verifying' };
+}
 
 export function ConfirmEmailPage() {
   const { t } = useTranslation(['auth', 'common', 'nav']);
   const token = useHashToken();
   const { show } = useToast();
   const { done, signIn } = useSignIn();
-  const [status, setStatus] = useState<Status>(token ? { kind: 'verifying' } : { kind: 'invalid' });
+  const signOut = useSignOut();
+  const sessionToken = useSessionToken();
+  const [status, setStatus] = useState<Status>(() => initialStatus(token, sessionToken !== null));
   const started = useRef(false);
 
   const verify = useCallback(async () => {
@@ -37,14 +50,15 @@ export function ConfirmEmailPage() {
   }, [token, signIn, show, t]);
 
   useEffect(() => {
-    if (started.current) return;
+    if (started.current || status.kind !== 'verifying') return;
     started.current = true;
     void verify();
-  }, [verify]);
+  }, [verify, status.kind]);
 
-  const retry = () => {
+  const retry = async () => {
     setStatus({ kind: 'verifying' });
-    void verify();
+    if (status.kind === 'switch') await signOut({ redirect: false });
+    await verify();
   };
 
   return (
@@ -65,17 +79,23 @@ export function ConfirmEmailPage() {
           )}
         </div>
       )}
-      {status.kind === 'failed' && (
+      {(status.kind === 'failed' || status.kind === 'switch') && (
         <form
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
-            retry();
+            void retry();
           }}
           className="flex flex-col gap-5"
         >
-          <FormAlert>{status.message}</FormAlert>
-          <AuthSubmit>{t('common:actions.retry')}</AuthSubmit>
+          {status.kind === 'switch' ? (
+            <FormAlert tone="warning" role="note">
+              {t('confirm.switchNotice')}
+            </FormAlert>
+          ) : (
+            <FormAlert>{status.message}</FormAlert>
+          )}
+          <AuthSubmit>{status.kind === 'switch' ? t('confirm.switchAction') : t('common:actions.retry')}</AuthSubmit>
         </form>
       )}
       {status.kind === 'invalid' && (
