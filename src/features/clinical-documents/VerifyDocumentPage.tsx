@@ -229,7 +229,7 @@ export function VerifyDocumentPage() {
               <ResultCard outcome={state} verification={data} />
             )}
             {state === 'error' && (
-              <QueryError error={verification.error} onRetry={() => void verification.refetch()} />
+              <QueryError query={verification} />
             )}
           </Swap>
         </div>

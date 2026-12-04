@@ -99,7 +99,7 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
         }
       >
         {list.isError && !shown ? (
-          <QueryError error={list.error} onRetry={() => void list.refetch()} padded />
+          <QueryError query={list} padded />
         ) : shown && shown.length > 0 ? (
           <AnimatedList
             key={page}

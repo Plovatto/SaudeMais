@@ -85,7 +85,7 @@ export function PatientChartPage() {
           </Card>
         ) : view === 'error' ? (
           <Card>
-            <QueryError error={summary.error} onRetry={() => void summary.refetch()} />
+            <QueryError query={summary} />
           </Card>
         ) : (
           <div data-cascade className="flex flex-col gap-4 lg:gap-5">

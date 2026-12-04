@@ -126,7 +126,7 @@ export function PatientContextPanel({ patientId }: { patientId: string }) {
         {query.data ? (
           <SummarySections summary={query.data} />
         ) : query.isError ? (
-          <QueryError error={query.error} onRetry={() => void query.refetch()} />
+          <QueryError query={query} />
         ) : (
           <div className="flex flex-col gap-2">
             <Skeleton className="h-4 w-24" />

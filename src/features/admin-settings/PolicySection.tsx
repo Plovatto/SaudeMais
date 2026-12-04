@@ -157,7 +157,7 @@ export function PolicySection({ policy: { query, form } }: { policy: PolicySetti
     <SettingsCard id={POLICY_CARD_ID} title={t('policy.groups.booking')} flush={false}>
       {query.isPending && <Skeleton className="h-80" />}
       {query.isError && (
-        <QueryError error={query.error} messages={catalogMessages} onRetry={() => void query.refetch()} />
+        <QueryError query={query} messages={catalogMessages} />
       )}
     </SettingsCard>
   ) : (

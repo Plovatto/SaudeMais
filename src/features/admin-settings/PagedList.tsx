@@ -30,7 +30,7 @@ export function PagedList<T>({ param, label, queryKey, load, messages, children 
       <Swap state={query.isPending ? 'loading' : query.isError ? 'error' : 'ready'}>
         {query.isPending && <ListSkeleton />}
         {query.isError && (
-          <QueryError padded error={query.error} messages={messages} onRetry={() => void query.refetch()} />
+          <QueryError padded query={query} messages={messages} />
         )}
         {query.data && !outOfRange && (
           <Swap state={shownPage} sequential>

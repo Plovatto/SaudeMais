@@ -135,7 +135,7 @@ export function DocumentList({ query, viewer, page, onPageChange, empty, actions
     <Loaded when={!query.isPending} fallback={<ListSkeleton />}>
       <Swap state={view} sequential>
         {view === 'error' && query.isError && (
-          <QueryError error={query.error} onRetry={() => void query.refetch()} />
+          <QueryError query={query} />
         )}
         {view === 'empty' && <ListMessage>{empty}</ListMessage>}
         {view === 'list' && data && (

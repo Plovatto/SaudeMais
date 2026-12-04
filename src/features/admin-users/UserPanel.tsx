@@ -74,9 +74,8 @@ export function UserPanel({ fallbackFocus }: UserPanelProps) {
               {query.isError && (
                 <DrawerBody>
                   <QueryError
-                    error={query.error}
+                    query={query}
                     messages={userMessages}
-                    onRetry={() => void query.refetch()}
                   />
                 </DrawerBody>
               )}

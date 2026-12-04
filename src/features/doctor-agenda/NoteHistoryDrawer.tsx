@@ -89,7 +89,7 @@ function HistoryContent({ appointmentId }: { appointmentId: string }) {
         {query.data ? (
           <HistoryBody history={query.data} />
         ) : query.isError ? (
-          <QueryError error={query.error} onRetry={() => void query.refetch()} />
+          <QueryError query={query} />
         ) : (
           <div className="flex flex-col gap-2.5">
             <span className="sr-only">{t('history.loading')}</span>

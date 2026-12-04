@@ -155,7 +155,7 @@ export function ClinicalSummaryTab({ patientId, summary }: ClinicalSummaryTabPro
         </div>
       ) : summary.isError ? (
         <Card>
-          <QueryError error={summary.error} onRetry={() => void summary.refetch()} />
+          <QueryError query={summary} />
         </Card>
       ) : (
         <SummarySkeleton />

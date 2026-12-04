@@ -143,7 +143,7 @@ export function VisitRecordPanel({ appointment }: { appointment: DoctorAppointme
         {record ? (
           <RecordBody record={record} />
         ) : query.isError ? (
-          <QueryError error={query.error} onRetry={() => void query.refetch()} />
+          <QueryError query={query} />
         ) : (
           <RecordSkeleton />
         )}

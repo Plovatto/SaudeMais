@@ -62,7 +62,7 @@ export function ConsentsSection() {
             ))}
           </ul>
         ) : query.isError ? (
-          <QueryError error={query.error} onRetry={() => void query.refetch()} />
+          <QueryError query={query} />
         ) : (
           <Skeleton className="h-28" />
         )}

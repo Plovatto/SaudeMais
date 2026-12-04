@@ -117,9 +117,8 @@ function HolidaysPanel({ onDone }: { onDone: () => void }) {
             {holidays.isError ? (
               <QueryError
                 padded
-                error={holidays.error}
+                query={holidays}
                 messages={closureMessages}
-                onRetry={() => void holidays.refetch()}
               />
             ) : holidays.data ? (
               <AnimatedList

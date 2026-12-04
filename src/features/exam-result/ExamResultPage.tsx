@@ -85,7 +85,7 @@ export function ExamResultPage() {
             />
           )}
           {result.isError && !missing && (
-            <QueryError error={result.error} onRetry={() => void result.refetch()} />
+            <QueryError query={result} />
           )}
         </Swap>
       </PageColumn>

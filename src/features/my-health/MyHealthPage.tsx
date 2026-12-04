@@ -54,7 +54,7 @@ export function MyHealthPage() {
           </div>
         ) : query.isError ? (
           <Card>
-            <QueryError error={query.error} onRetry={() => void query.refetch()} />
+            <QueryError query={query} />
           </Card>
         ) : (
           <div className="grid gap-4 lg:grid-cols-2 lg:gap-5" aria-hidden>

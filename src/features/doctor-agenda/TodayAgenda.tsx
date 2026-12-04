@@ -52,7 +52,7 @@ export function TodayAgenda({ query, now }: TodayAgendaProps) {
       <Loaded when={!query.isPending} fallback={<ListSkeleton />} className="flex flex-1 flex-col">
         <Swap state={query.isError && !items ? 'error' : items?.length === 0 ? 'empty' : 'list'}>
           {query.isError && !items && (
-            <QueryError padded error={query.error} onRetry={() => void query.refetch()} />
+            <QueryError padded query={query} />
           )}
           {items?.length === 0 && (
             <ListPlaceholder pending={false} message={t('today.empty')} icon={<LuCalendarCheck />} />

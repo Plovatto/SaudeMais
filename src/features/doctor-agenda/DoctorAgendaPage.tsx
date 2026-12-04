@@ -265,7 +265,7 @@ export function DoctorAgendaPage() {
                       }
                     >
                       {week.isError && !week.data && (
-                        <QueryError padded error={week.error} onRetry={() => void week.refetch()} />
+                        <QueryError padded query={week} />
                       )}
                       {dayItems?.length === 0 && (
                         <EmptyState

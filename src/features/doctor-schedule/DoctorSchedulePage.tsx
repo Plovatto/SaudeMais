@@ -225,9 +225,8 @@ export function DoctorSchedulePage() {
           )}
           {schedule.isError && (
             <QueryError
-              error={schedule.error}
+              query={schedule}
               messages={{ NOT_FOUND: t('notFound') }}
-              onRetry={() => void schedule.refetch()}
             />
           )}
         </>

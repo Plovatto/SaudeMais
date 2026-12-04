@@ -158,9 +158,8 @@ export function OffersSection() {
         {(query) => (
           <QueryError
             padded
-            error={query.error}
+            query={query}
             messages={catalogMessages}
-            onRetry={() => void query.refetch()}
           />
         )}
       </Reveal>
