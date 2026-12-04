@@ -40,7 +40,7 @@ jobs:
     env:
       VITE_API_URL: http://localhost:3001
       ADMIN_EMAIL: admin@e2e.test
-      API_REF: ${{ inputs.api_ref || 'f8f047531cf815bcfdf450314573b05199e9bf73' }}
+      API_REF: ${{ inputs.api_ref || '4f21feb40209849de741d661245cd97f64e57ac2' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
