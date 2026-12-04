@@ -77,7 +77,9 @@ describe.each([
     const colors = {
       ...base,
       ...block(roleBlock(LIGHT, role)),
-      ...(theme === DARK ? block(roleBlock(DARK, role)) : {}),
+      ...(theme === DARK
+        ? { ...block(roleBlock(DARK, role)), ...block(`[data-role='${role}'] [data-theme='dark']`) }
+        : {}),
     };
 
     it.each(['role-strong', 'role-strong-hover'])('reaches 4.5:1 for text on %s', (token) => {
