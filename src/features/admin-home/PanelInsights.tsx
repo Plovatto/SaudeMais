@@ -168,7 +168,7 @@ export function PanelInsights({ period }: { period: Period }) {
     <Swap state={state}>
       {query.isError ? (
         <Card>
-          <QueryError error={query.error} onRetry={() => void query.refetch()} />
+          <QueryError query={query} />
         </Card>
       ) : (
         <div aria-busy={query.isPending} className={cx(PANEL_GRID, 'items-stretch')}>

@@ -170,11 +170,7 @@ export function AdminReportsPage() {
                     <ReportSummary
                       report={data}
                       insights={insights.data}
-                      insightsError={
-                        insights.isError ? (
-                          <QueryError error={insights.error} onRetry={() => void insights.refetch()} />
-                        ) : undefined
-                      }
+                      insightsError={insights.isError ? <QueryError query={insights} /> : undefined}
                       className={panelSpan.full}
                     />
                     <SeriesCard report={data} className={panelSpan.full} />
@@ -186,7 +182,7 @@ export function AdminReportsPage() {
                   <Swap state={operations.isError ? 'error' : 'ready'}>
                     {operations.isError ? (
                       <Card>
-                        <QueryError error={operations.error} onRetry={() => void operations.refetch()} />
+                        <QueryError query={operations} />
                       </Card>
                     ) : (
                       <OperationsTables operations={operations.data} />

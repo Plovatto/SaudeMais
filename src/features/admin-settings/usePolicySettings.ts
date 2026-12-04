@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { policyApi, type Policy } from '@lib/api/catalog-api';
 import { queryKeys } from '@lib/query-keys';
-import { policyApi, type Policy } from './settings-api';
 import { policySchema, type PolicyValues } from './settings-schemas';
 import { useCatalogForm } from './useCatalogForm';
 

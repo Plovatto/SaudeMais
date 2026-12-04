@@ -6,7 +6,8 @@ import { Button, Drawer } from '@components/ui';
 import { usePresence } from '@hooks/usePresence';
 import { MOTION_MS } from '@lib/motion';
 import { queryKeys } from '@lib/query-keys';
-import { clinicalApi, type ClinicalSummary } from './clinical-api';
+import type { ClinicalSummary } from '@components/clinical-lists/clinical-lookup-api';
+import { clinicalApi } from './clinical-api';
 
 export interface AllergyManagerProps {
   patientId: string;

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch } from '@lib/api/api-fetch';
+import { catalogApi } from '@lib/api/catalog-api';
 import { MINUTE_MS } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
 
@@ -10,7 +10,7 @@ const onlyActive = <T extends { isActive: boolean }>(items: T[]) => items.filter
 export function useActiveSpecialties() {
   return useQuery({
     queryKey: queryKeys.catalog.activeSpecialties,
-    queryFn: ({ signal }) => apiFetch('get', '/api/specialties', { signal }),
+    queryFn: ({ signal }) => catalogApi.specialties(signal),
     select: onlyActive,
     staleTime: CATALOG_STALE_TIME,
   });
@@ -19,8 +19,7 @@ export function useActiveSpecialties() {
 export function useActiveUnits(examTypeId?: string) {
   return useQuery({
     queryKey: queryKeys.catalog.activeUnitsFor(examTypeId ?? ''),
-    queryFn: ({ signal }) =>
-      apiFetch('get', '/api/units', { query: examTypeId ? { examTypeId } : {}, signal }),
+    queryFn: ({ signal }) => catalogApi.units(examTypeId, signal),
     select: onlyActive,
     enabled: examTypeId !== '',
     staleTime: CATALOG_STALE_TIME,
@@ -30,7 +29,7 @@ export function useActiveUnits(examTypeId?: string) {
 export function useActiveExamTypes() {
   return useQuery({
     queryKey: queryKeys.catalog.activeExamTypes,
-    queryFn: ({ signal }) => apiFetch('get', '/api/exam-types', { signal }),
+    queryFn: ({ signal }) => catalogApi.examTypes(signal),
     select: onlyActive,
     staleTime: CATALOG_STALE_TIME,
   });

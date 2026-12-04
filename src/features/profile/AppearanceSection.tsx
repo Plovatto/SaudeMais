@@ -6,7 +6,7 @@ import { currentLanguage, HTML_LANG, LANGUAGE_NAMES, LANGUAGES } from '@lib/i18n
 import { cx } from '@lib/cx';
 import { setThemePreference, THEME_OPTIONS, type Theme, type ThemePreference } from '@lib/theme';
 import { useThemePreference } from '@hooks/useTheme';
-import { useSelectLanguage } from './useLanguagePreference';
+import { useSelectLanguage } from '@hooks/useLanguagePreference';
 
 const mockColors = {
   light: { background: 'bg-surface-strong', line: 'bg-surface' },

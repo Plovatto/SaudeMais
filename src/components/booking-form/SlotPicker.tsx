@@ -6,7 +6,7 @@ import { segment } from '@components/ui/styles';
 import { moveFocus } from '@lib/roving-index';
 import { formatLongDay, formatTime, hourInSaoPaulo, middayOf } from '@lib/date';
 import { DAY_PERIODS, dayPeriodOf, type DayPeriod } from '@lib/day-periods';
-import { formatHour } from '@lib/time-of-day';
+import { formatHour, pad2 } from '@lib/time-of-day';
 import type { Slot } from './availability';
 
 const FEW_PLACES = 3;
@@ -14,7 +14,7 @@ const LONG_LIST = 12;
 
 type PeriodId = DayPeriod['id'];
 
-const hourOf = (slot: Slot) => String(hourInSaoPaulo(slot.startsAt)).padStart(2, '0');
+const hourOf = (slot: Slot) => pad2(hourInSaoPaulo(slot.startsAt));
 
 interface SlotSwitchProps<T extends string> {
   label: string;

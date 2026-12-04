@@ -264,9 +264,7 @@ export function DoctorAgendaPage() {
                           : `${dayItems?.length === 0 ? 'empty' : 'list'}:${day}`
                       }
                     >
-                      {week.isError && !week.data && (
-                        <QueryError padded error={week.error} onRetry={() => void week.refetch()} />
-                      )}
+                      {week.isError && !week.data && <QueryError padded query={week} />}
                       {dayItems?.length === 0 && (
                         <EmptyState
                           icon={<LuCalendarX />}

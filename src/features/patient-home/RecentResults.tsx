@@ -34,7 +34,7 @@ export function RecentResults() {
         }
       >
         {query.isError && !items ? (
-          <QueryError padded error={query.error} onRetry={() => void query.refetch()} />
+          <QueryError padded query={query} />
         ) : items?.length ? (
           <ul data-cascade className="divide-border divide-y pb-2">
             {items.map((result) => (

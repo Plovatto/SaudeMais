@@ -4,6 +4,7 @@ import { addDays, todayInSaoPaulo } from '@lib/date';
 import {
   dropdown,
   calendar,
+  MONDAY,
   openDays,
   pick,
   pickDay,
@@ -12,6 +13,7 @@ import {
   slot,
   slotGroup,
   slotTimes,
+  TUESDAY,
 } from '@/test/booking-flow';
 import { patientAppointment, unit } from '@/test/patient-fixtures';
 import { apiError, holdRequests, renderApp, serveApi, type MockResponse } from '@/test/render-app';
@@ -109,9 +111,6 @@ function serve(
 }
 
 type User = ReturnType<typeof renderApp>['user'];
-
-const MONDAY = 'Segunda, 23 de novembro';
-const TUESDAY = 'Terça, 24 de novembro';
 
 const notes = () => screen.getByRole('textbox', { name: /^Observação/ });
 const doctorList = () => screen.getByRole('radiogroup', { name: 'Médico' });

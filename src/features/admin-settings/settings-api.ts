@@ -1,15 +1,13 @@
 import { apiFetch, type BodyOf, type ResponseOf } from '@lib/api/api-fetch';
-import type { Page } from '@lib/api/page';
+import { DEFAULT_PAGE_SIZE, type Page } from '@lib/api/page';
 import { changedOnly, type DirtyFlags } from './dirty-values';
 
-export const PAGE_SIZE = 10;
 export const MAX_PAGE_SIZE = 50;
 
 export type Specialty = ResponseOf<'/api/admin/specialties/{id}', 'patch'>;
 export type Unit = ResponseOf<'/api/admin/units/{id}', 'patch'>;
 export type ExamType = ResponseOf<'/api/admin/exam-types/{id}', 'patch'>;
 export type ExamOffer = ResponseOf<'/api/admin/units/{id}/exam-offers', 'get'>[number];
-export type Policy = ResponseOf<'/api/admin/policy', 'get'>;
 export type Announcement = ResponseOf<'/api/admin/announcements', 'get'>['items'][number];
 export type AnnouncementStatus = Announcement['status'];
 export type IntegrationClient = ResponseOf<'/api/admin/integration-clients', 'get'>['items'][number];
@@ -23,7 +21,8 @@ interface CatalogCalls<Item, Values> {
 
 function catalogResource<Item, Values extends object>(calls: CatalogCalls<Item, Values>) {
   return {
-    list: (page: number, signal: AbortSignal, pageSize = PAGE_SIZE) => calls.list({ page, pageSize }, signal),
+    list: (page: number, signal: AbortSignal, pageSize = DEFAULT_PAGE_SIZE) =>
+      calls.list({ page, pageSize }, signal),
     save: (id: string | null, values: Values, dirty: DirtyFlags) =>
       id === null ? calls.create(values) : calls.update(id, changedOnly(values, dirty)),
   };
@@ -62,14 +61,12 @@ export const offersApi = {
     }),
 };
 
-export const policyApi = {
-  get: (signal: AbortSignal) => apiFetch('get', '/api/admin/policy', { signal }),
-  update: (body: BodyOf<'/api/admin/policy', 'put'>) => apiFetch('put', '/api/admin/policy', { body }),
-};
-
 export const integrationsApi = {
   list: (page: number, signal: AbortSignal) =>
-    apiFetch('get', '/api/admin/integration-clients', { query: { page, pageSize: PAGE_SIZE }, signal }),
+    apiFetch('get', '/api/admin/integration-clients', {
+      query: { page, pageSize: DEFAULT_PAGE_SIZE },
+      signal,
+    }),
   create: (body: BodyOf<'/api/admin/integration-clients', 'post'>) =>
     apiFetch('post', '/api/admin/integration-clients', { body }),
   revoke: (id: string) => apiFetch('post', '/api/admin/integration-clients/{id}/revoke', { params: { id } }),
@@ -77,7 +74,10 @@ export const integrationsApi = {
 
 export const announcementsApi = {
   list: (page: number, status: AnnouncementStatus | undefined, signal: AbortSignal) =>
-    apiFetch('get', '/api/admin/announcements', { query: { page, pageSize: PAGE_SIZE, status }, signal }),
+    apiFetch('get', '/api/admin/announcements', {
+      query: { page, pageSize: DEFAULT_PAGE_SIZE, status },
+      signal,
+    }),
   create: (body: BodyOf<'/api/admin/announcements', 'post'>) =>
     apiFetch('post', '/api/admin/announcements', { body }),
   update: (id: string, body: BodyOf<'/api/admin/announcements/{id}', 'patch'>) =>
@@ -100,9 +100,12 @@ export type Holiday = ResponseOf<typeof HOLIDAYS, 'get'>['items'][number];
 
 export const closuresApi = {
   list: (page: number, when: ClosureWhen, signal: AbortSignal) =>
-    apiFetch('get', CLOSURES, { query: { page, pageSize: PAGE_SIZE, when }, signal }),
+    apiFetch('get', CLOSURES, { query: { page, pageSize: DEFAULT_PAGE_SIZE, when }, signal }),
   impact: (draft: ClosureDraft, signal: AbortSignal) =>
-    apiFetch('post', `${CLOSURES}/impact`, { body: { ...draft, page: 1, pageSize: PAGE_SIZE }, signal }),
+    apiFetch('post', `${CLOSURES}/impact`, {
+      body: { ...draft, page: 1, pageSize: DEFAULT_PAGE_SIZE },
+      signal,
+    }),
   create: (body: ClosureBody) => apiFetch('post', CLOSURES, { body }),
   remove: (id: string) => apiFetch('delete', `${CLOSURES}/{id}`, { params: { id } }),
   holidays: (year: number, signal: AbortSignal) => apiFetch('get', HOLIDAYS, { query: { year }, signal }),

@@ -20,10 +20,12 @@ export function formatTimeInput(value: string): string {
   return digits.length > 2 ? `${digits.slice(0, 2)}:${digits.slice(2)}` : digits;
 }
 
+export const pad2 = (value: number) => String(value).padStart(2, '0');
+
 export function fromMinutes(total: number): string {
   const hours = Math.floor(total / 60);
   const minutes = total % 60;
-  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+  return `${pad2(hours)}:${pad2(minutes)}`;
 }
 
 const clock = dateTimeFormat({ timeZone: 'UTC', timeStyle: 'short' });

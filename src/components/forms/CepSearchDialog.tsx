@@ -63,7 +63,7 @@ function SearchBody({ onPick }: { onPick: (address: CepAddress) => void }) {
       </div>
       {submitted.uf !== '' &&
         (query.isError ? (
-          <QueryError error={query.error} onRetry={() => void query.refetch()} />
+          <QueryError query={query} />
         ) : query.data ? (
           <section aria-label={t('address.results')} aria-live="polite" className="max-h-72 overflow-y-auto">
             <ItemList

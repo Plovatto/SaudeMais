@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { optionalNumber } from './number';
+import { optionalNumber } from './optional-number';
 
 const weight = optionalNumber({
   min: 1,

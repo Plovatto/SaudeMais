@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { FUTURE, PAST } from '@/test/doctor-fixtures';
 import { stubMatchMedia } from '@/test/match-media';
 import { actions, booking, unit } from '@/test/patient-fixtures';
-import { holdRequests, renderApp, serveApi, type ApiCall, type MockResponse } from '@/test/render-app';
+import { callsTo } from '@/test/api-calls';
+import { holdRequests, renderApp, serveApi, type MockResponse } from '@/test/render-app';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
 import type { PatientBooking } from '@lib/api/models';
 
@@ -57,8 +58,6 @@ const serve = (lists: Lists, cancel?: () => MockResponse, total?: number) =>
     },
     ...(cancel && { '/api/appointments/b1/cancel': cancel, '/api/exam-bookings/b1/cancel': cancel }),
   });
-
-const listCalls = (calls: ApiCall[]) => calls.filter((call) => call.url.pathname === LIST);
 
 const serveOffPage = () =>
   serveApi(['patient'], {
@@ -118,7 +117,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
     const upcoming = await screen.findByRole('tab', { name: /^Próximos/ });
     expect(upcoming).toHaveAttribute('aria-selected', 'true');
     expect(await screen.findByText('Confirmado')).toBeVisible();
-    expect(listCalls(calls)[0]?.url.searchParams.get('scope')).toBe('upcoming');
+    expect(callsTo(calls, LIST)[0]?.url.searchParams.get('scope')).toBe('upcoming');
 
     await user.click(screen.getByRole('tab', { name: /^Histórico/ }));
 
@@ -126,7 +125,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
     expect(screen.queryByText('Confirmado')).not.toBeInTheDocument();
     expect(await screen.findByText('Concluída')).toBeVisible();
     expect(screen.getByRole('tab', { name: /^Histórico/ })).toHaveAttribute('aria-selected', 'true');
-    expect(listCalls(calls).at(-1)?.url.searchParams.get('scope')).toBe('past');
+    expect(callsTo(calls, LIST).at(-1)?.url.searchParams.get('scope')).toBe('past');
   });
 
   it('opens the past tab from the URL', async () => {
@@ -463,7 +462,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
     expect(within(dialog).getByText('Qui, 10/01 às 10:00 · Hospital Central')).toBeVisible();
     expect(within(dialog).queryByText(/registrado como tardio/)).not.toBeInTheDocument();
     await user.type(within(dialog).getByRole('textbox', { name: 'Motivo (opcional)' }), 'Imprevisto');
-    const before = listCalls(calls).length;
+    const before = callsTo(calls, LIST).length;
     await user.click(within(dialog).getByRole('button', { name: 'Cancelar agendamento' }));
 
     expect(await screen.findByText('Agendamento cancelado.')).toBeVisible();
@@ -471,7 +470,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
       startsAt: FUTURE,
       reason: 'Imprevisto',
     });
-    await waitFor(() => expect(listCalls(calls).length).toBeGreaterThan(before));
+    await waitFor(() => expect(callsTo(calls, LIST).length).toBeGreaterThan(before));
     await waitFor(() => expect(dialog).not.toBeVisible());
   });
 
@@ -524,11 +523,11 @@ describe('patient bookings', { timeout: 15_000 }, () => {
     const { user } = renderApp('/paciente/agendamentos');
 
     const dialog = await openCancel(user);
-    const before = listCalls(calls).length;
+    const before = callsTo(calls, LIST).length;
     await user.click(within(dialog).getByRole('button', { name: 'Cancelar agendamento' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(STALE);
-    await waitFor(() => expect(listCalls(calls).length).toBeGreaterThan(before));
+    await waitFor(() => expect(callsTo(calls, LIST).length).toBeGreaterThan(before));
     expect(dialog).toBeVisible();
     expect(within(dialog).queryByRole('button', { name: 'Cancelar agendamento' })).not.toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Voltar' })).toBeVisible();
@@ -542,13 +541,13 @@ describe('patient bookings', { timeout: 15_000 }, () => {
     const { user } = renderApp('/paciente/agendamentos');
 
     const dialog = await openCancel(user);
-    const before = listCalls(calls).length;
+    const before = callsTo(calls, LIST).length;
     await user.click(within(dialog).getByRole('button', { name: 'Cancelar agendamento' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       'Este agendamento não existe mais. Confira a lista atualizada.',
     );
-    await waitFor(() => expect(listCalls(calls).length).toBeGreaterThan(before));
+    await waitFor(() => expect(callsTo(calls, LIST).length).toBeGreaterThan(before));
     expect(within(dialog).queryByRole('button', { name: 'Cancelar agendamento' })).not.toBeInTheDocument();
   });
 
@@ -585,7 +584,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
     await user.click(within(pages).getByRole('button', { name: 'Página 2' }));
 
     expect(router.state.location.search).toBe('?pagina=2');
-    await waitFor(() => expect(listCalls(calls).at(-1)?.url.searchParams.get('page')).toBe('2'));
+    await waitFor(() => expect(callsTo(calls, LIST).at(-1)?.url.searchParams.get('page')).toBe('2'));
 
     await user.click(screen.getByRole('tab', { name: /^Histórico/ }));
     expect(router.state.location.search).toBe('?aba=realizados');
@@ -603,7 +602,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
     await user.click(within(pages).getByRole('button', { name: 'Página 2' }));
 
     expect(router.state.location.search).toBe('?pagina=2');
-    await waitFor(() => expect(listCalls(calls).at(-1)?.url.searchParams.get('page')).toBe('2'));
+    await waitFor(() => expect(callsTo(calls, LIST).at(-1)?.url.searchParams.get('page')).toBe('2'));
     expect(calls.some(({ url }) => url.pathname.endsWith('/b2'))).toBe(false);
   });
 
@@ -674,7 +673,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
       expect(status).toHaveTextContent('Status: Pendente');
       expect(clearButton()).toBeVisible();
       await waitFor(() => {
-        const params = listCalls(calls).at(-1)?.url.searchParams;
+        const params = callsTo(calls, LIST).at(-1)?.url.searchParams;
         expect(params?.get('kind')).toBe('exam');
         expect(params?.get('status')).toBe('pending');
       });
@@ -693,7 +692,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
       expect(router.state.location.search).toBe('');
       expect(await typeButton()).toHaveTextContent('Tipo: Todos');
       expect(clearButton()).not.toBeInTheDocument();
-      await waitFor(() => expect(listCalls(calls).at(-1)?.url.searchParams.has('kind')).toBe(false));
+      await waitFor(() => expect(callsTo(calls, LIST).at(-1)?.url.searchParams.has('kind')).toBe(false));
     });
 
     it('does not apply a choice that is dismissed with Escape', async () => {
@@ -740,7 +739,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
       renderApp('/paciente/agendamentos?aba=realizados&status=aguardando-registro');
 
       expect(await screen.findByText('1 agendamento com status aguardando conclusão')).toBeVisible();
-      expect(listCalls(calls).at(-1)?.url.searchParams.get('status')).toBe('confirmed');
+      expect(callsTo(calls, LIST).at(-1)?.url.searchParams.get('status')).toBe('confirmed');
     });
 
     it('ignores and removes invalid values from the URL', async () => {
@@ -749,7 +748,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
 
       await waitFor(() => expect(router.state.location.search).toBe('?aba=agendados'));
       expect(router.state.historyAction).toBe('REPLACE');
-      const params = listCalls(calls)[0]?.url.searchParams;
+      const params = callsTo(calls, LIST)[0]?.url.searchParams;
       expect(params?.has('kind')).toBe(false);
       expect(params?.has('status')).toBe(false);
       expect(await typeButton()).toHaveTextContent('Tipo: Todos');
@@ -765,7 +764,7 @@ describe('patient bookings', { timeout: 15_000 }, () => {
 
       await waitFor(() => expect(router.state.location.search).toBe('?tipo=exame&aba=realizados'));
       expect(router.state.historyAction).toBe('REPLACE');
-      const params = listCalls(calls).at(-1)?.url.searchParams;
+      const params = callsTo(calls, LIST).at(-1)?.url.searchParams;
       expect(params?.get('scope')).toBe('past');
       expect(params?.get('kind')).toBe('exam');
       expect(params?.has('status')).toBe(false);

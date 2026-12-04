@@ -49,3 +49,6 @@ export async function pickTime(user: UserEvent, time: string) {
   if (period) await user.click(within(period).getByRole('button', { name }));
   await user.click(within(slotGroup()).getByRole('radio', { name: new RegExp(`^${time}`) }));
 }
+
+export const MONDAY = 'Segunda, 23 de novembro';
+export const TUESDAY = 'Terça, 24 de novembro';

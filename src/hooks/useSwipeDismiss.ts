@@ -2,8 +2,8 @@ import { useRef, type PointerEvent } from 'react';
 import { MOTION_EASE, MOTION_MS, motionAllowed } from '@lib/motion';
 
 export const SWIPE_DISTANCE = 80;
-export const SWIPE_SPEED = 0.5;
-export const FLICK_DISTANCE = 24;
+const SWIPE_SPEED = 0.5;
+const FLICK_DISTANCE = 24;
 
 interface Drag {
   id: number;

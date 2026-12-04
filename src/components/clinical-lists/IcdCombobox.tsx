@@ -2,12 +2,12 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useId, useRef, useState, type KeyboardEvent, type RefCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Input, Spinner } from '@components/ui';
-import { IcdCodeTile } from '@components/clinical-lists/IcdCodeTile';
-import type { IcdCode } from '@components/clinical-lists/clinical-types';
+import { searchIcdCodes } from './clinical-lookup-api';
+import type { IcdCode } from './clinical-types';
+import { IcdCodeTile } from './IcdCodeTile';
 import { useDebouncedValue } from '@hooks/useDebouncedValue';
 import { cx } from '@lib/cx';
 import { queryKeys } from '@lib/query-keys';
-import { searchIcdCodes } from './clinical-api';
 
 const MIN_SEARCH = 2;
 const SEARCH_DELAY_MS = 250;

@@ -3,15 +3,16 @@ import { useEffectEvent, useId, useLayoutEffect, useRef, type ReactNode, type Re
 import { useTranslation } from 'react-i18next';
 import { LuClipboardList, LuLock, LuPanelRightClose, LuPanelRightOpen } from 'react-icons/lu';
 import { AllergyRow, MedicationRow, ProblemRow } from '@components/clinical-lists/ClinicalRows';
+import { fetchClinicalSummary, type ClinicalSummary } from '@components/clinical-lists/clinical-lookup-api';
 import { IconButton, QueryError, Skeleton, Swap } from '@components/ui';
 import { overline } from '@components/ui/styles';
-import { fetchClinicalSummary, type ClinicalSummary } from '@features/patient-chart/clinical-api';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
 import { cascade } from '@lib/cascade';
 import { cx } from '@lib/cx';
 import { formatCivilDate } from '@lib/date';
 import { MOTION_MS } from '@lib/motion';
 import { queryKeys } from '@lib/query-keys';
+import { queryState } from '@lib/query-state';
 import { NoteTextList } from './NoteSections';
 
 const muted = 'text-text-secondary text-sm';
@@ -118,14 +119,14 @@ export function PatientContextPanel({ patientId }: { patientId: string }) {
     queryKey: queryKeys.doctor.clinicalSummary(patientId),
     queryFn: ({ signal }) => fetchClinicalSummary(patientId, signal),
   });
-  const state = query.data ? 'ready' : query.isError ? 'error' : 'loading';
+  const state = queryState(query, query.data);
   return (
     <div aria-busy={query.isPending} aria-live="polite">
       <Swap state={state}>
         {query.data ? (
           <SummarySections summary={query.data} />
         ) : query.isError ? (
-          <QueryError error={query.error} onRetry={() => void query.refetch()} />
+          <QueryError query={query} />
         ) : (
           <div className="flex flex-col gap-2">
             <Skeleton className="h-4 w-24" />

@@ -5,6 +5,10 @@ export type ValidationMessage = string | (() => string);
 
 export const FREE_TEXT_MAX = 500;
 
+export const TIME_PATTERN = /^\d{2}:\d{2}$/;
+
+export const choice = (message: () => string) => z.string().min(1, { error: message });
+
 const NO_CONTROL_ALLOWED: ReadonlySet<string> = new Set();
 const LINE_BREAKS: ReadonlySet<string> = new Set(['\n', '\r', '\t']);
 

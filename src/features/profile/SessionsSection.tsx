@@ -21,6 +21,7 @@ import { useSignOut } from '@lib/auth/useSignOut';
 import { formatDateTime } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
+import { queryState } from '@lib/query-state';
 import { describeUserAgent, isMobileUserAgent } from '@lib/user-agent';
 import { endAllSessions, endOtherSessions, endSession, listSessions } from './profile-api';
 
@@ -88,7 +89,7 @@ export function SessionsSection() {
           </div>
         )}
       </Reveal>
-      <Swap state={list ? 'ready' : sessions.isError ? 'error' : 'loading'}>
+      <Swap state={queryState(sessions, list)}>
         {list ? (
           <AnimatedList
             cascade

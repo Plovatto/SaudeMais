@@ -3,10 +3,10 @@ import { i18n } from '@lib/i18n';
 import { liveLabels } from '@lib/live-labels';
 import type { Period } from './reports-api';
 
-export const MAX_REPORT_DAYS = 366;
-export const REPORT_YEARS_BACK = 5;
+const MAX_REPORT_DAYS = 366;
+const REPORT_YEARS_BACK = 5;
 
-export function reportLimits(today = todayInSaoPaulo()): DateLimits {
+function reportLimits(today = todayInSaoPaulo()): DateLimits {
   return { min: addYears(today, -REPORT_YEARS_BACK), max: addDays(today, 365) };
 }
 
@@ -123,7 +123,7 @@ export function matchPresetOf<T extends string>(
   });
 }
 
-export const presetPeriod = (preset: PeriodPreset, today = todayInSaoPaulo()): Period =>
+const presetPeriod = (preset: PeriodPreset, today = todayInSaoPaulo()): Period =>
   periodOf(REPORT_PERIODS, preset, today);
 
 function previousPeriod({ from, to }: Period): Period {

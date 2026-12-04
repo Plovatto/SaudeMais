@@ -23,12 +23,12 @@ const rise = (blur: boolean): Keyframe[] => [
 export const CASCADE_ENTER = rise(true);
 export const CASCADE_ENTER_TALL = rise(false);
 
-export const CASCADE_EXIT: Keyframe[] = [
+const CASCADE_EXIT: Keyframe[] = [
   { opacity: 1, transform: 'none' },
   { opacity: 0, transform: `translateY(${MOTION_SHIFT.sm}px)` },
 ];
 
-export const CASCADE_FRAME: Keyframe[] = [
+const CASCADE_FRAME: Keyframe[] = [
   { opacity: 0, transform: `scale(${FRAME_SCALE})` },
   { opacity: 1, transform: 'none' },
 ];

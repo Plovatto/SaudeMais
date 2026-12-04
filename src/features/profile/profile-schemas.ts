@@ -15,7 +15,7 @@ import {
   personalDataValues,
   sexField,
 } from '@lib/validation/account-fields';
-import type { ProfileBody } from './profile-api';
+import type { ProfileBody } from '@lib/api/profile-api';
 
 const currentPassword = z
   .string()

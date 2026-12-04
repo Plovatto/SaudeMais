@@ -6,7 +6,8 @@ import { StatusChip } from '@components/ui';
 import type { SoftTone } from '@components/ui/styles';
 import { PREVIEW_ROWS } from '@constants/preview';
 import { formatCivilDate, formatDate } from '@lib/date';
-import type { ClinicalSummary, PendingExam, PendingFollowUp } from './clinical-api';
+import type { ClinicalSummary } from '@components/clinical-lists/clinical-lookup-api';
+import type { PendingExam, PendingFollowUp } from './clinical-api';
 
 type PendingItem = { kind: 'exam'; item: PendingExam } | { kind: 'followUp'; item: PendingFollowUp };
 

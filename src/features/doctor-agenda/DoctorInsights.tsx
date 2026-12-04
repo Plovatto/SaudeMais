@@ -196,7 +196,7 @@ export function InsightsSummary() {
     >
       <Swap state={query.isError && !query.data ? 'error' : 'rows'}>
         {query.isError && !query.data ? (
-          <QueryError padded error={query.error} onRetry={() => void query.refetch()} />
+          <QueryError padded query={query} />
         ) : (
           <div className="divide-border divide-y">
             {figures.map(({ key, ...tile }) => (
@@ -260,7 +260,7 @@ export function DoctorInsights() {
       <Swap state={showError ? 'error' : 'rows'}>
         {showError ? (
           <Card>
-            <QueryError error={query.error} onRetry={() => void query.refetch()} />
+            <QueryError query={query} />
           </Card>
         ) : (
           <div

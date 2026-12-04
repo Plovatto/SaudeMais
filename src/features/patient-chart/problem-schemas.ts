@@ -1,10 +1,8 @@
 import { z } from 'zod';
-import { endAfter, pastDate } from '@components/clinical-lists/clinical-schemas';
+import { endAfter, pastDate, VERIFICATIONS } from '@components/clinical-lists/clinical-schemas';
 import type { IcdCode, Problem } from '@components/clinical-lists/clinical-types';
 import { i18n } from '@lib/i18n';
 import type { ProblemBody, ProblemChanges } from './clinical-api';
-
-export const VERIFICATIONS = ['hypothesis', 'confirmed'] as const;
 
 export const problemSchema = z
   .object({

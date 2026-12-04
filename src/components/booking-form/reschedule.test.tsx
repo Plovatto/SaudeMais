@@ -1,7 +1,17 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { todayInSaoPaulo } from '@lib/date';
-import { examSlot, openDays, pickDay, pickedDay, pickTime, slotGroup, slotTimes } from '@/test/booking-flow';
+import {
+  examSlot,
+  MONDAY,
+  openDays,
+  pickDay,
+  pickedDay,
+  pickTime,
+  slotGroup,
+  slotTimes,
+  TUESDAY,
+} from '@/test/booking-flow';
 import { actions, patientAppointment, unit } from '@/test/patient-fixtures';
 import { apiError, renderApp, serveApi, type MockResponse } from '@/test/render-app';
 
@@ -89,9 +99,6 @@ function serve({
 
 const alertWith = async (text: string | RegExp) =>
   (await screen.findByText(text)).closest('[role="alert"]') as HTMLElement;
-
-const MONDAY = 'Segunda, 23 de novembro';
-const TUESDAY = 'Terça, 24 de novembro';
 
 const lockedCard = () => screen.getByRole('region', { name: 'Seu agendamento' });
 
