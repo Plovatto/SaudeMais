@@ -163,6 +163,11 @@ export const toCertificateBody = ({
 
 export const timeOf = (iso: string) => toSaoPauloLocal(iso).slice(11);
 
+export const endTimeOf = (iso: string) => {
+  const time = timeOf(iso);
+  return time === '00:00' ? '' : time;
+};
+
 export const declarationSchema = z
   .object({
     start: z.string().regex(TIME_PATTERN, { error: () => i18n.t('documents:errors.time') }),

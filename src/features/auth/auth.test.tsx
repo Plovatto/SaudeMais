@@ -28,6 +28,19 @@ describe('login', () => {
     expect(router.state.location.pathname).toBe(path);
   });
 
+  it('refuses a password longer than the API accepts without calling it', async () => {
+    const fetchMock = mockApi();
+    const { user } = renderAt('/login');
+
+    await user.type(await screen.findByLabelText('E-mail'), 'ana@email.com');
+    await user.click(screen.getByLabelText('Senha'));
+    await user.paste('a'.repeat(129));
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(await screen.findByText('A senha pode ter até 128 caracteres.')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('validates the fields before calling the API and focuses the first invalid one', async () => {
     const fetchMock = mockApi();
     const { user } = renderAt('/login');
