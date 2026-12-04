@@ -15,12 +15,23 @@ export const SECTION_ANCHOR_CLASS = 'scroll-mt-[88px]';
 
 export const LANDING_CONTAINER = 'mx-auto w-full max-w-[75rem] px-[clamp(1.25rem,4vw,2.5rem)]';
 
-export const LANDING_SECTION_PAD = 'py-[clamp(4.5rem,8vw,7.5rem)]';
+export const LANDING_SECTION_PAD = 'py-[clamp(4.5rem,8vw,7rem)]';
+
+export const LANDING_INTRO_GAP = 'mt-12 lg:mt-16';
+
+export const LANDING_TONE = {
+  surface: 'bg-surface',
+  muted: 'bg-surface-muted',
+} as const;
+
+export type LandingTone = keyof typeof LANDING_TONE;
 
 export const LANDING_TITLE =
-  'text-text max-w-[20ch] text-(length:--lp-text-h2) leading-[1.06] font-[620] tracking-[-0.03em] text-balance focus-visible:outline-none';
+  'max-w-[20ch] text-(length:--lp-text-h2) leading-[1.08] font-[650] tracking-[-0.03em] text-balance focus-visible:outline-none';
 
-export const LANDING_CARD_TITLE = 'text-text text-xl leading-[1.3] font-semibold';
+export const BAND_MUTED_TEXT = 'text-white/72';
+
+export const LANDING_CARD_TITLE = 'text-text text-lg leading-snug font-semibold tracking-[-0.01em]';
 
 export const LANDING_CARD_TEXT = 'text-text-secondary text-[0.9375rem] leading-normal text-pretty';
 

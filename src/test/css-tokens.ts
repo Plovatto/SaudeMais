@@ -14,3 +14,11 @@ export function contrast(a: string | undefined, b: string | undefined): number {
   const [light, dark] = [luminance(a ?? ''), luminance(b ?? '')].sort((x, y) => y - x);
   return (light! + 0.05) / (dark! + 0.05);
 }
+
+const channel = (hex: string, index: number) => parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
+
+export const overlay = (top: string, alpha: number, bottom: string) =>
+  `#${[0, 1, 2]
+    .map((index) => Math.round(channel(top, index) * alpha + channel(bottom, index) * (1 - alpha)))
+    .map((value) => value.toString(16).padStart(2, '0'))
+    .join('')}`;

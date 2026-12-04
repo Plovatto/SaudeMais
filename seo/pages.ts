@@ -15,6 +15,7 @@ import {
   publicPageTitle,
   ROBOTS_BLOCKED,
   ROBOTS_INDEXABLE,
+  shareImageUrl,
   SITE_NAME,
   SITE_URL,
   type PublicPage,
@@ -41,7 +42,6 @@ const COPY: Record<Language, { nav: typeof ptNav; seo: typeof ptSeo }> = {
 
 const SHELL_PAGES = PUBLIC_PAGES.filter(({ key }) => key !== HOME_PAGE.key);
 
-const SHARE_IMAGE = `${SITE_URL}/og.jpg`;
 const HEAD_MARKER = '<!--seo:head-->';
 const NOSCRIPT_MARKER = '<!--seo:noscript-->';
 const HTML_LANG_ATTRIBUTE = /<html lang="[^"]*"/;
@@ -110,7 +110,7 @@ export function structuredData(page: PublicPage, language: Language) {
           operatingSystem: 'Web',
           browserRequirements: seo.browserRequirements,
           featureList: seo.featureList,
-          image: SHARE_IMAGE,
+          image: shareImageUrl(language),
         }
       : { '@type': 'WebPage', '@id': `${url}#page`, name: title, ...shared };
   return { '@context': 'https://schema.org', '@graph': [website, pageNode] };
@@ -149,7 +149,7 @@ export function renderHead(
     meta('property', 'og:title', title),
     meta('property', 'og:description', description),
     meta('property', 'og:url', url),
-    meta('property', 'og:image', SHARE_IMAGE),
+    meta('property', 'og:image', shareImageUrl(language)),
     meta('property', 'og:image:type', 'image/jpeg'),
     meta('property', 'og:image:width', '1200'),
     meta('property', 'og:image:height', '630'),
@@ -157,7 +157,7 @@ export function renderHead(
     meta('name', 'twitter:card', 'summary_large_image'),
     meta('name', 'twitter:title', title),
     meta('name', 'twitter:description', description),
-    meta('name', 'twitter:image', SHARE_IMAGE),
+    meta('name', 'twitter:image', shareImageUrl(language)),
     meta('name', 'twitter:image:alt', imageAlt),
     jsonLdScript(structuredData(page, language)),
   ].join('\n    ');

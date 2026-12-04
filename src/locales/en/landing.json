@@ -4,6 +4,12 @@
       "start": "All your health",
       "end": "in one place."
     },
+    "keywords": {
+      "appointments": "Appointments.",
+      "exams": "Lab results.",
+      "prescriptions": "Prescriptions.",
+      "reminders": "Reminders."
+    },
     "lead": "Book appointments, see your exam results and keep track of your prescriptions and medicines, on your phone or your computer.",
     "note": "Works in your browser and as an app.",
     "mockLabel": "Preview of Saúde+ on a phone: Marina's home screen shows her cardiology appointment with Dr. Rafael Moura confirmed for Friday, December 11 at 9:30 AM, today's medicines and a notice that her complete blood count result is available.",
@@ -37,23 +43,20 @@
     "copyright": "© 2026 Saúde+"
   },
   "features": {
-    "title": "Made for the everyday care of your health.",
+    "eyebrow": "Features",
+    "title": "Made for the everyday care <accent>of your health.</accent>",
     "lead": "Every part of Saúde+ handles a real task, with no screens to spare.",
     "booking": {
       "title": "Book in a few taps",
       "text": "Pick a specialty, a professional and an open time.",
-      "mockLabel": "Booking demo: on the December calendar, Marina picks Friday the 11th and the 9:30 AM Cardiology slot with Dr. Rafael Moura, and the appointment is booked.",
-      "calendar": "Open days in December",
-      "slots": "Open times",
+      "mockLabel": "Booking: Cardiology with Dr. Rafael Moura in the week of December 7 to 11, with Friday the 11th and the 9:30 AM slot picked.",
       "early": "8:30 AM",
-      "late": "10:00 AM",
-      "confirm": "Confirm",
-      "done": "Appointment booked"
+      "late": "10:00 AM"
     },
     "results": {
       "title": "Exam results",
       "text": "See them as soon as the lab releases them.",
-      "mockLabel": "Exam results demo: total cholesterol at 168 mg/dL arrives marked as new and within the reference range, above fasting glucose at 92 mg/dL and the complete blood count that is already available.",
+      "mockLabel": "Exam results: total cholesterol at 168 mg/dL marked as new and within range, fasting glucose at 92 mg/dL and a complete blood count that is available.",
       "new": "New",
       "cholesterol": {
         "name": "Total cholesterol",
@@ -70,7 +73,7 @@
     "prescription": {
       "title": "Prescriptions become a medicine list",
       "text": "Signed by your doctor, organized for you.",
-      "mockLabel": "Prescription demo: Dr. Rafael Moura digitally signs a prescription for Losartan 50 mg and Atorvastatin 20 mg, which turns into Marina's medicine list with reminders on.",
+      "mockLabel": "Medicines from Dr. Rafael Moura's prescription: Losartan 50 mg at 8:00 AM, already taken, and Atorvastatin 20 mg at 9:00 PM, with reminders on.",
       "card": "Prescription",
       "dosage": "1 tablet at {{time}}",
       "signed": "Digitally signed by {{doctor}}",
@@ -80,7 +83,7 @@
     "chart": {
       "title": "My health",
       "text": "Allergies and conditions always at hand.",
-      "mockLabel": "My health demo: allergies to dipyrone and penicillin and hypertension under monitoring appear one by one in Marina's record.",
+      "mockLabel": "Marina's My health: allergies to dipyrone and penicillin and hypertension being monitored.",
       "allergies": "Allergies",
       "problems": "Health conditions",
       "dipyrone": "Dipyrone allergy",
@@ -90,7 +93,7 @@
     "notices": {
       "title": "Phone notifications",
       "text": "Reminders for appointments and medicines.",
-      "mockLabel": "Notifications demo: the phone shows a reminder for tomorrow's 9:30 AM appointment and then one that it is time to take Losartan 50 mg.",
+      "mockLabel": "Phone notifications at 8:00 AM: time to take Losartan 50 mg and a reminder of tomorrow's 9:30 AM Cardiology appointment.",
       "clock": "8:00 AM",
       "date": "Thursday, December 10",
       "appointment": {
@@ -105,47 +108,33 @@
     "assistant": {
       "title": "An assistant for your questions",
       "text": "Ask about the app and about terms in your exam results.",
-      "mockLabel": "Assistant demo: Marina asks what a complete blood count is and the assistant explains it is a blood test that checks red cells, white cells and platelets, and that her doctor interprets the result.",
+      "mockLabel": "Assistant: Marina asks what a complete blood count is and the assistant explains it is a blood test that checks red cells, white cells and platelets.",
       "name": "Assistant",
       "question": "What is a complete blood count?",
-      "answer": "It's a blood test that checks red cells, white cells and platelets. Your doctor interprets the result."
+      "answer": "It's a blood test that checks red cells, white cells and platelets."
     }
   },
   "audiences": {
-    "title": "One app, three ways to use it.",
-    "lead": "Each profile sees exactly what it needs.",
-    "tabsLabel": "Saúde+ profiles",
-    "pause": "Pause",
-    "resume": "Resume",
-    "tabs": {
+    "eyebrow": "Who it's for",
+    "title": "One app, <accent>three ways to use it.</accent>",
+    "lead": "The appointment a patient books shows up right away for the doctor and the clinic.",
+    "roles": {
       "patient": "Patient",
       "doctor": "Doctor",
       "admin": "Clinic"
     },
-    "staff": {
-      "text": "Doctor and staff accounts are created by the clinic. Already have access? <signIn>Sign in</signIn>."
-    },
     "patient": {
-      "points": {
-        "first": "Book and reschedule appointments",
-        "second": "See exam results as soon as they are out",
-        "third": "Get medicine reminders"
-      },
-      "mockLabel": "Preview of Saúde+ for patients: Marina's home screen shows her Cardiology appointment confirmed for Friday, December 11 at 9:30 AM, today's medicines and her complete blood count, now available."
+      "caption": "Books the appointment in a few taps and gets the confirmation.",
+      "booked": "{{name}} booked {{specialty}}",
+      "mockLabel": "Patient view: Marina booked Cardiology with Dr. Rafael Moura for Friday, December 11, at 9:30 AM, and the appointment is confirmed."
     },
     "doctor": {
-      "points": {
-        "first": "The day's schedule at a glance",
-        "second": "Problem-oriented charts with SOAP notes",
-        "third": "Digitally signed prescriptions"
-      },
-      "mockLabel": "Preview of Saúde+ for doctors: Dr. Rafael Moura's schedule for today has three appointments and, beside it, Marina's chart shows active high blood pressure, the visit's SOAP note and the signed prescription.",
-      "agenda": "Today's schedule",
-      "date": "Thu, Dec 10",
+      "caption": "Sees who is coming and when in the day's schedule.",
+      "next": "Next",
       "visits": {
-        "marina": "8:00 AM",
         "joao": "8:30 AM",
-        "ana": "9:00 AM"
+        "marina": "9:30 AM",
+        "ana": "10:00 AM"
       },
       "names": {
         "joao": "João Pedro Lima",
@@ -155,82 +144,25 @@
         "return": "Follow-up",
         "first": "First visit"
       },
-      "problems": "Problems",
-      "problem": "High blood pressure",
-      "active": "Active",
-      "note": "Visit note",
-      "soap": {
-        "s": {
-          "letter": "S",
-          "text": "Occasional morning headaches."
-        },
-        "o": {
-          "letter": "O",
-          "text": "BP 138/88 mmHg."
-        },
-        "a": {
-          "letter": "A",
-          "text": "Blood pressure partly under control."
-        },
-        "p": {
-          "letter": "P",
-          "text": "Keep losartan 50 mg and review in 30 days."
-        }
-      },
-      "sign": "Sign prescription",
-      "signed": "Prescription signed"
+      "mockLabel": "Doctor view: Dr. Rafael Moura's schedule for Friday, December 11, has João Pedro Lima at 8:30 AM, Marina at 9:30 AM, marked as next, and Ana Beatriz Rocha at 10:00 AM."
     },
     "admin": {
-      "points": {
-        "first": "Manage people and permissions",
-        "second": "Occupancy and care dashboards",
-        "third": "Reports in Excel or PDF"
-      },
-      "mockLabel": "Preview of Saúde+ for clinics: the Clínica Vida Plena dashboard shows 128 appointments this week, 94% attendance, occupancy by day and hour, the users and the buttons to export to Excel or PDF.",
-      "clinic": "Clínica Vida Plena",
+      "caption": "Follows the week's occupancy and organizes the staff.",
       "week": "Appointments this week",
-      "attendance": "Attendance rate",
-      "occupancy": "Occupancy by day and hour",
-      "day": "Day",
-      "peak": "Peak",
-      "bookings_one": "{{count}} appointment",
-      "bookings_other": "{{count}} appointments",
       "days": {
-        "mon": {
-          "label": "Monday",
-          "short": "Mon"
-        },
-        "tue": {
-          "label": "Tuesday",
-          "short": "Tue"
-        },
-        "wed": {
-          "label": "Wednesday",
-          "short": "Wed"
-        },
-        "thu": {
-          "label": "Thursday",
-          "short": "Thu"
-        },
-        "fri": {
-          "label": "Friday",
-          "short": "Fri"
-        }
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri"
       },
-      "hours": {
-        "h8": "8 AM",
-        "h10": "10 AM",
-        "h12": "12 PM",
-        "h14": "2 PM",
-        "h16": "4 PM"
-      },
-      "users": "Users",
-      "exportExcel": "Export Excel",
-      "exportPdf": "Export PDF"
+      "mockLabel": "Clinic view: 128 appointments this week, with 22 on Monday, 31 on Tuesday, 17 on Wednesday, 34 on Thursday and 24 on Friday, which is today."
     }
   },
   "steps": {
-    "title": "Get started in three steps.",
+    "eyebrow": "How it works",
+    "title": "Get started in <accent>three steps.</accent>",
+    "lead": "From sign-up to your first appointment, with no paperwork.",
     "items": {
       "account": {
         "title": "Create your account",
@@ -247,7 +179,8 @@
     }
   },
   "security": {
-    "title": "Your health data, kept safe.",
+    "eyebrow": "Security",
+    "title": "Your health data, <accent>kept safe.</accent>",
     "lead": "Health information is sensitive. Saúde+ was built with that in mind from day one.",
     "items": {
       "roles": {
@@ -266,34 +199,12 @@
         "title": "Protected connection",
         "text": "Data travels encrypted between the app and the server."
       }
-    },
-    "vault": {
-      "mockLabel": "Preview of a protected record: Marina Albuquerque's health record opens and shows a dipyrone allergy, active high blood pressure and a losartan 50 mg prescription once a day.",
-      "title": "Health record",
-      "allergies": {
-        "label": "Allergies",
-        "value": "Dipyrone"
-      },
-      "problems": {
-        "label": "Problems",
-        "value": "High blood pressure, active"
-      },
-      "prescriptions": {
-        "label": "Prescriptions",
-        "value": "Losartan 50 mg, once a day"
-      }
     }
   },
-  "facts": {
-    "title": "Saúde+ at a glance",
-    "roles": "Patient, doctor and clinic",
-    "languages": "Portuguese and English",
-    "themes": "Light and dark theme",
-    "install": "Installs as an app on your phone",
-    "reports": "Reports in Excel and PDF"
-  },
   "faq": {
+    "eyebrow": "Help",
     "title": "Frequently asked questions.",
+    "lead": "The essentials about the app, your data and your appointments.",
     "items": {
       "install": {
         "question": "Do I need to install anything?",
@@ -322,7 +233,8 @@
     }
   },
   "finalCta": {
-    "title": "Start caring for your health, all in one place."
+    "title": "Start caring for your health, <accent>all in one place.</accent>",
+    "lead": "Create your account and keep appointments, results and prescriptions at hand."
   },
   "mock": {
     "clock": "9:41",
