@@ -24,11 +24,11 @@ export function LandingFooter() {
   const signIn = useLandingAction('signIn');
   const signUp = useLandingAction('signUp');
   return (
-    <footer className="border-border border-t">
+    <footer data-theme="dark" className="bg-(color:--lp-ink) text-text shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]">
       <div className={cx(LANDING_CONTAINER, 'flex flex-col gap-10 py-12 md:py-16')}>
         <div className="flex flex-col gap-10 md:flex-row md:justify-between">
           <div className="flex max-w-xs flex-col gap-3">
-            <LandingBrand logoClassName="text-role-strong" />
+            <LandingBrand logoClassName="text-(color:--lp-teal)" />
             <p className="text-text-secondary text-sm text-pretty">{t('footer.tagline')}</p>
           </div>
           <nav aria-label={t('footer.label')} className="grid grid-cols-2 gap-x-14 gap-y-4 sm:grid-cols-3">
