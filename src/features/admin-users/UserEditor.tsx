@@ -314,6 +314,7 @@ export function UserEditor({
                 />
                 <MaskedCpfField
                   cpf={user.cpf}
+                  heldCpf={user.heldCpf}
                   action={
                     <Button
                       variant="ghost"

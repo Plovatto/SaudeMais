@@ -47,7 +47,8 @@
     },
     "user_registered": {
       "title": "Novo usuário cadastrado",
-      "body": "{{name}} criou uma conta no Saúde+."
+      "body": "{{name}} criou uma conta no Saúde+.",
+      "body_cpfHeld": "{{name}} criou uma conta no Saúde+, mas o CPF já pertence a outra conta. Confira nos detalhes do usuário."
     },
     "document_issued": {
       "title": "Novo documento da consulta",

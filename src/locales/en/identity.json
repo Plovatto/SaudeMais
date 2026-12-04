@@ -10,7 +10,8 @@
     "birthDate": "Date of birth",
     "birthDateHint": "We use it to work out your age at the visit.",
     "maskedHint": "Masked: only the patient sees the full CPF.",
-    "notInformed": "Not provided"
+    "notInformed": "Not provided",
+    "pendingReview": "(pending review)"
   },
   "sexes": {
     "female": "Female",

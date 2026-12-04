@@ -72,7 +72,10 @@ export function notificationText({
   };
   return {
     title: i18n.t(`notifications:types.${type}.title`, values),
-    body: i18n.t(`notifications:types.${type}.body`, values),
+    body: i18n.t(`notifications:types.${type}.body`, {
+      ...values,
+      ...(params.cpfHeld === true && { context: 'cpfHeld' }),
+    }),
   };
 }
 

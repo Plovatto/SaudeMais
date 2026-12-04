@@ -24,6 +24,7 @@ const person = (id: string, fullName: string, overrides: Partial<AdminUser> = {}
   localeChosen: false,
   roles: ['patient'],
   cpf: null,
+  heldCpf: null,
   deactivatedAt: null,
   anonymizedAt: null,
   createdAt: '2026-11-01T12:00:00.000Z',

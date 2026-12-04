@@ -65,6 +65,14 @@ describe('notification texts', () => {
     );
   });
 
+  it('mentions the CPF conflict when the sign-up CPF was held', () => {
+    expect(
+      notificationText(notification('user_registered', { fullName: 'Ana Maria Silva', cpfHeld: true })).body,
+    ).toBe(
+      'Ana Maria Silva criou uma conta no Saúde+, mas o CPF já pertence a outra conta. Confira nos detalhes do usuário.',
+    );
+  });
+
   it('falls back to a generic text for an unknown type', () => {
     expect(notificationText(notification('brand_new' as UserNotification['type']))).toEqual({
       title: 'Novo aviso',

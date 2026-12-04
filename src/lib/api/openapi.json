@@ -1987,6 +1987,14 @@
                 "description": "Masked CPF, with only the six middle digits visible (`***.982.247-**`); null while the account has no CPF.",
                 "example": "***.982.247-**"
               },
+              "heldCpf": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Masked CPF given at sign-up that already belonged to another account; it is unverified and not used to identify the person. Null when there is none. Correcting the CPF clears it.",
+                "example": "***.982.247-**"
+              },
               "deactivatedAt": {
                 "type": [
                   "string",
@@ -2013,6 +2021,7 @@
             },
             "required": [
               "cpf",
+              "heldCpf",
               "deactivatedAt",
               "anonymizedAt",
               "createdAt",
