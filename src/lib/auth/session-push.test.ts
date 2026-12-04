@@ -1,36 +1,44 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearToken, saveToken } from './token-store';
 
 const unsubscribeLocalPush = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 
 vi.mock('@lib/pwa/push', () => ({ unsubscribeLocalPush }));
 
-import { dropPushWithoutSession } from './session';
-import { clearToken, saveToken } from './token-store';
+async function dropPush() {
+  vi.resetModules();
+  const { dropPushWithoutSession } = await import('./session');
+  dropPushWithoutSession();
+}
 
-afterEach(() => {
+beforeEach(() => {
   clearToken();
   unsubscribeLocalPush.mockClear();
 });
 
+afterEach(() => {
+  clearToken();
+});
+
 describe('push subscription without a session', () => {
-  it('removes the browser subscription when a tab-only session is gone on the next load', () => {
-    dropPushWithoutSession();
+  it('removes the browser subscription when a tab-only session is gone on the next load', async () => {
+    await dropPush();
 
     expect(unsubscribeLocalPush).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the subscription while a tab-only session is still open', () => {
+  it('keeps the subscription while a tab-only session is still open', async () => {
     saveToken('tab-token', false);
 
-    dropPushWithoutSession();
+    await dropPush();
 
     expect(unsubscribeLocalPush).not.toHaveBeenCalled();
   });
 
-  it('keeps the subscription while a remembered session exists', () => {
+  it('keeps the subscription while a remembered session exists', async () => {
     saveToken('remembered', true);
 
-    dropPushWithoutSession();
+    await dropPush();
 
     expect(unsubscribeLocalPush).not.toHaveBeenCalled();
   });

@@ -85,7 +85,7 @@ function loadClarity(): void {
 }
 
 function syncClarity(): void {
-  if (!clarityId || !granted) return;
+  if (!clarityId || !granted || pagePath === undefined) return;
   if (restricted) {
     if (clarityLoaded && !clarityStopped) window.clarity?.('stop');
     clarityStopped = clarityLoaded;

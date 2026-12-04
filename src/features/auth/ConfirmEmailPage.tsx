@@ -53,6 +53,7 @@ export function ConfirmEmailPage() {
   }, [verify, status.kind]);
 
   const retry = async () => {
+    started.current = true;
     setStatus({ kind: 'verifying' });
     if (status.kind === 'switch') await signOut({ redirect: false });
     await verify();
