@@ -273,6 +273,13 @@ describe('book appointment', { timeout: 20_000 }, () => {
     ).toBeVisible();
   });
 
+  it('limits the doctor search to 120 characters', async () => {
+    serve();
+    await start();
+
+    expect(screen.getByRole('searchbox', { name: 'Buscar médico' })).toHaveAttribute('maxlength', '120');
+  });
+
   it('searches the doctors by name in the API', async () => {
     const { calls } = serve();
     const { user } = await start();
@@ -387,7 +394,7 @@ describe('book appointment', { timeout: 20_000 }, () => {
     expect(grid()).not.toHaveAttribute('aria-busy');
   });
 
-  it('stops asking for a later window that fails and starts over on retry', async () => {
+  it('keeps the calendar and the picked time when a later window fails and retries only that window', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-20T02:30:00.000Z'));
     const { calls } = serve(undefined, {
@@ -397,6 +404,8 @@ describe('book appointment', { timeout: 20_000 }, () => {
     const { user } = await start();
     await user.click(screen.getByRole('radio', { name: /Carlos Mendes/ }));
     await waitFor(() => expect(openDays()).toEqual([MONDAY]));
+    await pickDay(user, MONDAY);
+    await pickTime(user, '14:30');
 
     await user.click(within(calendar()).getByRole('button', { name: 'Próximo mês' }));
     await user.click(within(calendar()).getByRole('button', { name: 'Próximo mês' }));
@@ -405,11 +414,14 @@ describe('book appointment', { timeout: 20_000 }, () => {
     await new Promise((resolve) => setTimeout(resolve, 300));
     const failed = () => windowsOf(calls).filter((window) => window.from === '2027-01-20');
     expect(failed()).toHaveLength(1);
+    expect(calendar()).toBeVisible();
+    expect(within(slotGroup()).getByRole('radio', { checked: true })).toBeInTheDocument();
 
     await user.click(retry);
 
-    await waitFor(() => expect(openDays()).toEqual([MONDAY]));
-    expect(failed()).toHaveLength(1);
+    await waitFor(() => expect(failed()).toHaveLength(2));
+    expect(calendar()).toBeVisible();
+    expect(within(slotGroup()).getByRole('radio', { checked: true })).toBeInTheDocument();
   });
 
   it('warns when the doctor has no free slot in the whole horizon', async () => {

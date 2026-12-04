@@ -205,7 +205,7 @@ export function useBookingForm<TIn extends SlotValues, TOut, R>(
       loading: (isFetching || searching) && days.length === 0,
       loadingMore: isFetchingNextPage || (through !== '' && wanted > through && hasNextPage),
       failure: availability.error,
-      retry: () => void reset(),
+      retry: () => void (availability.isFetchNextPageError ? fetchNextPage() : reset()),
       empty: loaded?.length === 0 && !hasNextPage,
       reach: start ? horizonEnd(start) : undefined,
       sourceKey,

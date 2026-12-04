@@ -60,6 +60,7 @@ export function DoctorPicker({
           label={t('searchLabel')}
           placeholder={t('searchPlaceholder')}
           value={search}
+          maxLength={120}
           onChange={(event) => onSearch(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter') event.preventDefault();
