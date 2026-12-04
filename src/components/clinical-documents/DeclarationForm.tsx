@@ -11,6 +11,7 @@ import type { FieldAliases } from '@lib/form-errors';
 import {
   declarationSchema,
   LIMITS,
+  endTimeOf,
   timeOf,
   toDeclarationBody,
   type DeclarationValues,
@@ -46,7 +47,7 @@ export function DeclarationForm({
     z.output<typeof declarationSchema>
   >({
     resolver: zodResolver(declarationSchema),
-    defaultValues: { start: timeOf(startsAt), end: timeOf(endsAt), note: '' },
+    defaultValues: { start: timeOf(startsAt), end: endTimeOf(endsAt), note: '' },
   });
   const { alert, run } = useFormSubmit(
     { getErrors, setError, trigger },

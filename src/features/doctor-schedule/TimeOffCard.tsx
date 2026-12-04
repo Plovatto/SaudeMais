@@ -89,7 +89,7 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
       />
       <Swap
         state={
-          list.isError
+          list.isError && !shown
             ? 'error'
             : shown && shown.length > 0
               ? `list:${page}`
@@ -98,7 +98,7 @@ export function TimeOffCard({ warnings, addRef, onAdd, onRemoved }: TimeOffCardP
                 : 'empty'
         }
       >
-        {list.isError ? (
+        {list.isError && !shown ? (
           <QueryError error={list.error} onRetry={() => void list.refetch()} padded />
         ) : shown && shown.length > 0 ? (
           <AnimatedList

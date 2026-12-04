@@ -1,14 +1,17 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Role } from '@constants/areas';
-import { LANGUAGE_STORAGE_KEY } from '@lib/i18n';
+import { initI18n, LANGUAGE_CHOICE_KEY } from '@lib/i18n';
 import { mockFetch, renderApp, serveApi, testUser, type ApiCall } from '@/test/render-app';
+
+const systemIs = (...languages: string[]) =>
+  vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(languages);
 
 const patches = (calls: ApiCall[]) =>
   calls.filter((call) => call.method === 'PATCH' && call.url.pathname === '/api/me');
 
 const serveAccount = (locale: 'pt' | 'en' | null, roles: Role[] = ['patient']) => {
-  const user = { ...testUser(roles), locale };
+  const user = { ...testUser(roles), locale, localeChosen: locale !== null };
   return serveApi(
     roles,
     {
@@ -46,12 +49,28 @@ describe('language switch', { timeout: 20_000 }, () => {
 
     expect(await screen.findByRole('button', { name: 'Language: English' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('en');
-    expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en');
+    expect(localStorage.getItem(LANGUAGE_CHOICE_KEY)).toBe('en');
     await waitFor(() => expect(router.state.location.pathname).toBe('/en/login'));
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(false);
   });
 
-  it('follows the language of a public page address and switches to its other version', async () => {
+  it('moves a public page address in another language to the system language without storing it', async () => {
+    systemIs('pt-BR');
+    mockFetch(() => undefined);
+    const { router } = renderApp('/en/terms?x=1');
+
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Termos de uso' })).toBeVisible(),
+    );
+    expect(router.state.location.pathname).toBe('/termos');
+    expect(router.state.location.search).toBe('?x=1');
+    expect(document.documentElement.lang).toBe('pt-BR');
+    expect(localStorage.getItem(LANGUAGE_CHOICE_KEY)).toBeNull();
+  });
+
+  it('keeps a public page address in the system language and switches to its other version', async () => {
+    systemIs('en-US');
+    await initI18n('en');
     mockFetch(() => undefined);
     const { user, router } = renderApp('/en/terms?x=1');
 
@@ -59,7 +78,7 @@ describe('language switch', { timeout: 20_000 }, () => {
       expect(screen.getByRole('heading', { level: 1, name: 'Terms of use' })).toBeVisible(),
     );
     await waitFor(() => expect(document.documentElement.lang).toBe('en'));
-    expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en');
+    expect(localStorage.getItem(LANGUAGE_CHOICE_KEY)).toBeNull();
     const alternates = [...document.head.querySelectorAll('link[rel="alternate"]')].map((link) => [
       link.getAttribute('hreflang'),
       link.getAttribute('href'),
@@ -85,6 +104,7 @@ describe('language switch', { timeout: 20_000 }, () => {
     expect(router.state.location.search).toBe('?x=1');
     await waitFor(() => expect(localeAlternates()).toEqual(['en_US']));
     expect(document.head.querySelector('meta[property="og:locale"]')).toHaveAttribute('content', 'pt_BR');
+    expect(localStorage.getItem(LANGUAGE_CHOICE_KEY)).toBe('pt');
   });
 
   it('keeps the account language on a public page address when signed in', async () => {
@@ -99,10 +119,12 @@ describe('language switch', { timeout: 20_000 }, () => {
     );
     expect(router.state.location.pathname).toBe('/en/terms');
     expect(document.documentElement.lang).toBe('en');
-    expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en');
+    expect(localStorage.getItem(LANGUAGE_CHOICE_KEY)).toBe('en');
   });
 
-  it('opens the English home from the language prefix', async () => {
+  it('opens the English home from the language prefix when the system is in English', async () => {
+    systemIs('en-US');
+    await initI18n('en');
     mockFetch(() => undefined);
     const { router } = renderApp('/en');
 
@@ -121,7 +143,7 @@ describe('language switch', { timeout: 20_000 }, () => {
     await user.click(menu.getByRole('menuitemradio', { name: 'English' }));
 
     await waitFor(() => expect(patches(calls)).toHaveLength(1));
-    expect(patches(calls)[0]?.body).toEqual({ locale: 'en' });
+    expect(patches(calls)[0]?.body).toEqual({ locale: 'en', localeChosen: true });
     expect(document.documentElement.lang).toBe('en');
     await waitFor(() => expect(queryClient.getQueryData<{ locale: string }>(['session'])?.locale).toBe('en'));
     await waitFor(() => expect(router.state.location.pathname).toBe('/en/patient/bookings'));
@@ -133,7 +155,7 @@ describe('language switch', { timeout: 20_000 }, () => {
     const { router } = renderApp('/paciente');
 
     await waitFor(() => expect(document.documentElement.lang).toBe('en'));
-    expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en');
+    expect(localStorage.getItem(LANGUAGE_CHOICE_KEY)).toBe('en');
     expect(patches(calls)).toHaveLength(0);
     await waitFor(() => expect(router.state.location.pathname).toBe('/en/patient'));
   });
@@ -173,14 +195,16 @@ describe('language switch', { timeout: 20_000 }, () => {
     expect(router.state.location.search).toBe('?x=1');
   });
 
-  it('saves the current language once when the account has none yet', async () => {
+  it('saves the system language once, as not chosen, when the account has none yet', async () => {
+    systemIs('pt-BR');
     const calls = serveAccount(null);
     renderApp('/paciente');
 
     await waitFor(() => expect(patches(calls)).toHaveLength(1));
-    expect(patches(calls)[0]?.body).toEqual({ locale: 'pt' });
+    expect(patches(calls)[0]?.body).toEqual({ locale: 'pt', localeChosen: false });
     await accountTriggers();
     expect(patches(calls)).toHaveLength(1);
     expect(document.documentElement.lang).toBe('pt-BR');
+    expect(localStorage.getItem(LANGUAGE_CHOICE_KEY)).toBeNull();
   });
 });

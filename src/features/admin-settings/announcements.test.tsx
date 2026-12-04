@@ -95,6 +95,13 @@ describe('admin announcements', { timeout: 15_000 }, () => {
     await user.click(panel.getByRole('radio', { name: 'Atenção' }));
     await user.click(panel.getByRole('checkbox', { name: 'Pacientes' }));
     await user.click(panel.getByRole('checkbox', { name: 'Médicos' }));
+    await user.type(panel.getByLabelText('Início'), '2026-11-10T08:00');
+    await user.type(panel.getByLabelText(/^Fim/), '2026-11-10T10:00');
+    await user.click(panel.getByRole('button', { name: 'Publicar' }));
+    expect(await panel.findByText('O fim precisa ser depois de agora.')).toBeInTheDocument();
+
+    await user.clear(panel.getByLabelText('Início'));
+    await user.clear(panel.getByLabelText(/^Fim/));
     await user.type(panel.getByLabelText('Início'), '2026-11-28T08:00');
     await user.type(panel.getByLabelText(/^Fim/), '2026-11-28T06:00');
     await user.click(panel.getByRole('button', { name: 'Publicar' }));
@@ -298,6 +305,27 @@ describe('admin announcements', { timeout: 15_000 }, () => {
     expect(panel.getByLabelText('Mensagem')).toHaveAccessibleDescription(
       'O texto original mudou depois desta tradução. Revise e salve de novo.',
     );
+    await user.type(panel.getByLabelText('Título'), ' B');
+    await user.click(panel.getByRole('button', { name: 'Salvar' }));
+
+    expect(await screen.findByText('Comunicado atualizado.')).toBeInTheDocument();
+    expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ title: 'Comunicado A B' });
+  });
+
+  it('keeps an ended announcement editable without moving its end', async () => {
+    const ended = {
+      status: 'ended',
+      startsAt: '2026-11-01T12:00:00.000Z',
+      endsAt: '2026-11-02T12:00:00.000Z',
+    };
+    const { calls } = serve({
+      [API]: () => ({ status: 200, body: page([announcement('A', ended)]) }),
+      [`${API}/A`]: () => ({ status: 200, body: announcement('A', ended) }),
+    });
+    const { user } = renderApp(PATH);
+    await user.click(await screen.findByRole('button', { name: 'Editar Comunicado A' }));
+    const panel = within(await screen.findByRole('dialog', { name: 'Editar comunicado' }));
+
     await user.type(panel.getByLabelText('Título'), ' B');
     await user.click(panel.getByRole('button', { name: 'Salvar' }));
 

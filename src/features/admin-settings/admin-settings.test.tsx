@@ -427,7 +427,7 @@ describe('admin settings', () => {
     await user.click(
       await screen.findByRole('button', { name: /^Agendamentos ativos por paciente 5 agendamentos/ }),
     );
-    await user.click(screen.getByRole('option', { name: /^10 agendamentos/ }));
+    await user.click(screen.getByRole('option', { name: /^50 agendamentos/ }));
     await user.click(screen.getByRole('button', { name: /^Consultas ativas por paciente 5 consultas/ }));
     await user.click(screen.getByRole('option', { name: /^1 consulta$/ }));
     await user.click(screen.getByRole('button', { name: /^Exames ativos por paciente 7 exames/ }));
@@ -442,7 +442,7 @@ describe('admin settings', () => {
       maxReschedules: 2,
       bookingHorizonDays: 60,
       minLeadMinutes: 60,
-      maxActiveBookings: 10,
+      maxActiveBookings: 50,
       maxActiveAppointments: 1,
       maxActiveExams: 50,
       reminderLeadHours: 24,
@@ -450,6 +450,25 @@ describe('admin settings', () => {
       auditRetentionDays: 180,
       maxDoctorSpecialties: 2,
     });
+  });
+
+  it('refuses appointment and exam limits above the booking limit without saving', async () => {
+    stubMatchMedia((query) => query === DESKTOP_QUERY);
+    const { calls } = serve({ '/api/admin/policy': () => ({ status: 200, body: policy }) });
+    const { user } = renderApp('/admin/configuracoes');
+    await user.click(
+      await screen.findByRole('button', { name: /^Agendamentos ativos por paciente 5 agendamentos/ }),
+    );
+    await user.click(screen.getByRole('option', { name: /^1 agendamento$/ }));
+    await user.click(screen.getByRole('button', { name: 'Salvar configurações' }));
+
+    expect(
+      await screen.findByText('O limite de consultas não pode passar do limite de agendamentos.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('O limite de exames não pode passar do limite de agendamentos.'),
+    ).toBeInTheDocument();
+    expect(calls.some((call) => call.method === 'PUT')).toBe(false);
   });
 
   it('saves the specialty limit per doctor in its own group, explaining the default', async () => {

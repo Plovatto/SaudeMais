@@ -421,7 +421,7 @@ describe('appearance', () => {
     expect(await screen.findByRole('group', { name: 'Language' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'English' })).toBeChecked();
     expect(document.documentElement.lang).toBe('en');
-    await waitFor(() => expect(patch).toHaveBeenCalledWith('PATCH', { locale: 'en' }));
+    await waitFor(() => expect(patch).toHaveBeenCalledWith('PATCH', { locale: 'en', localeChosen: true }));
   });
 });
 

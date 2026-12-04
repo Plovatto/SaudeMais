@@ -34,6 +34,7 @@ import { formatList } from '@lib/intl';
 import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
 import { closureMessages } from './catalog-messages';
+import { refreshAfterCancellations } from './closures-cache';
 import { closuresApi, type AffectedBooking, type ClosureDraft, type ClosureImpact } from './settings-api';
 import { closureSchema, type ClosureValues } from './settings-schemas';
 
@@ -85,6 +86,7 @@ function ImpactStep({ review, onBack, onDone }: { review: Review; onBack: () => 
       closuresApi.create({ ...draft, kind: values.kind, reason: values.reason, cancelAffected }),
     onSuccess: async ({ cancelledBookings }) => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.catalog.closures });
+      if (cancelledBookings > 0) await refreshAfterCancellations(queryClient);
       show({
         message:
           cancelledBookings > 0

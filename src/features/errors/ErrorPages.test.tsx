@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '@/test/render-app';
-import { i18n } from '@lib/i18n';
+import { i18n, initI18n } from '@lib/i18n';
 import { ConnectionErrorPage, UnexpectedErrorPage } from './ErrorPages';
 
 describe('ConnectionErrorPage', () => {
@@ -32,6 +32,7 @@ describe('error pages in English', () => {
   });
 
   it('links the error page home in the current language', async () => {
+    await initI18n('en');
     renderApp('/en/nowhere');
 
     expect(await screen.findByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/en/');

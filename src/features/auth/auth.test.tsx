@@ -5,7 +5,7 @@ import type { Role } from '@constants/areas';
 import { chooseOption } from '@/test/dropdown';
 import { holdRequests, mockApi, renderApp, requestBody, TEST_TOKEN, testUser } from '@/test/render-app';
 import { EXAMPLE_ALL_PROFILES } from '@constants/example-accounts';
-import { i18n } from '@lib/i18n';
+import { i18n, initI18n, type Language } from '@lib/i18n';
 import { RESEND_SECONDS } from './useEmailLink';
 
 const renderAt = (path: string) => renderApp(path);
@@ -20,11 +20,25 @@ describe('login', () => {
   it.each([
     ['pt', '/login', 'Entrar'],
     ['en', '/en/login', 'Sign in'],
-  ])('keeps opening the login screen at its own address (%s)', async (_language, path, heading) => {
+  ])('keeps opening the login screen at its own address (%s)', async (language, path, heading) => {
+    await initI18n(language as Language);
     const { router } = renderAt(path);
 
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(path);
+  });
+
+  it('refuses a password longer than the API accepts without calling it', async () => {
+    const fetchMock = mockApi();
+    const { user } = renderAt('/login');
+
+    await user.type(await screen.findByLabelText('E-mail'), 'ana@email.com');
+    await user.click(screen.getByLabelText('Senha'));
+    await user.paste('a'.repeat(129));
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(await screen.findByText('A senha pode ter até 128 caracteres.')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('validates the fields before calling the API and focuses the first invalid one', async () => {

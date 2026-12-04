@@ -22,6 +22,7 @@ import { formatDate } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
 import { closureMessages } from './catalog-messages';
+import { refreshAfterCancellations } from './closures-cache';
 import { closuresApi, type Holiday } from './settings-api';
 
 const isOpen = (holiday: Holiday) => !holiday.past && !holiday.registered;
@@ -88,6 +89,7 @@ function HolidaysPanel({ onDone }: { onDone: () => void }) {
     mutationFn: () => closuresApi.importHolidays({ dates: [...chosen].sort(), cancelAffected: true }),
     onSuccess: async ({ cancelledBookings }) => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.catalog.closures });
+      if (cancelledBookings > 0) await refreshAfterCancellations(queryClient);
       show({
         message:
           cancelledBookings > 0

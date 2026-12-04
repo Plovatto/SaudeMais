@@ -51,7 +51,9 @@
     "announcementBody": "Escreva a mensagem (até 500 caracteres).",
     "audience": "Escolha ao menos um perfil.",
     "endAfterNow": "O fim precisa ser depois de agora.",
-    "endAfterStart": "O fim precisa ser depois do início."
+    "endAfterStart": "O fim precisa ser depois do início.",
+    "appointmentLimitAboveBookings": "O limite de consultas não pode passar do limite de agendamentos.",
+    "examLimitAboveBookings": "O limite de exames não pode passar do limite de agendamentos."
   },
   "catalog": {
     "name": "Nome",

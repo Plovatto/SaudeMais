@@ -274,6 +274,25 @@ describe('DocumentsSection', { timeout: 15_000 }, () => {
     });
   });
 
+  it('leaves the end empty when the appointment ends at midnight', async () => {
+    const { calls } = serveDoctor([]);
+    const { user } = renderSection(
+      appointment('a1', {
+        status: 'confirmed',
+        startsAt: '2020-01-11T02:30:00.000Z',
+        endsAt: '2020-01-11T03:00:00.000Z',
+      }),
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'Declaração de comparecimento' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Nova declaração de comparecimento' }));
+    expect(sheet.getByLabelText('Chegada')).toHaveValue('23:30');
+    expect(sheet.getByLabelText('Saída')).toHaveValue('');
+    await user.click(sheet.getByRole('button', { name: 'Emitir declaração' }));
+
+    expect(posted(calls, LIST)).toHaveLength(0);
+  });
+
   it('shows the API refusal in the sheet', async () => {
     serveDoctor([], () => apiError(409, 'DOCUMENT_LIMIT'));
     const { user } = renderSection();

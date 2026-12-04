@@ -53,7 +53,8 @@ export function WhenCard({ booking, emptyNote, title, hint, current }: WhenCardP
   const lastDay = days.at(-1)?.date ?? todayInSaoPaulo();
   const error = booking.errors.date ?? booking.errors.startsAt;
   const errorId = useId();
-  const state = loading ? 'loading' : failure ? 'error' : empty ? 'empty' : 'ready';
+  const blocked = days.length === 0 ? failure : null;
+  const state = loading ? 'loading' : blocked ? 'error' : empty ? 'empty' : 'ready';
   return (
     <SectionCard
       title={title ?? t('whenTitle')}
@@ -67,8 +68,8 @@ export function WhenCard({ booking, emptyNote, title, hint, current }: WhenCardP
             <Skeleton className="h-64" />
             <Skeleton className="h-64" />
           </div>
-        ) : failure ? (
-          <QueryError padded error={failure} messages={messages} onRetry={retry} />
+        ) : blocked ? (
+          <QueryError padded error={blocked} messages={messages} onRetry={retry} />
         ) : empty ? (
           <div className={sectionPad}>
             <FormAlert tone="warning" role="note">
@@ -124,6 +125,9 @@ export function WhenCard({ booking, emptyNote, title, hint, current }: WhenCardP
                 )}
               </Swap>
             </div>
+            <Reveal value={blocked ? null : failure} className="@min-[520px]:col-span-2">
+              {(problem) => <QueryError padded error={problem} messages={messages} onRetry={retry} />}
+            </Reveal>
             <Reveal value={error || null} className="@min-[520px]:col-span-2">
               {(message) => (
                 <div className="px-4 pb-4 lg:px-5">
