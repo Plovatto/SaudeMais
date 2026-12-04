@@ -1,29 +1,50 @@
-import type { Location } from 'react-router';
-import { describe, expect, it } from 'vitest';
-import { createScrollKey } from './scroll-key';
+import { afterEach, describe, expect, it } from 'vitest';
+import { forgetReloadedScroll } from './scroll-key';
 
-const at = (key: string): Location => ({ key, pathname: '/', search: '', hash: '', state: null });
+const SCROLL_POSITIONS = 'react-router-scroll-positions';
 
-describe('createScrollKey', () => {
-  it('gives the first page after a reload a fresh key, so it opens at the top', () => {
-    const scrollKey = createScrollKey(true, '111');
+const saved = (): unknown => JSON.parse(sessionStorage.getItem(SCROLL_POSITIONS) ?? 'null');
 
-    expect(scrollKey(at('abc'))).toBe('abc:111');
-    expect(scrollKey(at('def'))).toBe('def');
+function openEntry(key: string, positions: Record<string, number>) {
+  window.history.replaceState({ usr: null, key, idx: 0 }, '');
+  sessionStorage.setItem(SCROLL_POSITIONS, JSON.stringify(positions));
+}
+
+afterEach(() => {
+  sessionStorage.clear();
+  window.history.replaceState(null, '');
+});
+
+describe('forgetReloadedScroll', () => {
+  it('drops the saved position of the reloaded page, so it opens at the top', () => {
+    openEntry('abc', { abc: 3000, def: 1500 });
+
+    forgetReloadedScroll(true);
+
+    expect(saved()).toEqual({ def: 1500 });
   });
 
-  it('never reuses the key of an earlier reload, so reloading again still opens at the top', () => {
-    const firstReload = createScrollKey(true, '111');
-    const secondReload = createScrollKey(true, '222');
+  it('keeps every position on a normal visit, so back and forward restore them', () => {
+    openEntry('abc', { abc: 3000, def: 1500 });
 
-    expect(secondReload(at('abc'))).not.toBe(firstReload(at('abc')));
+    forgetReloadedScroll(false);
+
+    expect(saved()).toEqual({ abc: 3000, def: 1500 });
   });
 
-  it('keeps the history keys on a normal visit, so back and forward restore the position', () => {
-    const scrollKey = createScrollKey(false, '111');
+  it('leaves the storage alone when nothing was saved for the page', () => {
+    openEntry('abc', { def: 1500 });
 
-    expect(scrollKey(at('abc'))).toBe('abc');
-    expect(scrollKey(at('def'))).toBe('def');
-    expect(scrollKey(at('abc'))).toBe('abc');
+    forgetReloadedScroll(true);
+
+    expect(saved()).toEqual({ def: 1500 });
+  });
+
+  it('ignores a history entry without a key', () => {
+    sessionStorage.setItem(SCROLL_POSITIONS, JSON.stringify({ abc: 3000 }));
+
+    forgetReloadedScroll(true);
+
+    expect(saved()).toEqual({ abc: 3000 });
   });
 });

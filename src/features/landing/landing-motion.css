@@ -54,6 +54,12 @@
     transform: var(--lp-draw-hidden);
   }
 
+  [data-reveal='hidden']:focus-within {
+    opacity: 1;
+    clip-path: none;
+    transform: none;
+  }
+
   [data-reveal='shown'] {
     opacity: 1;
     transform: none;
@@ -90,6 +96,15 @@
       opacity: 1;
       transform: translate3d(0, 0, 0);
     }
+  }
+}
+
+@media print {
+  html [data-reveal][data-reveal] {
+    opacity: 1;
+    clip-path: none;
+    transform: none;
+    transition: none;
   }
 }
 

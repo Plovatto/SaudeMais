@@ -349,6 +349,10 @@
     animation: progress 1100ms var(--ease-in-out) 900ms backwards;
   }
 
+  [data-lp-hero='entrance'] [data-lp-copy]:focus-within :is([data-lp-word], [data-lp-part]) {
+    animation-delay: -10s;
+  }
+
   @keyframes lp-blob-drift {
     0%,
     100% {
