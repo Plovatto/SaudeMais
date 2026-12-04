@@ -6,7 +6,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { LuClock, LuFlaskConical, LuMapPin } from 'react-icons/lu';
 import { BookingForm, fieldGrid, WhenCard } from '@components/booking-form/BookingForm';
-import { Reveal } from '@components/booking-form/Reveal';
+import { FoldReveal } from '@components/booking-form/FoldReveal';
 import { whenItem } from '@components/booking-form/when';
 import { toBody } from '@components/booking-form/slot-schema';
 import { useBookingForm } from '@components/booking-form/useBookingForm';
@@ -206,9 +206,9 @@ export function ExamForm({ onBooked }: { onBooked: (exam: ExamBooking) => void }
           )}
         </Presence>
       </SectionCard>
-      <Reveal show={examTypeId !== '' && unitId !== ''} className="flex flex-col gap-4 lg:gap-5">
+      <FoldReveal show={examTypeId !== '' && unitId !== ''} className="flex flex-col gap-4 lg:gap-5">
         <WhenCard booking={booking} emptyNote={t('exam.noSlots')} />
-      </Reveal>
+      </FoldReveal>
     </BookingForm>
   );
 }

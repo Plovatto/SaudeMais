@@ -5,7 +5,7 @@ import { motionAllowed } from '@lib/motion';
 
 const FOLD = 0.7;
 
-export function Reveal({
+export function FoldReveal({
   show,
   className,
   children,

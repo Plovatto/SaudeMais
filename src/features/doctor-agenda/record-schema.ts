@@ -5,7 +5,7 @@ import { VERIFICATIONS } from '@components/clinical-lists/clinical-schemas';
 import type { IcdCode } from '@components/clinical-lists/clinical-types';
 import type { BodyOf } from '@lib/api/api-fetch';
 import type { HealthMetricsInput } from '@lib/api/models';
-import { optionalNumber } from '@lib/validation/number';
+import { optionalNumber } from '@lib/validation/optional-number';
 import { freeText } from '@lib/validation/text';
 
 const LIMITS = {
