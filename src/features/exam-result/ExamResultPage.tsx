@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { LuDownload, LuFileText, LuFileX } from 'react-icons/lu';
 import { useParams } from 'react-router';
+import { examResultApi } from '@components/exam-results/exam-result-api';
 import { examResultPdf } from '@components/exam-results/exam-result-pdf';
 import { PreviousVersions } from '@components/exam-results/PreviousVersions';
 import { ResultMeta } from '@components/exam-results/ResultMeta';
@@ -24,7 +25,6 @@ import {
 import { PATIENT_PAST_PATH } from '@constants/areas';
 import { useLeaveSignal } from '@hooks/useLeaveSignal';
 import { ApiError } from '@lib/api/api-error';
-import { apiFetch } from '@lib/api/api-fetch';
 import { civilDateInSaoPaulo, formatCivilDate } from '@lib/date';
 import { errorMessage } from '@lib/messages/errors';
 import { queryKeys } from '@lib/query-keys';
@@ -40,8 +40,7 @@ export function ExamResultPage() {
   const { show } = useToast();
   const result = useQuery({
     queryKey: queryKeys.patient.examResult(bookingId),
-    queryFn: ({ signal }) =>
-      apiFetch('get', '/api/patient/exam-results/{bookingId}', { params: { bookingId }, signal }),
+    queryFn: ({ signal }) => examResultApi.get(bookingId, signal),
   });
   const leaving = useLeaveSignal();
   const download = useMutation({
