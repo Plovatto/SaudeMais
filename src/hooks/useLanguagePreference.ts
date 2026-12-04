@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { updateProfile } from '@lib/api/profile-api';
 import { sessionQuery, type CurrentUser } from '@lib/auth/useSession';
 import { chooseLanguage, isLanguage, storedLanguageChoice, systemLanguage, type Language } from '@lib/i18n';
-import { updateProfile } from './profile-api';
 
 const LOCALE_MUTATION = ['session', 'locale'] as const;
 

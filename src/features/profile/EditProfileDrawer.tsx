@@ -13,10 +13,10 @@ import { overline } from '@components/ui/styles';
 import { areas, type Role } from '@constants/areas';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { useReportSubmitting } from '@hooks/useReportSubmitting';
+import { updateProfile } from '@lib/api/profile-api';
 import type { CurrentUser } from '@lib/auth/useSession';
 import { hasIncompleteDate } from '@lib/form-errors';
 import { queryKeys } from '@lib/query-keys';
-import { updateProfile } from './profile-api';
 import { profileBody, profileSchema, profileValues } from './profile-schemas';
 
 const IDENTITY_NAMES = { cpf: 'cpf', sex: 'sex', birthDate: 'birthDate' } as const;

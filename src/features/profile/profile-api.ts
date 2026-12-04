@@ -1,16 +1,11 @@
 import { ApiError } from '@lib/api/api-error';
-import { apiDownload, apiFetch, type BodyOf, type ResponseOf } from '@lib/api/api-fetch';
+import { apiDownload, apiFetch, type ResponseOf } from '@lib/api/api-fetch';
 import type { DeletionValues, PasswordValues } from './profile-schemas';
 
-export type ProfileBody = BodyOf<'/api/me', 'patch'>;
 export type EmailPreference = ResponseOf<'/api/me/email-preferences', 'get'>[number];
 export type Consents = ResponseOf<'/api/me/consents', 'get'>;
 
 const EXPORT_TIMEOUT_MS = 60_000;
-
-export function updateProfile(body: ProfileBody) {
-  return apiFetch('patch', '/api/me', { body });
-}
 
 export function changePassword(body: PasswordValues) {
   return apiFetch('post', '/api/me/password', { body });

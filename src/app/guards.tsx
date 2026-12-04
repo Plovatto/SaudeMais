@@ -7,7 +7,7 @@ import { Swap } from '@components/ui';
 import { AREA_PARAM, areaSlug } from '@constants/areas';
 import { ConnectionErrorPage, ForbiddenPage } from '@features/errors';
 import { AccountGoodbye } from '@features/profile/AccountGoodbye';
-import { useSyncLanguagePreference } from '@features/profile/useLanguagePreference';
+import { useSyncLanguagePreference } from '@hooks/useLanguagePreference';
 import { addressLanguage, localizedSearchParams } from '@config/site';
 import { useLocalizedPath } from '@hooks/useLocalizedPath';
 import { useQueryParams } from '@hooks/useSearchParam';
