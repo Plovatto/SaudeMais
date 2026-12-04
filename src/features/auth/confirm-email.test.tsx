@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SESSION_STORAGE_KEY } from '@lib/auth/token-store';
+import { readSignUpKey, saveSignUpKey, SIGN_UP_KEY_TTL_MS } from './sign-up-key-store';
 import {
   apiError,
   mockFetch,
@@ -31,6 +32,11 @@ function serve(routes: Record<string, MockResponse[]>) {
   return { fetchMock, callsTo };
 }
 
+afterEach(() => {
+  vi.useRealTimers();
+  localStorage.clear();
+});
+
 describe('confirm e-mail', () => {
   it('confirms once, signs the person in and opens their area', async () => {
     const { fetchMock, callsTo } = serve({ [VERIFY_PATH]: [{ status: 200, body: session }] });
@@ -41,6 +47,47 @@ describe('confirm e-mail', () => {
     expect(requestBody(fetchMock, callsTo(VERIFY_PATH)[0])).toEqual({ token: VERIFICATION_TOKEN });
     expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBe(TEST_TOKEN);
     expect(await screen.findByText('E-mail confirmado. Boas-vindas!')).toBeInTheDocument();
+  });
+
+  it('sends the request key kept on this device and forgets it after confirming', async () => {
+    const requestKey = 'k'.repeat(43);
+    saveSignUpKey(requestKey);
+    const { fetchMock, callsTo } = serve({ [VERIFY_PATH]: [{ status: 200, body: session }] });
+    const { router } = renderApp(`/confirmar-email#token=${VERIFICATION_TOKEN}`);
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/paciente'));
+    expect(requestBody(fetchMock, callsTo(VERIFY_PATH)[0])).toEqual({
+      token: VERIFICATION_TOKEN,
+      requestKey,
+    });
+    expect(readSignUpKey()).toBeNull();
+  });
+
+  it('keeps the request key when the confirmation fails so the person can try again', async () => {
+    const requestKey = 'k'.repeat(43);
+    saveSignUpKey(requestKey);
+    const { fetchMock, callsTo } = serve({
+      [VERIFY_PATH]: [apiError(429, 'TOO_MANY_REQUESTS'), { status: 200, body: session }],
+    });
+    const { router, user } = renderApp(`/confirmar-email#token=${VERIFICATION_TOKEN}`);
+
+    await user.click(await screen.findByRole('button', { name: 'Tentar de novo' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/paciente'));
+    expect(requestBody(fetchMock, callsTo(VERIFY_PATH)[1])).toEqual({
+      token: VERIFICATION_TOKEN,
+      requestKey,
+    });
+  });
+
+  it('ignores a request key older than the confirmation window', async () => {
+    saveSignUpKey('k'.repeat(43));
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + SIGN_UP_KEY_TTL_MS + 1000 });
+    const { fetchMock, callsTo } = serve({ [VERIFY_PATH]: [{ status: 200, body: session }] });
+    const { router } = renderApp(`/confirmar-email#token=${VERIFICATION_TOKEN}`);
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/paciente'));
+    expect(requestBody(fetchMock, callsTo(VERIFY_PATH)[0])).toEqual({ token: VERIFICATION_TOKEN });
   });
 
   it('removes the token from the address as soon as it is read', async () => {

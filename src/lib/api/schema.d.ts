@@ -1235,7 +1235,7 @@ export interface paths {
         put?: never;
         /**
          * Publish the result of an exam
-         * @description Publishes the result of the exam `examCode`, which must be confirmed with its time already started, or completed (`NOT_ELIGIBLE`). `issuedAt` accepts at most 5 minutes ahead of the API clock (`ISSUED_IN_FUTURE`). A lab exam receives `items`; an imaging exam receives `report` (`WRONG_RESULT_FORMAT`). The first publication creates version 1 (201). Resending with the same `externalId` and the same content as the current version changes nothing (200, `unchanged`). Different content with `status` `amended` creates a new version (200, `amended`); with `final`, it is rejected (`RESULT_FINAL`). Another `externalId` for the same exam is rejected (`RESULT_EXISTS`), as is reusing an `externalId` on another exam (`EXTERNAL_ID_TAKEN`). Versions are immutable. Each new version completes the exam, records the `result_received` event, notifies the patient with the `exam_result_available` notification and is recorded in the audit log, without the result content. Simultaneous publications of the same exam are processed one at a time. Limit: 60 requests per minute per key.
+         * @description Publishes the result of the exam `examCode`, which must be confirmed with its time already started, or completed (`NOT_ELIGIBLE`). `issuedAt` accepts at most 5 minutes ahead of the API clock (`ISSUED_IN_FUTURE`). A lab exam receives `items`; an imaging exam receives `report` (`WRONG_RESULT_FORMAT`). The first publication creates version 1 (201). Resending with the same `externalId` and the same content as the current version changes nothing (200, `unchanged`). Different content with `status` `amended` creates a new version (200, `amended`); with `final`, it is rejected (`RESULT_FINAL`). `amended` on the first publication is rejected (`RESULT_NOT_PUBLISHED`). Another `externalId` for the same exam is rejected (`RESULT_EXISTS`), as is reusing an `externalId` on another exam (`EXTERNAL_ID_TAKEN`). Versions are immutable. Each new version completes the exam, records the `result_received` event, notifies the patient with the `exam_result_available` notification and is recorded in the audit log, without the result content. Simultaneous publications of the same exam are processed one at a time. Limit: 60 requests per minute per key.
          */
         post: operations["publishLabResult"];
         delete?: never;
@@ -1459,7 +1459,7 @@ export interface paths {
         put?: never;
         /**
          * Request account creation
-         * @description Receives a request for a patient account. The response is always 202, with no body, sent before any lookup, whether or not an account exists with the e-mail, so it does not reveal who has an account; the e-mail is compared case-insensitively. No account is created here: the request is stored with its own data (name, phone, CPF, sex, birth date, password and acceptance of the terms of use and privacy policy in force) and the e-mail receives a link valid for 24 hours for `POST /api/users/verify-email`. Each request has its own link, and a new request for the same e-mail never changes the data of another. If the e-mail already has an account, nothing changes on it and its owner receives a notice with the sign-in address and the one for the "Forgot password" page. To request another link, just submit the sign-up again. The birth date cannot be in the future (São Paulo time zone) or more than 120 years ago; that error comes back as 400, without looking up any account. If the CPF already belongs to another account, the response and the e-mail are the same, and only the confirmation stops being valid. The e-mails do not repeat anything that was typed and follow per-recipient limits, counted separately for confirmations and notices (at most 2 per day for each address coming from the same network (/24 on IPv4, /64 on IPv6), 10 per day for each address in total and one per minute); beyond them nothing is sent or stored. Unconfirmed requests are deleted after they expire. Limit: 10 requests per hour per IP.
+         * @description Receives a request for a patient account. The response is always 202, sent before any lookup, whether or not an account exists with the e-mail, so it does not reveal who has an account; its body only carries `requestKey`, a random secret of this request that the device keeps and sends when the link is opened. The e-mail is compared case-insensitively. No account is created here: the request is stored with its own data (name, phone, CPF, sex, birth date, password and acceptance of the terms of use and privacy policy in force) and the e-mail receives a link valid for 24 hours for `POST /api/users/verify-email`. Each request has its own link, and a new request for the same e-mail never changes the data of another. If the e-mail already has an account, nothing changes on it and its owner receives a notice with the sign-in address and the one for the "Forgot password" page. To request another link, just submit the sign-up again. The birth date cannot be in the future (São Paulo time zone) or more than 120 years ago; that error comes back as 400, without looking up any account. The response and the e-mail never depend on whether the CPF already belongs to another account. The e-mails do not repeat anything that was typed and follow per-recipient limits, counted separately for confirmations and notices (at most 2 per day for each address coming from the same network (/24 on IPv4, /64 on IPv6), 10 per day for each address in total and one per minute); beyond them nothing is sent, but the request is still kept, so its `requestKey` works with any link already sent to the address. Requests beyond the limits of whoever asks (20 requests per day from the same network, whatever the addresses, and 60 e-mails per hour and 300 per day for the whole system) are neither sent nor stored. Unconfirmed requests are deleted after they expire. Limits: 10 requests per hour per IP and 30 per hour per network (/24 on IPv4, /48 on IPv6).
          */
         post: operations["registerUser"];
         delete?: never;
@@ -1479,7 +1479,7 @@ export interface paths {
         put?: never;
         /**
          * Confirm the e-mail, create the account and sign in
-         * @description Creates the patient account with the data from the link's request and opens a session right away, like signing in without "Remember me". The link is enough: the password is the one chosen in that request. The other pending requests for the same e-mail stop being valid. Administrators receive the `user_registered` notice. If the e-mail already has an account, or if the request's CPF now belongs to another account, the link is not valid, with the same response as an expired link, so it does not reveal who has an account. Limit: 20 attempts per IP every 15 minutes.
+         * @description Confirms the e-mail, creates the patient account and opens a session right away, like signing in without "Remember me". With the `requestKey` of a pending request for the same e-mail, the account gets the data of that request, password included, even when the opened link came from another request for the address. Without it, the link only proves who owns the mailbox: the account gets the name and language of the link's request, no phone, CPF, sex or birth date, and no usable password, which is then created through "Forgot password". The other pending requests for the same e-mail stop being valid. Administrators receive the `user_registered` notice. A CPF that already belongs to another account changes nothing in the response or in what the new account shows: the CPF stays held, unverified and not bound to the account, until the clinic team reviews it, and the notice carries `cpfHeld`. If the e-mail already has an account, the link is not valid, with the same response as an expired link. Limit: 20 attempts per IP every 15 minutes.
          */
         post: operations["verifyEmail"];
         delete?: never;
@@ -1499,7 +1499,7 @@ export interface paths {
         put?: never;
         /**
          * Sign in
-         * @description Checks the e-mail and password and returns a session token. A sign-up whose e-mail has not been confirmed yet has no account and gets the same response as a nonexistent e-mail. Without "Remember me", the session expires after 12 hours without use; with it, it lasts 7 days. No session lasts more than 7 days. A wrong password and a nonexistent e-mail get the same response. Limits: 30 attempts per IP and 5 wrong passwords per e-mail and IP every 15 minutes, and 50 wrong passwords per e-mail per hour. This last limit does not apply to an IP that already has a session for the account, so that getting someone else password wrong does not lock that person out on the device they use.
+         * @description Checks the e-mail and password and returns a session token. A sign-up whose e-mail has not been confirmed yet has no account and gets the same response as a nonexistent e-mail. Without "Remember me", the session expires after 12 hours without use; with it, it lasts 7 days. No session lasts more than 7 days. A wrong password and a nonexistent e-mail get the same response. Limits: 30 attempts per IP, 150 attempts per network (/24 on IPv4, /48 on IPv6) and 5 wrong passwords per e-mail and IP every 15 minutes, and 50 wrong passwords per e-mail per hour. This last limit does not apply to an IP that already has a session for the account, so that getting someone else password wrong does not lock that person out on the device they use. When the server is busy, sign-ins from a device that already has a session for the account go first.
          */
         post: operations["login"];
         delete?: never;
@@ -3872,7 +3872,7 @@ export interface components {
              */
             type: "appointment_requested" | "appointment_rescheduled" | "appointment_cancelled_by_patient" | "appointment_confirmed" | "appointment_cancelled" | "appointment_expired" | "exam_result_available" | "user_registered" | "document_issued" | "exam_requested" | "follow_up_suggested";
             /**
-             * @description Data to build the text. In `user_registered`, `fullName` is the current name of the account, read at that moment. Never carries notes, reasons or exam results.
+             * @description Data to build the text. In `user_registered`, `fullName` is the current name of the account, read at that moment, and `cpfHeld` is `true` when the CPF of the sign-up already belonged to another account and waits for a review by the clinic team. Never carries notes, reasons or exam results.
              * @example {
              *       "userId": "019a8f2e-7c41-7d2a-9b1e-3f5a6c7d8e9f",
              *       "fullName": "Ana Maria Silva"
@@ -6316,6 +6316,11 @@ export interface components {
              * @example q8Zr3VtYw1mN0pLk7sXc2bHf9dGj4uEa6oIi5nRy_-T
              */
             token: string;
+            /**
+             * @description The `requestKey` returned by `POST /api/users/register` on this device. Without it, or with the key of a request for another e-mail, the link still confirms the e-mail, but nothing typed in the request (password, phone, CPF, sex, birth date) is used.
+             * @example Xb7Kq2mN9pLr4sVt6wYz1aCd3eFg5hJk8oIu0nRy_-Q
+             */
+            requestKey?: string;
         };
         /** @example en-US,en;q=0.9 */
         AcceptLanguage: string;
@@ -9500,6 +9505,13 @@ export interface components {
              */
             expiresAt: string;
         };
+        SignUpReceipt: {
+            /**
+             * @description Secret of this request, random and shaped the same whatever happens to the request. Keep it on the device that signed up and send it with `POST /api/users/verify-email`: it proves that whoever opens the link is whoever asked for the account.
+             * @example Xb7Kq2mN9pLr4sVt6wYz1aCd3eFg5hJk8oIu0nRy_-Q
+             */
+            requestKey: string;
+        };
     };
     responses: never;
     parameters: {
@@ -9558,7 +9570,7 @@ export interface operations {
                 /** @description Last day, inclusive, in São Paulo time. */
                 to?: string;
                 /** @description Only records of this action, among those in the catalog. */
-                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "user.data_exported" | "user.anonymized" | "patient_chart.read" | "unit_closure.created" | "unit_closure.deleted" | "unit_closure.bookings_cancelled" | "clinical_document.issued" | "clinical_document.revoked" | "clinical_document.read" | "clinical_note.created" | "clinical_note.updated" | "clinical_note.read" | "clinical_note.history_read" | "clinical_note.addendum_created" | "allergy.created" | "allergy.updated" | "allergy.confirmed" | "allergy.removed" | "allergy_statement.updated" | "problem.created" | "problem.updated" | "problem.removed" | "medication.created" | "medication.updated" | "medication.confirmed" | "medication.removed" | "clinical_document.signed" | "appointment.arrived" | "appointment.arrival_undone" | "appointment.started";
+                action?: "user.created" | "user.updated" | "user.deactivated" | "user.reactivated" | "user.password_reset_sent" | "user.role_granted" | "user.role_revoked" | "user.cpf_held" | "doctor_profile.created" | "doctor_profile.updated" | "doctor_profile.deleted" | "doctor_schedule.saved" | "doctor_time_off.created" | "doctor_time_off.deleted" | "specialty.created" | "specialty.updated" | "specialty.activated" | "specialty.deactivated" | "unit.created" | "unit.updated" | "unit.activated" | "unit.deactivated" | "exam_type.created" | "exam_type.updated" | "exam_type.activated" | "exam_type.deactivated" | "unit_exam_offer.saved" | "policy.updated" | "integration_client.created" | "integration_client.revoked" | "exam_result.created" | "exam_result.amended" | "exam_result.read" | "announcement.created" | "announcement.updated" | "announcement.deleted" | "translation_glossary.created" | "translation_glossary.updated" | "translation_glossary.deleted" | "user.data_exported" | "user.anonymized" | "patient_chart.read" | "unit_closure.created" | "unit_closure.deleted" | "unit_closure.bookings_cancelled" | "clinical_document.issued" | "clinical_document.revoked" | "clinical_document.read" | "clinical_note.created" | "clinical_note.updated" | "clinical_note.read" | "clinical_note.history_read" | "clinical_note.addendum_created" | "allergy.created" | "allergy.updated" | "allergy.confirmed" | "allergy.removed" | "allergy_statement.updated" | "problem.created" | "problem.updated" | "problem.removed" | "medication.created" | "medication.updated" | "medication.confirmed" | "medication.removed" | "clinical_document.signed" | "appointment.arrived" | "appointment.arrival_undone" | "appointment.started";
                 /** @description Only actions performed by this account. */
                 actorId?: string;
                 /** @description Only records of this item type, such as `user`, `unit` or `settings`. */
@@ -19552,7 +19564,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SignUpReceipt"];
+                };
             };
             /** @description Invalid data (`VALIDATION_ERROR` or `INVALID_JSON`). */
             400: {
@@ -19629,7 +19643,7 @@ export interface operations {
                     "application/json": components["schemas"]["LoginResponse"];
                 };
             };
-            /** @description Invalid data, or invalid, used or expired link, or an e-mail or CPF that already has an account (`INVALID_VERIFICATION_TOKEN`). */
+            /** @description Invalid data, or invalid, used or expired link, or an e-mail that already has an account (`INVALID_VERIFICATION_TOKEN`). */
             400: {
                 headers: {
                     [name: string]: unknown;

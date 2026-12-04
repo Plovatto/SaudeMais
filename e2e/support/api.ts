@@ -14,7 +14,7 @@ interface CallOptions {
 }
 
 const AVAILABILITY_DAYS = 30;
-const EMPTY_STATUSES = new Set([202, 204]);
+const NO_CONTENT = 204;
 
 async function call<T>(
   method: 'GET' | 'POST' | 'PUT' | 'PATCH',
@@ -29,7 +29,7 @@ async function call<T>(
     const response = await context.fetch(path, { method, data, ...(params && { params }) });
     if (!response.ok())
       throw new Error(`${method} ${path} answered ${response.status()}: ${await response.text()}`);
-    return (EMPTY_STATUSES.has(response.status()) ? undefined : await response.json()) as T;
+    return (response.status() === NO_CONTENT ? undefined : await response.json()) as T;
   } finally {
     await context.dispose();
   }
@@ -43,7 +43,7 @@ export const api = {
       })
     ).token,
   register: async ({ fullName, email, password, cpf }: Person) => {
-    await call<undefined>('POST', '/api/users/register', {
+    const { requestKey } = await call<Schemas['SignUpReceipt']>('POST', '/api/users/register', {
       data: {
         fullName,
         email,
@@ -56,7 +56,7 @@ export const api = {
       },
     });
     return call<Schemas['LoginResponse']>('POST', '/api/users/verify-email', {
-      data: { token: await confirmationToken(email) },
+      data: { token: await confirmationToken(email), requestKey },
     });
   },
   doctor: async (token: string, fullName: string) => {

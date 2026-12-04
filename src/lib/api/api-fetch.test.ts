@@ -60,6 +60,26 @@ describe('apiFetch', () => {
     ).resolves.toBeUndefined();
   });
 
+  it('returns the body of an accepted response when there is one', async () => {
+    const requestKey = 'k'.repeat(43);
+    fetchMock.mockResolvedValue(jsonResponse(202, { requestKey }));
+
+    await expect(
+      apiFetch('post', '/api/users/register', {
+        body: {
+          fullName: 'Ana Maria Silva',
+          email: 'ana@email.com',
+          cpf: '529.982.247-25',
+          sex: 'female',
+          birthDate: '1990-02-03',
+          password: 'senha-segura-123',
+          passwordConfirmation: 'senha-segura-123',
+          acceptTerms: true,
+        },
+      }),
+    ).resolves.toEqual({ requestKey });
+  });
+
   it('sends JSON bodies and the session token when there is one', async () => {
     setTokenProvider(() => 'token-123');
     fetchMock.mockResolvedValue(jsonResponse(204));
