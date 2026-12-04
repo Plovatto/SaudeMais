@@ -34,7 +34,7 @@ export function FeatureGrid() {
       title={<Trans t={t} i18nKey="features.title" components={TITLE_ACCENT} />}
       lead={t('features.lead')}
     >
-      <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
         {FEATURES.map(({ key, Mock }) => (
           <li key={key} data-reveal className="flex">
             <article className="border-border bg-surface rounded-sheet flex w-full flex-col overflow-hidden border">
@@ -42,13 +42,15 @@ export function FeatureGrid() {
                 label={t(`features.${key}.mockLabel`)}
                 className={cx(
                   mockStage,
-                  'border-border @container flex aspect-[4/3] items-center justify-center rounded-none border-b p-4 sm:p-5',
+                  'border-border @container flex items-center justify-center rounded-none border-b px-4 py-6 md:aspect-[4/3] md:p-5',
                 )}
               >
                 <Mock />
               </MockDescription>
-              <div className="flex flex-col gap-1.5 px-6 pt-5 pb-6">
-                <h3 className={LANDING_CARD_TITLE}>{t(`features.${key}.title`)}</h3>
+              <div className="flex flex-col gap-1 px-5 pt-4 pb-5 md:gap-1.5 md:px-6 md:pt-5 md:pb-6">
+                <h3 className={cx(LANDING_CARD_TITLE, 'text-base md:text-lg')}>
+                  {t(`features.${key}.title`)}
+                </h3>
                 <p className={LANDING_CARD_TEXT}>{t(`features.${key}.text`)}</p>
               </div>
             </article>

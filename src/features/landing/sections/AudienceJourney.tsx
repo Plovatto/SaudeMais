@@ -61,19 +61,22 @@ export function AudienceJourney() {
             <div
               data-lp-journey-card
               className={cx(
-                'border-border bg-surface rounded-sheet relative col-start-2 mt-4 flex overflow-hidden border lg:col-start-1 lg:mt-0',
+                'border-border bg-surface rounded-sheet relative col-start-2 mt-4 flex max-w-[32rem] overflow-hidden border lg:col-start-1 lg:mt-0 lg:max-w-none',
                 index === 1 && 'lg:mt-8',
               )}
             >
               <MockDescription
                 label={t(`audiences.${role}.mockLabel`)}
-                className={cx(mockStage, 'flex min-h-[15rem] w-full items-center justify-center rounded-none p-5')}
+                className={cx(
+                  mockStage,
+                  'flex w-full items-center justify-center rounded-none px-4 py-6 lg:min-h-[15rem] lg:p-5',
+                )}
               >
                 <Mock />
               </MockDescription>
               <span aria-hidden data-lp-journey-ring />
             </div>
-            <p className={cx(LANDING_CARD_TEXT, 'col-start-2 mt-4 lg:col-start-1 lg:mt-0')}>
+            <p className={cx(LANDING_CARD_TEXT, 'col-start-2 mt-4 max-w-[32rem] lg:col-start-1 lg:mt-0')}>
               {t(`audiences.${role}.caption`)}
             </p>
           </li>
