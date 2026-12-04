@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { LuCheck, LuCopy } from 'react-icons/lu';
 import { Button, Dialog, FormAlert, Input } from '@components/ui';
+import { useCopy } from '@hooks/useCopy';
 
 export interface ApiKeyDialogProps {
   apiKey: string | null;
@@ -19,28 +20,16 @@ export function ApiKeyDialog({ apiKey, onClose, fallbackFocus }: ApiKeyDialogPro
   const inputRef = useRef<HTMLInputElement>(null);
   const copyRef = useRef<HTMLButtonElement>(null);
   const [status, setStatus] = useState<CopyStatus>('idle');
-  const [confirmed, setConfirmed] = useState(false);
-  const [restored, setRestored] = useState(false);
-
-  useEffect(() => {
-    if (!confirmed) return;
-    const timer = setTimeout(() => {
-      setConfirmed(false);
-      setRestored(true);
-    }, COPIED_ICON_MS);
-    return () => clearTimeout(timer);
-  }, [confirmed]);
+  const { copied: confirmed, restored, copy: writeClipboard, clear, reset } = useCopy(COPIED_ICON_MS);
 
   const copy = async (value: string) => {
     flushSync(() => {
       setStatus('idle');
-      setConfirmed(false);
+      clear();
     });
-    try {
-      await navigator.clipboard.writeText(value);
+    if (await writeClipboard(value)) {
       setStatus('copied');
-      setConfirmed(true);
-    } catch {
+    } else {
       inputRef.current?.focus();
       inputRef.current?.select();
       setStatus('manual');
@@ -49,8 +38,7 @@ export function ApiKeyDialog({ apiKey, onClose, fallbackFocus }: ApiKeyDialogPro
 
   const close = () => {
     setStatus('idle');
-    setConfirmed(false);
-    setRestored(false);
+    reset();
     onClose();
   };
 
