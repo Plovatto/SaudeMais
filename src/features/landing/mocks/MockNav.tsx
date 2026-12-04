@@ -12,7 +12,10 @@ const MOCK_NAV: readonly { key: string; Icon: IconType }[] = [
 export function MockNav({ className }: { className?: string }) {
   return (
     <div
-      className={cx('border-border bg-surface flex shrink-0 justify-around border-t px-4 pt-2.5 pb-6', className)}
+      className={cx(
+        'border-border bg-surface flex shrink-0 justify-around border-t px-4 pt-2.5 pb-6',
+        className,
+      )}
     >
       {MOCK_NAV.map(({ key, Icon }, index) => (
         <span

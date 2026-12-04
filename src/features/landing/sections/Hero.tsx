@@ -61,7 +61,10 @@ export function Hero({ endRef, offscreen }: HeroProps) {
           </PageTitle>
           <p
             data-lp-part="lead"
-            className={cx(heroMutedText, 'mt-7 max-w-[40ch] text-(length:--lp-text-lead) leading-normal text-pretty')}
+            className={cx(
+              heroMutedText,
+              'mt-7 max-w-[40ch] text-(length:--lp-text-lead) leading-normal text-pretty',
+            )}
           >
             {t('hero.lead')}
           </p>

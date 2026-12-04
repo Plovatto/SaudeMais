@@ -18,7 +18,11 @@ interface HeroCardProps {
 function HeroCard({ card, order, className, children }: HeroCardProps) {
   return (
     <div data-lp-card={card} style={{ '--lp-n': order } as CSSProperties}>
-      <div data-lp-surface data-theme="dark" className={cx('text-text flex items-center gap-3 p-3 pe-4', className)}>
+      <div
+        data-lp-surface
+        data-theme="dark"
+        className={cx('text-text flex items-center gap-3 p-3 pe-4', className)}
+      >
         {children}
       </div>
     </div>

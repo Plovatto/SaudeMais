@@ -28,7 +28,7 @@ export function LandingFooter() {
   const signUp = useLandingAction('signUp');
   const reveal = useScrollReveal<HTMLElement>(LANDING_REVEAL_END);
   return (
-    <footer ref={reveal} data-theme="dark" className="bg-(color:--lp-ink) text-text">
+    <footer ref={reveal} data-theme="dark" className="text-text bg-(color:--lp-ink)">
       <div className={LANDING_CONTAINER}>
         <div className="border-border flex flex-col gap-6 border-t pt-8 pb-6 md:pt-10">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
@@ -63,7 +63,7 @@ export function LandingFooter() {
                 </li>
               ))}
             </ul>
-            <div className="-me-2 ms-auto flex items-center gap-1 max-sm:order-3">
+            <div className="ms-auto -me-2 flex items-center gap-1 max-sm:order-3">
               <LanguageSwitch />
               <ThemeToggle />
             </div>

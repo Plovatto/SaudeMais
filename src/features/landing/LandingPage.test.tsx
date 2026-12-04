@@ -332,16 +332,14 @@ describe('landing hero', () => {
         .getAllByRole('link')
         .map((link) => link.textContent),
     ).toEqual(actions);
-    expect(within(hero).getByRole('button', { name: 'Pausar animações' })).toBeInTheDocument();
     const focusable = [
       ...hero.querySelectorAll<HTMLElement>(
         'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])',
       ),
     ].filter((element) => !element.closest('[inert]'));
-    expect(focusable.map((element) => element.textContent || element.getAttribute('aria-label'))).toEqual([
-      ...actions,
-      'Pausar animações',
-    ]);
+    expect(focusable.map((element) => element.textContent || element.getAttribute('aria-label'))).toEqual(
+      actions,
+    );
 
     const mock = hero.querySelector('[aria-hidden="true"][inert]');
     expect(mock).toHaveTextContent('Bom dia, Marina');

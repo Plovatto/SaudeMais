@@ -11,7 +11,11 @@
   --lp-ecg-hit: 0.53;
   --lp-ignite: 0ms;
   background:
-    radial-gradient(60% 55% at 78% 40%, color-mix(in srgb, var(--lp-hero-tide) 85%, transparent), transparent 70%),
+    radial-gradient(
+      60% 55% at 78% 40%,
+      color-mix(in srgb, var(--lp-hero-tide) 85%, transparent),
+      transparent 70%
+    ),
     linear-gradient(180deg, var(--lp-hero-deep) 0%, var(--lp-hero-abyss) 55%, var(--lp-hero-ink) 100%);
 }
 
@@ -128,7 +132,11 @@
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--lp-hero-teal) 42%, transparent), transparent);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--lp-hero-teal) 42%, transparent),
+    transparent
+  );
 }
 
 [data-lp-ripple] {
@@ -186,7 +194,8 @@
 
 [data-lp-surface] {
   border-radius: 1.375rem;
-  background: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 60%), rgb(4 38 39 / 0.92);
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 60%), rgb(4 38 39 / 0.92);
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.1),
     inset 0 1px 0 rgb(255 255 255 / 0.16),

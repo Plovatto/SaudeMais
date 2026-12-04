@@ -40,12 +40,7 @@ export function AudienceJourney() {
     >
       <ol ref={view} data-lp-journey data-paused={paused ? '' : undefined} className={TRACK_LIST}>
         {VIEWS.map(({ role, Icon, Mock }, index) => (
-          <li
-            key={role}
-            data-role={role}
-            style={{ '--lp-n': index } as CSSProperties}
-            className={TRACK_ITEM}
-          >
+          <li key={role} data-role={role} style={{ '--lp-n': index } as CSSProperties} className={TRACK_ITEM}>
             {index < VIEWS.length - 1 ? (
               <TrackSegment>
                 <span data-lp-journey-dot />
@@ -54,7 +49,7 @@ export function AudienceJourney() {
             <h3
               data-reveal
               data-motion="pop"
-              className="bg-surface ring-border text-text relative col-span-2 inline-flex h-10 items-center gap-2 origin-left justify-self-start rounded-full ps-1 pe-4 text-sm font-semibold ring-1 lg:col-span-1"
+              className="bg-surface ring-border text-text relative col-span-2 inline-flex h-10 origin-left items-center gap-2 justify-self-start rounded-full ps-1 pe-4 text-sm font-semibold ring-1 lg:col-span-1"
             >
               <span className="bg-role-soft text-role-text grid size-8 place-items-center rounded-full">
                 <Icon aria-hidden className="size-4" />

@@ -10,7 +10,7 @@ export function TrackSegment({ children }: { children?: ReactNode }) {
     <span
       aria-hidden
       data-lp-segment
-      className="absolute start-5 top-5 h-full w-px [container-type:size] lg:h-px lg:w-[calc(100%+2rem)]"
+      className="[container-type:size] absolute start-5 top-5 h-full w-px lg:h-px lg:w-[calc(100%+2rem)]"
     >
       <span
         data-reveal

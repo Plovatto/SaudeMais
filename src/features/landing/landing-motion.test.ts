@@ -29,7 +29,8 @@ const STYLESHEETS = [
   ['landing-sections.css', sectionsCss],
 ] as const;
 
-const keyframesOf = (source: string) => [...source.matchAll(/@keyframes ([\w-]+)/g)].map((match) => match[1]!);
+const keyframesOf = (source: string) =>
+  [...source.matchAll(/@keyframes ([\w-]+)/g)].map((match) => match[1]!);
 
 const borrowedKeyframes = (source: string) => {
   const own = new Set(keyframesOf(source));
@@ -122,7 +123,7 @@ describe.each(STYLESHEETS)('%s', (_name, source) => {
 
 describe('hero stage', () => {
   it('keeps every hero animation behind the motion query and hides nothing without it', () => {
-    const still = withoutMotionBlocks(heroCss);
+    const still = withoutMotionBlocks(heroCss).replace(/@supports [^{]*/g, '');
     expect(heroCss).toContain(MOTION_ALLOWED);
     expect(still).not.toMatch(/(?<![\w-])animation(-[\w-]+)?\s*:/);
     expect(still).not.toMatch(/(?<![\w-])transition\s*:/);
@@ -152,7 +153,9 @@ describe('hero stage', () => {
     ];
     for (const background of behindCopy) {
       expect(contrast(WHITE, background), background).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(overlay(WHITE, mutedShare, background), background), background).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(overlay(WHITE, mutedShare, background), background), background).toBeGreaterThanOrEqual(
+        4.5,
+      );
     }
   });
 });
@@ -166,7 +169,9 @@ const sectionsToken = (name: string) => {
 const hexesOf = (value: string) => value.match(/#[0-9a-f]{6}/gi) ?? [];
 
 const darkToken = (name: string) => {
-  const value = new RegExp(`\\[data-theme='dark'\\] \\{[^}]*--${name}:\\s*(#[0-9a-f]{6})`).exec(indexCss)?.[1];
+  const value = new RegExp(`\\[data-theme='dark'\\] \\{[^}]*--${name}:\\s*(#[0-9a-f]{6})`).exec(
+    indexCss,
+  )?.[1];
   if (!value) throw new Error(`Missing dark --${name}`);
   return value;
 };
@@ -182,7 +187,9 @@ const PALETTE = ['ink', 'abyss', 'deep', 'tide', 'teal', 'mint', 'glow'];
 const DARK_STOPS = ['lp-ink', 'lp-abyss', 'lp-deep'].map(sectionsToken);
 
 function bandBackgrounds(): string[] {
-  const rules = [...sectionsCss.matchAll(/\[data-lp-(?:band='\w+'|glow)\] \{([^}]*)\}/g)].map((match) => match[1]!);
+  const rules = [...sectionsCss.matchAll(/\[data-lp-(?:band='\w+'|glow)\] \{([^}]*)\}/g)].map(
+    (match) => match[1]!,
+  );
   const mixes = rules.flatMap((rule) =>
     [...rule.matchAll(/var\(--lp-(\w+)\) (\d+)%/g)].map(
       (match) => [sectionsToken(`lp-${match[1]}`), Number(match[2]) / 100] as const,
@@ -252,18 +259,22 @@ describe('landing sections', () => {
     expect(mutedShare).toBeGreaterThan(0);
     for (const background of bandBackgrounds()) {
       expect(contrast(WHITE, background), background).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(overlay(WHITE, mutedShare, background), background), background).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(overlay(WHITE, mutedShare, background), background), background).toBeGreaterThanOrEqual(
+        4.5,
+      );
     }
   });
 
   it('keeps the accent words readable on light pages, dark pages and bands', () => {
     const lightPages = [lightToken('surface'), lightToken('canvas')];
     for (const stop of hexesOf(sectionsToken('lp-accent-page'))) {
-      for (const page of lightPages) expect(contrast(stop, page), `${stop} on ${page}`).toBeGreaterThanOrEqual(4.5);
+      for (const page of lightPages)
+        expect(contrast(stop, page), `${stop} on ${page}`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(stop, lightToken('role-soft')), stop).toBeGreaterThanOrEqual(LARGE_TEXT);
     }
     const darkPages = [...bandBackgrounds(), darkToken('surface'), darkToken('canvas')];
     for (const stop of hexesOf(sectionsToken('lp-accent-band')))
-      for (const page of darkPages) expect(contrast(stop, page), `${stop} on ${page}`).toBeGreaterThanOrEqual(4.5);
+      for (const page of darkPages)
+        expect(contrast(stop, page), `${stop} on ${page}`).toBeGreaterThanOrEqual(4.5);
   });
 });

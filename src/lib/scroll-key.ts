@@ -2,7 +2,9 @@ import type { Location } from 'react-router';
 
 export const pageWasReloaded = (): boolean =>
   typeof performance?.getEntriesByType === 'function' &&
-  performance.getEntriesByType('navigation').some((entry) => (entry as PerformanceNavigationTiming).type === 'reload');
+  performance
+    .getEntriesByType('navigation')
+    .some((entry) => (entry as PerformanceNavigationTiming).type === 'reload');
 
 export const pageLoadId = (): string => String(Math.round(performance.timeOrigin));
 

@@ -92,7 +92,9 @@ describe('hero', () => {
   it('plays the entrance again each time the copy comes back on screen', () => {
     const instances = stubIntersectionObserver();
     const { hero } = renderHero();
-    const observer = instances.find(({ observed }) => observed.some((node) => node.hasAttribute('data-lp-copy')));
+    const observer = instances.find(({ observed }) =>
+      observed.some((node) => node.hasAttribute('data-lp-copy')),
+    );
     expect(hero()).toHaveAttribute('data-lp-hero', 'entrance');
 
     act(() =>
@@ -100,7 +102,9 @@ describe('hero', () => {
     );
     expect(hero()).toHaveAttribute('data-lp-hero', 'still');
 
-    act(() => observer?.callback([{ isIntersecting: true, boundingClientRect: { bottom: 300 } as DOMRectReadOnly }]));
+    act(() =>
+      observer?.callback([{ isIntersecting: true, boundingClientRect: { bottom: 300 } as DOMRectReadOnly }]),
+    );
     expect(hero()).toHaveAttribute('data-lp-hero', 'entrance');
   });
 

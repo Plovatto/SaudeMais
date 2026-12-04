@@ -39,7 +39,8 @@ export function FeatureGrid() {
           <li key={key} className="flex">
             <article
               data-reveal
-              className="border-border bg-surface rounded-sheet flex w-full flex-col overflow-hidden border">
+              className="border-border bg-surface rounded-sheet flex w-full flex-col overflow-hidden border"
+            >
               <MockDescription
                 label={t(`features.${key}.mockLabel`)}
                 className={cx(
