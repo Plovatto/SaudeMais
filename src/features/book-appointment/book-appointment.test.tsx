@@ -112,7 +112,6 @@ function serve(
 
 type User = ReturnType<typeof renderApp>['user'];
 
-
 const notes = () => screen.getByRole('textbox', { name: /^Observação/ });
 const doctorList = () => screen.getByRole('radiogroup', { name: 'Médico' });
 const doctorNames = () =>

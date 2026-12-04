@@ -228,9 +228,7 @@ export function VerifyDocumentPage() {
             {state !== 'idle' && state !== 'loading' && state !== 'error' && (
               <ResultCard outcome={state} verification={data} />
             )}
-            {state === 'error' && (
-              <QueryError query={verification} />
-            )}
+            {state === 'error' && <QueryError query={verification} />}
           </Swap>
         </div>
         <p className="text-text-muted text-xs">{t('verify.privacy')}</p>

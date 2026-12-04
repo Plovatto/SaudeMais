@@ -84,9 +84,7 @@ export function ExamResultPage() {
               }
             />
           )}
-          {result.isError && !missing && (
-            <QueryError query={result} />
-          )}
+          {result.isError && !missing && <QueryError query={result} />}
         </Swap>
       </PageColumn>
     );

@@ -100,7 +100,6 @@ function serve({
 const alertWith = async (text: string | RegExp) =>
   (await screen.findByText(text)).closest('[role="alert"]') as HTMLElement;
 
-
 const lockedCard = () => screen.getByRole('region', { name: 'Seu agendamento' });
 
 async function start(kind: Kind = 'appointment') {

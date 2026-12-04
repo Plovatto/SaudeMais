@@ -21,7 +21,8 @@ interface CatalogCalls<Item, Values> {
 
 function catalogResource<Item, Values extends object>(calls: CatalogCalls<Item, Values>) {
   return {
-    list: (page: number, signal: AbortSignal, pageSize = DEFAULT_PAGE_SIZE) => calls.list({ page, pageSize }, signal),
+    list: (page: number, signal: AbortSignal, pageSize = DEFAULT_PAGE_SIZE) =>
+      calls.list({ page, pageSize }, signal),
     save: (id: string | null, values: Values, dirty: DirtyFlags) =>
       id === null ? calls.create(values) : calls.update(id, changedOnly(values, dirty)),
   };
@@ -62,7 +63,10 @@ export const offersApi = {
 
 export const integrationsApi = {
   list: (page: number, signal: AbortSignal) =>
-    apiFetch('get', '/api/admin/integration-clients', { query: { page, pageSize: DEFAULT_PAGE_SIZE }, signal }),
+    apiFetch('get', '/api/admin/integration-clients', {
+      query: { page, pageSize: DEFAULT_PAGE_SIZE },
+      signal,
+    }),
   create: (body: BodyOf<'/api/admin/integration-clients', 'post'>) =>
     apiFetch('post', '/api/admin/integration-clients', { body }),
   revoke: (id: string) => apiFetch('post', '/api/admin/integration-clients/{id}/revoke', { params: { id } }),
@@ -70,7 +74,10 @@ export const integrationsApi = {
 
 export const announcementsApi = {
   list: (page: number, status: AnnouncementStatus | undefined, signal: AbortSignal) =>
-    apiFetch('get', '/api/admin/announcements', { query: { page, pageSize: DEFAULT_PAGE_SIZE, status }, signal }),
+    apiFetch('get', '/api/admin/announcements', {
+      query: { page, pageSize: DEFAULT_PAGE_SIZE, status },
+      signal,
+    }),
   create: (body: BodyOf<'/api/admin/announcements', 'post'>) =>
     apiFetch('post', '/api/admin/announcements', { body }),
   update: (id: string, body: BodyOf<'/api/admin/announcements/{id}', 'patch'>) =>
@@ -95,7 +102,10 @@ export const closuresApi = {
   list: (page: number, when: ClosureWhen, signal: AbortSignal) =>
     apiFetch('get', CLOSURES, { query: { page, pageSize: DEFAULT_PAGE_SIZE, when }, signal }),
   impact: (draft: ClosureDraft, signal: AbortSignal) =>
-    apiFetch('post', `${CLOSURES}/impact`, { body: { ...draft, page: 1, pageSize: DEFAULT_PAGE_SIZE }, signal }),
+    apiFetch('post', `${CLOSURES}/impact`, {
+      body: { ...draft, page: 1, pageSize: DEFAULT_PAGE_SIZE },
+      signal,
+    }),
   create: (body: ClosureBody) => apiFetch('post', CLOSURES, { body }),
   remove: (id: string) => apiFetch('delete', `${CLOSURES}/{id}`, { params: { id } }),
   holidays: (year: number, signal: AbortSignal) => apiFetch('get', HOLIDAYS, { query: { year }, signal }),

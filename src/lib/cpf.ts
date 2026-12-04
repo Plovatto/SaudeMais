@@ -15,7 +15,7 @@ export function isValidCpf(value: string): boolean {
   return withCheckDigits(digits.slice(0, 9)) === digits;
 }
 
-function withCheckDigits(base: string): string {
+export function withCheckDigits(base: string): string {
   const first = `${base}${checkDigit(base, 9)}`;
   return `${first}${checkDigit(first, 10)}`;
 }

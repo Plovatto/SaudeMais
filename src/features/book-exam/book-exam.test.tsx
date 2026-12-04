@@ -100,7 +100,6 @@ function serve(
   return { ...served, availabilityLoads: () => loads };
 }
 
-
 const notes = () => screen.getByRole('textbox', { name: /^Observação/ });
 
 const openOptions = async (user: User, label: string) => {

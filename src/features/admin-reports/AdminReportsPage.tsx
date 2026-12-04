@@ -170,11 +170,7 @@ export function AdminReportsPage() {
                     <ReportSummary
                       report={data}
                       insights={insights.data}
-                      insightsError={
-                        insights.isError ? (
-                          <QueryError query={insights} />
-                        ) : undefined
-                      }
+                      insightsError={insights.isError ? <QueryError query={insights} /> : undefined}
                       className={panelSpan.full}
                     />
                     <SeriesCard report={data} className={panelSpan.full} />

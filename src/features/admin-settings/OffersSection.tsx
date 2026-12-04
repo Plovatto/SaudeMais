@@ -154,13 +154,7 @@ export function OffersSection() {
         />
       </div>
       <Reveal value={failed}>
-        {(query) => (
-          <QueryError
-            padded
-            query={query}
-            messages={catalogMessages}
-          />
-        )}
+        {(query) => <QueryError padded query={query} messages={catalogMessages} />}
       </Reveal>
       <Swap state={unitId === '' ? 'choose' : offers.data ? 'list' : offers.isFetching ? 'loading' : 'none'}>
         {unitId === '' ? (

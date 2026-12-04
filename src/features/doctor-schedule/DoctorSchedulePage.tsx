@@ -223,12 +223,7 @@ export function DoctorSchedulePage() {
               </div>
             </div>
           )}
-          {schedule.isError && (
-            <QueryError
-              query={schedule}
-              messages={{ NOT_FOUND: t('notFound') }}
-            />
-          )}
+          {schedule.isError && <QueryError query={schedule} messages={{ NOT_FOUND: t('notFound') }} />}
         </>
       )}
     </Swap>

@@ -116,7 +116,7 @@ export const PUBLIC_PAGE: Record<PublicPageKey, PublicPage> = {
   privacy: { key: 'privacy', slugs: localizedSlugs('privacidade'), changefreq: 'yearly', priority: '0.3' },
 };
 
-const PUBLIC_PAGES: readonly PublicPage[] = Object.values(PUBLIC_PAGE);
+export const PUBLIC_PAGES: readonly PublicPage[] = Object.values(PUBLIC_PAGE);
 
 export const HOME_PAGE = PUBLIC_PAGE.home;
 

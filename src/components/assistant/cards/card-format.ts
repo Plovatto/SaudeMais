@@ -65,11 +65,6 @@ export function metricDelta({ delta, format, better }: AssistantMetricCard): Sta
   };
 }
 
-const SERIES_COLORS = [
-  'var(--chart-1)',
-  'var(--chart-2)',
-  'var(--chart-4)',
-  'var(--chart-3)',
-] as const;
+const SERIES_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-4)', 'var(--chart-3)'] as const;
 
 export const seriesColor = (index: number) => SERIES_COLORS[index % SERIES_COLORS.length] ?? SERIES_COLORS[0];

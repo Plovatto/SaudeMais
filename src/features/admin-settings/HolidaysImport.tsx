@@ -115,11 +115,7 @@ function HolidaysPanel({ onDone }: { onDone: () => void }) {
         <div className="border-border rounded-card overflow-hidden border">
           <Swap state={holidays.isError ? 'error' : holidays.data ? `ready-${year}` : 'loading'}>
             {holidays.isError ? (
-              <QueryError
-                padded
-                query={holidays}
-                messages={closureMessages}
-              />
+              <QueryError padded query={holidays} messages={closureMessages} />
             ) : holidays.data ? (
               <AnimatedList
                 aria-label={t('holidays.listLabel', { year })}

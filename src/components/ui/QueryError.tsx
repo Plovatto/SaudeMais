@@ -27,9 +27,7 @@ export type QueryErrorProps = QueryErrorManual | QueryErrorFromQuery;
 export function QueryError({ messages, padded = false, ...source }: QueryErrorProps) {
   const { t } = useTranslation();
   const error = source.query ? source.query.error : source.error;
-  const onRetry = source.query
-    ? () => void source.query.refetch()
-    : source.onRetry;
+  const onRetry = source.query ? () => void source.query.refetch() : source.onRetry;
   return (
     <div className={cx('flex flex-col items-start gap-3', padded && sectionPad)}>
       <FormAlert>{errorMessage(error, messages)}</FormAlert>

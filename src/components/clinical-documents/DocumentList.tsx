@@ -135,9 +135,7 @@ export function DocumentList({ query, viewer, page, onPageChange, empty, actions
   return (
     <Loaded when={!query.isPending} fallback={<ListSkeleton />}>
       <Swap state={view} sequential>
-        {view === 'error' && query.isError && (
-          <QueryError query={query} />
-        )}
+        {view === 'error' && query.isError && <QueryError query={query} />}
         {view === 'empty' && <ListMessage>{empty}</ListMessage>}
         {view === 'list' && data && (
           <div className="flex flex-col">

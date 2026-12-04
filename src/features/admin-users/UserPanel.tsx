@@ -73,10 +73,7 @@ export function UserPanel({ fallbackFocus }: UserPanelProps) {
             <Swap state={query.isError ? 'error' : doctor ? 'doctor' : 'editor'}>
               {query.isError && (
                 <DrawerBody>
-                  <QueryError
-                    query={query}
-                    messages={userMessages}
-                  />
+                  <QueryError query={query} messages={userMessages} />
                 </DrawerBody>
               )}
               {user &&
