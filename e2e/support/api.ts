@@ -14,6 +14,7 @@ interface CallOptions {
 }
 
 const AVAILABILITY_DAYS = 30;
+const MAX_PAGE_SIZE = 50;
 const NO_CONTENT = 204;
 
 async function call<T>(
@@ -70,16 +71,24 @@ export const api = {
   },
   firstFreeSlot: async (token: string, doctorId: string) => {
     const from = todayInSaoPaulo();
-    const { days } = await call<Schemas['DoctorAvailability']>(
-      'GET',
-      `/api/doctors/${doctorId}/availability`,
-      {
+    const [{ days }, { items: bookings }] = await Promise.all([
+      call<Schemas['DoctorAvailability']>('GET', `/api/doctors/${doctorId}/availability`, {
         token,
         params: { from, to: addDays(from, AVAILABILITY_DAYS) },
-      },
-    );
-    const slot = days[0]?.slots[0];
-    if (!slot) throw new Error(`Doctor ${doctorId} has no free slot`);
+      }),
+      call<Schemas['PatientBookingPage']>('GET', '/api/patient/bookings', {
+        token,
+        params: { scope: 'upcoming', pageSize: String(MAX_PAGE_SIZE) },
+      }),
+    ]);
+    const overlapsBooking = (slot: { startsAt: string; endsAt: string }) =>
+      bookings.some(
+        (booking) =>
+          Date.parse(slot.startsAt) < Date.parse(booking.endsAt) &&
+          Date.parse(booking.startsAt) < Date.parse(slot.endsAt),
+      );
+    const slot = days.flatMap((day) => day.slots).find((free) => !overlapsBooking(free));
+    if (!slot) throw new Error(`Doctor ${doctorId} has no slot free for the patient`);
     return slot.startsAt;
   },
   bookAppointment: (token: string, data: Schemas['BookAppointmentRequest']) =>
