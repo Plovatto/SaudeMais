@@ -47,6 +47,7 @@
 - [Deploy](#deploy)
 - [Como contribuir](#como-contribuir)
 - [Segurança](#segurança)
+- [Changelog](#changelog)
 - [Autora](#autora)
 - [Licença](#licença)
 
@@ -322,11 +323,15 @@ No DNS, o subdomínio `saudemais` é um registro `CNAME` apontando para `plovatt
 
 ## Como contribuir
 
-Issues e pull requests são bem-vindos. Leia o [guia de contribuição](CONTRIBUTING.md) para conhecer as convenções de branch, commit, testes e pull request.
+Issues e pull requests são bem-vindos. Leia o [guia de contribuição](CONTRIBUTING.md) para conhecer as convenções de branch, commit, testes e pull request, e siga o [código de conduta](CODE_OF_CONDUCT.md).
 
 ## Segurança
 
 Não abra issues públicas para vulnerabilidades. Relate de forma privada, como descrito na [política de segurança](SECURITY.md).
+
+## Changelog
+
+As mudanças relevantes ficam no [changelog](CHANGELOG.md), e cada versão é publicada na [página de releases](https://github.com/Plovatto/SaudeMais/releases).
 
 ## Autora
 
