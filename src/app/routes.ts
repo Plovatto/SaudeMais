@@ -202,7 +202,9 @@ const followLanguage =
     const { pathname, search } = new URL(request.url);
     if (language === routeLanguage && localizedPath(pathname, language) === pathname) return null;
     const hash = window.location.pathname === pathname ? window.location.hash : '';
-    return replace(localizedPath(`${path}${search}${hash}`, language));
+    const target = new URL(localizedPath(`${path}${search}${hash}`, language), window.location.origin);
+    if (target.origin !== window.location.origin) return null;
+    return replace(`${target.pathname}${target.search}${target.hash}`);
   };
 
 function localizeRoute(route: RouteObject, language: Language, parent: string, prefix = ''): RouteObject {

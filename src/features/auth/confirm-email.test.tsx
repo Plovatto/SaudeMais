@@ -43,6 +43,23 @@ describe('confirm e-mail', () => {
     expect(await screen.findByText('E-mail confirmado. Boas-vindas!')).toBeInTheDocument();
   });
 
+  it('does not replace a signed-in session until the person agrees', async () => {
+    const previousToken = 'p'.repeat(43);
+    sessionStorage.setItem(SESSION_STORAGE_KEY, previousToken);
+    const { callsTo } = serve({ [VERIFY_PATH]: [{ status: 200, body: session }] });
+    const { router, user } = renderApp(`/confirmar-email#token=${VERIFICATION_TOKEN}`);
+
+    expect(await screen.findByRole('note')).toHaveTextContent('Você já está conectado a uma conta.');
+    expect(callsTo(VERIFY_PATH)).toHaveLength(0);
+    expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBe(previousToken);
+
+    await user.click(screen.getByRole('button', { name: 'Confirmar e trocar de conta' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/paciente'));
+    expect(callsTo(VERIFY_PATH)).toHaveLength(1);
+    expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBe(TEST_TOKEN);
+  });
+
   it('removes the token from the address as soon as it is read', async () => {
     serve({});
     const { router } = renderApp(`/confirmar-email#token=${VERIFICATION_TOKEN}`);

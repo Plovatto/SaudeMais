@@ -109,6 +109,17 @@ describe('first load before the translations are ready', () => {
     expect(await firstLoad('/en/patient/bookings')).toBe('/paciente/agendamentos');
   });
 
+  it.each([
+    ['/en//evil.example', '/evil.example'],
+    ['/en///evil.example/login', '/evil.example/login'],
+    ['/en/%2Fevil.example', '/evil.example'],
+    ['/en/%5Cevil.example', '/evil.example'],
+  ])('keeps %s on this site when following the language', async (path, expected) => {
+    vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['pt-BR']);
+
+    expect(await firstLoad(path)).toBe(expected);
+  });
+
   it('prefers the chosen language over the system language', async () => {
     vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['pt-BR']);
     localStorage.setItem(LANGUAGE_CHOICE_KEY, 'en');

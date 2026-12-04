@@ -176,7 +176,12 @@ export function pathLanguage(pathname: string): Language | undefined {
   return prefixLanguage(pathname) ?? (pathname === '/' ? undefined : publicPageOf(pathname)?.language);
 }
 
-export function canonicalPath(pathname: string): string {
+const REPEATED_SLASHES = /[/\\]{2,}/g;
+
+export const collapseSlashes = (pathname: string): string => pathname.replace(REPEATED_SLASHES, '/');
+
+export function canonicalPath(rawPathname: string): string {
+  const pathname = collapseSlashes(rawPathname);
   const language = prefixLanguage(pathname);
   if (!language) return pathname;
   return translatePhrases(
