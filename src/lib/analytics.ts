@@ -1,4 +1,6 @@
+import type { Params } from 'react-router';
 import { CLARITY_ID_FORMAT, GA_ID_FORMAT, validId } from '@config/analytics-ids';
+import { analyticsPath, isSensitivePage } from './analytics-page';
 import { getConsent, subscribeConsent } from './consent';
 
 type ClarityFn = ((...args: unknown[]) => void) & { q?: unknown[] };
@@ -13,6 +15,7 @@ declare global {
 
 export type AnalyticsEvent = 'sign_up' | 'login' | 'password_reset_request';
 
+const CLARITY_MASK_ATTRIBUTE = 'data-clarity-mask';
 const COOKIE_PREFIXES = ['_ga', '_gid', '_clck', '_clsk'];
 
 const gaId = validId(import.meta.env.VITE_GA_ID, GA_ID_FORMAT);
@@ -22,6 +25,11 @@ export const analyticsEnabled = Boolean(gaId ?? clarityId);
 
 let loaded = false;
 let granted = false;
+let pagePath: string | undefined;
+let sentPath: string | undefined;
+let restricted = false;
+let clarityLoaded = false;
+let clarityStopped = false;
 let reloadPage = () => {
   location.reload();
 };
@@ -60,19 +68,41 @@ function clearCookies(): void {
   }
 }
 
+function sendPageView(): void {
+  if (!gaId || !granted || pagePath === undefined || pagePath === sentPath) return;
+  sentPath = pagePath;
+  gtag('event', 'page_view', { page_location: `${location.origin}${pagePath}`, page_path: pagePath });
+}
+
+function loadClarity(): void {
+  clarityLoaded = true;
+  const queue: ClarityFn = (...args: unknown[]) => {
+    (queue.q ??= []).push(args);
+  };
+  window.clarity ??= queue;
+  injectScript(`https://www.clarity.ms/tag/${clarityId}`);
+  setClarityConsent(true);
+}
+
+function syncClarity(): void {
+  if (!clarityId || !granted) return;
+  if (restricted) {
+    if (clarityLoaded && !clarityStopped) window.clarity?.('stop');
+    clarityStopped = clarityLoaded;
+  } else if (!clarityLoaded) {
+    loadClarity();
+  } else if (clarityStopped) {
+    clarityStopped = false;
+    window.clarity?.('start');
+  }
+}
+
 function load(): void {
   loaded = true;
   if (gaId) {
     gtag('js', new Date());
-    gtag('config', gaId);
+    gtag('config', gaId, { send_page_view: false });
     injectScript(`https://www.googletagmanager.com/gtag/js?id=${gaId}`);
-  }
-  if (clarityId) {
-    const queue: ClarityFn = (...args: unknown[]) => {
-      (queue.q ??= []).push(args);
-    };
-    window.clarity ??= queue;
-    injectScript(`https://www.clarity.ms/tag/${clarityId}`);
   }
 }
 
@@ -81,7 +111,8 @@ function grant(): void {
   setGaDisabled(false);
   gtag('consent', 'update', { analytics_storage: 'granted' });
   if (!loaded) load();
-  setClarityConsent(true);
+  syncClarity();
+  sendPageView();
 }
 
 function revoke(): void {
@@ -115,6 +146,16 @@ export function startAnalytics(reload?: () => void): void {
   if (getConsent().choice === 'denied') clearCookies();
   apply();
   subscribeConsent(apply);
+}
+
+export function trackPageView(pathname: string, search: string, params: Params): void {
+  if (!analyticsEnabled) return;
+  pagePath = analyticsPath(pathname, params);
+  restricted = isSensitivePage(pathname, search);
+  if (restricted) document.body.setAttribute(CLARITY_MASK_ATTRIBUTE, 'true');
+  else document.body.removeAttribute(CLARITY_MASK_ATTRIBUTE);
+  syncClarity();
+  sendPageView();
 }
 
 export function track(event: AnalyticsEvent, params?: Record<string, string>): void {

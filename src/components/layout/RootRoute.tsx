@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 're
 import { useTranslation } from 'react-i18next';
 import { Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import { canonicalPath, localizedPath, publicPageOf, publicPageTitle } from '@config/site';
+import { useRouteAnalytics } from '@hooks/useRouteAnalytics';
 import { useThemeColorSync } from '@hooks/useThemeColorSync';
 import { currentLanguage, onLanguageChange, type Language } from '@lib/i18n';
 import { applyPageSeo } from '@lib/seo';
@@ -57,6 +58,7 @@ export function RootRoute() {
   useThemeColorSync(surface === 'brand' || surface === 'landing');
   useLanguageAddress();
   useRouteAnnouncement();
+  useRouteAnalytics();
   return (
     <>
       <ScrollRestoration />
