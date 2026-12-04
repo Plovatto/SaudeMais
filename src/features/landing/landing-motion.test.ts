@@ -11,7 +11,7 @@ import { BAND_MUTED_TEXT } from './landing-sections';
 
 const TOKEN_OF = {
   reveal: 'lp-duration-reveal',
-  revealMove: 'lp-duration-reveal-move',
+  exit: 'lp-duration-exit',
   stagger: 'lp-stagger',
 } satisfies Record<keyof typeof LANDING_MS, string>;
 
@@ -209,19 +209,27 @@ describe('landing sections', () => {
     expect(still).not.toMatch(/clip-path:\s*circle\(0%/);
   });
 
-  it.each([
-    ['landing-motion.css', css],
-    ['landing-sections.css', sectionsCss],
-  ])('drives the scroll-linked motion in %s only where the browser supports it', (_name, source) => {
-    const supportsAt = source.indexOf('@supports (animation-timeline: view())');
-    expect(supportsAt).toBeGreaterThanOrEqual(0);
-    for (const match of source.matchAll(/animation-timeline:/g))
-      expect(match.index).toBeGreaterThan(supportsAt);
+  it('plays the reveals over time instead of tying them to the scroll position', () => {
+    for (const source of [css, sectionsCss]) expect(source).not.toMatch(/animation-timeline|view-timeline/);
   });
 
-  it('enters and leaves every revealed block with the scroll, from the reveal ease', () => {
-    expect(css).toMatch(/\[data-reveal\] \{[^}]*lp-scroll-in var\(--lp-ease-reveal\)[^}]*lp-scroll-out/);
-    expect(css).toMatch(/animation-range:[^;]*exit 45% exit 100%;/);
+  it('plays the entrance and the exit of every revealed item with real durations', () => {
+    expect(css).toMatch(
+      /\[data-reveal\] \{[^}]*transition-property: opacity, transform, clip-path;[^}]*var\(--lp-duration-exit\)/,
+    );
+    expect(css).toMatch(
+      /\[data-reveal='shown'\] \{[^}]*var\(--lp-duration-reveal\);[^}]*calc\(var\(--lp-i, 0\) \* var\(--lp-stagger\)\)/,
+    );
+  });
+
+  it('lifts an item out through the top and brings it back from there', () => {
+    expect(css).toMatch(
+      /\[data-reveal='hidden'\]\[data-reveal-from='above'\] \{[^}]*opacity: 0;[^}]*calc\(var\(--lp-shift-reveal\) \* -1\)/,
+    );
+  });
+
+  it.each(['slide', 'pop', 'draw'])('gives the %s items their own entrance pose', (motion) => {
+    expect(css).toContain(`[data-reveal='hidden'][data-motion='${motion}']`);
   });
 
   it('animates the journey with transform and opacity only', () => {

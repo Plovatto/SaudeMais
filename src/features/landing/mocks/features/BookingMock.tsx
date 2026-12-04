@@ -21,21 +21,23 @@ export function BookingMock() {
     { key: 'late', label: t('features.booking.late') },
   ];
   return (
-    <div data-lp-rise className={featureMock}>
-      <div className={cx(mockCard, 'flex items-center gap-3 p-3')}>
+    <div className={featureMock}>
+      <div data-reveal className={cx(mockCard, 'flex items-center gap-3 p-3')}>
         <Avatar name={doctor} role="doctor" size="sm" />
         <span className="flex min-w-0 flex-col">
           <span className="text-sm leading-tight font-semibold">{t('mock.specialty')}</span>
           <span className="text-text-secondary truncate text-xs">{doctor}</span>
         </span>
       </div>
-      <div className={cx(mockCard, 'grid grid-cols-5 gap-1 p-1.5')}>
+      <div data-reveal className={cx(mockCard, 'grid grid-cols-5 gap-1 p-1.5')}>
         {WEEK.map((day) => {
           const { weekday, day: number } = dayTile(middayOf(day));
           const on = day === DAY;
           return (
             <span
               key={day}
+              data-reveal
+              data-motion="pop"
               className={cx('rounded-tile flex flex-col items-center gap-1 py-2', on ? chosen : 'text-text')}
             >
               <span
@@ -55,6 +57,8 @@ export function BookingMock() {
         {slots.map((slot) => (
           <span
             key={slot.key}
+            data-reveal
+            data-motion="pop"
             className={cx(
               'rounded-full py-2 text-center text-xs font-semibold',
               slot.key === 'chosen' ? chosen : cx(mockSurface, 'text-text'),

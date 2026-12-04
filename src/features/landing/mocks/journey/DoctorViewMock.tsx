@@ -14,8 +14,8 @@ const NEXT = 'marina';
 export function DoctorViewMock() {
   const { t } = useTranslation('landing');
   return (
-    <div data-lp-rise className={cx(featureMock, mockCard, 'gap-1.5 p-3')}>
-      <div className="flex items-baseline justify-between gap-2 px-1 pb-1">
+    <div className={cx(featureMock, mockCard, 'gap-1.5 p-3')}>
+      <div data-reveal className="flex items-baseline justify-between gap-2 px-1 pb-1">
         <span className="truncate text-sm font-bold">{t('mock.doctor')}</span>
         <span className="text-text-secondary shrink-0 text-xs tabular-nums">{t('mock.patientHome.day')}</span>
       </div>
@@ -25,6 +25,8 @@ export function DoctorViewMock() {
           return (
             <li
               key={visit.key}
+              data-reveal
+              data-motion="slide"
               className={cx('rounded-tile flex items-center gap-3 px-2.5 py-2', next && 'bg-role-soft')}
             >
               <span

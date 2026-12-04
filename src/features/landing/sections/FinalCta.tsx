@@ -31,8 +31,8 @@ export function FinalCta() {
           title={<Trans t={t} i18nKey="finalCta.title" components={TITLE_ACCENT} />}
           lead={t('finalCta.lead')}
         />
-        <div data-reveal className="mt-10 flex w-full justify-center sm:w-auto">
-          <LandingCtaPair />
+        <div className="mt-10 flex w-full justify-center sm:w-auto">
+          <LandingCtaPair reveal />
         </div>
       </div>
     </section>

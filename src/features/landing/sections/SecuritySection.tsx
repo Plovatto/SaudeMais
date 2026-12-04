@@ -26,16 +26,22 @@ export function SecuritySection() {
     >
       <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
         {SAFEGUARDS.map(({ key, Icon }) => (
-          <li key={key} data-reveal className="flex flex-col gap-4">
+          <li key={key} className="flex flex-col gap-4">
             <span
               aria-hidden
+              data-reveal
+              data-motion="pop"
               className="bg-role-soft text-role-text rounded-tile grid size-11 place-items-center"
             >
               <Icon className="size-5" />
             </span>
             <div className="flex flex-col gap-2">
-              <h3 className={LANDING_CARD_TITLE}>{t(`security.items.${key}.title`)}</h3>
-              <p className={LANDING_CARD_TEXT}>{t(`security.items.${key}.text`)}</p>
+              <h3 data-reveal className={LANDING_CARD_TITLE}>
+                {t(`security.items.${key}.title`)}
+              </h3>
+              <p data-reveal className={LANDING_CARD_TEXT}>
+                {t(`security.items.${key}.text`)}
+              </p>
             </div>
           </li>
         ))}

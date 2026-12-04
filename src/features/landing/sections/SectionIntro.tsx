@@ -50,7 +50,6 @@ export function SectionIntro({
       {lead ? (
         <p
           data-reveal
-          data-reveal-lead
           className={cx(
             toneText[tone].lead,
             'mt-5 max-w-[56ch] text-(length:--lp-text-lead) leading-normal text-pretty',

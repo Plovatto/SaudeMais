@@ -19,8 +19,8 @@ const BUSIEST = Math.max(...WEEK.map((day) => day.bookings));
 export function ClinicViewMock() {
   const { t } = useTranslation('landing');
   return (
-    <div data-lp-rise className={cx(featureMock, mockCard, 'gap-4 p-4')}>
-      <div className="flex flex-col gap-1">
+    <div className={cx(featureMock, mockCard, 'gap-4 p-4')}>
+      <div data-reveal className="flex flex-col gap-1">
         <span className={mockLabel}>{t('audiences.admin.week')}</span>
         <span className="text-[1.75rem] leading-none font-semibold tracking-[-0.02em] tabular-nums">
           {WEEK_BOOKINGS}
@@ -31,8 +31,10 @@ export function ClinicViewMock() {
           {WEEK.map((day) => (
             <span
               key={day.key}
+              data-reveal
+              data-motion="draw"
               className={cx(
-                'flex-1 rounded-[6px]',
+                'flex-1 origin-bottom rounded-[6px] [--lp-draw-hidden:scale(1,0)]',
                 day.key === TODAY ? 'bg-role-strong' : 'bg-role-soft-strong',
               )}
               style={{ height: `${(day.bookings / BUSIEST) * 100}%` }}
@@ -41,7 +43,11 @@ export function ClinicViewMock() {
         </div>
         <div className="text-text-secondary flex gap-2 text-center text-[0.6875rem] font-medium">
           {WEEK.map((day) => (
-            <span key={day.key} className={cx('flex-1', day.key === TODAY && 'text-role-text font-semibold')}>
+            <span
+              key={day.key}
+              data-reveal
+              className={cx('flex-1', day.key === TODAY && 'text-role-text font-semibold')}
+            >
               {t(`audiences.admin.days.${day.key}`)}
             </span>
           ))}

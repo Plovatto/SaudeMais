@@ -26,8 +26,8 @@ function renderBand() {
       <FinalCta />
     </MemoryRouter>,
   );
-  const connected = () => observers.filter((observer) => observer.disconnect.mock.calls.length === 0);
-  return (isIntersecting: boolean) => act(() => reportIntersection(connected(), isIntersecting));
+  const watchingBand = () => observers.filter((observer) => observer.observed.includes(band()));
+  return (isIntersecting: boolean) => act(() => reportIntersection(watchingBand(), isIntersecting));
 }
 
 beforeEach(async () => {

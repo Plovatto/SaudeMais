@@ -12,8 +12,8 @@ const MEDICINES: readonly { medicine: MockMedicine; taken: boolean }[] = [
 export function PrescriptionMock() {
   const { t } = useTranslation('landing');
   return (
-    <div data-lp-rise className={cx(featureMock, mockCard, 'gap-3.5 p-4')}>
-      <div className="flex flex-col gap-1">
+    <div className={cx(featureMock, mockCard, 'gap-3.5 p-4')}>
+      <div data-reveal className="flex flex-col gap-1">
         <span className={mockLabel}>{t('mock.patientHome.medicines')}</span>
         <span className="text-success-text flex items-center gap-1.5 text-xs font-semibold">
           <LuBadgeCheck aria-hidden className="size-4 shrink-0" />
@@ -22,10 +22,13 @@ export function PrescriptionMock() {
       </div>
       <ul className="flex flex-col gap-2.5">
         {MEDICINES.map(({ medicine, taken }) => (
-          <MedicineRow key={medicine} medicine={medicine} taken={taken} />
+          <MedicineRow key={medicine} medicine={medicine} taken={taken} data-reveal data-motion="slide" />
         ))}
       </ul>
-      <span className="border-border text-role-text flex items-center gap-1.5 border-t pt-3 text-xs font-semibold">
+      <span
+        data-reveal
+        className="border-border text-role-text flex items-center gap-1.5 border-t pt-3 text-xs font-semibold"
+      >
         <LuBellRing aria-hidden className="size-4 shrink-0" />
         {t('features.prescription.reminders')}
       </span>

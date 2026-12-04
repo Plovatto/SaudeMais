@@ -8,14 +8,16 @@ export function PatientViewMock() {
   const { t } = useTranslation('landing');
   const patient = t('mock.patient');
   return (
-    <div data-lp-rise className={featureMock}>
-      <div className="flex items-center gap-2.5 px-1">
+    <div className={featureMock}>
+      <div data-reveal className="flex items-center gap-2.5 px-1">
         <Avatar name={patient} role="patient" size="sm" />
         <span className="min-w-0 truncate text-sm font-semibold">
           {t('audiences.patient.booked', { name: firstName(patient), specialty: t('mock.specialty') })}
         </span>
       </div>
-      <NextVisitCard />
+      <div data-reveal>
+        <NextVisitCard />
+      </div>
     </div>
   );
 }

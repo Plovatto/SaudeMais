@@ -41,10 +41,11 @@ const pairFinish = {
 
 interface LandingCtaPairProps {
   part?: string;
+  reveal?: boolean;
   className?: string;
 }
 
-export function LandingCtaPair({ part, className }: LandingCtaPairProps) {
+export function LandingCtaPair({ part, reveal = false, className }: LandingCtaPairProps) {
   return (
     <div className={cx('flex w-full flex-col gap-3 sm:w-auto sm:flex-row', className)}>
       {PAIR_ACTIONS.map((action) => (
@@ -54,6 +55,7 @@ export function LandingCtaPair({ part, className }: LandingCtaPairProps) {
           tone="brand"
           size="lg"
           data-lp-part={part}
+          data-reveal={reveal ? '' : undefined}
           className={cx('min-h-12 w-full sm:w-auto', pairFinish[action])}
         />
       ))}

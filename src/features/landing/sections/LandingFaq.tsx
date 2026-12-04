@@ -32,7 +32,7 @@ export function LandingFaq() {
     >
       <ul ref={list} className="border-border border-t">
         {QUESTIONS.map((question) => (
-          <li key={question} data-reveal className="border-border border-b">
+          <li key={question} data-reveal data-motion="slide" className="border-border border-b">
             <details name={FAQ_GROUP} onToggle={closeOthers} className={cx('group', detailsReveal)}>
               <summary className="text-text can-hover:text-role-text flex min-h-18 cursor-pointer list-none items-center justify-between gap-6 rounded-lg py-5 text-[1.0625rem] leading-snug font-semibold tracking-[-0.01em] text-pretty transition-colors duration-(--duration-fast) [&::-webkit-details-marker]:hidden">
                 {t(`faq.items.${question}.question`)}

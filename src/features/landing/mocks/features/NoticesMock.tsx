@@ -24,8 +24,8 @@ export function NoticesMock() {
     },
   ];
   return (
-    <div data-lp-rise className={cx(featureMock, 'gap-2 tabular-nums')}>
-      <div className="flex flex-col items-center pb-1.5 text-center">
+    <div className={cx(featureMock, 'gap-2 tabular-nums')}>
+      <div data-reveal data-motion="mask" className="flex flex-col items-center pb-1.5 text-center">
         <span className="text-text-secondary text-[0.6875rem] font-medium @max-[20rem]:hidden">
           {t('features.notices.date')}
         </span>
@@ -36,6 +36,7 @@ export function NoticesMock() {
       {notices.map((notice) => (
         <PushNotice
           key={notice.key}
+          data-reveal
           title={notice.title}
           body={notice.body}
           className={cx(mockCard, 'p-2.5 pe-3.5')}

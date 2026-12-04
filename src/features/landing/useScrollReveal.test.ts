@@ -1,37 +1,59 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { stubIntersectionObserver } from '@/test/intersection-observer';
+import { type FakeObserver, stubIntersectionObserver } from '@/test/intersection-observer';
 import { stubMatchMedia } from '@/test/match-media';
+import { LANDING_REVEAL_END, LANDING_REVEAL_VIEW } from './landing-motion';
 import { useScrollReveal } from './useScrollReveal';
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function setup() {
-  const container = document.createElement('div');
-  const visible = document.createElement('p');
-  const below = document.createElement('p');
-  const later = document.createElement('p');
-  for (const element of [visible, below, later]) element.setAttribute('data-reveal', '');
-  vi.spyOn(below, 'getBoundingClientRect').mockReturnValue({ top: 2000 } as DOMRect);
-  vi.spyOn(later, 'getBoundingClientRect').mockReturnValue({ top: 3000 } as DOMRect);
-  container.append(visible, below, later);
-  const { result } = renderHook(() => useScrollReveal<HTMLElement>());
-  const attach = () => {
-    const cleanup = result.current(container);
-    return typeof cleanup === 'function' ? cleanup : undefined;
-  };
-  return { container, visible, below, later, attach };
+const revealItem = (tag = 'p') => {
+  const item = document.createElement(tag);
+  item.setAttribute('data-reveal', '');
+  return item;
+};
+
+function attachTo(container: HTMLElement, view?: IntersectionObserverInit) {
+  const { result } = renderHook(() => useScrollReveal<HTMLElement>(view));
+  const cleanup = result.current(container);
+  return typeof cleanup === 'function' ? cleanup : undefined;
 }
 
+function setup() {
+  const container = document.createElement('div');
+  const first = revealItem();
+  const second = revealItem();
+  const third = revealItem();
+  container.append(first, second, third);
+  return { container, first, second, third, attach: () => attachTo(container) };
+}
+
+const ROOT = { top: 72, bottom: 792 } as DOMRectReadOnly;
+
+const report = (observer: FakeObserver, entries: Partial<IntersectionObserverEntry>[]) =>
+  act(() => observer.callback(entries));
+
+const entering = (target: Element) => ({ isIntersecting: true, target, rootBounds: ROOT });
+
+const leaving = (target: Element, top: number) => ({
+  isIntersecting: false,
+  target,
+  rootBounds: ROOT,
+  boundingClientRect: { top } as DOMRectReadOnly,
+});
+
+const state = (element: HTMLElement) => [element.dataset.reveal, element.dataset.revealFrom];
+
 describe('useScrollReveal', () => {
-  it('hides nothing when motion is reduced', () => {
+  it('hides nothing and watches nothing when motion is reduced', () => {
     stubMatchMedia(() => false);
-    stubIntersectionObserver();
+    const instances = stubIntersectionObserver();
     const { container, attach } = setup();
     attach();
     expect(container.querySelector('[data-reveal="hidden"]')).toBeNull();
+    expect(instances).toHaveLength(0);
   });
 
   it('hides nothing when IntersectionObserver is missing', () => {
@@ -50,53 +72,54 @@ describe('useScrollReveal', () => {
     expect(container.querySelector('[data-reveal="hidden"]')).toBeNull();
   });
 
-  it('leaves the reveal to the scroll timeline where the browser supports it', () => {
+  it('starts every item hidden below and watches them all with one observer', () => {
     stubMatchMedia(() => true);
     const instances = stubIntersectionObserver();
-    vi.stubGlobal('CSS', { supports: (rule: string) => rule === 'animation-timeline: view()' });
-    const { container, visible, below, later, attach } = setup();
+    const { first, second, third, attach } = setup();
     attach();
-    expect(container.querySelector('[data-reveal="hidden"]')).toBeNull();
-    expect(instances).toHaveLength(0);
-    expect([visible, below, later].map((element) => element.style.getPropertyValue('--lp-i'))).toEqual([
-      '0',
-      '1',
-      '2',
+    expect([first, second, third].map(state)).toEqual([
+      ['hidden', 'below'],
+      ['hidden', 'below'],
+      ['hidden', 'below'],
     ]);
+    expect(instances).toHaveLength(1);
+    expect(instances[0]?.observed).toEqual([first, second, third]);
+    expect(instances[0]?.options).toEqual(LANDING_REVEAL_VIEW);
   });
 
-  it('hides only what is below the fold and reveals it once in view', () => {
+  it('plays the entrance of what is already on screen, staggered by batch', () => {
     stubMatchMedia(() => true);
     const instances = stubIntersectionObserver();
-    const { visible, below, later, attach } = setup();
+    const { first, second, third, attach } = setup();
     attach();
-    expect(visible.dataset.reveal).toBe('');
-    expect(below.dataset.reveal).toBe('hidden');
-    expect(later.dataset.reveal).toBe('hidden');
-    const observer = instances.at(-1)!;
-    expect(observer.observed).toEqual([below, later]);
-    expect(observer.options).toEqual({ threshold: 0.12, rootMargin: '0px 0px -10% 0px' });
 
-    act(() =>
-      observer.callback([
-        { isIntersecting: true, target: below },
-        { isIntersecting: true, target: later },
-      ]),
-    );
-    expect(below.dataset.reveal).toBe('shown');
-    expect(later.dataset.reveal).toBe('shown');
-    expect(below.style.getPropertyValue('--lp-i')).toBe('0');
-    expect(later.style.getPropertyValue('--lp-i')).toBe('1');
-    expect(observer.unobserve).toHaveBeenCalledTimes(2);
+    report(instances[0]!, [entering(first), entering(second), leaving(third, 2000)]);
+
+    expect(first.dataset.reveal).toBe('shown');
+    expect(second.dataset.reveal).toBe('shown');
+    expect(third.dataset.reveal).toBe('hidden');
+    expect(first.style.getPropertyValue('--lp-i')).toBe('0');
+    expect(second.style.getPropertyValue('--lp-i')).toBe('1');
   });
 
-  it('keeps an element hidden while it is not intersecting', () => {
+  it('hides an item on the side it leaves from and replays its entrance when it comes back', () => {
     stubMatchMedia(() => true);
     const instances = stubIntersectionObserver();
-    const { below, attach } = setup();
+    const { first, second, attach } = setup();
     attach();
-    act(() => instances.at(-1)?.callback([{ isIntersecting: false, target: below }]));
-    expect(below.dataset.reveal).toBe('hidden');
+    const observer = instances[0]!;
+    report(observer, [entering(first), entering(second)]);
+
+    report(observer, [leaving(first, -200)]);
+    expect(state(first)).toEqual(['hidden', 'above']);
+
+    report(observer, [leaving(second, 900)]);
+    expect(state(second)).toEqual(['hidden', 'below']);
+
+    report(observer, [entering(first)]);
+    expect(state(first)).toEqual(['shown', 'above']);
+    expect(first.style.getPropertyValue('--lp-i')).toBe('0');
+    expect(observer.unobserve).not.toHaveBeenCalled();
   });
 
   it('watches a clipped section title through its wrapper, which has a visible area', () => {
@@ -104,75 +127,57 @@ describe('useScrollReveal', () => {
     const instances = stubIntersectionObserver();
     const container = document.createElement('section');
     const intro = document.createElement('div');
-    const title = document.createElement('h2');
-    title.setAttribute('data-reveal', '');
+    const title = revealItem('h2');
     title.setAttribute('data-reveal-title', '');
-    vi.spyOn(title, 'getBoundingClientRect').mockReturnValue({ top: 2000 } as DOMRect);
     intro.append(title);
     container.append(intro);
-    const { result } = renderHook(() => useScrollReveal<HTMLElement>());
-    result.current(container);
-    const observer = instances.at(-1)!;
+    attachTo(container);
+    const observer = instances[0]!;
     expect(observer.observed).toEqual([intro]);
 
-    act(() => observer.callback([{ isIntersecting: true, target: intro }]));
-
+    report(observer, [entering(intro)]);
     expect(title.dataset.reveal).toBe('shown');
-    expect(observer.unobserve).toHaveBeenCalledWith(intro);
+
+    report(observer, [leaving(intro, -300)]);
+    expect(state(title)).toEqual(['hidden', 'above']);
   });
 
   it('reveals both a block and the clipped title it wraps', () => {
     stubMatchMedia(() => true);
     const instances = stubIntersectionObserver();
     const container = document.createElement('section');
-    const block = document.createElement('div');
-    const title = document.createElement('h2');
-    block.setAttribute('data-reveal', '');
-    title.setAttribute('data-reveal', '');
+    const block = revealItem('div');
+    const title = revealItem('h2');
     title.setAttribute('data-reveal-title', '');
-    for (const element of [block, title])
-      vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({ top: 2000 } as DOMRect);
     block.append(title);
     container.append(block);
-    const { result } = renderHook(() => useScrollReveal<HTMLElement>());
-    result.current(container);
+    attachTo(container);
+    const observer = instances[0]!;
+    expect(observer.observed).toEqual([block]);
 
-    act(() => instances.at(-1)?.callback([{ isIntersecting: true, target: block }]));
+    report(observer, [entering(block)]);
 
     expect(block.dataset.reveal).toBe('shown');
     expect(title.dataset.reveal).toBe('shown');
-  });
-
-  it('shows at once what a jump scrolled past without it ever intersecting', () => {
-    stubMatchMedia(() => true);
-    const instances = stubIntersectionObserver();
-    const { below, later, attach } = setup();
-    attach();
-    vi.spyOn(below, 'getBoundingClientRect').mockReturnValue({ top: -900, bottom: -400 } as DOMRect);
-
-    act(() => instances.at(-1)?.callback([{ isIntersecting: true, target: later }]));
-
-    expect(later.dataset.reveal).toBe('shown');
-    expect(below.dataset.reveal).toBe('shown');
-    expect(below.style.getPropertyValue('--lp-i')).toBe('0');
-    expect(instances.at(-1)?.unobserve).toHaveBeenCalledWith(below);
   });
 
   it('caps the stagger index', () => {
     stubMatchMedia(() => true);
     const instances = stubIntersectionObserver();
     const container = document.createElement('div');
-    const items = Array.from({ length: 8 }, () => {
-      const item = document.createElement('p');
-      item.setAttribute('data-reveal', '');
-      vi.spyOn(item, 'getBoundingClientRect').mockReturnValue({ top: 5000 } as DOMRect);
-      return item;
-    });
+    const items = Array.from({ length: 9 }, () => revealItem());
     container.append(...items);
-    const { result } = renderHook(() => useScrollReveal<HTMLElement>());
-    result.current(container);
-    act(() => instances.at(-1)?.callback(items.map((target) => ({ isIntersecting: true, target }))));
-    expect(items.at(-1)?.style.getPropertyValue('--lp-i')).toBe('5');
+    attachTo(container);
+    report(instances[0]!, items.map(entering));
+    expect(items.at(-1)?.style.getPropertyValue('--lp-i')).toBe('6');
+  });
+
+  it('takes another view for the end of the page', () => {
+    stubMatchMedia(() => true);
+    const instances = stubIntersectionObserver();
+    const { container } = setup();
+    attachTo(container, LANDING_REVEAL_END);
+    expect(instances[0]?.options).toEqual(LANDING_REVEAL_END);
   });
 
   it('stops observing on cleanup', () => {
@@ -180,6 +185,6 @@ describe('useScrollReveal', () => {
     const instances = stubIntersectionObserver();
     const { attach } = setup();
     attach()?.();
-    expect(instances.at(-1)?.disconnect).toHaveBeenCalled();
+    expect(instances[0]?.disconnect).toHaveBeenCalled();
   });
 });

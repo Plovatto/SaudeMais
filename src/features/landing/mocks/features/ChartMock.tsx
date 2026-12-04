@@ -17,8 +17,8 @@ const GROUPS = [
 export function ChartMock() {
   const { t } = useTranslation('landing');
   return (
-    <div data-lp-rise className={cx(featureMock, mockCard, 'gap-4 p-4')}>
-      <div className="flex items-center gap-2.5">
+    <div className={cx(featureMock, mockCard, 'gap-4 p-4')}>
+      <div data-reveal className="flex items-center gap-2.5">
         <Avatar name={t('mock.patient')} role="patient" size="sm" />
         <span className="flex min-w-0 flex-col">
           <span className="text-sm leading-tight font-semibold">{t('features.chart.title')}</span>
@@ -27,10 +27,12 @@ export function ChartMock() {
       </div>
       {GROUPS.map((group) => (
         <div key={group.key} className="flex flex-col gap-2">
-          <span className={mockLabel}>{t(`features.chart.${group.key}`)}</span>
+          <span data-reveal className={mockLabel}>
+            {t(`features.chart.${group.key}`)}
+          </span>
           <ul className="flex flex-wrap gap-1.5">
             {group.items.map((item) => (
-              <li key={item.key} className="flex">
+              <li key={item.key} data-reveal data-motion="pop" className="flex">
                 <StatusChip tone={item.tone}>{t(`features.chart.${item.key}`)}</StatusChip>
               </li>
             ))}

@@ -10,8 +10,13 @@ export function TrackSegment({ children }: { children?: ReactNode }) {
     <span
       aria-hidden
       data-lp-segment
-      className="bg-border absolute start-5 top-5 h-full w-px [container-type:size] lg:h-px lg:w-[calc(100%+2rem)]"
+      className="absolute start-5 top-5 h-full w-px [container-type:size] lg:h-px lg:w-[calc(100%+2rem)]"
     >
+      <span
+        data-reveal
+        data-motion="draw"
+        className="bg-border absolute inset-0 origin-top [--lp-draw-hidden:scale(1,0)] lg:origin-left lg:[--lp-draw-hidden:scale(0,1)]"
+      />
       {children}
     </span>
   );

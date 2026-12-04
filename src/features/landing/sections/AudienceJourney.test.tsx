@@ -9,7 +9,11 @@ import { AudienceJourney } from './AudienceJourney';
 const TITLE = 'Um app, três jeitos de usar.';
 
 const ROLES = [
-  { label: 'Paciente', role: 'patient', caption: 'Marca a consulta em poucos toques e recebe a confirmação.' },
+  {
+    label: 'Paciente',
+    role: 'patient',
+    caption: 'Marca a consulta em poucos toques e recebe a confirmação.',
+  },
   { label: 'Médico', role: 'doctor', caption: 'Vê na agenda do dia quem vem e em que horário.' },
   { label: 'Clínica', role: 'admin', caption: 'Acompanha a ocupação da semana e organiza a equipe.' },
 ];
@@ -74,7 +78,9 @@ describe('audience journey', () => {
     const observers = stubIntersectionObserver();
     stubMatchMedia((query) => query === MOTION_QUERY);
     render(<AudienceJourney />);
-    const report = (isIntersecting: boolean) => act(() => reportIntersection(observers, isIntersecting));
+    const watchingJourney = () => observers.filter((observer) => observer.observed.includes(journey()));
+    const report = (isIntersecting: boolean) =>
+      act(() => reportIntersection(watchingJourney(), isIntersecting));
     expect(journey()).toHaveAttribute('data-paused');
 
     report(true);

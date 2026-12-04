@@ -19,7 +19,11 @@ interface ExamRowProps {
 
 function ExamRow({ name, aside, children }: ExamRowProps) {
   return (
-    <li className={cx(mockCard, 'flex h-[3.5rem] flex-col justify-center gap-2 px-3')}>
+    <li
+      data-reveal
+      data-motion="slide"
+      className={cx(mockCard, 'flex h-[3.5rem] flex-col justify-center gap-2 px-3')}
+    >
       <span className="flex min-w-0 items-center gap-2 text-[0.8125rem]">
         <span className="min-w-0 truncate font-semibold">{name}</span>
         {aside}
@@ -37,7 +41,11 @@ function MeteredRow({ exam, fresh = false }: { exam: MeteredExam; fresh?: boolea
       name={t(`features.results.${exam}.name`)}
       aside={
         <>
-          {fresh ? <StatusChip tone="info">{t('features.results.new')}</StatusChip> : undefined}
+          {fresh ? (
+            <span data-reveal data-motion="pop" className="flex">
+              <StatusChip tone="info">{t('features.results.new')}</StatusChip>
+            </span>
+          ) : undefined}
           <span className="ms-auto shrink-0 font-semibold tabular-nums">
             {t(`features.results.${exam}.value`)}
           </span>
@@ -63,7 +71,7 @@ function MeteredRow({ exam, fresh = false }: { exam: MeteredExam; fresh?: boolea
 export function ResultsMock() {
   const { t } = useTranslation('landing');
   return (
-    <ul data-lp-rise className={cx(featureMock, 'gap-2')}>
+    <ul className={cx(featureMock, 'gap-2')}>
       <MeteredRow exam="cholesterol" fresh />
       <MeteredRow exam="glucose" />
       <ExamRow

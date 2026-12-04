@@ -43,7 +43,6 @@ export function AudienceJourney() {
           <li
             key={role}
             data-role={role}
-            data-reveal
             style={{ '--lp-n': index } as CSSProperties}
             className={TRACK_ITEM}
           >
@@ -52,31 +51,43 @@ export function AudienceJourney() {
                 <span data-lp-journey-dot />
               </TrackSegment>
             ) : undefined}
-            <h3 className="bg-surface ring-border text-text relative col-span-2 inline-flex h-10 items-center gap-2 justify-self-start rounded-full ps-1 pe-4 text-sm font-semibold ring-1 lg:col-span-1">
+            <h3
+              data-reveal
+              data-motion="pop"
+              className="bg-surface ring-border text-text relative col-span-2 inline-flex h-10 items-center gap-2 origin-left justify-self-start rounded-full ps-1 pe-4 text-sm font-semibold ring-1 lg:col-span-1"
+            >
               <span className="bg-role-soft text-role-text grid size-8 place-items-center rounded-full">
                 <Icon aria-hidden className="size-4" />
               </span>
               {t(`audiences.roles.${role}`)}
             </h3>
             <div
-              data-lp-journey-card
+              data-reveal
               className={cx(
-                'border-border bg-surface rounded-sheet relative col-start-2 mt-4 flex max-w-[32rem] overflow-hidden border lg:col-start-1 lg:mt-0 lg:max-w-none',
+                'col-start-2 mt-4 flex max-w-[32rem] lg:col-start-1 lg:mt-0 lg:max-w-none',
                 index === 1 && 'lg:mt-8',
               )}
             >
-              <MockDescription
-                label={t(`audiences.${role}.mockLabel`)}
-                className={cx(
-                  mockStage,
-                  'flex w-full items-center justify-center rounded-none px-4 py-6 lg:min-h-[15rem] lg:p-5',
-                )}
+              <div
+                data-lp-journey-card
+                className="border-border bg-surface rounded-sheet relative flex w-full overflow-hidden border"
               >
-                <Mock />
-              </MockDescription>
-              <span aria-hidden data-lp-journey-ring />
+                <MockDescription
+                  label={t(`audiences.${role}.mockLabel`)}
+                  className={cx(
+                    mockStage,
+                    'flex w-full items-center justify-center rounded-none px-4 py-6 lg:min-h-[15rem] lg:p-5',
+                  )}
+                >
+                  <Mock />
+                </MockDescription>
+                <span aria-hidden data-lp-journey-ring />
+              </div>
             </div>
-            <p className={cx(LANDING_CARD_TEXT, 'col-start-2 mt-4 max-w-[32rem] lg:col-start-1 lg:mt-0')}>
+            <p
+              data-reveal
+              className={cx(LANDING_CARD_TEXT, 'col-start-2 mt-4 max-w-[32rem] lg:col-start-1 lg:mt-0')}
+            >
               {t(`audiences.${role}.caption`)}
             </p>
           </li>
