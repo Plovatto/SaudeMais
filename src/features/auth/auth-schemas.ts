@@ -6,12 +6,17 @@ import {
   fullNameField,
   identityFields,
   newPasswordFields,
+  PASSWORD_MAX,
+  PASSWORD_MAX_MESSAGE,
   phoneField,
 } from '@lib/validation/account-fields';
 
 export const loginSchema = z.object({
   email: emailField,
-  password: z.string().min(1, { error: () => i18n.t('auth:validation.passwordRequired') }),
+  password: z
+    .string()
+    .min(1, { error: () => i18n.t('auth:validation.passwordRequired') })
+    .max(PASSWORD_MAX, PASSWORD_MAX_MESSAGE),
   remember: z.boolean(),
 });
 

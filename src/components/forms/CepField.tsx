@@ -72,6 +72,7 @@ export function CepField({ onFound }: CepFieldProps) {
         onChange={(event) => {
           maskInput(event.target, cepDigits, formatCep);
           setValue(event.target.value);
+          if (!isCompleteCep(event.target.value)) filled.current = '';
         }}
       />
       <CepSearchDialog

@@ -7,6 +7,7 @@ import { queryKeys } from '@lib/query-keys';
 import { stubMatchMedia } from '@/test/match-media';
 import { chooseOption } from '@/test/dropdown';
 import {
+  apiError,
   holdRequests,
   renderApp,
   serveApi,
@@ -749,6 +750,36 @@ describe('doctor time off', { timeout: 15_000 }, () => {
     expect(card.queryByText('Véspera de Natal')).not.toBeInTheDocument();
     await waitFor(() => expect(card.getByRole('button', { name: 'Bloquear uma data' })).toHaveFocus());
     expect(screen.queryByRole('button', { name: 'Salvar' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the blocked days on screen when a background refresh fails', async () => {
+    let removed = false;
+    serve({
+      timeOff: () => (removed ? apiError(429, 'RATE_LIMITED') : { status: 200, body: blocked }),
+      extra: {
+        [`${TIME_OFF}/2026-12-24`]: removeRoute(
+          () => ({ status: 204 }),
+          () => {
+            removed = true;
+          },
+        ),
+      },
+    });
+    const { user } = renderApp(PAGE);
+    const card = await timeOffCard();
+
+    await user.click(
+      await card.findByRole('button', {
+        name: 'Remover bloqueio de Quinta, 24 de dezembro (Véspera de Natal)',
+      }),
+    );
+    const dialog = within(await screen.findByRole('dialog', { name: 'Desbloquear quinta, 24 de dezembro?' }));
+    await user.click(dialog.getByRole('button', { name: 'Desbloquear' }));
+
+    expect(await screen.findByText('Bloqueio removido.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(card.getByText('Véspera de Natal')).toBeInTheDocument();
+    expect(card.queryByRole('button', { name: 'Tentar de novo' })).not.toBeInTheDocument();
   });
 
   it('keeps the block when the doctor cancels the confirmation', async () => {

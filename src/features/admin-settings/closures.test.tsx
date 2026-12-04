@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { queryKeys } from '@lib/query-keys';
 import { renderApp } from '@/test/render-app';
 import { page, serveSettings as serve } from '@/test/settings-fixtures';
 
@@ -29,6 +30,18 @@ const affected = (id: string, overrides: Record<string, unknown> = {}) => ({
   examName: null,
   ...overrides,
 });
+
+const watchInvalidations = (queryClient: ReturnType<typeof renderApp>['queryClient']) => {
+  const spy = vi.spyOn(queryClient, 'invalidateQueries');
+  return () => spy.mock.calls.map(([filters]) => filters?.queryKey);
+};
+
+const ADMIN_KEYS = [
+  queryKeys.adminHome,
+  queryKeys.adminReports,
+  queryKeys.adminInsightsAll,
+  queryKeys.adminOperationsAll,
+];
 
 const units = { '/api/units': () => ({ status: 200, body: [{ ...UNIT, isActive: true }] }) };
 
@@ -94,7 +107,8 @@ describe('admin closures', { timeout: 15_000 }, () => {
         },
       }),
     });
-    const { user } = renderApp(PATH);
+    const { user, queryClient } = renderApp(PATH);
+    const invalidated = watchInvalidations(queryClient);
     await user.click(await screen.findByRole('button', { name: 'Novo fechamento' }));
     const panel = within(await screen.findByRole('dialog', { name: 'Novo fechamento' }));
 
@@ -143,6 +157,7 @@ describe('admin closures', { timeout: 15_000 }, () => {
       reason: 'Reforma elétrica',
       cancelAffected: true,
     });
+    ADMIN_KEYS.forEach((key) => expect(invalidated()).toContainEqual(key));
   });
 
   it('goes back to the draft keeping the values and can keep the bookings', async () => {
@@ -154,7 +169,8 @@ describe('admin closures', { timeout: 15_000 }, () => {
           : { status: 200, body: page([]) },
       [`${API}/impact`]: () => ({ status: 200, body: page([affected('1')]) }),
     });
-    const { user } = renderApp(PATH);
+    const { user, queryClient } = renderApp(PATH);
+    const invalidated = watchInvalidations(queryClient);
     await user.click(await screen.findByRole('button', { name: 'Novo fechamento' }));
     const panel = within(await screen.findByRole('dialog', { name: 'Novo fechamento' }));
     await user.type(panel.getByLabelText('Motivo'), 'Dedetização');
@@ -176,6 +192,8 @@ describe('admin closures', { timeout: 15_000 }, () => {
       unitIds: null,
       cancelAffected: false,
     });
+    expect(invalidated()).toContainEqual(queryKeys.catalog.closures);
+    ADMIN_KEYS.forEach((key) => expect(invalidated()).not.toContainEqual(key));
   });
 
   it('shows the API field error of the draft next to the field', async () => {
@@ -229,7 +247,8 @@ describe('admin closures', { timeout: 15_000 }, () => {
               },
             },
     });
-    const { user } = renderApp(PATH);
+    const { user, queryClient } = renderApp(PATH);
+    const invalidated = watchInvalidations(queryClient);
     await user.click(await screen.findByRole('button', { name: 'Importar feriados' }));
     const panel = within(await screen.findByRole('dialog', { name: 'Importar feriados nacionais' }));
 
@@ -253,6 +272,7 @@ describe('admin closures', { timeout: 15_000 }, () => {
       dates: ['2026-12-25', '2027-02-08'],
       cancelAffected: true,
     });
+    ADMIN_KEYS.forEach((key) => expect(invalidated()).toContainEqual(key));
 
     await user.click(screen.getByRole('button', { name: 'Importar feriados' }));
     const again = within(await screen.findByRole('dialog', { name: 'Importar feriados nacionais' }));

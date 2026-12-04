@@ -44,15 +44,28 @@ describe('CepField', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps what was typed by hand when the same ZIP code is typed again', async () => {
+  it('keeps what was typed by hand while the ZIP code stays the same', async () => {
     const { onFound, user } = setup(() => ({ status: 200, body: paulista }));
+    const input = screen.getByRole('textbox', { name: 'CEP' });
+
+    await user.type(input, '01310100');
+    await vi.waitFor(() => expect(onFound).toHaveBeenCalledTimes(1));
+    await user.type(input, '0');
+
+    expect(onFound).toHaveBeenCalledTimes(1);
+  });
+
+  it('fills the address again when the same ZIP code is retyped after being incomplete', async () => {
+    const { fetchMock, onFound, user } = setup(() => ({ status: 200, body: paulista }));
     const input = screen.getByRole('textbox', { name: 'CEP' });
 
     await user.type(input, '01310100');
     await vi.waitFor(() => expect(onFound).toHaveBeenCalledTimes(1));
     await user.type(input, '{Backspace}0');
 
-    expect(onFound).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(onFound).toHaveBeenCalledTimes(2));
+    expect(onFound).toHaveBeenLastCalledWith(expected);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('does not look anything up before the ZIP code is complete', async () => {
