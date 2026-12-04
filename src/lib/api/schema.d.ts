@@ -319,7 +319,7 @@ export interface paths {
         put?: never;
         /**
          * Create an announcement
-         * @description Creates an announcement for the chosen roles and, if sent, only for the given units and specialties. A nonexistent unit or specialty, or an administrators-only audience with units or specialties, returns 400. Without `startsAt`, it goes live now; without `endsAt`, it stays until deleted. The text is plain and appears as written. Records `announcement.created` in the audit log. Limit: 60 requests per minute per IP.
+         * @description Creates an announcement for the chosen roles and, if sent, only for the given units and specialties. A nonexistent unit or specialty, or an administrators-only audience with units or specialties, returns 400. Without `startsAt`, it goes live now; without `endsAt`, it stays until deleted; an `endsAt` that is not in the future returns 400. The text is plain and appears as written. Records `announcement.created` in the audit log. Limit: 60 requests per minute per IP.
          */
         post: operations["adminCreateAnnouncement"];
         delete?: never;
@@ -347,7 +347,7 @@ export interface paths {
         head?: never;
         /**
          * Update an announcement
-         * @description Changes only the fields sent; `endsAt: null` removes the end and a list of units or specialties replaces the previous one (empty: all). The end must remain after the start. Records `announcement.updated` in the audit log, with the names of the changed fields. Limit: 60 requests per minute per IP.
+         * @description Changes only the fields sent; `endsAt: null` removes the end and a list of units or specialties replaces the previous one (empty: all). The end must remain after the start, and a new `endsAt` must be in the future. Records `announcement.updated` in the audit log, with the names of the changed fields. Limit: 60 requests per minute per IP.
          */
         patch: operations["adminUpdateAnnouncement"];
         trace?: never;
@@ -758,7 +758,7 @@ export interface paths {
         get: operations["adminGetPolicy"];
         /**
          * Update the booking policy
-         * @description Replaces all policy values and records `policy.updated` in the audit log. It applies to the next patient and doctor actions: lowering an active booking limit cancels nothing, it only blocks new bookings while the patient is at the limit. Each active booking limit is between 1 and 50. The per-type limit and the total limit apply together, so the lower of the two blocks first. The jobs apply from their next run: reducing retention deletes, in the next cleanup, whatever becomes older than the new period, and audit records are only deleted after `auditRetentionDays` days.
+         * @description Replaces all policy values and records `policy.updated` in the audit log. It applies to the next patient and doctor actions: lowering an active booking limit cancels nothing, it only blocks new bookings while the patient is at the limit. Each active booking limit is between 1 and 50. The appointment limit and the exam limit cannot exceed the total limit (`maxActiveBookings`); otherwise the request returns 400. The jobs apply from their next run: reducing retention deletes, in the next cleanup, whatever becomes older than the new period, and audit records are only deleted after `auditRetentionDays` days.
          */
         put: operations["adminUpdatePolicy"];
         post?: never;
@@ -3983,7 +3983,7 @@ export interface components {
             startsAt?: string;
             /**
              * Format: date-time
-             * @description When it stops appearing; must be after the start.
+             * @description When it stops appearing; must be after the start and in the future.
              * @example 2026-11-29T12:00:00.000Z
              */
             endsAt?: string | null;
@@ -4069,7 +4069,7 @@ export interface components {
             startsAt?: string;
             /**
              * Format: date-time
-             * @description When it stops appearing; `null` removes the end. Must be after the start.
+             * @description When it stops appearing; `null` removes the end. Must be after the start and in the future.
              * @example 2026-11-29T12:00:00.000Z
              */
             endsAt?: string | null;
@@ -5774,7 +5774,7 @@ export interface components {
                  */
                 referenceRange: string | null;
                 /**
-                 * @description Flag of the value relative to the reference range.
+                 * @description Flag of the value relative to the reference range. When the value is a number and the range is numeric, the server recomputes it (`low`, `high` or `normal`) and keeps `critical` only for a value outside the range.
                  * @enum {string}
                  */
                 flag: "normal" | "low" | "high" | "critical";
@@ -5914,7 +5914,7 @@ export interface components {
                      */
                     referenceRange: string | null;
                     /**
-                     * @description Flag of the value relative to the reference range.
+                     * @description Flag of the value relative to the reference range. When the value is a number and the range is numeric, the server recomputes it (`low`, `high` or `normal`) and keeps `critical` only for a value outside the range.
                      * @enum {string}
                      */
                     flag: "normal" | "low" | "high" | "critical";
@@ -6003,7 +6003,7 @@ export interface components {
                      */
                     referenceRange: string | null;
                     /**
-                     * @description Flag of the value relative to the reference range.
+                     * @description Flag of the value relative to the reference range. When the value is a number and the range is numeric, the server recomputes it (`low`, `high` or `normal`) and keeps `critical` only for a value outside the range.
                      * @enum {string}
                      */
                     flag: "normal" | "low" | "high" | "critical";

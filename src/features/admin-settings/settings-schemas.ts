@@ -88,20 +88,35 @@ export const offerSchema = z.object({
   isActive: z.boolean(),
 });
 
-export const policySchema = z.object({
-  appointmentLateWindowHours: wholeNumber(0, 168, rangeMessage('hoursRange', 0, 168)),
-  examLateWindowHours: wholeNumber(0, 168, rangeMessage('hoursRange', 0, 168)),
-  maxReschedules: wholeNumber(0, 10, rangeMessage('range', 0, 10)),
-  bookingHorizonDays: wholeNumber(1, 365, rangeMessage('daysRange', 1, 365)),
-  minLeadMinutes: wholeNumber(0, 10080, rangeMessage('minutesRange', 0, 10080)),
-  maxActiveBookings: wholeNumber(1, 50, rangeMessage('range', 1, 50)),
-  maxActiveAppointments: wholeNumber(1, 50, rangeMessage('range', 1, 50)),
-  maxActiveExams: wholeNumber(1, 50, rangeMessage('range', 1, 50)),
-  reminderLeadHours: wholeNumber(1, 168, rangeMessage('hoursRange', 1, 168)),
-  notificationRetentionDays: wholeNumber(7, 730, rangeMessage('daysRange', 7, 730)),
-  auditRetentionDays: wholeNumber(30, 1825, rangeMessage('daysRange', 30, 1825)),
-  maxDoctorSpecialties: wholeNumber(1, 10, rangeMessage('range', 1, 10)),
-});
+export const policySchema = z
+  .object({
+    appointmentLateWindowHours: wholeNumber(0, 168, rangeMessage('hoursRange', 0, 168)),
+    examLateWindowHours: wholeNumber(0, 168, rangeMessage('hoursRange', 0, 168)),
+    maxReschedules: wholeNumber(0, 10, rangeMessage('range', 0, 10)),
+    bookingHorizonDays: wholeNumber(1, 365, rangeMessage('daysRange', 1, 365)),
+    minLeadMinutes: wholeNumber(0, 10080, rangeMessage('minutesRange', 0, 10080)),
+    maxActiveBookings: wholeNumber(1, 50, rangeMessage('range', 1, 50)),
+    maxActiveAppointments: wholeNumber(1, 50, rangeMessage('range', 1, 50)),
+    maxActiveExams: wholeNumber(1, 50, rangeMessage('range', 1, 50)),
+    reminderLeadHours: wholeNumber(1, 168, rangeMessage('hoursRange', 1, 168)),
+    notificationRetentionDays: wholeNumber(7, 730, rangeMessage('daysRange', 7, 730)),
+    auditRetentionDays: wholeNumber(30, 1825, rangeMessage('daysRange', 30, 1825)),
+    maxDoctorSpecialties: wholeNumber(1, 10, rangeMessage('range', 1, 10)),
+  })
+  .superRefine(({ maxActiveBookings, maxActiveAppointments, maxActiveExams }, context) => {
+    if (maxActiveAppointments > maxActiveBookings)
+      context.addIssue({
+        code: 'custom',
+        path: ['maxActiveAppointments'],
+        message: message('appointmentLimitAboveBookings')(),
+      });
+    if (maxActiveExams > maxActiveBookings)
+      context.addIssue({
+        code: 'custom',
+        path: ['maxActiveExams'],
+        message: message('examLimitAboveBookings')(),
+      });
+  });
 
 export const INTEGRATION_SCOPES = ['lab', 'signature'] as const;
 
@@ -111,29 +126,30 @@ const announcementTitle = boundedText(1, 80, message('announcementTitle'));
 
 const announcementBody = boundedText(1, 500, message('announcementBody'), { multiline: true });
 
-export const announcementSchema = z
-  .object({
-    title: announcementTitle,
-    body: announcementBody,
-    severity: z.enum(['info', 'warning', 'critical']),
-    audienceRoles: z.array(z.enum(['patient', 'doctor', 'admin'])).min(1, { error: message('audience') }),
-    audienceUnitIds: z.array(z.string()),
-    audienceSpecialtyIds: z.array(z.string()),
-    startsAt: z.string(),
-    endsAt: z.string(),
-  })
-  .superRefine(({ startsAt, endsAt }, context) => {
+const announcementFields = z.object({
+  title: announcementTitle,
+  body: announcementBody,
+  severity: z.enum(['info', 'warning', 'critical']),
+  audienceRoles: z.array(z.enum(['patient', 'doctor', 'admin'])).min(1, { error: message('audience') }),
+  audienceUnitIds: z.array(z.string()),
+  audienceSpecialtyIds: z.array(z.string()),
+  startsAt: z.string(),
+  endsAt: z.string(),
+});
+
+export const announcementSchema = (savedEndsAt = '') =>
+  announcementFields.superRefine(({ startsAt, endsAt }, context) => {
     if (endsAt === '') return;
-    if (startsAt === '' && endsAt <= toSaoPauloLocal(new Date().toISOString()))
-      context.addIssue({ code: 'custom', path: ['endsAt'], message: message('endAfterNow')() });
-    else if (startsAt !== '' && endsAt <= startsAt)
+    if (startsAt !== '' && endsAt <= startsAt)
       context.addIssue({ code: 'custom', path: ['endsAt'], message: message('endAfterStart')() });
+    else if (endsAt !== savedEndsAt && endsAt <= toSaoPauloLocal(new Date().toISOString()))
+      context.addIssue({ code: 'custom', path: ['endsAt'], message: message('endAfterNow')() });
   });
 
 export type UnitValues = z.infer<typeof unitSchema>;
 export type ExamTypeValues = z.infer<typeof examTypeSchema>;
 export type PolicyValues = z.infer<typeof policySchema>;
-export type AnnouncementValues = z.infer<typeof announcementSchema>;
+export type AnnouncementValues = z.infer<typeof announcementFields>;
 
 export const MAX_CLOSURE_DAYS = 60;
 
