@@ -24602,7 +24602,7 @@
       "post": {
         "operationId": "requestLabResultImageUpload",
         "summary": "Request the upload URL of an exam image",
-        "description": "Returns a pre-signed URL, valid for 10 minutes, to upload with `PUT` a PNG or JPEG image of up to 2 MB to object storage, and the `objectKey` that identifies the file. The exam must exist, be an imaging exam and be eligible for a result (`NOT_ELIGIBLE`, `WRONG_RESULT_FORMAT`). After the upload, publish the result with `images` (up to 4, with `objectKey`, `contentType`, `sizeBytes`, `sha256` and `description`); the API checks that each file was uploaded with the same type and size (`IMAGE_NOT_UPLOADED`). Without configured storage, it responds 503 (`IMAGES_UNAVAILABLE`). Limit: 60 requests per minute per key.",
+        "description": "Returns a pre-signed URL, valid for 10 minutes, to upload with `PUT` a PNG or JPEG image of up to 2 MB to object storage, and the `objectKey` that identifies the file. The exam must exist, be an imaging exam and be eligible for a result (`NOT_ELIGIBLE`, `WRONG_RESULT_FORMAT`). After the upload, publish the result with `images` (up to 4, with `objectKey`, `contentType`, `sizeBytes`, `sha256` and `description`); the API checks that each file was uploaded with the same type and size (`IMAGE_NOT_UPLOADED`), that it matches the declared `sha256` (`IMAGE_CHECKSUM_MISMATCH`) and that it is a well-formed PNG or JPEG of up to 8192 pixels per side and 16 million pixels (`IMAGE_INVALID`). The upload URL accepts only a body of exactly the declared `sizeBytes`. Without configured storage, it responds 503 (`IMAGES_UNAVAILABLE`). Limit: 60 requests per minute per key.",
         "tags": [
           "Integrations"
         ],
@@ -35549,7 +35549,7 @@
       "post": {
         "operationId": "sendAssistantMessage",
         "summary": "Send a message to the assistant",
-        "description": "Sends the message and returns the user's message and the assistant's reply, without streaming. The assistant reads the last 20 messages of the conversation and can use up to 3 rounds of up to 5 tools; reads become cards and changes become a confirmation card, which is only executed at `/api/assistant/actions/{id}/confirm` and expires in 15 minutes. Links are removed from the text: screens, downloads and actions come as buttons. Requires the notice to be accepted (`ASSISTANT_CONSENT_REQUIRED`) and one message at a time per conversation (`ASSISTANT_BUSY`). Each message counts toward the daily limit, and the count is given back when the model fails or the conversation disappears. Daily limit per account: 50 messages in help and 30 in reports, counted by the São Paulo day. Limit: 20 messages per minute per account.",
+        "description": "Sends the message and returns the user's message and the assistant's reply, without streaming. The assistant reads the last 20 messages of the conversation and can use up to 3 rounds of up to 5 tools; reads become cards and changes become a confirmation card, which is only executed at `/api/assistant/actions/{id}/confirm` and expires in 15 minutes. Links are removed from the text: screens, downloads and actions come as buttons. Requires the notice to be accepted (`ASSISTANT_CONSENT_REQUIRED`) and one message at a time per conversation (`ASSISTANT_BUSY`). Each message counts toward the daily limit, and the count is given back only when the model fails before answering, never once the model has been called. Resetting the conversation while a message is being answered is refused (`ASSISTANT_BUSY`). Daily limit per account: 50 messages in help and 30 in reports, counted by the São Paulo day. Limit: 20 messages per minute per account.",
         "tags": [
           "Assistant"
         ],
@@ -35977,7 +35977,7 @@
       "delete": {
         "operationId": "resetAssistantConversation",
         "summary": "Start a new conversation",
-        "description": "Deletes the conversation of the open area, with its messages and pending actions; the usage for the day is not restored. With no conversation, it has no effect. Conversations idle for 30 days are deleted automatically. Works even with the assistant turned off. Limit: 60 requests per minute per IP.",
+        "description": "Deletes the conversation of the open area, with its messages and pending actions; the usage for the day is not restored. With no conversation, it has no effect. While a message of the conversation is being answered, it is refused (`ASSISTANT_BUSY`). Conversations idle for 30 days are deleted automatically. Works even with the assistant turned off. Limit: 60 requests per minute per IP.",
         "tags": [
           "Assistant"
         ],
@@ -36064,6 +36064,20 @@
                 "example": {
                   "message": "You do not have access to this area.",
                   "code": "FORBIDDEN"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A message of this conversation is still being answered (`ASSISTANT_BUSY`).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "The assistant is still answering the previous message.",
+                  "code": "ASSISTANT_BUSY"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"

@@ -19,7 +19,7 @@ export const sessionQuery = queryOptions({
   staleTime: Number.POSITIVE_INFINITY,
 });
 
-function useSessionToken(): string | null {
+export function useSessionToken(): string | null {
   return useSyncExternalStore(subscribeSession, sessionToken);
 }
 
