@@ -69,7 +69,7 @@ export function UnitClosuresCard() {
         }
       >
         {closures.isError && !shown ? (
-          <QueryError error={closures.error} onRetry={() => void closures.refetch()} padded />
+          <QueryError query={closures} padded />
         ) : shown && shown.length > 0 ? (
           <AnimatedList
             key={page}

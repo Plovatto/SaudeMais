@@ -278,7 +278,7 @@ export function AdminHomePage() {
       <Swap state={current.isError ? 'error' : 'ready'}>
         {current.isError ? (
           <Card>
-            <QueryError error={current.error} onRetry={() => void current.refetch()} />
+            <QueryError query={current} />
           </Card>
         ) : (
           <div

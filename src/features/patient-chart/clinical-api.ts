@@ -1,23 +1,15 @@
+import type { ClinicalSummary } from '@components/clinical-lists/clinical-lookup-api';
 import type { ReportedListsApi } from '@components/clinical-lists/clinical-types';
 import { apiFetch, type BodyOf, type ResponseOf } from '@lib/api/api-fetch';
 
 const BASE = '/api/doctor/patients/{patientId}';
 
-export type ClinicalSummary = ResponseOf<'/api/doctor/patients/{patientId}/clinical-summary', 'get'>;
 export type PendingExam = ClinicalSummary['pending']['examRequests'][number];
 export type PendingFollowUp = ClinicalSummary['pending']['followUps'][number];
 export type LastVisit = NonNullable<ClinicalSummary['lastVisit']>;
 export type ProblemBody = BodyOf<'/api/doctor/patients/{patientId}/problems', 'post'>;
 export type ProblemChanges = BodyOf<'/api/doctor/patients/{patientId}/problems/{id}', 'patch'>;
 export type IcdPage = ResponseOf<'/api/icd-codes', 'get'>;
-
-export const ICD_SEARCH_PAGE = 8;
-
-export const fetchClinicalSummary = (patientId: string, signal: AbortSignal) =>
-  apiFetch('get', `${BASE}/clinical-summary`, { params: { patientId }, signal });
-
-export const searchIcdCodes = (search: string, signal: AbortSignal) =>
-  apiFetch('get', '/api/icd-codes', { query: { search, pageSize: ICD_SEARCH_PAGE }, signal });
 
 export function clinicalApi(patientId: string) {
   const entry = (id: string) => ({ params: { patientId, id } });

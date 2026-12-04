@@ -11,13 +11,14 @@ import {
   personalDataValues,
   phoneField,
 } from '@lib/validation/account-fields';
+import { choice } from '@lib/validation/text';
 import type { AdminUserDetail, CreateUserInput } from './users-api';
 
 const ufs: readonly string[] = UFS;
 
 const RQE = /^([1-9][0-9]{0,5})?$/;
 
-export const doctorSpecialtySchema = z.object({
+const doctorSpecialtySchema = z.object({
   specialtyId: z.string().min(1),
   rqe: z
     .string()
@@ -38,7 +39,7 @@ export const doctorProfileSchema = z.object({
   registryUf: z
     .string()
     .refine((value) => ufs.includes(value), { error: () => i18n.t('adminUsers:validation.registryUf') }),
-  unitId: z.string().min(1, { error: () => i18n.t('adminUsers:validation.unit') }),
+  unitId: choice(() => i18n.t('adminUsers:validation.unit')),
 });
 
 export type DoctorProfileValues = z.infer<typeof doctorProfileSchema>;

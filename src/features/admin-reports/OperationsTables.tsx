@@ -10,8 +10,7 @@ import { formatCount, formatLeadTime, formatPercent, formatScore } from '@lib/nu
 import { Stars } from '@features/visit-ratings';
 import { ReportTable, type ColumnAlign, type ReportRow } from './ReportTable';
 import { TabbedCard } from './ReportTables';
-
-const PAGE_SIZE = 10;
+import { DEFAULT_PAGE_SIZE } from '@lib/api/page';
 
 const COMMENTS_PAGE_SIZE = 5;
 
@@ -30,7 +29,7 @@ interface PagedProps<T> {
   children: (shown: readonly T[], page: number) => ReactNode;
 }
 
-function Paged<T>({ title, items, param, empty, pageSize = PAGE_SIZE, children }: PagedProps<T>) {
+function Paged<T>({ title, items, param, empty, pageSize = DEFAULT_PAGE_SIZE, children }: PagedProps<T>) {
   const { t } = useTranslation('reports');
   const { page, setPage, lastPage, shown } = usePagedItems(items, param, pageSize);
   if (items.length === 0) return <p className="text-text-secondary text-sm">{empty}</p>;

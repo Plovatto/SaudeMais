@@ -1,4 +1,4 @@
-export const CPF_LENGTH = 11;
+const CPF_LENGTH = 11;
 
 export const cpfDigits = (value: string) => value.replace(/\D/g, '').slice(0, CPF_LENGTH);
 

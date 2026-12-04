@@ -21,7 +21,7 @@ export function storeLanguageChoice(language: Language): void {
   }
 }
 
-export function systemLanguages(): readonly string[] {
+function systemLanguages(): readonly string[] {
   if (typeof navigator === 'undefined') return [];
   return navigator.languages.length > 0 ? navigator.languages : [navigator.language];
 }

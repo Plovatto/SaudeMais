@@ -339,9 +339,7 @@ export function ReschedulePage<B extends Reschedulable>({
             </div>
           )}
           {gone && <ClosedNote message={goneMessage} />}
-          {detail.isError && !gone && (
-            <QueryError error={detail.error} onRetry={() => void detail.refetch()} />
-          )}
+          {detail.isError && !gone && <QueryError query={detail} />}
           {detail.data && (
             <ClosedNote message={(blocked && rescheduleBlockedNotes[blocked]) ?? rescheduleClosedNote()} />
           )}

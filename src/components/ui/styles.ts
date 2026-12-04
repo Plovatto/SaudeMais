@@ -20,7 +20,7 @@ export const disabledState = 'unavailable:cursor-not-allowed unavailable:opacity
 
 export const CARD_FOOTER_HEIGHT = 49;
 
-export const buttonVariants = {
+const buttonVariants = {
   primary: cx(
     'border border-transparent bg-role-strong text-on-role shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(16_42_41/0.12),0_4px_12px_-4px_var(--role-soft-strong)] can-hover:bg-role-strong-hover',
     hoverRing,
@@ -86,7 +86,7 @@ export const pressableTile = cx(
   'border-border bg-surface rounded-tile border transition-[border-color,box-shadow] duration-(--duration-base) ease-out',
 );
 
-export const squareButton = cx(
+const squareButton = cx(
   'relative inline-flex size-11 shrink-0 lg:size-10 items-center justify-center rounded-field transition-colors duration-(--duration-fast)',
   disabledState,
 );

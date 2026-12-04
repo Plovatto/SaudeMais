@@ -1,11 +1,11 @@
 import type { TFunction } from 'i18next';
 import { z } from 'zod';
 import { NOTE_KEYS, type NoteKey } from '@constants/visit-record';
+import { VERIFICATIONS } from '@components/clinical-lists/clinical-schemas';
 import type { IcdCode } from '@components/clinical-lists/clinical-types';
-import { VERIFICATIONS } from '@features/patient-chart/problem-schemas';
 import type { BodyOf } from '@lib/api/api-fetch';
 import type { HealthMetricsInput } from '@lib/api/models';
-import { optionalNumber } from '@lib/validation/number';
+import { optionalNumber } from '@lib/validation/optional-number';
 import { freeText } from '@lib/validation/text';
 
 const LIMITS = {
@@ -14,7 +14,7 @@ const LIMITS = {
   weightKg: { min: 1, max: 500 },
 };
 
-export const metricsSchema = (t: TFunction<'doctorAgenda'>) =>
+const metricsSchema = (t: TFunction<'doctorAgenda'>) =>
   z.object({
     metrics: z
       .object({
@@ -86,7 +86,7 @@ export type StepName = (typeof STEPS)[number];
 
 export const PRIVATE_NOTE_KEYS = NOTE_KEYS.filter((key) => key !== 'patientInstructions');
 
-export const REQUEST_NOTE_MAX = 500;
+const REQUEST_NOTE_MAX = 500;
 export const ADDENDUM_MAX = 2000;
 export const MAX_EXAM_REQUESTS = 10;
 export const MAX_DIAGNOSES = 3;
@@ -165,7 +165,7 @@ const followUpSchema = (t: TFunction<'visitRecord'>) =>
       return { inDays, ...(note && { note }) };
     });
 
-export const recordSchema = (t: TFunction<'visitRecord'>) =>
+const recordSchema = (t: TFunction<'visitRecord'>) =>
   z
     .object({
       note: z

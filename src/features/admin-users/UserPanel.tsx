@@ -73,11 +73,7 @@ export function UserPanel({ fallbackFocus }: UserPanelProps) {
             <Swap state={query.isError ? 'error' : doctor ? 'doctor' : 'editor'}>
               {query.isError && (
                 <DrawerBody>
-                  <QueryError
-                    error={query.error}
-                    messages={userMessages}
-                    onRetry={() => void query.refetch()}
-                  />
+                  <QueryError query={query} messages={userMessages} />
                 </DrawerBody>
               )}
               {user &&

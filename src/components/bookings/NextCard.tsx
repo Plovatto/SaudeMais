@@ -46,8 +46,7 @@ function NextBody({ label, query, next, empty }: NextCardProps) {
         </div>
       </div>
     );
-  if (query.isError && !query.data)
-    return <QueryError error={query.error} onRetry={() => void query.refetch()} />;
+  if (query.isError && !query.data) return <QueryError query={query} />;
   if (!next) {
     return (
       <section data-cascade="frame" aria-label={label} className={cx(cardClass, 'shadow-card')}>

@@ -20,7 +20,7 @@ import {
 import { sectionPad } from '@components/ui/styles';
 import { usePagedItems } from '@hooks/usePageParam';
 import { useSearchParam } from '@hooks/useSearchParam';
-import { fetchAllPages } from '@lib/api/page';
+import { DEFAULT_PAGE_SIZE, fetchAllPages } from '@lib/api/page';
 import { cx } from '@lib/cx';
 import { queryKeys } from '@lib/query-keys';
 import { catalogMessages } from './catalog-messages';
@@ -29,7 +29,6 @@ import {
   examTypesApi,
   MAX_PAGE_SIZE,
   offersApi,
-  PAGE_SIZE,
   unitsApi,
   type ExamOffer,
   type ExamType,
@@ -57,7 +56,7 @@ function OfferForm({ unitId, offer, choices, onDone }: OfferFormProps) {
       : { examTypeId: '', capacityPerSlot: 1, isActive: true },
     fields: ['examTypeId', 'capacityPerSlot'],
     save: ({ examTypeId, ...body }) => offersApi.save(unitId, examTypeId, body),
-    invalidate: [[...queryKeys.catalog.offers, unitId], queryKeys.catalog.activeUnits],
+    invalidate: [queryKeys.catalog.offersFor(unitId), queryKeys.catalog.activeUnits],
     success: t('offers.saved'),
     onDone,
   });
@@ -114,19 +113,19 @@ export function OffersSection() {
   const cardRef = useRef<HTMLElement>(null);
   const [unitId, setUnitId] = useSearchParam('unidade');
   const units = useQuery({
-    queryKey: [...queryKeys.catalog.units, 'all'],
+    queryKey: queryKeys.catalog.allUnits,
     queryFn: ({ signal }) => fetchAllPages((page) => unitsApi.list(page, signal, MAX_PAGE_SIZE)),
   });
   const examTypes = useQuery({
-    queryKey: [...queryKeys.catalog.examTypes, 'all'],
+    queryKey: queryKeys.catalog.allExamTypes,
     queryFn: ({ signal }) => fetchAllPages((page) => examTypesApi.list(page, signal, MAX_PAGE_SIZE)),
   });
   const offers = useQuery({
-    queryKey: [...queryKeys.catalog.offers, unitId],
+    queryKey: queryKeys.catalog.offersFor(unitId),
     queryFn: ({ signal }) => offersApi.list(unitId, signal),
     enabled: unitId !== '',
   });
-  const { page, setPage, lastPage, shown } = usePagedItems(offers.data, PAGE_PARAM, PAGE_SIZE);
+  const { page, setPage, lastPage, shown } = usePagedItems(offers.data, PAGE_PARAM, DEFAULT_PAGE_SIZE);
   const editor = useCatalogEditor<ExamOffer>(cardRef);
   const failed = [units, examTypes, offers].find((query) => query.isError);
   const offered = new Set((offers.data ?? []).map(offerKey));
@@ -155,14 +154,7 @@ export function OffersSection() {
         />
       </div>
       <Reveal value={failed}>
-        {(query) => (
-          <QueryError
-            padded
-            error={query.error}
-            messages={catalogMessages}
-            onRetry={() => void query.refetch()}
-          />
-        )}
+        {(query) => <QueryError padded query={query} messages={catalogMessages} />}
       </Reveal>
       <Swap state={unitId === '' ? 'choose' : offers.data ? 'list' : offers.isFetching ? 'loading' : 'none'}>
         {unitId === '' ? (

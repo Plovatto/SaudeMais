@@ -1,5 +1,5 @@
 import type { Allergy, Medication, PatientHealth, Problem } from '@components/clinical-lists/clinical-types';
-import type { ClinicalSummary } from '@features/patient-chart/clinical-api';
+import type { ClinicalSummary } from '@components/clinical-lists/clinical-lookup-api';
 
 const DOCTOR = { id: 'd1', fullName: 'Dr. Carlos Mendes' };
 const PATIENT = { id: 'p1', fullName: 'Andreia Soares' };

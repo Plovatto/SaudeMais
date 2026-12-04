@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { addDays, fromSaoPauloLocal, isDateWithin, toSaoPauloLocal, type DateLimits } from '@lib/date';
 import { i18n } from '@lib/i18n';
-import { boundedText } from '@lib/validation/text';
+import { boundedText, TIME_PATTERN } from '@lib/validation/text';
 import type { IssueDocumentBody } from './documents-api';
 
 export const LIMITS = {
@@ -32,7 +32,6 @@ export const PRESCRIPTION_VALIDITY_DAYS: Record<PrescriptionType, number | null>
 const WHOLE_NUMBER_PATTERN = /^\d{1,3}$/;
 
 const CID_PATTERN = /^[A-Z][0-9]{2}(\.[0-9A-Z]{1,2})?$/;
-const TIME_PATTERN = /^\d{2}:\d{2}$/;
 
 const optional = (max: number) =>
   boundedText(0, max, () => i18n.t('common:validation.maxLength', { max }), { multiline: true });

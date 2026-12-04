@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { LuLock } from 'react-icons/lu';
 import { useLocation, useNavigate, useParams } from 'react-router';
+import { fetchClinicalSummary } from '@components/clinical-lists/clinical-lookup-api';
 import { PageHeader } from '@components/layout/PageHeader';
 import { ButtonLink, Card, EmptyState, QueryError, Swap, TabPanel, Tabs } from '@components/ui';
 import { useCanonicalPathname } from '@hooks/useCanonicalPathname';
@@ -17,7 +18,6 @@ import { queryKeys } from '@lib/query-keys';
 import { AllergyBanner } from './AllergyBanner';
 import { AllergyManager } from './AllergyManager';
 import { fetchPatientSummary, isDenied } from './chart-api';
-import { fetchClinicalSummary } from './clinical-api';
 import { ClinicalSummaryTab } from './ClinicalSummaryTab';
 import { MetricTrends } from './MetricTrends';
 import { PatientHeader } from './PatientHeader';
@@ -85,7 +85,7 @@ export function PatientChartPage() {
           </Card>
         ) : view === 'error' ? (
           <Card>
-            <QueryError error={summary.error} onRetry={() => void summary.refetch()} />
+            <QueryError query={summary} />
           </Card>
         ) : (
           <div data-cascade className="flex flex-col gap-4 lg:gap-5">

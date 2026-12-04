@@ -3,9 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Role } from '@constants/areas';
 import { initI18n, LANGUAGE_CHOICE_KEY } from '@lib/i18n';
 import { mockFetch, renderApp, serveApi, testUser, type ApiCall } from '@/test/render-app';
-
-const systemIs = (...languages: string[]) =>
-  vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(languages);
+import { systemIs } from '@/test/navigator';
 
 const patches = (calls: ApiCall[]) =>
   calls.filter((call) => call.method === 'PATCH' && call.url.pathname === '/api/me');

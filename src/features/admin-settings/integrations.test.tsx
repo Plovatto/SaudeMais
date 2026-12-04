@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '@lib/i18n';
+import { callsTo } from '@/test/api-calls';
 import { renderApp } from '@/test/render-app';
 import { page, serveSettings as serve } from '@/test/settings-fixtures';
 
@@ -17,9 +18,6 @@ const client = (id: string, overrides: Record<string, unknown> = {}) => ({
   revokedAt: null,
   ...overrides,
 });
-
-const listCalls = (calls: ReturnType<typeof serve>['calls']) =>
-  calls.filter((call) => call.method === 'GET' && call.url.pathname === '/api/admin/integration-clients');
 
 async function createIntegration(name: string) {
   const { user, ...rest } = renderApp(PATH);
@@ -105,7 +103,7 @@ describe('admin integrations', () => {
     expect(screen.queryByRole('dialog', { name: 'Chave da integração' })).not.toBeInTheDocument();
     expect(screen.queryByDisplayValue(API_KEY)).not.toBeInTheDocument();
     expect(await screen.findByText('Laboratório Central')).toBeInTheDocument();
-    expect(listCalls(calls).length).toBeGreaterThan(1);
+    expect(callsTo(calls, '/api/admin/integration-clients', 'GET').length).toBeGreaterThan(1);
     const cached = [
       ...queryClient
         .getQueryCache()
@@ -266,7 +264,7 @@ describe('admin integrations', () => {
 
     expect(await screen.findByText('Esta integração não existe mais. Atualize a lista.')).toBeInTheDocument();
     expect(await screen.findByText('Nenhuma integração criada.')).toBeInTheDocument();
-    expect(listCalls(calls).length).toBeGreaterThan(1);
+    expect(callsTo(calls, '/api/admin/integration-clients', 'GET').length).toBeGreaterThan(1);
   });
 });
 

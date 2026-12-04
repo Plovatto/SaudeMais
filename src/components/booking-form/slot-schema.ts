@@ -1,8 +1,5 @@
-import { z } from 'zod';
 import { i18n } from '@lib/i18n';
-import { freeText } from '@lib/validation/text';
-
-export const choice = (message: () => string) => z.string().min(1, { error: message });
+import { choice, freeText } from '@lib/validation/text';
 
 export const slotShape = {
   date: choice(() => i18n.t('booking:validation.date')),

@@ -4,7 +4,7 @@ import { doctorInsights, INSIGHTS } from './patient-chart-fixtures';
 import { serveApi, testUser, type ApiCall, type ApiRoute, type MockResponse } from './render-app';
 import type { DoctorAppointment } from '@lib/api/models';
 import { civilDateInSaoPaulo } from '@lib/date';
-import { DOCUMENTS_PAGE_SIZE } from '@components/clinical-documents/documents-api';
+import { DEFAULT_PAGE_SIZE } from '@lib/api/page';
 import type { Language } from '@lib/i18n';
 import type { AgendaTab, DoctorHome } from '@features/doctor-agenda/doctor-api';
 
@@ -100,7 +100,7 @@ export const serve = ({
           .flat()
           .map(({ id }) => [
             `${LIST}/${id}/documents`,
-            () => ({ status: 200, body: { items: [], page: 1, pageSize: DOCUMENTS_PAGE_SIZE, total: 0 } }),
+            () => ({ status: 200, body: { items: [], page: 1, pageSize: DEFAULT_PAGE_SIZE, total: 0 } }),
           ]),
       ),
       [LIST]: (_method, _body, url) => {
@@ -119,7 +119,7 @@ export const serve = ({
           body: {
             items,
             page: Number(url.searchParams.get('page')),
-            pageSize: 10,
+            pageSize: DEFAULT_PAGE_SIZE,
             total: tab === 'all' ? items.length : count(tab),
             counts: {
               pending: count('pending'),

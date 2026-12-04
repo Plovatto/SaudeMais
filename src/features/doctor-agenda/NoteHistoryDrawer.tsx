@@ -15,6 +15,7 @@ import {
 import { overline } from '@components/ui/styles';
 import { cx } from '@lib/cx';
 import { formatDateTime } from '@lib/date';
+import { queryState } from '@lib/query-state';
 import { noteHistoryQuery, type NoteHistory } from './doctor-api';
 import { AddendaList, NoteTextList } from './NoteSections';
 
@@ -81,14 +82,14 @@ function HistoryBody({ history }: { history: NoteHistory }) {
 function HistoryContent({ appointmentId }: { appointmentId: string }) {
   const { t } = useTranslation('visitAssessment');
   const query = useQuery(noteHistoryQuery(appointmentId));
-  const state = query.data ? 'ready' : query.isError ? 'error' : 'loading';
+  const state = queryState(query, query.data);
   return (
     <div aria-busy={query.isPending} aria-live="polite">
       <Swap state={state}>
         {query.data ? (
           <HistoryBody history={query.data} />
         ) : query.isError ? (
-          <QueryError error={query.error} onRetry={() => void query.refetch()} />
+          <QueryError query={query} />
         ) : (
           <div className="flex flex-col gap-2.5">
             <span className="sr-only">{t('history.loading')}</span>

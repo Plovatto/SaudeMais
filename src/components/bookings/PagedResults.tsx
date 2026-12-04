@@ -69,7 +69,7 @@ export function PagedResults<Item>({
       >
         <Swap state={view} sequential>
           {view === 'error' ? (
-            <QueryError error={query.error} onRetry={() => void query.refetch()} />
+            <QueryError query={query} />
           ) : view === 'empty' ? (
             bare ? (
               empty

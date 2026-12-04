@@ -11,6 +11,7 @@ import { usePagedItems } from '@hooks/usePageParam';
 import { formatDate } from '@lib/date';
 import { formatCount } from '@lib/number';
 import { ReportTable } from './ReportTable';
+import { DEFAULT_PAGE_SIZE } from '@lib/api/page';
 
 type Kind = AdminReport['appointments'];
 
@@ -36,8 +37,6 @@ const CANCELLED_BY = [
 
 const SERIES_PAGE_PARAM = 'pagina-serie';
 
-const SERIES_PAGE_SIZE = 10;
-
 const counts = (values: readonly number[]) => values.map(formatCount);
 
 export function SeriesCard({ report, className }: { report: AdminReport; className?: string }) {
@@ -53,7 +52,7 @@ export function SeriesCard({ report, className }: { report: AdminReport; classNa
   const { page, setPage, lastPage, shown } = usePagedItems(
     report.series,
     SERIES_PAGE_PARAM,
-    SERIES_PAGE_SIZE,
+    DEFAULT_PAGE_SIZE,
   );
   return (
     <SectionCard

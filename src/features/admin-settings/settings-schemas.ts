@@ -6,7 +6,7 @@ import { foldText } from '@lib/fold';
 import { i18n } from '@lib/i18n';
 import { isTimeOfDay, toMinutes } from '@lib/time-of-day';
 import { phoneField } from '@lib/validation/account-fields';
-import { boundedText } from '@lib/validation/text';
+import { boundedText, choice } from '@lib/validation/text';
 import type adminSettings from '@/locales/pt/adminSettings.json';
 import type closures from '@/locales/pt/closures.json';
 
@@ -83,7 +83,7 @@ export const examTypeSchema = z.object({
 });
 
 export const offerSchema = z.object({
-  examTypeId: z.string().min(1, { error: message('examType') }),
+  examTypeId: choice(message('examType')),
   capacityPerSlot: wholeNumber(1, 50, message('capacity')),
   isActive: z.boolean(),
 });
@@ -151,7 +151,7 @@ export type ExamTypeValues = z.infer<typeof examTypeSchema>;
 export type PolicyValues = z.infer<typeof policySchema>;
 export type AnnouncementValues = z.infer<typeof announcementFields>;
 
-export const MAX_CLOSURE_DAYS = 60;
+const MAX_CLOSURE_DAYS = 60;
 
 const closureMessage = (key: keyof typeof closures.validation) => () => i18n.t(`closures:validation.${key}`);
 

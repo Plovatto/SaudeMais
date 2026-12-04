@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { CardFooter, ItemList, Pagination, SectionCard, Swap, type SectionCardProps } from '@components/ui';
 
-export const CARD_PAGE_SIZE = 5;
+const CARD_PAGE_SIZE = 5;
 
 export interface ClinicalListCardProps<T> extends SectionCardProps {
   items: readonly T[];

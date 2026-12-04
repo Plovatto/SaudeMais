@@ -116,7 +116,7 @@ export function ChartCursorList<T>({
         <Loaded when={!query.isPending} fallback={<ListSkeleton />}>
           <Swap state={state}>
             {showError ? (
-              <QueryError error={query.error} onRetry={() => void query.refetch()} padded />
+              <QueryError query={query} padded />
             ) : items.length === 0 ? (
               empty
             ) : (

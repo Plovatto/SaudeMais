@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { MenuItem } from '@components/ui';
-import { useSelectLanguage } from '@features/profile/useLanguagePreference';
+import { useSelectLanguage } from '@hooks/useLanguagePreference';
 import { currentLanguage, HTML_LANG, LANGUAGE_NAMES, LANGUAGES } from '@lib/i18n';
 
 export function useLanguageItems(group?: string): MenuItem[] {

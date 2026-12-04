@@ -3,8 +3,7 @@ import { apiFetch } from '@lib/api/api-fetch';
 import { ApiError } from '@lib/api/api-error';
 import type { PatientBooking } from '@lib/api/models';
 import { queryKeys } from '@lib/query-keys';
-
-const PAGE_SIZE = 10;
+import { DEFAULT_PAGE_SIZE } from '@lib/api/page';
 
 const ratingStateOf = ({
   rating,
@@ -25,7 +24,7 @@ export interface BookingListParams {
 
 export const listBookings = ({ scope, page, kind, status }: BookingListParams, signal: AbortSignal) =>
   apiFetch('get', '/api/patient/bookings', {
-    query: { scope, page, pageSize: PAGE_SIZE, kind, status },
+    query: { scope, page, pageSize: DEFAULT_PAGE_SIZE, kind, status },
     signal,
   });
 

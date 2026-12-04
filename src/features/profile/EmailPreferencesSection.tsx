@@ -68,7 +68,7 @@ export function EmailPreferencesSection({ role }: { role: EmailPreference['role'
     <SectionCard title={t('emailPreferences.title')} className="lg:flex-1" aria-busy={query.isPending}>
       <Swap state={state}>
         {query.isError && !items ? (
-          <QueryError error={query.error} onRetry={() => void query.refetch()} />
+          <QueryError query={query} />
         ) : items ? (
           <ul className="-my-2 flex flex-col">
             {items.map((item) => (

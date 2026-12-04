@@ -265,7 +265,7 @@ export function NotificationList({
         </div>
       ) : query.isError ? (
         <div className={padding}>
-          <QueryError error={query.error} onRetry={() => void query.refetch()} />
+          <QueryError query={query} />
         </div>
       ) : query.data.items.length === 0 ? (
         <EmptyState
