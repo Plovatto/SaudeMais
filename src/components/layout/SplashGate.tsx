@@ -3,6 +3,7 @@ import { HOME_PAGE, publicPageOf } from '@config/site';
 import { cx } from '@lib/cx';
 import { sessionToken } from '@lib/auth/session';
 import { useSession } from '@lib/auth/useSession';
+import { motionReduced } from '@lib/motion';
 import { readSessionFlag, setSessionFlag } from '@lib/session-flag';
 import { SplashScreen } from './SplashScreen';
 
@@ -26,8 +27,6 @@ const markSeen = () => {
   setSessionFlag(SPLASH_FLAG);
 };
 
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 const LEAVE_ON = ['keydown', 'pointerdown'] as const;
 
 export function SplashGate({ children }: { children: ReactNode }) {
@@ -50,7 +49,7 @@ export function SplashGate({ children }: { children: ReactNode }) {
         if (phase === 'show') markSeen();
         setPhase(phase === 'show' ? 'leave' : 'done');
       },
-      phase === 'show' ? (reducedMotion() ? SHOW_REDUCED_MS : SHOW_MS) : LEAVE_MS,
+      phase === 'show' ? (motionReduced() ? SHOW_REDUCED_MS : SHOW_MS) : LEAVE_MS,
     );
     return () => clearTimeout(timer);
   }, [phase]);

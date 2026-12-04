@@ -1,4 +1,5 @@
 export const MOTION_QUERY = '(prefers-reduced-motion: no-preference)';
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 export const MOTION_MS = {
   instant: 100,
@@ -30,6 +31,10 @@ export const MOTION_EASE = {
   spring:
     'linear(0, 0.062, 0.198, 0.356, 0.509, 0.642, 0.75, 0.833, 0.895, 0.938, 0.967, 0.985, 0.996, 1.003, 1.005, 1.006, 1.006, 1.005, 1.004, 1.003, 1.002, 1.002, 1.001, 1.001, 1)',
 } as const;
+
+export function motionReduced(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
 
 export function motionAllowed(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia(MOTION_QUERY).matches;
