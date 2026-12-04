@@ -404,6 +404,7 @@ describe('landing footer', () => {
   });
 
   it('points the legal and account links at the English pages', async () => {
+    await initI18n('en');
     renderAt('/en/');
     await screen.findByRole('heading', { level: 1, name: 'All your health in one place.' });
 

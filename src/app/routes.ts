@@ -198,9 +198,9 @@ const followLanguage =
   (pattern: string, routeLanguage: Language): LoaderFunction =>
   ({ params, request }) => {
     const language = currentLanguage();
-    if (language === routeLanguage) return null;
     const path = generatePath(pattern || '/', params);
     const { pathname, search } = new URL(request.url);
+    if (language === routeLanguage && localizedPath(pathname, language) === pathname) return null;
     const hash = window.location.pathname === pathname ? window.location.hash : '';
     return redirect(localizedPath(`${path}${search}${hash}`, language));
   };
