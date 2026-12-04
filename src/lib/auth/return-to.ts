@@ -7,9 +7,12 @@ export const ROLE_SELECT_PATH = '/perfis';
 
 export const RETURN_TO_PARAM = 'destino';
 
+const OFF_SITE_PATH = /\/\/|%2f|%5c/i;
+
 export function safeReturnTo(value: string | null): string | null {
-  if (!value?.startsWith('/') || value.startsWith('//') || /[\\\s]/.test(value)) return null;
+  if (!value?.startsWith('/') || /[\\\s]/.test(value)) return null;
   const path = value.split(/[?#]/)[0] ?? '';
+  if (OFF_SITE_PATH.test(path)) return null;
   const page = publicPageOf(path)?.page.key;
   return page && PUBLIC_ONLY.includes(page) ? null : value;
 }
