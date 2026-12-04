@@ -9,7 +9,6 @@ export type Specialty = ResponseOf<'/api/admin/specialties/{id}', 'patch'>;
 export type Unit = ResponseOf<'/api/admin/units/{id}', 'patch'>;
 export type ExamType = ResponseOf<'/api/admin/exam-types/{id}', 'patch'>;
 export type ExamOffer = ResponseOf<'/api/admin/units/{id}/exam-offers', 'get'>[number];
-export type Policy = ResponseOf<'/api/admin/policy', 'get'>;
 export type Announcement = ResponseOf<'/api/admin/announcements', 'get'>['items'][number];
 export type AnnouncementStatus = Announcement['status'];
 export type IntegrationClient = ResponseOf<'/api/admin/integration-clients', 'get'>['items'][number];
@@ -60,11 +59,6 @@ export const offersApi = {
       params: { id: unitId, examTypeId },
       body,
     }),
-};
-
-export const policyApi = {
-  get: (signal: AbortSignal) => apiFetch('get', '/api/admin/policy', { signal }),
-  update: (body: BodyOf<'/api/admin/policy', 'put'>) => apiFetch('put', '/api/admin/policy', { body }),
 };
 
 export const integrationsApi = {

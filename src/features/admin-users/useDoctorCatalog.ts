@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { i18n } from '@lib/i18n';
-import { apiFetch } from '@lib/api/api-fetch';
+import { policyApi } from '@lib/api/catalog-api';
 import { queryKeys } from '@lib/query-keys';
 import { useActiveSpecialties, useActiveUnits } from '@hooks/useActiveCatalog';
 import type { AdminUserDetail } from './users-api';
@@ -27,7 +27,7 @@ export function useDoctorCatalog(profile: AdminUserDetail['doctorProfile']) {
   const units = useActiveUnits();
   const limit = useQuery({
     queryKey: queryKeys.catalog.policy,
-    queryFn: ({ signal }) => apiFetch('get', '/api/admin/policy', { signal }),
+    queryFn: ({ signal }) => policyApi.get(signal),
     select: (policy) => policy.maxDoctorSpecialties,
   });
   const active: SpecialtyChoice[] = (specialties.data ?? []).map(({ id, name, council }) => ({

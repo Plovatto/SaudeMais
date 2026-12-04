@@ -57,7 +57,7 @@ function OfferForm({ unitId, offer, choices, onDone }: OfferFormProps) {
       : { examTypeId: '', capacityPerSlot: 1, isActive: true },
     fields: ['examTypeId', 'capacityPerSlot'],
     save: ({ examTypeId, ...body }) => offersApi.save(unitId, examTypeId, body),
-    invalidate: [[...queryKeys.catalog.offers, unitId], queryKeys.catalog.activeUnits],
+    invalidate: [queryKeys.catalog.offersFor(unitId), queryKeys.catalog.activeUnits],
     success: t('offers.saved'),
     onDone,
   });
@@ -114,15 +114,15 @@ export function OffersSection() {
   const cardRef = useRef<HTMLElement>(null);
   const [unitId, setUnitId] = useSearchParam('unidade');
   const units = useQuery({
-    queryKey: [...queryKeys.catalog.units, 'all'],
+    queryKey: queryKeys.catalog.allUnits,
     queryFn: ({ signal }) => fetchAllPages((page) => unitsApi.list(page, signal, MAX_PAGE_SIZE)),
   });
   const examTypes = useQuery({
-    queryKey: [...queryKeys.catalog.examTypes, 'all'],
+    queryKey: queryKeys.catalog.allExamTypes,
     queryFn: ({ signal }) => fetchAllPages((page) => examTypesApi.list(page, signal, MAX_PAGE_SIZE)),
   });
   const offers = useQuery({
-    queryKey: [...queryKeys.catalog.offers, unitId],
+    queryKey: queryKeys.catalog.offersFor(unitId),
     queryFn: ({ signal }) => offersApi.list(unitId, signal),
     enabled: unitId !== '',
   });
