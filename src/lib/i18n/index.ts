@@ -1,4 +1,12 @@
-export { changeLanguage, currentLanguage, i18n, initI18n, NAMESPACES, onLanguageChange } from './i18n';
+export {
+  changeLanguage,
+  chooseLanguage,
+  currentLanguage,
+  i18n,
+  initI18n,
+  NAMESPACES,
+  onLanguageChange,
+} from './i18n';
 export {
   DEFAULT_LANGUAGE,
   HTML_LANG,
@@ -11,8 +19,8 @@ export {
 } from './language';
 export {
   detectLanguage,
-  LANGUAGE_STORAGE_KEY,
-  readStoredLanguage,
-  storedLanguagePreference,
-  storeLanguage,
+  LANGUAGE_CHOICE_KEY,
+  storedLanguageChoice,
+  storeLanguageChoice,
+  systemLanguage,
 } from './language-storage';

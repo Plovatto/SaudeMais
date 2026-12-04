@@ -92,8 +92,11 @@ export const api = {
       })
     ).count,
   me: (token: string) => call<Schemas['Profile']>('GET', '/api/me', { token }),
-  setLocale: (token: string, locale: NonNullable<Schemas['UpdateProfileRequest']['locale']>) =>
-    call<Schemas['Profile']>('PATCH', '/api/me', { token, data: { locale } }),
+  setLocale: (
+    token: string,
+    locale: NonNullable<Schemas['UpdateProfileRequest']['locale']>,
+    localeChosen: boolean,
+  ) => call<Schemas['Profile']>('PATCH', '/api/me', { token, data: { locale, localeChosen } }),
   saveSchedule: (token: string, data: Schemas['SaveDoctorScheduleRequest']) =>
     call<Schemas['SavedDoctorSchedule']>('PUT', '/api/doctor/schedule', { token, data }),
   raiseActiveLimits: async (token: string) => {

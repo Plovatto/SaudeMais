@@ -71,11 +71,11 @@ async function switchToEnglish(page: Page, englishPath: string) {
 }
 
 async function keepingLocale(token: string, walk: () => Promise<void>) {
-  const { locale } = await api.me(token);
+  const { locale, localeChosen } = await api.me(token);
   try {
     await walk();
   } finally {
-    await api.setLocale(token, locale ?? 'pt');
+    await api.setLocale(token, locale ?? 'pt', localeChosen);
   }
 }
 
@@ -89,10 +89,14 @@ test('a visitor switches to English on the sign-in screen', async ({ page }) => 
   await expectEnglish(page, data, 'en/login');
 });
 
-test('a visitor opens the English public pages', async ({ page }) => {
-  const data = recordApiData(page);
-  for (const path of ['en/login', 'en/sign-up', 'en/terms', 'en/privacy'])
-    await expectEnglish(page, data, path);
+test.describe('with an English system', () => {
+  test.use({ locale: 'en-US' });
+
+  test('a visitor opens the English public pages', async ({ page }) => {
+    const data = recordApiData(page);
+    for (const path of ['en/login', 'en/sign-up', 'en/terms', 'en/privacy'])
+      await expectEnglish(page, data, path);
+  });
 });
 
 test('a patient switches to English from the account menu and sees the patient area in English', async ({
