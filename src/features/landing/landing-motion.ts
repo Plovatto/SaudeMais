@@ -1,6 +1,6 @@
 export const LANDING_MS = {
   reveal: 700,
-  revealMove: 800,
+  revealMove: 700,
   stagger: 60,
 } as const;
 

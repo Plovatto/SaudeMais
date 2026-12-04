@@ -50,6 +50,21 @@ describe('useScrollReveal', () => {
     expect(container.querySelector('[data-reveal="hidden"]')).toBeNull();
   });
 
+  it('leaves the reveal to the scroll timeline where the browser supports it', () => {
+    stubMatchMedia(() => true);
+    const instances = stubIntersectionObserver();
+    vi.stubGlobal('CSS', { supports: (rule: string) => rule === 'animation-timeline: view()' });
+    const { container, visible, below, later, attach } = setup();
+    attach();
+    expect(container.querySelector('[data-reveal="hidden"]')).toBeNull();
+    expect(instances).toHaveLength(0);
+    expect([visible, below, later].map((element) => element.style.getPropertyValue('--lp-i'))).toEqual([
+      '0',
+      '1',
+      '2',
+    ]);
+  });
+
   it('hides only what is below the fold and reveals it once in view', () => {
     stubMatchMedia(() => true);
     const instances = stubIntersectionObserver();

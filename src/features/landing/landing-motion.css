@@ -1,9 +1,9 @@
 :root {
   --lp-ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
   --lp-duration-reveal: 700ms;
-  --lp-duration-reveal-move: 800ms;
+  --lp-duration-reveal-move: 700ms;
   --lp-stagger: 60ms;
-  --lp-shift-reveal: 20px;
+  --lp-shift-reveal: 28px;
   --lp-text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
   --lp-text-h2: clamp(2.125rem, 1.25rem + 2.6vw, 3.375rem);
   --lp-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
@@ -66,6 +66,64 @@
     to {
       opacity: 1;
       transform: translate3d(0, 0, 0);
+    }
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] {
+      animation:
+        lp-scroll-in var(--lp-ease-reveal) backwards,
+        lp-scroll-out linear forwards;
+      animation-timeline: view(), view();
+      animation-range:
+        cover calc(var(--lp-i, 0) * 2%) cover calc(26% + var(--lp-i, 0) * 3%),
+        exit 45% exit 100%;
+    }
+
+    [data-reveal-title] {
+      animation-name: lp-scroll-title, lp-scroll-out;
+    }
+
+    [data-paused] [data-reveal] {
+      animation-play-state: running !important;
+    }
+
+    @keyframes lp-scroll-in {
+      from {
+        opacity: 0;
+        transform: translate3d(0, var(--lp-shift-reveal), 0);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes lp-scroll-title {
+      from {
+        clip-path: inset(0 0 100% 0);
+        transform: translate3d(0, 0.6em, 0);
+      }
+
+      to {
+        clip-path: inset(-0.25em);
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes lp-scroll-out {
+      from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+
+      to {
+        opacity: 0;
+        transform: translate3d(0, calc(var(--lp-shift-reveal) * -1), 0);
+      }
     }
   }
 }

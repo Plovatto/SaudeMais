@@ -167,3 +167,29 @@
     --lp-journey-end: translate3d(100cqw, 0, 0);
   }
 }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-lp-rise] > * {
+      animation: lp-rise-in var(--lp-ease-reveal) backwards;
+      animation-timeline: view();
+      animation-range: cover calc(6% + var(--lp-rise-n, 0) * 3%) cover calc(30% + var(--lp-rise-n, 0) * 3%);
+    }
+
+    [data-paused] [data-lp-rise] > * {
+      animation-play-state: running !important;
+    }
+
+    @keyframes lp-rise-in {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+  }
+}

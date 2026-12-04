@@ -209,8 +209,19 @@ describe('landing sections', () => {
     expect(still).not.toMatch(/clip-path:\s*circle\(0%/);
   });
 
-  it('ties no motion to the scroll position', () => {
-    expect(sectionsCss).not.toMatch(/animation-timeline|view-timeline/);
+  it.each([
+    ['landing-motion.css', css],
+    ['landing-sections.css', sectionsCss],
+  ])('drives the scroll-linked motion in %s only where the browser supports it', (_name, source) => {
+    const supportsAt = source.indexOf('@supports (animation-timeline: view())');
+    expect(supportsAt).toBeGreaterThanOrEqual(0);
+    for (const match of source.matchAll(/animation-timeline:/g))
+      expect(match.index).toBeGreaterThan(supportsAt);
+  });
+
+  it('enters and leaves every revealed block with the scroll, from the reveal ease', () => {
+    expect(css).toMatch(/\[data-reveal\] \{[^}]*lp-scroll-in var\(--lp-ease-reveal\)[^}]*lp-scroll-out/);
+    expect(css).toMatch(/animation-range:[^;]*exit 45% exit 100%;/);
   });
 
   it('animates the journey with transform and opacity only', () => {
