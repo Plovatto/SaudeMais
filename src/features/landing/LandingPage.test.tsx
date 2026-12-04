@@ -351,7 +351,7 @@ describe('landing hero', () => {
 });
 
 describe('landing hero entrance', () => {
-  it('plays the hero entrance only on the first landing of the visit', async () => {
+  it('plays the hero entrance every time the landing opens', async () => {
     renderAt('/');
     await landingHeading();
     cleanup();
@@ -359,7 +359,7 @@ describe('landing hero entrance', () => {
     renderAt('/');
     await landingHeading();
 
-    expect(document.querySelector('[data-lp-hero]')).toHaveAttribute('data-lp-hero', 'still');
+    expect(document.querySelector('[data-lp-hero]')).toHaveAttribute('data-lp-hero', 'entrance');
   });
 });
 

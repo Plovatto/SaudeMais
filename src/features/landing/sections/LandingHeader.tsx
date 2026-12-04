@@ -38,10 +38,9 @@ const drawerAnchor =
 
 interface LandingHeaderProps {
   scrolled: boolean;
-  entrance: boolean;
 }
 
-export function LandingHeader({ scrolled, entrance }: LandingHeaderProps) {
+export function LandingHeader({ scrolled }: LandingHeaderProps) {
   const { t } = useTranslation('landing');
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const tone = scrolled ? 'default' : 'brand';
@@ -64,7 +63,7 @@ export function LandingHeader({ scrolled, entrance }: LandingHeaderProps) {
     <>
       <header
         data-vt="landing-header"
-        data-lp-entrance={entrance ? '' : undefined}
+        data-lp-entrance
         data-scrolled={scrolled ? '' : undefined}
         className={cx(
           'fixed inset-x-[1%] top-2.5 z-30 h-15 rounded-[18px] backdrop-blur-lg backdrop-saturate-150 transition-[background-color,box-shadow,color] duration-300 ease-out',

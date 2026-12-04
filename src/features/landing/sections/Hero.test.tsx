@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stubIntersectionObserver } from '@/test/intersection-observer';
 import { stubMatchMedia } from '@/test/match-media';
 import { i18n } from '@lib/i18n';
 import { Hero } from './Hero';
@@ -9,10 +10,10 @@ import { Hero } from './Hero';
 const TITLE = 'Toda a sua saúde em um só lugar.';
 const KEYWORDS = ['Consultas.', 'Exames.', 'Receitas.', 'Lembretes.'];
 
-function renderHero({ entrance = true, offscreen = false } = {}) {
+function renderHero({ offscreen = false } = {}) {
   const view = render(
     <MemoryRouter>
-      <Hero endRef={createRef()} entrance={entrance} offscreen={offscreen} />
+      <Hero endRef={createRef()} offscreen={offscreen} />
     </MemoryRouter>,
   );
   const hero = () => {
@@ -25,10 +26,10 @@ function renderHero({ entrance = true, offscreen = false } = {}) {
     if (!word) throw new Error('Rotating keyword not found');
     return word;
   };
-  const rerender = (props: { entrance?: boolean; offscreen?: boolean }) =>
+  const rerender = (props: { offscreen?: boolean }) =>
     view.rerender(
       <MemoryRouter>
-        <Hero endRef={createRef()} entrance={props.entrance ?? entrance} offscreen={props.offscreen ?? offscreen} />
+        <Hero endRef={createRef()} offscreen={props.offscreen ?? offscreen} />
       </MemoryRouter>,
     );
   return { hero, keyword, rerender };
@@ -88,9 +89,19 @@ describe('hero', () => {
     expect(hero()).not.toHaveAttribute('data-paused');
   });
 
-  it('marks the entrance only when asked to play it', () => {
-    expect(renderHero({ entrance: true }).hero()).toHaveAttribute('data-lp-hero', 'entrance');
-    expect(renderHero({ entrance: false }).hero()).toHaveAttribute('data-lp-hero', 'still');
+  it('plays the entrance again each time the copy comes back on screen', () => {
+    const instances = stubIntersectionObserver();
+    const { hero } = renderHero();
+    const observer = instances.find(({ observed }) => observed.some((node) => node.hasAttribute('data-lp-copy')));
+    expect(hero()).toHaveAttribute('data-lp-hero', 'entrance');
+
+    act(() =>
+      observer?.callback([{ isIntersecting: false, boundingClientRect: { bottom: -10 } as DOMRectReadOnly }]),
+    );
+    expect(hero()).toHaveAttribute('data-lp-hero', 'still');
+
+    act(() => observer?.callback([{ isIntersecting: true, boundingClientRect: { bottom: 300 } as DOMRectReadOnly }]));
+    expect(hero()).toHaveAttribute('data-lp-hero', 'entrance');
   });
 
   it('settles in its final state with no timers or frame loops when motion is reduced', () => {

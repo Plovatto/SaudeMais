@@ -1,9 +1,10 @@
-import { Fragment, type CSSProperties, type RefObject } from 'react';
+import { Fragment, useRef, type CSSProperties, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuMonitorSmartphone } from 'react-icons/lu';
 import { heroMutedText } from '@components/layout/auth-backdrop';
 import { PAGE_TITLE_ID, PageTitle } from '@components/layout/PageTitle';
 import { usePageVisible } from '@hooks/usePageVisible';
+import { useScrolledPast } from '@hooks/useScrolledPast';
 import { cx } from '@lib/cx';
 import { LANDING_CONTAINER } from '../landing-sections';
 import { HeroBackdrop } from './HeroBackdrop';
@@ -29,18 +30,19 @@ function TitleLine({ text, from }: { text: string; from: number }) {
 
 interface HeroProps {
   endRef: RefObject<HTMLSpanElement | null>;
-  entrance: boolean;
   offscreen: boolean;
 }
 
-export function Hero({ endRef, entrance, offscreen }: HeroProps) {
+export function Hero({ endRef, offscreen }: HeroProps) {
   const { t } = useTranslation('landing');
   const visible = usePageVisible();
+  const copy = useRef<HTMLDivElement>(null);
+  const copyLeft = useScrolledPast(copy);
   const start = t('hero.title.start');
   return (
     <section
       aria-labelledby={PAGE_TITLE_ID}
-      data-lp-hero={entrance ? 'entrance' : 'still'}
+      data-lp-hero={copyLeft ? 'still' : 'entrance'}
       data-paused={offscreen || !visible ? '' : undefined}
       className="relative isolate overflow-hidden text-white [--focus:rgb(255_255_255/0.7)]"
     >
@@ -52,7 +54,7 @@ export function Hero({ endRef, entrance, offscreen }: HeroProps) {
           'relative grid items-center gap-x-6 gap-y-14 pt-28 pb-24 lg:min-h-[max(42rem,min(100svh,64rem))] lg:grid-cols-12 lg:pt-28 lg:pb-20',
         )}
       >
-        <div data-lp-copy className="relative z-10 flex flex-col items-start lg:col-span-7">
+        <div ref={copy} data-lp-copy className="relative z-10 flex flex-col items-start lg:col-span-7">
           <PageTitle className="max-w-none text-(length:--lp-text-hero) leading-[1.02] font-[680] tracking-[-0.04em] text-white lg:text-(length:--lp-text-hero)">
             <HeroKeyword /> <TitleLine text={start} from={0} />{' '}
             <TitleLine text={t('hero.title.end')} from={start.split(' ').length} />
