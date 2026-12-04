@@ -12,6 +12,7 @@ import { cx } from '@lib/cx';
 import { formatCivilDate } from '@lib/date';
 import { MOTION_MS } from '@lib/motion';
 import { queryKeys } from '@lib/query-keys';
+import { queryState } from '@lib/query-state';
 import { NoteTextList } from './NoteSections';
 
 const muted = 'text-text-secondary text-sm';
@@ -118,7 +119,7 @@ export function PatientContextPanel({ patientId }: { patientId: string }) {
     queryKey: queryKeys.doctor.clinicalSummary(patientId),
     queryFn: ({ signal }) => fetchClinicalSummary(patientId, signal),
   });
-  const state = query.data ? 'ready' : query.isError ? 'error' : 'loading';
+  const state = queryState(query, query.data);
   return (
     <div aria-busy={query.isPending} aria-live="polite">
       <Swap state={state}>

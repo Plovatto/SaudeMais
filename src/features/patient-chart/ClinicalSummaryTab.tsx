@@ -11,6 +11,7 @@ import { CardAddButton, Card, ListSkeleton, QueryError, Swap } from '@components
 import { useConfirmedAction } from '@hooks/useConfirmedAction';
 import { useRefreshQueries } from '@hooks/useRefreshQueries';
 import { queryKeys } from '@lib/query-keys';
+import { queryState } from '@lib/query-state';
 import type { ClinicalSummary } from '@components/clinical-lists/clinical-lookup-api';
 import { clinicalApi, type ClinicalApi } from './clinical-api';
 import { LastVisitCard } from './LastVisitCard';
@@ -128,7 +129,7 @@ export function ClinicalSummaryTab({ patientId, summary }: ClinicalSummaryTabPro
   const { data } = summary;
   const originAppointmentId = data?.lastVisit?.own ? data.lastVisit.appointmentId : undefined;
   return (
-    <Swap state={data ? 'ready' : summary.isError ? 'error' : 'loading'}>
+    <Swap state={queryState(summary, data)}>
       {data ? (
         <div data-cascade className="grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
           <div data-cascade className={column}>

@@ -6,6 +6,7 @@ import { AllergiesCard, MedicationsCard } from '@components/clinical-lists/Repor
 import { PageHeader } from '@components/layout/PageHeader';
 import { Card, ListSkeleton, QueryError, Swap } from '@components/ui';
 import { queryKeys } from '@lib/query-keys';
+import { queryState } from '@lib/query-state';
 import { fetchMyHealth, myHealthApi } from './my-health-api';
 
 const INVALIDATE = [queryKeys.patient.health];
@@ -20,7 +21,7 @@ export function MyHealthPage() {
   return (
     <>
       <PageHeader title={t('myHealth.title')} subtitle={t('myHealth.subtitle')} />
-      <Swap state={data ? 'ready' : query.isError ? 'error' : 'loading'}>
+      <Swap state={queryState(query, data)}>
         {data ? (
           <div
             data-cascade

@@ -8,6 +8,7 @@ import { tile } from '@components/ui/styles';
 import { useLocalizedPath } from '@hooks/useLocalizedPath';
 import { formatCivilDate, formatDate } from '@lib/date';
 import { queryKeys } from '@lib/query-keys';
+import { queryState } from '@lib/query-state';
 import { listConsents, type Consents } from './profile-api';
 
 const DOCUMENTS = [
@@ -32,7 +33,7 @@ export function ConsentsSection() {
   const { t } = useTranslation('privacy');
   const localize = useLocalizedPath();
   const query = useQuery({ queryKey: queryKeys.consents, queryFn: ({ signal }) => listConsents(signal) });
-  const state = query.data ? 'ready' : query.isError ? 'error' : 'loading';
+  const state = queryState(query, query.data);
 
   return (
     <SectionCard title={t('consents.title')} aria-busy={query.isPending}>
