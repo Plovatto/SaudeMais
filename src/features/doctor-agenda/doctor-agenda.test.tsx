@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubMatchMedia } from '@/test/match-media';
+import { callsTo } from '@/test/api-calls';
 import { renderApp, serveApi, type ApiCall } from '@/test/render-app';
 import { SEARCH_DELAY_MS } from '@hooks/useDebouncedValue';
 import { DESKTOP_QUERY } from '@hooks/useMediaQuery';
@@ -39,7 +40,6 @@ const CONFIRMED_URL = listUrl('confirmadas');
 const AWAITING_URL = listUrl('aguardando-registro');
 const HISTORY_URL = listUrl('historico');
 
-const listCalls = (calls: ApiCall[]) => calls.filter((call) => call.url.pathname === LIST);
 const homeCalls = (calls: ApiCall[]) => calls.filter((call) => call.url.pathname === HOME).length;
 const patient = (id: string, fullName: string) => ({ patient: { id, fullName, phone: null } });
 
@@ -79,7 +79,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Agenda' })).toBeVisible();
     expect(await screen.findByText('3 consultas de 07/01 a 13/01')).toBeVisible();
-    const range = listCalls(calls)[0]?.url.searchParams;
+    const range = callsTo(calls, LIST)[0]?.url.searchParams;
     expect(range?.get('tab')).toBe('all');
     expect(range?.get('from')).toBe('2030-01-07');
     expect(range?.get('to')).toBe('2030-01-13');
@@ -118,7 +118,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     expect(await screen.findByText('Nenhuma consulta neste dia')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Próxima semana' }));
     expect(router.state.location.search).toBe('?dia=2030-01-17');
-    await waitFor(() => expect(listCalls(calls).at(-1)?.url.searchParams.get('from')).toBe('2030-01-14'));
+    await waitFor(() => expect(callsTo(calls, LIST).at(-1)?.url.searchParams.get('from')).toBe('2030-01-14'));
 
     await user.click(screen.getByRole('button', { name: 'Semana anterior' }));
     await user.click(screen.getByRole('button', { name: 'Semana anterior' }));
@@ -150,14 +150,14 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     expect(consultas).toHaveAttribute('aria-selected', 'true');
     expect(await screen.findByText('2 consultas de hoje em diante', { selector: 'span' })).toBeVisible();
     expect(screen.getByRole('tab', { name: 'Todas' })).toHaveAttribute('aria-selected', 'true');
-    const all = listCalls(calls).at(-1)?.url.searchParams;
+    const all = callsTo(calls, LIST).at(-1)?.url.searchParams;
     expect(all?.get('tab')).toBe('all');
     expect(all?.get('from')).toBe(todayInSaoPaulo());
 
     await user.click(screen.getByRole('tab', { name: 'Confirmadas 1' }));
     expect(router.state.location.search).toBe('?aba=consultas&situacao=confirmadas');
     expect(await screen.findByRole('button', { name: /^Andreia Soares/ })).toHaveTextContent('Confirmado');
-    expect(listCalls(calls).at(-1)?.url.searchParams.get('tab')).toBe('confirmed');
+    expect(callsTo(calls, LIST).at(-1)?.url.searchParams.get('tab')).toBe('confirmed');
     expect(screen.getByRole('tab', { name: 'A confirmar 1' })).toBeVisible();
   });
 
@@ -183,7 +183,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
       'true',
     );
     expect(await screen.findByRole('button', { name: /^Andreia Soares/ })).toBeVisible();
-    expect(listCalls(calls)[0]?.url.searchParams.get('tab')).toBe('awaiting');
+    expect(callsTo(calls, LIST)[0]?.url.searchParams.get('tab')).toBe('awaiting');
   });
 
   it('searches the patient through the URL and explains an empty search', async () => {
@@ -193,7 +193,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     const search = await screen.findByRole('searchbox', { name: 'Buscar paciente' });
     await user.type(search, ' Andreia ');
     await waitFor(() => expect(router.state.location.search).toContain('busca=Andreia'));
-    await waitFor(() => expect(listCalls(calls).at(-1)?.url.searchParams.get('search')).toBe('Andreia'));
+    await waitFor(() => expect(callsTo(calls, LIST).at(-1)?.url.searchParams.get('search')).toBe('Andreia'));
     expect(await screen.findByText('Nenhuma consulta encontrada')).toBeVisible();
     expect(screen.getByText('Tente outro nome.')).toBeVisible();
   });
@@ -207,14 +207,14 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     await act(() => router.navigate(CONFIRMED_URL));
 
     await waitFor(() => expect(search).toHaveValue(''));
-    const before = listCalls(calls).length;
+    const before = callsTo(calls, LIST).length;
     const visited: string[] = [];
     const stop = router.subscribe(({ location }) => visited.push(location.search));
     fireEvent.click(screen.getByRole('tab', { name: /^A confirmar/ }));
     await new Promise((resolve) => setTimeout(resolve, SEARCH_DELAY_MS * 2));
     expect(router.state.location.search).toBe('?aba=consultas&situacao=a-confirmar');
     expect(search).toHaveValue('');
-    const after = listCalls(calls).slice(before);
+    const after = callsTo(calls, LIST).slice(before);
     expect(after.at(-1)?.url.searchParams.get('tab')).toBe('pending');
     expect(after.filter((call) => call.url.searchParams.has('search'))).toEqual([]);
     stop();
@@ -333,7 +333,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
 
     const scope = await openDetail(user);
     queryClient.setQueryData(queryKeys.doctor.home, home());
-    const before = listCalls(calls).length;
+    const before = callsTo(calls, LIST).length;
     const homeBefore = homeCalls(calls);
     await user.click(scope.getByRole('button', { name: /^Confirmar/ }));
 
@@ -341,7 +341,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     await waitFor(() => expect(homeCalls(calls)).toBeGreaterThan(homeBefore));
     expect(posts(calls)[0]?.url.pathname).toBe('/api/appointments/a1/confirm');
     expect(posts(calls)[0]?.body).toEqual({ startsAt: FUTURE });
-    await waitFor(() => expect(listCalls(calls).length).toBeGreaterThan(before));
+    await waitFor(() => expect(callsTo(calls, LIST).length).toBeGreaterThan(before));
   });
 
   it('explains a stale request when confirming and refreshes the list on 409', async () => {
@@ -352,12 +352,12 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     const { user } = renderApp(PENDING_URL);
 
     const scope = await openDetail(user);
-    const before = listCalls(calls).length;
+    const before = callsTo(calls, LIST).length;
     await user.click(scope.getByRole('button', { name: /^Confirmar/ }));
 
     expect(await screen.findByText(STALE)).toBeVisible();
     expect(screen.queryByText('Consulta já confirmada.')).not.toBeInTheDocument();
-    await waitFor(() => expect(listCalls(calls).length).toBeGreaterThan(before));
+    await waitFor(() => expect(callsTo(calls, LIST).length).toBeGreaterThan(before));
   });
 
   it('moves the focus to the results line when the confirmed request leaves the list', async () => {
@@ -526,14 +526,14 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     const { user, queryClient } = renderApp(AWAITING_URL);
     const scope = await openDetail(user);
     queryClient.setQueryData(queryKeys.doctor.home, home());
-    const before = listCalls(calls).length;
+    const before = callsTo(calls, LIST).length;
     const homeBefore = homeCalls(calls);
     await complete(user, scope);
     expect(await screen.findByText('Consulta concluída.')).toBeVisible();
     await waitFor(() => expect(homeCalls(calls)).toBeGreaterThan(homeBefore));
     expect(posts(calls)[0]?.url.pathname).toBe('/api/appointments/a1/complete');
     expect(posts(calls)[0]?.body).toEqual({ startsAt: PAST });
-    await waitFor(() => expect(listCalls(calls).length).toBeGreaterThan(before));
+    await waitFor(() => expect(callsTo(calls, LIST).length).toBeGreaterThan(before));
   });
 
   it('sends the pressure and the weight with a decimal comma when completing', async () => {
@@ -740,11 +740,11 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     });
     const { user } = renderApp(AWAITING_URL);
     const scope = await openDetail(user);
-    const before = listCalls(calls).length;
+    const before = callsTo(calls, LIST).length;
     await complete(user, scope);
     expect(await screen.findByText(NOT_STARTED)).toBeVisible();
     expect(screen.queryByText('A consulta ainda não começou.')).not.toBeInTheDocument();
-    await waitFor(() => expect(listCalls(calls).length).toBeGreaterThan(before));
+    await waitFor(() => expect(callsTo(calls, LIST).length).toBeGreaterThan(before));
   });
 
   it('explains a stale outcome, closes the confirmation and refreshes the list on 409', async () => {
@@ -754,13 +754,13 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     });
     const { user } = renderApp(AWAITING_URL);
     const scope = await openDetail(user);
-    const before = listCalls(calls).length;
+    const before = callsTo(calls, LIST).length;
     await user.click(scope.getByRole('button', { name: /^Não compareceu/ }));
     const dialog = screen.getByRole('dialog', { name: 'Registrar falta?' });
     await user.click(within(dialog).getByRole('button', { name: 'Registrar falta' }));
     expect(await screen.findByText(STALE)).toBeVisible();
     await waitFor(() => expect(dialog).not.toBeVisible());
-    await waitFor(() => expect(listCalls(calls).length).toBeGreaterThan(before));
+    await waitFor(() => expect(callsTo(calls, LIST).length).toBeGreaterThan(before));
   });
 
   it('explains a missing appointment on 404 when completing', async () => {
@@ -901,12 +901,12 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
 
     const dialog = await openCancel(user);
     await user.type(within(dialog).getByRole('textbox', { name: 'Motivo' }), 'Imprevisto{Enter}Remarcar');
-    const before = listCalls(calls).length;
+    const before = callsTo(calls, LIST).length;
     await user.click(within(dialog).getByRole('button', { name: 'Cancelar agendamento' }));
 
     expect(await screen.findByText('Agendamento cancelado.')).toBeVisible();
     expect(posts(calls)[0]?.body).toEqual({ startsAt: FUTURE, reason: 'Imprevisto\nRemarcar' });
-    await waitFor(() => expect(listCalls(calls).length).toBeGreaterThan(before));
+    await waitFor(() => expect(callsTo(calls, LIST).length).toBeGreaterThan(before));
     await waitFor(() => expect(dialog).not.toBeVisible());
   });
 
@@ -936,7 +936,7 @@ describe('doctor agenda', { timeout: 15_000 }, () => {
     await user.click(within(pages).getByRole('button', { name: 'Página 2' }));
 
     expect(router.state.location.search).toBe('?aba=consultas&situacao=a-confirmar&pagina=2');
-    await waitFor(() => expect(listCalls(calls).at(-1)?.url.searchParams.get('page')).toBe('2'));
+    await waitFor(() => expect(callsTo(calls, LIST).at(-1)?.url.searchParams.get('page')).toBe('2'));
 
     await user.click(screen.getByRole('tab', { name: /^Confirmadas/ }));
     expect(router.state.location.search).toBe('?aba=consultas&situacao=confirmadas');

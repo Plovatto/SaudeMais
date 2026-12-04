@@ -5,6 +5,7 @@ import {
   calendar,
   dropdown,
   examSlot,
+  MONDAY,
   openDays,
   pick,
   pickDay,
@@ -99,7 +100,6 @@ function serve(
   return { ...served, availabilityLoads: () => loads };
 }
 
-const MONDAY = 'Segunda, 23 de novembro';
 
 const notes = () => screen.getByRole('textbox', { name: /^Observação/ });
 

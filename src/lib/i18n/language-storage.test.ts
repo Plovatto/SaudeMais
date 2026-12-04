@@ -6,11 +6,9 @@ import {
   storeLanguageChoice,
   systemLanguage,
 } from './language-storage';
+import { systemIs } from '@/test/navigator';
 
 const GOOGLEBOT = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
-
-const systemIs = (...languages: string[]) =>
-  vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(languages);
 
 const userAgentIs = (userAgent: string) =>
   vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(userAgent);

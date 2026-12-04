@@ -6,15 +6,13 @@ import { sessionQuery } from '@lib/auth/useSession';
 import { currentLanguage, LANGUAGE_CHOICE_KEY, type Language } from '@lib/i18n';
 import { createQueryClient } from '@lib/query-client';
 import { holdRequests, mockFetch, requestBody, testUser } from '@/test/render-app';
+import { systemIs } from '@/test/navigator';
 import { useSelectLanguage, useSyncLanguagePreference } from './useLanguagePreference';
 
 afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
 });
-
-const systemIs = (...languages: string[]) =>
-  vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(languages);
 
 interface Account {
   locale: Language | null;
