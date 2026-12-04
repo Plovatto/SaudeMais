@@ -1,54 +1,20 @@
 import type { IconType } from 'react-icons';
-import {
-  LuCalendarDays,
-  LuChartColumn,
-  LuClipboardList,
-  LuFlaskConical,
-  LuHouse,
-  LuLayoutDashboard,
-  LuSettings,
-  LuUserRound,
-  LuUsers,
-} from 'react-icons/lu';
-import type { Role } from '@constants/roles';
+import { LuCalendarDays, LuFlaskConical, LuHouse, LuUserRound } from 'react-icons/lu';
 import { cx } from '@lib/cx';
 
-const MOCK_NAV: Record<Role, readonly { key: string; Icon: IconType }[]> = {
-  patient: [
-    { key: 'home', Icon: LuHouse },
-    { key: 'agenda', Icon: LuCalendarDays },
-    { key: 'exams', Icon: LuFlaskConical },
-    { key: 'profile', Icon: LuUserRound },
-  ],
-  doctor: [
-    { key: 'agenda', Icon: LuCalendarDays },
-    { key: 'patients', Icon: LuUsers },
-    { key: 'charts', Icon: LuClipboardList },
-    { key: 'profile', Icon: LuUserRound },
-  ],
-  admin: [
-    { key: 'dashboard', Icon: LuLayoutDashboard },
-    { key: 'users', Icon: LuUsers },
-    { key: 'reports', Icon: LuChartColumn },
-    { key: 'settings', Icon: LuSettings },
-  ],
-};
+const MOCK_NAV: readonly { key: string; Icon: IconType }[] = [
+  { key: 'home', Icon: LuHouse },
+  { key: 'agenda', Icon: LuCalendarDays },
+  { key: 'exams', Icon: LuFlaskConical },
+  { key: 'profile', Icon: LuUserRound },
+];
 
-const layouts = {
-  dock: 'border-border bg-surface shrink-0 justify-around border-t px-4 pt-2.5 pb-6',
-  rail: 'flex-col items-center gap-2',
-};
-
-interface MockNavProps {
-  role: Role;
-  layout: keyof typeof layouts;
-  className?: string;
-}
-
-export function MockNav({ role, layout, className }: MockNavProps) {
+export function MockNav({ className }: { className?: string }) {
   return (
-    <div className={cx('flex', layouts[layout], className)}>
-      {MOCK_NAV[role].map(({ key, Icon }, index) => (
+    <div
+      className={cx('border-border bg-surface flex shrink-0 justify-around border-t px-4 pt-2.5 pb-6', className)}
+    >
+      {MOCK_NAV.map(({ key, Icon }, index) => (
         <span
           key={key}
           className={cx(

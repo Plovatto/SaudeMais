@@ -44,11 +44,14 @@ describe('final call to action', () => {
 
     const heading = screen.getByRole('heading', { level: 2, name: TITLE });
     expect(heading.querySelector('[data-lp-accent]')).toHaveTextContent('em um só lugar.');
+    expect(
+      screen.getByText('Crie sua conta e tenha consultas, exames e receitas sempre à mão.'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Criar conta' })).toHaveAttribute('href', '/cadastro');
     expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login');
   });
 
-  it('runs the aurora and the pulse only while the band is on screen and the tab is visible', () => {
+  it('runs the aurora only while the band is on screen and the tab is visible', () => {
     const report = renderBand();
     expect(band()).toHaveAttribute('data-paused');
 
@@ -61,16 +64,5 @@ describe('final call to action', () => {
 
     report(false);
     expect(band()).toHaveAttribute('data-paused');
-  });
-
-  it('beats the logo once, the first time the band shows up', () => {
-    const report = renderBand();
-    expect(band()).not.toHaveAttribute('data-lp-shown');
-
-    report(true);
-    expect(band()).toHaveAttribute('data-lp-shown');
-
-    report(false);
-    expect(band()).toHaveAttribute('data-lp-shown');
   });
 });

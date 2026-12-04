@@ -12,11 +12,7 @@ import { BAND_MUTED_TEXT } from './landing-sections';
 const TOKEN_OF = {
   reveal: 'lp-duration-reveal',
   revealMove: 'lp-duration-reveal-move',
-  draw: 'lp-duration-draw',
   stagger: 'lp-stagger',
-  staggerItem: 'lp-stagger-item',
-  cycleTabs: 'lp-cycle-tabs',
-  cycleDemo: 'lp-cycle-demo',
 } satisfies Record<keyof typeof LANDING_MS, string>;
 
 const MOTION_ALLOWED = '@media (prefers-reduced-motion: no-preference)';
@@ -34,6 +30,14 @@ const STYLESHEETS = [
 ] as const;
 
 const keyframesOf = (source: string) => [...source.matchAll(/@keyframes ([\w-]+)/g)].map((match) => match[1]!);
+
+const borrowedKeyframes = (source: string) => {
+  const own = new Set(keyframesOf(source));
+  const used = [...source.matchAll(/animation:\s*([^;]+);/g)].flatMap((match) =>
+    match[1]!.split(',').map((layer) => layer.trim().split(/\s+/)[0]!),
+  );
+  return [...new Set(used.filter((name) => !own.has(name)))];
+};
 
 function withoutMotionBlocks(source: string): string {
   let rest = source;
@@ -86,6 +90,10 @@ describe('landing motion tokens', () => {
     expect(css.indexOf("[data-reveal='hidden']")).toBeGreaterThan(allowedAt);
   });
 
+  it('finds the product keyframes the landing borrows', () => {
+    expect(STYLESHEETS.flatMap(([, source]) => borrowedKeyframes(source)).length).toBeGreaterThan(0);
+  });
+
   it('names every keyframe once across the landing stylesheets', () => {
     const names = STYLESHEETS.flatMap(([, source]) => keyframesOf(source));
     expect(names.length).toBeGreaterThan(0);
@@ -106,13 +114,7 @@ describe.each(STYLESHEETS)('%s', (_name, source) => {
   });
 
   it('borrows only product keyframes that Tailwind keeps', () => {
-    const own = new Set(keyframesOf(source));
-    const used = [...source.matchAll(/animation:\s*([^;]+);/g)].flatMap((match) =>
-      match[1]!.split(',').map((layer) => layer.trim().split(/\s+/)[0]!),
-    );
-    const borrowed = [...new Set(used.filter((name) => !own.has(name)))];
-    expect(borrowed.length).toBeGreaterThan(0);
-    for (const name of borrowed) {
+    for (const name of borrowedKeyframes(source)) {
       expect(motionCss, name).toMatch(new RegExp(`--animate-[\\w-]+:\\s*${name}\\s`));
     }
   });
@@ -186,13 +188,10 @@ function bandBackgrounds(): string[] {
       (match) => [sectionsToken(`lp-${match[1]}`), Number(match[2]) / 100] as const,
     ),
   );
-  const panelAlpha = Number(/\[data-lp-panel\] \{[^}]*rgb\(255 255 255 \/ ([\d.]+)\)/.exec(sectionsCss)?.[1]);
   expect(mixes.length).toBeGreaterThan(0);
-  expect(panelAlpha).toBeGreaterThan(0);
   return [
     ...DARK_STOPS,
     ...mixes.flatMap(([color, share]) => DARK_STOPS.map((stop) => overlay(color, share, stop))),
-    ...DARK_STOPS.map((stop) => overlay(WHITE, panelAlpha, stop)),
   ];
 }
 
@@ -210,10 +209,18 @@ describe('landing sections', () => {
     expect(still).not.toMatch(/clip-path:\s*circle\(0%/);
   });
 
-  it('drives the scroll-linked motion only where the browser supports it', () => {
-    const supportsAt = sectionsCss.indexOf('@supports (animation-timeline: view())');
-    expect(supportsAt).toBeGreaterThanOrEqual(0);
-    for (const match of sectionsCss.matchAll(/animation-timeline:/g)) expect(match.index).toBeGreaterThan(supportsAt);
+  it('ties no motion to the scroll position', () => {
+    expect(sectionsCss).not.toMatch(/animation-timeline|view-timeline/);
+  });
+
+  it('animates the journey with transform and opacity only', () => {
+    const keyframes = sectionsCss.match(/@keyframes lp-journey-[\w-]+ \{[\s\S]*?\n {2}\}\n/g) ?? [];
+    expect(keyframes.length).toBeGreaterThan(0);
+    for (const block of keyframes) {
+      const properties = [...block.matchAll(/^\s+([\w-]+):/gm)].map((match) => match[1]);
+      expect(properties.length, block.split('\n')[0]).toBeGreaterThan(0);
+      for (const name of properties) expect(['opacity', 'transform'], block.split('\n')[0]).toContain(name);
+    }
   });
 
   it('never follows the pointer, blurs the backdrop or animates filters', () => {

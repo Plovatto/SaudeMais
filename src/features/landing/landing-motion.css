@@ -1,18 +1,11 @@
 :root {
   --lp-ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
-  --lp-duration-reveal: 900ms;
-  --lp-duration-reveal-move: 1100ms;
-  --lp-duration-draw: 1600ms;
-  --lp-stagger: 90ms;
-  --lp-stagger-item: 90ms;
-  --lp-shift-reveal: 56px;
-  --lp-blur-reveal: 10px;
-  --lp-scale-reveal: 0.96;
-  --lp-cycle-tabs: 7000ms;
-  --lp-cycle-demo: 6000ms;
+  --lp-duration-reveal: 700ms;
+  --lp-duration-reveal-move: 800ms;
+  --lp-stagger: 60ms;
+  --lp-shift-reveal: 20px;
   --lp-text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
-  --lp-text-h2: clamp(2.375rem, 1.1rem + 3.9vw, 4rem);
-  --lp-stagger-word: 45ms;
+  --lp-text-h2: clamp(2.125rem, 1.25rem + 2.6vw, 3.375rem);
   --lp-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
@@ -25,23 +18,20 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal='hidden'] {
     opacity: 0;
-    filter: blur(var(--lp-blur-reveal));
-    transform: translate3d(0, var(--lp-shift-reveal), 0) scale(var(--lp-scale-reveal));
+    transform: translate3d(0, var(--lp-shift-reveal), 0);
   }
 
   [data-reveal='shown'] {
     opacity: 1;
-    filter: none;
     transform: none;
-    transition-property: opacity, filter, transform;
-    transition-duration: var(--lp-duration-reveal), var(--lp-duration-reveal), var(--lp-duration-reveal-move);
+    transition-property: opacity, transform;
+    transition-duration: var(--lp-duration-reveal), var(--lp-duration-reveal-move);
     transition-timing-function: var(--lp-ease-reveal);
     transition-delay: calc(var(--lp-i, 0) * var(--lp-stagger));
   }
 
   [data-reveal-title][data-reveal='hidden'] {
     opacity: 1;
-    filter: none;
     clip-path: inset(0 0 100% 0);
     transform: translate3d(0, 0.6em, 0);
   }
@@ -52,84 +42,13 @@
     transition-duration: var(--lp-duration-reveal-move);
   }
 
-  [data-reveal-lead][data-reveal='hidden'] {
-    filter: blur(6px);
-  }
-
   [data-reveal-lead][data-reveal='shown'] {
-    transition-delay: calc(var(--lp-i, 0) * var(--lp-stagger) + 260ms);
+    transition-delay: calc(var(--lp-i, 0) * var(--lp-stagger) + 160ms);
   }
 
   [data-paused],
   [data-paused] * {
     animation-play-state: paused !important;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-lp-enter] {
-    animation: lp-row-in 560ms var(--ease-out) backwards;
-    animation-delay: calc(var(--lp-n, 0) * var(--lp-stagger-item));
-  }
-
-  [data-lp-enter='pop'] {
-    animation-name: lp-card-pop;
-    animation-timing-function: var(--ease-spring);
-  }
-
-  [data-lp-enter='drop'] {
-    animation-name: lp-drop-in;
-    animation-timing-function: var(--ease-spring);
-    animation-delay: var(--duration-base);
-  }
-
-  [data-lp-enter='word'] {
-    animation-name: lp-word-in;
-    animation-duration: 420ms;
-    animation-delay: calc(var(--lp-n, 0) * var(--lp-stagger-word));
-  }
-
-  [data-lp-press] {
-    animation: lp-press 200ms var(--ease-out);
-  }
-
-  @keyframes lp-drop-in {
-    from {
-      opacity: 0;
-      filter: blur(4px);
-      transform: translate3d(0, -16px, 0) scale(0.96);
-    }
-
-    to {
-      opacity: 1;
-      filter: blur(0);
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-  }
-
-  @keyframes lp-word-in {
-    from {
-      opacity: 0;
-      filter: blur(4px);
-      transform: translate3d(0, 4px, 0);
-    }
-
-    to {
-      opacity: 1;
-      filter: blur(0);
-      transform: translate3d(0, 0, 0);
-    }
-  }
-
-  @keyframes lp-press {
-    0%,
-    100% {
-      transform: scale(1);
-    }
-
-    50% {
-      transform: scale(0.97);
-    }
   }
 }
 
@@ -147,36 +66,6 @@
     to {
       opacity: 1;
       transform: translate3d(0, 0, 0);
-    }
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes lp-row-in {
-    from {
-      opacity: 0;
-      filter: blur(4px);
-      transform: translate3d(0, 14px, 0);
-    }
-
-    to {
-      opacity: 1;
-      filter: blur(0);
-      transform: translate3d(0, 0, 0);
-    }
-  }
-
-  @keyframes lp-card-pop {
-    from {
-      opacity: 0;
-      filter: blur(4px);
-      transform: scale(0.92);
-    }
-
-    to {
-      opacity: 1;
-      filter: blur(0);
-      transform: scale(1);
     }
   }
 }
