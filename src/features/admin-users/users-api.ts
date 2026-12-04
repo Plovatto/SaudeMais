@@ -1,7 +1,6 @@
 import type { Role } from '@constants/areas';
 import { apiFetch, type BodyOf, type ResponseOf } from '@lib/api/api-fetch';
-
-const USERS_PAGE_SIZE = 10;
+import { DEFAULT_PAGE_SIZE } from '@lib/api/page';
 
 export type AdminUser = ResponseOf<'/api/admin/users', 'get'>['items'][number];
 export type AdminUserDetail = ResponseOf<'/api/admin/users/{id}', 'get'>;
@@ -25,7 +24,7 @@ export const usersApi = {
     apiFetch('get', '/api/admin/users', {
       query: {
         page,
-        pageSize: USERS_PAGE_SIZE,
+        pageSize: DEFAULT_PAGE_SIZE,
         ...(search && { search }),
         ...(role && { role }),
         ...(status && { status }),

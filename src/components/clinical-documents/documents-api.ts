@@ -1,6 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { apiDownload, apiFetch, PDF_TIMEOUT_MS, type BodyOf, type ResponseOf } from '@lib/api/api-fetch';
-import type { Page } from '@lib/api/page';
+import { DEFAULT_PAGE_SIZE, type Page } from '@lib/api/page';
 import type { components } from '@lib/api/schema';
 import { queryKeys } from '@lib/query-keys';
 
@@ -20,8 +20,6 @@ export const isWithheld = (document: ClinicalDocument) =>
   document.signature.status === 'pending';
 export type IssueDocumentBody = BodyOf<'/api/doctor/appointments/{id}/documents', 'post'>;
 export type DocumentVerification = ResponseOf<'/api/documents/verify/{code}', 'get'>;
-
-export const DOCUMENTS_PAGE_SIZE = 10;
 
 export const documentsApi = {
   issue: (appointmentId: string, body: IssueDocumentBody) =>
@@ -50,7 +48,7 @@ export const appointmentDocumentsQuery = (appointmentId: string, page: number) =
     queryFn: ({ signal }) =>
       apiFetch('get', '/api/doctor/appointments/{id}/documents', {
         params: { id: appointmentId },
-        query: { page, pageSize: DOCUMENTS_PAGE_SIZE },
+        query: { page, pageSize: DEFAULT_PAGE_SIZE },
         signal,
       }),
     placeholderData: keepPreviousData,
@@ -62,7 +60,7 @@ export const bookingDocumentsQuery = (bookingId: string, page: number) =>
     queryKey: queryKeys.documents.booking(bookingId, page),
     queryFn: ({ signal }) =>
       apiFetch('get', '/api/patient/documents', {
-        query: { bookingId, page, pageSize: DOCUMENTS_PAGE_SIZE },
+        query: { bookingId, page, pageSize: DEFAULT_PAGE_SIZE },
         signal,
       }),
     placeholderData: keepPreviousData,

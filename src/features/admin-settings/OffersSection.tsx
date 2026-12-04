@@ -20,7 +20,7 @@ import {
 import { sectionPad } from '@components/ui/styles';
 import { usePagedItems } from '@hooks/usePageParam';
 import { useSearchParam } from '@hooks/useSearchParam';
-import { fetchAllPages } from '@lib/api/page';
+import { DEFAULT_PAGE_SIZE, fetchAllPages } from '@lib/api/page';
 import { cx } from '@lib/cx';
 import { queryKeys } from '@lib/query-keys';
 import { catalogMessages } from './catalog-messages';
@@ -29,7 +29,6 @@ import {
   examTypesApi,
   MAX_PAGE_SIZE,
   offersApi,
-  PAGE_SIZE,
   unitsApi,
   type ExamOffer,
   type ExamType,
@@ -126,7 +125,7 @@ export function OffersSection() {
     queryFn: ({ signal }) => offersApi.list(unitId, signal),
     enabled: unitId !== '',
   });
-  const { page, setPage, lastPage, shown } = usePagedItems(offers.data, PAGE_PARAM, PAGE_SIZE);
+  const { page, setPage, lastPage, shown } = usePagedItems(offers.data, PAGE_PARAM, DEFAULT_PAGE_SIZE);
   const editor = useCatalogEditor<ExamOffer>(cardRef);
   const failed = [units, examTypes, offers].find((query) => query.isError);
   const offered = new Set((offers.data ?? []).map(offerKey));

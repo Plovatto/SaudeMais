@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
-import { AGENDA_PAGE_SIZE, ON_AGENDA } from '@constants/doctor-agenda';
+import { DEFAULT_PAGE_SIZE } from '@lib/api/page';
+import { ON_AGENDA } from '@constants/doctor-agenda';
 import { apiFetch, type ResponseOf } from '@lib/api/api-fetch';
 import { fetchAllPages } from '@lib/api/page';
 import type { DoctorAppointment, HealthMetricsInput } from '@lib/api/models';
@@ -39,7 +40,7 @@ const decide =
     apiFetch('post', path, { params: { id }, body: { startsAt } });
 
 export const doctorApi = {
-  list: ({ tab, page, from, to, search, pageSize = AGENDA_PAGE_SIZE }: AgendaParams, signal: AbortSignal) =>
+  list: ({ tab, page, from, to, search, pageSize = DEFAULT_PAGE_SIZE }: AgendaParams, signal: AbortSignal) =>
     apiFetch('get', '/api/doctor/appointments', {
       query: { tab, page, pageSize, ...(from && { from }), ...(to && { to }), ...(search && { search }) },
       signal,

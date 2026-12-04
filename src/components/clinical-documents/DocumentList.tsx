@@ -21,7 +21,8 @@ import type { Page } from '@lib/api/page';
 import { cx } from '@lib/cx';
 import { formatCivilDate, formatDateTime, middayOf } from '@lib/date';
 import { DOCUMENT_ICONS, documentTitleKey } from './document-display';
-import { DOCUMENTS_PAGE_SIZE, isWithheld, type ClinicalDocument } from './documents-api';
+import { DEFAULT_PAGE_SIZE } from '@lib/api/page';
+import { isWithheld, type ClinicalDocument } from './documents-api';
 import { SignatureChip } from './SignatureStatus';
 import { useSealDetails } from './useSealDetails';
 import { useDocumentDownload, type DocumentViewer } from './useDocumentDownload';
@@ -129,7 +130,7 @@ export function DocumentList({ query, viewer, page, onPageChange, empty, actions
   const { download, pendingId } = useDocumentDownload(viewer);
   const data = query.data;
   const view = data ? (data.items.length === 0 ? 'empty' : 'list') : 'error';
-  const totalPages = data ? Math.max(1, Math.ceil(data.total / DOCUMENTS_PAGE_SIZE)) : 1;
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / DEFAULT_PAGE_SIZE)) : 1;
 
   return (
     <Loaded when={!query.isPending} fallback={<ListSkeleton />}>

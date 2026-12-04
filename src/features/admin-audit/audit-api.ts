@@ -1,5 +1,6 @@
 import { apiFetch, type ResponseOf } from '@lib/api/api-fetch';
 import type { paths } from '@lib/api/schema';
+import { DEFAULT_PAGE_SIZE } from '@lib/api/page';
 
 export type AuditLogPage = ResponseOf<'/api/admin/audit-logs', 'get'>;
 
@@ -16,13 +17,11 @@ export interface AuditFilters {
   entityType: string;
 }
 
-export const AUDIT_PAGE_SIZE = 10;
-
 export const fetchAuditLogs = (
   { from, to, action, entityType }: AuditFilters,
   cursor: string | undefined,
   signal: AbortSignal,
-  limit = AUDIT_PAGE_SIZE,
+  limit = DEFAULT_PAGE_SIZE,
 ) =>
   apiFetch('get', '/api/admin/audit-logs', {
     query: {
