@@ -47,7 +47,7 @@
     "copyright": "© 2026 Saúde+"
   },
   "features": {
-    "title": "Feito para o dia a dia da sua saúde.",
+    "title": "Feito para o dia a dia <accent>da sua saúde.</accent>",
     "lead": "Cada parte do Saúde+ resolve uma tarefa real, sem telas sobrando.",
     "booking": {
       "title": "Agende em poucos toques",
@@ -122,7 +122,7 @@
     }
   },
   "audiences": {
-    "title": "Um app, três jeitos de usar.",
+    "title": "Um app, <accent>três jeitos de usar.</accent>",
     "lead": "Cada perfil vê exatamente o que precisa.",
     "tabsLabel": "Perfis do Saúde+",
     "pause": "Pausar",
@@ -240,7 +240,7 @@
     }
   },
   "steps": {
-    "title": "Comece em três passos.",
+    "title": "Comece em <accent>três passos.</accent>",
     "items": {
       "account": {
         "title": "Crie sua conta",
@@ -257,7 +257,7 @@
     }
   },
   "security": {
-    "title": "Seus dados de saúde, bem guardados.",
+    "title": "Seus dados de saúde, <accent>bem guardados.</accent>",
     "lead": "Informação de saúde é sensível. O Saúde+ foi construído com isso em primeiro lugar.",
     "items": {
       "roles": {
@@ -276,22 +276,6 @@
         "title": "Conexão protegida",
         "text": "Os dados trafegam criptografados entre o app e o servidor."
       }
-    },
-    "vault": {
-      "mockLabel": "Prévia de um registro protegido: o registro de saúde de Marina Albuquerque se abre e mostra alergia a dipirona, hipertensão arterial ativa e a receita de losartana 50 mg uma vez ao dia.",
-      "title": "Registro de saúde",
-      "allergies": {
-        "label": "Alergias",
-        "value": "Dipirona"
-      },
-      "problems": {
-        "label": "Problemas",
-        "value": "Hipertensão arterial, ativo"
-      },
-      "prescriptions": {
-        "label": "Receitas",
-        "value": "Losartana 50 mg, 1x ao dia"
-      }
     }
   },
   "facts": {
@@ -300,7 +284,9 @@
     "languages": "Português e inglês",
     "themes": "Tema claro e escuro",
     "install": "Instala como app no celular",
-    "reports": "Relatórios em Excel e PDF"
+    "reports": "Relatórios em Excel e PDF",
+    "pause": "Pausar faixa",
+    "resume": "Retomar faixa"
   },
   "faq": {
     "title": "Dúvidas frequentes.",
@@ -332,7 +318,7 @@
     }
   },
   "finalCta": {
-    "title": "Comece a cuidar da sua saúde em um só lugar."
+    "title": "Comece a cuidar da sua saúde <accent>em um só lugar.</accent>"
   },
   "mock": {
     "clock": "9:41",

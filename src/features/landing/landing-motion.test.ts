@@ -6,6 +6,8 @@ import { heroMutedText } from '@components/layout/auth-backdrop';
 import heroCss from './hero-scene.css?raw';
 import css from './landing-motion.css?raw';
 import { LANDING_MS } from './landing-motion';
+import sectionsCss from './landing-sections.css?raw';
+import { BAND_MUTED_TEXT } from './landing-sections';
 
 const TOKEN_OF = {
   reveal: 'lp-duration-reveal',
@@ -23,9 +25,12 @@ const WHITE = '#ffffff';
 
 const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
 
+const LARGE_TEXT = 3;
+
 const STYLESHEETS = [
   ['landing-motion.css', css],
   ['hero-scene.css', heroCss],
+  ['landing-sections.css', sectionsCss],
 ] as const;
 
 const keyframesOf = (source: string) => [...source.matchAll(/@keyframes ([\w-]+)/g)].map((match) => match[1]!);
@@ -81,9 +86,10 @@ describe('landing motion tokens', () => {
     expect(css.indexOf("[data-reveal='hidden']")).toBeGreaterThan(allowedAt);
   });
 
-  it('names the hero keyframes apart from the shared landing ones', () => {
-    const shared = new Set(keyframesOf(css));
-    expect(keyframesOf(heroCss).filter((name) => shared.has(name))).toEqual([]);
+  it('names every keyframe once across the landing stylesheets', () => {
+    const names = STYLESHEETS.flatMap(([, source]) => keyframesOf(source));
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([]);
   });
 });
 
@@ -146,5 +152,92 @@ describe('hero stage', () => {
       expect(contrast(WHITE, background), background).toBeGreaterThanOrEqual(4.5);
       expect(contrast(overlay(WHITE, mutedShare, background), background), background).toBeGreaterThanOrEqual(4.5);
     }
+  });
+});
+
+const sectionsToken = (name: string) => {
+  const value = cssToken(sectionsCss, name);
+  if (!value) throw new Error(`Missing --${name} in landing-sections.css`);
+  return value;
+};
+
+const hexesOf = (value: string) => value.match(/#[0-9a-f]{6}/gi) ?? [];
+
+const darkToken = (name: string) => {
+  const value = new RegExp(`\\[data-theme='dark'\\] \\{[^}]*--${name}:\\s*(#[0-9a-f]{6})`).exec(indexCss)?.[1];
+  if (!value) throw new Error(`Missing dark --${name}`);
+  return value;
+};
+
+const lightToken = (name: string) => {
+  const value = cssToken(indexCss, name);
+  if (!value) throw new Error(`Missing --${name}`);
+  return value;
+};
+
+const PALETTE = ['ink', 'abyss', 'deep', 'tide', 'teal', 'mint', 'glow'];
+
+const DARK_STOPS = ['lp-ink', 'lp-abyss', 'lp-deep'].map(sectionsToken);
+
+function bandBackgrounds(): string[] {
+  const rules = [...sectionsCss.matchAll(/\[data-lp-(?:band='\w+'|glow)\] \{([^}]*)\}/g)].map((match) => match[1]!);
+  const mixes = rules.flatMap((rule) =>
+    [...rule.matchAll(/var\(--lp-(\w+)\) (\d+)%/g)].map(
+      (match) => [sectionsToken(`lp-${match[1]}`), Number(match[2]) / 100] as const,
+    ),
+  );
+  const panelAlpha = Number(/\[data-lp-panel\] \{[^}]*rgb\(255 255 255 \/ ([\d.]+)\)/.exec(sectionsCss)?.[1]);
+  expect(mixes.length).toBeGreaterThan(0);
+  expect(panelAlpha).toBeGreaterThan(0);
+  return [
+    ...DARK_STOPS,
+    ...mixes.flatMap(([color, share]) => DARK_STOPS.map((stop) => overlay(color, share, stop))),
+    ...DARK_STOPS.map((stop) => overlay(WHITE, panelAlpha, stop)),
+  ];
+}
+
+describe('landing sections', () => {
+  it('shares the hero palette', () => {
+    for (const name of PALETTE) expect(sectionsToken(`lp-${name}`), name).toBe(heroToken(`lp-hero-${name}`));
+  });
+
+  it('keeps every section animation behind the motion query and hides nothing without it', () => {
+    const still = withoutMotionBlocks(sectionsCss);
+    expect(sectionsCss).toContain(MOTION_ALLOWED);
+    expect(still).not.toMatch(/(?<![\w-])animation(-[\w-]+)?\s*:/);
+    expect(still).not.toMatch(/(?<![\w-])transition(-[\w-]+)?\s*:/);
+    expect(still).not.toMatch(/(?<![\w-])opacity:\s*0(?![.\d])/);
+    expect(still).not.toMatch(/clip-path:\s*circle\(0%/);
+  });
+
+  it('drives the scroll-linked motion only where the browser supports it', () => {
+    const supportsAt = sectionsCss.indexOf('@supports (animation-timeline: view())');
+    expect(supportsAt).toBeGreaterThanOrEqual(0);
+    for (const match of sectionsCss.matchAll(/animation-timeline:/g)) expect(match.index).toBeGreaterThan(supportsAt);
+  });
+
+  it('never follows the pointer, blurs the backdrop or animates filters', () => {
+    expect(sectionsCss).not.toMatch(/\(hover: hover\)|pointer: fine|:hover|backdrop-filter/);
+    expect(sectionsCss.match(/(?<![\w-])filter:\s*(?!none)[^;]+;/g)).toBeNull();
+  });
+
+  it('keeps band text readable on every band background', () => {
+    const mutedShare = Number(/^text-white\/(\d+)$/.exec(BAND_MUTED_TEXT)?.[1]) / 100;
+    expect(mutedShare).toBeGreaterThan(0);
+    for (const background of bandBackgrounds()) {
+      expect(contrast(WHITE, background), background).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(overlay(WHITE, mutedShare, background), background), background).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('keeps the accent words readable on light pages, dark pages and bands', () => {
+    const lightPages = [lightToken('surface'), lightToken('canvas')];
+    for (const stop of hexesOf(sectionsToken('lp-accent-page'))) {
+      for (const page of lightPages) expect(contrast(stop, page), `${stop} on ${page}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(stop, lightToken('role-soft')), stop).toBeGreaterThanOrEqual(LARGE_TEXT);
+    }
+    const darkPages = [...bandBackgrounds(), darkToken('surface'), darkToken('canvas')];
+    for (const stop of hexesOf(sectionsToken('lp-accent-band')))
+      for (const page of darkPages) expect(contrast(stop, page), `${stop} on ${page}`).toBeGreaterThanOrEqual(4.5);
   });
 });

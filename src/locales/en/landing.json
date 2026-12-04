@@ -47,7 +47,7 @@
     "copyright": "© 2026 Saúde+"
   },
   "features": {
-    "title": "Made for the everyday care of your health.",
+    "title": "Made for the everyday care <accent>of your health.</accent>",
     "lead": "Every part of Saúde+ handles a real task, with no screens to spare.",
     "booking": {
       "title": "Book in a few taps",
@@ -122,7 +122,7 @@
     }
   },
   "audiences": {
-    "title": "One app, three ways to use it.",
+    "title": "One app, <accent>three ways to use it.</accent>",
     "lead": "Each profile sees exactly what it needs.",
     "tabsLabel": "Saúde+ profiles",
     "pause": "Pause",
@@ -240,7 +240,7 @@
     }
   },
   "steps": {
-    "title": "Get started in three steps.",
+    "title": "Get started in <accent>three steps.</accent>",
     "items": {
       "account": {
         "title": "Create your account",
@@ -257,7 +257,7 @@
     }
   },
   "security": {
-    "title": "Your health data, kept safe.",
+    "title": "Your health data, <accent>kept safe.</accent>",
     "lead": "Health information is sensitive. Saúde+ was built with that in mind from day one.",
     "items": {
       "roles": {
@@ -276,22 +276,6 @@
         "title": "Protected connection",
         "text": "Data travels encrypted between the app and the server."
       }
-    },
-    "vault": {
-      "mockLabel": "Preview of a protected record: Marina Albuquerque's health record opens and shows a dipyrone allergy, active high blood pressure and a losartan 50 mg prescription once a day.",
-      "title": "Health record",
-      "allergies": {
-        "label": "Allergies",
-        "value": "Dipyrone"
-      },
-      "problems": {
-        "label": "Problems",
-        "value": "High blood pressure, active"
-      },
-      "prescriptions": {
-        "label": "Prescriptions",
-        "value": "Losartan 50 mg, once a day"
-      }
     }
   },
   "facts": {
@@ -300,7 +284,9 @@
     "languages": "Portuguese and English",
     "themes": "Light and dark theme",
     "install": "Installs as an app on your phone",
-    "reports": "Reports in Excel and PDF"
+    "reports": "Reports in Excel and PDF",
+    "pause": "Pause strip",
+    "resume": "Resume strip"
   },
   "faq": {
     "title": "Frequently asked questions.",
@@ -332,7 +318,7 @@
     }
   },
   "finalCta": {
-    "title": "Start caring for your health, all in one place."
+    "title": "Start caring for your health, <accent>all in one place.</accent>"
   },
   "mock": {
     "clock": "9:41",

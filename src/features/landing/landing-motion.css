@@ -3,15 +3,15 @@
   --lp-duration-reveal: 900ms;
   --lp-duration-reveal-move: 1100ms;
   --lp-duration-draw: 1600ms;
-  --lp-stagger: 80ms;
+  --lp-stagger: 90ms;
   --lp-stagger-item: 90ms;
-  --lp-shift-reveal: 28px;
-  --lp-blur-reveal: 8px;
-  --lp-scale-reveal: 0.985;
+  --lp-shift-reveal: 56px;
+  --lp-blur-reveal: 10px;
+  --lp-scale-reveal: 0.96;
   --lp-cycle-tabs: 7000ms;
   --lp-cycle-demo: 6000ms;
   --lp-text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
-  --lp-text-h2: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  --lp-text-h2: clamp(2.375rem, 1.1rem + 3.9vw, 4rem);
   --lp-stagger-word: 45ms;
   --lp-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
@@ -20,19 +20,6 @@
   background-image: var(--lp-grain);
   background-size: 160px;
   opacity: 0.05;
-}
-
-[data-lp-bento] {
-  --lp-bento-tilt: 14deg;
-  --lp-bento-shift: 48px;
-  transform-origin: 50% 100%;
-}
-
-@media (max-width: 47.99rem) {
-  [data-lp-bento] {
-    --lp-bento-tilt: 6deg;
-    --lp-bento-shift: 28px;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -80,15 +67,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-lp-bento][data-reveal='hidden'] {
-    filter: none;
-    transform: perspective(1000px) rotateX(var(--lp-bento-tilt)) translateY(var(--lp-bento-shift)) scale(0.96);
-  }
-
-  [data-lp-bento][data-reveal='shown'] {
-    transform: perspective(1000px) rotateX(0deg) translateY(0) scale(1);
-  }
-
   [data-lp-enter] {
     animation: lp-row-in 560ms var(--ease-out) backwards;
     animation-delay: calc(var(--lp-n, 0) * var(--lp-stagger-item));
@@ -203,27 +181,6 @@
   }
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-lp-bento] {
-      animation: lp-bento-straighten linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 40%;
-    }
-
-    @keyframes lp-bento-straighten {
-      from {
-        transform: perspective(1000px) rotateX(var(--lp-bento-tilt)) translateY(var(--lp-bento-shift))
-          scale(0.96);
-      }
-
-      to {
-        transform: perspective(1000px) rotateX(0deg) translateY(0) scale(1);
-      }
-    }
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   [data-reveal='hidden'],
   [data-reveal='shown'] {
@@ -231,93 +188,5 @@
     filter: none;
     transform: none;
     clip-path: none;
-  }
-}
-
-[data-lp-connector] [data-pulse='track'] {
-  stroke-opacity: 0.85;
-  stroke-width: 1.6;
-}
-
-[data-lp-steps] > ol > :nth-child(2) {
-  --lp-at: 0.5;
-}
-
-[data-lp-steps] > ol > :nth-child(3) {
-  --lp-at: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-lp-draw]:not([data-lp-shown]) [data-pulse='track'] {
-    stroke-dashoffset: 1;
-  }
-
-  [data-lp-draw]:not([data-lp-shown]) [data-lp-node] {
-    clip-path: circle(0% at 50% 50%);
-  }
-
-  [data-lp-draw][data-lp-shown] [data-pulse='track'] {
-    animation: progress var(--lp-duration-draw) var(--ease-in-out) 200ms backwards;
-  }
-
-  [data-lp-draw][data-lp-shown] [data-lp-node] {
-    animation: lp-node-fill 560ms var(--lp-ease-reveal) backwards;
-    animation-delay: calc(200ms + var(--lp-at, 0) * var(--lp-duration-draw));
-  }
-
-  [data-lp-vault]:not([data-lp-shown]) [data-lp-vault-line] {
-    opacity: 0.5;
-    filter: blur(6px);
-  }
-
-  [data-lp-vault]:not([data-lp-shown]) [data-lp-lock] {
-    transform: scale(1.3);
-  }
-
-  [data-lp-vault][data-lp-shown] [data-lp-vault-line] {
-    transition-property: opacity, filter;
-    transition-duration: 700ms;
-    transition-timing-function: var(--lp-ease-reveal);
-    transition-delay: calc(600ms + var(--lp-n, 0) * 240ms);
-  }
-
-  [data-lp-vault][data-lp-shown] [data-lp-lock] {
-    transition: transform 600ms var(--ease-spring) 300ms;
-  }
-
-  @keyframes lp-node-fill {
-    from {
-      clip-path: circle(0% at 50% 50%);
-    }
-
-    to {
-      clip-path: circle(71% at 50% 50%);
-    }
-  }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-lp-steps] {
-      view-timeline: --lp-steps block;
-    }
-
-    [data-lp-steps][data-lp-draw] [data-lp-connector] [data-pulse='track'] {
-      animation: progress linear both;
-      animation-timeline: --lp-steps;
-      animation-range: entry 20% cover 55%;
-    }
-
-    [data-lp-steps][data-lp-draw] li [data-lp-node] {
-      animation: lp-node-fill linear both;
-      animation-timeline: --lp-steps;
-      animation-range: cover calc(4% + var(--lp-at, 0) * 42%) cover calc(10% + var(--lp-at, 0) * 45%);
-    }
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-lp-final][data-lp-shown] [data-lp-heart] {
-    animation: heartbeat 1.6s var(--ease-out) 300ms;
   }
 }

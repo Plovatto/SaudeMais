@@ -38,6 +38,7 @@ import { PhoneFrame } from '../mocks/PhoneFrame';
 import { useLandingAction } from '../useLandingAction';
 import { useScrollReveal } from '../useScrollReveal';
 import { SectionIntro } from './SectionIntro';
+import { TITLE_ACCENT } from './title-accent';
 
 const TABS_ID = 'audience';
 
@@ -159,9 +160,9 @@ function AudienceCaption({ audience, active, ref }: AudienceCaptionProps) {
       ref={ref}
       aria-hidden={active ? undefined : true}
       inert={!active}
-      className={cx('col-start-1 row-start-1 flex flex-col gap-6', !active && 'invisible')}
+      className={cx('col-start-1 row-start-1 flex flex-col gap-4', !active && 'invisible')}
     >
-      <ul data-cascade className="flex flex-col gap-3.5">
+      <ul data-cascade className="flex flex-col gap-3.5 lg:flex-row lg:flex-wrap lg:gap-x-8">
         {POINTS.map((point) => (
           <li key={point} className="text-text flex items-start gap-3 text-base leading-snug">
             <span className="bg-role-soft text-role-strong grid size-6 shrink-0 place-items-center rounded-full transition-colors duration-(--duration-slow)">
@@ -237,13 +238,22 @@ export function AudienceShowcase() {
       id={LANDING_SECTION.audiences}
       aria-labelledby={sectionTitleId('audiences')}
       data-paused={visible ? undefined : ''}
-      className={cx(SECTION_ANCHOR_CLASS, LANDING_SECTION_PAD)}
+      className={cx(SECTION_ANCHOR_CLASS, LANDING_SECTION_PAD, 'relative isolate overflow-hidden')}
     >
+      {AUDIENCES.map((audience) => (
+        <span
+          key={audience}
+          aria-hidden
+          data-lp-wash
+          data-role={audience}
+          className={audience === selected ? 'opacity-100' : 'opacity-0'}
+        />
+      ))}
       <div className={LANDING_CONTAINER}>
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
           <SectionIntro
             titleId={sectionTitleId('audiences')}
-            title={t('audiences.title')}
+            title={<Trans t={t} i18nKey="audiences.title" components={TITLE_ACCENT} />}
             lead={t('audiences.lead')}
           />
           {motionOk ? (
@@ -266,50 +276,48 @@ export function AudienceShowcase() {
           onPointerLeave={() => setHovered(false)}
           onFocus={() => setFocused(true)}
           onBlur={leaveFocus}
-          className="mt-12 grid gap-5 lg:mt-16 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-14 lg:gap-y-10"
+          className="mt-12 flex flex-col gap-10 lg:mt-16 lg:gap-14"
         >
-          <Tabs
-            id={TABS_ID}
-            label={t('audiences.tabsLabel')}
-            variant="list"
-            orientation={desktop ? 'vertical' : 'horizontal'}
-            items={items}
-            value={selected}
-            onValueChange={choose}
-            className="bg-surface-muted rounded-[22px] p-1.5 lg:col-start-1 lg:row-start-1"
-          />
-          <div data-reveal className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <div className="bg-role-soft/60 relative isolate overflow-hidden rounded-[28px] p-[clamp(1.25rem,4vw,2.5rem)] transition-colors duration-(--duration-slow)">
-              <MockDescription label={t(`audiences.${shown}.mockLabel`)}>
-                {desktop ? (
-                  <BrowserFrame role={shown} bodyRef={screen}>
-                    {mock}
-                  </BrowserFrame>
-                ) : (
-                  <PhoneFrame className="mx-auto w-[min(17.5rem,100%)]">
-                    <div key={shown} ref={screen} data-cascade className="flex min-h-0 flex-1 flex-col">
-                      {mock}
-                    </div>
-                  </PhoneFrame>
-                )}
-              </MockDescription>
-            </div>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-center lg:gap-x-14">
+            <Tabs
+              id={TABS_ID}
+              label={t('audiences.tabsLabel')}
+              variant="list"
+              items={items}
+              value={selected}
+              onValueChange={choose}
+              className="bg-surface-muted/85 ring-border/70 rounded-[22px] p-1.5 shadow-[0_12px_32px_-20px_rgb(16_42_41/0.35)] ring-1"
+            />
+            <TabPanel tabsId={TABS_ID} value={selected} swap={false} className="grid content-start">
+              {AUDIENCES.map((audience) => (
+                <AudienceCaption
+                  key={audience}
+                  audience={audience}
+                  active={audience === shown}
+                  ref={audience === shown ? caption : undefined}
+                />
+              ))}
+            </TabPanel>
           </div>
-          <TabPanel
-            tabsId={TABS_ID}
-            value={selected}
-            swap={false}
-            className="grid content-start lg:col-start-1 lg:row-start-2"
-          >
-            {AUDIENCES.map((audience) => (
-              <AudienceCaption
-                key={audience}
-                audience={audience}
-                active={audience === shown}
-                ref={audience === shown ? caption : undefined}
-              />
-            ))}
-          </TabPanel>
+          <div data-reveal data-lp-straighten="stage" className="mx-auto w-full max-w-[64rem]">
+            <MockDescription label={t(`audiences.${shown}.mockLabel`)}>
+              {desktop ? (
+                <BrowserFrame
+                  role={shown}
+                  bodyRef={screen}
+                  className="shadow-[0_2px_6px_rgb(16_42_41/0.06),0_48px_110px_-36px_rgb(16_42_41/0.5)]"
+                >
+                  {mock}
+                </BrowserFrame>
+              ) : (
+                <PhoneFrame className="mx-auto w-[min(18.5rem,100%)]">
+                  <div key={shown} ref={screen} data-cascade className="flex min-h-0 flex-1 flex-col">
+                    {mock}
+                  </div>
+                </PhoneFrame>
+              )}
+            </MockDescription>
+          </div>
         </div>
       </div>
     </section>

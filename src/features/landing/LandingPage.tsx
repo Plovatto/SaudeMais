@@ -14,6 +14,7 @@ import { ProductFacts } from './sections/ProductFacts';
 import { SecuritySection } from './sections/SecuritySection';
 import { useEntranceOnce } from './useEntranceOnce';
 import './landing-motion.css';
+import './landing-sections.css';
 
 export function LandingPage() {
   const entrance = useEntranceOnce(LANDING_ENTRANCE_KEY);

@@ -2,7 +2,7 @@ export const LANDING_MS = {
   reveal: 900,
   revealMove: 1100,
   draw: 1600,
-  stagger: 80,
+  stagger: 90,
   staggerItem: 90,
   cycleTabs: 7000,
   cycleDemo: 6000,

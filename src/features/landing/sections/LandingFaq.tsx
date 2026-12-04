@@ -36,9 +36,9 @@ export function LandingFaq() {
       ref={reveal}
       id={LANDING_SECTION.faq}
       aria-labelledby={sectionTitleId('faq')}
-      className={cx(SECTION_ANCHOR_CLASS, LANDING_SECTION_PAD)}
+      className={cx(SECTION_ANCHOR_CLASS, LANDING_SECTION_PAD, 'bg-surface')}
     >
-      <div className={cx(LANDING_CONTAINER, 'grid gap-12 lg:grid-cols-12 lg:gap-x-16')}>
+      <div className={cx(LANDING_CONTAINER, 'grid gap-12 lg:grid-cols-12 lg:gap-x-20')}>
         <SectionIntro
           titleId={sectionTitleId('faq')}
           title={t('faq.title')}
@@ -48,13 +48,13 @@ export function LandingFaq() {
           {QUESTIONS.map((question) => (
             <li key={question} data-reveal className="border-border border-b">
               <details name={FAQ_GROUP} onToggle={closeOthers} className={cx('group', detailsReveal)}>
-                <summary className="text-text flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-4 text-[1.0625rem] leading-snug font-semibold text-pretty [&::-webkit-details-marker]:hidden">
+                <summary className="text-text can-hover:text-role-text flex min-h-20 cursor-pointer list-none items-center justify-between gap-6 rounded-lg py-5 text-lg leading-snug font-semibold tracking-[-0.01em] text-pretty transition-colors duration-(--duration-fast) [&::-webkit-details-marker]:hidden">
                   {t(`faq.items.${question}.question`)}
-                  <IconSlot className="text-text-secondary text-xl transition-transform duration-(--duration-base) ease-in-out group-open:rotate-180">
-                    <LuChevronDown />
+                  <IconSlot className="text-text-secondary ring-border group-open:bg-role-soft group-open:text-role-strong size-10 shrink-0 justify-center rounded-full text-lg ring-1 transition-[background-color,color,box-shadow] duration-(--duration-base) group-open:ring-transparent">
+                    <LuChevronDown className="transition-transform duration-(--duration-base) ease-in-out group-open:rotate-180" />
                   </IconSlot>
                 </summary>
-                <p className={cx(LANDING_CARD_TEXT, 'max-w-[60ch] pe-10 pb-6 text-base')}>
+                <p className={cx(LANDING_CARD_TEXT, 'max-w-[60ch] pe-16 pb-7 text-base leading-relaxed')}>
                   {t(`faq.items.${question}.answer`)}
                 </p>
               </details>
