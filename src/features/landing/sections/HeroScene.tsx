@@ -28,7 +28,7 @@ function HeroCard({ card, order, className, children }: HeroCardProps) {
 export function HeroScene() {
   const { t } = useTranslation('landing');
   return (
-    <div data-lp-scene className="lg:col-span-5">
+    <div data-lp-scene className="max-lg:order-first lg:col-span-5">
       <MockDescription label={t('hero.mockLabel')}>
         <div data-lp-stage>
           <div data-lp-ecg>

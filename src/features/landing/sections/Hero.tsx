@@ -49,7 +49,7 @@ export function Hero({ endRef, entrance, offscreen }: HeroProps) {
       <div
         className={cx(
           LANDING_CONTAINER,
-          'relative grid items-center gap-x-6 gap-y-20 pt-32 pb-24 lg:min-h-[max(42rem,min(100svh,64rem))] lg:grid-cols-12 lg:pt-28 lg:pb-20',
+          'relative grid items-center gap-x-6 gap-y-14 pt-28 pb-24 lg:min-h-[max(42rem,min(100svh,64rem))] lg:grid-cols-12 lg:pt-28 lg:pb-20',
         )}
       >
         <div data-lp-copy className="relative z-10 flex flex-col items-start lg:col-span-7">

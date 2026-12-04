@@ -69,14 +69,15 @@
 }
 
 [data-lp-scene] {
-  --lp-phone-w: min(17.5rem, 72cqi);
+  --lp-phone-w: 17.5rem;
+  --lp-phone-scale: 0.8;
   position: relative;
   container-type: inline-size;
 }
 
 [data-lp-stage] {
   position: relative;
-  height: calc(var(--lp-phone-w) * 2.111 + 1rem);
+  height: calc(var(--lp-phone-w) * 2.111 * var(--lp-phone-scale) + 1rem);
 }
 
 [data-lp-ecg] {
@@ -114,6 +115,8 @@
   left: 50%;
   width: var(--lp-phone-w);
   translate: -50% 0;
+  scale: var(--lp-phone-scale);
+  transform-origin: 50% 100%;
   transform: perspective(1600px) rotateY(-12deg) rotateX(5deg);
 }
 
@@ -191,6 +194,10 @@
 }
 
 @media (min-width: 40rem) {
+  [data-lp-scene] {
+    --lp-phone-scale: 0.9;
+  }
+
   [data-lp-card] {
     display: block;
   }
@@ -199,6 +206,7 @@
 @media (min-width: 64rem) {
   [data-lp-scene] {
     --lp-phone-w: min(20rem, 36svh, 70cqi);
+    --lp-phone-scale: 1;
   }
 }
 
