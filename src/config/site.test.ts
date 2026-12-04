@@ -91,6 +91,19 @@ describe('site pages', () => {
     expect(localizedPath('relative', 'en')).toBe('relative');
   });
 
+  it('never turns repeated or backslash separators into a protocol-relative address', () => {
+    expect(canonicalPath('/en//evil.example')).toBe('/evil.example');
+    expect(canonicalPath('//evil.example')).toBe('/evil.example');
+    expect(localizedPath('/en//evil.example', 'pt')).toBe('/evil.example');
+    expect(localizedPath('/en//evil.example/login?x=1#y', 'pt')).toBe('/evil.example/login?x=1#y');
+    expect(localizedPath('//evil.example', 'pt')).toBe('/evil.example');
+    expect(localizedPath('///evil.example', 'en')).toBe('/en/evil.example');
+    expect(localizedPath('/en/\\evil.example', 'pt')).toBe('/evil.example');
+    expect(localizedPath('/\\evil.example', 'pt')).toBe('/evil.example');
+    expect(localizedPath('/en/\\/evil.example', 'pt')).toBe('/evil.example');
+    expect(localizedPath('//', 'pt')).toBe('/');
+  });
+
   it('reads any address as its Portuguese route', () => {
     expect(canonicalPath('/en/doctor/patients/42/exams')).toBe('/medico/pacientes/42/exames');
     expect(canonicalPath('/en/patient/bookings')).toBe('/paciente/agendamentos');

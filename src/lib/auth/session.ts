@@ -50,6 +50,10 @@ export function acknowledgeSessionEnd(): void {
   endReason = null;
 }
 
+export function dropPushWithoutSession(): void {
+  if (readToken() === null) void unsubscribeLocalPush();
+}
+
 export function startSession(token: string, remember: boolean): void {
   endReason = null;
   saveToken(token, remember);
