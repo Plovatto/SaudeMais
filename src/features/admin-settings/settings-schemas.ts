@@ -151,7 +151,7 @@ export type ExamTypeValues = z.infer<typeof examTypeSchema>;
 export type PolicyValues = z.infer<typeof policySchema>;
 export type AnnouncementValues = z.infer<typeof announcementFields>;
 
-export const MAX_CLOSURE_DAYS = 60;
+const MAX_CLOSURE_DAYS = 60;
 
 const closureMessage = (key: keyof typeof closures.validation) => () => i18n.t(`closures:validation.${key}`);
 

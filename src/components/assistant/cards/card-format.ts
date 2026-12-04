@@ -25,7 +25,7 @@ export const formatterOf = (format: AssistantFormat = 'count') => FORMATTERS[for
 
 export const formatValue = (value: number, format?: AssistantFormat) => formatterOf(format)(value);
 
-export const formatCell = (value: string | number | null, format?: AssistantFormat) =>
+const formatCell = (value: string | number | null, format?: AssistantFormat) =>
   value === null ? '—' : typeof value === 'number' ? formatValue(value, format) : value;
 
 export const formatPeriod = ({ from, to }: AssistantPeriod) =>
@@ -65,7 +65,7 @@ export function metricDelta({ delta, format, better }: AssistantMetricCard): Sta
   };
 }
 
-export const SERIES_COLORS = [
+const SERIES_COLORS = [
   'var(--chart-1)',
   'var(--chart-2)',
   'var(--chart-4)',

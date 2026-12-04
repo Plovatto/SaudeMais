@@ -61,7 +61,7 @@ export const hasStarted = (startsAt: string, now = Date.now()) => new Date(start
 export const isMuted = (booking: Pick<PatientBooking, 'startsAt' | 'status'>, now = Date.now()) =>
   hasStarted(booking.startsAt, now) || booking.status === 'cancelled';
 
-export function statusKey(
+function statusKey(
   { status, startsAt }: { status: BookingStatus; startsAt: string },
   now = Date.now(),
 ): StatusKey {

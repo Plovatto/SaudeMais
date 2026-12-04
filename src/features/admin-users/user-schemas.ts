@@ -18,7 +18,7 @@ const ufs: readonly string[] = UFS;
 
 const RQE = /^([1-9][0-9]{0,5})?$/;
 
-export const doctorSpecialtySchema = z.object({
+const doctorSpecialtySchema = z.object({
   specialtyId: z.string().min(1),
   rqe: z
     .string()

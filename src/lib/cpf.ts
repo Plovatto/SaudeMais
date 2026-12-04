@@ -1,4 +1,4 @@
-export const CPF_LENGTH = 11;
+const CPF_LENGTH = 11;
 
 export const cpfDigits = (value: string) => value.replace(/\D/g, '').slice(0, CPF_LENGTH);
 
@@ -15,7 +15,7 @@ export function isValidCpf(value: string): boolean {
   return withCheckDigits(digits.slice(0, 9)) === digits;
 }
 
-export function withCheckDigits(base: string): string {
+function withCheckDigits(base: string): string {
   const first = `${base}${checkDigit(base, 9)}`;
   return `${first}${checkDigit(first, 10)}`;
 }

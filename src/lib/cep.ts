@@ -1,4 +1,4 @@
-export const CEP_LENGTH = 8;
+const CEP_LENGTH = 8;
 
 export const cepDigits = (value: string) => value.replace(/\D/g, '').slice(0, CEP_LENGTH);
 

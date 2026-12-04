@@ -9,7 +9,7 @@ export type DocumentKind = ClinicalDocument['kind'];
 export type DocumentSignature = ClinicalDocument['signature'];
 export type SignatureCheck = DocumentVerification['signature'];
 
-export const SIGNATURE_POLL_MS = 15_000;
+const SIGNATURE_POLL_MS = 15_000;
 
 const pollWhilePending = (query: { state: { data?: Page<ClinicalDocument> | undefined } }) =>
   query.state.data?.items.some(({ signature }) => signature.status === 'pending') ? SIGNATURE_POLL_MS : false;
