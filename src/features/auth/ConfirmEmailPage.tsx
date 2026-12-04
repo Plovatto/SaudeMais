@@ -15,10 +15,7 @@ import { useSignIn } from './useSignIn';
 const INVALID_CODE = 'INVALID_VERIFICATION_TOKEN';
 
 type Status =
-  | { kind: 'verifying' }
-  | { kind: 'invalid' }
-  | { kind: 'switch' }
-  | { kind: 'failed'; message: string };
+  { kind: 'verifying' } | { kind: 'invalid' } | { kind: 'switch' } | { kind: 'failed'; message: string };
 
 function initialStatus(token: string | null, hasSession: boolean): Status {
   if (!token) return { kind: 'invalid' };
@@ -95,7 +92,9 @@ export function ConfirmEmailPage() {
           ) : (
             <FormAlert>{status.message}</FormAlert>
           )}
-          <AuthSubmit>{status.kind === 'switch' ? t('confirm.switchAction') : t('common:actions.retry')}</AuthSubmit>
+          <AuthSubmit>
+            {status.kind === 'switch' ? t('confirm.switchAction') : t('common:actions.retry')}
+          </AuthSubmit>
         </form>
       )}
       {status.kind === 'invalid' && (

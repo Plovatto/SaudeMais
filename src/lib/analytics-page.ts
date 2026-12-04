@@ -21,7 +21,9 @@ export function analyticsPath(pathname: string, params: Params): string {
   const segments = canonicalPath(pathname).split('/');
   const splat = params[SPLAT];
   const kept =
-    splat === undefined ? segments : segments.slice(0, Math.max(1, segments.length - splat.split('/').length));
+    splat === undefined
+      ? segments
+      : segments.slice(0, Math.max(1, segments.length - splat.split('/').length));
   const labelled = kept.map((segment) => {
     const name = segment ? paramNameOf(segment, params) : undefined;
     return name ? `:${name}` : segment;
