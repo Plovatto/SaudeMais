@@ -3807,6 +3807,11 @@ export interface components {
              * @example ***.982.247-**
              */
             cpf: string | null;
+            /**
+             * @description Masked CPF given at sign-up that already belonged to another account; it is unverified and not used to identify the person. Null when there is none. Correcting the CPF clears it.
+             * @example ***.982.247-**
+             */
+            heldCpf: string | null;
             /** Format: date-time */
             deactivatedAt: string | null;
             /**

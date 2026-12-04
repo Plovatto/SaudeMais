@@ -10,7 +10,8 @@
     "birthDate": "Data de nascimento",
     "birthDateHint": "Usamos para calcular a idade no atendimento.",
     "maskedHint": "Mascarado: só o paciente vê o CPF completo.",
-    "notInformed": "Não informado"
+    "notInformed": "Não informado",
+    "pendingReview": "(aguardando conferência)"
   },
   "sexes": {
     "female": "Feminino",

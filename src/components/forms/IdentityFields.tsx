@@ -90,12 +90,20 @@ export function CpfInput({ registration, label, hint, error }: CpfInputProps) {
   );
 }
 
-export function MaskedCpfField({ cpf, action }: { cpf: string | null; action?: ReactNode }) {
+export function MaskedCpfField({
+  cpf,
+  heldCpf = null,
+  action,
+}: {
+  cpf: string | null;
+  heldCpf?: string | null;
+  action?: ReactNode;
+}) {
   const { t } = useTranslation('identity');
   return (
     <Input
       label={t('fields.cpf')}
-      value={cpf ?? t('fields.notInformed')}
+      value={cpf ?? (heldCpf ? `${heldCpf} ${t('fields.pendingReview')}` : t('fields.notInformed'))}
       readOnly
       icon={<LuIdCard />}
       end={<LuLock aria-hidden className="text-text-muted me-3.5 shrink-0" />}

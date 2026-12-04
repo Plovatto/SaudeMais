@@ -27,6 +27,7 @@ const person = (id: string, fullName: string, overrides: Partial<AdminUser> = {}
   localeChosen: false,
   roles: ['patient'],
   cpf: null,
+  heldCpf: null,
   deactivatedAt: null,
   anonymizedAt: null,
   createdAt: '2026-11-01T12:00:00.000Z',
@@ -352,6 +353,19 @@ describe('edit user', () => {
     expect(cpf).toHaveValue('***.982.247-**');
     expect(cpf).toHaveAttribute('readonly');
     expect(cpf).toHaveAccessibleDescription('Mascarado: só o paciente vê o CPF completo.');
+  });
+
+  it('shows the held CPF in the CPF field while the account has none', async () => {
+    serve({
+      '/api/admin/users': listOf(ana),
+      '/api/admin/users/ana': () => ok(detail({ ...ana, heldCpf: '***.982.247-**' })),
+    });
+    renderApp('/admin/usuarios?usuario=ana');
+
+    const dialog = await panel('Editar usuário');
+    expect(await within(dialog).findByRole('textbox', { name: 'CPF' })).toHaveValue(
+      '***.982.247-** (aguardando conferência)',
+    );
   });
 
   it('corrects the CPF with the mask, checks its digits and shows the new masked value', async () => {

@@ -47,7 +47,8 @@
     },
     "user_registered": {
       "title": "New user registered",
-      "body": "{{name}} created an account on Saúde+."
+      "body": "{{name}} created an account on Saúde+.",
+      "body_cpfHeld": "{{name}} created an account on Saúde+, but the CPF already belongs to another account. Review it in the user details."
     },
     "document_issued": {
       "title": "New appointment document",
