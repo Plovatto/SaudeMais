@@ -1,3 +1,4 @@
+import type { LiHTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckMark } from '@components/ui';
 import { softTones } from '@components/ui/styles';
@@ -5,16 +6,15 @@ import { cx } from '@lib/cx';
 
 export type MockMedicine = 'losartan' | 'atorvastatin';
 
-interface MedicineRowProps {
+interface MedicineRowProps extends LiHTMLAttributes<HTMLLIElement> {
   medicine: MockMedicine;
   taken?: boolean;
-  className?: string;
 }
 
-export function MedicineRow({ medicine, taken = false, className }: MedicineRowProps) {
+export function MedicineRow({ medicine, taken = false, className, ...rest }: MedicineRowProps) {
   const { t } = useTranslation('landing');
   return (
-    <li className={cx('flex items-center gap-2.5', className)}>
+    <li {...rest} className={cx('flex items-center gap-2.5', className)}>
       <span
         className={cx(
           'grid size-6 shrink-0 place-items-center rounded-full',

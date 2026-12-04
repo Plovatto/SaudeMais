@@ -1,4 +1,4 @@
-import { useRef, useState, type RefObject } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LuMenu } from 'react-icons/lu';
 import { LanguageSwitch } from '@components/layout/LanguageSwitch';
@@ -6,7 +6,6 @@ import { ThemeToggle } from '@components/layout/ThemeToggle';
 import { Drawer, DrawerBody, DrawerFooter, IconButton } from '@components/ui';
 import { cx } from '@lib/cx';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
-import { useScrolledPast } from '@hooks/useScrolledPast';
 import { goToSection, LANDING_SECTIONS, type LandingSection } from '../landing-sections';
 import { LandingBrand } from './LandingBrand';
 import { LandingCta } from './LandingCta';
@@ -38,14 +37,12 @@ const drawerAnchor =
   'text-text can-hover:bg-surface-strong rounded-tile flex min-h-12 items-center px-3 text-lg font-semibold tracking-[-0.01em] transition-colors duration-(--duration-fast)';
 
 interface LandingHeaderProps {
-  heroEndRef: RefObject<HTMLElement | null>;
-  entrance: boolean;
+  scrolled: boolean;
 }
 
-export function LandingHeader({ heroEndRef, entrance }: LandingHeaderProps) {
+export function LandingHeader({ scrolled }: LandingHeaderProps) {
   const { t } = useTranslation('landing');
   const desktop = useMediaQuery(DESKTOP_QUERY);
-  const scrolled = useScrolledPast(heroEndRef);
   const tone = scrolled ? 'default' : 'brand';
   const [menuOpen, setMenuOpen] = useState(false);
   const menuNav = useRef<HTMLElement>(null);
@@ -66,14 +63,14 @@ export function LandingHeader({ heroEndRef, entrance }: LandingHeaderProps) {
     <>
       <header
         data-vt="landing-header"
-        data-lp-entrance={entrance ? '' : undefined}
+        data-lp-entrance
         data-scrolled={scrolled ? '' : undefined}
         className={cx(
-          'fixed inset-x-3 top-3 z-30 mx-auto h-14 max-w-[1080px] rounded-full backdrop-blur-lg backdrop-saturate-150 transition-[background-color,box-shadow,color] duration-300 ease-out',
+          'fixed inset-x-[1%] top-2.5 z-30 h-15 rounded-[18px] backdrop-blur-lg backdrop-saturate-150 transition-[background-color,box-shadow,color] duration-300 ease-out',
           pill[tone],
         )}
       >
-        <div className="flex h-full items-center gap-2 ps-5 pe-1.5">
+        <div className="flex h-full items-center gap-2 ps-5 pe-2.5">
           <LandingBrand logoClassName={cx('transition-colors duration-300', logo[tone])} />
           {desktop ? (
             <>

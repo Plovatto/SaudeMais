@@ -88,17 +88,16 @@ describe('SplashGate', () => {
     expect(document.querySelector('[data-splash-layer]')).not.toBeInTheDocument();
   });
 
-  it('skips the splash for a visitor opening the home page', async () => {
+  it('plays the splash for a visitor opening the home page for the first time', async () => {
     await mountGate(true, () => {
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
       window.history.replaceState(null, '', '/');
     });
 
-    expect(document.querySelector('[data-splash-layer]')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Entrar' })).toBeVisible();
+    expect(document.querySelector('[data-splash-layer]')).toBeInTheDocument();
   });
 
-  it('still shows the splash on the login page', async () => {
+  it('shows the splash on the login page', async () => {
     await mountGate(true, () => {
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
       window.history.replaceState(null, '', '/login');

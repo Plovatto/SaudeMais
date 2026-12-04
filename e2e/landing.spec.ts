@@ -199,8 +199,20 @@ test.describe('with motion allowed', () => {
       }
     });
 
-    await expect(page.locator('[data-reveal="shown"]').first()).toBeAttached();
-    await expect(page.locator('[data-reveal="hidden"]')).toHaveCount(0);
+    const resting = () =>
+      page.evaluate(() => {
+        const onScreen = [...document.querySelectorAll<HTMLElement>('[data-reveal]')].filter((element) => {
+          const box = element.getBoundingClientRect();
+          const { innerHeight } = window;
+          return box.height > 0 && box.top >= innerHeight * 0.1 && box.bottom <= innerHeight * 0.85;
+        });
+        return {
+          count: onScreen.length,
+          faded: onScreen.filter((element) => Number(getComputedStyle(element).opacity) < 1).length,
+        };
+      });
+    await expect.poll(resting).toEqual(expect.objectContaining({ faded: 0 }));
+    expect((await resting()).count).toBeGreaterThan(0);
     expect(problems).toEqual([]);
   });
 });

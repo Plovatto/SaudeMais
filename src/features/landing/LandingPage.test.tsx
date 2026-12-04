@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import {
   afterEach,
   beforeAll,
@@ -366,18 +366,32 @@ describe('landing hero', () => {
         .getAllByRole('link')
         .map((link) => link.textContent),
     ).toEqual(actions);
-    expect(within(hero).queryAllByRole('button')).toEqual([]);
     const focusable = [
       ...hero.querySelectorAll<HTMLElement>(
         'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])',
       ),
     ].filter((element) => !element.closest('[inert]'));
-    expect(focusable.map((element) => element.textContent)).toEqual(actions);
+    expect(focusable.map((element) => element.textContent || element.getAttribute('aria-label'))).toEqual(
+      actions,
+    );
 
     const mock = hero.querySelector('[aria-hidden="true"][inert]');
     expect(mock).toHaveTextContent('Bom dia, Marina');
     expect(mock).toHaveTextContent('Consulta confirmada');
     expect(within(hero).getByText(/^Prévia do Saúde\+ no celular/)).toHaveClass('sr-only');
+  });
+});
+
+describe('landing hero entrance', () => {
+  it('plays the hero entrance every time the landing opens', async () => {
+    renderAt('/');
+    await landingHeading();
+    cleanup();
+
+    renderAt('/');
+    await landingHeading();
+
+    expect(document.querySelector('[data-lp-hero]')).toHaveAttribute('data-lp-hero', 'entrance');
   });
 });
 
@@ -394,9 +408,12 @@ describe('landing footer', () => {
       ['Dúvidas', '#faq'],
       ['Entrar', '/login'],
       ['Criar conta', '/cadastro'],
-      ['Termos de uso', '/termos'],
-      ['Política de privacidade', '/privacidade'],
     ]);
+    expect(footer.getByRole('link', { name: 'Termos de uso' })).toHaveAttribute('href', '/termos');
+    expect(footer.getByRole('link', { name: 'Política de privacidade' })).toHaveAttribute(
+      'href',
+      '/privacidade',
+    );
     expect(footer.getByText('Consultas, exames e receitas em um só lugar.')).toBeInTheDocument();
     expect(footer.getByText('© 2026 Saúde+')).toBeInTheDocument();
     expect(footer.getByRole('button', { name: 'Idioma: Português' })).toBeInTheDocument();
@@ -408,15 +425,16 @@ describe('landing footer', () => {
     renderAt('/en/');
     await screen.findByRole('heading', { level: 1, name: 'All your health in one place.' });
 
-    const nav = within(screen.getByRole('contentinfo')).getByRole('navigation', { name: 'Footer' });
+    const footer = within(screen.getByRole('contentinfo'));
+    const nav = footer.getByRole('navigation', { name: 'Footer' });
     expect(linksOf(nav)).toEqual([
       ['Features', '#features'],
       ['Security', '#security'],
       ['FAQ', '#faq'],
       ['Sign in', '/en/login'],
       ['Create account', '/en/sign-up'],
-      ['Terms of use', '/en/terms'],
-      ['Privacy policy', '/en/privacy'],
     ]);
+    expect(footer.getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '/en/terms');
+    expect(footer.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/en/privacy');
   });
 });
