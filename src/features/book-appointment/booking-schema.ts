@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { i18n } from '@lib/i18n';
-import { choice, emptySlot, slotShape } from '@components/booking-form/slot-schema';
+import { emptySlot, slotShape } from '@components/booking-form/slot-schema';
 import { VISIT_TYPES } from '@constants/visit-types';
+import { choice } from '@lib/validation/text';
 
 export const bookingSchema = z.object({
   doctorId: choice(() => i18n.t('booking:validation.doctor')),
