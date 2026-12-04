@@ -171,6 +171,10 @@
   --text: #e2eaea;
   --text-secondary: #a6b6b6;
   --text-muted: #879898;
+}
+
+:root[data-theme='dark'] [data-role='patient'],
+[data-role='patient'] [data-theme='dark'] {
   --role: #2c9596;
   --role-strong: #18757a;
   --role-strong-hover: #13666a;
@@ -194,6 +198,10 @@
   --text: #e2e8f1;
   --text-secondary: #a7b2c4;
   --text-muted: #8794a8;
+}
+
+:root[data-theme='dark'] [data-role='doctor'],
+[data-role='doctor'] [data-theme='dark'] {
   --role: #4a7fc0;
   --role-strong: #2f6ab4;
   --role-strong-hover: #295da0;
@@ -217,6 +225,10 @@
   --text: #e4e8ec;
   --text-secondary: #a9b3bd;
   --text-muted: #8a95a0;
+}
+
+:root[data-theme='dark'] [data-role='admin'],
+[data-role='admin'] [data-theme='dark'] {
   --role: #75838f;
   --role-strong: #5b6c7d;
   --role-strong-hover: #4f5f6f;
