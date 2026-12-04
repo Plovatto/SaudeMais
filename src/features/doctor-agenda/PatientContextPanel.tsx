@@ -3,9 +3,9 @@ import { useEffectEvent, useId, useLayoutEffect, useRef, type ReactNode, type Re
 import { useTranslation } from 'react-i18next';
 import { LuClipboardList, LuLock, LuPanelRightClose, LuPanelRightOpen } from 'react-icons/lu';
 import { AllergyRow, MedicationRow, ProblemRow } from '@components/clinical-lists/ClinicalRows';
+import { fetchClinicalSummary, type ClinicalSummary } from '@components/clinical-lists/clinical-lookup-api';
 import { IconButton, QueryError, Skeleton, Swap } from '@components/ui';
 import { overline } from '@components/ui/styles';
-import { fetchClinicalSummary, type ClinicalSummary } from '@features/patient-chart/clinical-api';
 import { DESKTOP_QUERY, useMediaQuery } from '@hooks/useMediaQuery';
 import { cascade } from '@lib/cascade';
 import { cx } from '@lib/cx';

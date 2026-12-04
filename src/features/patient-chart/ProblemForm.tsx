@@ -1,14 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { VERIFICATIONS } from '@components/clinical-lists/clinical-schemas';
 import { IcdCodeTile } from '@components/clinical-lists/IcdCodeTile';
+import { IcdCombobox } from '@components/clinical-lists/IcdCombobox';
 import type { Problem } from '@components/clinical-lists/clinical-types';
 import { FormShell } from '@components/forms/FormShell';
 import { Collapse, Input, RadioChips, Switch, useToast } from '@components/ui';
 import { useFormSubmit } from '@hooks/useFormSubmit';
 import { todayInSaoPaulo } from '@lib/date';
-import { IcdCombobox } from './IcdCombobox';
-import { problemSchema, problemValues, VERIFICATIONS, type ProblemValues } from './problem-schemas';
+import { problemSchema, problemValues, type ProblemValues } from './problem-schemas';
 
 export interface ProblemFormProps {
   entry: Problem | null;

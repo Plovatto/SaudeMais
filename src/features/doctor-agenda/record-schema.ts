@@ -1,8 +1,8 @@
 import type { TFunction } from 'i18next';
 import { z } from 'zod';
 import { NOTE_KEYS, type NoteKey } from '@constants/visit-record';
+import { VERIFICATIONS } from '@components/clinical-lists/clinical-schemas';
 import type { IcdCode } from '@components/clinical-lists/clinical-types';
-import { VERIFICATIONS } from '@features/patient-chart/problem-schemas';
 import type { BodyOf } from '@lib/api/api-fetch';
 import type { HealthMetricsInput } from '@lib/api/models';
 import { optionalNumber } from '@lib/validation/number';

@@ -5,7 +5,7 @@ import { SEVERITY_TONE, type Allergy } from '@components/clinical-lists/clinical
 import { Button, Skeleton, StatusChip, Swap } from '@components/ui';
 import { softTones } from '@components/ui/styles';
 import { cx } from '@lib/cx';
-import type { ClinicalSummary } from './clinical-api';
+import type { ClinicalSummary } from '@components/clinical-lists/clinical-lookup-api';
 
 const SEVERITY_RANK: Record<Allergy['severity'], number> = { severe: 0, moderate: 1, mild: 2 };
 

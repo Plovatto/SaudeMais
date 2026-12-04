@@ -11,7 +11,8 @@ import { CardAddButton, Card, ListSkeleton, QueryError, Swap } from '@components
 import { useConfirmedAction } from '@hooks/useConfirmedAction';
 import { useRefreshQueries } from '@hooks/useRefreshQueries';
 import { queryKeys } from '@lib/query-keys';
-import { clinicalApi, type ClinicalApi, type ClinicalSummary } from './clinical-api';
+import type { ClinicalSummary } from '@components/clinical-lists/clinical-lookup-api';
+import { clinicalApi, type ClinicalApi } from './clinical-api';
 import { LastVisitCard } from './LastVisitCard';
 import { PendingCard } from './PendingCard';
 import { ProblemForm } from './ProblemForm';

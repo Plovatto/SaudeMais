@@ -3,10 +3,10 @@ import { useController, type Control, type FieldPathByValue, type FieldValues } 
 import { useTranslation } from 'react-i18next';
 import { LuX } from 'react-icons/lu';
 import { AnimatedList, Checkbox, FieldError, IconButton, RadioChips } from '@components/ui';
+import { VERIFICATIONS } from '@components/clinical-lists/clinical-schemas';
 import { IcdCodeTile } from '@components/clinical-lists/IcdCodeTile';
+import { IcdCombobox } from '@components/clinical-lists/IcdCombobox';
 import type { IcdCode } from '@components/clinical-lists/clinical-types';
-import { IcdCombobox } from '@features/patient-chart/IcdCombobox';
-import { VERIFICATIONS } from '@features/patient-chart/problem-schemas';
 import { MAX_DIAGNOSES, type DiagnosisValue } from './record-schema';
 
 export interface DiagnosesFieldProps {

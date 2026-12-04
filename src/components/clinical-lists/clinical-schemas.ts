@@ -7,6 +7,7 @@ import type { Allergy, AllergyBody, Medication, MedicationBody, MedicationChange
 
 export const ALLERGY_CATEGORIES = ['medication', 'food', 'environment', 'other'] as const;
 export const ALLERGY_SEVERITIES = ['mild', 'moderate', 'severe'] as const;
+export const VERIFICATIONS = ['hypothesis', 'confirmed'] as const;
 export const LIMITS = { substance: 120, reaction: 500, name: 120, dose: 60, instructions: 300 } as const;
 
 const tooLong = (max: number) => () => i18n.t('common:validation.maxLength', { max });
